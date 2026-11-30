@@ -2,8 +2,10 @@
 mounts, mount tables, chained and anonymous routers, fastify plugins), middleware as controls,
 store clients and models, outbound HTTP and SDK clients, gRPC, schemas, secrets and weaknesses.
 Class/decorator frameworks (NestJS, TypeORM repositories) are handled in nest.py.
-Coverage statement: literal route paths only; routers built in loops over non-literal tables are
-reported as unresolved by synthesis.
+Coverage statement: route paths that are literals or constants (same file or imported), arrays of
+those, and templates over them; other paths, and handlers that are not functions or references, are
+reported as `unresolved` facts. Routers built in loops over non-literal tables are reported as
+unresolved by synthesis. Facts that take part in ordering carry `order` = [line, column].
 """
 import json, os, re
 from ..model import classify_control, is_secret_name, evidence, join_path
@@ -396,6 +398,31 @@ def _is_require(v):
         v = _unwrap(v.child_by_field_name("object"))
     return v is not None and v.type == "call_expression" and v.child_by_field_name("function") is not None and v.child_by_field_name("function").type == "identifier" and \
         v.child_by_field_name("function").text == b"require"
+
+
+def _class_method(idx, path, cls, method, depth=0):
+    """(file, class) that defines `method` for project class `cls`, following `extends` within the project."""
+    mod = _module(idx, path)
+    node = mod.decls.get(cls) if mod is not None else None
+    if node is None or depth > 4 or node.type not in ("class_declaration", "abstract_class_declaration", "class"):
+        return None
+    body = node.child_by_field_name("body")
+    sf = mod.sf
+    for c in (body.named_children if body is not None else []):
+        if c.type == "method_definition" and c.child_by_field_name("name") is not None and sf.node_text(c.child_by_field_name("name")) == method:
+            return path, cls
+    h = next((c for c in node.children if c.type == "class_heritage"), None)
+    m = re.search(r"extends\s+([\w$]+)", sf.node_text(h)) if h is not None else None
+    if not m:
+        return None
+    base = m.group(1)
+    if base in mod.decls:
+        return _class_method(idx, path, base, method, depth + 1)
+    f, v = _imported_value(idx, sf, base)
+    v = _unwrap(v)
+    if f and v is not None and v.child_by_field_name("name") is not None:
+        return _class_method(idx, f, idx.files[f].node_text(v.child_by_field_name("name")), method, depth + 1)
+    return None
 
 
 def _destructured_require(node):
@@ -1596,7 +1623,7 @@ class _JsFile:
                 nm, v = d.child_by_field_name("name"), _unwrap(d.child_by_field_name("value"))
                 if nm is not None and self.sf.node_text(nm) == root and v is not None and v.type in ("new_expression", "call_expression"):
                     c = v.child_by_field_name("constructor") if v.type == "new_expression" else v.child_by_field_name("function")
-                    if c is not None and not re.search(r"(router|express|fastify|koa|hono|app|server|restify|polka)", self.sf.node_text(c), re.I):
+                    if c is not None and not re.search(r"(router|express|fastify|koa|hono|elysia|app|server|restify|polka)", self.sf.node_text(c), re.I):
                         return False
             return True
         if not spec.startswith("."):
@@ -2303,7 +2330,8 @@ class _JsFile:
             m = re.search(r"\.collection\(\s*['\"](\w+)['\"]", ftxt)
             if m:
                 logical = m.group(1); tech = "mongodb"
-        if logical is None and root in self.code_locals and root not in self.model_locals:
+        if logical is None and root not in self.model_locals and (root in self.code_locals or (len(members) == 1 and root in sf.bindings and fn.type == "member_expression" and
+                                                                   (_fn_target(self.idx, sf, fn) or (None,))[0] not in (None, sf))):
             return       # a call into a project module (service, repository, controller): its own accesses name the store
         if not tech:
             techs = sorted({STORE_PKGS[v] for v in sf.bindings.values() if v in STORE_PKGS} - {"unknown"})
@@ -2323,6 +2351,7 @@ class _JsFile:
         if cname not in self.code_classes:
             return False
         f, cls = self.code_classes[cname]
+        f, cls = _class_method(self.idx, f, cls, members[-1]) or (f, cls)
         line = self.sf.line(n)
         self.facts.add("call_edge", DET, self.ev(n), file=self.sf.path, line=line, target_file=f, target_symbol=f"{cls}.{members[-1]}")
         return True

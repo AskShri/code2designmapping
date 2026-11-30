@@ -60,6 +60,24 @@ def test_js_ts_0_use_wildcard_path_scopes_to_prefix():
     assert r["GET /api/me"][1] == ["authn"] and r["GET /home"][1] == ["authn"] and r["GET /health"][1] == []
 
 
+def test_js_ts_0_all_with_terminal_handler_keeps_its_route_controls(tmp_path):
+    (tmp_path / "package.json").write_text('{"name": "x", "dependencies": {"express": "4"}}')
+    (tmp_path / "app.js").write_text("const express = require('express');\nconst app = express();\n"
+                                     "function requireAuth(req, res, next) { if (!req.user) return res.sendStatus(401); next(); }\n"
+                                     "function legacy(req, res) { res.send('x'); }\napp.all('/api/*', requireAuth, legacy);\n"
+                                     "app.all('/v2/*', [requireAuth], (req, res) => res.send('y'));\napp.listen(1);\n")
+    r = by_route(analyze(str(tmp_path))[3])
+    assert r["ANY /api/*"][1] == ["authn"] and r["ANY /v2/*"][1] == ["authn"]
+
+
+def test_js_ts_0_hono_wildcard_use_scopes_to_prefix(tmp_path):
+    (tmp_path / "package.json").write_text('{"name": "x", "dependencies": {"hono": "4"}}')
+    (tmp_path / "app.ts").write_text("import { Hono } from 'hono';\nimport { jwt } from 'hono/jwt';\nconst app = new Hono();\n"
+                                     "app.use('/api/*', jwt({ secret: 'x' }));\napp.get('/api/me', (c) => c.json({}));\napp.get('/health', (c) => c.text('ok'));\nexport default app;\n")
+    r = by_route(analyze(str(tmp_path))[3])
+    assert r["GET /api/me"][1] == ["authn"] and r["GET /health"][1] == []
+
+
 def test_js_ts_0_facts_carry_source_order_within_one_call():
     """`app.use('/late', lateRouter, requireAuth)`: the mount and the control share a line; their `order`
     (line, column) says the router comes first. Routing must compare it (routing.py, see the report)."""
@@ -148,6 +166,15 @@ def test_js_ts_5_client_calls_inside_handlers_are_not_routes():
     assert [f for f in facts("client_not_route", "outbound_call") if f["file"] == "src/app.js" and f["host"] == "env:BACKEND_URL"]
 
 
+@pytest.mark.parametrize("name", ["client_v7_param", "client_v10_ts_controller"])
+def test_js_ts_5_injected_clients_are_not_routes(name):
+    assert set(routes(name)) == {"POST /orders"}
+
+
+def test_js_ts_5_routes_on_a_server_parameter_are_kept():
+    assert set(routes("client_v12_legit_param_server")) == {"POST /echo", "GET /ping"}
+
+
 def test_js_ts_6_axios_instances_base_url_and_constants():
     r = routes("axios_base")
     assert r["POST /pay"][2] == ["payments.example.com"]
@@ -198,6 +225,12 @@ def test_js_ts_7_calls_into_project_code_are_not_store_clients():
     assert r["GET /users"][2] == ["Postgres: users"] and r["POST /users"][2] == ["Postgres: users"]
     assert r["GET /ping"][2] == ["Postgres: heartbeat"]
     assert r["POST /items"][2] == ["Postgres: items"]          # new ItemController(): linked by a call_edge fact
+
+
+def test_js_ts_7_inherited_methods_and_mixed_exports():
+    r = routes("code_ts_class")              # new OrderService(): find() is inherited from BaseService
+    assert r["GET /orders/{id}"][2] == ["Postgres: orders"] and r["POST /orders"][2] == ["Postgres: orders"]
+    assert {s["name"] for s in run("code_mixed_export")[3]["stores"]} == {"Postgres: users"}     # module.exports = { pool, findAll }
 
 
 def test_js_ts_12_aws_sdk_v3_command_direction():
@@ -405,6 +438,19 @@ def test_js_ts_2_nest_public_markers():
         assert f"no authentication control detected on {p}" not in unauth("nest_public")
     eps = {e["handler_symbol"]: e for e in facts("nest_public", "entry_point")}
     assert eps["WebhooksController.stripe"]["bypasses"] == ["JwtAuthGuard"] and not eps["WebhooksController.stripe"].get("anonymous")
+
+
+def test_js_ts_2_guard_that_ignores_the_marker_keeps_the_route_authenticated():
+    assert "authn:JwtGuard" in ctl_names("nest_public_adv", "GET /a/open")         # passport AuthGuard subclass never reads it
+    assert ctl_names("nest_public_adv2", "GET /a/open") == ["rate_limit:ThrottlerGuard"]   # delegated read: assumed bypassed, with a gap
+    assert any("assumed bypassed" in g["detail"] for g in gaps("nest_public_adv2"))
+
+
+def test_js_ts_3_unparsable_controller_falls_back_to_the_line_scanner(tmp_path):
+    (tmp_path / "package.json").write_text('{"name": "x", "dependencies": {"@nestjs/core": "10", "@nestjs/common": "10"}}')
+    (tmp_path / "c.controller.ts").write_text("import { Controller, Get } from '@nestjs/common';\n@Controller('c')\nexport class C {\n"
+                                              "  @Get('a')\n  a() { return 1; }\n  @Get('b')\n  b() {{ return 2; }\n}\n")
+    assert "GET /c/a" in by_route(analyze(str(tmp_path))[3])
 
 
 # ---------------------------------------------------------------- passport (synthesis#12, detector half)
