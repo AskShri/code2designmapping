@@ -23,6 +23,7 @@ for _k in ("sqlalchemy", "flask_sqlalchemy", "sqlmodel", "peewee", "tortoise", "
 STORE_PKGS.pop("celery", None); STORE_PKGS.pop("flask_caching", None)
 STORE_PKGS.update({"rq": "redis", "flask_redis": "redis", "opensearchpy": "elasticsearch", "google.cloud.storage": "gcs", "google.cloud.firestore": "unknown", "cassandra": "unknown"})
 HTTP_VERBS = ("get", "post", "put", "patch", "delete", "head", "options")
+REST_PKGS = ("flask_restful", "flask_restx", "flask_restplus", "flask_smorest")
 MODEL_BASES = re.compile(r"\b(db\.Model|models\.Model|Model|Base|DeclarativeBase|SQLModel|Document|DynamicDocument|EmbeddedDocument)\b")
 DJANGO_USER_BASES = re.compile(r"\b(AbstractUser|AbstractBaseUser)\b")
 SCHEMA_BASES = re.compile(r"\b(BaseModel|SQLModel|Schema|FlaskForm|Form|ModelForm|Serializer|ModelSerializer|BaseSettings|TypedDict)\b")
@@ -79,6 +80,14 @@ def _include_file(idx, sf, m):
             dotted = ((mod.rstrip(".") + "." + name) if not mod.endswith(".") else mod + name) if name else mod
             return idx._py_module(sf, ".".join([dotted] + parts[k:]))
     return None
+
+
+def _ns_path(repo, args):
+    """The path of a flask-restx Namespace(name, path=...) / api.namespace(name, path=...): path=, else '/' + name."""
+    if _kwarg(args, "path"):
+        return repo.const(_kwarg(args, "path"))
+    first = re.match(r"\(\s*[rbfu]{0,2}(['\"])(.*?)\1", args or "")
+    return "/" + first.group(2) if first else None
 
 
 def _lit(text):
@@ -245,6 +254,17 @@ class _Repo:
         self.constants = {k: sorted(v)[0] for k, v in seen_const.items() if len(v) == 1}
         self._model_classes(idx)
         self.tech = self._engine()
+        self.drf_defaults = [] # [(settings file, line, permission class names)] of REST_FRAMEWORK['DEFAULT_PERMISSION_CLASSES']
+        for sf in self.files:
+            if sf.path.endswith("settings.py") or "/settings/" in sf.path:
+                m = re.search(r"['\"]DEFAULT_PERMISSION_CLASSES['\"]\s*:\s*[\[(]([^\])]*)[\])]", sf.text)
+                if m:
+                    self.drf_defaults.append((sf.path, sf.line_of_offset(m.start()), [x.strip().strip("'\"").split(".")[-1] for x in m.group(1).split(",") if x.strip()]))
+        self.ns_paths = {}     # (file, name) -> path of a flask-restx Namespace(...) built there
+        for sf in self.files:
+            if "Namespace(" in sf.text:
+                for m in re.finditer(r"^(\w+)\s*=\s*(?:\w+\.)?Namespace(\(.*)$", sf.text, re.M):
+                    self.ns_paths[(sf.path, m.group(1))] = _ns_path(self, _balanced(sf.text, sf.text.index(m.group(2), m.start()))) or ""
         # Django: which urlconfs are roots (named by ROOT_URLCONF) and which are reached through include()
         self.root_urlconfs, self.included_urlconfs = set(), set()
         for sf in self.files:
@@ -746,6 +766,13 @@ class _PyFile:
                         prefix = repo.const(_kwarg(args, "url_prefix") or _kwarg(args, "prefix")) or ""
                         facts.add("router", DET, self.ev(n), file=sf.path, local=lt, own_prefix=prefix, root=False)
                         self._deps_controls(n, args, "router", lt)
+                    elif cname in ("Api", "Namespace") and sf.bindings.get(callee.split(".")[0], "").split(":")[0] in REST_PKGS:
+                        self._rest_router(n, lt, cname, right, args)
+                    elif cname == "namespace" and callee.split(".")[0] in self.rest_apis():
+                        # flask-restx: ns = api.namespace("orders", path="/orders") creates and adds the namespace
+                        self.routers[lt] = True
+                        facts.add("router", DET, self.ev(n), file=sf.path, local=lt, own_prefix="", root=False)
+                        self._mount(n, callee.split(".")[0], lt, _ns_path(repo, args) or "")
                 if re.search(r"(SECRET|PASSWORD|API_KEY|TOKEN|PRIVATE_KEY)", lt, re.I) and right.type == "string" and looks_like_secret_literal(_lit(rt) or ""):
                     facts.add("weakness", DET, self.ev(n), file=sf.path, weakness_kind="plaintext_credentials", name=f"hard-coded {lt.split('.')[-1][:40]}")
 
@@ -799,7 +826,8 @@ class _PyFile:
             if fn is not None and fn.type == "class_definition":      # @method_decorator(csrf_exempt, name="dispatch") class V(View)
                 cname = sf.node_text(fn.child_by_field_name("name"))
                 for d in (c for c in n.children if c.type == "decorator"):
-                    self._csrf_exemption(d, sf.node_text(d)[1:].strip(), cname, handler_class=cname)
+                    self._csrf_exemption(d, self._deco_text(d), cname, handler_class=cname)
+                self._class_routes(n, fn)
                 continue
             if fn is None or fn.type != "function_definition":
                 continue
@@ -850,9 +878,13 @@ class _PyFile:
                 if self._csrf_exemption(d, dt, symbol, line=fline, handler_symbol=symbol):
                     continue
                 kind = classify_control(name, args)
-                if name.endswith("permission_classes"):
-                    kind = ("authz" if re.search(r"Admin|Owner|Permission|Staff|Role|DjangoModel", args)
-                            else "authn" if re.search(r"Authenticated", args) else None)
+                if name.split(".")[-1] == "permission_classes":      # DRF @permission_classes([...]): one control per class
+                    kind = None
+                    for pc in self._drf_list(args.strip("[]()")):
+                        pk, readonly = self.drf_permission(pc.split("(")[0])
+                        if pk and not readonly and not routes:   # *OrReadOnly classes are per-method route controls (_emit_view)
+                            controls.append(facts.add("control", DET, _ev(sf, sf.line(d)), file=sf.path, control_kind=pk, name=pc.split("(")[0][:60], scope="handler",
+                                                      handler_file=sf.path, handler_symbol=symbol))
                 if kind and routes and pos < first_route:
                     facts.add("unresolved", DET, _ev(sf, sf.line(d)), file=sf.path,
                               detail=f"@{name[:60]} in {sf.path} is listed above the route decorator of {symbol}(); the route registers the undecorated "
@@ -985,22 +1017,103 @@ class _PyFile:
                 out += self._bases_closure(hit[0], hit[1], depth + 1)
         return out
 
-    def _view_controls(self, f, cls, info, node):
-        """permission_classes / authentication_classes / decorators on a class-based view."""
-        body = "\n".join(self.idx.files[f].lines[info["start"] - 1:info["end"]])
-        ctl, anonymous = [], False
-        m = re.search(r"^\s+permission_classes\s*=\s*[\[(]([^\])]*)[\])]", body, re.M)
-        if m:
-            names = [x.strip().split(".")[-1] for x in m.group(1).split(",") if x.strip()]
-            if names and all(n == "AllowAny" for n in names):
-                anonymous = True
+    SAFE_VERBS = ("GET", "HEAD", "OPTIONS", "ANY")
+
+    @staticmethod
+    def drf_permission(name):
+        """(control kind or None, applies to unsafe methods only) for a DRF permission class name."""
+        if name == "AllowAny":
+            return None, False
+        readonly = name.endswith("OrReadOnly") or name.endswith("OrAnonReadOnly")
+        if re.search(r"Admin|Owner|Permission|Staff|Role|DjangoModel|DjangoObject", name):
+            return "authz", readonly
+        if "Authenticated" in name:
+            return "authn", readonly
+        return classify_control(name), readonly
+
+    def _drf_list(self, text):
+        return [x.strip().strip("'\"").split(".")[-1] for x in re.split(r",(?![^()]*\))", text or "") if x.strip()]
+
+    def _drf_controls(self, names, f, line):
+        """[(control id, unsafe methods only)] for DRF permission class names."""
+        out = []
+        for n in names:
+            kind, readonly = self.drf_permission(n.split("(")[0])
+            if kind:
+                out.append((self.facts.add("control", DET, _ev(self.idx.files[f], line), file=f, control_kind=kind, name=n.split("(")[0][:60], scope="route"), readonly))
+        return out
+
+    def _drf_default_controls(self):
+        """REST_FRAMEWORK['DEFAULT_PERMISSION_CLASSES']: applies to DRF views that set no permission_classes."""
+        out = []
+        for f, line, names in self.repo.drf_defaults:
             for n in names:
-                kind = "authz" if re.search(r"Admin|Owner|Permission|Staff|Role|DjangoModel", n) else ("authn" if re.search(r"IsAuthenticated|Authenticated", n) else classify_control(n))
-                if kind and n != "AllowAny":
-                    ctl.append(self.facts.add("control", DET, self.ev(node), file=self.sf.path, control_kind=kind, name=n, scope="route"))
-        if re.search(r"LoginRequiredMixin|PermissionRequiredMixin|UserPassesTestMixin", " ".join(b for b, _ in info["bases"])):
-            ctl.append(self.facts.add("control", DET, self.ev(node), file=self.sf.path, control_kind="authn", name="LoginRequiredMixin", scope="route"))
+                kind, readonly = self.drf_permission(n)
+                if kind:
+                    out.append((self.facts.add("control", DET, _ev(self.idx.files[f], line), file=f, control_kind=kind, name=f"DEFAULT_PERMISSION_CLASSES:{n}", scope="route"), readonly))
+        return out
+
+    def _class_decorators(self, f, cls):
+        """[(decorator text, line)] written on the class statement (`@method_decorator(login_required, name="dispatch")`)."""
+        node = self._class_node(f, cls)
+        if node is None or node.parent is None or node.parent.type != "decorated_definition":
+            return []
+        csf = self.idx.files[f]
+        return [(csf.node_text(next((c for c in d.named_children if c.type != "comment"), d)).lstrip("@").strip(), csf.line(d)) for d in node.parent.children if d.type == "decorator"]
+
+    def _view_controls(self, f, cls, info, node):
+        """Controls of a class-based Django / DRF view -> ([(control id, unsafe methods only)], anonymous).
+        permission_classes: the most derived class in the repository that sets it wins, replacing the DRF
+        default (an empty or AllowAny-only list makes the view anonymous). Access mixins anywhere in the
+        bases, and method_decorator(...) on the class (name="dispatch") or on its dispatch method, apply too."""
+        ctl, anonymous, perms = [], False, None
+        mro = self._class_mro(f, cls)
+        for cf, ccls in mro:
+            ci = self.idx.classes.classes[(cf, ccls)]
+            lines = self.idx.files[cf].lines[ci["start"] - 1:ci["end"]]
+            for i, l in enumerate(lines):
+                m = re.match(r"^\s+permission_classes\s*=\s*[\[(]([^\])]*)[\])]", l)
+                if m:
+                    perms = (self._drf_list(m.group(1)), cf, ci["start"] + i)
+                    break
+            if perms:
+                break
+        if perms is not None:
+            names, pf, pline = perms
+            anonymous = not names or all(n == "AllowAny" for n in names)
+            ctl += self._drf_controls(names, pf, pline)
+        elif self._is_drf_class(f, cls):
+            ctl += self._drf_default_controls()
+        mixins = {b for cf, ccls in mro for b, _g in self.idx.classes.classes[(cf, ccls)]["bases"]}
+        for mixin, kind in (("LoginRequiredMixin", "authn"), ("PermissionRequiredMixin", "authz"), ("UserPassesTestMixin", "authz")):
+            if mixin in mixins:
+                ctl.append((self.facts.add("control", DET, self.ev(node), file=self.sf.path, control_kind=kind, name=mixin, scope="route"), False))
+        for cf, ccls in mro:
+            decos = self._class_decorators(cf, ccls)
+            csf = self.idx.files[cf]
+            ci = self.idx.classes.classes[(cf, ccls)]
+            for i in range(ci["start"] - 1, ci["end"]):        # @method_decorator(X) directly above `def dispatch`
+                if re.match(r"^\s+(?:async\s+)?def\s+dispatch\s*\(", csf.lines[i]):
+                    j = i - 1
+                    while j >= ci["start"] and csf.lines[j].strip().startswith("@"):
+                        decos.append((csf.lines[j].strip().lstrip("@"), j + 1)); j -= 1
+            for text, line in decos:
+                m = re.match(r"^(?:[\w.]+\.)?method_decorator\(\s*(\[[^\]]*\]|\([^)]*\)|[\w.]+(?:\([^()]*\))?)\s*(?:,\s*name\s*=\s*['\"](\w+)['\"])?", text)
+                if not m or (m.group(2) and m.group(2) != "dispatch"):
+                    continue
+                for d in re.findall(r"[\w.]+(?:\([^()]*\))?", m.group(1).strip("[]()") if m.group(1)[:1] in "[(" else m.group(1)):
+                    name = d.split("(")[0]
+                    kind = classify_control(name.split(".")[-1], d[len(name):].strip("()"))
+                    if kind:
+                        ctl.append((self.facts.add("control", DET, _ev(csf, line), file=cf, control_kind=kind, name=name[:60], scope="route"), False))
         return ctl, anonymous
+
+    def _is_drf_class(self, f, cls):
+        return any(re.search(r"APIView$|ViewSet$|ViewSetMixin$", b) for b in self._bases_closure(f, cls))
+
+    @classmethod
+    def _for_verb(cls, ctl, verb):
+        return [c for c, readonly in ctl if not (readonly and verb in cls.SAFE_VERBS)]
 
     GENERIC_METHODS = [("ListCreate", ("GET", "POST")), ("RetrieveUpdateDestroy", ("GET", "PUT", "PATCH", "DELETE")), ("RetrieveUpdate", ("GET", "PUT", "PATCH")),
                        ("RetrieveDestroy", ("GET", "DELETE")), ("List", ("GET",)), ("Create", ("POST",)), ("Retrieve", ("GET",)), ("Update", ("PUT", "PATCH")), ("Destroy", ("DELETE",)),
@@ -1008,11 +1121,39 @@ class _PyFile:
                        ("DeleteView", ("GET", "POST")), ("FormView", ("GET", "POST")), ("RedirectView", ("GET",))]
     VERB_METHODS = {"get": "GET", "post": "POST", "put": "PUT", "patch": "PATCH", "delete": "DELETE", "head": "HEAD"}
 
+    def _function_view(self, ref):
+        """(methods from @api_view, permission_classes names or None, is a DRF view) of a function view."""
+        hit = self._function_def(ref)
+        if not hit:
+            return None
+        tf, line = hit
+        decos, j = [], line - 2
+        while j >= 0 and tf.lines[j].strip().startswith(("@", "#")):
+            decos.append(tf.lines[j].strip()); j -= 1
+        text = " ".join(decos)
+        api = re.search(r"@(?:[\w.]+\.)?api_view\(\s*(?:http_method_names\s*=\s*)?[\[(]([^\])]*)", text)
+        api_bare = re.search(r"@(?:[\w.]+\.)?api_view\b", text)
+        perms = re.search(r"@(?:[\w.]+\.)?permission_classes\(\s*[\[(]([^\])]*)[\])]", text)
+        methods = [x.upper() for x in re.findall(r"['\"](\w+)['\"]", api.group(1))] if api else (["GET"] if api_bare else [])
+        return methods, (self._drf_list(perms.group(1)) if perms else None), bool(api_bare)
+
     def _emit_view(self, node, route, ref, prefix_router="urlpatterns"):
-        """One entry point per HTTP method a view handles; function views stay ANY."""
+        """One entry point per HTTP method a view handles; function views stay ANY unless @api_view lists methods."""
         hit = self._view_class(ref)
         if not hit:
-            self.facts.add("entry_point", DET, self.ev(node), file=self.sf.path, protocol="http", method="ANY", path=route, router=prefix_router, route_controls=[], handler_ref=ref[:120])
+            fv = self._function_view(ref)
+            methods, ctl, anon = ["ANY"], [], False
+            if fv:
+                methods = fv[0] or ["ANY"]
+                if fv[2] and fv[1] is None:
+                    ctl = self._drf_default_controls()       # @api_view without @permission_classes: the DRF default
+                elif fv[1] is not None:                     # @permission_classes replaces the default; its classes are handler
+                    anon = not fv[1] or all(n == "AllowAny" for n in fv[1])     # controls of the function, *OrReadOnly ones per method here
+                    tf, line = self._function_def(ref)
+                    ctl = self._drf_controls([n for n in fv[1] if self.drf_permission(n)[1]], tf.path, line)
+            for v in methods:
+                self.facts.add("entry_point", DET, self.ev(node), file=self.sf.path, protocol="http", method=v, path=route, router=prefix_router, route_controls=self._for_verb(ctl, v),
+                               handler_ref=ref[:120], **({"anonymous": True} if anon else {}))
             return
         f, cls, info = hit
         methods = self._class_methods(f, cls, info)
@@ -1026,9 +1167,11 @@ class _PyFile:
                     break
         for v, sym in out or [("ANY", f"{cls}.dispatch")]:
             attrs = dict(handler_file=f, handler_symbol=sym) if sym.split(".")[-1] in methods else dict(handler_scope="class", handler_file=f, handler_class=cls)
-            self.facts.add("entry_point", DET, self.ev(node), file=self.sf.path, protocol="http", method=v, path=route, router=prefix_router, route_controls=ctl,
+            self.facts.add("entry_point", DET, self.ev(node), file=self.sf.path, protocol="http", method=v, path=route, router=prefix_router, route_controls=self._for_verb(ctl, v),
                            **attrs, **({"anonymous": True} if anon else {}))
 
+    VIEWSET_HOOKS = {"list": ("get_queryset",), "retrieve": ("get_object", "get_queryset"), "create": ("perform_create",), "update": ("perform_update",),
+                     "partial_update": ("perform_update",), "destroy": ("perform_destroy",)}
     VIEWSET_ACTIONS = [("list", "GET", False), ("create", "POST", False), ("retrieve", "GET", True), ("update", "PUT", True), ("partial_update", "PATCH", True), ("destroy", "DELETE", True)]
 
     def _emit_viewset(self, node, prefix, ref):
@@ -1051,9 +1194,10 @@ class _PyFile:
         for a, verb, detail in self.VIEWSET_ACTIONS:
             if a in acts:
                 path = f"/{base}/{{pk}}" if detail else f"/{base}"
-                h = dict(handler_file=f, handler_symbol=f"{cls}.{a}") if a in methods else dict(handler_scope="class", handler_file=f, handler_class=cls)
+                hook = next((x for x in (a,) + self.VIEWSET_HOOKS[a] if x in methods), None)     # an inherited action runs the hooks the class overrides
+                h = dict(handler_file=f, handler_symbol=f"{cls}.{hook}") if hook else dict(handler_scope="class", handler_file=f, handler_class=cls)
                 self.facts.add("entry_point", DET, self.ev(node), file=self.sf.path, protocol="http", method=verb, path=path, router="urlpatterns",
-                               route_controls=ctl, **h, **({"anonymous": True} if anon else {}))
+                               route_controls=self._for_verb(ctl, verb), **h, **({"anonymous": True} if anon else {}))
         text = self.idx.files[f].lines
         for i in range(info["start"] - 1, info["end"]):
             m = re.match(r"\s*@action\((.*)\)\s*$", text[i])
@@ -1069,26 +1213,10 @@ class _PyFile:
             path = f"/{base}/{{pk}}/{seg}" if detail else f"/{base}/{seg}"
             for v in verbs:
                 self.facts.add("entry_point", DET, self.ev(node), file=self.sf.path, protocol="http", method=v.upper(), path=path, router="urlpatterns",
-                               route_controls=ctl, handler_file=f, handler_symbol=f"{cls}.{dm.group(1)}", **({"anonymous": True} if anon else {}))
-
-    def _drf_defaults(self):
-        """REST_FRAMEWORK['DEFAULT_PERMISSION_CLASSES'] in settings: a service-wide control."""
-        sf = self.sf
-        if not sf.path.endswith("settings.py") and "/settings/" not in sf.path:
-            return
-        m = re.search(r"['\"]DEFAULT_PERMISSION_CLASSES['\"]\s*:\s*[\[(]([^\])]*)[\])]", sf.text)
-        if not m:
-            return
-        names = [x.strip().strip("'\"").split(".")[-1] for x in m.group(1).split(",") if x.strip()]
-        for n in names:
-            if n == "AllowAny":
-                continue
-            kind = "authz" if re.search(r"Admin|Owner|Permission|Staff|Role|DjangoModel", n) and "Authenticated" not in n else "authn"
-            self.facts.add("control", DET, _ev(sf, sf.line_of_offset(m.start())), file=sf.path, control_kind=kind, name=f"DEFAULT_PERMISSION_CLASSES:{n}", scope="service")
+                               route_controls=self._for_verb(ctl, v.upper()), handler_file=f, handler_symbol=f"{cls}.{dm.group(1)}", **({"anonymous": True} if anon else {}))
 
     def _django_urls(self):
         sf, facts = self.sf, self.facts
-        self._drf_defaults()
         if not re.search(r"^urlpatterns\s*(\+)?=", sf.text, re.M):
             return
         repo = self.repo
@@ -1333,19 +1461,32 @@ class _PyFile:
             if not re.search(r"\b(origins|resources)\s*=", argtext) or re.search(r"origins\s*=\s*['\"]\*['\"]", argtext):
                 facts.add("weakness", DET, self.ev(n), file=sf.path, weakness_kind="permissive_cors", name="flask-cors with all origins")
             return
-        if op in ("add_resource", "add_url_rule") and len(nargs) >= 2:
-            a0, a1 = sf.node_text(nargs[0]), sf.node_text(nargs[1])
-            path = _lit(a1) if op == "add_resource" else _lit(a0)
-            view = a0 if op == "add_resource" else (_kwarg(argtext, "view_func") or (sf.node_text(nargs[2]) if len(nargs) > 2 else None))
+        if op == "add_namespace" and nargs and nargs[0].type in ("identifier", "attribute"):
+            # flask-restx: the path given here, else the namespace's own path, prefixes its resources
+            path = _kwarg(argtext, "path") or (sf.node_text(nargs[1]) if len(nargs) > 1 and nargs[1].type != "keyword_argument" else None)
+            self._mount(n, recv.split(".")[-1], sf.node_text(nargs[0]), repo.const(path) if path else None)
+            return
+        if op == "init_app" and nargs and recv.split(".")[-1] in self.rest_apis():
+            self._mount(n, sf.node_text(nargs[0]).split(".")[-1], recv.split(".")[-1], "")      # api = Api(); api.init_app(app)
+            return
+        if op == "add_resource" and len(nargs) >= 2:
+            view = sf.node_text(nargs[0])
+            paths = [p for a in nargs[1:] if a.type != "keyword_argument" for p in [repo.const(sf.node_text(a))] if p is not None]
+            hit = self._view_class(view)
+            if paths and hit:
+                self._emit_resource(n, self.ev(n), paths, recv.split(".")[-1], hit[0], hit[1])
+            return
+        if op == "add_url_rule" and len(nargs) >= 2:
+            path = _lit(sf.node_text(nargs[0]))
+            view = _kwarg(argtext, "view_func") or (sf.node_text(nargs[2]) if len(nargs) > 2 else None)
             if path is not None and view:
-                rfile, rlocal = self.router_key(recv.split(".")[-1])
-                if op == "add_resource":
-                    vfile = self.idx.resolve_symbol(sf, sf.bindings[view])[0] if view in sf.bindings else sf.path
-                    for meth in HTTP_VERBS:
-                        if vfile and (vfile, f"{view}.{meth}") in {(k[0], f"{k[1]}.{meth}") for k in self.idx.classes.classes if k[0] == vfile and k[1] == view} and re.search(r"def\s+" + meth + r"\s*\(", self.idx.files[vfile].text):
-                            facts.add("entry_point", DET, self.ev(n), file=sf.path, protocol="http", method=meth.upper(), path=path, router=rlocal, router_file=rfile, route_controls=[], handler_file=vfile, handler_symbol=f"{view}.{meth}")
+                ref = re.sub(r"\.as_view\(.*$", "", view, flags=re.S)
+                hit = self._view_class(ref) if ".as_view(" in view else None
+                if hit:                                         # MethodView / View class: one entry point per verb it defines
+                    self._emit_resource(n, self.ev(n), [path], recv.split(".")[-1], hit[0], hit[1])
                 else:
-                    facts.add("entry_point", DET, self.ev(n), file=sf.path, protocol="http", method="ANY", path=path, router=rlocal, router_file=rfile, route_controls=[], handler_ref=re.sub(r"\.as_view\(.*$", "", view, flags=re.S)[:120])
+                    rfile, rlocal = self.router_key(recv.split(".")[-1])
+                    facts.add("entry_point", DET, self.ev(n), file=sf.path, protocol="http", method="ANY", path=path, router=rlocal, router_file=rfile, route_controls=[], handler_ref=ref[:120])
             return
         if (op == "run" and recv.split(".")[-1] in self.routers) or ftxt == "uvicorn.run":
             facts.add("listener", DET, self.ev(n), file=sf.path, port=(_kwarg(argtext, "port") or "?")[:40], tls=bool(re.search(r"ssl_(context|keyfile|certfile)", argtext)))
@@ -1413,6 +1554,12 @@ class _PyFile:
                     facts.add("store_access", DET, self.ev(n), file=sf.path, technology=svc, operation="client_init", package="boto3")
                     return
                 name = f"AWS {svc.upper()}"
+            chained = re.match(r"^\w+\.(?:client|resource)\(['\"]([\w-]+)['\"]", ftxt) if sdk in ("boto3", "botocore") and len(members) > 1 else None
+            if chained:                                 # boto3.client("s3").put_object(...): a call on the client just built
+                if chained.group(1) in ("s3", "dynamodb", "sqs"):
+                    self._emit_store(n, chained.group(1), "write" if WRITE_RX.match(op) or op.startswith(("put", "upload", "delete", "send")) else "read", None, op)
+                    return
+                name = f"AWS {chained.group(1).upper()}"
             facts.add("outbound_call", DET, self.ev(n), file=sf.path, protocol="smtp" if "SMTP" in name else "https", operation=".".join(members)[:60], sdk_service=name, host=host, entity_kind=kind, package=sdk)
             return
         if op == "send" and re.search(r"(^|\.)mail$", recv) and any(s.startswith("flask_mail") for s in self.specs | {sp for f in repo.files for sp in [v.split(":")[0] for v in f.bindings.values()]}):
@@ -1420,6 +1567,145 @@ class _PyFile:
             return
         # ---- data stores
         self._store_call(n, ftxt, parts, root, members, op, recv, argtext, nargs)
+
+    # ------------------------------------------------------------------ Flask-RESTful / RESTX / smorest resources and MethodView
+    def _rest_router(self, n, lt, cname, right, args):
+        """Api(app_or_blueprint, prefix=..., decorators=[...]) serves its resources under that object;
+        a RESTX Namespace is a router whose path is applied where add_namespace() mounts it."""
+        sf, facts, repo = self.sf, self.facts, self.repo
+        self.routers[lt] = "restful" if cname == "Api" else True
+        if cname == "Namespace":
+            facts.add("router", DET, self.ev(n), file=sf.path, local=lt, own_prefix="", root=False)
+            return
+        facts.add("router", DET, self.ev(n), file=sf.path, local=lt, own_prefix=repo.const(_kwarg(args, "prefix")) or "", root=False)
+        an = right.child_by_field_name("arguments")
+        pos = [a for a in (an.named_children if an is not None else []) if a.type in ("identifier", "attribute")]
+        target = sf.node_text(pos[0]) if pos else _kwarg(args, "app")
+        if target and re.match(r"^[\w.]+$", target):
+            self._mount(n, target.split(".")[-1], lt, "")
+        for d in re.findall(r"[\w.]+(?:\([^()]*\))?", (_kwarg_nested(args, "decorators") or "").strip("[]()")):    # wraps every resource
+            name = d.split("(")[0]
+            kind = classify_control(name.split(".")[-1], d[len(name):].strip("()"))
+            if kind:
+                facts.add("control", DET, self.ev(n), file=sf.path, control_kind=kind, name=name[:60], scope="router", router=lt, router_file=sf.path, ordered=False)
+
+    def rest_apis(self):
+        """Names bound to a Flask-RESTful / RESTX / smorest Api here: built in this file or imported from a file that builds one."""
+        if not hasattr(self, "_rest_apis"):
+            out = {l for l, v in self.routers.items() if v == "restful"}
+            for local, spec in sorted(self.sf.bindings.items()):
+                f, sym = self.idx.resolve_symbol(self.sf, spec)
+                if f and f in self.idx.files and sym and re.search(r"^\s*" + re.escape(sym) + r"\s*=\s*(?:\w+\.)*Api\(", self.idx.files[f].text, re.M):
+                    out.add(local)
+            self._rest_apis = out
+        return self._rest_apis | {l for l, v in self.routers.items() if v == "restful"}
+
+    def _class_node(self, f, cls):
+        info = self.idx.classes.classes.get((f, cls))
+        csf = self.idx.files.get(f)
+        if info is None or csf is None:
+            return None
+        return next((c for c in walk(csf.tree.root_node) if c.type == "class_definition" and csf.line(c) == info["start"]
+                     and csf.node_text(c.child_by_field_name("name")) == cls), None)
+
+    def _class_mro(self, f, cls, depth=0, seen=None):
+        """[(file, class)] for a class and its base classes declared in the repository, most derived first."""
+        seen = set() if seen is None else seen
+        if (f, cls) in seen or depth > 6 or (f, cls) not in self.idx.classes.classes:
+            return []
+        seen.add((f, cls))
+        out = [(f, cls)]
+        for b, _g in self.idx.classes.classes[(f, cls)]["bases"]:
+            hit = self.repo.resolve_base(f, b)
+            if hit:
+                out += self._class_mro(hit[0], hit[1], depth + 1, seen)
+        return out
+
+    def _class_members(self, f, cls):
+        """(methods defined directly in the class body, {attribute: {verb or '*': [(decorator text, line)]}})
+        for `method_decorators` (Flask-RESTful) and `decorators` (MethodView, RESTX) class attributes."""
+        node = self._class_node(f, cls)
+        csf = self.idx.files[f]
+        methods, decos = {}, {}
+        body = node.child_by_field_name("body") if node is not None else None
+        for st in (body.named_children if body is not None else ()):
+            d = st.child_by_field_name("definition") if st.type == "decorated_definition" else st
+            if d is not None and d.type == "function_definition":
+                methods[csf.node_text(d.child_by_field_name("name"))] = csf.line(d)
+            a = st.named_children[0] if st.type == "expression_statement" and st.named_children else None
+            if a is None or a.type != "assignment" or a.child_by_field_name("right") is None:
+                continue
+            attr = csf.node_text(a.child_by_field_name("left"))
+            if attr not in ("method_decorators", "decorators"):
+                continue
+            right = a.child_by_field_name("right")
+            items = lambda v: v.named_children if v.type in ("list", "tuple", "set") else [v]
+            mine = decos.setdefault(attr, {})
+            if right.type == "dictionary":           # {'get': [login_required], 'post': admin_required}
+                for pair in (x for x in right.named_children if x.type == "pair"):
+                    verb = (_lit(csf.node_text(pair.child_by_field_name("key"))) or "").lower()
+                    mine.setdefault(verb, []).extend((csf.node_text(x), csf.line(x)) for x in items(pair.child_by_field_name("value")))
+            else:
+                mine.setdefault("*", []).extend((csf.node_text(x), csf.line(x)) for x in items(right))
+        return methods, decos
+
+    def _resource_verbs(self, f, cls):
+        """({verb: (handler file, Class.verb)}, {verb or '*': [control ids]}) for a class-based resource or
+        MethodView: verbs the class or a repository base defines, controls from the most derived
+        `method_decorators` / `decorators` (a class attribute shadows the inherited one)."""
+        verbs, ctl, seen_attr = {}, {}, set()
+        for cf, ccls in self._class_mro(f, cls):
+            methods, decos = self._class_members(cf, ccls)
+            for meth in HTTP_VERBS:
+                if meth in methods:
+                    verbs.setdefault(meth, (cf, f"{ccls}.{meth}"))
+            for attr, by_verb in sorted(decos.items()):
+                if attr in seen_attr:
+                    continue
+                seen_attr.add(attr)
+                for verb, ds in sorted(by_verb.items()):
+                    for text, line in ds:
+                        name = text.split("(")[0]
+                        kind = classify_control(name.split(".")[-1], text[len(name):].strip("()"))
+                        if kind:
+                            ctl.setdefault(verb, []).append(self.facts.add("control", DET, _ev(self.idx.files[cf], line), file=cf, control_kind=kind, name=name[:60], scope="route"))
+        return verbs, ctl
+
+    def _emit_resource(self, node, ev, paths, local, f, cls, extra_controls=()):
+        """One entry point per path and per HTTP verb of a class-based resource; ANY on the class when it defines none."""
+        rfile, rlocal = self.router_key(local)
+        verbs, ctl = self._resource_verbs(f, cls)
+        for path in paths:
+            if not verbs:
+                self.facts.add("entry_point", DET, ev, file=self.sf.path, protocol="http", method="ANY", path=path, router=rlocal, router_file=rfile,
+                               route_controls=list(extra_controls) + ctl.get("*", []), handler_scope="class", handler_file=f, handler_class=cls)
+            for meth, (hf, hsym) in sorted(verbs.items(), key=lambda kv: HTTP_VERBS.index(kv[0])):
+                self.facts.add("entry_point", DET, ev, file=self.sf.path, protocol="http", method=meth.upper(), path=path, router=rlocal, router_file=rfile,
+                               route_controls=list(extra_controls) + ctl.get("*", []) + ctl.get(meth, []), handler_file=hf, handler_symbol=hsym)
+
+    def _class_routes(self, n, cdef):
+        """@ns.route(path) / @blp.route(path) / @api.resource(path) on a Resource or MethodView class."""
+        sf, facts = self.sf, self.facts
+        cls = sf.node_text(cdef.child_by_field_name("name"))
+        if (sf.path, cls) not in self.idx.classes.classes:
+            return
+        routes, class_ctl = [], []
+        for d in (c for c in n.children if c.type == "decorator"):
+            dt = self._deco_text(d)
+            m = re.match(r"^([\w.]+)\.(route|resource)\s*\((.*)\)\s*$", dt, re.S)
+            if m and ("." not in m.group(1) or m.group(1).split(".")[-1] in ("bp", "app", "router", "blueprint", "api", "ns", "blp")):
+                positional = re.split(r",\s*\w+\s*=", m.group(3))[0]
+                paths = [x.group(2) for x in re.finditer(r"(" + STRING_RX + r")(.*?)\1", positional, re.S)]
+                if paths:
+                    routes.append((m.group(1).split(".")[-1], paths, d))
+                continue
+            name = dt.split("(")[0]
+            kind = classify_control(name.split(".")[-1], dt[len(name):].strip("()"))
+            if kind:
+                class_ctl.append(facts.add("control", DET, _ev(sf, sf.line(d)), file=sf.path, control_kind=kind, name=name[:60], scope="route"))
+        info = self.idx.classes.classes[(sf.path, cls)]
+        for local, paths, d in routes:
+            self._emit_resource(d, _ev(sf, sf.line(d), info["end"]), paths, local, sf.path, cls, class_ctl)
 
     def _mount(self, node, parent, child_expr, prefix):
         sf = self.sf
@@ -1450,6 +1736,8 @@ class _PyFile:
         else:
             cfile, clocal = sf.path, child_expr.split(".")[-1]
         if cfile:
+            if prefix is None:          # add_namespace(ns) without a path: the namespace's own path
+                prefix = self.repo.ns_paths.get((cfile, clocal), "")
             pfile, plocal = self.router_key(parent)
             self.facts.add("router_mount", DET, self.ev(node), file=pfile if pfile != sf.path else sf.path, parent=plocal, prefix=prefix, child_file=cfile, child_local=clocal)
             return cfile, clocal

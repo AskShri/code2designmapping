@@ -136,7 +136,7 @@ def test_optional_and_django_permission_decorators():
     ir = model(fx("dj_staff_decorators"))
     c = controls(ir)
     assert c["ANY /staff"] == [("authz", "staff_member_required", False)] and c["ANY /su"] == [("authz", "user_passes_test", False)]
-    assert [k for k, _n, _c in c["ANY /drfadmin"]] == ["authz"] and [k for k, _n, _c in c["ANY /drfauth"]] == ["authn"]
+    assert c["GET /drfadmin"] == [("authz", "IsAdminUser", False)] and c["GET /drfauth"] == [("authn", "IsAuthenticated", False)]   # @api_view(["GET"])
     assert c["ANY /li"] == [("authn", "login_required", False)]
     assert unauth(ir) == []
     assert classify_control("admin_required") == "authz" and classify_control("require_admin") == "authz"
@@ -284,3 +284,66 @@ def test_store_and_sdk_clients_imported_from_another_module():
     assert "AWS SDK" not in {e["name"] for e in single["entities"]}
     mod = by_route(model(fx("clients_module_import")))          # import svc.clients as c; from svc import clients
     assert mod["GET /cart/{uid}"][2] == ["Redis: cart:*"] and mod["POST /mail"][2] == ["AWS SES"]
+
+
+# ---------------------------------------------------------------- python#5, python#7(a,f), python#8: class-based Flask resources
+def test_flask_restful_resources_verbs_urls_prefix_and_method_decorators():
+    ir = model(fx("flask_restful"))
+    c = controls(ir)
+    assert set(c) == {"GET /api/users/{user_id}", "PUT /api/users/{user_id}", "GET /api/users", "POST /api/users", "GET /api/people", "POST /api/people"}
+    assert c["GET /api/users/{user_id}"] == c["PUT /api/users/{user_id}"] == [("authn", "login_required", False)]
+    assert all(c[k] == [] for k in ("GET /api/users", "POST /api/users", "GET /api/people", "POST /api/people"))
+    assert not any("not mounted" in g["detail"] for g in ir["gaps"])
+    v2 = by_route(model(fx("flask_restful_v2")))      # Api(app, prefix="/v1", decorators=[auth.login_required])
+    assert set(v2) == {"GET /v1/ping", "GET /v1/todos/{todo_id}", "DELETE /v1/todos/{todo_id}"} and all(v[1] == ["authn"] for v in v2.values())
+    v1 = by_route(model(fx("flask_restful_v1")))      # method_decorators = [] on a subclass shadows the protected base
+    assert v1["POST /v2/login"][1] == [] and v1["GET /v2/items"][1] == ["authn"] and v1["DELETE /v2/items/{item_id}"][1] == ["authz"]
+
+
+def test_flask_methodview_and_resource_registered_by_rule():
+    r = by_route(model(fx("flask_methodview")))
+    assert set(r) == {"GET /v/users/{user_id}", "DELETE /v/users/{user_id}", "GET /r/users/{user_id}"}
+    assert all(v[1] == ["authn"] and v[2] == ["Postgres: users"] for v in r.values())
+
+
+def test_flask_restx_and_smorest_class_decorated_resources():
+    for name in ("flask_restx", "flask_restx_add_resource"):
+        ir = model(fx(name))
+        c = controls(ir)
+        r = by_route(ir)
+        assert set(r) == {"GET /x/orders", "POST /x/orders", "GET /x/orders/{oid}"}, name
+        assert c["GET /x/orders"] == c["GET /x/orders/{oid}"] == [("authn", "jwt_required", False)] and c["POST /x/orders"] == []
+        assert all(v[2] == ["Postgres: orders"] for v in r.values())
+    sm = by_route(model(fx("flask_smorest")))
+    assert set(sm) == {"GET /pets"} and sm["GET /pets"][2] == ["Postgres: pets"]
+
+
+# ---------------------------------------------------------------- python#6, python#7(b-d), coverage-real#4: DRF and Django class-based views
+def test_drf_defaults_apply_to_drf_views_only_and_view_permissions_replace_them():
+    ir = model(fx("drf_attribution"))
+    c = controls(ir)
+    r = by_route(ir)
+    assert c["ANY /hook"] == [] and "ANY /hook" in unauth(ir)                      # plain Django view
+    assert c["GET /openfn"] == [] and "ANY /openfn" not in c                       # @api_view(["GET"]) @permission_classes([AllowAny])
+    assert c["POST /adminfn"] == [("authz", "IsAdminUser", False)]
+    assert c["GET /nobody"] == [] and c["GET /feed"] == []
+    assert c["GET /api/orders"] == [("authn", "DEFAULT_PERMISSION_CLASSES:IsAuthenticated", False)]
+    assert r["POST /api/orders/{pk}/ship"][2] == ["S3"]
+
+
+def test_django_class_view_mixins_method_decorator_and_inherited_permissions():
+    c = controls(model(fx("dj_cbv")))
+    assert c["POST /edit/{pk}"] == [("authz", "PermissionRequiredMixin", False)]
+    assert c["GET /inherited"] == [("authn", "LoginRequiredMixin", False)]
+    assert c["GET /decorated"] == [("authn", "login_required", False)]
+    assert c["GET /stats"] == [("authz", "IsAdminUser", False)]
+
+
+def test_drf_read_only_permissions_and_regex_routes():
+    ir = model(fx("drf_remaining"))
+    c = controls(ir)
+    assert {"GET /api/orders/{order_id}", "DELETE /api/orders/{order_id}"} <= set(c)
+    assert not any("(?P" in k or "/?" in k for k in c)
+    assert c["DELETE /api/orders/{order_id}"] == [("authn", "IsAuthenticatedOrReadOnly", False)] and c["GET /api/orders/{order_id}"] == []
+    assert "Postgres: shop_order" in _store_names(ir) and by_route(ir)["GET /api/orders/{order_id}"][2] == ["Postgres: shop_order"]
+    assert {"GET /api/products", "POST /api/products", "GET /api/products/{pk}", "PUT /api/products/{pk}", "PATCH /api/products/{pk}", "DELETE /api/products/{pk}"} <= set(c)

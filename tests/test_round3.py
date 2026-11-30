@@ -12,7 +12,7 @@ def test_drf_viewsets_views_and_permissions():
             "DELETE /api/posts/{pk}", "POST /api/posts/{pk}/publish", "GET /api/health", "GET /api/stats"} == set(r)
     assert r["GET /api/posts"][1] == ["authn"]                  # DEFAULT_PERMISSION_CLASSES
     assert r["GET /api/health"][1] == []                        # AllowAny
-    assert r["GET /api/stats"][1] == ["authn", "authz"]         # IsAdminUser on top of the default
+    assert r["GET /api/stats"][1] == ["authz"]                 # IsAdminUser replaces the default (DRF semantics)
     assert all(v[2] == ["Postgres: blog_post"] for k, v in r.items() if "posts" in k)   # Django default table <app>_<model>
 
 
