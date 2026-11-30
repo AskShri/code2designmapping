@@ -1,12 +1,18 @@
 """Java detector: Spring MVC/WebFlux controllers (class-level and method mappings, multi-path and
-bare mappings), @ModelAttribute pre-handlers as call edges, method security annotations and the
-Spring Security filter chain as controls, Spring Data repositories resolved to entity tables,
+bare mappings, mappings declared on an interface and served by its implementation), WebFlux/WebMvc.fn
+functional routes (route()/andRoute()/RouterFunctions.route().GET()), JAX-RS resources (@Path,
+@GET.., @ApplicationPath), @ModelAttribute pre-handlers as call edges, method security annotations
+(argument-aware: permitAll()/true/anonymous enforce nothing, and a method-level one replaces the
+class-level one of its family) and the Spring Security filter chain as controls, Feign and
+@HttpExchange client interfaces as outbound calls, Spring Data repositories resolved to entity tables
+(@Query/@Modifying decide read or write), MyBatis mappers (annotation SQL and XML mapper files),
 JdbcTemplate and EntityManager access, JPA entities as schemas, grpc-java, message listeners,
 outbound HTTP, secrets and weaknesses, and datasource engines from application properties.
-Coverage statement: annotation literals only; security path matchers are not evaluated (the filter
-chain is reported as a conditional control)."""
+Coverage statement: annotation literals only; functional-route nest()/path() prefixes are not
+applied (an unresolved fact says so)."""
 import os, re
 from ..model import classify_control, is_secret_name, evidence, text_evidence
+from ..index import IGNORE_DIRS
 from .common import sql_operation, sql_table, host_of_url, is_local, grpc_service_name, looks_like_secret_literal
 
 DET = "java@0.5"
@@ -22,12 +28,82 @@ SDK_IMPORTS = [("com.stripe", ("Stripe API", "api.stripe.com", "system")), ("com
 JDBC_TECH = [("postgresql", "postgres"), ("mysql", "mysql"), ("mariadb", "mysql"), ("sqlserver", "mssql"), ("sqlite", "sqlite"), ("oracle", "sql"), ("h2", "sql"), ("hsqldb", "sql"), ("mongodb", "mongodb")]
 
 
-SEC_RULE_RX = (r"\.(?:requestMatchers|antMatchers|mvcMatchers|pathMatchers|regexMatchers)\(((?:[^()]|\([^()]*\))*)\)\s*\.(permitAll|authenticated|fullyAuthenticated|hasRole|hasAnyRole|hasAuthority|hasAnyAuthority|access|denyAll|anonymous)\b"
+SEC_RULE_RX = (r"\.(?:requestMatchers|antMatchers|mvcMatchers|pathMatchers|regexMatchers)\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)\s*\.(permitAll|authenticated|fullyAuthenticated|hasRole|hasAnyRole|hasAuthority|hasAnyAuthority|access|denyAll|anonymous)\b"
                r"|\.(?:anyRequest|anyExchange)\(\)\s*\.(\w+)")
+
+
+# method-security and related annotations; group 2 is the argument text (string literals are kept whole,
+# so parentheses inside a SpEL expression do not end the match)
+SEC_ANN_RX = re.compile(r"@(PreAuthorize|Secured|RolesAllowed|PermitAll|DenyAll|CrossOrigin|RateLimiter)\b(?:\s*\(((?:\"(?:[^\"\\]|\\.)*\"|[^()\"])*)\))?")
+# a method-level annotation replaces the class-level one of the same family (Spring method security)
+SEC_FAMILY = {"PreAuthorize": "prepost", "Secured": "secured", "RolesAllowed": "jsr250", "PermitAll": "jsr250", "DenyAll": "jsr250"}
+JAXRS_PATH_RX = re.compile(r"@Path\(\s*(?:value\s*=\s*)?\"([^\"]*)\"")
+JAXRS_VERB_RX = re.compile(r"@(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\b(?!\s*\()")
+CLIENT_ANN_RX = re.compile(r"@(FeignClient|HttpExchange)\b\s*(?:\(((?:[^()]|\([^()]*\))*)\))?")
+MYBATIS_SQL_RX = re.compile(r"@(Select|Insert|Update|Delete)\s*\(\s*(?:value\s*=\s*)?\{?\s*((?:\"(?:[^\"\\]|\\.)*\"\s*\+?\s*,?\s*)+)")
 
 
 def _ev(sf, s, e=None, symbol=None):
     return evidence(sf, s, e, DET, symbol)
+
+
+def _open_annotation(name, args):
+    """True when a method-security annotation lets every caller through: @PermitAll,
+    @PreAuthorize("permitAll()") / ("true"), @Secured("IS_AUTHENTICATED_ANONYMOUSLY")."""
+    if name == "PermitAll":
+        return True
+    vals = re.findall(r"\"((?:[^\"\\]|\\.)*)\"", args or "")
+    if name == "PreAuthorize":
+        return len(vals) == 1 and bool(re.fullmatch(r"\s*(permitAll(\(\))?|true)\s*", vals[0]))
+    if name == "Secured":
+        return any(v.strip() in ("IS_AUTHENTICATED_ANONYMOUSLY", "ROLE_ANONYMOUS") for v in vals)
+    return False
+
+
+def _security(text, skip=("RateLimiter",)):
+    """-> ([(kind, name, family)], {families opened}) for the security annotations in `text`."""
+    ctl, opened = [], set()
+    for a in SEC_ANN_RX.finditer(text):
+        name = a.group(1)
+        if name in skip:
+            continue
+        if _open_annotation(name, a.group(2)):
+            opened.add(SEC_FAMILY[name])
+            continue
+        kind = "authz" if name == "DenyAll" else classify_control(name)
+        if kind:
+            ctl.append((kind, "@" + name, SEC_FAMILY.get(name)))
+    return ctl, opened
+
+
+def _decl_line(lines, info, cls):
+    """Line of `class|interface|record|enum Name` inside a class node (which starts at its annotations)."""
+    rx = re.compile(r"\b(?:class|interface|record|enum)\s+" + re.escape(cls) + r"\b")
+    return next((j for j in range(info["start"], min(info["end"], info["start"] + 40) + 1) if rx.search(lines[j - 1])), info["start"])
+
+
+def _annotated_methods(lines, start, end):
+    """[(method name, annotation text, line of the annotation block, signature line)] in lines start..end."""
+    out, block, top, depth = [], [], None, 0
+    for j in range(start, end + 1):
+        st = lines[j - 1].strip()
+        if depth > 0 or st.startswith("@"):
+            if not block:
+                top = j
+            block.append(st)
+            depth = max(0, depth + st.count("(") - st.count(")"))
+            if depth == 0 and not re.fullmatch(r"(@[\w.]+(\s*\(.*\))?\s*)+", st) and re.search(r"\b(\w+)\s*\(", re.sub(r"@[\w.]+(\s*\([^()]*\))?", "", st)):
+                m = re.search(r"\b(\w+)\s*\(", re.sub(r"@[\w.]+(\s*\([^()]*\))?", "", st))
+                out.append((m.group(1), "\n".join(block), top, j)); block = []
+            continue
+        if not st or st.startswith(("//", "*", "/*")):
+            continue
+        if block:
+            m = re.search(r"\b(\w+)\s*\(", st)
+            if m and not re.match(r"(?:class|interface|record|enum)\b", st) and " class " not in f" {st} ":
+                out.append((m.group(1), "\n".join(block), top, j))
+            block = []
+    return out
 
 
 def _paths(args):
@@ -48,6 +124,21 @@ class _Repo:
         C = idx.classes
         self.entities = {}     # entity class -> (table, file, line, end, tech kind)
         self.repos = {}        # repository type -> entity class
+        self.repo_ops = {}     # (repository type, method) -> read | write from @Modifying / @Query
+        self.mappers = {}      # MyBatis mapper interface -> {method: (operation, table)}
+        self.class_ann = {}    # (file, cls) -> annotation text before the declaration
+        self.ifaces = set()    # (file, cls) declared as interfaces
+        self.variants = set()  # routers already emitted for handlers that lift a class-level control
+        self.mapper_fqn = {}   # fully qualified mapper interface name -> simple name
+        mapper_pkgs = sorted({m.group(1) for sf in self.files for m in re.finditer(r"@MapperScan\(\s*(?:basePackages\s*=\s*|value\s*=\s*)?\{?\s*\"([\w.]+)\"", sf.text)})
+        for (f, cls), info in sorted(C.classes.items()):
+            sf = idx.files.get(f)
+            if sf is None or sf.lang != "java" or sf.is_test:
+                continue
+            decl = _decl_line(sf.lines, info, cls)
+            self.class_ann[(f, cls)] = "\n".join(sf.lines[info["start"] - 1:decl - 1])
+            if re.search(r"\binterface\s+" + re.escape(cls) + r"\b", sf.lines[decl - 1]):
+                self.ifaces.add((f, cls))
         for (f, cls), info in sorted(C.classes.items()):
             sf = idx.files.get(f)
             if sf is None or sf.lang != "java" or sf.is_test:
@@ -61,7 +152,47 @@ class _Repo:
             g = C.base_generic(f, cls, REPO_BASES)
             if g:
                 self.repos[cls] = g
+                for meth, ann, _top, _sig in _annotated_methods(sf.lines, _decl_line(sf.lines, info, cls) + 1, info["end"]):
+                    q = re.search(r"@Query\s*\(\s*(?:value\s*=\s*)?\"((?:[^\"\\]|\\.)*)\"", ann)
+                    if "@Modifying" in ann:
+                        self.repo_ops[(cls, meth)] = "write"
+                    elif q:
+                        self.repo_ops[(cls, meth)] = "write" if sql_operation(q.group(1)) == "write" else "read"
+            if (f, cls) in self.ifaces and "ibatis" in sf.text and ("@Mapper" in self.class_ann[(f, cls)] or any((sf.package or "").startswith(p) for p in mapper_pkgs)):
+                ops = {}
+                for meth, ann, _top, _sig in _annotated_methods(sf.lines, _decl_line(sf.lines, info, cls) + 1, info["end"]):
+                    m = MYBATIS_SQL_RX.search(ann)
+                    if m:
+                        sql = " ".join(re.findall(r"\"((?:[^\"\\]|\\.)*)\"", m.group(2)))
+                        ops[meth] = ("read" if m.group(1) == "Select" else "write", sql_table(sql))
+                self.mappers[cls] = ops
+                self.mapper_fqn[f"{sf.package}.{cls}" if sf.package else cls] = cls
+        if self.mappers:
+            self._mapper_xml()
         self.tech = self._engine()
+
+    def _mapper_xml(self):
+        """MyBatis XML mappers: <mapper namespace="pkg.Iface"> <select id="m">SQL</select>."""
+        root = self.idx.root
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = sorted(d for d in dirnames if d not in IGNORE_DIRS and not d.startswith("."))
+            for fn in sorted(filenames):
+                if not fn.endswith(".xml"):
+                    continue
+                rel = os.path.relpath(os.path.join(dirpath, fn), root).replace(os.sep, "/")
+                if not self.idx._wanted(rel):
+                    continue
+                try:
+                    text = open(os.path.join(root, rel), encoding="utf-8", errors="replace").read(2_000_000)
+                except OSError:
+                    continue
+                ns = re.search(r"<mapper\s+namespace\s*=\s*\"([\w.$]+)\"", text)
+                cls = self.mapper_fqn.get(ns.group(1)) if ns else None
+                if cls is None:
+                    continue
+                for m in re.finditer(r"<(select|insert|update|delete)\b[^>]*\bid\s*=\s*\"(\w+)\"[^>]*>(.*?)</\1\s*>", text, re.S):
+                    sql = re.sub(r"<[^>]+>", " ", m.group(3))
+                    self.mappers[cls].setdefault(m.group(2), ("read" if m.group(1) == "select" else "write", sql_table(sql)))
 
     def _engine(self):
         """Engine from the default application properties, else any single profile, else 'sql'."""
@@ -114,6 +245,108 @@ def run(idx, facts):
         _file(idx, sf, facts, repo)
 
 
+def _own_prefix(ann):
+    """Class-level path prefix: Spring @RequestMapping, else JAX-RS @Path."""
+    mm = next((m for m in MAPPING_RX.finditer(ann) if m.group(1) == "Request"), None)
+    if mm:
+        return _paths(mm.group(2))[0]
+    pm = JAXRS_PATH_RX.search(ann)
+    return pm.group(1) if pm else ""
+
+
+def _method_ann(sf, info, method):
+    """Annotation text on `method` inside the class span (an implementation without mapping annotations)."""
+    for name, ann, _top, _sig in _annotated_methods(sf.lines, info["start"] + 1, info["end"]):
+        if name == method:
+            return ann
+    return ""
+
+
+def _implementations(idx, repo, cls, method, ctl, opened, iface_prefix, iface_controls):
+    """Mappings declared on an interface are served by the controllers that implement it: one target
+    per implementation -> (file, class, prefix to fold into the path, route controls, opened families,
+    class-level controls)."""
+    out = []
+    for f2, c2 in idx.classes.impls.get(cls, ()):
+        sf2 = idx.files.get(f2)
+        if sf2 is None or sf2.lang != "java" or sf2.is_test or (f2, c2) in repo.ifaces:
+            continue
+        info = idx.classes.classes[(f2, c2)]
+        ann2 = repo.class_ann.get((f2, c2), "")
+        own = any(m.group(1) == "Request" for m in MAPPING_RX.finditer(ann2))
+        sec, op2 = _security(_method_ann(sf2, info, method), skip=())
+        csec, _ = _security(ann2)
+        cctl = [(k, n, info["start"], fam, f2) for k, n, fam in csec]
+        inherited = [(k, n) for k, n, _l, fam, _f in iface_controls if fam not in (opened | op2)]     # class-level security on the interface
+        out.append((f2, c2, "" if own else iface_prefix, ctl + [(k, n) for k, n, _f in sec] + inherited, opened | op2, cctl))
+    return out
+
+
+def _router_for(idx, repo, facts, rfile, rcls, opened, cctl):
+    """The router an entry point hangs from: the class itself, or, when the handler's own annotation
+    lets everyone through (permitAll(), @PermitAll), a sibling router that carries only the class-level
+    controls of the other families -- in Spring the method-level annotation replaces the class-level one."""
+    lifted = sorted({c[3] for c in cctl if c[3] and c[3] in opened})
+    if not lifted:
+        return rcls
+    var = f"{rcls}#lifts:{'+'.join(lifted)}"
+    if (rfile, var) not in repo.variants:
+        repo.variants.add((rfile, var))
+        info = idx.classes.classes.get((rfile, rcls))
+        rsf = idx.files[rfile]
+        facts.add("router", DET, _ev(rsf, info["start"] if info else 1), file=rfile, local=var, own_prefix=_own_prefix(repo.class_ann.get((rfile, rcls), "")), root=True)
+        for kind, name, ln, fam, cfile in cctl:
+            if fam not in lifted:
+                facts.add("control", DET, _ev(idx.files[cfile], ln), file=cfile, control_kind=kind, name=name, scope="router", router=var, router_file=rfile, ordered=False)
+    return var
+
+
+def _client(sf, facts, cls, ann, args, ln, methods):
+    """@FeignClient / @HttpExchange interfaces call another service: one outbound call per mapped method
+    (so callers of the client method reach it), else one for the interface."""
+    um = re.search(r"(?:\burl\s*=\s*|\bvalue\s*=\s*|^\s*)\"(https?://[^\"]+)\"", args)
+    nm = re.search(r"\b(?:name|value)\s*=\s*\"([^\"]+)\"", args) or re.match(r"\s*\"([^\"]+)\"", args)
+    host, scheme = host_of_url(um.group(1)) if um else (None, None)
+    if not host:
+        host = f"svc:{nm.group(1)}" if nm and ann == "FeignClient" and not nm.group(1).startswith(("http", "$", "/")) else "variable:" + cls
+    spots = sorted({(m[6], m[1]) for m in methods}) or [(ln, None)]
+    for line, _meth in spots:
+        facts.add("outbound_call", DET, _ev(sf, line), file=sf.path, protocol=scheme or "http", operation="feign client" if ann == "FeignClient" else "http interface client",
+                  sdk_service=None, host=host, entity_kind="system", package="feign" if ann == "FeignClient" else "spring-http-interface")
+    if scheme == "http" and not is_local(host):
+        facts.add("weakness", DET, _ev(sf, ln), file=sf.path, weakness_kind="unencrypted_transport", name=f"plain http:// to {host}")
+
+
+FN_ROUTE_RX = re.compile(r"(?:\broute|\.andRoute)\(\s*(?:RequestPredicates\.)?(GET|POST|PUT|DELETE|PATCH)\(\s*\"([^\"]*)\"\s*\)\s*,\s*(\w+)::(\w+)"
+                         r"|\.(GET|POST|PUT|DELETE|PATCH)\(\s*\"([^\"]*)\"\s*,\s*(\w+)::(\w+)")
+
+
+def _functional_routes(idx, sf, facts):
+    """WebFlux / WebMvc.fn: route(GET("/p"), h::m).andRoute(...) and RouterFunctions.route().GET("/p", h::m)."""
+    text = sf.text
+    C = idx.classes
+    routers = set()
+    for m in FN_ROUTE_RX.finditer(text):
+        verb, path, var, meth = (m.group(1), m.group(2), m.group(3), m.group(4)) if m.group(1) else (m.group(5), m.group(6), m.group(7), m.group(8))
+        line = sf.line_of_offset(m.start())
+        here = C.class_at(sf.path, line)
+        if var == "this":
+            typ = here
+        else:
+            decls = [d.group(1) for d in re.finditer(r"\b([A-Z]\w*)(?:<[^<>]*>)?\s+" + re.escape(var) + r"\b", text[:m.start()])]
+            typ = decls[-1] if decls else (C.field_type(sf.path, here, var) or (None,))[0] if here else None
+        tf = idx.type_file(sf, typ) if typ else None
+        local = f"<functional:{here or sf.path}>"
+        if local not in routers:
+            routers.add(local)
+            facts.add("router", DET, _ev(sf, line), file=sf.path, local=local, own_prefix="", root=True)
+        facts.add("entry_point", DET, _ev(sf, line), file=sf.path, protocol="http", method=verb, path=path, router=local, route_controls=[],
+                  handler_file=tf or sf.path, handler_symbol=f"{typ or here}.{meth}")
+    nm = re.search(r"\bnest\(|\.nest\(|\.path\(\s*\"", text)
+    if nm:
+        facts.add("unresolved", DET, _ev(sf, sf.line_of_offset(nm.start())), file=sf.path, detail="RouterFunction nest()/path() prefixes are not applied to the functional routes in this file")
+
+
 def _file(idx, sf, facts, repo):
     text, lines = sf.text, sf.lines
     C = idx.classes
@@ -147,12 +380,17 @@ def _file(idx, sf, facts, repo):
                               name=f"Spring Security {verdict}({', '.join(p for _m, p in routes)})"[:60], routes=routes, except_routes=list(earlier))
                 earlier += routes
         elif re.search(r"\.authenticated\(\)|hasRole|hasAuthority|hasAnyRole", text):
-            facts.add("control", DET, _ev(sf, ln), file=sf.path, control_kind="authn", name="Spring Security filter chain", scope="service", conditional=bool(re.search(r"permitAll\(\)", text)))
+            # rules the matcher parser could not read: role checks are authorization, authenticated() is authentication
+            if re.search(r"hasRole|hasAnyRole|hasAuthority|hasAnyAuthority", text):
+                facts.add("control", DET, _ev(sf, ln), file=sf.path, control_kind="authz", name="Spring Security filter chain (roles)", scope="service", conditional=bool(re.search(r"permitAll\(\)", text)))
+            if re.search(r"\.(authenticated|fullyAuthenticated)\(\)", text):
+                facts.add("control", DET, _ev(sf, ln), file=sf.path, control_kind="authn", name="Spring Security filter chain", scope="service", conditional=bool(re.search(r"permitAll\(\)", text)))
     for m in re.finditer(r"csrf\(\)\s*\.disable\(\)|\.csrf\(\s*\w+\s*->\s*\w+\.disable\(\)\s*\)|csrf\(AbstractHttpConfigurer::disable\)", text):
         facts.add("weakness", DET, _ev(sf, sf.line_of_offset(m.start())), file=sf.path, weakness_kind="csrf_disabled", name="Spring Security CSRF protection disabled")
     # ---- controllers: annotation blocks before a class or a method
     classes = sorted((info["start"], info["end"], cls) for (f, cls), info in C.classes.items() if f == sf.path)
-    class_prefix, class_controls, model_attrs, handlers = {}, {}, {}, []
+    class_prefix, class_controls, model_attrs, handlers, clients = {}, {}, {}, [], {}
+    jaxrs = "ws.rs" in text
     i = 0
     while i < len(lines):
         if not lines[i].lstrip().startswith("@"):
@@ -176,14 +414,22 @@ def _file(idx, sf, facts, repo):
             mm = MAPPING_RX.search(btxt)
             if mm and mm.group(1) == "Request":
                 class_prefix[cls] = _paths(mm.group(2))[0]
-            if "@FeignClient" in btxt:
+            elif jaxrs and JAXRS_PATH_RX.search(btxt):
+                class_prefix[cls] = JAXRS_PATH_RX.search(btxt).group(1)
+            ap = re.search(r"@ApplicationPath\(\s*(?:value\s*=\s*)?\"([^\"]*)\"", btxt)
+            if ap:
+                facts.add("global_prefix", DET, _ev(sf, line_no), file=sf.path, prefix=ap.group(1))
+            controller = re.search(r"@(Rest)?Controller\b", btxt)
+            fc = CLIENT_ANN_RX.search(btxt)
+            if fc and (fc.group(1) == "FeignClient" or (cm.group(0).startswith("interface") and not controller)):
+                clients[cls] = (fc.group(1), fc.group(2) or "", line_no)    # an outbound client, not a served route
                 class_prefix.pop(cls, None)
-            elif re.search(r"@(Rest)?Controller\b", btxt) or mm:
+            elif controller or mm:
                 class_prefix.setdefault(cls, "")
-            for am in re.finditer(r"@(PreAuthorize|Secured|RolesAllowed|CrossOrigin)\b", btxt):
-                kind = classify_control(am.group(1))
-                if kind:
-                    class_controls.setdefault(cls, []).append((kind, "@" + am.group(1), line_no))
+            ctl, _opened = _security(btxt)
+            for kind, name, fam in ctl:
+                if name != "@RateLimiter":
+                    class_controls.setdefault(cls, []).append((kind, name, line_no, fam))
             i += 1
             continue
         sm = re.search(r"\b(\w+)\s*\(", re.sub(r"@\w+(\([^()]*\))?", "", decl))
@@ -195,18 +441,27 @@ def _file(idx, sf, facts, repo):
             if "@ModelAttribute" in btxt:
                 required = [v for v in pvars if not re.search(r"@PathVariable\([^)]*\"" + v + r"\"[^)]*required\s*=\s*false", params)]
                 model_attrs.setdefault(cls, []).append((method, pvars, required, i + 1))
+            mappings = []
             for mm in MAPPING_RX.finditer(btxt):
                 verb = mm.group(1).upper()
                 if verb == "REQUEST":
-                    rm = re.findall(r"RequestMethod\.(\w+)", mm.group(2) or "")
-                    verbs = rm or ["ANY"]
+                    verbs = re.findall(r"RequestMethod\.(\w+)", mm.group(2) or "") or ["ANY"]
                 else:
                     verbs = [verb]
-                ctl = [(classify_control(a.group(1)), "@" + a.group(1)) for a in re.finditer(r"@(PreAuthorize|Secured|RolesAllowed|CrossOrigin|RateLimiter)\b", btxt)]
+                mappings.append((verbs, _paths(mm.group(2))))
+            jverbs = JAXRS_VERB_RX.findall(btxt) if jaxrs and not mappings else []
+            if jverbs:
+                pm = JAXRS_PATH_RX.search(btxt)
+                mappings.append((sorted(set(jverbs), key=jverbs.index), [pm.group(1) if pm else ""]))
+            for verbs, paths in mappings:
+                sec, opened = _security(btxt, skip=())
+                ctl = [(k, nm) for k, nm, _f in sec]
                 if "@Valid" in params or "@Validated" in params:
                     ctl.append(("input_validation", "@Valid"))
                 payload = re.findall(r"@(?:RequestBody|Valid|ModelAttribute)\s+(?:final\s+)?([A-Z]\w*)", params)
-                handlers.append((cls, method, verbs, _paths(mm.group(2)), [c for c in ctl if c[0]], line_no, i + 1, payload))
+                if jverbs and not payload:
+                    payload = [t for t in re.findall(r"(?:\(|,)\s*(?:final\s+)?([A-Z]\w*)\s+\w+\s*(?=[,)])", params) if t in repo.entities][:1]
+                handlers.append((cls, method, verbs, paths, ctl, line_no, i + 1, payload, opened))
             lm = re.search(r"@(KafkaListener|RabbitListener|JmsListener|SqsListener)\(([^)]*)\)", btxt)
             if lm:
                 topic = re.search(r"\"([^\"]+)\"", lm.group(2))
@@ -216,21 +471,36 @@ def _file(idx, sf, facts, repo):
     for cls in sorted(class_prefix):
         info = C.classes.get((sf.path, cls))
         facts.add("router", DET, _ev(sf, info["start"] if info else 1), file=sf.path, local=cls, own_prefix=class_prefix[cls], root=True)
-        for kind, name, ln in class_controls.get(cls, []):
+        for kind, name, ln, _fam in class_controls.get(cls, []):
             facts.add("control", DET, _ev(sf, ln), file=sf.path, control_kind=kind, name=name, scope="router", router=cls, ordered=False)
-    for cls, method, verbs, paths, ctl, line_no, sig_line, payload in handlers:
-        if cls not in class_prefix:
-            facts.add("router", DET, _ev(sf, line_no), file=sf.path, local=cls, own_prefix="", root=True); class_prefix[cls] = ""
-        cids = [facts.add("control", DET, _ev(sf, line_no), file=sf.path, control_kind=k, name=nm, scope="route") for k, nm in ctl]
+    for cls, (ann, args, ln) in sorted(clients.items()):
+        _client(sf, facts, cls, ann, args, ln, [h for h in handlers if h[0] == cls])
+    for cls, method, verbs, paths, ctl, line_no, sig_line, payload, opened in handlers:
+        if cls in clients:
+            continue
+        own_ctl = [(k, n, ln, fam, sf.path) for k, n, ln, fam in class_controls.get(cls, [])]
+        targets = _implementations(idx, repo, cls, method, ctl, opened, class_prefix.get(cls, ""), own_ctl) if (sf.path, cls) in repo.ifaces else []
+        if not targets:
+            if cls not in class_prefix:
+                facts.add("router", DET, _ev(sf, line_no), file=sf.path, local=cls, own_prefix="", root=True); class_prefix[cls] = ""
+            targets = [(sf.path, cls, "", ctl, opened, own_ctl)]
+        for rfile, rcls, iprefix, tctl, topened, cctl in targets:
+            cids = [facts.add("control", DET, _ev(sf, line_no), file=sf.path, control_kind=k, name=nm, scope="route") for k, nm in tctl]
+            router = _router_for(idx, repo, facts, rfile, rcls, topened, cctl)
+            extra = {"router_file": rfile} if rfile != sf.path else {}
+            for path in paths:
+                path = (iprefix.rstrip("/") + "/" + path.lstrip("/")) if iprefix else path
+                for verb in verbs:
+                    facts.add("entry_point", DET, _ev(sf, line_no, sig_line), file=sf.path, protocol="http", method=verb, path=path, router=router, route_controls=cids,
+                              handler_file=rfile, handler_symbol=f"{rcls}.{method}", payload_types=payload, **extra)
         for path in paths:
-            full = class_prefix[cls].rstrip("/") + "/" + path.lstrip("/")
-            for verb in verbs:
-                facts.add("entry_point", DET, _ev(sf, line_no, sig_line), file=sf.path, protocol="http", method=verb, path=path, router=cls, route_controls=cids,
-                          handler_file=sf.path, handler_symbol=f"{cls}.{method}", payload_types=payload)
+            full = class_prefix.get(cls, "").rstrip("/") + "/" + path.lstrip("/")
             # @ModelAttribute methods run before every handler of the controller whose path binds their variables
             for ma, pvars, required, ma_line in model_attrs.get(cls, []):
                 if not pvars or all(("{" + v + "}") in full or re.search(r"\{" + v + r"[:}]", full) for v in required) and any(("{" + v) in full for v in pvars):
                     facts.add("call_edge", DET, _ev(sf, sig_line), file=sf.path, line=sig_line, target_file=sf.path, target_symbol=f"{cls}.{ma}")
+    if "RouterFunction" in text:
+        _functional_routes(idx, sf, facts)
     # ---- gRPC, listeners
     for m in re.finditer(r"\.addService\(\s*(?:new\s+)?(\w+)", text):
         impl = sorted((f, c) for (f, c) in getattr(idx, "classes", None).classes if c == m.group(1) and idx.files[f].lang == "java") if getattr(idx, "classes", None) else []
@@ -244,7 +514,12 @@ def _file(idx, sf, facts, repo):
     # ---- line-level: data access through typed fields, outbound, secrets
     for i, l in enumerate(lines, 1):
         s = l.strip()
-        if s.startswith(("//", "*", "import ", "@")):
+        if s.startswith(("//", "*", "import ")):
+            continue
+        for m in re.finditer(r"@Value\(\s*\"\$\{([\w.-]+)", l):          # field, setter or constructor-parameter injection
+            if is_secret_name(m.group(1).replace(".", "_").replace("-", "_")):
+                facts.add("config_value", DET, _ev(sf, i), file=sf.path, name=m.group(1), data_class="secret")
+        if s.startswith("@"):
             continue
         cls = C.class_at(sf.path, i)
         for m in re.finditer(r"(?:this\.)?\b(\w+)\s*\.\s*(\w+)\s*\(", l):
@@ -255,17 +530,27 @@ def _file(idx, sf, facts, repo):
             ftype = ft[0]
             if ftype in repo.repos:
                 ent = repo.repos[ftype]
-                op = "read" if re.match(r"(find|get|read|query|count|exists|search|stream|load|fetch)", meth) else "write"
+                op = repo.repo_ops.get((ftype, meth)) or ("read" if re.match(r"(find|get|read|query|count|exists|search|stream|load|fetch)", meth) else "write")
                 tech = "mongodb" if repo.entities.get(ent, (0, 0, 0, 0, "sql"))[4] == "mongodb" else repo.tech
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=tech, operation=op, logical_name=repo.table(ent), method=meth)
+            elif ftype in repo.mappers:
+                op, table = repo.mappers[ftype].get(meth) or (("read" if re.match(r"(find|get|select|count|exists|list|query|load|search)", meth) else "write"), None)
+                facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation=op, logical_name=table, method=meth, package="mybatis")
+                if table is None:
+                    facts.add("unresolved", DET, _ev(sf, i), file=sf.path, detail=f"MyBatis mapper method {ftype}.{meth} has no SQL in an annotation or XML mapper; its table is unknown")
             elif ftype in ("JdbcTemplate", "NamedParameterJdbcTemplate", "JdbcClient"):
                 sm = re.search(r"\"([^\"]*\b(?:SELECT|INSERT|UPDATE|DELETE)\b[^\"]*)\"", l + " " + (lines[i] if i < len(lines) else ""), re.I)
                 if sm:
                     facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation=sql_operation(sm.group(1)), logical_name=sql_table(sm.group(1)), method=meth)
             elif ftype in ("EntityManager", "Session") and meth in ("persist", "merge", "remove", "find", "createQuery", "createNativeQuery", "getReference", "save", "delete", "get"):
                 em = re.search(r"\b([A-Z]\w*)\.class", l) or re.search(r"(?:FROM|from)\s+([A-Z]\w*)", l)
+                ent = em.group(1) if em else None
+                am = None if em else re.match(r"\(\s*(\w+)\s*[,)]", l[m.end() - 1:])
+                if am:          # em.persist(item): the argument's declared entity type
+                    decls = [d.group(1) for d in re.finditer(r"\b([A-Z]\w*)\s+" + re.escape(am.group(1)) + r"\b", "\n".join(lines[max(0, i - 40):i]))]
+                    ent = next((d for d in reversed(decls) if d in repo.entities), None)
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation="write" if meth in ("persist", "merge", "remove", "save", "delete") else "read",
-                          logical_name=repo.table(em.group(1)) if em else None, method=meth)
+                          logical_name=repo.table(ent) if ent else None, method=meth)
             elif ftype in ("RedisTemplate", "StringRedisTemplate", "Jedis", "ReactiveRedisTemplate"):
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology="redis", operation="read" if re.match(r"(get|has|keys|range|members|opsFor)", meth) and "set" not in l.split(meth)[-1][:40] else "write", logical_name=None, method=meth)
             elif ftype in ("MongoTemplate", "ReactiveMongoTemplate"):
@@ -294,14 +579,6 @@ def _file(idx, sf, facts, repo):
         for m in re.finditer(r"System\.getenv\(\s*\"([A-Z0-9_]+)\"", l):
             if is_secret_name(m.group(1)):
                 facts.add("config_value", DET, _ev(sf, i), file=sf.path, name=m.group(1), data_class="secret")
-        for m in re.finditer(r"@Value\(\s*\"\$\{([\w.-]+)", l):
-            if is_secret_name(m.group(1).replace(".", "_").replace("-", "_")):
-                facts.add("config_value", DET, _ev(sf, i), file=sf.path, name=m.group(1), data_class="secret")
         m = re.search(r"\b(?:static\s+)?(?:final\s+)?String\s+(\w*(?:PASSWORD|SECRET|API_KEY|TOKEN|PRIVATE_KEY)\w*)\s*=\s*\"([^\"]+)\"", l, re.I)
         if m and looks_like_secret_literal(m.group(2)):
             facts.add("weakness", DET, _ev(sf, i), file=sf.path, weakness_kind="plaintext_credentials", name=f"hard-coded {m.group(1)}")
-        m = re.search(r"@FeignClient\(([^)]*)\)", l)
-        if m:
-            um = re.search(r"url\s*=\s*\"(https?://[^\"]+)\"", m.group(1)); nm = re.search(r"(?:name|value)\s*=\s*\"([^\"]+)\"", m.group(1)) or re.search(r"^\s*\"([^\"]+)\"", m.group(1))
-            host, scheme = host_of_url(um.group(1)) if um else (None, None)
-            facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol=scheme or "http", operation="feign client", sdk_service=None if host else (f"{nm.group(1)} service" if nm else "Feign client"), host=host, entity_kind="system", package="feign")
