@@ -12,18 +12,46 @@ def sid(kind, *identity):
 
 
 def span_hash(lines):
-    """Whitespace-insensitive hash of a span, so `verify` can tell changed code from moved code."""
+    """Whitespace-insensitive hash of a span: reformatting a span keeps its hash. The hash covers the span's text
+    only, so code that moves to other lines keeps its hash too; `verify` compares it at the recorded lines."""
     return "sha256:" + hashlib.sha256(" ".join(" ".join(l.split()) for l in lines).encode()).hexdigest()
 
 
 def evidence(sf, start, end=None, detector="", symbol=None):
     """Evidence span on a SourceFile-like object (1-based inclusive lines)."""
     end = end or start
-    e = OrderedDict(path=sf.path, start_line=start, end_line=end, detector=detector,
-                    content_hash=span_hash(sf.lines[start - 1:end]))
+    cache = getattr(sf, "_span_hashes", None)
+    if cache is None:
+        cache = {}
+        try:
+            sf._span_hashes = cache          # one hash per span: a one-line bundle has thousands of spans on one line
+        except AttributeError:
+            pass
+    h = cache.get((start, end))
+    if h is None:
+        h = cache[(start, end)] = span_hash(sf.lines[start - 1:end])
+    e = OrderedDict(path=sf.path, start_line=start, end_line=end, detector=detector, content_hash=h)
     if symbol:
         e["symbol"] = symbol
     return e
+
+
+def split_lines(text):
+    """Lines as tree-sitter counts rows: split on '\\n' only (str.splitlines also breaks on form feeds, U+2028 and
+    other separators, which shifts every later span). One trailing '\\r' per line is dropped; a final newline does
+    not add an empty line."""
+    if not text:
+        return [""]
+    lines = text.split("\n")
+    if len(lines) > 1 and lines[-1] == "":
+        lines.pop()
+    return [l[:-1] if l.endswith("\r") else l for l in lines] or [""]
+
+
+def read_lines(path):
+    """A file's lines exactly as analysis sees them: bytes decoded as UTF-8 (errors replaced), split_lines."""
+    with open(path, "rb") as fh:
+        return split_lines(fh.read().decode("utf-8", errors="replace"))
 
 
 def text_evidence(path, lines, start, end=None, detector=""):

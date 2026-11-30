@@ -529,3 +529,35 @@ def test_weakness_taxonomy_avoids_pillars_and_credentials_spoof():
     assert not {v[0] for v in WEAKNESSES.values()} & pillars
     assert WEAKNESSES["public_data_store"][0] == "CWE-668" and WEAKNESSES["unencrypted_data_store"][0] == "CWE-312"
     assert "S" in WEAKNESSES["plaintext_credentials"][2]
+
+
+# ---------------------------------------------------------------- robustness#11: one-line bundles stay linear
+def _one_line_bundle(out, n):
+    os.makedirs(os.path.join(out, "public"), exist_ok=True)
+    with open(os.path.join(out, "package.json"), "w") as fh:
+        fh.write('{"name":"onelinebundle","dependencies":{"express":"4.18.2","joi":"17.9.0","pg":"8.11.0"}}\n')
+    parts = ['const express=require("express")', 'const Joi=require("joi")', 'const {Pool}=require("pg")', 'const pool=new Pool()', 'const app=express()',
+             'const userSchema=Joi.object({email:Joi.string(),password:Joi.string()})', 'const v=s=>(a,b,c)=>c()',
+             'app.get("/users",function(a,b){pool.query("SELECT * FROM users").then(r=>b.json(r.rows))})',
+             'app.post("/signup",v(userSchema),function(a,b){b.send("ok")})']
+    parts += [f'app.get("/r{i}",function(a,b){{b.send({i})}})' for i in range(n)] + ["app.listen(3000)"]
+    with open(os.path.join(out, "public", "app.js"), "w") as fh:
+        fh.write(";".join(parts) + ";\n")
+
+
+def test_one_line_bundle_with_many_routes_is_fast(tmp_path):
+    import time
+    times = {}
+    for n in (800, 1600):
+        _one_line_bundle(str(tmp_path / str(n)), n)
+        t = time.perf_counter()
+        ir = model(str(tmp_path / str(n)))
+        times[n] = time.perf_counter() - t
+        assert len(ir["entry_points"]) == n + 2
+    assert times[1600] < 4.0 and times[1600] < 3.5 * max(times[800], 0.05)
+
+
+def test_split_lines_matches_tree_sitter_rows():
+    from code2design.model import split_lines
+    assert split_lines("a\fb\nc\r\nd\n") == ["a\fb", "c", "d"]
+    assert split_lines("") == [""] and split_lines("x") == ["x"] and split_lines("x y\n") == ["x y"]

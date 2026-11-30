@@ -837,7 +837,19 @@ class Synth:
         for sc in all_schemas:
             for nm in {sc.get("class_name"), sc["name"]} - {None}:
                 by_class.setdefault(nm, []).append(sc)
-        validation = [sc for sc in all_schemas if sc["schema_kind"] == "validation" and sc["file"] in idx.files]
+        validation = [sc for sc in all_schemas if sc["schema_kind"] == "validation" and sc["file"] in idx.files and sc["name"].split(".")[0] not in ("schema", "request fields")]
+        token_cache = {}
+
+        def tokens(path, s_, e_):
+            """identifiers and {member: roots} of a span, computed once per span (a one-line bundle is one span)"""
+            k = (path, s_, e_)
+            if k not in token_cache:
+                text = "\n".join(idx.files[path].lines[s_ - 1:e_])
+                by_member = {}
+                for root, member in re.findall(r"\b([A-Za-z_]\w*)\.([A-Za-z_]\w*)\b", text):
+                    by_member.setdefault(member, set()).add(root)
+                token_cache[k] = (set(re.findall(r"\b[A-Za-z_]\w*\b", text)), by_member)
+            return token_cache[k]
         self.ep_schemas = {}
         for eid in sorted(self.entry_points):
             ep = self.ep_facts[eid]
@@ -850,31 +862,34 @@ class Synth:
                     refs.append(self.schema_of_fact[sc["id"]])
             # (b) validation schemas named in the route registration or in the handler body
             ev = ep["evidence"][0]
-            text = "\n".join(sf.lines[ev["start_line"] - 1:ev["end_line"]])
             hk = self.handler_key[eid]
+            spans = [(sf.path, ev["start_line"], ev["end_line"])]
+            hsf = sf
             if hk and len(hk) == 2 and hk in cg.functions and hk[1] != "<module>":
                 s_, e_ = cg.functions[hk]
-                text += "\n" + "\n".join(idx.files[hk[0]].lines[s_ - 1:e_])
+                spans.append((hk[0], s_, e_))
                 hsf = idx.files[hk[0]]
-            else:
-                hsf = sf
-            idents = set(re.findall(r"\b[A-Za-z_]\w*\b", text))
-            pairs = set(re.findall(r"\b([A-Za-z_]\w*)\.([A-Za-z_]\w*)\b", text))
+            if validation:
+                idents, roots_of = set(), {}
+                for span in sorted(set(spans)):
+                    ids_, bm = tokens(*span)
+                    idents |= ids_
+                    for member, roots in bm.items():
+                        roots_of.setdefault(member, set()).update(roots)
             for sc in validation:
                 n0 = sc["name"].split(".")[0]
-                if n0 in ("schema", "request fields"):
-                    continue
+                roots = sorted(roots_of.get(n0, ()))
                 hit = False
-                for fsf in {sf, hsf}:
+                for fsf in (sf, hsf):
                     if sc["file"] == fsf.path and n0 in idents:
                         hit = True
                     elif n0 in idents and n0 in fsf.bindings and idx.resolve(fsf, fsf.bindings[n0]) == sc["file"]:
                         hit = True
                     elif fsf.lang == "go" and idx.files[sc["file"]].lang == "go" and n0 in idents and os.path.dirname(sc["file"]) == os.path.dirname(fsf.path):
                         hit = True                 # Go: a struct declared in another file of the same package
-                    elif fsf.lang == "go" and any(member == n0 and fsf.go_imports.get(root) == os.path.dirname(sc["file"]) for root, member in pairs):
+                    elif fsf.lang == "go" and any(fsf.go_imports.get(root) == os.path.dirname(sc["file"]) for root in roots):
                         hit = True                 # Go: pkg.Struct from an imported package of the repository
-                    elif any(member == n0 and root in fsf.bindings and self._follow(fsf, root) == sc["file"] for root, member in pairs):
+                    elif any(root in fsf.bindings and self._follow(fsf, root) == sc["file"] for root in roots):
                         hit = True
                 if hit:
                     refs.append(self.schema_of_fact[sc["id"]])
