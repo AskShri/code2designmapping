@@ -403,3 +403,13 @@ def test_middleware_after_the_router_in_one_mount_call_does_not_guard_it():
         full, ctls, _rooted = r.resolve(fs.get(fid))
         got[full] = [c["name"] for c in ctls]
     assert got == {"/pub/x": [], "/priv/x": ["auth"], "/old/x": ["auth"]}
+
+
+# ---------------------------------------------------------------- synthesis#14: insider goals follow what the boundary holds
+def test_insider_goals_follow_the_boundary_contents():
+    ir = model(fx("insiders"))
+    ins = {a["name"]: a for a in ir["threat_agents"] if a["access"] == "insider" and a.get("location")}
+    assert sorted(ins) == ["Insider with access to container: api", "Insider with access to container: worker"]
+    api, worker = ins["Insider with access to container: api"], ins["Insider with access to container: worker"]
+    assert {"read data stores directly", "exfiltrate secrets"} <= set(api["goals"]) and api["confidence"] == 0.8
+    assert not {"read data stores directly", "exfiltrate secrets"} & set(worker["goals"]) and worker["goals"] and worker["confidence"] < 0.8

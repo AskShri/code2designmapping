@@ -1141,8 +1141,20 @@ class Synth:
         for b in sorted(self.boundaries.values(), key=lambda b: b["id"]):
             inside = sorted(x for x in b["contains"] if x in self.processes and self.processes[x]["level"] == 2) or sorted(x for x in b["contains"] if x in self.processes and self.processes[x]["level"] == 1)
             if inside:
+                # one insider per boundary (documented); its goals follow what the boundary holds or reaches
+                scope = {x for x in b["contains"] if x in self.processes}
+                stores = {x for x in b["contains"] if x in self.stores} | {fl[e] for fl in self.flows.values() if fl["source"] in scope or fl["target"] in scope
+                                                                           for e in ("source", "target") if fl[e] in self.stores}
+                secrets = [a for a in self.assets.values() if a["kind"] == "credential" and set(a["held_by"]) & scope]
+                data = [a for a in self.assets.values() if a["kind"] == "data" and (set(a["processed_by"]) | set(a["held_by"])) & (scope | stores)]
+                outbound = any(fl["source"] in scope and fl["target"] in self.entities and self.entities[fl["target"]]["identity"][-1] == "outbound" for fl in self.flows.values())
+                goals = (["read data stores directly"] if stores else []) + (["exfiltrate secrets"] if secrets else []) + (["read sensitive data it processes"] if data else []) \
+                    + ["tamper with the workload's processing"] + (["abuse its outbound access"] if outbound else [])
+                held = stores or secrets or data
+                why = ("one insider agent per trust boundary, placed inside it; " + (f"it reaches {len(stores)} data store(s), holds {len(secrets)} secret(s) and processes {len(data)} data asset(s)"
+                                                                                       if held else "nothing sensitive was detected inside it, so its goals are generic"))
                 add("insider", (b["id"],), f"Insider with access to {b['name']}", inside[:25], ["authn", "authz", "rate_limit", "input_validation", "csrf", "cors", "security_headers", "audit_log"],
-                    ["read data stores directly", "exfiltrate secrets"], 0.8, "one insider agent per trust boundary, placed inside it", list(b["evidence"])[:1], location=b["id"])
+                    goals, 0.8 if held else 0.5, why, list(b["evidence"])[:1], location=b["id"])
         outbound = sorted(e["id"] for e in self.entities.values() if e["identity"][-1] == "outbound")
         if outbound:
             add("third_party", ("outbound",), "Compromised external service", outbound, [], ["return malicious responses", "harvest data sent to it"], 0.7,
