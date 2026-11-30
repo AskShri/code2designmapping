@@ -1,10 +1,15 @@
-"""C# detector: ASP.NET Core controllers ([Route] tokens, [HttpX], class and method [Authorize],
-[AllowAnonymous]), minimal APIs and route groups, Razor Pages, gRPC services, repository and
-DbSet access resolved to entity tables, StackExchange.Redis and IDistributedCache, gRPC channels,
+"""C# detector: ASP.NET Core controllers and Ardalis endpoints ([Route] tokens, [Route]-only actions
+served on any verb, [HttpX], combined attribute lists, class, inherited and method [Authorize] where
+Roles/Policy make it authorization, [AllowAnonymous]), minimal APIs and route groups (group-level
+RequireAuthorization/AllowAnonymous across statements), Razor Pages, gRPC services, repository and
+DbSet access resolved to entity tables (any DbContext subclass, through fields, parameters and
+lambda parameters), ASP.NET Core Identity stores and UserManager/SignInManager access, MediatR
+Send/Publish dispatch as call edges, StackExchange.Redis and IDistributedCache, gRPC channels,
 HttpClient, configuration secrets and weaknesses.
 Coverage statement: attribute and string literals only; conventional (table-based) MVC routes are
 not expanded."""
 import re
+from ..index import walk
 from ..model import is_secret_name, evidence
 from .common import manifest_engine, host_of_url, is_local, grpc_service_name, looks_like_secret_literal
 
@@ -17,7 +22,7 @@ SDK_USINGS = [("Stripe", ("Stripe API", "api.stripe.com", "system")), ("Twilio",
 STORE_USINGS = [("StackExchange.Redis", "redis"), ("Microsoft.Extensions.Caching.StackExchangeRedis", "redis"), ("MongoDB.Driver", "mongodb"), ("Confluent.Kafka", "kafka"), ("RabbitMQ.Client", "rabbitmq"),
                 ("Amazon.S3", "s3"), ("Amazon.DynamoDBv2", "dynamodb"), ("Azure.Storage.Blobs", "unknown"), ("Google.Cloud.Spanner", "unknown")]
 WRITE_METHODS = re.compile(r"^(Add|AddRange|Update|UpdateRange|Delete|DeleteRange|Remove|RemoveRange|Save|SaveChanges|Insert|Upsert|Replace|Attach|Execute)", re.I)
-HTTP_ATTR_RX = re.compile(r"\[Http(Get|Post|Put|Patch|Delete|Head|Options)(?:\(\s*(?:\"([^\"]*)\")?[^)]*\))?\]")
+HTTP_VERBS = ("Get", "Post", "Put", "Patch", "Delete", "Head", "Options")
 MAP_RX = re.compile(r"\b(\w+)\s*\.\s*Map(Get|Post|Put|Patch|Delete)\(\s*\"([^\"]*)\"")
 
 
@@ -25,18 +30,175 @@ def _ev(sf, s, e=None, symbol=None):
     return evidence(sf, s, e, DET, symbol)
 
 
-def _inherits_authorize(C, idx, info, depth=0):
-    """[Authorize] on a base controller applies to every derived controller."""
+IDENTITY_BASES = ("IdentityDbContext", "IdentityUserContext", "ApiAuthorizationDbContext")
+IDENTITY_TYPES = ("UserManager", "SignInManager", "RoleManager", "IUserStore", "IUserPasswordStore", "IUserEmailStore")
+IDENTITY_COLUMNS = [("UserName", "string"), ("NormalizedUserName", "string"), ("Email", "string"), ("NormalizedEmail", "string"), ("EmailConfirmed", "bool"),
+                    ("PasswordHash", "string"), ("SecurityStamp", "string"), ("PhoneNumber", "string"), ("TwoFactorEnabled", "bool"), ("LockoutEnd", "DateTimeOffset?")]
+MEDIATOR_TYPES = ("IMediator", "ISender", "IPublisher", "Mediator")
+MEDIATR_HANDLERS = ("IRequestHandler", "INotificationHandler", "IStreamRequestHandler")
+
+
+def _attributes(sf, node):
+    """[(name, argument text)] of the attribute lists directly on a declaration node."""
+    out = []
+    for al in node.children:
+        if al.type != "attribute_list":
+            continue
+        for at in al.children:
+            if at.type == "attribute":
+                nm = at.child_by_field_name("name")
+                name = sf.node_text(nm) if nm is not None else sf.node_text(at).split("(")[0]
+                name = re.sub(r"Attribute$", "", name.split(".")[-1].strip())
+                args = next((sf.node_text(c)[1:-1] for c in at.children if c.type == "attribute_argument_list"), None)
+                out.append((name, args))
+    return out
+
+
+def _authorize_controls(attrs):
+    """[(kind, name)] for [Authorize] attributes: Roles / Policy (named or positional) are authorization,
+    a bare [Authorize] (or one naming only schemes) is authentication."""
+    out = []
+    for name, args in attrs:
+        if name != "Authorize":
+            continue
+        a = args or ""
+        r = re.search(r"\bRoles\s*=\s*(?:\"([^\"]*)\"|([\w.]+))", a)      # a literal or a constant
+        p = re.search(r"\bPolicy\s*=\s*(?:\"([^\"]*)\"|([\w.]+))", a) or re.match(r"\s*(?:\"([^\"]*)\"|([A-Z]\w*(?:\.\w+)*))\s*$", a)
+        if r:
+            out.append(("authz", f"[Authorize(Roles={r.group(1) if r.group(1) is not None else r.group(2).split('.')[-1]})]"))
+        if p:
+            out.append(("authz", f"[Authorize(Policy={p.group(1) if p.group(1) is not None else p.group(2).split('.')[-1]})]"))
+        if not r and not p:
+            out.append(("authn", "[Authorize]"))
+    return list(dict.fromkeys(out))
+
+
+def _require_authorization(stmt):
+    """[(kind, name)] for .RequireAuthorization(...) calls: no argument is authentication, a policy name,
+    policy object or builder lambda is authorization."""
+    out = []
+    for m in re.finditer(r"\.\s*RequireAuthorization\s*\(", stmt):
+        args = _balanced(stmt, m.end() - 1).strip()
+        if not args:
+            out.append(("authn", "RequireAuthorization"))
+        else:
+            lit = re.findall(r"\"([^\"]*)\"", args)
+            roles = re.findall(r"RequireRole\(\s*\"([^\"]*)\"", args)
+            label = ",".join(roles or lit) or re.sub(r"\s+", " ", args)
+            out.append(("authz", f"RequireAuthorization({label[:40]})"))
+    return list(dict.fromkeys(out))
+
+
+def _balanced(text, open_at):
+    """Text inside the parenthesis that opens at text[open_at] (string literals respected)."""
+    depth, j, n, q = 0, open_at, len(text), None
+    while j < n:
+        ch = text[j]
+        if q:
+            if ch == "\\":
+                j += 1
+            elif ch == q:
+                q = None
+        elif ch in "\"'":
+            q = ch
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return text[open_at + 1:j]
+        j += 1
+    return text[open_at + 1:]
+
+
+def _statement(text, start):
+    """The statement that starts at offset `start`: up to the first ';' outside (), {} and strings."""
+    depth, j, n, q = 0, start, len(text), None
+    while j < n:
+        ch = text[j]
+        if q:
+            if ch == "\\":
+                j += 1
+            elif ch == q:
+                q = None
+        elif ch in "\"'":
+            q = ch
+        elif ch in "({[":
+            depth += 1
+        elif ch in ")}]":
+            depth -= 1
+            if depth < 0:
+                return text[start:j]
+        elif ch == ";" and depth == 0:
+            return text[start:j + 1]
+        j += 1
+    return text[start:]
+
+
+def _strip_comments(text):
+    """Comments blanked out, line structure kept (offsets and line numbers stay valid)."""
+    def blank(m):
+        return re.sub(r"[^\n]", " ", m.group(0))
+    return re.sub(r"//[^\n]*|/\*.*?\*/", blank, text, flags=re.S) if "//" in text or "/*" in text else text
+
+
+def _class_nodes(sf):
+    """{(class name, start line): class node} for the classes of a C# file."""
+    return {(sf.node_text(n.child_by_field_name("name")), sf.line(n)): n for n in walk(sf.tree.root_node)
+            if n.type in ("class_declaration", "record_declaration") and n.child_by_field_name("name") is not None}
+
+
+def _base_attrs(C, idx, info, depth=0, seen=None):
+    """Attributes inherited from in-repo base classes, nearest first: -> [(class name, [(attr, args)], is MVC base)]."""
+    seen = seen if seen is not None else set()
+    out = []
     if depth > 4:
-        return False
+        return out
     for b, _g in info["bases"]:
-        for (f, c), binfo in C.classes.items():
-            if c == b.split(".")[-1] and idx.files[f].lang == "c_sharp":
-                lines = idx.files[f].lines
-                decl = next((j for j in range(binfo["start"], min(binfo["end"], binfo["start"] + 40) + 1) if re.search(r"\bclass\s+" + re.escape(c) + r"\b", lines[j - 1])), binfo["start"])
-                if re.search(r"\[Authorize\b", "\n".join(lines[max(0, binfo["start"] - 8):decl])) or _inherits_authorize(C, idx, binfo, depth + 1):
-                    return True
-    return False
+        for (f, c), binfo in sorted(C.classes.items()):
+            if c != b.split(".")[-1] or idx.files[f].lang != "c_sharp" or (f, c) in seen:
+                continue
+            seen.add((f, c))
+            node = _class_nodes(idx.files[f]).get((c, binfo["start"]))
+            attrs = _attributes(idx.files[f], node) if node is not None else []
+            out.append((c, attrs, any(bb in ("Controller", "ControllerBase") for bb, _ in binfo["bases"])))
+            out += _base_attrs(C, idx, binfo, depth + 1, seen)
+    return out
+
+
+def _scopes(sf):
+    """[(start, end, {parameter or local: (type, generic)})] for methods, constructors, local functions
+    and lambdas, innermost first."""
+    out = []
+    for n in walk(sf.tree.root_node):
+        if n.type not in ("method_declaration", "constructor_declaration", "local_function_statement", "lambda_expression"):
+            continue
+        names = {}
+        params = n.child_by_field_name("parameters")
+        if params is not None:
+            for p in walk(params):
+                if p.type != "parameter":
+                    continue
+                t, nm = p.child_by_field_name("type"), p.child_by_field_name("name")
+                if t is None or nm is None:
+                    continue
+                tm = re.match(r"([A-Za-z_][\w.]*)\s*(?:<\s*([\w.]+)[^>]*>)?", sf.node_text(t))
+                if tm:
+                    names[sf.node_text(nm)] = (tm.group(1).split(".")[-1], tm.group(2).split(".")[-1] if tm.group(2) else None)
+        if n.type != "lambda_expression":
+            for m in re.finditer(r"\bvar\s+(\w+)\s*=\s*[\w.]*\.Get(?:Required)?Service<\s*([\w.]+)(?:<\s*([\w.]+)[^>]*>)?\s*>", sf.node_text(n)):
+                names.setdefault(m.group(1), (m.group(2).split(".")[-1], m.group(3).split(".")[-1] if m.group(3) else None))
+        if names:
+            out.append((sf.line(n), sf.end_line(n), names))
+    out.sort(key=lambda s: (s[1] - s[0], s[0]))
+    return out
+
+
+def _scope_type(scopes, line, name):
+    for s, e, names in scopes:
+        if s <= line <= e and name in names:
+            return names[name]
+    return None
 
 
 class _Repo:
@@ -47,9 +209,32 @@ class _Repo:
         techs = sorted({t for k, t in EF_TECH if re.search(r"\b" + k + r"\(", text)} - {"unknown", "sql"})
         self.tech = techs[0] if len(techs) == 1 else ("sql" if techs else (manifest_engine(idx) or "sql"))
         self.entities = {}   # entity type -> (file, line) from DbSet<T> declarations
+        C = idx.classes
+        self.contexts = {"DbContext"}    # EF Core context types: classes declaring DbSet<T> members and their subclasses
         for sf in self.files:
             for m in re.finditer(r"\bDbSet<\s*(\w+)\s*>\s+(\w+)", sf.text):
-                self.entities.setdefault(m.group(1), (sf.path, sf.line_of_offset(m.start()), m.group(2)))
+                ln = sf.line_of_offset(m.start())
+                self.entities.setdefault(m.group(1), (sf.path, ln, m.group(2)))
+                owner = C.class_at(sf.path, ln)
+                if owner:
+                    self.contexts.add(owner)
+        self.sets = {setname: ent for ent, (_f, _l, setname) in self.entities.items()}
+        self.identity = None             # (file, line, user type) of an ASP.NET Core Identity context
+        cs = sorted((k, v) for k, v in C.classes.items() if k[0] in idx.files and idx.files[k[0]].lang == "c_sharp" and not idx.files[k[0]].is_test)
+        for _ in range(4):
+            for (f, cls), info in cs:
+                if any(b in self.contexts or re.match(r"\w*DbContext$", b) or b in IDENTITY_BASES for b, _g in info["bases"]):
+                    self.contexts.add(cls)
+        for (f, cls), info in cs:
+            hit = next(((b, g) for b, g in info["bases"] if b in IDENTITY_BASES), None)
+            if hit and self.identity is None:
+                self.identity = (f, info["start"], hit[1] or "IdentityUser")
+                self.sets.setdefault("Users", "AspNetUsers")
+        self.mediatr = {}                # request type -> [(handler file, handler class)]
+        for (f, cls), info in cs:
+            for b, g in info["bases"]:
+                if b in MEDIATR_HANDLERS and g:
+                    self.mediatr.setdefault(g, []).append((f, cls))
         self.razor = "MapRazorPages" in text
 
 
@@ -66,6 +251,15 @@ def run(idx, facts):
             fields = [{"name": m.group(2), "type": m.group(1)[:30]} for m in re.finditer(r"^\s*public\s+(?:virtual\s+|required\s+)?([\w<>\[\]?., ]+?)\s+(\w+)\s*\{\s*get", "\n".join(esf.lines[info["start"] - 1:info["end"]]), re.M)]
             if fields:
                 facts.add("schema", DET, _ev(esf, info["start"], info["end"]), file=ef, name=ent, fields=fields, schema_kind="model", class_name=ent)
+    if repo.identity:
+        f, line, tuser = repo.identity
+        facts.add("store_access", DET, _ev(idx.files[f], line), file=f, technology=repo.tech, operation="model_definition", logical_name="AspNetUsers")
+        fields = [{"name": n, "type": t} for n, t in IDENTITY_COLUMNS]
+        uf = idx.type_file(idx.files[f], tuser)
+        uinfo = idx.classes.classes.get((uf, tuser)) if uf else None
+        if uinfo:
+            fields += [{"name": m.group(2), "type": m.group(1)[:30]} for m in re.finditer(r"^\s*public\s+(?:virtual\s+|required\s+)?([\w<>\[\]?., ]+?)\s+(\w+)\s*\{\s*get", "\n".join(idx.files[uf].lines[uinfo["start"] - 1:uinfo["end"]]), re.M)]
+        facts.add("schema", DET, _ev(idx.files[f], line), file=f, name="AspNetUsers", fields=fields, schema_kind="model", class_name=tuser)
     for sf in repo.files:
         _file(idx, sf, facts, repo)
 
@@ -93,90 +287,116 @@ def _file(idx, sf, facts, repo):
     if re.search(r"ServerCertificateCustomValidationCallback\s*=\s*(\([^)]*\)\s*=>\s*true|HttpClientHandler\.DangerousAcceptAnyServerCertificateValidator)", text):
         m = re.search(r"ServerCertificateCustomValidationCallback", text)
         facts.add("weakness", DET, _ev(sf, sf.line_of_offset(m.start())), file=sf.path, weakness_kind="tls_verification_disabled", name="server certificate validation callback accepts any certificate")
-    # ---- MVC / API controllers
+    # ---- MVC / API controllers, Ardalis endpoints, Razor Pages
+    nodes = _class_nodes(sf)
     classes = sorted(((info["start"], info["end"], cls, info) for (f, cls), info in C.classes.items() if f == sf.path), key=lambda x: x[0])
     for start, end, cls, info in classes:
-        decl = next((j for j in range(start, min(end, start + 40) + 1) if re.search(r"\bclass\s+" + re.escape(cls) + r"\b", lines[j - 1])), start)
-        pre = "\n".join(lines[max(0, start - 8):decl])     # attributes are part of the class node in the C# grammar
-        is_controller = cls.endswith("Controller") or "[ApiController]" in pre or any(b in ("Controller", "ControllerBase") for b, _ in info["bases"])
+        node = nodes.get((cls, start))
+        if node is None:
+            continue
+        own_attrs = _attributes(sf, node)
+        names = {a for a, _ in own_attrs}
+        inherited = _base_attrs(C, idx, info)
+        endpoint = bool(re.search(r"\bEndpointBase(Async|Sync)?\b", info.get("header", "")))
+        is_controller = cls.endswith("Controller") or endpoint or bool(names & {"ApiController", "Controller"}) or \
+            any(b in ("Controller", "ControllerBase") for b, _ in info["bases"]) or any(mvc or {"ApiController", "Controller"} & {a for a, _ in attrs} for _c, attrs, mvc in inherited)
         is_page = repo.razor and any(b == "PageModel" for b, _ in info["bases"])
-        is_grpc = any(re.search(r"\.\w+Base$|Base$", b) for b, _ in info["bases"]) and "Grpc" in text and not is_controller
-        if is_controller:
+        if is_controller and "NonController" not in names:
             token = re.sub(r"Controller$", "", cls)
-            rm = re.findall(r"\[Route\(\s*\"([^\"]*)\"", pre)
-            own = rm[-1].replace("[controller]", token) if rm else ""
+            rm = [a for n, a in own_attrs if n == "Route" and a and re.match(r'\s*"', a)]
+            if not rm:     # [Route] on a base controller applies with the derived class's token
+                rm = next(([a for n, a in attrs if n == "Route" and a and re.match(r'\s*"', a)] for _c, attrs, _m in inherited if any(n == "Route" for n, _ in attrs)), [])
+            own = re.match(r'\s*"([^"]*)"', rm[-1]).group(1).replace("[controller]", token) if rm else ""
             facts.add("router", DET, _ev(sf, start), file=sf.path, local=cls, own_prefix=own.replace("/[action]", "").replace("[action]", ""), root=True)
             action_in_prefix = "[action]" in own
-            if re.search(r"\[Authorize\b", pre) or _inherits_authorize(C, idx, info):
-                facts.add("control", DET, _ev(sf, start), file=sf.path, control_kind="authn", name="[Authorize]", scope="router", router=cls, ordered=False)
-            i = start
-            while i <= end:
-                l = lines[i - 1]
-                if not HTTP_ATTR_RX.search(l):
-                    i += 1; continue
-                top = i
-                while top - 1 > start and lines[top - 2].strip().startswith("["):
-                    top -= 1
-                j = i
-                while j <= end and lines[j - 1].strip().startswith("["):
-                    j += 1
-                block = "\n".join(lines[top - 1:j - 1])
-                sig = re.search(r"\b(\w+)\s*\(", lines[j - 1]) if j <= end else None
-                method_name = sig.group(1) if sig else "?"
-                mroute = re.search(r"\[Route\(\s*\"([^\"]*)\"", block)
-                ctl = []
-                if re.search(r"\[Authorize\b", block):
-                    ctl.append(facts.add("control", DET, _ev(sf, i), file=sf.path, control_kind="authn", name="[Authorize]", scope="route"))
-                if re.search(r"\[ValidateAntiForgeryToken\]", block):
-                    ctl.append(facts.add("control", DET, _ev(sf, i), file=sf.path, control_kind="csrf", name="[ValidateAntiForgeryToken]", scope="route"))
-                for hm in HTTP_ATTR_RX.finditer(block):
-                    sub = hm.group(2) if hm.group(2) is not None else (mroute.group(1) if mroute else "")
+            class_auth = _authorize_controls(own_attrs) + [c for _c, attrs, _m in inherited for c in _authorize_controls(attrs)]
+            for kind, name in list(dict.fromkeys(class_auth)):
+                facts.add("control", DET, _ev(sf, start), file=sf.path, control_kind=kind, name=name, scope="router", router=cls, ordered=False)
+            body = node.child_by_field_name("body")
+            for mnode in (body.children if body is not None else ()):
+                if mnode.type != "method_declaration":
+                    continue
+                attrs = _attributes(sf, mnode)
+                http = [(n[4:].upper(), a) for n, a in attrs if n.startswith("Http") and n[4:] in HTTP_VERBS]
+                mroute = next((re.match(r'\s*"([^"]*)"', a).group(1) for n, a in attrs if n == "Route" and a and re.match(r'\s*"', a)), None)
+                if not http and mroute is not None:
+                    http = [("ANY", None)]              # [Route] alone: the action answers every verb
+                if not http or "NonAction" in {n for n, _ in attrs}:
+                    continue
+                nm = mnode.child_by_field_name("name")
+                method_name = sf.node_text(nm) if nm is not None else "?"
+                top, sig = sf.line(mnode), sf.line(nm) if nm is not None else sf.line(mnode)
+                ctl = [facts.add("control", DET, _ev(sf, top), file=sf.path, control_kind=k, name=n, scope="route") for k, n in _authorize_controls(attrs)]
+                if "ValidateAntiForgeryToken" in {n for n, _ in attrs}:
+                    ctl.append(facts.add("control", DET, _ev(sf, top), file=sf.path, control_kind="csrf", name="[ValidateAntiForgeryToken]", scope="route"))
+                for verb, args in http:
+                    tm = re.match(r'\s*"([^"]*)"', args or "")
+                    sub = tm.group(1) if tm else (mroute or "")
                     if sub.startswith("/") or sub.startswith("~/"):
                         path = sub.lstrip("~"); absolute = True
                     else:
                         path = (method_name + ("/" + sub if sub else "")) if action_in_prefix else sub
                         absolute = False
                     path = path.replace("[action]", method_name).replace("[controller]", token)
-                    facts.add("entry_point", DET, _ev(sf, top, j), file=sf.path, protocol="http", method=hm.group(1).upper(), path=path, router=cls if not absolute else f"{cls}:abs", route_controls=ctl,
-                              handler_file=sf.path, handler_symbol=f"{cls}.{method_name}", anonymous="[AllowAnonymous]" in block)
+                    facts.add("entry_point", DET, _ev(sf, top, sig), file=sf.path, protocol="http", method=verb, path=path, router=cls if not absolute else f"{cls}:abs", route_controls=ctl,
+                              handler_file=sf.path, handler_symbol=f"{cls}.{method_name}", anonymous="AllowAnonymous" in {n for n, _ in attrs})
                     if absolute:
                         facts.add("router", DET, _ev(sf, top), file=sf.path, local=f"{cls}:abs", own_prefix="", root=True)
-                i = j + 1
         elif is_page:
             m = re.search(r"(?:^|/)Pages/(.+)\.cshtml\.cs$", sf.path)
             if m:
                 route = "/" + re.sub(r"(^|/)Index$", "", m.group(1))
                 facts.add("router", DET, _ev(sf, start), file=sf.path, local=cls, own_prefix="", root=True)
-                if re.search(r"\[Authorize\b", pre):
-                    facts.add("control", DET, _ev(sf, start), file=sf.path, control_kind="authn", name="[Authorize]", scope="router", router=cls, ordered=False)
-                for hm in re.finditer(r"\bpublic\s+(?:async\s+)?[\w<>\[\]?.]+\s+On(Get|Post|Put|Delete)(\w*?)(?:Async)?\s*\(", "\n".join(lines[start - 1:end])):
+                for kind, name in _authorize_controls(own_attrs + [a for _c, attrs, _m in inherited for a in attrs]):
+                    facts.add("control", DET, _ev(sf, start), file=sf.path, control_kind=kind, name=name, scope="router", router=cls, ordered=False)
+                for hm in re.finditer(r"\bpublic\s+(?:async\s+)?[\w<>\[\]?.]+\s+(On(Get|Post|Put|Delete)\w*)\s*\(", "\n".join(lines[start - 1:end])):
                     ln = start + "\n".join(lines[start - 1:end])[:hm.start()].count("\n")
-                    name = "On" + hm.group(1) + hm.group(2)
-                    key = next((k[1] for k in sorted(idx_functions(idx, sf.path)) if k[1].split("#")[0] in (f"{cls}.{name}", f"{cls}.{name}Async")), f"{cls}.{name}")
-                    facts.add("entry_point", DET, _ev(sf, ln), file=sf.path, protocol="http", method=hm.group(1).upper(), path=route or "/", router=cls, route_controls=[], handler_file=sf.path, handler_symbol=key)
-        elif is_grpc and re.search(r"MapGrpcService<\s*" + re.escape(cls) + r"\s*>", "\n".join(f.text for f in repo.files)):
-            pass
-    # ---- minimal APIs, route groups, gRPC service registration
-    groups = set()
+                    facts.add("entry_point", DET, _ev(sf, ln), file=sf.path, protocol="http", method=hm.group(2).upper(), path=route or "/", router=cls, route_controls=[],
+                              handler_file=sf.path, handler_symbol=f"{cls}.{hm.group(1)}")
+    # ---- minimal APIs and route groups
+    code = _strip_comments(text)
+    parent, group_auth, anon_groups, groups = {}, set(), set(), set()
+    for m in re.finditer(r"(?:\bvar\s+|\b[A-Z][\w<>.]*\s+)?\b(\w+)\s*=\s*(\w+)\s*\.\s*MapGroup\(\s*\"([^\"]*)\"\s*\)", code):
+        g, ln = m.group(1), sf.line_of_offset(m.start(1))
+        groups.add(g); parent[g] = m.group(2)
+        facts.add("router", DET, _ev(sf, ln), file=sf.path, local=g, own_prefix="", root=False)
+        facts.add("router_mount", DET, _ev(sf, ln), file=sf.path, parent=m.group(2), prefix=m.group(3), child_file=sf.path, child_local=g)
+        stmt = _statement(code, m.start(1))
+        for kind, name in _require_authorization(stmt):
+            group_auth.add(g)
+            facts.add("control", DET, _ev(sf, ln), file=sf.path, control_kind=kind, name=name, scope="router", router=g, ordered=False)
+        if re.search(r"\.\s*AllowAnonymous\s*\(", stmt):
+            anon_groups.add(g)
+    for m in re.finditer(r"^\s*(\w+)\s*\.\s*(RequireAuthorization|AllowAnonymous)\s*\(", code, re.M):     # group.RequireAuthorization(); as its own statement
+        g = m.group(1)
+        if g not in groups:
+            continue
+        ln = sf.line_of_offset(m.start(2))
+        if m.group(2) == "AllowAnonymous":
+            anon_groups.add(g); continue
+        for kind, name in _require_authorization(_statement(code, m.start(1))):
+            group_auth.add(g)
+            facts.add("control", DET, _ev(sf, ln), file=sf.path, control_kind=kind, name=name, scope="router", router=g, ordered=False)
+
+    def anonymous_group(g):
+        """The nearest group that decides: AllowAnonymous wins over an authorized ancestor."""
+        for _ in range(10):
+            if g in anon_groups:
+                return True
+            if g in group_auth or g not in parent:
+                return False
+            g = parent[g]
+        return False
+    code_lines = code.split("\n")          # not splitlines(): offsets must count every character
+    offsets = [0]
+    for cl in code_lines:
+        offsets.append(offsets[-1] + len(cl) + 1)
+    scopes = _scopes(sf)
     for i, l in enumerate(lines, 1):
         s = l.strip()
         if s.startswith("//"):
             continue
-        m = re.search(r"\b(?:var\s+)?(\w+)\s*=\s*(\w+)\.MapGroup\(\s*\"([^\"]*)\"\s*\)", l)  # noqa
-        if m:
-            groups.add(m.group(1))
-            facts.add("router", DET, _ev(sf, i), file=sf.path, local=m.group(1), own_prefix="", root=False)
-            facts.add("router_mount", DET, _ev(sf, i), file=sf.path, parent=m.group(2), prefix=m.group(3), child_file=sf.path, child_local=m.group(1))
-            stmt = l
-            j = i
-            while ";" not in stmt and j < min(len(lines), i + 8):     # the statement may continue on the next lines
-                stmt += " " + lines[j].strip(); j += 1
-            if ".RequireAuthorization(" in stmt.split(";")[0]:
-                facts.add("control", DET, _ev(sf, i), file=sf.path, control_kind="authn", name="RequireAuthorization", scope="router", router=m.group(1), ordered=False)
-        gm = re.match(r"\s*(\w+)\.RequireAuthorization\(", l)
-        if gm and gm.group(1) in groups:                                  # group.RequireAuthorization(); as its own statement
-            facts.add("control", DET, _ev(sf, i), file=sf.path, control_kind="authn", name="RequireAuthorization", scope="router", router=gm.group(1), ordered=False)
-        m = MAP_RX.search(l)
+        m = MAP_RX.search(code_lines[i - 1]) if i <= len(code_lines) else None
         if m:
             recv = m.group(1)
             if recv not in groups:
@@ -184,24 +404,28 @@ def _file(idx, sf, facts, repo):
                 if key not in groups:
                     groups.add(key)
                     facts.add("router", DET, _ev(sf, i), file=sf.path, local=recv, own_prefix="", root=True)
-            # the statement runs to the terminating semicolon at depth 0
-            stmt = l; j = i; depth = l.count("(") - l.count(")")
-            while (depth > 0 or not stmt.rstrip().endswith(";")) and j < len(lines) and j - i < 80:
-                j += 1; stmt += "\n" + lines[j - 1]; depth += lines[j - 1].count("(") - lines[j - 1].count(")")
+            stmt = _statement(code, offsets[i - 1] + m.start())
+            j = i + stmt.count("\n")
             ctl = []
-            if re.search(r"\[Authorize\b|\.RequireAuthorization\(", stmt):
-                ctl.append(facts.add("control", DET, _ev(sf, i), file=sf.path, control_kind="authn", name="[Authorize]" if "[Authorize" in stmt else "RequireAuthorization", scope="route"))
-            facts.add("entry_point", DET, _ev(sf, i, j), file=sf.path, protocol="http", method=m.group(2).upper(), path=m.group(3), router=recv, route_controls=ctl, handler_span=(i, j), anonymous=".AllowAnonymous(" in stmt)
+            for kind, name in _authorize_controls([(a.group(1), a.group(2)) for a in re.finditer(r"\[\s*(Authorize)\b(?:\s*\(([^)]*)\))?", stmt)]) + _require_authorization(stmt):
+                ctl.append(facts.add("control", DET, _ev(sf, i), file=sf.path, control_kind=kind, name=name, scope="route"))
+            ref = re.match(r"\s*\.\s*Map\w+\(\s*\"[^\"]*\"\s*,\s*([A-Za-z_][\w.]*)\s*[,)]", stmt[len(recv):])
+            handler = dict(handler_ref=ref.group(1)) if ref and ref.group(1) not in ("async", "delegate") else dict(handler_span=(i, j))
+            facts.add("entry_point", DET, _ev(sf, i, j), file=sf.path, protocol="http", method=m.group(2).upper(), path=m.group(3), router=recv, route_controls=ctl,
+                      anonymous=bool(re.search(r"\.\s*AllowAnonymous\s*\(|\[\s*AllowAnonymous\b", stmt)) or anonymous_group(recv), **handler)
         m = re.search(r"\.MapGrpcService<\s*([\w.]+)\s*>", l)
         if m:
             svc = m.group(1).split(".")[-1]
             tf = idx.type_file(sf, svc)
             facts.add("entry_point", DET, _ev(sf, i), file=sf.path, protocol="grpc", method="grpc", path="Health" if "ealth" in svc else grpc_service_name(svc), router="<grpc>", handler_scope="class" if tf else "package", handler_file=tf, handler_class=svc)
-        # ---- data access through typed fields
+        # ---- data access through typed fields, parameters and lambda parameters
         cls = C.class_at(sf.path, i)
+
+        def typed(name):
+            return _scope_type(scopes, i, name) or (C.field_type(sf.path, cls, name) if cls else None)
         for cm in re.finditer(r"(?<![\w.])(_?\w+)\s*\.\s*(\w+)\s*(?:<[^>]*>)?\s*\(", l):
             recv, meth = cm.group(1), cm.group(2)
-            ft = C.field_type(sf.path, cls, recv) if cls else None
+            ft = typed(recv)
             if not ft:
                 continue
             ftype, generic = ft
@@ -215,11 +439,22 @@ def _file(idx, sf, facts, repo):
                 facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol=scheme or "unknown", operation=meth, sdk_service=None, host=host or "variable:HttpClient", entity_kind="system", package="HttpClient")
                 if scheme == "http" and host and not is_local(host):
                     facts.add("weakness", DET, _ev(sf, i), file=sf.path, weakness_kind="unencrypted_transport", name=f"plain http:// to {host}")
-        # DbContext sets: _context.Orders.Add(...), db.Set<Order>()
+            elif ftype in IDENTITY_TYPES and repo.identity and not re.match(r"(SignOut|GetUserId|GetUserName|GetExternalAuthenticationSchemes|IsSignedIn|GetClaimsPrincipal|Dispose)", meth):
+                facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, logical_name="AspNetUsers", method=meth, package="Microsoft.AspNetCore.Identity",
+                          operation="write" if re.match(r"(Create|Update|Delete|Add|Remove|Change|Reset|Set|Confirm|Generate|Redeem|Enable|Disable|PasswordSignIn|AccessFailed)", meth) else "read")
+            elif ftype in MEDIATOR_TYPES and meth in ("Send", "Publish", "CreateStream"):
+                arg = re.match(r"\s*new\s+([\w.]+)|\s*(\w+)\s*[,)]", l[cm.end():])
+                req = arg.group(1) if arg and arg.group(1) else None
+                if arg and arg.group(2):        # var q = new X(...); _mediator.Send(q)
+                    decl = [d.group(1) for d in re.finditer(r"\b" + re.escape(arg.group(2)) + r"\s*=\s*new\s+([\w.]+)", "\n".join(lines[max(0, i - 20):i]))]
+                    req = decl[-1] if decl else (_scope_type(scopes, i, arg.group(2)) or (None,))[0]
+                for hf, hcls in repo.mediatr.get((req or "").split(".")[-1], ()):
+                    facts.add("call_edge", DET, _ev(sf, i), file=sf.path, line=i, target_file=hf, target_symbol=f"{hcls}.Handle")
+        # DbContext sets: _context.Orders.Add(...), db.Customers.ToListAsync()
         for cm in re.finditer(r"(?<![\w.])(_?\w+)\s*\.\s*(\w+)\s*\.\s*(\w+)\s*\(", l):
-            ft = C.field_type(sf.path, cls, cm.group(1)) if cls else None
-            ent = next((e for e, (_f, _l, setname) in repo.entities.items() if setname == cm.group(2)), None)
-            if ft and ent and (ft[0].endswith("Context") or ft[0] == "DbContext"):
+            ft = typed(cm.group(1))
+            ent = repo.sets.get(cm.group(2))
+            if ft and ent and (ft[0] in repo.contexts or ft[0].endswith("Context")):
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation="write" if WRITE_METHODS.match(cm.group(3)) else "read", logical_name=ent, method=cm.group(3))
         m = re.search(r"GrpcChannel\.ForAddress\(\s*([^)]+)\)", l)
         if m:
@@ -241,8 +476,3 @@ def _file(idx, sf, facts, repo):
         if m:
             facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology="redis", operation="client_init", package="StackExchange.Redis")
 
-
-def idx_functions(idx, file):
-    """Function keys of a file once the call graph exists; before that, an empty list (names fall back to the literal)."""
-    cg = getattr(idx, "callgraph", None)
-    return [k for k in cg.functions if k[0] == file] if cg else []
