@@ -289,3 +289,32 @@ def test_rule_patterns_with_catch_all_and_verbs_select_the_right_routes():
     assert got["GET /files/{path}"] == [] and got["GET /files/code/{code}"] == []
     assert got["GET /v1/things-export"] == [("authn", "Spring Security authenticated(/**)")]
     assert [k for k, _n in got["POST /v1/things:batchDelete"]] == ["authz"]
+
+
+# ---------------------------------------------------------------- synthesis#5, consistency#12: gRPC health and shared-handler names
+def test_grpc_health_has_its_own_process_and_reaches_nothing():
+    ir = model(fx("grpc_health"))
+    procs = {p["id"]: p for p in ir["processes"]}
+    names = {n["id"]: n["name"] for k in ("processes", "entities", "stores") for n in ir[k]}
+    eps = {}
+    for e in ir["entry_points"]:
+        eps.setdefault(e["path"], []).append(e)
+    assert len(eps["Health"]) == 3
+    business = {procs[e["process"]]["module"]: e for k, v in eps.items() if k != "Health" for e in v}
+    for h in eps["Health"]:
+        assert h["reaches"] == [] and h.get("infrastructure")
+        mod = procs[h["process"]]["module"]
+        assert business[mod]["process"] != h["process"]
+    assert names[eps["PaymentService"][0]["process"]] == "gRPC PaymentService handler"
+    assert names[eps["CatalogService"][0]["process"]] == "gRPC CatalogService handler"
+    assert [names[x] for x in eps["PaymentService"][0]["reaches"]] == ["Postgres: payments"]
+    assert [names[x] for x in eps["CatalogService"][0]["reaches"]] == ["Postgres: products"]
+    assert not any("grpc gRPC" in p["name"] or "(+1 routes)" in p["name"] for p in ir["processes"])
+
+
+def test_shared_handler_is_named_after_one_of_its_own_routes():
+    ir = model(fx("shared_handler_http"))
+    p = next(p for p in ir["processes"] if p["identity"][1] == "handler")
+    assert p["name"] == "POST /apple handler (+1 route)"
+    ir = model(fx("grpc_health_go"))
+    assert not any(p["name"].startswith(("grpc ", "gRPC Health handler (+")) for p in ir["processes"])

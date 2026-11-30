@@ -305,6 +305,9 @@ class Synth:
                 label = f"gRPC {full}" if proto == "grpc" else f"{ep['method']} {full}"
             route_ctls = [facts.get(c) for c in ep.get("route_controls", [])]
             key = self._handler_key(ep)
+            infra = ep["method"] == "OPTIONS" or bool(proto == "http" and INFRA_PATH_RX.search(full)) or (proto == "grpc" and ("health" in full.lower() or "reflection" in full.lower()))
+            if infra and proto == "grpc" and ep.get("handler_scope") in ("file", "package"):
+                key = None       # a library health/reflection service registered next to the business service is not its code
             sf_ = idx.files.get(f)
             ref_root = re.split(r"[.(]", ep.get("handler_ref") or "")[0]
             external = sf_ is not None and sf_.lang == "go" and ref_root in sf_.go_imports and sf_.go_imports[ref_root] is None
@@ -328,7 +331,7 @@ class Synth:
                 self._add_ev(node, ep["evidence"])
                 self.ep_of_fact[ep["id"]] = eid
                 continue
-            hkey = ("key", svc_key) + tuple(key) if key else ("label", svc_key, label)
+            hkey = ("key", svc_key) + tuple(key) if key else ("label", svc_key, f, label)
             pid = self.handler_by_key.get(hkey)
             if pid is None:
                 # A handler process is its handler function, so its identity is the function (file and qualified
@@ -338,14 +341,14 @@ class Synth:
                     pident = ("process", "handler", svc_key, "fn") + tuple("" if k is None else str(k) for k in key)
                 elif key:
                     pident = ("process", "handler", svc_key, "inline", key[0], label)
-                else:
-                    pident = ("process", "handler", svc_key, label)
+                else:              # unresolved: one process per route label and registering file
+                    pident = ("process", "handler", svc_key, "route", f, label)
                 pid = self._proc(pident, f"{label} handler", 2, self.l1_ids[self.l1_of_file[f]], f, ep["evidence"])
                 self.handler_by_key[hkey] = pid
                 self.handler_labels[pid] = []
             else:
                 self._add_ev(self.processes[pid], ep["evidence"])
-            self.handler_labels[pid].append((ep["method"], full if proto != "grpc" else f"gRPC {full}"))
+            self.handler_labels[pid].append((infra, full if proto != "grpc" else f"gRPC {full}", ep["method"]))
             node = OrderedDict(id=eid, identity=list(ident), origin="observed", process=pid, protocol=proto, method=ep["method"], path=full, exposure="unknown",
                                controls=ctls, call_chain=[pid], reaches=[], evidence=list(ep["evidence"])[:MAX_EVIDENCE])
             svc = self.service_of(f)
@@ -353,7 +356,7 @@ class Synth:
                 node["exposure"] = "public" if self.exposure[svc] else "internal"
             if proto in ("amqp", "kafka", "sqs", "pubsub"):
                 node["exposure"] = "internal"
-            if ep["method"] == "OPTIONS" or (proto == "http" and INFRA_PATH_RX.search(full)) or (proto == "grpc" and "health" in full.lower()):
+            if infra:
                 node["infrastructure"] = True
             self.entry_points[eid] = node
             self.ep_of_fact[ep["id"]] = eid
@@ -364,15 +367,23 @@ class Synth:
                 if eid not in self.controls[c]["applies_to"]:
                     self.controls[c]["applies_to"].append(eid)
         for pid, labels in sorted(self.handler_labels.items()):
+            # business routes first, infrastructure (health, preflight) last; method and path of one real route
             labels = sorted(set(labels))
             if len(labels) < 2:
                 continue
-            paths = sorted({p for _m, p in labels})
+            paths = list(dict.fromkeys(p for _i, p, _m in labels))
+            _infra0, path0, method0 = labels[0]
+            grpc = path0.startswith("gRPC ")
             if len(paths) == 1:
-                methods = [m for m, _p in labels]
-                self.processes[pid]["name"] = f"{'|'.join(methods)} {paths[0]} handler" if not paths[0].startswith("gRPC") else f"{paths[0]} handler"
+                methods = sorted({m for _i, p, m in labels if p == path0})
+                name = f"{path0} handler" if grpc else f"{'|'.join(methods)} {path0} handler"
+            elif grpc:
+                others = [p[5:] if p.startswith("gRPC ") else p for p in paths[1:]]
+                name = f"{path0} handler (+{others[0] if len(others) == 1 else f'{len(others)} services'})"
             else:
-                self.processes[pid]["name"] = f"{labels[0][0]} {paths[0]} handler (+{len(paths) - 1} routes)"
+                n = len(paths) - 1
+                name = f"{method0} {path0} handler (+{n} route{'s' if n > 1 else ''})"
+            self.processes[pid]["name"] = name
         for (f, router), ep in sorted(unrooted.items()):
             self.gaps.append(OrderedDict(kind="unresolved", path=f, line=ep["evidence"][0]["start_line"], detail=f"router '{router}' in {f} is not mounted from a detected application object; its routes are shown without a mount prefix"))
 
