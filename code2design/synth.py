@@ -225,10 +225,14 @@ class Synth:
     def _control_id(self, c):
         # a conditional registration is a different control from an unconditional one of the same middleware:
         # it must not make the unconditional registrations conditional too
-        ident = ["control", c["control_kind"], c["file"], c["name"]] + (["conditional"] if c.get("conditional") else [])
+        # a policy argument (hasRole('ADMIN'), Roles = "Admin") makes a different control of the same name
+        ident = ["control", c["control_kind"], c["file"], c["name"]] + ([str(c["detail"])] if c.get("detail") else []) + (["conditional"] if c.get("conditional") else [])
         cid = sid("ctl", *ident)
         if cid not in self.controls:
             node = OrderedDict(id=cid, identity=ident, origin="observed", kind=c["control_kind"], name=c["name"], scope=c["scope"], applies_to=[], evidence=list(c["evidence"]))
+            for k in ("detail", "syntax"):
+                if c.get(k):
+                    node[k] = str(c[k])
             if c.get("conditional"):
                 node["conditional"] = True
             self.controls[cid] = node
@@ -850,6 +854,10 @@ class Synth:
                         hit = True
                     elif n0 in idents and n0 in fsf.bindings and idx.resolve(fsf, fsf.bindings[n0]) == sc["file"]:
                         hit = True
+                    elif fsf.lang == "go" and idx.files[sc["file"]].lang == "go" and n0 in idents and os.path.dirname(sc["file"]) == os.path.dirname(fsf.path):
+                        hit = True                 # Go: a struct declared in another file of the same package
+                    elif fsf.lang == "go" and any(member == n0 and fsf.go_imports.get(root) == os.path.dirname(sc["file"]) for root, member in pairs):
+                        hit = True                 # Go: pkg.Struct from an imported package of the repository
                     elif any(member == n0 and root in fsf.bindings and self._follow(fsf, root) == sc["file"] for root, member in pairs):
                         hit = True
                 if hit:

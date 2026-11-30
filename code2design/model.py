@@ -57,6 +57,31 @@ FACT_KINDS = {
 }
 
 
+# One notation for control names in every language: the bare identifier. The source form stays in `syntax`;
+# a policy argument the detector captured stays in `detail` (and an attribute argument, [Authorize(Roles = "A")]).
+_CONTROL_WRAPPERS = (
+    re.compile(r"^@([A-Za-z_][\w.]*)(?:\((?P<detail>.*)\))?$", re.S),
+    re.compile(r"^\[([A-Za-z_][\w.]*)(?:\((?P<detail>.*)\))?\]$", re.S),
+    re.compile(r"^Depends\(\s*([A-Za-z_][\w.]*)\s*(?:\(\s*\))?\)$"),
+    re.compile(r"^(?:before_request|before_app_request|DEFAULT_PERMISSION_CLASSES|DEFAULT_AUTHENTICATION_CLASSES):([A-Za-z_][\w.]*)$"),
+)
+
+
+def normalize_control_name(attrs):
+    """Rewrite a control fact's `name` to the bare identifier, keeping the source notation in `syntax`."""
+    name = attrs.get("name") or ""
+    for rx in _CONTROL_WRAPPERS:
+        m = rx.match(name.strip())
+        if m:
+            attrs["syntax"] = name
+            attrs["name"] = m.group(1)
+            detail = m.groupdict().get("detail")
+            if detail and detail.strip() and not attrs.get("detail"):
+                attrs["detail"] = detail.strip()
+            break
+    return attrs
+
+
 class FactStore:
     def __init__(self):
         self.facts = []
@@ -71,6 +96,8 @@ class FactStore:
             raise ValueError(f"fact {kind!r} from {detector} is missing {missing}")
         if not ev:
             raise ValueError(f"fact {kind!r} from {detector} has no evidence")
+        if kind == "control":
+            normalize_control_name(attrs)
         fid = f"fact_{len(self.facts) + 1:05d}"
         f = OrderedDict(id=fid, kind=kind, detector=detector)
         f.update(attrs)

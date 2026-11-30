@@ -460,3 +460,27 @@ def test_orders_example_sends_only_financial_data_to_stripe():
     from conftest import EXAMPLE
     _els, dc = _payloads(model(EXAMPLE, name="orders"))
     assert dc["stripe -> Stripe API"] == ["financial"]
+
+
+# ---------------------------------------------------------------- consistency#13: one notation for control names
+def test_control_names_use_one_notation():
+    import re
+    want = {"express": "requireAuth", "fastapi": "require_auth", "flask": "require_auth", "spring": "PreAuthorize", "aspnet": "Authorize"}
+    for fw, name in want.items():
+        ir = model(fx("control_names", fw))
+        assert name in {c["name"] for c in ir["controls"]}, fw
+        assert all(re.fullmatch(r"[A-Za-z_][\w.]*", c["name"]) for c in ir["controls"] if c.get("syntax")), fw
+        flows = {f["target"]: f for f in ir["flows"] if f["source"].startswith("ext:")}
+        ep = next(e for e in ir["entry_points"] if (e["method"], e["path"]) == ("GET", "/items"))
+        assert flows[ep["process"]]["authentication"] != "none", fw
+
+
+def test_control_policy_detail_is_kept_and_separates_controls():
+    from code2design.model import normalize_control_name
+    a = normalize_control_name({"name": "@PreAuthorize(hasRole('ADMIN'))"})
+    assert (a["name"], a["detail"], a["syntax"]) == ("PreAuthorize", "hasRole('ADMIN')", "@PreAuthorize(hasRole('ADMIN'))")
+    b = normalize_control_name({"name": '[Authorize(Roles = "Admin")]'})
+    assert (b["name"], b["detail"]) == ("Authorize", 'Roles = "Admin"')
+    assert normalize_control_name({"name": "Depends(get_current_user)"})["name"] == "get_current_user"
+    assert normalize_control_name({"name": "Spring Security authenticated(/**)"})["name"] == "Spring Security authenticated(/**)"
+    assert normalize_control_name({"name": "passport.authenticate"}) == {"name": "passport.authenticate"}
