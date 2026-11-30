@@ -141,3 +141,78 @@ def test_spring_security_role_rules_are_authz(tmp_path):                   # go-
     (tmp_path / "C.java").write_text("import org.springframework.web.bind.annotation.*;\n@RestController\npublic class C {\n"
                                      "  @GetMapping(\"/admin/x\")\n  public String x() { return \"\"; }\n}\n")
     assert by_route(analyze(str(tmp_path))[3])["GET /admin/x"][1] == ["authz"]
+
+
+# ---------------------------------------------------------------- C#
+
+def test_minimal_api_group_statements_and_anonymous_groups():             # go-java-cs#4
+    ir = model(fx("minimal_api_groups"))
+    r = by_route(ir)
+    assert r["GET /orders/{id}"][1] == ["authn"]
+    assert r["DELETE /admin/cache"][1] == ["authz"]      # after a block-lambda filter; RequireAuthorization("AdminPolicy") is a policy
+    assert r["GET /reports/daily"][1] == ["authn"]       # tenth line of the chain
+    assert r["GET /api/me"][1] == ["authn"]
+    assert r["POST /api/auth/login"][1] == []            # .AllowAnonymous() child group of an authorized group
+    weak = unauthenticated(ir)
+    assert "POST /api/auth/login" in weak
+    assert not any("/admin/cache" in w or "/reports/daily" in w for w in weak)
+    p = by_route(model(fx("minimal_api_probe")))
+    for route in ("GET /b/x", "GET /c/x", "GET /d/x", "GET /e/v1/x", "GET /h/x", "GET /i/x", "GET /j/x"):
+        assert p[route][1] == ["authn"], route
+    assert p["GET /a/x"][1] == ["authz"]
+    assert p["GET /f/pub/x"][1] == [] and p["GET /g/pub/x"][1] == [] and p["GET /open"][1] == []
+
+
+def test_aspnet_controller_attribute_forms():                              # go-java-cs#5
+    idx, facts, _cg, ir = analyze(fx("aspnet_controllers"))
+    r = by_route(ir)
+    assert "authn" in r["GET /api/invoices"][1] and "authn" in r["DELETE /api/invoices/{id}"][1]
+    assert r["ANY /api/invoices/export"][1] == ["authn"]                    # [Route] only, [Authorize] from the base class
+    assert sorted(r["POST /api/invoices/{id}/pay"][1]) == ["authn", "authz"]   # [HttpPost(..), Authorize(Roles = "Billing")]
+    syms = {(e["method"], e["path"]): e["handler_symbol"] for e in facts.by_kind("entry_point")}
+    assert syms[("DELETE", "{id}")] == "InvoicesController.Remove"
+    assert not any(s.endswith(".?") for s in syms.values())
+    assert r["GET /api/Items/{id}"][1] == [] and r["GET /api/Orders/{id}"][1] == []   # [Route("api/[controller]")] inherited
+    assert "GET /{id}" not in r
+    assert "POST /api/login" in r and syms[("POST", "api/login")] == "LoginEndpoint.HandleAsync"   # Ardalis endpoint
+    side = model(fx("aspnet_prewindow"))
+    assert by_route(side)["GET /pub/hello"][1] == []      # the previous class's [Authorize] does not leak
+    assert "GET /pub/hello" in unauthenticated(side)
+
+
+def test_ef_core_contexts_by_type_and_lambda_parameters():                 # go-java-cs#9
+    idx, facts, _cg, ir = analyze(fx("ef_minimal"))
+    acc = {(f["file"], f["evidence"][0]["start_line"], f["logical_name"], f["operation"]) for f in facts.by_kind("store_access") if f.get("method") == "Add"}
+    assert ("Controllers/CustomersController.cs", 16, "Customer", "write") in acc       # context named ShopDb
+    assert ("Program.cs", 13, "Order", "write") in acc                                  # lambda parameter `ShopDb db`
+    fl = flows(ir)
+    assert ("POST /api/Customers handler", "Postgres: Customer", "Add") in fl
+    assert ("POST /orders handler", "Postgres: Order", "Add") in fl
+    assert not any("declared but no code access" in (g.get("detail") or "") for g in ir["gaps"])
+    fl = flows(model(fx("ef_localfn")))
+    assert ("POST /orders handler", "Postgres: Order", "Add") in fl                      # MapPost("/orders", CreateOrder)
+    assert ("Postgres: Customer", "GET /customers handler", "ToListAsync") in fl
+
+
+def test_aspnet_authorize_roles_and_policies_are_authz():                  # go-java-cs#14
+    ir = model(fx("aspnet_roles"))
+    assert [k for k, n in controls(ir, "GET /api/Customers") if k == "authz" and "Admin" in n]
+    post = controls(ir, "POST /api/Customers")
+    assert [n for k, n in post if k == "authz" and "Admin" in n] and [n for k, n in post if k == "authz" and "CanWrite" in n]
+    assert [n for k, n in controls(ir, "DELETE /admin/cache") if "AdminPolicy" in n] == ["RequireAuthorization(AdminPolicy)"]
+    assert controls(ir, "GET /api/Profile") == [("authn", "[Authorize]")]
+    assert controls(ir, "GET /me") == [("authn", "RequireAuthorization")]
+
+
+def test_identity_store_mediatr_and_razor_async_handlers():                # synthesis#9
+    idx, facts, cg, ir = analyze(fx("aspnet_identity"))
+    ident = [s for s in ir["stores"] if s.get("logical_name") == "AspNetUsers"]
+    assert ident and ident[0]["name"] == "SQL Server: AspNetUsers"
+    assert {"credential", "pii"} <= set(ident[0]["data_classes"])
+    r = by_route(ir)
+    assert {"SQL Server: AspNetUsers", "SQL Server: Basket"} <= set(r["POST /Account/Login"][2])
+    assert "SQL Server: AspNetUsers" in r["POST /Manage/ChangePassword"][2]
+    assert "SQL Server: Order" in r["GET /Order/MyOrders"][2]
+    caller = cg.function_at("src/Web/Controllers/OrderController.cs", "OrderController.MyOrders")
+    assert ("src/Web/Features/MyOrders/GetMyOrdersHandler.cs", "GetMyOrdersHandler.Handle") in cg.calls[caller]
+    assert any(e["handler_symbol"] == "LoginModel.OnPostAsync" for e in facts.by_kind("entry_point"))
