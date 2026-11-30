@@ -239,10 +239,32 @@ SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2, "info": 3}
 
 
 # ---- paths: one template syntax ({param}) regardless of framework
-_PARAM_RXS = [(re.compile(r"<(?:[^:>]+:)?([^>]+)>"), r"{\1}"),      # Flask <int:id>
-              (re.compile(r"\{([A-Za-z_]\w*)[^}]*\}"), r"{\1}"),     # {id:regex}, {id?}
-              (re.compile(r":([A-Za-z_]\w*)\??(\([^)]*\))?"), r"{\1}"),  # Express :id, :id?
-              (re.compile(r"\*([A-Za-z_]\w*)"), r"{\1}")]            # gin *filepath
+_FLASK_RX = re.compile(r"<(?:[^:>]+:)?([^>]+)>")                                      # Flask <int:id>
+_COLON_RX = re.compile(r"(?:^|(?<=[/.\-])):([A-Za-z_]\w*)\??(\([^)]*\))?")            # Express/gin :id, :id?, :id(\d+), :from-:to
+_STAR_RX = re.compile(r"(?:^|(?<=/))\*([A-Za-z_]\w*)")                                # gin *filepath, Express 5 *splat
+_BRACE_NAME_RX = re.compile(r"\*{0,2}([A-Za-z_]\w*)")                                 # {id}, {*path}, {**path}, {id:regex}, {id?}, {id...}
+
+
+def _brace_params(p):
+    """Rewrite every balanced {...} group that names a parameter to {name}: a leading '*' or '**'
+    (catch-all), a constraint with its own braces ({code:[A-Z]{3}}), a default and '?' are dropped."""
+    out, i, n = [], 0, len(p)
+    while i < n:
+        if p[i] == "{":
+            depth, j = 0, i
+            while j < n:
+                depth += (p[j] == "{") - (p[j] == "}")
+                if depth == 0:
+                    break
+                j += 1
+            m = _BRACE_NAME_RX.match(p, i + 1, j) if j < n else None
+            if m:
+                out.append("{" + m.group(1) + "}")
+                i = j + 1
+                continue
+        out.append(p[i])
+        i += 1
+    return "".join(out)
 
 
 def norm_path(path):
@@ -250,8 +272,10 @@ def norm_path(path):
     p = (path or "").strip()
     if p in ("*", "/*"):
         return "*"
-    for rx, rep in _PARAM_RXS:
-        p = rx.sub(rep, p)
+    p = _FLASK_RX.sub(r"{\1}", p)
+    p = _brace_params(p)
+    p = _COLON_RX.sub(r"{\1}", p)
+    p = _STAR_RX.sub(r"{\1}", p)
     p = "/" + p.lstrip("/")
     p = re.sub(r"/{2,}", "/", p)
     if len(p) > 1:

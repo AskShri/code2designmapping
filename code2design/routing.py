@@ -90,11 +90,12 @@ class Routing:
         for method, pattern in c.get("routes") or ():
             if method not in ("ANY", ep["method"]):
                 continue
+            pattern = re.sub(r"\{\*{1,2}\w+[^{}]*\}", "**", pattern)   # a catch-all parameter in a rule matches any depth
             target = re.sub(r"\{[^}]*\}", "{}", full)
             for cand in sorted({norm_path(join_path(gp, pattern)), norm_path(pattern)}):
                 if pattern.strip("/") in ("", "*"):
                     return True
-                rx = "^" + re.escape(re.sub(r"\{[^}]*\}", "{}", cand)).replace(r"\*", ".*").replace(r"\{\}", "[^/]+") + "$"
+                rx = "^" + re.escape(re.sub(r"\{[^}]*\}", "{}", cand)).replace(r"/\*\*", "(?:/.*)?").replace(r"\*", ".*").replace(r"\{\}", "[^/]+") + "$"
                 if re.match(rx, target):
                     return True
         return False

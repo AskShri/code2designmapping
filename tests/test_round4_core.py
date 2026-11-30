@@ -263,3 +263,29 @@ def test_require_member_handlers_resolve_to_their_controller():
 def test_unresolved_handler_reference_is_a_gap():
     ir = model(fx("js_instance"))
     assert any("'controller' of GET /items/bound" in g["detail"] for g in ir["gaps"])
+
+
+# ---------------------------------------------------------------- consistency#10: path templates
+def test_norm_path_catch_all_constraints_and_verbs():
+    from code2design.model import norm_path as n
+    cases = {"/files/{*slug}": "/files/{slug}", "/files/{**path}": "/files/{path}", "/{*path:nonfile}": "/{path}",
+             "/code/{code:[A-Z]{3}}": "/code/{code}", "/d/{date:[0-9]{4}-[0-9]{2}}/x": "/d/{date}/x",
+             "/v1/things:batchGet": "/v1/things:batchGet", "/items/{item_id}:publish": "/items/{item_id}:publish",
+             "/a/:id/": "/a/{id}", "/flights/:from-:to": "/flights/{from}-{to}", "/plantae/:genus.:species": "/plantae/{genus}.{species}",
+             "/files/*filepath": "/files/{filepath}", r"/user/:id(\d{3})": "/user/{id}", "/a/<int:id>": "/a/{id}", "/api/**": "/api/**", "/*": "*"}
+    assert {k: n(k) for k in cases} == cases
+
+
+def test_rule_patterns_with_catch_all_and_verbs_select_the_right_routes():
+    from code2design.routing import Routing
+    ep = {"router": "x", "method": "GET"}
+    sel = lambda full, pat: Routing._selected({"routes": [("ANY", pat)]}, ep, full, "")   # noqa: E731
+    assert sel("/api/items", "/api/items/**") and sel("/api/items/1/x", "/api/items/**") and not sel("/api/itemsx", "/api/items/**")
+    assert sel("/files/a/b", "/files/{*path}") and not sel("/v1/things-export", "/v1/things:batchDelete")
+    ir = model(fx("route_params"))
+    ctl = {c["id"]: c for c in ir["controls"]}
+    got = {f"{e['method']} {e['path']}": sorted((ctl[c]["kind"], ctl[c]["name"]) for c in e["controls"]) for e in ir["entry_points"]}
+    assert set(got) == {"GET /files/{path}", "GET /files/code/{code}", "POST /v1/things:batchDelete", "GET /v1/things-export"}
+    assert got["GET /files/{path}"] == [] and got["GET /files/code/{code}"] == []
+    assert got["GET /v1/things-export"] == [("authn", "Spring Security authenticated(/**)")]
+    assert [k for k, _n in got["POST /v1/things:batchDelete"]] == ["authz"]
