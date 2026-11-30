@@ -1,6 +1,6 @@
 """Repository index: deterministic file walk, language detection, tree-sitter parsing, and import
 resolution (relative imports, tsconfig path aliases, Python packages, Go import paths, Java/C# types)."""
-import fnmatch, json, os, re
+import codecs, io, json, os, re, tokenize
 from collections import OrderedDict
 import tree_sitter, tree_sitter_javascript, tree_sitter_typescript, tree_sitter_python, tree_sitter_go, tree_sitter_java, tree_sitter_c_sharp
 
@@ -27,6 +27,84 @@ TEST_RX = re.compile(r"(^|/)(serviceWorker|registerServiceWorker|reportWebVitals
 CONFIG_PREFIXES = ("docker-compose", "compose.", "Dockerfile", "package.json", "schema.prisma", "serverless.yml", "requirements", "pyproject.toml", "go.mod", "pom.xml", "build.gradle",
                    "application.properties", "application.yml", "application.yaml", "appsettings.json", "ormconfig")
 _parsers = {k: tree_sitter.Parser(v) for k, v in LANGS.items()}
+# Browser-served JavaScript: first-party scripts under a web root and vendored UMD/webpack library builds.
+# They run in the visitor's browser, not in the service, so they are reported as front-end assets.
+ASSET_DIRS = {"public", "static", "assets", "www", "htdocs", "webroot", "web-root"}
+SERVER_IMPORT_RX = re.compile(r"""(?:require\(\s*|from\s+|import\s+)['"](?:express|fastify|koa|@koa/router|koa-router|hono|restify|@hapi/hapi|polka|json-server|http|https|node:http|node:https|next|next/server|@nestjs/[\w-]+)['"]""")
+BUNDLE_RX = re.compile(r"""typeof\s+define\s*===?\s*['"]function['"]\s*&&\s*define\.amd|['"]function['"]\s*===?\s*typeof\s+define\s*&&\s*define\.amd|webpackUniversalModuleDefinition|__webpack_require__""")
+BROWSER_RX = re.compile(r"\b(?:window|document|navigator|localStorage|sessionStorage)\.|/\*\s*global\b|(?:^|[^\w$.])\$\(")
+
+
+def is_frontend_asset(rel, text):
+    """True for a .js/.mjs/.cjs/.jsx file that is served to browsers rather than run by the service."""
+    if os.path.splitext(rel)[1].lower() not in (".js", ".mjs", ".cjs", ".jsx") or SERVER_IMPORT_RX.search(text):
+        return False
+    if BUNDLE_RX.search(text[:8192]):
+        return True
+    return bool(set(rel.split("/")[:-1]) & ASSET_DIRS) and bool(BROWSER_RX.search(text))
+
+
+def glob_re(pattern):
+    """Compile a path glob: '**/' matches zero or more directories, a trailing '/**' the directory and
+    everything under it, '*' and '?' never cross '/', and a pattern without wildcards names a file or a
+    directory with everything under it ('src' is 'src/**')."""
+    p = pattern.strip()
+    while p.startswith(("./", "/")):
+        p = p[1:] if p.startswith("/") else p[2:]
+    p = p.rstrip("/") or "**"
+    if not re.search(r"[*?\[]", p):
+        p += "/**"
+    out, i = [], 0
+    while i < len(p):
+        if p.startswith("**/", i):
+            out.append("(?:.*/)?"); i += 3
+        elif p.startswith("/**", i) and i + 3 == len(p):
+            out.append("(?:/.*)?"); i += 3
+        elif p.startswith("**", i):
+            out.append(".*"); i += 2
+        elif p[i] == "*":
+            out.append("[^/]*"); i += 1
+        elif p[i] == "?":
+            out.append("[^/]"); i += 1
+        elif p[i] == "[" and "]" in p[i + 2:]:
+            j = p.index("]", i + 2)
+            body = p[i + 1:j]
+            out.append("[" + ("^" + body[1:] if body.startswith("!") else body).replace("\\", "\\\\") + "]"); i = j + 1
+        else:
+            out.append(re.escape(p[i])); i += 1
+    return re.compile("".join(out) + r"\Z")
+
+
+def _decode(raw, lang):
+    """Decode source bytes: BOM first, then a Python PEP 263 coding cookie, else UTF-8.
+    Returns (text, codec, clean) where clean is False when bytes had to be replaced."""
+    for bom, codec in ((codecs.BOM_UTF32_LE, "utf-32"), (codecs.BOM_UTF32_BE, "utf-32"), (codecs.BOM_UTF8, "utf-8-sig"),
+                       (codecs.BOM_UTF16_LE, "utf-16"), (codecs.BOM_UTF16_BE, "utf-16")):
+        if raw.startswith(bom):
+            break
+    else:
+        codec = "utf-8"
+        if lang == "python":
+            try:
+                codec = tokenize.detect_encoding(io.BytesIO(raw).readline)[0]
+            except (SyntaxError, LookupError):
+                codec = "utf-8"
+    try:
+        return raw.decode(codec), codec, True
+    except (UnicodeDecodeError, LookupError):
+        return raw.decode(codec if codec != "utf-8-sig" else "utf-8", errors="replace"), codec, False
+
+
+def _error_ranges(root, limit=3):
+    """Line ranges of the outermost ERROR / MISSING nodes of a parse tree (first `limit`)."""
+    out, stack = [], [root]
+    while stack and len(out) < limit:
+        n = stack.pop()
+        if n.type == "ERROR" or n.is_missing:
+            out.append((n.start_point[0] + 1, max(n.end_point[0] + (0 if n.end_point[1] == 0 and n.end_point[0] > n.start_point[0] else 1), n.start_point[0] + 1)))
+            continue
+        stack.extend(c for c in reversed(n.children) if c.has_error)
+    return out
 
 
 class SourceFile:
@@ -34,10 +112,13 @@ class SourceFile:
         self.path = rel
         self.lang = lang
         with open(os.path.join(root, rel), "rb") as fh:
-            self.bytes = fh.read()
-        self.text = self.bytes.decode("utf-8", errors="replace")
+            raw = fh.read()
+        self.text, self.encoding, clean = _decode(raw, lang)
+        self.decode_issue = None if clean else f"undecodable bytes ({self.encoding}); string literals may be garbled"
+        self.bytes = raw if self.encoding == "utf-8" else self.text.encode("utf-8")   # tree-sitter offsets index UTF-8
         self.lines = self.text.splitlines() or [""]
         self.tree = _parsers[lang].parse(self.bytes)
+        self.parse_errors = _error_ranges(self.tree.root_node) if self.tree.root_node.has_error else []
         self.is_test = bool(TEST_RX.search(rel))
         self.imports = []          # (spec, line, local_names)
         self.bindings = {}         # local identifier -> module spec ("pkg", "./rel", "pkg:name" for Python from-imports)
@@ -66,18 +147,52 @@ def walk(node):
         stack.extend(reversed(n.children))
 
 
+def strip_jsonc(text):
+    """JSON with comments -> JSON: drops // and /* */ comments and trailing commas outside string
+    literals; string contents (e.g. "@/*", "**/*.ts", "a//b") are copied verbatim."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+            out.append(text[i:j + 1]); i = j + 1
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            out.append(" "); i = n if j < 0 else j + 2
+        elif c == ",":
+            j = i + 1
+            while j < n:                       # skip whitespace and comments to the next significant char
+                if text[j].isspace():
+                    j += 1
+                elif text.startswith("//", j):
+                    k = text.find("\n", j); j = n if k < 0 else k
+                elif text.startswith("/*", j):
+                    k = text.find("*/", j + 2); j = n if k < 0 else k + 2
+                else:
+                    break
+            if j >= n or text[j] not in "}]":
+                out.append(c)
+            i += 1
+        else:
+            out.append(c); i += 1
+    return "".join(out)
+
+
 def _load_jsonc(path):
+    """Parsed JSONC document, None when the file is missing, False when it exists but does not parse."""
     try:
-        text = open(path, encoding="utf-8", errors="replace").read()
+        text = open(path, encoding="utf-8-sig", errors="replace").read()
     except OSError:
         return None
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-    text = re.sub(r"(^|[^:\"'])//[^\n]*", r"\1", text)
-    text = re.sub(r",(\s*[}\]])", r"\1", text)
     try:
-        return json.loads(text)
+        return json.loads(strip_jsonc(text))
     except ValueError:
-        return None
+        return False
 
 
 class RepoIndex:
@@ -89,12 +204,18 @@ class RepoIndex:
         self.k8s_files = []
         self.tf_files = []
         self.counts = {}
-        self.include = include or ["**"]
-        self.exclude = exclude or []
+        self.include = list(include or ["**"])
+        self.exclude = list(exclude or [])
+        self._inc_rx = [(p, glob_re(p)) for p in self.include]
+        self._exc_rx = [(p, glob_re(p)) for p in self.exclude]
+        self.pattern_hits = {("include", p): 0 for p in self.include if p != "**"}
+        self.pattern_hits.update({("exclude", p): 0 for p in self.exclude})
         self.types = {}                 # (lang, simple type name) -> sorted [files]   (Java / C# / TS classes)
         self._tsconfigs = {}            # dir -> (baseUrl dir, [(pattern, [targets])]) or None
         self._go_dirs = None
         self._scan()
+        # (kind, pattern) of every --include / --exclude pattern that matched no file
+        self.scope_misses = sorted(k for k, n in self.pattern_hits.items() if n == 0)
         self.config_files = sorted(set(self.config_files))
         self.k8s_files = sorted(set(self.k8s_files))
         self.tf_files = sorted(set(self.tf_files))
@@ -103,19 +224,29 @@ class RepoIndex:
         self._index_types()
 
     # ------------------------------------------------------------ scan
-    def _wanted(self, rel):
-        if any(fnmatch.fnmatch(rel, p) for p in self.exclude):
-            return False
-        return any(p == "**" or fnmatch.fnmatch(rel, p) for p in self.include)
+    def _wanted(self, rel, descriptor=False):
+        """Scope test. Deployment descriptors and manifests describe how the included code is deployed,
+        so --include does not drop them; --exclude applies to every file."""
+        for p, rx in self._exc_rx:
+            if rx.match(rel):
+                self.pattern_hits[("exclude", p)] += 1
+                return False
+        hit = False
+        for p, rx in self._inc_rx:
+            if p == "**" or rx.match(rel):
+                hit = True
+                if p != "**":
+                    self.pattern_hits[("include", p)] += 1
+        return hit or descriptor
 
     def _scan(self):
         for dirpath, dirnames, filenames in os.walk(self.root):
             dirnames[:] = sorted(d for d in dirnames if d not in IGNORE_DIRS and (not d.startswith(".") or d in (".github",)))
             for fn in sorted(filenames):
                 rel = os.path.relpath(os.path.join(dirpath, fn), self.root).replace(os.sep, "/")
-                if not self._wanted(rel):
-                    continue
                 ext = os.path.splitext(fn)[1].lower()
+                if not self._wanted(rel, descriptor=ext not in EXT_LANG and ext not in UNSUPPORTED_SOURCE):
+                    continue
                 full = os.path.join(self.root, rel)
                 if fn.startswith(CONFIG_PREFIXES) or fn.endswith((".prisma", ".csproj")) or (fn.startswith(".env") and not fn.endswith(".d.ts")):
                     self.config_files.append(rel)
@@ -139,9 +270,19 @@ class RepoIndex:
                     try:
                         if os.path.getsize(full) > 1_500_000:
                             self.unsupported.append((rel, "file too large")); continue
+                        if ext in (".js", ".mjs", ".cjs", ".jsx"):
+                            with open(full, "rb") as fh:
+                                head = fh.read().decode("utf-8", errors="replace")
+                            if not TEST_RX.search(rel) and is_frontend_asset(rel, head):
+                                self.unsupported.append((rel, "front-end asset, not analyzed")); continue
                         sf = SourceFile(self.root, rel, EXT_LANG[ext])
                     except Exception as e:  # noqa: BLE001 - unreadable file is a coverage gap, not a crash
                         self.unsupported.append((rel, f"unreadable: {type(e).__name__}")); continue
+                    if sf.decode_issue and not sf.is_test:
+                        self.unsupported.append((rel, sf.decode_issue))
+                    if sf.parse_errors and not sf.is_test:
+                        spans = ", ".join(f"{a}-{b}" if b > a else str(a) for a, b in sf.parse_errors)
+                        self.unsupported.append((rel, f"syntax errors at lines {spans} ({rel}); code in these regions may be missing"))
                     self.files[rel] = sf
                     self.counts[sf.lang] = self.counts.get(sf.lang, 0) + 1
                 elif ext in UNSUPPORTED_SOURCE:
@@ -294,6 +435,10 @@ class RepoIndex:
         cfg = None
         for name in ("tsconfig.json", "jsconfig.json"):
             doc = _load_jsonc(os.path.join(self.root, d, name))
+            if doc is False:
+                rel = os.path.normpath(os.path.join(d, name)).replace(os.sep, "/")
+                if (rel, "could not be parsed; its path aliases are not resolved") not in self.unsupported:
+                    self.unsupported.append((rel, "could not be parsed; its path aliases are not resolved"))
             if isinstance(doc, dict):
                 co = doc.get("compilerOptions") or {}
                 if "baseUrl" in co or "paths" in co:

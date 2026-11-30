@@ -1,0 +1,15 @@
+services:
+  webmvc:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    depends_on:
+      - db
+  publicapi:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    depends_on:
+      - db
+  db:
+    image: postgres:16
