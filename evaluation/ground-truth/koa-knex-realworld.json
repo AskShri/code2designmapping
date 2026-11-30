@@ -1,0 +1,367 @@
+{
+ "entry_points": [
+  "POST /api/users/login",
+  "POST /api/users",
+  "GET /api/user",
+  "PUT /api/user",
+  "GET /api/articles",
+  "POST /api/articles",
+  "GET /api/articles/feed",
+  "GET /api/articles/:param",
+  "PUT /api/articles/:param",
+  "DELETE /api/articles/:param",
+  "POST /api/articles/:param/favorite",
+  "DELETE /api/articles/:param/favorite",
+  "GET /api/articles/:param/comments",
+  "POST /api/articles/:param/comments",
+  "DELETE /api/articles/:param/comments/:param",
+  "GET /api/profiles/:param",
+  "POST /api/profiles/:param/follow",
+  "DELETE /api/profiles/:param/follow",
+  "GET /api/tags"
+ ],
+ "infrastructure": [],
+ "authenticated": [
+  "GET /api/user",
+  "PUT /api/user",
+  "POST /api/articles",
+  "GET /api/articles/feed",
+  "PUT /api/articles/:param",
+  "DELETE /api/articles/:param",
+  "POST /api/articles/:param/favorite",
+  "DELETE /api/articles/:param/favorite",
+  "POST /api/articles/:param/comments",
+  "DELETE /api/articles/:param/comments/:param",
+  "POST /api/profiles/:param/follow",
+  "DELETE /api/profiles/:param/follow"
+ ],
+ "stores": [
+  "*:users",
+  "*:articles",
+  "*:comments",
+  "*:favorites",
+  "*:followers",
+  "*:tags",
+  "*:articles_tags"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "POST /api/users/login",
+   "*:users"
+  ],
+  [
+   "POST /api/users",
+   "*:users"
+  ],
+  [
+   "GET /api/user",
+   "*:users"
+  ],
+  [
+   "PUT /api/user",
+   "*:users"
+  ],
+  [
+   "GET /api/articles",
+   "*:articles"
+  ],
+  [
+   "GET /api/articles",
+   "*:articles_tags"
+  ],
+  [
+   "GET /api/articles",
+   "*:tags"
+  ],
+  [
+   "GET /api/articles",
+   "*:users"
+  ],
+  [
+   "GET /api/articles",
+   "*:followers"
+  ],
+  [
+   "GET /api/articles",
+   "*:favorites"
+  ],
+  [
+   "POST /api/articles",
+   "*:articles"
+  ],
+  [
+   "POST /api/articles",
+   "*:tags"
+  ],
+  [
+   "POST /api/articles",
+   "*:articles_tags"
+  ],
+  [
+   "POST /api/articles",
+   "*:users"
+  ],
+  [
+   "GET /api/articles/feed",
+   "*:articles"
+  ],
+  [
+   "GET /api/articles/feed",
+   "*:articles_tags"
+  ],
+  [
+   "GET /api/articles/feed",
+   "*:tags"
+  ],
+  [
+   "GET /api/articles/feed",
+   "*:users"
+  ],
+  [
+   "GET /api/articles/feed",
+   "*:followers"
+  ],
+  [
+   "GET /api/articles/feed",
+   "*:favorites"
+  ],
+  [
+   "GET /api/articles/:param",
+   "*:articles"
+  ],
+  [
+   "GET /api/articles/:param",
+   "*:articles_tags"
+  ],
+  [
+   "GET /api/articles/:param",
+   "*:tags"
+  ],
+  [
+   "GET /api/articles/:param",
+   "*:users"
+  ],
+  [
+   "GET /api/articles/:param",
+   "*:followers"
+  ],
+  [
+   "GET /api/articles/:param",
+   "*:favorites"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "*:articles"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "*:articles_tags"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "*:tags"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "*:users"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "*:followers"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "*:favorites"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "*:articles"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "*:articles_tags"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "*:tags"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "*:users"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "*:followers"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "*:favorites"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "*:articles"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "*:articles_tags"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "*:tags"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "*:users"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "*:followers"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "*:favorites"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "*:articles"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "*:articles_tags"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "*:tags"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "*:users"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "*:followers"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "*:favorites"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "*:articles"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "*:articles_tags"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "*:tags"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "*:users"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "*:followers"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "*:favorites"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "*:comments"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "*:articles"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "*:articles_tags"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "*:tags"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "*:users"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "*:followers"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "*:favorites"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "*:comments"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "*:articles"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "*:articles_tags"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "*:tags"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "*:users"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "*:followers"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "*:favorites"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "*:comments"
+  ],
+  [
+   "GET /api/profiles/:param",
+   "*:users"
+  ],
+  [
+   "GET /api/profiles/:param",
+   "*:followers"
+  ],
+  [
+   "POST /api/profiles/:param/follow",
+   "*:users"
+  ],
+  [
+   "POST /api/profiles/:param/follow",
+   "*:followers"
+  ],
+  [
+   "DELETE /api/profiles/:param/follow",
+   "*:users"
+  ],
+  [
+   "DELETE /api/profiles/:param/follow",
+   "*:followers"
+  ],
+  [
+   "GET /api/tags",
+   "*:tags"
+  ],
+  [
+   "GET /api/tags",
+   "*:users"
+  ]
+ ],
+ "notes": "Independently verified against source. Routes: src/routes/index.js:10-15 nests users/articles/profiles/tags routers under '/api'; src/lib/app.js:52-53 mounts it. All 19 routes in users-router.js:7-11, articles-router.js:10-24, profiles-router.js:9-11, tags-router.js:5; no other registrations (grep). Auth: auth-required-middleware.js:4 ctx.assert(ctx.state.user) -> 401; jwt-middleware.js passthrough:true is optional. Users edge for all routes via user-middleware.js:5-16 (app.js:50) which loads db('users') when a JWT is present. router.param slug/comment (articles-router.js:7-8) run bySlug (articles-controller.js:17-84: articles, articles_tags, tags, users, followers, favorites) and byComment (comments-controller.js:14-25: comments); in koa-router 7 param middleware is inserted before auth, so they run for every :slug route. comments get joins users/followers (comments-controller.js:31-43). Stores '*' because db.client is configurable (knexfile.js, config/custom-environment-variables.yml DB_CLIENT; pg and sqlite3 in package.json). No outbound calls; JWT and bcrypt are local. No health/docs/OPTIONS routes (CORS via kcors middleware)."
+}

@@ -1,0 +1,15 @@
+%% Control flow: DELETE /api/articles/{article_slug}/favorite
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_k5eptjmcdi as IsAuthenticated
+  participant proc_xyskhh4hzi as DELETE /api/articles/{article_slug}/favorite ha...
+  participant store_vkcz6qda64 as SQLite - articles_article
+  ext_sga4qktkap->>ctl_k5eptjmcdi: DELETE /api/articles/{article_slug}/favorite (authn)
+  opt authn fails
+    ctl_k5eptjmcdi-->>ext_sga4qktkap: rejected
+  end
+  ctl_k5eptjmcdi->>proc_xyskhh4hzi: dispatch
+  proc_xyskhh4hzi->>store_vkcz6qda64: read
+  store_vkcz6qda64-->>proc_xyskhh4hzi: sql
+  proc_xyskhh4hzi-->>ext_sga4qktkap: response

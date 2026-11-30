@@ -1,0 +1,38 @@
+%% L2 - Todo.Api
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: aspnet-todoapi"]
+    proc_5h5be366cu(["GET /todos/{id} handler"])
+    proc_5zatnknbqb(["POST /todos handler"])
+    proc_73gbgvbfgj(["PUT /todos/{id} handler"])
+    proc_p6p34p6tox(["GET /todos handler"])
+    proc_r7ojulxn2k(["DELETE /todos/{id} handler"])
+    proc_s6j2zyru2u(["POST /users/token/{provider} handler"])
+    proc_zqtsfscyxq(["CurrentUserExtensions"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_cklz4vfkdy[("SQLite: Todo")]
+  store_vrbpidbu7n[("SQLite: AspNetUsers")]
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_5h5be366cu
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_5zatnknbqb
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_73gbgvbfgj
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_p6p34p6tox
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_r7ojulxn2k
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_s6j2zyru2u
+  proc_5zatnknbqb -->|"⟨TLS? auth:?⟩ sql"| store_cklz4vfkdy
+  proc_s6j2zyru2u -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| store_vrbpidbu7n
+  store_cklz4vfkdy -->|"⟨TLS? auth:?⟩ sql"| proc_5h5be366cu
+  store_cklz4vfkdy -->|"⟨TLS? auth:?⟩ sql"| proc_73gbgvbfgj
+  store_cklz4vfkdy -->|"⟨TLS? auth:?⟩ sql"| proc_p6p34p6tox
+  store_cklz4vfkdy -->|"⟨TLS? auth:?⟩ sql"| proc_r7ojulxn2k
+  store_vrbpidbu7n -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| proc_s6j2zyru2u
+  store_vrbpidbu7n -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| proc_zqtsfscyxq
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

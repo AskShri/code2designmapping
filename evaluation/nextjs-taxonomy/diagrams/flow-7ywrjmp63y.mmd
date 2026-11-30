@@ -1,0 +1,14 @@
+%% Control flow: PATCH /api/users/{userId}
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_4w45xfhume as getServerSession
+  participant proc_3frcd5rrn4 as PATCH /api/users/{userId} handler
+  participant store_mftq653qte as MySQL - User
+  ext_sga4qktkap->>ctl_4w45xfhume: PATCH /api/users/{userId} (authn)
+  opt authn fails
+    ctl_4w45xfhume-->>ext_sga4qktkap: rejected
+  end
+  ctl_4w45xfhume->>proc_3frcd5rrn4: dispatch
+  proc_3frcd5rrn4->>store_mftq653qte: sql - MySQL - User record (financial,pii)
+  proc_3frcd5rrn4-->>ext_sga4qktkap: response

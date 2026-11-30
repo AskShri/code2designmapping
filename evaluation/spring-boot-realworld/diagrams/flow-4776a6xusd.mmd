@@ -1,0 +1,30 @@
+%% Control flow: POST /articles/{slug}/comments
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_qrdqh6uv5g as Spring Security authenticated(/**)
+  participant ctl_tc7agicvpk as Valid
+  participant proc_ciethlqdrb as POST /articles/{slug}/comments handler
+  participant proc_5twkdeeqkx as CommentQueryService
+  participant proc_xlxwmcrbmp as MyBatisArticleRepository
+  participant proc_ba7uftt2bi as MyBatisCommentRepository
+  participant store_zud464dxbb as SQLite (table unresolved)
+  participant store_g3bojxzjvx as SQLite - follows
+  participant store_soasszmlvf as SQLite - comments
+  ext_sga4qktkap->>ctl_qrdqh6uv5g: POST /articles/{slug}/comments (authn)
+  opt authn fails
+    ctl_qrdqh6uv5g-->>ext_sga4qktkap: rejected
+  end
+  ctl_qrdqh6uv5g->>ctl_tc7agicvpk: POST /articles/{slug}/comments (input_validation)
+  ctl_tc7agicvpk->>proc_ciethlqdrb: dispatch
+  proc_ciethlqdrb->>proc_5twkdeeqkx: call
+  proc_5twkdeeqkx->>store_zud464dxbb: read
+  store_zud464dxbb-->>proc_5twkdeeqkx: sql
+  proc_5twkdeeqkx->>store_g3bojxzjvx: read
+  store_g3bojxzjvx-->>proc_5twkdeeqkx: sql
+  proc_xlxwmcrbmp->>store_zud464dxbb: read
+  store_zud464dxbb-->>proc_xlxwmcrbmp: sql
+  proc_ba7uftt2bi->>store_soasszmlvf: sql
+  proc_ba7uftt2bi->>store_soasszmlvf: read
+  store_soasszmlvf-->>proc_ba7uftt2bi: sql
+  proc_ciethlqdrb-->>ext_sga4qktkap: response

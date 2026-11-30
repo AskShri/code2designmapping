@@ -1,0 +1,12 @@
+%% Control flow: POST /auth/login
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_agdsyezt2j as POST /auth/login handler
+  participant proc_od37ozgdde as AuthClient
+  participant ext_miziwfdicw as Unresolved HTTP target
+  ext_sga4qktkap->>proc_agdsyezt2j: POST /auth/login
+  proc_agdsyezt2j->>proc_od37ozgdde: call
+  proc_od37ozgdde->>ext_miziwfdicw: unknown
+  ext_miziwfdicw-->>proc_od37ozgdde: response
+  proc_agdsyezt2j-->>ext_sga4qktkap: response

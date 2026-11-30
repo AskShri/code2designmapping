@@ -1,0 +1,9 @@
+%% Control flow: GET *
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_nni7uvoxvh as @fastify/cors
+  participant proc_sxziwyooh4 as GET * handler
+  ext_sga4qktkap->>ctl_nni7uvoxvh: GET * (cors)
+  ctl_nni7uvoxvh->>proc_sxziwyooh4: dispatch
+  proc_sxziwyooh4-->>ext_sga4qktkap: response

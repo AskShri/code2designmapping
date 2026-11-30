@@ -1,0 +1,25 @@
+%% L2 - auth
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_b2y3ilzjj4["container: server"]
+    proc_bqvpo7rmzq(["POST /auth/login handler"])
+    proc_ibsdha7fh4(["POST /auth/logout handler"])
+    proc_szgmx7k6dq(["POST /auth/token handler"])
+    proc_wwi332ok5k(["POST /auth/refresh handler"])
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_bqvpo7rmzq
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_ibsdha7fh4
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_szgmx7k6dq
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_wwi332ok5k
+  style bnd_b2y3ilzjj4 stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

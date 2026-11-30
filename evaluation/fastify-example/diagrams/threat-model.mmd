@@ -1,0 +1,44 @@
+%% Threat model - fastify-example
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: fastify-example"]
+    proc_6fjnrtdb25(["routes · A1 Priv. function"])
+    proc_afz35ysb66(["plugins (+2)"])
+  end
+  ext_miziwfdicw["Unresolved HTTP target"]
+  ext_sga4qktkap["HTTP client"]
+  store_i7jsjm575z[("Elasticsearch")]
+  agent_T1>"T1 Compromised external service - third party dependency"]
+  style agent_T1 stroke-dasharray: 5 5
+  agent_T2>"T2 Insider with access to container: cloud-run - authorized internal"]
+  style agent_T2 stroke-dasharray: 5 5
+  agent_T3>"T3 Anonymous HTTP caller - unauthorized external"]
+  style agent_T3 stroke-dasharray: 5 5
+  agent_T4>"T4 Insider with access to repository: fastify-example - authorized internal"]
+  style agent_T4 stroke-dasharray: 5 5
+  agent_T5>"T5 Authenticated HTTP caller - authorized external"]
+  style agent_T5 stroke-dasharray: 5 5
+  controls_key["Blocking controls: C2 authorize (authz, 5 entry points)"]
+  style controls_key fill:none,stroke-dasharray: 3 3
+  ext_sga4qktkap -->|"⟨C2 authz⟩ ⟨TLS? auth:none⟩ http<br/>http: request fields (onAddRedirect)<br/>http: request fields (onDeleteRedirect)<br/>..."| proc_6fjnrtdb25
+  proc_afz35ysb66 -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_afz35ysb66 -->|"⟨TLS? auth:?⟩ https"| store_i7jsjm575z
+  store_i7jsjm575z -->|"⟨TLS? auth:?⟩ https"| proc_afz35ysb66
+  agent_T1 -.->|"starts here"| ext_miziwfdicw
+  agent_T3 -.->|"starts here"| ext_sga4qktkap
+  agent_T4 -.->|"starts here"| proc_6fjnrtdb25
+  agent_T4 -.->|"starts here"| proc_afz35ysb66
+  agent_T5 -.->|"starts here"| ext_sga4qktkap
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+    lg_a>"Threat agent group (dashed: inferred)"]
+    lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]
+    lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

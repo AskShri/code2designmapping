@@ -1,0 +1,32 @@
+%% L0 context - nextjs-taxonomy
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: nextjs-taxonomy"]
+    proc_x2wt4ta5i7(["nextjs-taxonomy (+16)"])
+  end
+  ext_52judy3jgp["Postmark API"]
+  ext_cko2m74tnx["api.github.com"]
+  ext_miziwfdicw["Unresolved HTTP target"]
+  ext_sga4qktkap["HTTP client"]
+  ext_slqdx4hifp["Stripe API"]
+  store_mftq653qte[("MySQL: User")]
+  store_r5iv6zd6vf[("MySQL: Post")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: ogImageSchema<br/>http: postCreateSchema<br/>..."| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_52judy3jgp
+  proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_cko2m74tnx
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: MySQL: User record (financial,pii)"| store_mftq653qte
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_r5iv6zd6vf
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: User record (financial,pii)"| proc_x2wt4ta5i7
+  store_r5iv6zd6vf -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

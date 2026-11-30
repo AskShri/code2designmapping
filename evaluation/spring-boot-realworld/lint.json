@@ -1,0 +1,212 @@
+[
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:2zra533k3m",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /articles/{slug} handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:e2z6rqakos",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /articles/{slug}/comments handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:jpc7mpclym",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /profiles/{username} handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:rsvuxs2clg",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /tags handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:ullljxc2t6",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /articles handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "weakness-csrf-disabled",
+    "id": "wk:4uvaxew6ru",
+    "message": "CWE-352 Spring Security CSRF protection disabled (src/main/java/io/spring/api/security/WebSecurityConfig.java:38)"
+  },
+  {
+    "severity": "warning",
+    "rule": "weakness-plaintext-credentials",
+    "id": "wk:tqauunew7b",
+    "message": "CWE-798 jwt.secret has a literal value in application.properties (src/main/resources/application.properties:9)"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:5twkdeeqkx",
+    "message": "process CommentQueryService has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:6fmom7sgal",
+    "message": "process TagsQueryService has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:h67qpbzofs",
+    "message": "process ProfileQueryService has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:xcnd5sa7wm",
+    "message": "process ArticleQueryService has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:yu346bjnoy",
+    "message": "process UserQueryService has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:33gnu5tkjl",
+    "message": "SQLite: users -> ProfileQueryService: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:3c4w37ihh4",
+    "message": "SQLite: article_favorites -> MyBatisArticleFavoriteRepository: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:3nz52gocgy",
+    "message": "SQLite (table unresolved) -> MyBatisArticleRepository: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:3v5ypudpjb",
+    "message": "SQLite: users -> MyBatisUserRepository: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:64o2672jwn",
+    "message": "SQLite (table unresolved) -> ArticleQueryService: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:64yfgmwwnw",
+    "message": "SQLite: users -> UserQueryService: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:6dg4saghjl",
+    "message": "SQLite: tags -> TagsQueryService: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:au7vbhmfql",
+    "message": "SQLite: follows -> ArticleQueryService: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:cjt27mdkbq",
+    "message": "MyBatisUserRepository -> SQLite: users: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:d4cao4hnff",
+    "message": "SQLite: tags -> MyBatisArticleRepository: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:dlmn5o2lqb",
+    "message": "MyBatisArticleRepository -> SQLite: tags: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:j6xhn6nrub",
+    "message": "SQLite: comments -> MyBatisCommentRepository: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:jds5d56qo4",
+    "message": "MyBatisArticleFavoriteRepository -> SQLite: article_favorites: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:jifqdb7wlv",
+    "message": "MyBatisArticleRepository -> SQLite: articles: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:jlqqm6cqa2",
+    "message": "MyBatisCommentRepository -> SQLite: comments: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:l445tt3uqr",
+    "message": "SQLite: articles -> ArticleQueryService: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:tkcevhoy4d",
+    "message": "SQLite: follows -> ProfileQueryService: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:w3x7teetdb",
+    "message": "SQLite: follows -> CommentQueryService: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:xcypctpj3s",
+    "message": "SQLite: article_favorites -> ArticleQueryService: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:xqfzcgp3iy",
+    "message": "MyBatisArticleRepository -> SQLite: article_tags: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:yr6qvpzxxx",
+    "message": "SQLite: follows -> MyBatisUserRepository: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:yxcy77tvw2",
+    "message": "SQLite (table unresolved) -> CommentQueryService: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:zk3cf435uh",
+    "message": "MyBatisUserRepository -> SQLite: follows: authentication=unknown, encryption=unknown"
+  }
+]

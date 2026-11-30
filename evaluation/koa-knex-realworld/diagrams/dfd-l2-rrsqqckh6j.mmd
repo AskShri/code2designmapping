@@ -1,0 +1,35 @@
+%% L2 - controllers
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: koa-knex-realworld"]
+    proc_obf6oa7ctf(["comments-controller"])
+    proc_pkefi7lcez(["articles-controller"])
+    proc_x4774in2t6(["profiles-controller"])
+  end
+  store_4knq4gwwpj[("Postgres: favorites")]
+  store_djzdz5kkua[("Postgres: articles_tags")]
+  store_o5rne2ddh4[("Postgres: followers")]
+  store_rkhg3lsuir[("Postgres: comments")]
+  store_th364fo75v[("Postgres: tags")]
+  store_tvae56uepz[("Postgres: users")]
+  store_yhtoa6pgwu[("Postgres: articles")]
+  proc_obf6oa7ctf -->|"⟨TLS? auth:?⟩ sql"| store_rkhg3lsuir
+  proc_pkefi7lcez -->|"⟨TLS? auth:?⟩ sql"| store_4knq4gwwpj
+  proc_pkefi7lcez -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
+  proc_x4774in2t6 -->|"⟨TLS? auth:?⟩ sql"| store_o5rne2ddh4
+  store_4knq4gwwpj -->|"⟨TLS? auth:?⟩ sql"| proc_pkefi7lcez
+  store_djzdz5kkua -->|"⟨TLS? auth:?⟩ sql"| proc_pkefi7lcez
+  store_o5rne2ddh4 -->|"⟨TLS? auth:?⟩ sql"| proc_pkefi7lcez
+  store_rkhg3lsuir -->|"⟨TLS? auth:?⟩ sql"| proc_obf6oa7ctf
+  store_th364fo75v -->|"⟨TLS? auth:?⟩ sql"| proc_pkefi7lcez
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql"| proc_pkefi7lcez
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql"| proc_x4774in2t6
+  store_yhtoa6pgwu -->|"⟨TLS? auth:?⟩ sql"| proc_pkefi7lcez
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

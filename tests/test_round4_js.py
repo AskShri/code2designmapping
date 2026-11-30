@@ -469,3 +469,24 @@ def test_round4_js_fixtures_are_deterministic():
     a = json.dumps(analyze(os.path.join(FX, "nest_public"))[3], sort_keys=True)
     b = json.dumps(analyze(os.path.join(FX, "nest_public"))[3], sort_keys=True)
     assert a == b
+
+
+def test_fastify_autoload_autoprefix_and_dirname_prefix_off(tmp_path):
+    """@fastify/autoload with dir from import.meta.url, dirNameRoutePrefix: false, and per-file autoPrefix."""
+    from code2design.pipeline import analyze
+    (tmp_path / "package.json").write_text('{"type": "module", "main": "app.js", "scripts": {"start": "fastify start app.js"}, "dependencies": {"fastify": "4", "@fastify/autoload": "5"}}')
+    (tmp_path / "app.js").write_text(
+        "import AutoLoad from '@fastify/autoload'\nimport { join } from 'desm'\n"
+        "export default async function (fastify, opts) {\n"
+        "  await fastify.register(AutoLoad, { dir: join(import.meta.url, 'routes'), dirNameRoutePrefix: false })\n}\n")
+    (tmp_path / "server.js").write_text(
+        "import Fastify from 'fastify'\nimport app from './app.js'\nconst server = Fastify()\nserver.register(app)\nserver.listen({ port: 3000 })\n")
+    (tmp_path / "routes" / "redirect").mkdir(parents=True)
+    (tmp_path / "routes" / "admin.js").write_text(
+        "export const autoPrefix = '/_app'\nexport default async function (fastify) {\n  fastify.get('/refresh', async () => 'ok')\n}\n")
+    (tmp_path / "routes" / "redirect" / "index.js").write_text(
+        "export default async function (fastify) {\n  fastify.get('/*', async () => 'ok')\n}\n")
+    ir = analyze(str(tmp_path))[3]
+    eps = {e["method"] + " " + e["path"] for e in ir["entry_points"]}
+    assert "GET /_app/refresh" in eps
+    assert not any(p.startswith("GET /redirect") for p in eps)

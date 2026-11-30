@@ -1,0 +1,24 @@
+%% L0 context - node-jwt-auth-sequelize
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: node-jwt-auth-sequelize"]
+    proc_x2wt4ta5i7(["node-jwt-auth-sequelize (+6)"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_mftq653qte[("MySQL: users")]
+  store_sdxeu7f3xi[("MySQL: roles")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (signin) (credential,pii)<br/>http: request fields (signup) (credential,pii)"| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: from request fields (signup) (credential,pii)"| store_mftq653qte
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_sdxeu7f3xi
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (credential,pii)"| proc_x2wt4ta5i7
+  store_sdxeu7f3xi -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

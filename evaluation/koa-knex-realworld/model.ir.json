@@ -1,0 +1,4182 @@
+{
+  "version": "0.3",
+  "provenance": {
+    "tool_version": "0.6.0",
+    "commit": "602e234139c453825eb3939cf24bdf00fc164e0e",
+    "generated_from": "koa-knex-realworld",
+    "detectors": [
+      "config@0.5",
+      "js@0.5",
+      "synth@0.6.0"
+    ],
+    "scope": {
+      "include": [
+        "**"
+      ],
+      "exclude": [],
+      "depth": 2,
+      "out_of_scope_elements": []
+    },
+    "input_hashes": {
+      "package.json": "sha256:1b1e70b3bbde99636ff8e2b504ba3eb9bbd1010ad6ae35f18189f554edb3d634",
+      "src/controllers/articles-controller.js": "sha256:e224ca3a537c1b87d534e1a45a6260d75c19bb4482255c4ce9874cd279305ee4",
+      "src/controllers/comments-controller.js": "sha256:bf3aaa587f0cdf4ca1f8c58bc6e9a006f7f28ef97f3f9a7a6c50578d23490cb5",
+      "src/controllers/profiles-controller.js": "sha256:47da59028155b2d19de05fbb38f36eed3b5a8635deb7605b8c3a2dffe7068f88",
+      "src/controllers/tags-controller.js": "sha256:f8992cb69f1b75040efc29d8cefecf9bdef54352edfafb2fe6762df857585867",
+      "src/controllers/users-controller.js": "sha256:224f578c7f1ce754c273a91992618ca83173dee2336fbf9f8d77a0218526bf14",
+      "src/lib/app.js": "sha256:b906794eafa4ad935503f35a13a06b7deef4b57824bf926cefe3c8790b626315",
+      "src/lib/db.js": "sha256:da55f06227e876a784c9d86a2809f40b8c0180378c15115304662dbf06b06ac7",
+      "src/lib/server.js": "sha256:e3ef26ab14bfebbbc50686bcac00ad8c6642d89358c622544a8a04dae6f66c41",
+      "src/middleware/user-middleware.js": "sha256:79d72c307e0ee613d53e74ed77c4b5c10e6b9df1e7dc92e925cf2a33116c11bc",
+      "src/routes/articles-router.js": "sha256:0cd1e002b4eca893303b09a143a0da083a82bc65563593dd7f7d05cd6b294a42",
+      "src/routes/index.js": "sha256:e3dae05c1bce4abeb2ff513e0e1c9710eb8f4f03d55060c94d042a1fe43adc76",
+      "src/routes/profiles-router.js": "sha256:f4457e30a9c534761ba043576d67aed80486c8383ee53c571e66a225953561ec",
+      "src/routes/tags-router.js": "sha256:bc2ef08ca19b6dc8b71d463f6d82c7daed555481e47408cdd2f308f395abb425",
+      "src/routes/users-router.js": "sha256:9739cb341ce06d1276540dec62a24c1778c108898f74dc92e0454bfa765ce3a7"
+    },
+    "path_prefix": "",
+    "repository_url": "https://github.com/gothinkster/koa-knex-realworld-example.git"
+  },
+  "processes": [
+    {
+      "id": "proc:246fie4auv",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/routes/articles-router.js",
+        "POST /api/articles/{slug}/favorite"
+      ],
+      "origin": "observed",
+      "name": "POST /api/articles/{slug}/favorite handler",
+      "level": 2,
+      "module": "src/routes/articles-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "js@0.5",
+          "content_hash": "sha256:78eec90caac8703d4c8b35c1ab28fb3b48afb19f13667c27c7c5b2a278ab9b54"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:4ug5u53ghe",
+      "identity": [
+        "process",
+        "module",
+        "src/middleware/user-middleware.js"
+      ],
+      "origin": "observed",
+      "name": "user-middleware",
+      "level": 2,
+      "module": "src/middleware/user-middleware.js",
+      "evidence": [
+        {
+          "path": "src/middleware/user-middleware.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:b0ca69b3f4171c7a11fface16489876743ca14bbf481225ee1f3961f163076c0"
+        }
+      ],
+      "parent": "proc:qet65ua52j"
+    },
+    {
+      "id": "proc:75mlolruyp",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/controllers/tags-controller.js",
+        "get"
+      ],
+      "origin": "observed",
+      "name": "GET /api/tags handler",
+      "level": 2,
+      "module": "src/routes/tags-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/tags-router.js",
+          "start_line": 5,
+          "end_line": 5,
+          "detector": "js@0.5",
+          "content_hash": "sha256:cd1cade4fb548d5d0da6b24c853db6929b4caaec89b95e286fe9289b803a58ee"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:7xnhlbuudz",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/controllers/articles-controller.js",
+        "get"
+      ],
+      "origin": "observed",
+      "name": "GET /api/articles handler",
+      "level": 2,
+      "module": "src/routes/articles-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b6231b00601fe9a4e6ed9bc719795da1deb87878a3ff53fbfa73b2057349fee7"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:brcqtobxwt",
+      "identity": [
+        "process",
+        "L1",
+        "src/schemas"
+      ],
+      "origin": "observed",
+      "name": "schemas",
+      "level": 1,
+      "module": "src/schemas",
+      "evidence": [
+        {
+          "path": "src/schemas/article-schema.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:7c3a48c42e6e44078fe694627e97cc6b0d0133f4b79f23d3dc710c9dc30667ad"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:ddza6fotjy",
+      "identity": [
+        "process",
+        "L1",
+        "src/seeds"
+      ],
+      "origin": "observed",
+      "name": "seeds",
+      "level": 1,
+      "module": "src/seeds",
+      "evidence": [
+        {
+          "path": "src/seeds/01-users.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:af53d61d63ca9d0b7aba29770061a1a2dcb4eb141c52b94666cf139f39573364"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:e6zfvaap7v",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/controllers/articles-controller.js",
+        "del"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/articles/{slug} handler",
+      "level": 2,
+      "module": "src/routes/articles-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 17,
+          "end_line": 17,
+          "detector": "js@0.5",
+          "content_hash": "sha256:65071d40ba8b0832fe2acda35c6916f76dfafbfb80fd8e36d12a49abc7e05eaa"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:exzhb5p7a4",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/controllers/profiles-controller.js",
+        "get"
+      ],
+      "origin": "observed",
+      "name": "GET /api/profiles/{username} handler",
+      "level": 2,
+      "module": "src/routes/profiles-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/profiles-router.js",
+          "start_line": 9,
+          "end_line": 9,
+          "detector": "js@0.5",
+          "content_hash": "sha256:69042e56fcb3e506662924d295d0a35adacf0f84d9c5b7300bc4b8e23e622b56"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:gpmr5ic76n",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/controllers/articles-controller.js",
+        "getOne"
+      ],
+      "origin": "observed",
+      "name": "GET /api/articles/{slug} handler",
+      "level": 2,
+      "module": "src/routes/articles-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "js@0.5",
+          "content_hash": "sha256:3163b9b6aea9226c38535f32edf28850ab155f8a27a0b417197480408095198d"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:i5mxs7wkhz",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/controllers/users-controller.js",
+        "put"
+      ],
+      "origin": "observed",
+      "name": "PUT /api/user handler",
+      "level": 2,
+      "module": "src/routes/users-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/users-router.js",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:09979fff351bd535a56cfd7eac5a2b3636f980e97da3af6ce8705c7eb1f8ade4"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:kbn2ygwgkz",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/routes/profiles-router.js",
+        "POST /api/profiles/{username}/follow"
+      ],
+      "origin": "observed",
+      "name": "POST /api/profiles/{username}/follow handler",
+      "level": 2,
+      "module": "src/routes/profiles-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/profiles-router.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6d8d407c7584752c8d7319cfafce30cce2ecdc025598ebfdb7e595d4fccbb2f8"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:kcfhkwtx3q",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/routes/articles-router.js",
+        "DELETE /api/articles/{slug}/comments/{comment}"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/articles/{slug}/comments/{comment} handler",
+      "level": 2,
+      "module": "src/routes/articles-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 24,
+          "end_line": 24,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b0543ff26de420a25ed449b3ea105998bb1ea4b030e78a3c25ed3b84322200ee"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:mgz5eiutgt",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/routes/articles-router.js",
+        "DELETE /api/articles/{slug}/favorite"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/articles/{slug}/favorite handler",
+      "level": 2,
+      "module": "src/routes/articles-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:25a748cd6f2d68fe07ed0d9b3dc66b71cd9619c2e6fb929955560392a339b8e7"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:obf6oa7ctf",
+      "identity": [
+        "process",
+        "module",
+        "src/controllers/comments-controller.js"
+      ],
+      "origin": "observed",
+      "name": "comments-controller",
+      "level": 2,
+      "module": "src/controllers/comments-controller.js",
+      "evidence": [
+        {
+          "path": "src/controllers/comments-controller.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:16ce7f56bea18db11c30bad5507e87f49dd35926ea65996f96f5964399c72e69"
+        }
+      ],
+      "parent": "proc:rrsqqckh6j"
+    },
+    {
+      "id": "proc:oefcw4jlnn",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/routes/articles-router.js",
+        "GET /api/articles/{slug}/comments"
+      ],
+      "origin": "observed",
+      "name": "GET /api/articles/{slug}/comments handler",
+      "level": 2,
+      "module": "src/routes/articles-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "js@0.5",
+          "content_hash": "sha256:e29e5f5820fed3712cf1f11e610e2402d771972befc7cb412173181070f8a62f"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:pkefi7lcez",
+      "identity": [
+        "process",
+        "module",
+        "src/controllers/articles-controller.js"
+      ],
+      "origin": "observed",
+      "name": "articles-controller",
+      "level": 2,
+      "module": "src/controllers/articles-controller.js",
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:7afab5320241d0ac6a29d4786cdaba97a3ba7c60b4f3eb9fc50c461a97cf6441"
+        }
+      ],
+      "parent": "proc:rrsqqckh6j"
+    },
+    {
+      "id": "proc:pynyo2p73x",
+      "identity": [
+        "process",
+        "L1",
+        "src/routes"
+      ],
+      "origin": "observed",
+      "name": "routes",
+      "level": 1,
+      "module": "src/routes",
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:b17bd219604ab717347ba28a689fda09b3d20d3498b85d9e8467ceb66e5c7278"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:qet65ua52j",
+      "identity": [
+        "process",
+        "L1",
+        "src/middleware"
+      ],
+      "origin": "observed",
+      "name": "middleware",
+      "level": 1,
+      "module": "src/middleware",
+      "evidence": [
+        {
+          "path": "src/middleware/auth-required-middleware.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:028f3ee1d821a4af2a5cdb9c5a6ac496a1bc33c4073f189c6cb1c7ef618cbdc4"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:qfrmhnntgt",
+      "identity": [
+        "process",
+        "L1",
+        "."
+      ],
+      "origin": "observed",
+      "name": "koa-knex-realworld",
+      "level": 1,
+      "module": ".",
+      "evidence": [
+        {
+          "path": "knexfile.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:3bf08f6f116bb6f975b5b7500e3adeeb91c24d17c2caf974cfeb2d7ee540e1c2"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:qkpo7lkezd",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/controllers/users-controller.js",
+        "get"
+      ],
+      "origin": "observed",
+      "name": "GET /api/user handler",
+      "level": 2,
+      "module": "src/routes/users-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/users-router.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:9e8c2be4c5abca9029ef5c572663741f94b425f15643aaae2038a8c82be622ca"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:quv2qkzgf3",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/routes/articles-router.js",
+        "POST /api/articles/{slug}/comments"
+      ],
+      "origin": "observed",
+      "name": "POST /api/articles/{slug}/comments handler",
+      "level": 2,
+      "module": "src/routes/articles-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 23,
+          "end_line": 23,
+          "detector": "js@0.5",
+          "content_hash": "sha256:925e53abcc0b48862d07a415e99b6571fc090dbdcb691d09a0f6208f5be10d2a"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:rrsqqckh6j",
+      "identity": [
+        "process",
+        "L1",
+        "src/controllers"
+      ],
+      "origin": "observed",
+      "name": "controllers",
+      "level": 1,
+      "module": "src/controllers",
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:7afab5320241d0ac6a29d4786cdaba97a3ba7c60b4f3eb9fc50c461a97cf6441"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:ssspejdw3d",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/routes/articles-router.js",
+        "GET /api/articles/feed"
+      ],
+      "origin": "observed",
+      "name": "GET /api/articles/feed handler",
+      "level": 2,
+      "module": "src/routes/articles-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6099561c05c2b11da40c2c7a430c07d915e728cae0f525b8b9039ad06210bd3d"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:upanpps3by",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/controllers/articles-controller.js",
+        "put"
+      ],
+      "origin": "observed",
+      "name": "PUT /api/articles/{slug} handler",
+      "level": 2,
+      "module": "src/routes/articles-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 16,
+          "end_line": 16,
+          "detector": "js@0.5",
+          "content_hash": "sha256:81a77db3c06a0505293264729b223cea775a57d992426f893af6efc1c3f1cbfa"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:vlr7xsf6sy",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/controllers/articles-controller.js",
+        "post"
+      ],
+      "origin": "observed",
+      "name": "POST /api/articles handler",
+      "level": 2,
+      "module": "src/routes/articles-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:724a60e4adb2a7247a344ea0215b37652bb4dc3811b3d4824caa072994f4869e"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:wavpgmutsg",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/routes/profiles-router.js",
+        "DELETE /api/profiles/{username}/follow"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/profiles/{username}/follow handler",
+      "level": 2,
+      "module": "src/routes/profiles-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/profiles-router.js",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f6f152b075745a7bf4f700d1eb6b36e89f2fc4d1071af4ffb2f6fc7f8ae619d9"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "koa-knex-realworld",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": "package.json",
+          "start_line": 2,
+          "end_line": 2,
+          "detector": "config@0.5",
+          "content_hash": "sha256:8c69d7df7a6473b07ae52bcdb30fd512593fbfa58525ffcacb0ba1acb0ec561a"
+        }
+      ]
+    },
+    {
+      "id": "proc:x4774in2t6",
+      "identity": [
+        "process",
+        "module",
+        "src/controllers/profiles-controller.js"
+      ],
+      "origin": "observed",
+      "name": "profiles-controller",
+      "level": 2,
+      "module": "src/controllers/profiles-controller.js",
+      "evidence": [
+        {
+          "path": "src/controllers/profiles-controller.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:b71bfea9bd5c3ecef2fbd54f5445b779fe45f858c11e67e34bbe30c523dd9b10"
+        }
+      ],
+      "parent": "proc:rrsqqckh6j"
+    },
+    {
+      "id": "proc:zefwasl2zh",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/controllers/users-controller.js",
+        "post"
+      ],
+      "origin": "observed",
+      "name": "POST /api/users handler",
+      "level": 2,
+      "module": "src/routes/users-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/users-router.js",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "js@0.5",
+          "content_hash": "sha256:fa51e142244a713526fbc2dc2eefc296cfee1381eb2da6477e212f439d13df9a"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    },
+    {
+      "id": "proc:znpabykvak",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/controllers/users-controller.js",
+        "login"
+      ],
+      "origin": "observed",
+      "name": "POST /api/users/login handler",
+      "level": 2,
+      "module": "src/routes/users-router.js",
+      "evidence": [
+        {
+          "path": "src/routes/users-router.js",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "js@0.5",
+          "content_hash": "sha256:d94b97d346648a61767285a89d6532478ad9388d7c22bcd39a54509a4c5faacd"
+        }
+      ],
+      "parent": "proc:pynyo2p73x"
+    }
+  ],
+  "entities": [
+    {
+      "id": "ext:sga4qktkap",
+      "identity": [
+        "external",
+        "http-client",
+        "inbound"
+      ],
+      "origin": "observed",
+      "name": "HTTP client",
+      "kind": "system",
+      "evidence": [
+        {
+          "path": "src/routes/tags-router.js",
+          "start_line": 5,
+          "end_line": 5,
+          "detector": "js@0.5",
+          "content_hash": "sha256:cd1cade4fb548d5d0da6b24c853db6929b4caaec89b95e286fe9289b803a58ee"
+        },
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "js@0.5",
+          "content_hash": "sha256:78eec90caac8703d4c8b35c1ab28fb3b48afb19f13667c27c7c5b2a278ab9b54"
+        },
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b6231b00601fe9a4e6ed9bc719795da1deb87878a3ff53fbfa73b2057349fee7"
+        }
+      ]
+    }
+  ],
+  "stores": [
+    {
+      "id": "store:4knq4gwwpj",
+      "identity": [
+        "store",
+        "postgres",
+        "favorite"
+      ],
+      "origin": "observed",
+      "name": "Postgres: favorites",
+      "technology": "postgres",
+      "logical_name": "favorites",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 67,
+          "end_line": 67,
+          "detector": "js@0.5",
+          "content_hash": "sha256:04bd91e70d82fb68e75453545c3fb927f92c2263bc5bacf665ff24e2de689b27"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 116,
+          "end_line": 116,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b189a003ee0417f8abc6a9a401b87e47c753216255f2d49e3520a4a364691736"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 377,
+          "end_line": 377,
+          "detector": "js@0.5",
+          "content_hash": "sha256:a97221985c48a850fbe48ac7848ba64eda7c8a514eb234e3c5afe450a66d60f8"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 457,
+          "end_line": 457,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6381bb4d09dd3d3eb5b027bb5ba55877afc0eb269f6f88bd2864fc8e1fc43175"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 482,
+          "end_line": 482,
+          "detector": "js@0.5",
+          "content_hash": "sha256:a97221985c48a850fbe48ac7848ba64eda7c8a514eb234e3c5afe450a66d60f8"
+        }
+      ]
+    },
+    {
+      "id": "store:djzdz5kkua",
+      "identity": [
+        "store",
+        "postgres",
+        "articles_tag"
+      ],
+      "origin": "observed",
+      "name": "Postgres: articles_tags",
+      "technology": "postgres",
+      "logical_name": "articles_tags",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 26,
+          "end_line": 26,
+          "detector": "js@0.5",
+          "content_hash": "sha256:d6ea3080b328337a9f4cb5c3e4371e9d724ea55b5dcd29b8370e404058813410"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 130,
+          "end_line": 130,
+          "detector": "js@0.5",
+          "content_hash": "sha256:7b88a0c568905ccbcc4aaed6e64cb9414ea5cce9019b9315b82913b363f9df56"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 242,
+          "end_line": 242,
+          "detector": "js@0.5",
+          "content_hash": "sha256:66197b9cc9664d0a3e0d6bfc700b2d29d2015bd4015fc1bf9c738431ebe4235b"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 316,
+          "end_line": 316,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2da08b1a3bcfd887f30dabe75ff4b6f33055ebc075ee2203d1b0932f94db14c8"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 326,
+          "end_line": 326,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2da08b1a3bcfd887f30dabe75ff4b6f33055ebc075ee2203d1b0932f94db14c8"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 358,
+          "end_line": 358,
+          "detector": "js@0.5",
+          "content_hash": "sha256:66197b9cc9664d0a3e0d6bfc700b2d29d2015bd4015fc1bf9c738431ebe4235b"
+        }
+      ]
+    },
+    {
+      "id": "store:o5rne2ddh4",
+      "identity": [
+        "store",
+        "postgres",
+        "follower"
+      ],
+      "origin": "observed",
+      "name": "Postgres: followers",
+      "technology": "postgres",
+      "logical_name": "followers",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 55,
+          "end_line": 55,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1e3a155adee822f273ee8a59270eaf3075ee761fa21663f9a80b7cf80aaa04e7"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 398,
+          "end_line": 398,
+          "detector": "js@0.5",
+          "content_hash": "sha256:3d0b59b6a897cb3854caacc69263fe72e08e9a7f628dd320903483e3789e78df"
+        },
+        {
+          "path": "src/controllers/profiles-controller.js",
+          "start_line": 66,
+          "end_line": 66,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8583290c8b7b248343d06dcdaaab32837dd8bd649fb63c1fc9a4e4d859f39743"
+        },
+        {
+          "path": "src/controllers/profiles-controller.js",
+          "start_line": 89,
+          "end_line": 89,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6cc0e2ca0660e33e9a8d2362e20dbab3a896052c39d12687181302a8b4f29e78"
+        }
+      ]
+    },
+    {
+      "id": "store:rkhg3lsuir",
+      "identity": [
+        "store",
+        "postgres",
+        "comment"
+      ],
+      "origin": "observed",
+      "name": "Postgres: comments",
+      "technology": "postgres",
+      "logical_name": "comments",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/controllers/comments-controller.js",
+          "start_line": 17,
+          "end_line": 17,
+          "detector": "js@0.5",
+          "content_hash": "sha256:4ae0b4fd3df54ea330ae819ac739eeb8ff01ccf6fd6c0e72d61d666cd3cac388"
+        },
+        {
+          "path": "src/controllers/comments-controller.js",
+          "start_line": 32,
+          "end_line": 32,
+          "detector": "js@0.5",
+          "content_hash": "sha256:21f23139ca6b8ae73b7e3c46640808f20b97ec48eac955fbabe47f84c12a6a69"
+        },
+        {
+          "path": "src/controllers/comments-controller.js",
+          "start_line": 71,
+          "end_line": 71,
+          "detector": "js@0.5",
+          "content_hash": "sha256:a2d12cc5d8dcca282bb88e44d31cd489b0c26a78f74c0e38a2926bb49d17bf8e"
+        },
+        {
+          "path": "src/controllers/comments-controller.js",
+          "start_line": 81,
+          "end_line": 81,
+          "detector": "js@0.5",
+          "content_hash": "sha256:420751b0e064db6972916285080ae026a48184f3ddc1b80f1516ceccc81c0781"
+        }
+      ]
+    },
+    {
+      "id": "store:th364fo75v",
+      "identity": [
+        "store",
+        "postgres",
+        "tag"
+      ],
+      "origin": "observed",
+      "name": "Postgres: tags",
+      "technology": "postgres",
+      "logical_name": "tags",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 33,
+          "end_line": 33,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2bf6fb3a55c2c77c014ef6aceddce4a67754a37f4492a83f2491871c60faac65"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 134,
+          "end_line": 134,
+          "detector": "js@0.5",
+          "content_hash": "sha256:84a554cf3bd7a639dd8c13ede33dff4c376f44e0ff0619bdff8007d669c20bd9"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 223,
+          "end_line": 223,
+          "detector": "js@0.5",
+          "content_hash": "sha256:48b33af9a3eb0ac6e7c219b363f785d3ff5ec5c397391e36f71bb045de79370d"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 232,
+          "end_line": 232,
+          "detector": "js@0.5",
+          "content_hash": "sha256:3641d35077aef28919642dacf047b41b53df5d8f43866987f72b84345d4211fd"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 338,
+          "end_line": 338,
+          "detector": "js@0.5",
+          "content_hash": "sha256:48b33af9a3eb0ac6e7c219b363f785d3ff5ec5c397391e36f71bb045de79370d"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 348,
+          "end_line": 348,
+          "detector": "js@0.5",
+          "content_hash": "sha256:3641d35077aef28919642dacf047b41b53df5d8f43866987f72b84345d4211fd"
+        }
+      ]
+    },
+    {
+      "id": "store:tvae56uepz",
+      "identity": [
+        "store",
+        "postgres",
+        "user"
+      ],
+      "origin": "observed",
+      "name": "Postgres: users",
+      "technology": "postgres",
+      "logical_name": "users",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "js@0.5",
+          "content_hash": "sha256:edadabeee749293f760750287c1d82d410e96633efd2427a32e73772c9403cab"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 107,
+          "end_line": 107,
+          "detector": "js@0.5",
+          "content_hash": "sha256:74ea14ce18d9ae7762bf0c743586effd42fdb9711b81ff70c3d882e6ca590a3b"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 120,
+          "end_line": 120,
+          "detector": "js@0.5",
+          "content_hash": "sha256:897eb19efc4df29f3c034b321d84374c81dc3476ce3c097aa7b0a5530c5060f5"
+        },
+        {
+          "path": "src/controllers/profiles-controller.js",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "js@0.5",
+          "content_hash": "sha256:c86435f5a47d9478b2db9e7459c1f978b1ef85a1061a78de45a4c7ab223afe05"
+        },
+        {
+          "path": "src/controllers/users-controller.js",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "js@0.5",
+          "content_hash": "sha256:baa3253e02b194154da285563f8720ee2c9a52a0109372709fadc21c79f35aa9"
+        },
+        {
+          "path": "src/controllers/users-controller.js",
+          "start_line": 52,
+          "end_line": 52,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b77e4839179c6374299ef2943476206d8b330693971213e0f1c40ab93ac4bd69"
+        }
+      ]
+    },
+    {
+      "id": "store:yhtoa6pgwu",
+      "identity": [
+        "store",
+        "postgres",
+        "article"
+      ],
+      "origin": "observed",
+      "name": "Postgres: articles",
+      "technology": "postgres",
+      "logical_name": "articles",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:685b661bf7db0fee03a2bfd9424f957df75ce90b234c83c7b9b12dffd0d64f9c"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 91,
+          "end_line": 91,
+          "detector": "js@0.5",
+          "content_hash": "sha256:a3cf5cdfd6ede884b8514c5e0e96eca2ea12b3244ac83ef2c709126b4c5711fc"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 104,
+          "end_line": 104,
+          "detector": "js@0.5",
+          "content_hash": "sha256:518b28d6951f3777320f6d60640dbf1496f26fda80af61bf75c6d74cbb7c6d9f"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 204,
+          "end_line": 204,
+          "detector": "js@0.5",
+          "content_hash": "sha256:bc20f2b8080d267bb552ad71310ff42a902ad7413d1e6e11eef9564b5e877ae8"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 215,
+          "end_line": 215,
+          "detector": "js@0.5",
+          "content_hash": "sha256:bc20f2b8080d267bb552ad71310ff42a902ad7413d1e6e11eef9564b5e877ae8"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 279,
+          "end_line": 279,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8c0895dc74d282d7a1d63b1de4b8fd9a913374b61fe1f61a353eed8494c649b2"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "bnd:rfirrtwvda",
+      "identity": [
+        "boundary",
+        "repository"
+      ],
+      "origin": "inferred",
+      "confidence": 0.5,
+      "rationale": "no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary",
+      "name": "repository: koa-knex-realworld",
+      "kind": "repository",
+      "contains": [
+        "proc:246fie4auv",
+        "proc:4ug5u53ghe",
+        "proc:75mlolruyp",
+        "proc:7xnhlbuudz",
+        "proc:brcqtobxwt",
+        "proc:ddza6fotjy",
+        "proc:e6zfvaap7v",
+        "proc:exzhb5p7a4",
+        "proc:gpmr5ic76n",
+        "proc:i5mxs7wkhz",
+        "proc:kbn2ygwgkz",
+        "proc:kcfhkwtx3q",
+        "proc:mgz5eiutgt",
+        "proc:obf6oa7ctf",
+        "proc:oefcw4jlnn",
+        "proc:pkefi7lcez",
+        "proc:pynyo2p73x",
+        "proc:qet65ua52j",
+        "proc:qfrmhnntgt",
+        "proc:qkpo7lkezd",
+        "proc:quv2qkzgf3",
+        "proc:rrsqqckh6j",
+        "proc:ssspejdw3d",
+        "proc:upanpps3by",
+        "proc:vlr7xsf6sy",
+        "proc:wavpgmutsg",
+        "proc:x2wt4ta5i7",
+        "proc:x4774in2t6",
+        "proc:zefwasl2zh",
+        "proc:znpabykvak"
+      ],
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow:2ejeawooc3",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:znpabykvak",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:znpabykvak",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "POST /api/users/login",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/users-router.js",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "js@0.5",
+          "content_hash": "sha256:d94b97d346648a61767285a89d6532478ad9388d7c22bcd39a54509a4c5faacd"
+        }
+      ]
+    },
+    {
+      "id": "flow:2lf7cwepq7",
+      "identity": [
+        "flow",
+        "proc:e6zfvaap7v",
+        "store:yhtoa6pgwu",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:e6zfvaap7v",
+      "target": "store:yhtoa6pgwu",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "where",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 385,
+          "end_line": 385,
+          "detector": "js@0.5",
+          "content_hash": "sha256:d52a3c8f5a0695f3973585d226c39cb3d8d3960a368422dee31eb7b7c43c3f51"
+        }
+      ]
+    },
+    {
+      "id": "flow:3nmjfsrusq",
+      "identity": [
+        "flow",
+        "store:yhtoa6pgwu",
+        "proc:pkefi7lcez",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:yhtoa6pgwu",
+      "target": "proc:pkefi7lcez",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "leftJoin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:685b661bf7db0fee03a2bfd9424f957df75ce90b234c83c7b9b12dffd0d64f9c"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 403,
+          "end_line": 403,
+          "detector": "js@0.5",
+          "content_hash": "sha256:d52a3c8f5a0695f3973585d226c39cb3d8d3960a368422dee31eb7b7c43c3f51"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 425,
+          "end_line": 425,
+          "detector": "js@0.5",
+          "content_hash": "sha256:d52a3c8f5a0695f3973585d226c39cb3d8d3960a368422dee31eb7b7c43c3f51"
+        }
+      ]
+    },
+    {
+      "id": "flow:3u7e4fw3db",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:e6zfvaap7v",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:e6zfvaap7v",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/articles/{slug}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 17,
+          "end_line": 17,
+          "detector": "js@0.5",
+          "content_hash": "sha256:65071d40ba8b0832fe2acda35c6916f76dfafbfb80fd8e36d12a49abc7e05eaa"
+        }
+      ]
+    },
+    {
+      "id": "flow:3xpxprctb4",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:oefcw4jlnn",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:oefcw4jlnn",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "GET /api/articles/{slug}/comments",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "js@0.5",
+          "content_hash": "sha256:e29e5f5820fed3712cf1f11e610e2402d771972befc7cb412173181070f8a62f"
+        }
+      ]
+    },
+    {
+      "id": "flow:4j5elesq7d",
+      "identity": [
+        "flow",
+        "proc:upanpps3by",
+        "store:djzdz5kkua",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:upanpps3by",
+      "target": "store:djzdz5kkua",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "insert",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 316,
+          "end_line": 316,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2da08b1a3bcfd887f30dabe75ff4b6f33055ebc075ee2203d1b0932f94db14c8"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 326,
+          "end_line": 326,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2da08b1a3bcfd887f30dabe75ff4b6f33055ebc075ee2203d1b0932f94db14c8"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 358,
+          "end_line": 358,
+          "detector": "js@0.5",
+          "content_hash": "sha256:66197b9cc9664d0a3e0d6bfc700b2d29d2015bd4015fc1bf9c738431ebe4235b"
+        }
+      ]
+    },
+    {
+      "id": "flow:4km4ugm2cw",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:kbn2ygwgkz",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:kbn2ygwgkz",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "POST /api/profiles/{username}/follow",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:wdohjtawks"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/profiles-router.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6d8d407c7584752c8d7319cfafce30cce2ecdc025598ebfdb7e595d4fccbb2f8"
+        }
+      ]
+    },
+    {
+      "id": "flow:4pgnyiizrx",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:upanpps3by",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:upanpps3by",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "PUT /api/articles/{slug}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 16,
+          "end_line": 16,
+          "detector": "js@0.5",
+          "content_hash": "sha256:81a77db3c06a0505293264729b223cea775a57d992426f893af6efc1c3f1cbfa"
+        }
+      ]
+    },
+    {
+      "id": "flow:7ot3fodf7c",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:zefwasl2zh",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:zefwasl2zh",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "POST /api/users",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/users-router.js",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "js@0.5",
+          "content_hash": "sha256:fa51e142244a713526fbc2dc2eefc296cfee1381eb2da6477e212f439d13df9a"
+        }
+      ]
+    },
+    {
+      "id": "flow:a25upgepjg",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:mgz5eiutgt",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:mgz5eiutgt",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/articles/{slug}/favorite",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:25a748cd6f2d68fe07ed0d9b3dc66b71cd9619c2e6fb929955560392a339b8e7"
+        }
+      ]
+    },
+    {
+      "id": "flow:a6vj5h7wzj",
+      "identity": [
+        "flow",
+        "store:th364fo75v",
+        "proc:7xnhlbuudz",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:th364fo75v",
+      "target": "proc:7xnhlbuudz",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "whereIn",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 134,
+          "end_line": 134,
+          "detector": "js@0.5",
+          "content_hash": "sha256:84a554cf3bd7a639dd8c13ede33dff4c376f44e0ff0619bdff8007d669c20bd9"
+        }
+      ]
+    },
+    {
+      "id": "flow:atvhygdcwu",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:kcfhkwtx3q",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:kcfhkwtx3q",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/articles/{slug}/comments/{comment}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 24,
+          "end_line": 24,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b0543ff26de420a25ed449b3ea105998bb1ea4b030e78a3c25ed3b84322200ee"
+        }
+      ]
+    },
+    {
+      "id": "flow:dlackeo7p6",
+      "identity": [
+        "flow",
+        "store:djzdz5kkua",
+        "proc:7xnhlbuudz",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:djzdz5kkua",
+      "target": "proc:7xnhlbuudz",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "whereIn",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 130,
+          "end_line": 130,
+          "detector": "js@0.5",
+          "content_hash": "sha256:7b88a0c568905ccbcc4aaed6e64cb9414ea5cce9019b9315b82913b363f9df56"
+        }
+      ]
+    },
+    {
+      "id": "flow:fffvbnc74e",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:75mlolruyp",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:75mlolruyp",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "GET /api/tags",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/tags-router.js",
+          "start_line": 5,
+          "end_line": 5,
+          "detector": "js@0.5",
+          "content_hash": "sha256:cd1cade4fb548d5d0da6b24c853db6929b4caaec89b95e286fe9289b803a58ee"
+        }
+      ]
+    },
+    {
+      "id": "flow:fqwh3f6nfv",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:qkpo7lkezd",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:qkpo7lkezd",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "GET /api/user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:qiyho4btiz"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/users-router.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:9e8c2be4c5abca9029ef5c572663741f94b425f15643aaae2038a8c82be622ca"
+        }
+      ]
+    },
+    {
+      "id": "flow:h54sk2ld6u",
+      "identity": [
+        "flow",
+        "store:rkhg3lsuir",
+        "proc:obf6oa7ctf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:rkhg3lsuir",
+      "target": "proc:obf6oa7ctf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "leftJoin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/comments-controller.js",
+          "start_line": 17,
+          "end_line": 17,
+          "detector": "js@0.5",
+          "content_hash": "sha256:4ae0b4fd3df54ea330ae819ac739eeb8ff01ccf6fd6c0e72d61d666cd3cac388"
+        },
+        {
+          "path": "src/controllers/comments-controller.js",
+          "start_line": 32,
+          "end_line": 32,
+          "detector": "js@0.5",
+          "content_hash": "sha256:21f23139ca6b8ae73b7e3c46640808f20b97ec48eac955fbabe47f84c12a6a69"
+        }
+      ]
+    },
+    {
+      "id": "flow:hsbaoge2gb",
+      "identity": [
+        "flow",
+        "store:tvae56uepz",
+        "proc:4ug5u53ghe",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:tvae56uepz",
+      "target": "proc:4ug5u53ghe",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "where",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/middleware/user-middleware.js",
+          "start_line": 6,
+          "end_line": 6,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b56e7a05a80a2d9c57af23108254f85c163b407bce42b898cb9ce7fe84450110"
+        }
+      ]
+    },
+    {
+      "id": "flow:huw4ez3gsg",
+      "identity": [
+        "flow",
+        "proc:obf6oa7ctf",
+        "store:rkhg3lsuir",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:obf6oa7ctf",
+      "target": "store:rkhg3lsuir",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "insert",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/comments-controller.js",
+          "start_line": 71,
+          "end_line": 71,
+          "detector": "js@0.5",
+          "content_hash": "sha256:a2d12cc5d8dcca282bb88e44d31cd489b0c26a78f74c0e38a2926bb49d17bf8e"
+        },
+        {
+          "path": "src/controllers/comments-controller.js",
+          "start_line": 81,
+          "end_line": 81,
+          "detector": "js@0.5",
+          "content_hash": "sha256:420751b0e064db6972916285080ae026a48184f3ddc1b80f1516ceccc81c0781"
+        }
+      ]
+    },
+    {
+      "id": "flow:i6zhlx6ouf",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:quv2qkzgf3",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:quv2qkzgf3",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "POST /api/articles/{slug}/comments",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 23,
+          "end_line": 23,
+          "detector": "js@0.5",
+          "content_hash": "sha256:925e53abcc0b48862d07a415e99b6571fc090dbdcb691d09a0f6208f5be10d2a"
+        }
+      ]
+    },
+    {
+      "id": "flow:kfhe4q6djr",
+      "identity": [
+        "flow",
+        "proc:e6zfvaap7v",
+        "store:4knq4gwwpj",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:e6zfvaap7v",
+      "target": "store:4knq4gwwpj",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "where",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 377,
+          "end_line": 377,
+          "detector": "js@0.5",
+          "content_hash": "sha256:a97221985c48a850fbe48ac7848ba64eda7c8a514eb234e3c5afe450a66d60f8"
+        }
+      ]
+    },
+    {
+      "id": "flow:klya3mpopb",
+      "identity": [
+        "flow",
+        "store:4knq4gwwpj",
+        "proc:7xnhlbuudz",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:4knq4gwwpj",
+      "target": "proc:7xnhlbuudz",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "whereIn",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 116,
+          "end_line": 116,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b189a003ee0417f8abc6a9a401b87e47c753216255f2d49e3520a4a364691736"
+        }
+      ]
+    },
+    {
+      "id": "flow:l2rd5glmir",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:wavpgmutsg",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:wavpgmutsg",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/profiles/{username}/follow",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:wdohjtawks"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/profiles-router.js",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f6f152b075745a7bf4f700d1eb6b36e89f2fc4d1071af4ffb2f6fc7f8ae619d9"
+        }
+      ]
+    },
+    {
+      "id": "flow:lssivvupvj",
+      "identity": [
+        "flow",
+        "store:djzdz5kkua",
+        "proc:pkefi7lcez",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:djzdz5kkua",
+      "target": "proc:pkefi7lcez",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "where",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 26,
+          "end_line": 26,
+          "detector": "js@0.5",
+          "content_hash": "sha256:d6ea3080b328337a9f4cb5c3e4371e9d724ea55b5dcd29b8370e404058813410"
+        }
+      ]
+    },
+    {
+      "id": "flow:mmctswgdqu",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:i5mxs7wkhz",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:i5mxs7wkhz",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "PUT /api/user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:qiyho4btiz"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/users-router.js",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:09979fff351bd535a56cfd7eac5a2b3636f980e97da3af6ce8705c7eb1f8ade4"
+        }
+      ]
+    },
+    {
+      "id": "flow:mrsgnvbl7l",
+      "identity": [
+        "flow",
+        "proc:vlr7xsf6sy",
+        "store:yhtoa6pgwu",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:vlr7xsf6sy",
+      "target": "store:yhtoa6pgwu",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "insert",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 204,
+          "end_line": 204,
+          "detector": "js@0.5",
+          "content_hash": "sha256:bc20f2b8080d267bb552ad71310ff42a902ad7413d1e6e11eef9564b5e877ae8"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 215,
+          "end_line": 215,
+          "detector": "js@0.5",
+          "content_hash": "sha256:bc20f2b8080d267bb552ad71310ff42a902ad7413d1e6e11eef9564b5e877ae8"
+        }
+      ]
+    },
+    {
+      "id": "flow:ncgockz3yh",
+      "identity": [
+        "flow",
+        "store:4knq4gwwpj",
+        "proc:pkefi7lcez",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:4knq4gwwpj",
+      "target": "proc:pkefi7lcez",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "select",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 67,
+          "end_line": 67,
+          "detector": "js@0.5",
+          "content_hash": "sha256:04bd91e70d82fb68e75453545c3fb927f92c2263bc5bacf665ff24e2de689b27"
+        }
+      ]
+    },
+    {
+      "id": "flow:nwb3er25h4",
+      "identity": [
+        "flow",
+        "store:tvae56uepz",
+        "proc:pkefi7lcez",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:tvae56uepz",
+      "target": "proc:pkefi7lcez",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "where",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "js@0.5",
+          "content_hash": "sha256:edadabeee749293f760750287c1d82d410e96633efd2427a32e73772c9403cab"
+        }
+      ]
+    },
+    {
+      "id": "flow:nyyqroqpjy",
+      "identity": [
+        "flow",
+        "store:o5rne2ddh4",
+        "proc:pkefi7lcez",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:o5rne2ddh4",
+      "target": "proc:pkefi7lcez",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "select",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 55,
+          "end_line": 55,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1e3a155adee822f273ee8a59270eaf3075ee761fa21663f9a80b7cf80aaa04e7"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 398,
+          "end_line": 398,
+          "detector": "js@0.5",
+          "content_hash": "sha256:3d0b59b6a897cb3854caacc69263fe72e08e9a7f628dd320903483e3789e78df"
+        }
+      ]
+    },
+    {
+      "id": "flow:ocjhdyw7bu",
+      "identity": [
+        "flow",
+        "proc:vlr7xsf6sy",
+        "store:djzdz5kkua",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:vlr7xsf6sy",
+      "target": "store:djzdz5kkua",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "insert",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 242,
+          "end_line": 242,
+          "detector": "js@0.5",
+          "content_hash": "sha256:66197b9cc9664d0a3e0d6bfc700b2d29d2015bd4015fc1bf9c738431ebe4235b"
+        }
+      ]
+    },
+    {
+      "id": "flow:oid6b6wznj",
+      "identity": [
+        "flow",
+        "store:tvae56uepz",
+        "proc:7xnhlbuudz",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:tvae56uepz",
+      "target": "proc:7xnhlbuudz",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "whereIn",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 107,
+          "end_line": 107,
+          "detector": "js@0.5",
+          "content_hash": "sha256:74ea14ce18d9ae7762bf0c743586effd42fdb9711b81ff70c3d882e6ca590a3b"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 120,
+          "end_line": 120,
+          "detector": "js@0.5",
+          "content_hash": "sha256:897eb19efc4df29f3c034b321d84374c81dc3476ce3c097aa7b0a5530c5060f5"
+        }
+      ]
+    },
+    {
+      "id": "flow:q3pxpww3yb",
+      "identity": [
+        "flow",
+        "store:th364fo75v",
+        "proc:75mlolruyp",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:th364fo75v",
+      "target": "proc:75mlolruyp",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "pluck",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/tags-controller.js",
+          "start_line": 5,
+          "end_line": 5,
+          "detector": "js@0.5",
+          "content_hash": "sha256:c7b927710dfb20de01e3a2c7aebdde688434bcd1798c919fe9c6896451665c40"
+        }
+      ]
+    },
+    {
+      "id": "flow:qcqcynbpko",
+      "identity": [
+        "flow",
+        "store:yhtoa6pgwu",
+        "proc:7xnhlbuudz",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:yhtoa6pgwu",
+      "target": "proc:7xnhlbuudz",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "count",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 91,
+          "end_line": 91,
+          "detector": "js@0.5",
+          "content_hash": "sha256:a3cf5cdfd6ede884b8514c5e0e96eca2ea12b3244ac83ef2c709126b4c5711fc"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 104,
+          "end_line": 104,
+          "detector": "js@0.5",
+          "content_hash": "sha256:518b28d6951f3777320f6d60640dbf1496f26fda80af61bf75c6d74cbb7c6d9f"
+        }
+      ]
+    },
+    {
+      "id": "flow:qfupo2t4xt",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:vlr7xsf6sy",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:vlr7xsf6sy",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "POST /api/articles",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:724a60e4adb2a7247a344ea0215b37652bb4dc3811b3d4824caa072994f4869e"
+        }
+      ]
+    },
+    {
+      "id": "flow:qmnfikuff2",
+      "identity": [
+        "flow",
+        "proc:x4774in2t6",
+        "store:o5rne2ddh4",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:x4774in2t6",
+      "target": "store:o5rne2ddh4",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "del",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/profiles-controller.js",
+          "start_line": 66,
+          "end_line": 66,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8583290c8b7b248343d06dcdaaab32837dd8bd649fb63c1fc9a4e4d859f39743"
+        },
+        {
+          "path": "src/controllers/profiles-controller.js",
+          "start_line": 89,
+          "end_line": 89,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6cc0e2ca0660e33e9a8d2362e20dbab3a896052c39d12687181302a8b4f29e78"
+        }
+      ]
+    },
+    {
+      "id": "flow:qnjy7e7hv5",
+      "identity": [
+        "flow",
+        "proc:e6zfvaap7v",
+        "store:djzdz5kkua",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:e6zfvaap7v",
+      "target": "store:djzdz5kkua",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "where",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 381,
+          "end_line": 381,
+          "detector": "js@0.5",
+          "content_hash": "sha256:237332f6432775fd0e06c3784d866cc8117137d525e72b6a90967fcee76a7c19"
+        }
+      ]
+    },
+    {
+      "id": "flow:raxrdfvee2",
+      "identity": [
+        "flow",
+        "store:th364fo75v",
+        "proc:upanpps3by",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:th364fo75v",
+      "target": "proc:upanpps3by",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "whereIn",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 348,
+          "end_line": 348,
+          "detector": "js@0.5",
+          "content_hash": "sha256:3641d35077aef28919642dacf047b41b53df5d8f43866987f72b84345d4211fd"
+        }
+      ]
+    },
+    {
+      "id": "flow:rj3jamjbzw",
+      "identity": [
+        "flow",
+        "proc:zefwasl2zh",
+        "store:tvae56uepz",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:zefwasl2zh",
+      "target": "store:tvae56uepz",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "insert",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/users-controller.js",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "js@0.5",
+          "content_hash": "sha256:baa3253e02b194154da285563f8720ee2c9a52a0109372709fadc21c79f35aa9"
+        }
+      ]
+    },
+    {
+      "id": "flow:sqsp4orupm",
+      "identity": [
+        "flow",
+        "proc:i5mxs7wkhz",
+        "store:tvae56uepz",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:i5mxs7wkhz",
+      "target": "store:tvae56uepz",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "update",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/users-controller.js",
+          "start_line": 52,
+          "end_line": 52,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b77e4839179c6374299ef2943476206d8b330693971213e0f1c40ab93ac4bd69"
+        }
+      ]
+    },
+    {
+      "id": "flow:t3x3ltqx2q",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:ssspejdw3d",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:ssspejdw3d",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "GET /api/articles/feed",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6099561c05c2b11da40c2c7a430c07d915e728cae0f525b8b9039ad06210bd3d"
+        }
+      ]
+    },
+    {
+      "id": "flow:tcvo7i2ppg",
+      "identity": [
+        "flow",
+        "store:th364fo75v",
+        "proc:pkefi7lcez",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:th364fo75v",
+      "target": "proc:pkefi7lcez",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "whereIn",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 33,
+          "end_line": 33,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2bf6fb3a55c2c77c014ef6aceddce4a67754a37f4492a83f2491871c60faac65"
+        }
+      ]
+    },
+    {
+      "id": "flow:togdghccuc",
+      "identity": [
+        "flow",
+        "proc:upanpps3by",
+        "store:th364fo75v",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:upanpps3by",
+      "target": "store:th364fo75v",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "insert",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 338,
+          "end_line": 338,
+          "detector": "js@0.5",
+          "content_hash": "sha256:48b33af9a3eb0ac6e7c219b363f785d3ff5ec5c397391e36f71bb045de79370d"
+        }
+      ]
+    },
+    {
+      "id": "flow:ufjmngvf7e",
+      "identity": [
+        "flow",
+        "proc:pkefi7lcez",
+        "store:yhtoa6pgwu",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:pkefi7lcez",
+      "target": "store:yhtoa6pgwu",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "where",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 462,
+          "end_line": 462,
+          "detector": "js@0.5",
+          "content_hash": "sha256:d52a3c8f5a0695f3973585d226c39cb3d8d3960a368422dee31eb7b7c43c3f51"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 485,
+          "end_line": 485,
+          "detector": "js@0.5",
+          "content_hash": "sha256:d52a3c8f5a0695f3973585d226c39cb3d8d3960a368422dee31eb7b7c43c3f51"
+        }
+      ]
+    },
+    {
+      "id": "flow:uiwmgwqe6d",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:246fie4auv",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:246fie4auv",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "POST /api/articles/{slug}/favorite",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "js@0.5",
+          "content_hash": "sha256:78eec90caac8703d4c8b35c1ab28fb3b48afb19f13667c27c7c5b2a278ab9b54"
+        }
+      ]
+    },
+    {
+      "id": "flow:uzak53ezmg",
+      "identity": [
+        "flow",
+        "store:th364fo75v",
+        "proc:vlr7xsf6sy",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:th364fo75v",
+      "target": "proc:vlr7xsf6sy",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "whereIn",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 232,
+          "end_line": 232,
+          "detector": "js@0.5",
+          "content_hash": "sha256:3641d35077aef28919642dacf047b41b53df5d8f43866987f72b84345d4211fd"
+        }
+      ]
+    },
+    {
+      "id": "flow:vmbfa374eh",
+      "identity": [
+        "flow",
+        "proc:vlr7xsf6sy",
+        "store:th364fo75v",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:vlr7xsf6sy",
+      "target": "store:th364fo75v",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "insert",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 223,
+          "end_line": 223,
+          "detector": "js@0.5",
+          "content_hash": "sha256:48b33af9a3eb0ac6e7c219b363f785d3ff5ec5c397391e36f71bb045de79370d"
+        }
+      ]
+    },
+    {
+      "id": "flow:wumhpbg6wt",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:7xnhlbuudz",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:7xnhlbuudz",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "GET /api/articles",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b6231b00601fe9a4e6ed9bc719795da1deb87878a3ff53fbfa73b2057349fee7"
+        }
+      ]
+    },
+    {
+      "id": "flow:x4cxpupfdu",
+      "identity": [
+        "flow",
+        "store:tvae56uepz",
+        "proc:znpabykvak",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:tvae56uepz",
+      "target": "proc:znpabykvak",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "where",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/users-controller.js",
+          "start_line": 70,
+          "end_line": 70,
+          "detector": "js@0.5",
+          "content_hash": "sha256:edd9f5180b0e70ab348ab1605026e6e1c888589e48ffb28e0b07cefa1ed505d6"
+        }
+      ]
+    },
+    {
+      "id": "flow:y6v7uk3vt4",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:gpmr5ic76n",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:gpmr5ic76n",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "GET /api/articles/{slug}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "js@0.5",
+          "content_hash": "sha256:3163b9b6aea9226c38535f32edf28850ab155f8a27a0b417197480408095198d"
+        }
+      ]
+    },
+    {
+      "id": "flow:z25hdiuauo",
+      "identity": [
+        "flow",
+        "proc:upanpps3by",
+        "store:yhtoa6pgwu",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:upanpps3by",
+      "target": "store:yhtoa6pgwu",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "where",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 279,
+          "end_line": 279,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8c0895dc74d282d7a1d63b1de4b8fd9a913374b61fe1f61a353eed8494c649b2"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 300,
+          "end_line": 300,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8c0895dc74d282d7a1d63b1de4b8fd9a913374b61fe1f61a353eed8494c649b2"
+        }
+      ]
+    },
+    {
+      "id": "flow:z5manckokx",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:exzhb5p7a4",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:exzhb5p7a4",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "GET /api/profiles/{username}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/profiles-router.js",
+          "start_line": 9,
+          "end_line": 9,
+          "detector": "js@0.5",
+          "content_hash": "sha256:69042e56fcb3e506662924d295d0a35adacf0f84d9c5b7300bc4b8e23e622b56"
+        }
+      ]
+    },
+    {
+      "id": "flow:zgdbme3tw5",
+      "identity": [
+        "flow",
+        "store:tvae56uepz",
+        "proc:x4774in2t6",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:tvae56uepz",
+      "target": "proc:x4774in2t6",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "leftJoin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/profiles-controller.js",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "js@0.5",
+          "content_hash": "sha256:c86435f5a47d9478b2db9e7459c1f978b1ef85a1061a78de45a4c7ab223afe05"
+        }
+      ]
+    },
+    {
+      "id": "flow:zrejvwy4np",
+      "identity": [
+        "flow",
+        "proc:pkefi7lcez",
+        "store:4knq4gwwpj",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:pkefi7lcez",
+      "target": "store:4knq4gwwpj",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "insert",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 457,
+          "end_line": 457,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6381bb4d09dd3d3eb5b027bb5ba55877afc0eb269f6f88bd2864fc8e1fc43175"
+        },
+        {
+          "path": "src/controllers/articles-controller.js",
+          "start_line": 482,
+          "end_line": 482,
+          "detector": "js@0.5",
+          "content_hash": "sha256:a97221985c48a850fbe48ac7848ba64eda7c8a514eb234e3c5afe450a66d60f8"
+        }
+      ]
+    }
+  ],
+  "entry_points": [
+    {
+      "id": "ep:2jyt2tdcor",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/tags",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:75mlolruyp",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/tags",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n"
+      ],
+      "call_chain": [
+        "proc:75mlolruyp"
+      ],
+      "reaches": [
+        "store:th364fo75v"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/tags-router.js",
+          "start_line": 5,
+          "end_line": 5,
+          "detector": "js@0.5",
+          "content_hash": "sha256:cd1cade4fb548d5d0da6b24c853db6929b4caaec89b95e286fe9289b803a58ee"
+        }
+      ]
+    },
+    {
+      "id": "ep:2ljdkhb4de",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/articles/{slug}/favorite",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:246fie4auv",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/articles/{slug}/favorite",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "call_chain": [
+        "proc:246fie4auv"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "js@0.5",
+          "content_hash": "sha256:78eec90caac8703d4c8b35c1ab28fb3b48afb19f13667c27c7c5b2a278ab9b54"
+        }
+      ]
+    },
+    {
+      "id": "ep:2xxuejqrbb",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/articles",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:7xnhlbuudz",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/articles",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n"
+      ],
+      "call_chain": [
+        "proc:7xnhlbuudz"
+      ],
+      "reaches": [
+        "store:4knq4gwwpj",
+        "store:djzdz5kkua",
+        "store:th364fo75v",
+        "store:tvae56uepz",
+        "store:yhtoa6pgwu"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b6231b00601fe9a4e6ed9bc719795da1deb87878a3ff53fbfa73b2057349fee7"
+        }
+      ]
+    },
+    {
+      "id": "ep:4zxnxq37gt",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/api/articles/{slug}/favorite",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:mgz5eiutgt",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/api/articles/{slug}/favorite",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "call_chain": [
+        "proc:mgz5eiutgt"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:25a748cd6f2d68fe07ed0d9b3dc66b71cd9619c2e6fb929955560392a339b8e7"
+        }
+      ]
+    },
+    {
+      "id": "ep:5w67ocsdhh",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/user",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:qkpo7lkezd",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/user",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:qiyho4btiz"
+      ],
+      "call_chain": [
+        "proc:qkpo7lkezd"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/routes/users-router.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:9e8c2be4c5abca9029ef5c572663741f94b425f15643aaae2038a8c82be622ca"
+        }
+      ]
+    },
+    {
+      "id": "ep:7wmrckz7qw",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/api/articles/{slug}/comments/{comment}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:kcfhkwtx3q",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/api/articles/{slug}/comments/{comment}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "call_chain": [
+        "proc:kcfhkwtx3q"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 24,
+          "end_line": 24,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b0543ff26de420a25ed449b3ea105998bb1ea4b030e78a3c25ed3b84322200ee"
+        }
+      ]
+    },
+    {
+      "id": "ep:al3ovfgwzc",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/users/login",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:znpabykvak",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/users/login",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n"
+      ],
+      "call_chain": [
+        "proc:znpabykvak"
+      ],
+      "reaches": [
+        "store:tvae56uepz"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/users-router.js",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "js@0.5",
+          "content_hash": "sha256:d94b97d346648a61767285a89d6532478ad9388d7c22bcd39a54509a4c5faacd"
+        }
+      ]
+    },
+    {
+      "id": "ep:cyjnoo2him",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/profiles/{username}/follow",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:kbn2ygwgkz",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/profiles/{username}/follow",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:wdohjtawks"
+      ],
+      "call_chain": [
+        "proc:kbn2ygwgkz"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/routes/profiles-router.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6d8d407c7584752c8d7319cfafce30cce2ecdc025598ebfdb7e595d4fccbb2f8"
+        }
+      ]
+    },
+    {
+      "id": "ep:iehjp4muvi",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/articles/{slug}/comments",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:oefcw4jlnn",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/articles/{slug}/comments",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n"
+      ],
+      "call_chain": [
+        "proc:oefcw4jlnn"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "js@0.5",
+          "content_hash": "sha256:e29e5f5820fed3712cf1f11e610e2402d771972befc7cb412173181070f8a62f"
+        }
+      ]
+    },
+    {
+      "id": "ep:jn7ylv2ipt",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/profiles/{username}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:exzhb5p7a4",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/profiles/{username}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n"
+      ],
+      "call_chain": [
+        "proc:exzhb5p7a4"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/routes/profiles-router.js",
+          "start_line": 9,
+          "end_line": 9,
+          "detector": "js@0.5",
+          "content_hash": "sha256:69042e56fcb3e506662924d295d0a35adacf0f84d9c5b7300bc4b8e23e622b56"
+        }
+      ]
+    },
+    {
+      "id": "ep:kju3rn7hxf",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/articles/{slug}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:gpmr5ic76n",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/articles/{slug}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n"
+      ],
+      "call_chain": [
+        "proc:gpmr5ic76n"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "js@0.5",
+          "content_hash": "sha256:3163b9b6aea9226c38535f32edf28850ab155f8a27a0b417197480408095198d"
+        }
+      ]
+    },
+    {
+      "id": "ep:pz3ue524ib",
+      "identity": [
+        "entry_point",
+        "http",
+        "PUT",
+        "/api/user",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:i5mxs7wkhz",
+      "protocol": "http",
+      "method": "PUT",
+      "path": "/api/user",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:qiyho4btiz"
+      ],
+      "call_chain": [
+        "proc:i5mxs7wkhz"
+      ],
+      "reaches": [
+        "store:tvae56uepz"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/users-router.js",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:09979fff351bd535a56cfd7eac5a2b3636f980e97da3af6ce8705c7eb1f8ade4"
+        }
+      ]
+    },
+    {
+      "id": "ep:r3qvmuiopz",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/api/articles/{slug}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:e6zfvaap7v",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/api/articles/{slug}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "call_chain": [
+        "proc:e6zfvaap7v"
+      ],
+      "reaches": [
+        "store:4knq4gwwpj",
+        "store:djzdz5kkua",
+        "store:yhtoa6pgwu"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 17,
+          "end_line": 17,
+          "detector": "js@0.5",
+          "content_hash": "sha256:65071d40ba8b0832fe2acda35c6916f76dfafbfb80fd8e36d12a49abc7e05eaa"
+        }
+      ]
+    },
+    {
+      "id": "ep:s45224sx5a",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/articles",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:vlr7xsf6sy",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/articles",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "call_chain": [
+        "proc:vlr7xsf6sy"
+      ],
+      "reaches": [
+        "store:djzdz5kkua",
+        "store:th364fo75v",
+        "store:yhtoa6pgwu"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:724a60e4adb2a7247a344ea0215b37652bb4dc3811b3d4824caa072994f4869e"
+        }
+      ]
+    },
+    {
+      "id": "ep:u3uslacypo",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/articles/{slug}/comments",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:quv2qkzgf3",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/articles/{slug}/comments",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "call_chain": [
+        "proc:quv2qkzgf3"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 23,
+          "end_line": 23,
+          "detector": "js@0.5",
+          "content_hash": "sha256:925e53abcc0b48862d07a415e99b6571fc090dbdcb691d09a0f6208f5be10d2a"
+        }
+      ]
+    },
+    {
+      "id": "ep:wmwvfjquhj",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/api/profiles/{username}/follow",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:wavpgmutsg",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/api/profiles/{username}/follow",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:wdohjtawks"
+      ],
+      "call_chain": [
+        "proc:wavpgmutsg"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/routes/profiles-router.js",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f6f152b075745a7bf4f700d1eb6b36e89f2fc4d1071af4ffb2f6fc7f8ae619d9"
+        }
+      ]
+    },
+    {
+      "id": "ep:xdkawybe2a",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/users",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:zefwasl2zh",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/users",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n"
+      ],
+      "call_chain": [
+        "proc:zefwasl2zh"
+      ],
+      "reaches": [
+        "store:tvae56uepz"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/users-router.js",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "js@0.5",
+          "content_hash": "sha256:fa51e142244a713526fbc2dc2eefc296cfee1381eb2da6477e212f439d13df9a"
+        }
+      ]
+    },
+    {
+      "id": "ep:xhcvewtt77",
+      "identity": [
+        "entry_point",
+        "http",
+        "PUT",
+        "/api/articles/{slug}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:upanpps3by",
+      "protocol": "http",
+      "method": "PUT",
+      "path": "/api/articles/{slug}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "call_chain": [
+        "proc:upanpps3by"
+      ],
+      "reaches": [
+        "store:djzdz5kkua",
+        "store:th364fo75v",
+        "store:yhtoa6pgwu"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 16,
+          "end_line": 16,
+          "detector": "js@0.5",
+          "content_hash": "sha256:81a77db3c06a0505293264729b223cea775a57d992426f893af6efc1c3f1cbfa"
+        }
+      ]
+    },
+    {
+      "id": "ep:yuab26ezyk",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/articles/feed",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:ssspejdw3d",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/articles/feed",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:6shbmdddyn",
+        "ctl:oisldm2ugi",
+        "ctl:oagbaxnk7n",
+        "ctl:rz5wpys3cy"
+      ],
+      "call_chain": [
+        "proc:ssspejdw3d"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6099561c05c2b11da40c2c7a430c07d915e728cae0f525b8b9039ad06210bd3d"
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "ctl:6shbmdddyn",
+      "identity": [
+        "control",
+        "security_headers",
+        "src/lib/app.js",
+        "helmet"
+      ],
+      "origin": "observed",
+      "kind": "security_headers",
+      "name": "helmet",
+      "scope": "router",
+      "applies_to": [
+        "ep:2jyt2tdcor",
+        "ep:2ljdkhb4de",
+        "ep:2xxuejqrbb",
+        "ep:4zxnxq37gt",
+        "ep:5w67ocsdhh",
+        "ep:7wmrckz7qw",
+        "ep:al3ovfgwzc",
+        "ep:cyjnoo2him",
+        "ep:iehjp4muvi",
+        "ep:jn7ylv2ipt",
+        "ep:kju3rn7hxf",
+        "ep:pz3ue524ib",
+        "ep:r3qvmuiopz",
+        "ep:s45224sx5a",
+        "ep:u3uslacypo",
+        "ep:wmwvfjquhj",
+        "ep:xdkawybe2a",
+        "ep:xhcvewtt77",
+        "ep:yuab26ezyk"
+      ],
+      "evidence": [
+        {
+          "path": "src/lib/app.js",
+          "start_line": 28,
+          "end_line": 28,
+          "detector": "js@0.5",
+          "content_hash": "sha256:34b6b4019e6505c29d62b8cd8a3dc270879f413c95792ec2e08174efb7fdf445"
+        }
+      ]
+    },
+    {
+      "id": "ctl:oagbaxnk7n",
+      "identity": [
+        "control",
+        "authn",
+        "src/lib/app.js",
+        "jwt"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "jwt",
+      "scope": "router",
+      "applies_to": [
+        "ep:2jyt2tdcor",
+        "ep:2ljdkhb4de",
+        "ep:2xxuejqrbb",
+        "ep:4zxnxq37gt",
+        "ep:5w67ocsdhh",
+        "ep:7wmrckz7qw",
+        "ep:al3ovfgwzc",
+        "ep:cyjnoo2him",
+        "ep:iehjp4muvi",
+        "ep:jn7ylv2ipt",
+        "ep:kju3rn7hxf",
+        "ep:pz3ue524ib",
+        "ep:r3qvmuiopz",
+        "ep:s45224sx5a",
+        "ep:u3uslacypo",
+        "ep:wmwvfjquhj",
+        "ep:xdkawybe2a",
+        "ep:xhcvewtt77",
+        "ep:yuab26ezyk"
+      ],
+      "evidence": [
+        {
+          "path": "src/lib/app.js",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "js@0.5",
+          "content_hash": "sha256:03fdadd89e9b76f907596761ea6a21acb5b2fab3150069969ae9e667ac9a5411"
+        }
+      ]
+    },
+    {
+      "id": "ctl:oisldm2ugi",
+      "identity": [
+        "control",
+        "cors",
+        "src/lib/app.js",
+        "cors"
+      ],
+      "origin": "observed",
+      "kind": "cors",
+      "name": "cors",
+      "scope": "router",
+      "applies_to": [
+        "ep:2jyt2tdcor",
+        "ep:2ljdkhb4de",
+        "ep:2xxuejqrbb",
+        "ep:4zxnxq37gt",
+        "ep:5w67ocsdhh",
+        "ep:7wmrckz7qw",
+        "ep:al3ovfgwzc",
+        "ep:cyjnoo2him",
+        "ep:iehjp4muvi",
+        "ep:jn7ylv2ipt",
+        "ep:kju3rn7hxf",
+        "ep:pz3ue524ib",
+        "ep:r3qvmuiopz",
+        "ep:s45224sx5a",
+        "ep:u3uslacypo",
+        "ep:wmwvfjquhj",
+        "ep:xdkawybe2a",
+        "ep:xhcvewtt77",
+        "ep:yuab26ezyk"
+      ],
+      "evidence": [
+        {
+          "path": "src/lib/app.js",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "js@0.5",
+          "content_hash": "sha256:194cade268709e1c6928000170623aea34e4bf5b9330958229141b15e1221303"
+        }
+      ]
+    },
+    {
+      "id": "ctl:qiyho4btiz",
+      "identity": [
+        "control",
+        "authn",
+        "src/routes/users-router.js",
+        "auth"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "auth",
+      "scope": "route",
+      "applies_to": [
+        "ep:5w67ocsdhh",
+        "ep:pz3ue524ib"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/users-router.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:9e8c2be4c5abca9029ef5c572663741f94b425f15643aaae2038a8c82be622ca"
+        },
+        {
+          "path": "src/routes/users-router.js",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:09979fff351bd535a56cfd7eac5a2b3636f980e97da3af6ce8705c7eb1f8ade4"
+        }
+      ]
+    },
+    {
+      "id": "ctl:rz5wpys3cy",
+      "identity": [
+        "control",
+        "authn",
+        "src/routes/articles-router.js",
+        "auth"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "auth",
+      "scope": "route",
+      "applies_to": [
+        "ep:2ljdkhb4de",
+        "ep:4zxnxq37gt",
+        "ep:7wmrckz7qw",
+        "ep:r3qvmuiopz",
+        "ep:s45224sx5a",
+        "ep:u3uslacypo",
+        "ep:xhcvewtt77",
+        "ep:yuab26ezyk"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:724a60e4adb2a7247a344ea0215b37652bb4dc3811b3d4824caa072994f4869e"
+        },
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6099561c05c2b11da40c2c7a430c07d915e728cae0f525b8b9039ad06210bd3d"
+        },
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 16,
+          "end_line": 16,
+          "detector": "js@0.5",
+          "content_hash": "sha256:81a77db3c06a0505293264729b223cea775a57d992426f893af6efc1c3f1cbfa"
+        },
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 17,
+          "end_line": 17,
+          "detector": "js@0.5",
+          "content_hash": "sha256:65071d40ba8b0832fe2acda35c6916f76dfafbfb80fd8e36d12a49abc7e05eaa"
+        },
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "js@0.5",
+          "content_hash": "sha256:78eec90caac8703d4c8b35c1ab28fb3b48afb19f13667c27c7c5b2a278ab9b54"
+        },
+        {
+          "path": "src/routes/articles-router.js",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:25a748cd6f2d68fe07ed0d9b3dc66b71cd9619c2e6fb929955560392a339b8e7"
+        }
+      ]
+    },
+    {
+      "id": "ctl:wdohjtawks",
+      "identity": [
+        "control",
+        "authn",
+        "src/routes/profiles-router.js",
+        "auth"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "auth",
+      "scope": "route",
+      "applies_to": [
+        "ep:cyjnoo2him",
+        "ep:wmwvfjquhj"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/profiles-router.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6d8d407c7584752c8d7319cfafce30cce2ecdc025598ebfdb7e595d4fccbb2f8"
+        },
+        {
+          "path": "src/routes/profiles-router.js",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f6f152b075745a7bf4f700d1eb6b36e89f2fc4d1071af4ffb2f6fc7f8ae619d9"
+        }
+      ]
+    }
+  ],
+  "weaknesses": [
+    {
+      "id": "wk:7uazy5sysz",
+      "identity": [
+        "weakness",
+        "permissive_cors",
+        "src/lib/app.js",
+        "cors() with default or wildcard origin",
+        "1"
+      ],
+      "origin": "observed",
+      "kind": "permissive_cors",
+      "name": "cors() with default or wildcard origin",
+      "severity": "medium",
+      "cwe": "CWE-942",
+      "stride": [
+        "I"
+      ],
+      "applies_to": [
+        "proc:qfrmhnntgt"
+      ],
+      "evidence": [
+        {
+          "path": "src/lib/app.js",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "js@0.5",
+          "content_hash": "sha256:194cade268709e1c6928000170623aea34e4bf5b9330958229141b15e1221303"
+        }
+      ]
+    }
+  ],
+  "schemas": [],
+  "assets": [],
+  "threat_agents": [
+    {
+      "id": "agent:iz42vhqvjp",
+      "identity": [
+        "agent",
+        "anonymous",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "19 entry points are reachable from outside, 0 of them without a detected authentication control",
+      "name": "Anonymous HTTP caller",
+      "access": "anonymous",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [],
+      "goals": [
+        "reach data or functions without authenticating"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/tags-router.js",
+          "start_line": 5,
+          "end_line": 5,
+          "detector": "js@0.5",
+          "content_hash": "sha256:cd1cade4fb548d5d0da6b24c853db6929b4caaec89b95e286fe9289b803a58ee"
+        }
+      ],
+      "canonical_class": "unauthorized_external"
+    },
+    {
+      "id": "agent:olrewnbpsd",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:rfirrtwvda"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 7 data store(s), holds 0 secret(s) and processes 0 data asset(s)",
+      "name": "Insider with access to repository: koa-knex-realworld",
+      "access": "insider",
+      "location": "bnd:rfirrtwvda",
+      "entry": [
+        "proc:246fie4auv",
+        "proc:4ug5u53ghe",
+        "proc:75mlolruyp",
+        "proc:7xnhlbuudz",
+        "proc:e6zfvaap7v",
+        "proc:exzhb5p7a4",
+        "proc:gpmr5ic76n",
+        "proc:i5mxs7wkhz",
+        "proc:kbn2ygwgkz",
+        "proc:kcfhkwtx3q",
+        "proc:mgz5eiutgt",
+        "proc:obf6oa7ctf",
+        "proc:oefcw4jlnn",
+        "proc:pkefi7lcez",
+        "proc:qkpo7lkezd",
+        "proc:quv2qkzgf3",
+        "proc:ssspejdw3d",
+        "proc:upanpps3by",
+        "proc:vlr7xsf6sy",
+        "proc:wavpgmutsg",
+        "proc:x4774in2t6",
+        "proc:zefwasl2zh",
+        "proc:znpabykvak"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "read data stores directly",
+        "tamper with the workload's processing"
+      ],
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ],
+      "canonical_class": "authorized_internal"
+    },
+    {
+      "id": "agent:ro6hlangl4",
+      "identity": [
+        "agent",
+        "authenticated",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "19 entry points require authentication; a holder of valid credentials is a distinct agent",
+      "name": "Authenticated HTTP caller",
+      "access": "authenticated",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [
+        "authn"
+      ],
+      "goals": [
+        "access other users' data",
+        "use functions beyond their role"
+      ],
+      "evidence": [
+        {
+          "path": "src/routes/tags-router.js",
+          "start_line": 5,
+          "end_line": 5,
+          "detector": "js@0.5",
+          "content_hash": "sha256:cd1cade4fb548d5d0da6b24c853db6929b4caaec89b95e286fe9289b803a58ee"
+        }
+      ],
+      "canonical_class": "authorized_external"
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "unresolved",
+      "path": "src/routes/articles-router.js",
+      "line": 13,
+      "detail": "the handler 'ctrl.feed.get' of GET /api/articles/feed in src/routes/articles-router.js could not be resolved; what it reaches is not modelled"
+    },
+    {
+      "kind": "unresolved",
+      "path": "src/routes/articles-router.js",
+      "line": 19,
+      "detail": "the handler 'ctrl.favorite.post' of POST /api/articles/{slug}/favorite in src/routes/articles-router.js could not be resolved; what it reaches is not modelled"
+    },
+    {
+      "kind": "unresolved",
+      "path": "src/routes/articles-router.js",
+      "line": 20,
+      "detail": "the handler 'ctrl.favorite.del' of DELETE /api/articles/{slug}/favorite in src/routes/articles-router.js could not be resolved; what it reaches is not modelled"
+    },
+    {
+      "kind": "unresolved",
+      "path": "src/routes/articles-router.js",
+      "line": 22,
+      "detail": "the handler 'ctrl.comments.get' of GET /api/articles/{slug}/comments in src/routes/articles-router.js could not be resolved; what it reaches is not modelled"
+    },
+    {
+      "kind": "unresolved",
+      "path": "src/routes/articles-router.js",
+      "line": 23,
+      "detail": "the handler 'ctrl.comments.post' of POST /api/articles/{slug}/comments in src/routes/articles-router.js could not be resolved; what it reaches is not modelled"
+    },
+    {
+      "kind": "unresolved",
+      "path": "src/routes/articles-router.js",
+      "line": 24,
+      "detail": "the handler 'ctrl.comments.del' of DELETE /api/articles/{slug}/comments/{comment} in src/routes/articles-router.js could not be resolved; what it reaches is not modelled"
+    },
+    {
+      "kind": "unresolved",
+      "path": "src/routes/profiles-router.js",
+      "line": 10,
+      "detail": "the handler 'ctrl.follow.post' of POST /api/profiles/{username}/follow in src/routes/profiles-router.js could not be resolved; what it reaches is not modelled"
+    },
+    {
+      "kind": "unresolved",
+      "path": "src/routes/profiles-router.js",
+      "line": 11,
+      "detail": "the handler 'ctrl.follow.del' of DELETE /api/profiles/{username}/follow in src/routes/profiles-router.js could not be resolved; what it reaches is not modelled"
+    },
+    {
+      "kind": "no_boundary_info",
+      "detail": "no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/lib/server.js",
+      "detail": "Question: is TLS terminated in front of the HTTP listener of koa-knex-realworld? Inbound flows are marked encryption=unknown until answered."
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/controllers/articles-controller.js",
+      "line": 385,
+      "detail": "Question: what is the authentication and encryption of the link to Postgres: articles?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/controllers/articles-controller.js",
+      "line": 316,
+      "detail": "Question: what is the authentication and encryption of the link to Postgres: articles_tags?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/controllers/articles-controller.js",
+      "line": 134,
+      "detail": "Question: what is the authentication and encryption of the link to Postgres: tags?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/controllers/comments-controller.js",
+      "line": 17,
+      "detail": "Question: what is the authentication and encryption of the link to Postgres: comments?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/middleware/user-middleware.js",
+      "line": 6,
+      "detail": "Question: what is the authentication and encryption of the link to Postgres: users?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/controllers/articles-controller.js",
+      "line": 377,
+      "detail": "Question: what is the authentication and encryption of the link to Postgres: favorites?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/controllers/articles-controller.js",
+      "line": 55,
+      "detail": "Question: what is the authentication and encryption of the link to Postgres: followers?"
+    }
+  ]
+}

@@ -1,0 +1,5041 @@
+{
+  "version": "0.3",
+  "provenance": {
+    "tool_version": "0.6.0",
+    "commit": "e578590b51e93440c5bdfdb5a98578679c0ee383",
+    "generated_from": "golang-echo-realworld",
+    "detectors": [
+      "config@0.5",
+      "go@0.5",
+      "synth@0.6.0"
+    ],
+    "scope": {
+      "include": [
+        "**"
+      ],
+      "exclude": [],
+      "depth": 2,
+      "out_of_scope_elements": []
+    },
+    "input_hashes": {
+      "Dockerfile": "sha256:aa5388a5f9cac0c0275f83f640da5a03730b31f527b12aad739623bd8b30f53f",
+      "go.mod": "sha256:81d4561081fd019606770a2a869e6fced990d72b296e6b71b886777749b04a85",
+      "handler/routes.go": "sha256:fc1e4a1a69c564950fc60ddecb59730208aef3648bf927fabdac3f7d0039a908",
+      "main.go": "sha256:7fdbe3fa013797abbc28b815e2f7050f7c9e1225a9a8d0c86c70334923efd78c",
+      "model/article.go": "sha256:b57f60f65995f547f504b09e8576393cfeb005491a1f46cd80fecbd25bcd54a6",
+      "model/user.go": "sha256:6c6bacef2edf33f339c572afe1b364957715d22ced8c74b92e708e4c381f1e03",
+      "router/router.go": "sha256:a0e6a9e568bcadab52004f755ecbfb61a48a6f9b632d8eb3abe0457a010fed9b",
+      "store/article.go": "sha256:b5366fbe3955344a5e310e51f7c9f87ef1680f0da45f406847706733f50261f9",
+      "store/user.go": "sha256:a5fcdaf5e028acdc28d425a21962edbd5f91859b4c815527bdb035c5c71febc1",
+      "utils/jwt.go": "sha256:0f14e11ab39d8549155b23e70be68b83383efdb2beba4d4eb37c6c71d17b6d25"
+    },
+    "path_prefix": "",
+    "repository_url": "https://github.com/xesina/golang-echo-realworld-example-app.git"
+  },
+  "processes": [
+    {
+      "id": "proc:2mvbznzwh6",
+      "identity": [
+        "process",
+        "module",
+        "store/user.go"
+      ],
+      "origin": "observed",
+      "name": "user",
+      "level": 2,
+      "module": "store/user.go",
+      "evidence": [
+        {
+          "path": "store/user.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:fc91ee9fd18f1146100dfdd7288491167124fea0eb4bc84fd3e7921c4c4a4b79"
+        }
+      ],
+      "parent": "proc:67y3zi3u46"
+    },
+    {
+      "id": "proc:3zxjicw73c",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/article.go",
+        "Handler.AddComment"
+      ],
+      "origin": "observed",
+      "name": "POST /api/articles/{slug}/comments handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "go@0.5",
+          "content_hash": "sha256:02c6a92ba82b21aeafe0e9f6f17ae8e19a4aa33a70c5a93e7efc702dd6d3e3e3"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:44ruuoeb3u",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/article.go",
+        "Handler.GetArticle"
+      ],
+      "origin": "observed",
+      "name": "GET /api/articles/{slug} handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9d6463c8799100456dc4e29d638882004be6d1e1387633118e8c1057afddf78f"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:5v4dr2cie2",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/article.go",
+        "Handler.Tags"
+      ],
+      "origin": "observed",
+      "name": "GET /api/tags handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "go@0.5",
+          "content_hash": "sha256:7a1095164d11758850276cde91314f4a2053b18186a3a755ffcebacdd92cc480"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:67y3zi3u46",
+      "identity": [
+        "process",
+        "L1",
+        "store"
+      ],
+      "origin": "observed",
+      "name": "store",
+      "level": 1,
+      "module": "store",
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:fc91ee9fd18f1146100dfdd7288491167124fea0eb4bc84fd3e7921c4c4a4b79"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:6cijuxomgi",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/article.go",
+        "Handler.CreateArticle"
+      ],
+      "origin": "observed",
+      "name": "POST /api/articles handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 35,
+          "end_line": 35,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e3ac8135ba96c050698a1c0717936e4a7a3e6752a36be69b2c4d71c759382211"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:75oobfqj4e",
+      "identity": [
+        "process",
+        "module",
+        "store/article.go"
+      ],
+      "origin": "observed",
+      "name": "article",
+      "level": 2,
+      "module": "store/article.go",
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:fc91ee9fd18f1146100dfdd7288491167124fea0eb4bc84fd3e7921c4c4a4b79"
+        }
+      ],
+      "parent": "proc:67y3zi3u46"
+    },
+    {
+      "id": "proc:7ihqxq57yk",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/article.go",
+        "Handler.GetComments"
+      ],
+      "origin": "observed",
+      "name": "GET /api/articles/{slug}/comments handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 45,
+          "end_line": 45,
+          "detector": "go@0.5",
+          "content_hash": "sha256:42e350cd9f8eae7e97c16870875e8535785a3202ca549515290f6d918dd93c6d"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:a5to767njk",
+      "identity": [
+        "process",
+        "L1",
+        "router"
+      ],
+      "origin": "observed",
+      "name": "router",
+      "level": 1,
+      "module": "router",
+      "evidence": [
+        {
+          "path": "router/middleware/jwt.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:59cd49d4e00873b2a9e589d538fb12dd1c5e62281ccb95c21c117e6adba78d37"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:bivyygklqj",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/user.go",
+        "Handler.GetProfile"
+      ],
+      "origin": "observed",
+      "name": "GET /api/profiles/{username} handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "go@0.5",
+          "content_hash": "sha256:a1343d81087adad5c0e875f3e95e06882564641223429db0cbfaf932e7d2614e"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:bwo7qbbsq2",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "main.go",
+        "GET /swagger/*"
+      ],
+      "origin": "observed",
+      "name": "GET /swagger/* handler",
+      "level": 2,
+      "module": "main.go",
+      "evidence": [
+        {
+          "path": "main.go",
+          "start_line": 32,
+          "end_line": 32,
+          "detector": "go@0.5",
+          "content_hash": "sha256:01e76026ae742f44d47f0c41746bc986ceb88c2582bd6fdbfa377ce7a56f2dc1"
+        }
+      ],
+      "parent": "proc:qfrmhnntgt"
+    },
+    {
+      "id": "proc:cd6rugcl4k",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/article.go",
+        "Handler.UpdateArticle"
+      ],
+      "origin": "observed",
+      "name": "PUT /api/articles/{slug} handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 37,
+          "end_line": 37,
+          "detector": "go@0.5",
+          "content_hash": "sha256:afd39300764d26899d9759959cc8fef7a6e8cf151f481bd6f977660f22bbb627"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:fbt7thcbcc",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/article.go",
+        "Handler.DeleteComment"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/articles/{slug}/comments/{id} handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 40,
+          "end_line": 40,
+          "detector": "go@0.5",
+          "content_hash": "sha256:bb853089c2d46a0f9158f45d54a9efec6f37742b5c75735ca841d228f7c46ed2"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:fxifins73d",
+      "identity": [
+        "process",
+        "L1",
+        "user"
+      ],
+      "origin": "observed",
+      "name": "user",
+      "level": 1,
+      "module": "user",
+      "evidence": [
+        {
+          "path": "user/user.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:e779d37bf1df78d16e0a322e0071f61d66d7fe3a797539af22799ea30c2550ca"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:h3m4bg2ghh",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/user.go",
+        "Handler.SignUp"
+      ],
+      "origin": "observed",
+      "name": "POST /api/users handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 12,
+          "end_line": 12,
+          "detector": "go@0.5",
+          "content_hash": "sha256:48b67b47cd27495550b843a30ac4972199d166fb30ae19fbe3cddb66155bc38a"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:h5grk2lnub",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/user.go",
+        "Handler.Login"
+      ],
+      "origin": "observed",
+      "name": "POST /api/users/login handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "go@0.5",
+          "content_hash": "sha256:1c38a230a16c690cadf306f9caa232ce6b1828199e7b6ff4c3cffecf04931ea8"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:icwfecyxn6",
+      "identity": [
+        "process",
+        "L1",
+        "handler"
+      ],
+      "origin": "observed",
+      "name": "handler",
+      "level": 1,
+      "module": "handler",
+      "evidence": [
+        {
+          "path": "handler/article.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:e69f68f85b1b6b41c8264a57c133c6b9320a470de0a260093a7db28b71d68f97"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:jwylx73hku",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/user.go",
+        "Handler.Unfollow"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/profiles/{username}/follow handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "go@0.5",
+          "content_hash": "sha256:5b72026e38a47cec7c98a4b8438fb13bafe0d9d4a75b3aeb8071b38f8fa28ab2"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:k44unk5scw",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/article.go",
+        "Handler.DeleteArticle"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/articles/{slug} handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 38,
+          "end_line": 38,
+          "detector": "go@0.5",
+          "content_hash": "sha256:a408abf58c2096de80f5509db1f9c2089c88d6c3eb3d3867873249c075c804e5"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:kjlyrwowyd",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/article.go",
+        "Handler.Favorite"
+      ],
+      "origin": "observed",
+      "name": "POST /api/articles/{slug}/favorite handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 41,
+          "end_line": 41,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e95feaada491b3f56c2c20f8ea92e9855362eb1b3de2a9f6085e293ba9e15f00"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:krhhbma64n",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/article.go",
+        "Handler.Unfavorite"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/articles/{slug}/favorite handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e72b7affb047c73542233649107a7d6d9554578015031e9e4befb9fb3883d03c"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:mopexnxc3u",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/article.go",
+        "Handler.Articles"
+      ],
+      "origin": "observed",
+      "name": "GET /api/articles handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "go@0.5",
+          "content_hash": "sha256:5c3a2587b8af814b9341aa6c5c3de11cd8031566e5a728585b473a7637ac221e"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:qfrmhnntgt",
+      "identity": [
+        "process",
+        "L1",
+        "."
+      ],
+      "origin": "observed",
+      "name": "app",
+      "level": 1,
+      "module": ".",
+      "evidence": [
+        {
+          "path": "main.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:512843855fcc92a51c810b1b58e0731c01eac9a6a23c157bfa02aad71edffbe7"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:qmv7ko532z",
+      "identity": [
+        "process",
+        "L1",
+        "db"
+      ],
+      "origin": "observed",
+      "name": "db",
+      "level": 1,
+      "module": "db",
+      "evidence": [
+        {
+          "path": "db/db.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:0dfae68806abdfbf6cb0faa238d3c78b64309adf8ec117d5d02e428d7002a050"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:rg3cjzxumz",
+      "identity": [
+        "process",
+        "L1",
+        "model"
+      ],
+      "origin": "observed",
+      "name": "model",
+      "level": 1,
+      "module": "model",
+      "evidence": [
+        {
+          "path": "model/article.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:e21dd15ee683d5b3c7acbc9d2e50c0753f7cf565604024421ea8cd7196abd0f9"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:s5ubq75chn",
+      "identity": [
+        "process",
+        "L1",
+        "article"
+      ],
+      "origin": "observed",
+      "name": "article",
+      "level": 1,
+      "module": "article",
+      "evidence": [
+        {
+          "path": "article/article.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:4af665d01b8eeb92da47bd2ceebd6f1aa56a774da97729cca563f672ad8f10b3"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:ter7oxz6gm",
+      "identity": [
+        "process",
+        "L1",
+        "docs"
+      ],
+      "origin": "observed",
+      "name": "docs",
+      "level": 1,
+      "module": "docs",
+      "evidence": [
+        {
+          "path": "docs/docs.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:12e2d4c39228df4f952f03d61b438f9dad11f949fd6c9b4587e90a6f1de44fd6"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:v3kls3ywbi",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/user.go",
+        "Handler.Follow"
+      ],
+      "origin": "observed",
+      "name": "POST /api/profiles/{username}/follow handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0d3b68cf292b43d9979eb831c1cb6b0bb87cba66f9ea0d382aa5f440900440bf"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "golang-echo-realworld",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": "go.mod",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "config@0.5",
+          "content_hash": "sha256:ac4fd19fa945950b395954124f8177ea9da408c32c58a265348d13461eea2e5c"
+        }
+      ]
+    },
+    {
+      "id": "proc:x7phhny7ob",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/user.go",
+        "Handler.CurrentUser"
+      ],
+      "origin": "observed",
+      "name": "GET /api/user handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 16,
+          "end_line": 16,
+          "detector": "go@0.5",
+          "content_hash": "sha256:06a16320ba3308cf0218b542d1d6299d27e7511aaaf5f7924c8b525e0b2e4a4e"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:xl5jkfcq72",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/article.go",
+        "Handler.Feed"
+      ],
+      "origin": "observed",
+      "name": "GET /api/articles/feed handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 36,
+          "end_line": 36,
+          "detector": "go@0.5",
+          "content_hash": "sha256:650e92146025d9c82da52df8e9fb33a0689e7e4c8f92c1c94c80a39205dda226"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    },
+    {
+      "id": "proc:zp5gvfudsy",
+      "identity": [
+        "process",
+        "L1",
+        "utils"
+      ],
+      "origin": "observed",
+      "name": "utils",
+      "level": 1,
+      "module": "utils",
+      "evidence": [
+        {
+          "path": "utils/errors.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:92e967f88920ef42d26cc86e47d41c32499da04ecb9b0b937959790142965282"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:zw67zqpuu3",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "handler/user.go",
+        "Handler.UpdateUser"
+      ],
+      "origin": "observed",
+      "name": "PUT /api/user handler",
+      "level": 2,
+      "module": "handler/routes.go",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 17,
+          "end_line": 17,
+          "detector": "go@0.5",
+          "content_hash": "sha256:d9a0fd7db04e86f43f9c891dbcd328bc1baef2a5648cc63d0a8979cf84fb79b2"
+        }
+      ],
+      "parent": "proc:icwfecyxn6"
+    }
+  ],
+  "entities": [
+    {
+      "id": "ext:sga4qktkap",
+      "identity": [
+        "external",
+        "http-client",
+        "inbound"
+      ],
+      "origin": "observed",
+      "name": "HTTP client",
+      "kind": "system",
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "go@0.5",
+          "content_hash": "sha256:7a1095164d11758850276cde91314f4a2053b18186a3a755ffcebacdd92cc480"
+        },
+        {
+          "path": "handler/routes.go",
+          "start_line": 41,
+          "end_line": 41,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e95feaada491b3f56c2c20f8ea92e9855362eb1b3de2a9f6085e293ba9e15f00"
+        },
+        {
+          "path": "handler/routes.go",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "go@0.5",
+          "content_hash": "sha256:5c3a2587b8af814b9341aa6c5c3de11cd8031566e5a728585b473a7637ac221e"
+        }
+      ]
+    }
+  ],
+  "stores": [
+    {
+      "id": "store:2puquqk3wg",
+      "identity": [
+        "store",
+        "sqlite",
+        "article"
+      ],
+      "origin": "observed",
+      "name": "SQLite: Article",
+      "technology": "sqlite",
+      "logical_name": "Article",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "model/article.go",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "go@0.5",
+          "content_hash": "sha256:5878fe1e59a5c729273c9a626b652ac0e7c64f8201a05f77c9df12a13dd901b3"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "go@0.5",
+          "content_hash": "sha256:c3b9762ed48bebefe131cc18669b790e08dd8f63b1a7e5d2cd23bbf59d94ea94"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 36,
+          "end_line": 36,
+          "detector": "go@0.5",
+          "content_hash": "sha256:46dbb0e82ad1a9cb3f5a0f33116831673c64ec7a468bbd614568fb0296c94f7a"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 52,
+          "end_line": 52,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9ac1bb0477238c538f4a0fe5ca854dd8196c978305aeeb0ccafd9c1c8a616042"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 64,
+          "end_line": 64,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0ca498450a68c81eb5fe69aee3102c6fa427b1c186aa1760708cb551e426a31e"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 70,
+          "end_line": 70,
+          "detector": "go@0.5",
+          "content_hash": "sha256:ca9f49c709df98e1db8ce09325dc54f5b39ac2ddcdfac3bc98594f211d892dc5"
+        }
+      ]
+    },
+    {
+      "id": "store:cjwetcz3jn",
+      "identity": [
+        "store",
+        "sqlite",
+        "tag"
+      ],
+      "origin": "observed",
+      "name": "SQLite: Tag",
+      "technology": "sqlite",
+      "logical_name": "Tag",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "model/article.go",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "go@0.5",
+          "content_hash": "sha256:b52ed7ca27f12a4b4b9851b8f4a005982b9ad857729b330aa2f454a4644e5758"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 58,
+          "end_line": 58,
+          "detector": "go@0.5",
+          "content_hash": "sha256:38b17f321d3841e5a6fd797e9028b7c275118b1e1d073fca754cfb1d0a4687d4"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 92,
+          "end_line": 92,
+          "detector": "go@0.5",
+          "content_hash": "sha256:1969ec979b939e4434796c4a9570c3a99d37d2bd1724d5050db2481f669591ab"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 142,
+          "end_line": 142,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e27526bbc1b7beae5a427b063aa19b975a28626a922f7fd840f8738824fa3952"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 309,
+          "end_line": 309,
+          "detector": "go@0.5",
+          "content_hash": "sha256:4ab6bad866b6c8fdf8a1e4d7f8b80e5dbd30f1da7f3c0e6dacdd955b23529a60"
+        }
+      ]
+    },
+    {
+      "id": "store:g3bojxzjvx",
+      "identity": [
+        "store",
+        "sqlite",
+        "follow"
+      ],
+      "origin": "observed",
+      "name": "SQLite: Follow",
+      "technology": "sqlite",
+      "logical_name": "Follow",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "model/user.go",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "go@0.5",
+          "content_hash": "sha256:7f84d5712c74b5fc24d76ecc694d4f6d5eef2a4d8d629ed24934747bfccc06bf"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 228,
+          "end_line": 228,
+          "detector": "go@0.5",
+          "content_hash": "sha256:d648db14b2fc8ed59bbd5ffda4b929bafdd4bf63927178566f8359239dad5bec"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 60,
+          "end_line": 60,
+          "detector": "go@0.5",
+          "content_hash": "sha256:4d3e0795bdd28db4ce55c00d2313578fb5369e909d1a99f4a0f42bfec1a7e895"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 68,
+          "end_line": 68,
+          "detector": "go@0.5",
+          "content_hash": "sha256:49a44fb6c6c6b86104932145a06d8bb94e312e42f109388a9590b0272ddc1359"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 71,
+          "end_line": 71,
+          "detector": "go@0.5",
+          "content_hash": "sha256:4421f3860bd450aeaf02f8d93ff1d50ab1b32d38f49236099de143feaea496e4"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 79,
+          "end_line": 79,
+          "detector": "go@0.5",
+          "content_hash": "sha256:c77cd90f0e60e3a378d8eaa8bb4f12d281da29f152527997aa18c208f178e49b"
+        }
+      ]
+    },
+    {
+      "id": "store:slwfxwdsxt",
+      "identity": [
+        "store",
+        "sqlite",
+        "user"
+      ],
+      "origin": "observed",
+      "name": "SQLite: User",
+      "technology": "sqlite",
+      "logical_name": "User",
+      "data_classes": [
+        "credential",
+        "pii"
+      ],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "model/user.go",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "go@0.5",
+          "content_hash": "sha256:efcc4b6cf6ccdd20239cdd2d889c8bd058ca84e648664b4c9cb5dfd4de5d2d03"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 169,
+          "end_line": 169,
+          "detector": "go@0.5",
+          "content_hash": "sha256:36f55c907c702fa9966e78b083a11ad1cee812d753aa7dde3b821173ae3c19e9"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 194,
+          "end_line": 194,
+          "detector": "go@0.5",
+          "content_hash": "sha256:36f55c907c702fa9966e78b083a11ad1cee812d753aa7dde3b821173ae3c19e9"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 297,
+          "end_line": 297,
+          "detector": "go@0.5",
+          "content_hash": "sha256:1151922a0c39074bc47026af8752ccdbe1a8783020e45ac26ff91469fb6e90f8"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 304,
+          "end_line": 304,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6476888ce3bde2c3ccfbee2ad1515c092f1e1072571d4ae629941daa015d5312"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "go@0.5",
+          "content_hash": "sha256:65116cc9d4226015a96a34d4d1570c06ebc00a211808dc78f986e07539115480"
+        }
+      ]
+    },
+    {
+      "id": "store:soasszmlvf",
+      "identity": [
+        "store",
+        "sqlite",
+        "comment"
+      ],
+      "origin": "observed",
+      "name": "SQLite: Comment",
+      "technology": "sqlite",
+      "logical_name": "Comment",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "model/article.go",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "go@0.5",
+          "content_hash": "sha256:b0d2fc6c33cc0f157ffa22627668e104dd33200c616afa6eeca889f4e437ddc4"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 253,
+          "end_line": 253,
+          "detector": "go@0.5",
+          "content_hash": "sha256:2539950cba412a0b30bd91e7fe8ca6e2afe1f186b5c8ab5445733989fb87226b"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 258,
+          "end_line": 258,
+          "detector": "go@0.5",
+          "content_hash": "sha256:2266241b31559f0c05f2d6a7a6f5d80f63b279a4f73b6cb4833c6103263a4098"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 278,
+          "end_line": 278,
+          "detector": "go@0.5",
+          "content_hash": "sha256:5b3c179dba14387174a7c2b92e08dc7f99807b0edbc9e29eeb2a62762a603a4a"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 290,
+          "end_line": 290,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e3062070176a1b2bacad7905fc3071e10236372c87b6c6e3d426edb5ebcfda09"
+        }
+      ]
+    },
+    {
+      "id": "store:zud464dxbb",
+      "identity": [
+        "store",
+        "sqlite",
+        ""
+      ],
+      "origin": "observed",
+      "name": "SQLite (table unresolved)",
+      "technology": "sqlite",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 124,
+          "end_line": 124,
+          "detector": "go@0.5",
+          "content_hash": "sha256:f46b51302e992096d159d1437035019e0945ba5e49f08322d6358f1fa1494653"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 125,
+          "end_line": 125,
+          "detector": "go@0.5",
+          "content_hash": "sha256:cfab94b94aafae7ea0e39d6997cfb83fef7b563daa552ad9f590b13e3141e01b"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 157,
+          "end_line": 157,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e779aa2326493ebcd298f62482808b309b1405124a003b5902af4b1ba135c5a3"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 209,
+          "end_line": 209,
+          "detector": "go@0.5",
+          "content_hash": "sha256:ec4d17d61baed0cb18db4260031aa39a71c5199e6c53cdf391166a3f78f46053"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 221,
+          "end_line": 221,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0ba4bd5ea351f902d6c82627d3be7f6d6b3aba15ec604f9f9b1e00bcb72b5a3d"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "bnd:ycbot7mf4h",
+      "identity": [
+        "boundary",
+        "container",
+        "app"
+      ],
+      "origin": "observed",
+      "name": "container: app",
+      "kind": "container",
+      "contains": [
+        "proc:2mvbznzwh6",
+        "proc:3zxjicw73c",
+        "proc:44ruuoeb3u",
+        "proc:5v4dr2cie2",
+        "proc:67y3zi3u46",
+        "proc:6cijuxomgi",
+        "proc:75oobfqj4e",
+        "proc:7ihqxq57yk",
+        "proc:a5to767njk",
+        "proc:bivyygklqj",
+        "proc:bwo7qbbsq2",
+        "proc:cd6rugcl4k",
+        "proc:fbt7thcbcc",
+        "proc:fxifins73d",
+        "proc:h3m4bg2ghh",
+        "proc:h5grk2lnub",
+        "proc:icwfecyxn6",
+        "proc:jwylx73hku",
+        "proc:k44unk5scw",
+        "proc:kjlyrwowyd",
+        "proc:krhhbma64n",
+        "proc:mopexnxc3u",
+        "proc:qfrmhnntgt",
+        "proc:qmv7ko532z",
+        "proc:rg3cjzxumz",
+        "proc:s5ubq75chn",
+        "proc:ter7oxz6gm",
+        "proc:v3kls3ywbi",
+        "proc:x2wt4ta5i7",
+        "proc:x7phhny7ob",
+        "proc:xl5jkfcq72",
+        "proc:zp5gvfudsy",
+        "proc:zw67zqpuu3"
+      ],
+      "evidence": [
+        {
+          "path": "Dockerfile",
+          "start_line": 4,
+          "end_line": 4,
+          "detector": "config@0.5",
+          "content_hash": "sha256:bb206b12e5a4b56bd8a81a1e0bc0ac47b2f719253b9940a4dde09d58c51fbccd"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow:2zgomlohwm",
+      "identity": [
+        "flow",
+        "store:g3bojxzjvx",
+        "proc:75oobfqj4e",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:g3bojxzjvx",
+      "target": "proc:75oobfqj4e",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Find",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 228,
+          "end_line": 228,
+          "detector": "go@0.5",
+          "content_hash": "sha256:d648db14b2fc8ed59bbd5ffda4b929bafdd4bf63927178566f8359239dad5bec"
+        }
+      ]
+    },
+    {
+      "id": "flow:34pb2z56x5",
+      "identity": [
+        "flow",
+        "proc:3zxjicw73c",
+        "proc:75oobfqj4e",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:3zxjicw73c",
+      "target": "proc:75oobfqj4e",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleStore.AddComment",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 252,
+          "end_line": 252,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:115ec4074ad241cf034ba171d788d13a7c67a716ebc907c026466be5289d1b3d",
+          "symbol": "store/article.go::ArticleStore.AddComment"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:d9e8fbe38b359a3d07f9224dfea181bf4c9eb3df5717ecdd4c82703b46468f82",
+          "symbol": "store/article.go::ArticleStore.GetBySlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:3hbf4ryk3t",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:mopexnxc3u",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:mopexnxc3u",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "GET /api/articles",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "go@0.5",
+          "content_hash": "sha256:5c3a2587b8af814b9341aa6c5c3de11cd8031566e5a728585b473a7637ac221e"
+        }
+      ]
+    },
+    {
+      "id": "flow:3rrx4kavku",
+      "identity": [
+        "flow",
+        "proc:5v4dr2cie2",
+        "proc:75oobfqj4e",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:5v4dr2cie2",
+      "target": "proc:75oobfqj4e",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleStore.ListTags",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 307,
+          "end_line": 307,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:624cdadf956f4b652aec7c29417a41777e78e02206b875f988ec947146dad55d",
+          "symbol": "store/article.go::ArticleStore.ListTags"
+        }
+      ]
+    },
+    {
+      "id": "flow:4eg3eduft6",
+      "identity": [
+        "flow",
+        "store:slwfxwdsxt",
+        "proc:75oobfqj4e",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:slwfxwdsxt",
+      "target": "proc:75oobfqj4e",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Association",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 169,
+          "end_line": 169,
+          "detector": "go@0.5",
+          "content_hash": "sha256:36f55c907c702fa9966e78b083a11ad1cee812d753aa7dde3b821173ae3c19e9"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 194,
+          "end_line": 194,
+          "detector": "go@0.5",
+          "content_hash": "sha256:36f55c907c702fa9966e78b083a11ad1cee812d753aa7dde3b821173ae3c19e9"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 297,
+          "end_line": 297,
+          "detector": "go@0.5",
+          "content_hash": "sha256:1151922a0c39074bc47026af8752ccdbe1a8783020e45ac26ff91469fb6e90f8"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: User record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:4kl4pfpk3h",
+      "identity": [
+        "flow",
+        "store:soasszmlvf",
+        "proc:75oobfqj4e",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:soasszmlvf",
+      "target": "proc:75oobfqj4e",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Association",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 253,
+          "end_line": 253,
+          "detector": "go@0.5",
+          "content_hash": "sha256:2539950cba412a0b30bd91e7fe8ca6e2afe1f186b5c8ab5445733989fb87226b"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 258,
+          "end_line": 258,
+          "detector": "go@0.5",
+          "content_hash": "sha256:2266241b31559f0c05f2d6a7a6f5d80f63b279a4f73b6cb4833c6103263a4098"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 278,
+          "end_line": 278,
+          "detector": "go@0.5",
+          "content_hash": "sha256:5b3c179dba14387174a7c2b92e08dc7f99807b0edbc9e29eeb2a62762a603a4a"
+        }
+      ]
+    },
+    {
+      "id": "flow:4ldd42eb7z",
+      "identity": [
+        "flow",
+        "proc:xl5jkfcq72",
+        "proc:2mvbznzwh6",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:xl5jkfcq72",
+      "target": "proc:2mvbznzwh6",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UserStore.IsFollower",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/user.go",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:27e184bf0fd521bf6e4f35f3f068a9a2f66ca76d3bd513c3fb3f012cf50114c1",
+          "symbol": "store/user.go::UserStore.IsFollower"
+        }
+      ]
+    },
+    {
+      "id": "flow:4q524bwvde",
+      "identity": [
+        "flow",
+        "proc:mopexnxc3u",
+        "proc:2mvbznzwh6",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:mopexnxc3u",
+      "target": "proc:2mvbznzwh6",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UserStore.IsFollower",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/user.go",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:27e184bf0fd521bf6e4f35f3f068a9a2f66ca76d3bd513c3fb3f012cf50114c1",
+          "symbol": "store/user.go::UserStore.IsFollower"
+        }
+      ]
+    },
+    {
+      "id": "flow:6la3qbfpmx",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:jwylx73hku",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:jwylx73hku",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/profiles/{username}/follow",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:fq5tqyzetu"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "go@0.5",
+          "content_hash": "sha256:5b72026e38a47cec7c98a4b8438fb13bafe0d9d4a75b3aeb8071b38f8fa28ab2"
+        }
+      ]
+    },
+    {
+      "id": "flow:7dz7hytgql",
+      "identity": [
+        "flow",
+        "proc:2mvbznzwh6",
+        "store:slwfxwdsxt",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:2mvbznzwh6",
+      "target": "store:slwfxwdsxt",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Create",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/user.go",
+          "start_line": 52,
+          "end_line": 52,
+          "detector": "go@0.5",
+          "content_hash": "sha256:d7722ed1fcdd898d82b6b57b83a0de36e6643732d16f61a26d7dac53216281ea"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 56,
+          "end_line": 56,
+          "detector": "go@0.5",
+          "content_hash": "sha256:b7a4acca36052a5345a102c793684a05659bfbb38cc3891ed33d1d3d3dc95423"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: User record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:7ibm3vr5dj",
+      "identity": [
+        "flow",
+        "proc:75oobfqj4e",
+        "store:soasszmlvf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:75oobfqj4e",
+      "target": "store:soasszmlvf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Delete",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 290,
+          "end_line": 290,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e3062070176a1b2bacad7905fc3071e10236372c87b6c6e3d426edb5ebcfda09"
+        }
+      ]
+    },
+    {
+      "id": "flow:axhb4qebeu",
+      "identity": [
+        "flow",
+        "proc:6cijuxomgi",
+        "proc:75oobfqj4e",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:6cijuxomgi",
+      "target": "proc:75oobfqj4e",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleStore.CreateArticle",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:cd491614262a8db11ec66f78a9c831019eed39954cf98d995d4e216921bdd234",
+          "symbol": "store/article.go::ArticleStore.CreateArticle"
+        }
+      ]
+    },
+    {
+      "id": "flow:b5uos2ouvc",
+      "identity": [
+        "flow",
+        "proc:h3m4bg2ghh",
+        "proc:2mvbznzwh6",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:h3m4bg2ghh",
+      "target": "proc:2mvbznzwh6",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UserStore.Create",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/user.go",
+          "start_line": 51,
+          "end_line": 51,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:b7e4049733f02fa32a1efb634945cc256f9d6f47758f2e12462ac130ce807b15",
+          "symbol": "store/user.go::UserStore.Create"
+        }
+      ]
+    },
+    {
+      "id": "flow:c3xbjptyeo",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:krhhbma64n",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:krhhbma64n",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/articles/{slug}/favorite",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e72b7affb047c73542233649107a7d6d9554578015031e9e4befb9fb3883d03c"
+        }
+      ]
+    },
+    {
+      "id": "flow:cqwp5yslt7",
+      "identity": [
+        "flow",
+        "proc:cd6rugcl4k",
+        "proc:75oobfqj4e",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:cd6rugcl4k",
+      "target": "proc:75oobfqj4e",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleStore.GetUserArticleBySlug",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 33,
+          "end_line": 33,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:e97ebdb7921c36723ad535fa7b388bedd17962012a6f9d342ef0714f1f8f8958",
+          "symbol": "store/article.go::ArticleStore.GetUserArticleBySlug"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 80,
+          "end_line": 80,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:2353e1e430089e1fc7e48995b57161e4436767296546840bb46acdd7e147b8e1",
+          "symbol": "store/article.go::ArticleStore.UpdateArticle"
+        }
+      ]
+    },
+    {
+      "id": "flow:crv4d4x5eh",
+      "identity": [
+        "flow",
+        "proc:75oobfqj4e",
+        "store:slwfxwdsxt",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:75oobfqj4e",
+      "target": "store:slwfxwdsxt",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Delete",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 304,
+          "end_line": 304,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6476888ce3bde2c3ccfbee2ad1515c092f1e1072571d4ae629941daa015d5312"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: User record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:eounp5e5ex",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:cd6rugcl4k",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:cd6rugcl4k",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "PUT /api/articles/{slug}",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 37,
+          "end_line": 37,
+          "detector": "go@0.5",
+          "content_hash": "sha256:afd39300764d26899d9759959cc8fef7a6e8cf151f481bd6f977660f22bbb627"
+        }
+      ]
+    },
+    {
+      "id": "flow:eudegftv56",
+      "identity": [
+        "flow",
+        "proc:7ihqxq57yk",
+        "proc:75oobfqj4e",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:7ihqxq57yk",
+      "target": "proc:75oobfqj4e",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleStore.GetCommentsBySlug",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 261,
+          "end_line": 261,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:6a84de25ca434a2b9f242eef5ee9d2e364fa6727e7bc420c2a1ea3df2ab44d04",
+          "symbol": "store/article.go::ArticleStore.GetCommentsBySlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:ev2uty4q5s",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:x7phhny7ob",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:x7phhny7ob",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "GET /api/user",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:fq5tqyzetu"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 16,
+          "end_line": 16,
+          "detector": "go@0.5",
+          "content_hash": "sha256:06a16320ba3308cf0218b542d1d6299d27e7511aaaf5f7924c8b525e0b2e4a4e"
+        }
+      ]
+    },
+    {
+      "id": "flow:exmcdwnhf4",
+      "identity": [
+        "flow",
+        "proc:mopexnxc3u",
+        "proc:75oobfqj4e",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:mopexnxc3u",
+      "target": "proc:75oobfqj4e",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleStore.List",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 118,
+          "end_line": 118,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:9e46791b8bf7de958ae1c62aa42f1cab96366ee264116c90d94da91a3814afe6",
+          "symbol": "store/article.go::ArticleStore.List"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 162,
+          "end_line": 162,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:e20e575ea4f1270263e96e37db69384a918495d52c926609627d6def04b4f963",
+          "symbol": "store/article.go::ArticleStore.ListByAuthor"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 135,
+          "end_line": 135,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:ef7f27d203031cc69af3669563ca0888f162dd7f05fae8ce49862550507f287f",
+          "symbol": "store/article.go::ArticleStore.ListByTag"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 187,
+          "end_line": 187,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:419df5689cbada77be10634a1912d68a05d13f7f16283d020f40d9732af1e9f7",
+          "symbol": "store/article.go::ArticleStore.ListByWhoFavorited"
+        }
+      ]
+    },
+    {
+      "id": "flow:eywjfz3mhy",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:k44unk5scw",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:k44unk5scw",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/articles/{slug}",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 38,
+          "end_line": 38,
+          "detector": "go@0.5",
+          "content_hash": "sha256:a408abf58c2096de80f5509db1f9c2089c88d6c3eb3d3867873249c075c804e5"
+        }
+      ]
+    },
+    {
+      "id": "flow:f74ssly5yp",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:bwo7qbbsq2",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:bwo7qbbsq2",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /swagger/*",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6"
+      ],
+      "evidence": [
+        {
+          "path": "main.go",
+          "start_line": 32,
+          "end_line": 32,
+          "detector": "go@0.5",
+          "content_hash": "sha256:01e76026ae742f44d47f0c41746bc986ceb88c2582bd6fdbfa377ce7a56f2dc1"
+        }
+      ]
+    },
+    {
+      "id": "flow:faznbt7y6i",
+      "identity": [
+        "flow",
+        "proc:44ruuoeb3u",
+        "proc:75oobfqj4e",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:44ruuoeb3u",
+      "target": "proc:75oobfqj4e",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleStore.GetBySlug",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:d9e8fbe38b359a3d07f9224dfea181bf4c9eb3df5717ecdd4c82703b46468f82",
+          "symbol": "store/article.go::ArticleStore.GetBySlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:fuw5v23gpi",
+      "identity": [
+        "flow",
+        "proc:2mvbznzwh6",
+        "store:g3bojxzjvx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:2mvbznzwh6",
+      "target": "store:g3bojxzjvx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Delete",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/user.go",
+          "start_line": 71,
+          "end_line": 71,
+          "detector": "go@0.5",
+          "content_hash": "sha256:4421f3860bd450aeaf02f8d93ff1d50ab1b32d38f49236099de143feaea496e4"
+        }
+      ]
+    },
+    {
+      "id": "flow:fyoxthdxpm",
+      "identity": [
+        "flow",
+        "proc:zw67zqpuu3",
+        "proc:2mvbznzwh6",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:zw67zqpuu3",
+      "target": "proc:2mvbznzwh6",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UserStore.GetByID",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/user.go",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:613e261cd90dbd22697b563518ab4c865cb2a5d01b8b2fd9b2db14d8b5f1d18e",
+          "symbol": "store/user.go::UserStore.GetByID"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 55,
+          "end_line": 55,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:4bede752653d8d851250e0cfe966ce8dd3f7a32d2d0c77e14d981ff570f7934a",
+          "symbol": "store/user.go::UserStore.Update"
+        }
+      ]
+    },
+    {
+      "id": "flow:hkylwmgr2w",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:h5grk2lnub",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:h5grk2lnub",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /api/users/login",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "go@0.5",
+          "content_hash": "sha256:1c38a230a16c690cadf306f9caa232ce6b1828199e7b6ff4c3cffecf04931ea8"
+        }
+      ]
+    },
+    {
+      "id": "flow:hvma3xobeq",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:44ruuoeb3u",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:44ruuoeb3u",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "GET /api/articles/{slug}",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9d6463c8799100456dc4e29d638882004be6d1e1387633118e8c1057afddf78f"
+        }
+      ]
+    },
+    {
+      "id": "flow:j2byo75ae4",
+      "identity": [
+        "flow",
+        "proc:bivyygklqj",
+        "proc:2mvbznzwh6",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:bivyygklqj",
+      "target": "proc:2mvbznzwh6",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UserStore.GetByUsername",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/user.go",
+          "start_line": 40,
+          "end_line": 40,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:7f5e84a00075e4784435171226411347a414b4dfea37e234ac359f4d2380e29a",
+          "symbol": "store/user.go::UserStore.GetByUsername"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:27e184bf0fd521bf6e4f35f3f068a9a2f66ca76d3bd513c3fb3f012cf50114c1",
+          "symbol": "store/user.go::UserStore.IsFollower"
+        }
+      ]
+    },
+    {
+      "id": "flow:j55vv4jw7o",
+      "identity": [
+        "flow",
+        "proc:k44unk5scw",
+        "proc:75oobfqj4e",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:k44unk5scw",
+      "target": "proc:75oobfqj4e",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleStore.DeleteArticle",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 114,
+          "end_line": 114,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:285d55f80fd59e032bdb6df83f7f60b790b30f960bd3964329454c59aa239678",
+          "symbol": "store/article.go::ArticleStore.DeleteArticle"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 33,
+          "end_line": 33,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:e97ebdb7921c36723ad535fa7b388bedd17962012a6f9d342ef0714f1f8f8958",
+          "symbol": "store/article.go::ArticleStore.GetUserArticleBySlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:k7k2fol536",
+      "identity": [
+        "flow",
+        "store:g3bojxzjvx",
+        "proc:2mvbznzwh6",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:g3bojxzjvx",
+      "target": "proc:2mvbznzwh6",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Association",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/user.go",
+          "start_line": 60,
+          "end_line": 60,
+          "detector": "go@0.5",
+          "content_hash": "sha256:4d3e0795bdd28db4ce55c00d2313578fb5369e909d1a99f4a0f42bfec1a7e895"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 68,
+          "end_line": 68,
+          "detector": "go@0.5",
+          "content_hash": "sha256:49a44fb6c6c6b86104932145a06d8bb94e312e42f109388a9590b0272ddc1359"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 79,
+          "end_line": 79,
+          "detector": "go@0.5",
+          "content_hash": "sha256:c77cd90f0e60e3a378d8eaa8bb4f12d281da29f152527997aa18c208f178e49b"
+        }
+      ]
+    },
+    {
+      "id": "flow:klanyf4nbv",
+      "identity": [
+        "flow",
+        "proc:75oobfqj4e",
+        "proc:2mvbznzwh6",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:75oobfqj4e",
+      "target": "proc:2mvbznzwh6",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UserStore.Create",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/user.go",
+          "start_line": 51,
+          "end_line": 51,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:b7e4049733f02fa32a1efb634945cc256f9d6f47758f2e12462ac130ce807b15",
+          "symbol": "store/user.go::UserStore.Create"
+        }
+      ]
+    },
+    {
+      "id": "flow:lcc2gmxj6g",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:h3m4bg2ghh",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:h3m4bg2ghh",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /api/users",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 12,
+          "end_line": 12,
+          "detector": "go@0.5",
+          "content_hash": "sha256:48b67b47cd27495550b843a30ac4972199d166fb30ae19fbe3cddb66155bc38a"
+        }
+      ]
+    },
+    {
+      "id": "flow:ljiiue3nh6",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:bivyygklqj",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:bivyygklqj",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "GET /api/profiles/{username}",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:fq5tqyzetu"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "go@0.5",
+          "content_hash": "sha256:a1343d81087adad5c0e875f3e95e06882564641223429db0cbfaf932e7d2614e"
+        }
+      ]
+    },
+    {
+      "id": "flow:lkr6febg6e",
+      "identity": [
+        "flow",
+        "proc:x7phhny7ob",
+        "proc:2mvbznzwh6",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:x7phhny7ob",
+      "target": "proc:2mvbznzwh6",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UserStore.GetByID",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/user.go",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:613e261cd90dbd22697b563518ab4c865cb2a5d01b8b2fd9b2db14d8b5f1d18e",
+          "symbol": "store/user.go::UserStore.GetByID"
+        }
+      ]
+    },
+    {
+      "id": "flow:lpywwiev5d",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:7ihqxq57yk",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:7ihqxq57yk",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "GET /api/articles/{slug}/comments",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 45,
+          "end_line": 45,
+          "detector": "go@0.5",
+          "content_hash": "sha256:42e350cd9f8eae7e97c16870875e8535785a3202ca549515290f6d918dd93c6d"
+        }
+      ]
+    },
+    {
+      "id": "flow:ltcerfe73h",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:5v4dr2cie2",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:5v4dr2cie2",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api/tags",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "go@0.5",
+          "content_hash": "sha256:7a1095164d11758850276cde91314f4a2053b18186a3a755ffcebacdd92cc480"
+        }
+      ]
+    },
+    {
+      "id": "flow:lx3wcie2px",
+      "identity": [
+        "flow",
+        "proc:h5grk2lnub",
+        "proc:2mvbznzwh6",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:h5grk2lnub",
+      "target": "proc:2mvbznzwh6",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UserStore.GetByEmail",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/user.go",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:40c38a1ce55f8fd842b4f5262b99a14903b33ab35009f708e7c77cca847adf7c",
+          "symbol": "store/user.go::UserStore.GetByEmail"
+        }
+      ]
+    },
+    {
+      "id": "flow:mkuzrqdm44",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:fbt7thcbcc",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:fbt7thcbcc",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/articles/{slug}/comments/{id}",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 40,
+          "end_line": 40,
+          "detector": "go@0.5",
+          "content_hash": "sha256:bb853089c2d46a0f9158f45d54a9efec6f37742b5c75735ca841d228f7c46ed2"
+        }
+      ]
+    },
+    {
+      "id": "flow:n447tidbqa",
+      "identity": [
+        "flow",
+        "store:cjwetcz3jn",
+        "proc:75oobfqj4e",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:cjwetcz3jn",
+      "target": "proc:75oobfqj4e",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Find",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 58,
+          "end_line": 58,
+          "detector": "go@0.5",
+          "content_hash": "sha256:38b17f321d3841e5a6fd797e9028b7c275118b1e1d073fca754cfb1d0a4687d4"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 92,
+          "end_line": 92,
+          "detector": "go@0.5",
+          "content_hash": "sha256:1969ec979b939e4434796c4a9570c3a99d37d2bd1724d5050db2481f669591ab"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 142,
+          "end_line": 142,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e27526bbc1b7beae5a427b063aa19b975a28626a922f7fd840f8738824fa3952"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 309,
+          "end_line": 309,
+          "detector": "go@0.5",
+          "content_hash": "sha256:4ab6bad866b6c8fdf8a1e4d7f8b80e5dbd30f1da7f3c0e6dacdd955b23529a60"
+        }
+      ]
+    },
+    {
+      "id": "flow:ou3hlzpx7l",
+      "identity": [
+        "flow",
+        "store:zud464dxbb",
+        "proc:75oobfqj4e",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:zud464dxbb",
+      "target": "proc:75oobfqj4e",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Count",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 124,
+          "end_line": 124,
+          "detector": "go@0.5",
+          "content_hash": "sha256:f46b51302e992096d159d1437035019e0945ba5e49f08322d6358f1fa1494653"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 125,
+          "end_line": 125,
+          "detector": "go@0.5",
+          "content_hash": "sha256:cfab94b94aafae7ea0e39d6997cfb83fef7b563daa552ad9f590b13e3141e01b"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 157,
+          "end_line": 157,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e779aa2326493ebcd298f62482808b309b1405124a003b5902af4b1ba135c5a3"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 209,
+          "end_line": 209,
+          "detector": "go@0.5",
+          "content_hash": "sha256:ec4d17d61baed0cb18db4260031aa39a71c5199e6c53cdf391166a3f78f46053"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 221,
+          "end_line": 221,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0ba4bd5ea351f902d6c82627d3be7f6d6b3aba15ec604f9f9b1e00bcb72b5a3d"
+        }
+      ]
+    },
+    {
+      "id": "flow:ovnlbso4sn",
+      "identity": [
+        "flow",
+        "proc:75oobfqj4e",
+        "store:2puquqk3wg",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:75oobfqj4e",
+      "target": "store:2puquqk3wg",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Create",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 52,
+          "end_line": 52,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9ac1bb0477238c538f4a0fe5ca854dd8196c978305aeeb0ccafd9c1c8a616042"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 82,
+          "end_line": 82,
+          "detector": "go@0.5",
+          "content_hash": "sha256:051b2d160ec9f9bbbc4a31f30ec5ececc43dabe2236dcf1e628b58e259cc262d"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 115,
+          "end_line": 115,
+          "detector": "go@0.5",
+          "content_hash": "sha256:4cec9742f12ba301a593c3e320aeed9fd859db65071f778b6ec167e9b6d5c8e1"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 304,
+          "end_line": 304,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6476888ce3bde2c3ccfbee2ad1515c092f1e1072571d4ae629941daa015d5312"
+        }
+      ]
+    },
+    {
+      "id": "flow:pi2dtvcokx",
+      "identity": [
+        "flow",
+        "store:2puquqk3wg",
+        "proc:75oobfqj4e",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:2puquqk3wg",
+      "target": "proc:75oobfqj4e",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Association",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "go@0.5",
+          "content_hash": "sha256:c3b9762ed48bebefe131cc18669b790e08dd8f63b1a7e5d2cd23bbf59d94ea94"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 36,
+          "end_line": 36,
+          "detector": "go@0.5",
+          "content_hash": "sha256:46dbb0e82ad1a9cb3f5a0f33116831673c64ec7a468bbd614568fb0296c94f7a"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 64,
+          "end_line": 64,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0ca498450a68c81eb5fe69aee3102c6fa427b1c186aa1760708cb551e426a31e"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 70,
+          "end_line": 70,
+          "detector": "go@0.5",
+          "content_hash": "sha256:ca9f49c709df98e1db8ce09325dc54f5b39ac2ddcdfac3bc98594f211d892dc5"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 101,
+          "end_line": 101,
+          "detector": "go@0.5",
+          "content_hash": "sha256:b146a96c6431b36f7ac1e4af3b2615c76765d863bb9dae93035bc78a7bfd8119"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 106,
+          "end_line": 106,
+          "detector": "go@0.5",
+          "content_hash": "sha256:c9f06fb9494ee827c0e09481b9e14c2f8b981a622814e5f33b021e0372d7cce6"
+        }
+      ]
+    },
+    {
+      "id": "flow:qcqaatm4dh",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:xl5jkfcq72",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:xl5jkfcq72",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "GET /api/articles/feed",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 36,
+          "end_line": 36,
+          "detector": "go@0.5",
+          "content_hash": "sha256:650e92146025d9c82da52df8e9fb33a0689e7e4c8f92c1c94c80a39205dda226"
+        }
+      ]
+    },
+    {
+      "id": "flow:qqvjqucyan",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:zw67zqpuu3",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:zw67zqpuu3",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "PUT /api/user",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:fq5tqyzetu"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 17,
+          "end_line": 17,
+          "detector": "go@0.5",
+          "content_hash": "sha256:d9a0fd7db04e86f43f9c891dbcd328bc1baef2a5648cc63d0a8979cf84fb79b2"
+        }
+      ]
+    },
+    {
+      "id": "flow:r4nguh2gk4",
+      "identity": [
+        "flow",
+        "proc:krhhbma64n",
+        "proc:75oobfqj4e",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:krhhbma64n",
+      "target": "proc:75oobfqj4e",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleStore.GetBySlug",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:d9e8fbe38b359a3d07f9224dfea181bf4c9eb3df5717ecdd4c82703b46468f82",
+          "symbol": "store/article.go::ArticleStore.GetBySlug"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 300,
+          "end_line": 300,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:79a77e3eb518bb7aef6e7b9227f6cdb3511e881865eba1ff36acb789d2e74a7c",
+          "symbol": "store/article.go::ArticleStore.RemoveFavorite"
+        }
+      ]
+    },
+    {
+      "id": "flow:rainegehzx",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:3zxjicw73c",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:3zxjicw73c",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "POST /api/articles/{slug}/comments",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "go@0.5",
+          "content_hash": "sha256:02c6a92ba82b21aeafe0e9f6f17ae8e19a4aa33a70c5a93e7efc702dd6d3e3e3"
+        }
+      ]
+    },
+    {
+      "id": "flow:rkqbwc5md5",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:6cijuxomgi",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:6cijuxomgi",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "POST /api/articles",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 35,
+          "end_line": 35,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e3ac8135ba96c050698a1c0717936e4a7a3e6752a36be69b2c4d71c759382211"
+        }
+      ]
+    },
+    {
+      "id": "flow:rwwl7wknzg",
+      "identity": [
+        "flow",
+        "proc:v3kls3ywbi",
+        "proc:2mvbznzwh6",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:v3kls3ywbi",
+      "target": "proc:2mvbznzwh6",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UserStore.AddFollower",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/user.go",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:856387bad36e4958f9acbe6a9b808b34238770e9ca6a44a7d9ad6a7cbb55f137",
+          "symbol": "store/user.go::UserStore.AddFollower"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 40,
+          "end_line": 40,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:7f5e84a00075e4784435171226411347a414b4dfea37e234ac359f4d2380e29a",
+          "symbol": "store/user.go::UserStore.GetByUsername"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:27e184bf0fd521bf6e4f35f3f068a9a2f66ca76d3bd513c3fb3f012cf50114c1",
+          "symbol": "store/user.go::UserStore.IsFollower"
+        }
+      ]
+    },
+    {
+      "id": "flow:ryeyuqdsek",
+      "identity": [
+        "flow",
+        "proc:xl5jkfcq72",
+        "proc:75oobfqj4e",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:xl5jkfcq72",
+      "target": "proc:75oobfqj4e",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleStore.ListFeed",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 214,
+          "end_line": 214,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:5cc3d5635efa27b5ce1cc77ffc6155554b4b5cbaa201428e7c56305a96e0025d",
+          "symbol": "store/article.go::ArticleStore.ListFeed"
+        }
+      ]
+    },
+    {
+      "id": "flow:scgshyanzj",
+      "identity": [
+        "flow",
+        "store:slwfxwdsxt",
+        "proc:2mvbznzwh6",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:slwfxwdsxt",
+      "target": "proc:2mvbznzwh6",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Find",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/user.go",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "go@0.5",
+          "content_hash": "sha256:65116cc9d4226015a96a34d4d1570c06ebc00a211808dc78f986e07539115480"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "go@0.5",
+          "content_hash": "sha256:3375fdc57113e1018e9aaac218e3c9ae04f3ca87fa3f06c618923a6632248ad4"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "go@0.5",
+          "content_hash": "sha256:4ca202c2fe474f23e208a64c04629b41a1a19290a9141ca418a1eac58127e8c9"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 68,
+          "end_line": 68,
+          "detector": "go@0.5",
+          "content_hash": "sha256:49a44fb6c6c6b86104932145a06d8bb94e312e42f109388a9590b0272ddc1359"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: User record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:tosdspfsae",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:kjlyrwowyd",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:kjlyrwowyd",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "POST /api/articles/{slug}/favorite",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 41,
+          "end_line": 41,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e95feaada491b3f56c2c20f8ea92e9855362eb1b3de2a9f6085e293ba9e15f00"
+        }
+      ]
+    },
+    {
+      "id": "flow:ucpyo63p2n",
+      "identity": [
+        "flow",
+        "proc:fbt7thcbcc",
+        "proc:75oobfqj4e",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:fbt7thcbcc",
+      "target": "proc:75oobfqj4e",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleStore.DeleteComment",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 289,
+          "end_line": 289,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:b11f31e4ca29eb73defb656f47a1f037247ee813920bfa8c8ac25fc2045c64cf",
+          "symbol": "store/article.go::ArticleStore.DeleteComment"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 276,
+          "end_line": 276,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:db1192cea4ce8dfa713ec1dc776845c801dd8e41b39349dc09c0fc48a5047e44",
+          "symbol": "store/article.go::ArticleStore.GetCommentByID"
+        }
+      ]
+    },
+    {
+      "id": "flow:ur3jlefgs5",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:v3kls3ywbi",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:v3kls3ywbi",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "POST /api/profiles/{username}/follow",
+      "crosses_boundary": [
+        "bnd:ycbot7mf4h"
+      ],
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:fq5tqyzetu"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0d3b68cf292b43d9979eb831c1cb6b0bb87cba66f9ea0d382aa5f440900440bf"
+        }
+      ]
+    },
+    {
+      "id": "flow:wgfv2gov3e",
+      "identity": [
+        "flow",
+        "proc:kjlyrwowyd",
+        "proc:75oobfqj4e",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:kjlyrwowyd",
+      "target": "proc:75oobfqj4e",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleStore.AddFavorite",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/article.go",
+          "start_line": 293,
+          "end_line": 293,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:988b2f15652e4141b42fe408363869f1916b35fad5adb81be43c45479f65c39a",
+          "symbol": "store/article.go::ArticleStore.AddFavorite"
+        },
+        {
+          "path": "store/article.go",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:d9e8fbe38b359a3d07f9224dfea181bf4c9eb3df5717ecdd4c82703b46468f82",
+          "symbol": "store/article.go::ArticleStore.GetBySlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:zq3pfs7dyo",
+      "identity": [
+        "flow",
+        "proc:jwylx73hku",
+        "proc:2mvbznzwh6",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:jwylx73hku",
+      "target": "proc:2mvbznzwh6",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UserStore.GetByUsername",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "store/user.go",
+          "start_line": 40,
+          "end_line": 40,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:7f5e84a00075e4784435171226411347a414b4dfea37e234ac359f4d2380e29a",
+          "symbol": "store/user.go::UserStore.GetByUsername"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 63,
+          "end_line": 63,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:0bb511c762c370855d1d67cf466973e09da7e5fa0e48a86567896fadc210117a",
+          "symbol": "store/user.go::UserStore.RemoveFollower"
+        },
+        {
+          "path": "store/user.go",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:27e184bf0fd521bf6e4f35f3f068a9a2f66ca76d3bd513c3fb3f012cf50114c1",
+          "symbol": "store/user.go::UserStore.IsFollower"
+        }
+      ]
+    }
+  ],
+  "entry_points": [
+    {
+      "id": "ep:2jyt2tdcor",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/tags",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:5v4dr2cie2",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/tags",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6"
+      ],
+      "call_chain": [
+        "proc:5v4dr2cie2",
+        "proc:75oobfqj4e"
+      ],
+      "reaches": [
+        "store:cjwetcz3jn"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "go@0.5",
+          "content_hash": "sha256:7a1095164d11758850276cde91314f4a2053b18186a3a755ffcebacdd92cc480"
+        }
+      ]
+    },
+    {
+      "id": "ep:2ljdkhb4de",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/articles/{slug}/favorite",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:kjlyrwowyd",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/articles/{slug}/favorite",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "call_chain": [
+        "proc:kjlyrwowyd",
+        "proc:75oobfqj4e"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 41,
+          "end_line": 41,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e95feaada491b3f56c2c20f8ea92e9855362eb1b3de2a9f6085e293ba9e15f00"
+        }
+      ]
+    },
+    {
+      "id": "ep:2xxuejqrbb",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/articles",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:mopexnxc3u",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/articles",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "call_chain": [
+        "proc:mopexnxc3u",
+        "proc:75oobfqj4e",
+        "proc:2mvbznzwh6"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:cjwetcz3jn",
+        "store:g3bojxzjvx",
+        "store:slwfxwdsxt",
+        "store:zud464dxbb"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "go@0.5",
+          "content_hash": "sha256:5c3a2587b8af814b9341aa6c5c3de11cd8031566e5a728585b473a7637ac221e"
+        }
+      ]
+    },
+    {
+      "id": "ep:4zxnxq37gt",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/api/articles/{slug}/favorite",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:krhhbma64n",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/api/articles/{slug}/favorite",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "call_chain": [
+        "proc:krhhbma64n",
+        "proc:75oobfqj4e"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e72b7affb047c73542233649107a7d6d9554578015031e9e4befb9fb3883d03c"
+        }
+      ]
+    },
+    {
+      "id": "ep:5w67ocsdhh",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/user",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:x7phhny7ob",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/user",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:fq5tqyzetu"
+      ],
+      "call_chain": [
+        "proc:x7phhny7ob",
+        "proc:2mvbznzwh6"
+      ],
+      "reaches": [
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 16,
+          "end_line": 16,
+          "detector": "go@0.5",
+          "content_hash": "sha256:06a16320ba3308cf0218b542d1d6299d27e7511aaaf5f7924c8b525e0b2e4a4e"
+        }
+      ]
+    },
+    {
+      "id": "ep:al3ovfgwzc",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/users/login",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:h5grk2lnub",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/users/login",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6"
+      ],
+      "call_chain": [
+        "proc:h5grk2lnub",
+        "proc:2mvbznzwh6"
+      ],
+      "reaches": [
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "go@0.5",
+          "content_hash": "sha256:1c38a230a16c690cadf306f9caa232ce6b1828199e7b6ff4c3cffecf04931ea8"
+        }
+      ]
+    },
+    {
+      "id": "ep:cyjnoo2him",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/profiles/{username}/follow",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:v3kls3ywbi",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/profiles/{username}/follow",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:fq5tqyzetu"
+      ],
+      "call_chain": [
+        "proc:v3kls3ywbi",
+        "proc:2mvbznzwh6"
+      ],
+      "reaches": [
+        "store:g3bojxzjvx",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0d3b68cf292b43d9979eb831c1cb6b0bb87cba66f9ea0d382aa5f440900440bf"
+        }
+      ]
+    },
+    {
+      "id": "ep:fiffceeso6",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/swagger/*",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:bwo7qbbsq2",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/swagger/*",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6"
+      ],
+      "call_chain": [
+        "proc:bwo7qbbsq2"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "main.go",
+          "start_line": 32,
+          "end_line": 32,
+          "detector": "go@0.5",
+          "content_hash": "sha256:01e76026ae742f44d47f0c41746bc986ceb88c2582bd6fdbfa377ce7a56f2dc1"
+        }
+      ]
+    },
+    {
+      "id": "ep:iehjp4muvi",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/articles/{slug}/comments",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:7ihqxq57yk",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/articles/{slug}/comments",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "call_chain": [
+        "proc:7ihqxq57yk",
+        "proc:75oobfqj4e"
+      ],
+      "reaches": [
+        "store:2puquqk3wg"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 45,
+          "end_line": 45,
+          "detector": "go@0.5",
+          "content_hash": "sha256:42e350cd9f8eae7e97c16870875e8535785a3202ca549515290f6d918dd93c6d"
+        }
+      ]
+    },
+    {
+      "id": "ep:jn7ylv2ipt",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/profiles/{username}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:bivyygklqj",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/profiles/{username}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:fq5tqyzetu"
+      ],
+      "call_chain": [
+        "proc:bivyygklqj",
+        "proc:2mvbznzwh6"
+      ],
+      "reaches": [
+        "store:g3bojxzjvx",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "go@0.5",
+          "content_hash": "sha256:a1343d81087adad5c0e875f3e95e06882564641223429db0cbfaf932e7d2614e"
+        }
+      ]
+    },
+    {
+      "id": "ep:kju3rn7hxf",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/articles/{slug}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:44ruuoeb3u",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/articles/{slug}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "call_chain": [
+        "proc:44ruuoeb3u",
+        "proc:75oobfqj4e"
+      ],
+      "reaches": [
+        "store:2puquqk3wg"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9d6463c8799100456dc4e29d638882004be6d1e1387633118e8c1057afddf78f"
+        }
+      ]
+    },
+    {
+      "id": "ep:pz3ue524ib",
+      "identity": [
+        "entry_point",
+        "http",
+        "PUT",
+        "/api/user",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:zw67zqpuu3",
+      "protocol": "http",
+      "method": "PUT",
+      "path": "/api/user",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:fq5tqyzetu"
+      ],
+      "call_chain": [
+        "proc:zw67zqpuu3",
+        "proc:2mvbznzwh6"
+      ],
+      "reaches": [
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 17,
+          "end_line": 17,
+          "detector": "go@0.5",
+          "content_hash": "sha256:d9a0fd7db04e86f43f9c891dbcd328bc1baef2a5648cc63d0a8979cf84fb79b2"
+        }
+      ]
+    },
+    {
+      "id": "ep:r3qvmuiopz",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/api/articles/{slug}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:k44unk5scw",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/api/articles/{slug}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "call_chain": [
+        "proc:k44unk5scw",
+        "proc:75oobfqj4e"
+      ],
+      "reaches": [
+        "store:2puquqk3wg"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 38,
+          "end_line": 38,
+          "detector": "go@0.5",
+          "content_hash": "sha256:a408abf58c2096de80f5509db1f9c2089c88d6c3eb3d3867873249c075c804e5"
+        }
+      ]
+    },
+    {
+      "id": "ep:s45224sx5a",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/articles",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:6cijuxomgi",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/articles",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "call_chain": [
+        "proc:6cijuxomgi",
+        "proc:75oobfqj4e",
+        "proc:2mvbznzwh6"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:cjwetcz3jn",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 35,
+          "end_line": 35,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e3ac8135ba96c050698a1c0717936e4a7a3e6752a36be69b2c4d71c759382211"
+        }
+      ]
+    },
+    {
+      "id": "ep:t5vjavea6p",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/api/articles/{slug}/comments/{id}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:fbt7thcbcc",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/api/articles/{slug}/comments/{id}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "call_chain": [
+        "proc:fbt7thcbcc",
+        "proc:75oobfqj4e"
+      ],
+      "reaches": [
+        "store:soasszmlvf"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 40,
+          "end_line": 40,
+          "detector": "go@0.5",
+          "content_hash": "sha256:bb853089c2d46a0f9158f45d54a9efec6f37742b5c75735ca841d228f7c46ed2"
+        }
+      ]
+    },
+    {
+      "id": "ep:u3uslacypo",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/articles/{slug}/comments",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:3zxjicw73c",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/articles/{slug}/comments",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "call_chain": [
+        "proc:3zxjicw73c",
+        "proc:75oobfqj4e"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:soasszmlvf"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "go@0.5",
+          "content_hash": "sha256:02c6a92ba82b21aeafe0e9f6f17ae8e19a4aa33a70c5a93e7efc702dd6d3e3e3"
+        }
+      ]
+    },
+    {
+      "id": "ep:wmwvfjquhj",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/api/profiles/{username}/follow",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:jwylx73hku",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/api/profiles/{username}/follow",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:fq5tqyzetu"
+      ],
+      "call_chain": [
+        "proc:jwylx73hku",
+        "proc:2mvbznzwh6"
+      ],
+      "reaches": [
+        "store:g3bojxzjvx",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "go@0.5",
+          "content_hash": "sha256:5b72026e38a47cec7c98a4b8438fb13bafe0d9d4a75b3aeb8071b38f8fa28ab2"
+        }
+      ]
+    },
+    {
+      "id": "ep:xdkawybe2a",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/users",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:h3m4bg2ghh",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/users",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6"
+      ],
+      "call_chain": [
+        "proc:h3m4bg2ghh",
+        "proc:2mvbznzwh6"
+      ],
+      "reaches": [
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 12,
+          "end_line": 12,
+          "detector": "go@0.5",
+          "content_hash": "sha256:48b67b47cd27495550b843a30ac4972199d166fb30ae19fbe3cddb66155bc38a"
+        }
+      ]
+    },
+    {
+      "id": "ep:xhcvewtt77",
+      "identity": [
+        "entry_point",
+        "http",
+        "PUT",
+        "/api/articles/{slug}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:cd6rugcl4k",
+      "protocol": "http",
+      "method": "PUT",
+      "path": "/api/articles/{slug}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "call_chain": [
+        "proc:cd6rugcl4k",
+        "proc:75oobfqj4e"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:cjwetcz3jn"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 37,
+          "end_line": 37,
+          "detector": "go@0.5",
+          "content_hash": "sha256:afd39300764d26899d9759959cc8fef7a6e8cf151f481bd6f977660f22bbb627"
+        }
+      ]
+    },
+    {
+      "id": "ep:yuab26ezyk",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/articles/feed",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:xl5jkfcq72",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/articles/feed",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:735eh7xvz6",
+        "ctl:ynpd6nbee7"
+      ],
+      "call_chain": [
+        "proc:xl5jkfcq72",
+        "proc:75oobfqj4e",
+        "proc:2mvbznzwh6"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:g3bojxzjvx",
+        "store:zud464dxbb"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 36,
+          "end_line": 36,
+          "detector": "go@0.5",
+          "content_hash": "sha256:650e92146025d9c82da52df8e9fb33a0689e7e4c8f92c1c94c80a39205dda226"
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "ctl:735eh7xvz6",
+      "identity": [
+        "control",
+        "cors",
+        "router/router.go",
+        "middleware.CORSWithConfig"
+      ],
+      "origin": "observed",
+      "kind": "cors",
+      "name": "middleware.CORSWithConfig",
+      "scope": "router",
+      "applies_to": [
+        "ep:2jyt2tdcor",
+        "ep:2ljdkhb4de",
+        "ep:2xxuejqrbb",
+        "ep:4zxnxq37gt",
+        "ep:5w67ocsdhh",
+        "ep:al3ovfgwzc",
+        "ep:cyjnoo2him",
+        "ep:fiffceeso6",
+        "ep:iehjp4muvi",
+        "ep:jn7ylv2ipt",
+        "ep:kju3rn7hxf",
+        "ep:pz3ue524ib",
+        "ep:r3qvmuiopz",
+        "ep:s45224sx5a",
+        "ep:t5vjavea6p",
+        "ep:u3uslacypo",
+        "ep:wmwvfjquhj",
+        "ep:xdkawybe2a",
+        "ep:xhcvewtt77",
+        "ep:yuab26ezyk"
+      ],
+      "evidence": [
+        {
+          "path": "router/router.go",
+          "start_line": 14,
+          "end_line": 18,
+          "detector": "go@0.5",
+          "content_hash": "sha256:5dfaf9ef7cf90de6cb7f24f9d1209539fa018f639e9b9cfb20c98e0b68ae81d0"
+        }
+      ]
+    },
+    {
+      "id": "ctl:fq5tqyzetu",
+      "identity": [
+        "control",
+        "authn",
+        "handler/routes.go",
+        "jwtMiddleware"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "jwtMiddleware",
+      "scope": "router",
+      "applies_to": [
+        "ep:5w67ocsdhh",
+        "ep:cyjnoo2him",
+        "ep:jn7ylv2ipt",
+        "ep:pz3ue524ib",
+        "ep:wmwvfjquhj"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "go@0.5",
+          "content_hash": "sha256:aac74236a4e09b14ea2c72ec7535b666c992a3d308e1f9114803b9852562525a"
+        },
+        {
+          "path": "handler/routes.go",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "go@0.5",
+          "content_hash": "sha256:c1d7f729ee4869fdf0f31576fac1d8ae625205a3729eef85cc4235f52aed7850"
+        }
+      ]
+    },
+    {
+      "id": "ctl:ynpd6nbee7",
+      "identity": [
+        "control",
+        "authn",
+        "handler/routes.go",
+        "middleware.JWTWithConfig",
+        "conditional"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "middleware.JWTWithConfig",
+      "scope": "router",
+      "applies_to": [
+        "ep:2ljdkhb4de",
+        "ep:2xxuejqrbb",
+        "ep:4zxnxq37gt",
+        "ep:iehjp4muvi",
+        "ep:kju3rn7hxf",
+        "ep:r3qvmuiopz",
+        "ep:s45224sx5a",
+        "ep:t5vjavea6p",
+        "ep:u3uslacypo",
+        "ep:xhcvewtt77",
+        "ep:yuab26ezyk"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 24,
+          "end_line": 34,
+          "detector": "go@0.5",
+          "content_hash": "sha256:044315f6a61be8b21ddf13356adcb53fba9fa4a28fa87af6d04bbca4292fbdd3"
+        }
+      ],
+      "conditional": true
+    }
+  ],
+  "weaknesses": [
+    {
+      "id": "wk:2ucz6y7ll5",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:fiffceeso6"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /swagger/*",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:fiffceeso6"
+      ],
+      "evidence": [
+        {
+          "path": "main.go",
+          "start_line": 32,
+          "end_line": 32,
+          "detector": "go@0.5",
+          "content_hash": "sha256:01e76026ae742f44d47f0c41746bc986ceb88c2582bd6fdbfa377ce7a56f2dc1"
+        }
+      ]
+    },
+    {
+      "id": "wk:2un4enkt6o",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:u3uslacypo"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "authentication on POST /api/articles/{slug}/comments depends on a conditionally registered control (middleware.JWTWithConfig)",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:u3uslacypo"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "go@0.5",
+          "content_hash": "sha256:02c6a92ba82b21aeafe0e9f6f17ae8e19a4aa33a70c5a93e7efc702dd6d3e3e3"
+        }
+      ]
+    },
+    {
+      "id": "wk:3bsvzu34k6",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:2ljdkhb4de"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "authentication on POST /api/articles/{slug}/favorite depends on a conditionally registered control (middleware.JWTWithConfig)",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:2ljdkhb4de"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 41,
+          "end_line": 41,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e95feaada491b3f56c2c20f8ea92e9855362eb1b3de2a9f6085e293ba9e15f00"
+        }
+      ]
+    },
+    {
+      "id": "wk:3spemiqrx5",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:2xxuejqrbb"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "authentication on GET /api/articles depends on a conditionally registered control (middleware.JWTWithConfig)",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:2xxuejqrbb"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "go@0.5",
+          "content_hash": "sha256:5c3a2587b8af814b9341aa6c5c3de11cd8031566e5a728585b473a7637ac221e"
+        }
+      ]
+    },
+    {
+      "id": "wk:62jrodvhoj",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:al3ovfgwzc"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /api/users/login",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:al3ovfgwzc"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "go@0.5",
+          "content_hash": "sha256:1c38a230a16c690cadf306f9caa232ce6b1828199e7b6ff4c3cffecf04931ea8"
+        }
+      ]
+    },
+    {
+      "id": "wk:b3w4jx62ud",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:yuab26ezyk"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "authentication on GET /api/articles/feed depends on a conditionally registered control (middleware.JWTWithConfig)",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:yuab26ezyk"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 36,
+          "end_line": 36,
+          "detector": "go@0.5",
+          "content_hash": "sha256:650e92146025d9c82da52df8e9fb33a0689e7e4c8f92c1c94c80a39205dda226"
+        }
+      ]
+    },
+    {
+      "id": "wk:b3yoy5t43h",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:2jyt2tdcor"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /api/tags",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:2jyt2tdcor"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "go@0.5",
+          "content_hash": "sha256:7a1095164d11758850276cde91314f4a2053b18186a3a755ffcebacdd92cc480"
+        }
+      ]
+    },
+    {
+      "id": "wk:bfyot3tisv",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:xdkawybe2a"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /api/users",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:xdkawybe2a"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 12,
+          "end_line": 12,
+          "detector": "go@0.5",
+          "content_hash": "sha256:48b67b47cd27495550b843a30ac4972199d166fb30ae19fbe3cddb66155bc38a"
+        }
+      ]
+    },
+    {
+      "id": "wk:h4zoipaphe",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:4zxnxq37gt"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "authentication on DELETE /api/articles/{slug}/favorite depends on a conditionally registered control (middleware.JWTWithConfig)",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:4zxnxq37gt"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e72b7affb047c73542233649107a7d6d9554578015031e9e4befb9fb3883d03c"
+        }
+      ]
+    },
+    {
+      "id": "wk:ijqsejuorv",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:r3qvmuiopz"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "authentication on DELETE /api/articles/{slug} depends on a conditionally registered control (middleware.JWTWithConfig)",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:r3qvmuiopz"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 38,
+          "end_line": 38,
+          "detector": "go@0.5",
+          "content_hash": "sha256:a408abf58c2096de80f5509db1f9c2089c88d6c3eb3d3867873249c075c804e5"
+        }
+      ]
+    },
+    {
+      "id": "wk:lqz3cusngl",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:kju3rn7hxf"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "authentication on GET /api/articles/{slug} depends on a conditionally registered control (middleware.JWTWithConfig)",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:kju3rn7hxf"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9d6463c8799100456dc4e29d638882004be6d1e1387633118e8c1057afddf78f"
+        }
+      ]
+    },
+    {
+      "id": "wk:m44maz6xfj",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:xhcvewtt77"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "authentication on PUT /api/articles/{slug} depends on a conditionally registered control (middleware.JWTWithConfig)",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:xhcvewtt77"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 37,
+          "end_line": 37,
+          "detector": "go@0.5",
+          "content_hash": "sha256:afd39300764d26899d9759959cc8fef7a6e8cf151f481bd6f977660f22bbb627"
+        }
+      ]
+    },
+    {
+      "id": "wk:rojefxtdjv",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:s45224sx5a"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "authentication on POST /api/articles depends on a conditionally registered control (middleware.JWTWithConfig)",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:s45224sx5a"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 35,
+          "end_line": 35,
+          "detector": "go@0.5",
+          "content_hash": "sha256:e3ac8135ba96c050698a1c0717936e4a7a3e6752a36be69b2c4d71c759382211"
+        }
+      ]
+    },
+    {
+      "id": "wk:wjko76emp2",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:t5vjavea6p"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "authentication on DELETE /api/articles/{slug}/comments/{id} depends on a conditionally registered control (middleware.JWTWithConfig)",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:t5vjavea6p"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 40,
+          "end_line": 40,
+          "detector": "go@0.5",
+          "content_hash": "sha256:bb853089c2d46a0f9158f45d54a9efec6f37742b5c75735ca841d228f7c46ed2"
+        }
+      ]
+    },
+    {
+      "id": "wk:yltd4hi2mm",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:iehjp4muvi"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "authentication on GET /api/articles/{slug}/comments depends on a conditionally registered control (middleware.JWTWithConfig)",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:iehjp4muvi"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 45,
+          "end_line": 45,
+          "detector": "go@0.5",
+          "content_hash": "sha256:42e350cd9f8eae7e97c16870875e8535785a3202ca549515290f6d918dd93c6d"
+        }
+      ]
+    }
+  ],
+  "schemas": [
+    {
+      "id": "sch:7i5yx6lff3",
+      "identity": [
+        "schema",
+        "model/article.go",
+        "Tag"
+      ],
+      "origin": "observed",
+      "name": "Tag",
+      "fields": [
+        {
+          "name": "Tag",
+          "type": "string",
+          "data_class": "internal"
+        },
+        {
+          "name": "Articles",
+          "type": "[]Article",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "model/article.go",
+          "start_line": 29,
+          "end_line": 34,
+          "detector": "go@0.5",
+          "content_hash": "sha256:488413d4e946c7afd90a7158958d82a43e8963cb106a71f806c97e72dc94c22e"
+        }
+      ]
+    },
+    {
+      "id": "sch:fg2v5aza7j",
+      "identity": [
+        "schema",
+        "model/user.go",
+        "User"
+      ],
+      "origin": "observed",
+      "name": "User",
+      "fields": [
+        {
+          "name": "Username",
+          "type": "string",
+          "data_class": "pii"
+        },
+        {
+          "name": "Email",
+          "type": "string",
+          "data_class": "pii"
+        },
+        {
+          "name": "Password",
+          "type": "string",
+          "data_class": "credential"
+        },
+        {
+          "name": "Bio",
+          "type": "*string",
+          "data_class": "pii"
+        },
+        {
+          "name": "Image",
+          "type": "*string",
+          "data_class": "internal"
+        },
+        {
+          "name": "Followers",
+          "type": "[]Follow",
+          "data_class": "internal"
+        },
+        {
+          "name": "Followings",
+          "type": "[]Follow",
+          "data_class": "internal"
+        },
+        {
+          "name": "Favorites",
+          "type": "[]Article",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "model/user.go",
+          "start_line": 10,
+          "end_line": 21,
+          "detector": "go@0.5",
+          "content_hash": "sha256:36da29768a97f84a6a5962fb48c47909fe03b5a704b77ef7233bf6bf1f09bba3"
+        }
+      ]
+    },
+    {
+      "id": "sch:ftq62ztsm5",
+      "identity": [
+        "schema",
+        "model/article.go",
+        "Article"
+      ],
+      "origin": "observed",
+      "name": "Article",
+      "fields": [
+        {
+          "name": "Slug",
+          "type": "string",
+          "data_class": "internal"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "data_class": "internal"
+        },
+        {
+          "name": "Description",
+          "type": "string",
+          "data_class": "internal"
+        },
+        {
+          "name": "Body",
+          "type": "string",
+          "data_class": "internal"
+        },
+        {
+          "name": "Author",
+          "type": "User",
+          "data_class": "internal"
+        },
+        {
+          "name": "AuthorID",
+          "type": "uint",
+          "data_class": "internal"
+        },
+        {
+          "name": "Comments",
+          "type": "[]Comment",
+          "data_class": "internal"
+        },
+        {
+          "name": "Favorites",
+          "type": "[]User",
+          "data_class": "internal"
+        },
+        {
+          "name": "Tags",
+          "type": "[]Tag",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "model/article.go",
+          "start_line": 7,
+          "end_line": 19,
+          "detector": "go@0.5",
+          "content_hash": "sha256:8a45d3e6c0892afb92052ce4ec500f2f9ef1d61409aace47a45abe85ee5ca2ba"
+        }
+      ]
+    },
+    {
+      "id": "sch:of4ky7oram",
+      "identity": [
+        "schema",
+        "model/article.go",
+        "Comment"
+      ],
+      "origin": "observed",
+      "name": "Comment",
+      "fields": [
+        {
+          "name": "Article",
+          "type": "Article",
+          "data_class": "internal"
+        },
+        {
+          "name": "ArticleID",
+          "type": "uint",
+          "data_class": "internal"
+        },
+        {
+          "name": "User",
+          "type": "User",
+          "data_class": "internal"
+        },
+        {
+          "name": "UserID",
+          "type": "uint",
+          "data_class": "internal"
+        },
+        {
+          "name": "Body",
+          "type": "string",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "model/article.go",
+          "start_line": 20,
+          "end_line": 28,
+          "detector": "go@0.5",
+          "content_hash": "sha256:862ac64a40248c1a0bf0699825edea8b5119c650bd14834937f7b4294c4a0003"
+        }
+      ]
+    },
+    {
+      "id": "sch:wol3myios3",
+      "identity": [
+        "schema",
+        "model/user.go",
+        "Follow"
+      ],
+      "origin": "observed",
+      "name": "Follow",
+      "fields": [
+        {
+          "name": "Follower",
+          "type": "User",
+          "data_class": "internal"
+        },
+        {
+          "name": "FollowerID",
+          "type": "uint",
+          "data_class": "internal"
+        },
+        {
+          "name": "Following",
+          "type": "User",
+          "data_class": "internal"
+        },
+        {
+          "name": "FollowingID",
+          "type": "uint",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "model/user.go",
+          "start_line": 22,
+          "end_line": 28,
+          "detector": "go@0.5",
+          "content_hash": "sha256:7b5ede07fd5e6e7ec24f4a3cc34e0a39d9e75c6e6d82282407796117a9c5a1bb"
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "asset:jz4nahgsoa",
+      "identity": [
+        "asset",
+        "data",
+        "pii"
+      ],
+      "origin": "observed",
+      "name": "Personal data (PII)",
+      "kind": "data",
+      "data_classes": [
+        "pii"
+      ],
+      "held_by": [
+        "store:slwfxwdsxt"
+      ],
+      "processed_by": [
+        "proc:2mvbznzwh6",
+        "proc:75oobfqj4e"
+      ],
+      "evidence": [
+        {
+          "path": "model/user.go",
+          "start_line": 10,
+          "end_line": 21,
+          "detector": "go@0.5",
+          "content_hash": "sha256:36da29768a97f84a6a5962fb48c47909fe03b5a704b77ef7233bf6bf1f09bba3"
+        }
+      ]
+    },
+    {
+      "id": "asset:lfkdrxj2a2",
+      "identity": [
+        "asset",
+        "data",
+        "credential"
+      ],
+      "origin": "observed",
+      "name": "User credentials",
+      "kind": "data",
+      "data_classes": [
+        "credential"
+      ],
+      "held_by": [
+        "store:slwfxwdsxt"
+      ],
+      "processed_by": [
+        "proc:2mvbznzwh6",
+        "proc:75oobfqj4e"
+      ],
+      "evidence": [
+        {
+          "path": "model/user.go",
+          "start_line": 10,
+          "end_line": 21,
+          "detector": "go@0.5",
+          "content_hash": "sha256:36da29768a97f84a6a5962fb48c47909fe03b5a704b77ef7233bf6bf1f09bba3"
+        }
+      ]
+    }
+  ],
+  "threat_agents": [
+    {
+      "id": "agent:iz42vhqvjp",
+      "identity": [
+        "agent",
+        "anonymous",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "20 entry points are reachable from outside, 15 of them without a detected authentication control",
+      "name": "Anonymous HTTP caller",
+      "access": "anonymous",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [],
+      "goals": [
+        "reach data or functions without authenticating"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "go@0.5",
+          "content_hash": "sha256:7a1095164d11758850276cde91314f4a2053b18186a3a755ffcebacdd92cc480"
+        }
+      ],
+      "canonical_class": "unauthorized_external"
+    },
+    {
+      "id": "agent:ro6hlangl4",
+      "identity": [
+        "agent",
+        "authenticated",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "5 entry points require authentication; a holder of valid credentials is a distinct agent",
+      "name": "Authenticated HTTP caller",
+      "access": "authenticated",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [
+        "authn"
+      ],
+      "goals": [
+        "access other users' data",
+        "use functions beyond their role"
+      ],
+      "evidence": [
+        {
+          "path": "handler/routes.go",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "go@0.5",
+          "content_hash": "sha256:7a1095164d11758850276cde91314f4a2053b18186a3a755ffcebacdd92cc480"
+        }
+      ],
+      "canonical_class": "authorized_external"
+    },
+    {
+      "id": "agent:wr6jd7vkvj",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:ycbot7mf4h"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 6 data store(s), holds 0 secret(s) and processes 2 data asset(s)",
+      "name": "Insider with access to container: app",
+      "access": "insider",
+      "location": "bnd:ycbot7mf4h",
+      "entry": [
+        "proc:2mvbznzwh6",
+        "proc:3zxjicw73c",
+        "proc:44ruuoeb3u",
+        "proc:5v4dr2cie2",
+        "proc:6cijuxomgi",
+        "proc:75oobfqj4e",
+        "proc:7ihqxq57yk",
+        "proc:bivyygklqj",
+        "proc:bwo7qbbsq2",
+        "proc:cd6rugcl4k",
+        "proc:fbt7thcbcc",
+        "proc:h3m4bg2ghh",
+        "proc:h5grk2lnub",
+        "proc:jwylx73hku",
+        "proc:k44unk5scw",
+        "proc:kjlyrwowyd",
+        "proc:krhhbma64n",
+        "proc:mopexnxc3u",
+        "proc:v3kls3ywbi",
+        "proc:x7phhny7ob",
+        "proc:xl5jkfcq72",
+        "proc:zw67zqpuu3"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "read data stores directly",
+        "read sensitive data it processes",
+        "tamper with the workload's processing"
+      ],
+      "evidence": [
+        {
+          "path": "Dockerfile",
+          "start_line": 4,
+          "end_line": 4,
+          "detector": "config@0.5",
+          "content_hash": "sha256:bb206b12e5a4b56bd8a81a1e0bc0ac47b2f719253b9940a4dde09d58c51fbccd"
+        }
+      ],
+      "canonical_class": "authorized_internal"
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "unresolved",
+      "path": "main.go",
+      "line": 32,
+      "detail": "the handler 'echoSwagger.WrapHandler' of GET /swagger/* in main.go could not be resolved; what it reaches is not modelled"
+    },
+    {
+      "kind": "unresolved",
+      "path": "store/article.go",
+      "line": 124,
+      "detail": "a sqlite access could not be traced to a table; it is shown as a separate store"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "main.go",
+      "detail": "Question: is TLS terminated in front of the HTTP listener of app? Inbound flows are marked encryption=unknown until answered."
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "store/article.go",
+      "line": 228,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: Follow?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "store/article.go",
+      "line": 169,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: User?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "store/article.go",
+      "line": 253,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: Comment?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "store/article.go",
+      "line": 58,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: Tag?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "store/article.go",
+      "line": 124,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite (table unresolved)?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "store/article.go",
+      "line": 52,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: Article?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "model/user.go",
+      "line": 10,
+      "detail": "Question: is SQLite: User encrypted at rest? It holds credential, pii."
+    }
+  ]
+}

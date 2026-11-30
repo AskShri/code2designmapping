@@ -1,0 +1,31 @@
+%% Control flow: GET /api/articles
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_6shbmdddyn as helmet
+  participant ctl_oisldm2ugi as cors
+  participant ctl_oagbaxnk7n as jwt
+  participant proc_7xnhlbuudz as GET /api/articles handler
+  participant store_yhtoa6pgwu as Postgres - articles
+  participant store_tvae56uepz as Postgres - users
+  participant store_4knq4gwwpj as Postgres - favorites
+  participant store_djzdz5kkua as Postgres - articles_tags
+  participant store_th364fo75v as Postgres - tags
+  ext_sga4qktkap->>ctl_6shbmdddyn: GET /api/articles (security_headers)
+  ctl_6shbmdddyn->>ctl_oisldm2ugi: GET /api/articles (cors)
+  ctl_oisldm2ugi->>ctl_oagbaxnk7n: GET /api/articles (authn)
+  opt authn fails
+    ctl_oagbaxnk7n-->>ext_sga4qktkap: rejected
+  end
+  ctl_oagbaxnk7n->>proc_7xnhlbuudz: dispatch
+  proc_7xnhlbuudz->>store_yhtoa6pgwu: read
+  store_yhtoa6pgwu-->>proc_7xnhlbuudz: sql
+  proc_7xnhlbuudz->>store_tvae56uepz: read
+  store_tvae56uepz-->>proc_7xnhlbuudz: sql
+  proc_7xnhlbuudz->>store_4knq4gwwpj: read
+  store_4knq4gwwpj-->>proc_7xnhlbuudz: sql
+  proc_7xnhlbuudz->>store_djzdz5kkua: read
+  store_djzdz5kkua-->>proc_7xnhlbuudz: sql
+  proc_7xnhlbuudz->>store_th364fo75v: read
+  store_th364fo75v-->>proc_7xnhlbuudz: sql
+  proc_7xnhlbuudz-->>ext_sga4qktkap: response

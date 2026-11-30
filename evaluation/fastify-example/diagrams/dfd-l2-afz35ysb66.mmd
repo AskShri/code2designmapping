@@ -1,0 +1,21 @@
+%% L2 - plugins
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: fastify-example"]
+    proc_azaxwoxsua(["elasticsearch"])
+    proc_vi3hks5oxt(["authorization"])
+  end
+  ext_miziwfdicw["Unresolved HTTP target"]
+  store_i7jsjm575z[("Elasticsearch")]
+  proc_azaxwoxsua -->|"⟨TLS? auth:?⟩ https"| store_i7jsjm575z
+  proc_vi3hks5oxt -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  store_i7jsjm575z -->|"⟨TLS? auth:?⟩ https"| proc_azaxwoxsua
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,78 @@
+%% L2 - routes
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: koa-knex-realworld"]
+    proc_246fie4auv(["POST /api/articles/{slug}/favorite handler"])
+    proc_75mlolruyp(["GET /api/tags handler"])
+    proc_7xnhlbuudz(["GET /api/articles handler"])
+    proc_e6zfvaap7v(["DELETE /api/articles/{slug} handler"])
+    proc_exzhb5p7a4(["GET /api/profiles/{username} handler"])
+    proc_gpmr5ic76n(["GET /api/articles/{slug} handler"])
+    proc_i5mxs7wkhz(["PUT /api/user handler"])
+    proc_kbn2ygwgkz(["POST /api/profiles/{username}/follow handler"])
+    proc_kcfhkwtx3q(["DELETE /api/articles/{slug}/comments/{comment} handler"])
+    proc_mgz5eiutgt(["DELETE /api/articles/{slug}/favorite handler"])
+    proc_oefcw4jlnn(["GET /api/articles/{slug}/comments handler"])
+    proc_qkpo7lkezd(["GET /api/user handler"])
+    proc_quv2qkzgf3(["POST /api/articles/{slug}/comments handler"])
+    proc_ssspejdw3d(["GET /api/articles/feed handler"])
+    proc_upanpps3by(["PUT /api/articles/{slug} handler"])
+    proc_vlr7xsf6sy(["POST /api/articles handler"])
+    proc_wavpgmutsg(["DELETE /api/profiles/{username}/follow handler"])
+    proc_zefwasl2zh(["POST /api/users handler"])
+    proc_znpabykvak(["POST /api/users/login handler"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_4knq4gwwpj[("Postgres: favorites")]
+  store_djzdz5kkua[("Postgres: articles_tags")]
+  store_th364fo75v[("Postgres: tags")]
+  store_tvae56uepz[("Postgres: users")]
+  store_yhtoa6pgwu[("Postgres: articles")]
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_246fie4auv
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_75mlolruyp
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_7xnhlbuudz
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_e6zfvaap7v
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_exzhb5p7a4
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_gpmr5ic76n
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_i5mxs7wkhz
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_kbn2ygwgkz
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_kcfhkwtx3q
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_mgz5eiutgt
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_oefcw4jlnn
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_qkpo7lkezd
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_quv2qkzgf3
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_ssspejdw3d
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_upanpps3by
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_vlr7xsf6sy
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_wavpgmutsg
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_zefwasl2zh
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_znpabykvak
+  proc_e6zfvaap7v -->|"⟨TLS? auth:?⟩ sql"| store_4knq4gwwpj
+  proc_e6zfvaap7v -->|"⟨TLS? auth:?⟩ sql"| store_djzdz5kkua
+  proc_e6zfvaap7v -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
+  proc_i5mxs7wkhz -->|"⟨TLS? auth:?⟩ sql"| store_tvae56uepz
+  proc_upanpps3by -->|"⟨TLS? auth:?⟩ sql"| store_djzdz5kkua
+  proc_upanpps3by -->|"⟨TLS? auth:?⟩ sql"| store_th364fo75v
+  proc_upanpps3by -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
+  proc_vlr7xsf6sy -->|"⟨TLS? auth:?⟩ sql"| store_djzdz5kkua
+  proc_vlr7xsf6sy -->|"⟨TLS? auth:?⟩ sql"| store_th364fo75v
+  proc_vlr7xsf6sy -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
+  proc_zefwasl2zh -->|"⟨TLS? auth:?⟩ sql"| store_tvae56uepz
+  store_4knq4gwwpj -->|"⟨TLS? auth:?⟩ sql"| proc_7xnhlbuudz
+  store_djzdz5kkua -->|"⟨TLS? auth:?⟩ sql"| proc_7xnhlbuudz
+  store_th364fo75v -->|"⟨TLS? auth:?⟩ sql"| proc_75mlolruyp
+  store_th364fo75v -->|"⟨TLS? auth:?⟩ sql"| proc_7xnhlbuudz
+  store_th364fo75v -->|"⟨TLS? auth:?⟩ sql"| proc_upanpps3by
+  store_th364fo75v -->|"⟨TLS? auth:?⟩ sql"| proc_vlr7xsf6sy
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql"| proc_7xnhlbuudz
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql"| proc_znpabykvak
+  store_yhtoa6pgwu -->|"⟨TLS? auth:?⟩ sql"| proc_7xnhlbuudz
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

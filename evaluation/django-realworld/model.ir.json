@@ -1,0 +1,3971 @@
+{
+  "version": "0.3",
+  "provenance": {
+    "tool_version": "0.6.0",
+    "commit": "29c9d42831fa0cfc5a4aa7561f674396eacf20a2",
+    "generated_from": "django-realworld",
+    "detectors": [
+      "config@0.5",
+      "py@0.5",
+      "synth@0.6.0"
+    ],
+    "scope": {
+      "include": [
+        "**"
+      ],
+      "exclude": [],
+      "depth": 2,
+      "out_of_scope_elements": []
+    },
+    "input_hashes": {
+      "conduit/apps/articles/models.py": "sha256:59101d4163bd1493ae0afb49af1a70ec3a0368bf457e77bbcbd1a9e117ff8be9",
+      "conduit/apps/articles/relations.py": "sha256:b0ed9db6fd6e90cde3ccf64d9c596f23d3ceaa916c9fdda56a9eae5a88dba572",
+      "conduit/apps/articles/serializers.py": "sha256:94a57ef604b65f93e182297dc0ddfa86deda72057f21beb8cae1415f6bab2bc4",
+      "conduit/apps/articles/urls.py": "sha256:e6f93f314eab98ebe438b1900bd3b4c626692cb61629c5e92957b5b1ed86e5f5",
+      "conduit/apps/articles/views.py": "sha256:925b4352745073771fa14c14ec5617004200fcef2003f7e7e8df5a04e9f083ff",
+      "conduit/apps/authentication/backends.py": "sha256:02416320ecd69afea6e2c4ba5904b6a4ec6975a5adfb9c1097461da73b8273eb",
+      "conduit/apps/authentication/models.py": "sha256:52a33ec3c597ca39ca87f3f7215f3cbbefd0d31396b1189f4f5d2c9de40b43f4",
+      "conduit/apps/authentication/serializers.py": "sha256:533d7da7ca403045575cffa117cc978e5e7fd8d9d6f813a1d805f8f5ce95414a",
+      "conduit/apps/authentication/signals.py": "sha256:b29e428a9c14845f08b95562a31edbf433d3135ad061e3690418f43c217bd9d8",
+      "conduit/apps/authentication/urls.py": "sha256:c26551558c77f58f9e4f585aec97f4ad3304f2d9623290519d8e8caf445e37c6",
+      "conduit/apps/authentication/views.py": "sha256:8895854da40e8bd4c1705d973287927610dbe15e3ed046c611b8b6d1b556a2b4",
+      "conduit/apps/profiles/models.py": "sha256:d3537ccd85a33ece85a7a054569a6ae6bd9dc30a6bb7f0d06994ed7b21dc8e22",
+      "conduit/apps/profiles/serializers.py": "sha256:5511072ab01d8650d59bc11c4afdfa3dd853cb19cc21579f27b09d1863d0b076",
+      "conduit/apps/profiles/urls.py": "sha256:afa5898a9e0a9703d17d276280d623ec571b7c50409be960ee0059db55213ea4",
+      "conduit/apps/profiles/views.py": "sha256:68d4c199ba883ad2e239e98a8946f466b6995130c75acbfba0c8ed3e4a1550e3",
+      "conduit/settings.py": "sha256:4adc87dfe8b915d370d18745b3b8f6f252ebd2a0f3920f68d12812fc7d312e5f",
+      "conduit/urls.py": "sha256:036472508a29750c8d14f4998246fbd184da724c3e9eb07d08523d2f41e4c276",
+      "requirements.txt": "sha256:8b9c67ceb78fd3988dad6c0dfa2a383b702e135a1d7714afed00794d324a07d1"
+    },
+    "path_prefix": "",
+    "repository_url": "https://github.com/gothinkster/django-realworld-example-app.git"
+  },
+  "processes": [
+    {
+      "id": "proc:2exdazxl3l",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/authentication/views.py",
+        "<class>",
+        "UserRetrieveUpdateAPIView"
+      ],
+      "origin": "observed",
+      "name": "GET|PATCH|PUT /api/user handler",
+      "level": 2,
+      "module": "conduit/apps/authentication/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/urls.py",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "py@0.5",
+          "content_hash": "sha256:36d39e4a33786a27dbda640ecf60fc51fac8310423f519317657ce63fc3c4cfd"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:33wzzzoyv2",
+      "identity": [
+        "process",
+        "module",
+        "conduit/apps/articles/relations.py"
+      ],
+      "origin": "observed",
+      "name": "relations",
+      "level": 2,
+      "module": "conduit/apps/articles/relations.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/relations.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:7048e473fee74bf4541a905699bb6687715781eaf64caf3a81eb5f9a871f8e34"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:4hynhrg5gc",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/articles/views.py",
+        "ArticleViewSet.list"
+      ],
+      "origin": "observed",
+      "name": "GET /api/articles handler",
+      "level": 2,
+      "module": "conduit/apps/articles/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:5qsca4arye",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/articles/views.py",
+        "ArticleViewSet.retrieve"
+      ],
+      "origin": "observed",
+      "name": "GET /api/articles/{pk} handler",
+      "level": 2,
+      "module": "conduit/apps/articles/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:bwai5ky2wd",
+      "identity": [
+        "process",
+        "module",
+        "conduit/apps/authentication/signals.py"
+      ],
+      "origin": "observed",
+      "name": "signals",
+      "level": 2,
+      "module": "conduit/apps/authentication/signals.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/signals.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:f31a2b3709403c44dc1d47ac9eafc3d411cd1b56e0fe9fa301a9e8bfb8df943f"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:c42pbenfdd",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/profiles/views.py",
+        "<class>",
+        "ProfileRetrieveAPIView"
+      ],
+      "origin": "observed",
+      "name": "GET /api/profiles/{username} handler",
+      "level": 2,
+      "module": "conduit/apps/profiles/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/urls.py",
+          "start_line": 6,
+          "end_line": 6,
+          "detector": "py@0.5",
+          "content_hash": "sha256:d92c5c0692ec5a31f49ef8895a9e40a98aaa9f60464fca78162ee23e56a1a1fb"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:d5xbsv7iap",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/articles/views.py",
+        "ArticleViewSet.create"
+      ],
+      "origin": "observed",
+      "name": "POST /api/articles handler",
+      "level": 2,
+      "module": "conduit/apps/articles/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:e5dupbg4ja",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/profiles/views.py",
+        "ProfileFollowAPIView.post"
+      ],
+      "origin": "observed",
+      "name": "POST /api/profiles/{username}/follow handler",
+      "level": 2,
+      "module": "conduit/apps/profiles/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/urls.py",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "py@0.5",
+          "content_hash": "sha256:7a39730dd61b7ec756a49f21eff762831fe01355e4397df83d24d6c7dd295852"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:gtjqsuifap",
+      "identity": [
+        "process",
+        "L1",
+        "conduit"
+      ],
+      "origin": "observed",
+      "name": "conduit",
+      "level": 1,
+      "module": "conduit",
+      "evidence": [
+        {
+          "path": "conduit/__init__.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:h4k4tm2sto",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/profiles/views.py",
+        "ProfileFollowAPIView.delete"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/profiles/{username}/follow handler",
+      "level": 2,
+      "module": "conduit/apps/profiles/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/urls.py",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "py@0.5",
+          "content_hash": "sha256:7a39730dd61b7ec756a49f21eff762831fe01355e4397df83d24d6c7dd295852"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:hi7cm7zwl7",
+      "identity": [
+        "process",
+        "module",
+        "conduit/apps/articles/views.py"
+      ],
+      "origin": "observed",
+      "name": "views (apps/articles)",
+      "level": 2,
+      "module": "conduit/apps/articles/views.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:008d94d607e3dd9c7db8cb76fd321e77658753479a44b4f2a57199645ad0700d"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:hmpub66zbg",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/articles/views.py",
+        "<class>",
+        "CommentsDestroyAPIView"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/articles/{article_slug}/comments/{comment_pk} handler",
+      "level": 2,
+      "module": "conduit/apps/articles/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 24,
+          "end_line": 24,
+          "detector": "py@0.5",
+          "content_hash": "sha256:25eccd1857af0594e554c7c4b904bb59823557ff68b91ff1ca0aaed784ef0f2c"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:jgzpnwagx6",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/authentication/views.py",
+        "RegistrationAPIView.post"
+      ],
+      "origin": "observed",
+      "name": "POST /api/users handler",
+      "level": 2,
+      "module": "conduit/apps/authentication/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/urls.py",
+          "start_line": 9,
+          "end_line": 9,
+          "detector": "py@0.5",
+          "content_hash": "sha256:64d6809c4c7177e2062ea81478fc574edcb03088f9ee4830bc7634c5acf38295"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:ouwl2rgwdq",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/authentication/views.py",
+        "LoginAPIView.post"
+      ],
+      "origin": "observed",
+      "name": "POST /api/users/login handler",
+      "level": 2,
+      "module": "conduit/apps/authentication/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/urls.py",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "py@0.5",
+          "content_hash": "sha256:667df51af47281f8b82adf92a332f3feb1d362a1d317f8099cc7d0b0082ce358"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:puzpe4bj26",
+      "identity": [
+        "process",
+        "module",
+        "conduit/apps/articles/serializers.py"
+      ],
+      "origin": "observed",
+      "name": "serializers (apps/articles)",
+      "level": 2,
+      "module": "conduit/apps/articles/serializers.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/serializers.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:7048e473fee74bf4541a905699bb6687715781eaf64caf3a81eb5f9a871f8e34"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:qfrmhnntgt",
+      "identity": [
+        "process",
+        "L1",
+        "."
+      ],
+      "origin": "observed",
+      "name": "django-realworld",
+      "level": 1,
+      "module": ".",
+      "evidence": [
+        {
+          "path": "manage.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:76ef2f289986e89e0d7b3370a0a13cb37b395b6d047b76858e6c310cbc49c458"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:r2kboxiksa",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/articles/views.py",
+        "<class>",
+        "TagListAPIView"
+      ],
+      "origin": "observed",
+      "name": "GET /api/tags handler",
+      "level": 2,
+      "module": "conduit/apps/articles/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "py@0.5",
+          "content_hash": "sha256:8b7864f84feb3c2aca1a4e7eed248758f2d9a5bed6e8e4ca0304147266bacc13"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:s47gxcq36p",
+      "identity": [
+        "process",
+        "module",
+        "conduit/apps/authentication/serializers.py"
+      ],
+      "origin": "observed",
+      "name": "serializers (apps/authentication)",
+      "level": 2,
+      "module": "conduit/apps/authentication/serializers.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/serializers.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:e8cbefa424ed740f0a2823e66f7efec9b08d3ad3cccf1bfccb3d73e238240506"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:tnarbi2eez",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/articles/views.py",
+        "ArticleViewSet.update"
+      ],
+      "origin": "observed",
+      "name": "PUT /api/articles/{pk} handler",
+      "level": 2,
+      "module": "conduit/apps/articles/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:tvior4wcwp",
+      "identity": [
+        "process",
+        "module",
+        "conduit/apps/authentication/backends.py"
+      ],
+      "origin": "observed",
+      "name": "backends",
+      "level": 2,
+      "module": "conduit/apps/authentication/backends.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/backends.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:7ea2b9744d6b2fc8259a3dac7359fc46f4f92f38ba22837aa4df15288fa9b68c"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:usxrzltcja",
+      "identity": [
+        "process",
+        "module",
+        "conduit/apps/profiles/views.py"
+      ],
+      "origin": "observed",
+      "name": "views (apps/profiles)",
+      "level": 2,
+      "module": "conduit/apps/profiles/views.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/views.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:2034fff454c3037b5b6df3d8d80955b89abab434417c2791b72f77ae1479dd01"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:vhlctughfd",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/articles/views.py",
+        "<class>",
+        "ArticlesFeedAPIView"
+      ],
+      "origin": "observed",
+      "name": "GET /api/articles/feed handler",
+      "level": 2,
+      "module": "conduit/apps/articles/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 16,
+          "end_line": 16,
+          "detector": "py@0.5",
+          "content_hash": "sha256:85cf64d0f09adc25d68a5d8d913ac2ae9caafc7bb00d5faaf3530ec3d346c9c6"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "django-realworld",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    },
+    {
+      "id": "proc:xyskhh4hzi",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/articles/views.py",
+        "ArticlesFavoriteAPIView.delete"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/articles/{article_slug}/favorite handler",
+      "level": 2,
+      "module": "conduit/apps/articles/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "py@0.5",
+          "content_hash": "sha256:64e082f50573d5e8cf0c1da1147fba716fc56dffe50b47e95d681dc52b5457fc"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:y4fxknsghq",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/articles/views.py",
+        "ArticlesFavoriteAPIView.post"
+      ],
+      "origin": "observed",
+      "name": "POST /api/articles/{article_slug}/favorite handler",
+      "level": 2,
+      "module": "conduit/apps/articles/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "py@0.5",
+          "content_hash": "sha256:64e082f50573d5e8cf0c1da1147fba716fc56dffe50b47e95d681dc52b5457fc"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:zwqt2n4ih5",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "conduit/apps/articles/views.py",
+        "<class>",
+        "CommentsListCreateAPIView"
+      ],
+      "origin": "observed",
+      "name": "GET|POST /api/articles/{article_slug}/comments handler",
+      "level": 2,
+      "module": "conduit/apps/articles/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "py@0.5",
+          "content_hash": "sha256:fbe840f239408f7184e8258c2788ad8978107ac61f01a65c65221ab8aed7bdb4"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    }
+  ],
+  "entities": [
+    {
+      "id": "ext:sga4qktkap",
+      "identity": [
+        "external",
+        "http-client",
+        "inbound"
+      ],
+      "origin": "observed",
+      "name": "HTTP client",
+      "kind": "system",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "py@0.5",
+          "content_hash": "sha256:8b7864f84feb3c2aca1a4e7eed248758f2d9a5bed6e8e4ca0304147266bacc13"
+        },
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        },
+        {
+          "path": "conduit/apps/authentication/urls.py",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "py@0.5",
+          "content_hash": "sha256:36d39e4a33786a27dbda640ecf60fc51fac8310423f519317657ce63fc3c4cfd"
+        }
+      ]
+    }
+  ],
+  "stores": [
+    {
+      "id": "store:hrm3edzn54",
+      "identity": [
+        "store",
+        "sqlite",
+        "articles_comment"
+      ],
+      "origin": "observed",
+      "name": "SQLite: articles_comment",
+      "technology": "sqlite",
+      "logical_name": "articles_comment",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/models.py",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "py@0.5",
+          "content_hash": "sha256:82111a7b534b52ddc600fda697a6a93df857c50eb08bae9db33fb6f73719249d"
+        },
+        {
+          "path": "conduit/apps/articles/serializers.py",
+          "start_line": 97,
+          "end_line": 97,
+          "detector": "py@0.5",
+          "content_hash": "sha256:f267b1d266206fb520a1cba7fb1a038f16b9cf436d39fa86d63c833d2002016d"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 113,
+          "end_line": 113,
+          "detector": "py@0.5",
+          "content_hash": "sha256:e182e8ca5679eebd2194ae09ad04401fd3e92fa1e4d5e9aac912b6f7f6c1e166"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 147,
+          "end_line": 147,
+          "detector": "py@0.5",
+          "content_hash": "sha256:5a136e6b06221a366c60376d9e184d5d60ba03d848cfdd0bb119503ff23c2f9f"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 151,
+          "end_line": 151,
+          "detector": "py@0.5",
+          "content_hash": "sha256:35d2d0bb0c2c58552eb34e96f5535a8ff8e8666233fa0b16067300e3d9f577e5"
+        }
+      ]
+    },
+    {
+      "id": "store:p5paxv5bh3",
+      "identity": [
+        "store",
+        "sqlite",
+        "profiles_profile"
+      ],
+      "origin": "observed",
+      "name": "SQLite: profiles_profile",
+      "technology": "sqlite",
+      "logical_name": "profiles_profile",
+      "data_classes": [
+        "pii"
+      ],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/models.py",
+          "start_line": 6,
+          "end_line": 6,
+          "detector": "py@0.5",
+          "content_hash": "sha256:3a7affd0a0d124c8f9d44da7e839ff19c98aa8b80e4b5f12f25f238fbbf1ed79"
+        },
+        {
+          "path": "conduit/apps/authentication/signals.py",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "py@0.5",
+          "content_hash": "sha256:dd307af3b0e54095a2358522f52861af2d1db7b7945237dbb686f4cd10189a91"
+        },
+        {
+          "path": "conduit/apps/profiles/views.py",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "py@0.5",
+          "content_hash": "sha256:5406336c36054803c759f8002d65815f420f89e9f7bf15ccc3e00283e4b73a4c"
+        },
+        {
+          "path": "conduit/apps/profiles/views.py",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "py@0.5",
+          "content_hash": "sha256:56037ebb19ecf422f7a5d50a7785d344e37afa52a1456ccac4075647c5b95bb9"
+        },
+        {
+          "path": "conduit/apps/profiles/views.py",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "py@0.5",
+          "content_hash": "sha256:56037ebb19ecf422f7a5d50a7785d344e37afa52a1456ccac4075647c5b95bb9"
+        }
+      ]
+    },
+    {
+      "id": "store:vkcz6qda64",
+      "identity": [
+        "store",
+        "sqlite",
+        "articles_article"
+      ],
+      "origin": "observed",
+      "name": "SQLite: articles_article",
+      "technology": "sqlite",
+      "logical_name": "articles_article",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/models.py",
+          "start_line": 6,
+          "end_line": 6,
+          "detector": "py@0.5",
+          "content_hash": "sha256:2e88d583f1b4e2c6cad6ced58a15d390e7945745334e5d925b74a421f157e26d"
+        },
+        {
+          "path": "conduit/apps/articles/serializers.py",
+          "start_line": 49,
+          "end_line": 49,
+          "detector": "py@0.5",
+          "content_hash": "sha256:88f6c484671b3332e6c519746f19fb60a33f589d3abf78fac35bcd9c2b67876f"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:9e6aac053385207d71681b0990280a42a0c40517ff0446784cb5c7ed07a3c1df"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 133,
+          "end_line": 133,
+          "detector": "py@0.5",
+          "content_hash": "sha256:9f36d7f2ab0139c329b0cdc2d0f0fc5abc438c9bb7ec48f66f43d593ee38e46f"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 170,
+          "end_line": 170,
+          "detector": "py@0.5",
+          "content_hash": "sha256:0898df500a1deec0f06545c27d3ee2fbc4b2c2df0935f419f03cea6e4b697be2"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 185,
+          "end_line": 185,
+          "detector": "py@0.5",
+          "content_hash": "sha256:0898df500a1deec0f06545c27d3ee2fbc4b2c2df0935f419f03cea6e4b697be2"
+        }
+      ]
+    },
+    {
+      "id": "store:wiv72wsmmb",
+      "identity": [
+        "store",
+        "sqlite",
+        "authentication_user"
+      ],
+      "origin": "observed",
+      "name": "SQLite: authentication_user",
+      "technology": "sqlite",
+      "logical_name": "authentication_user",
+      "data_classes": [
+        "pii"
+      ],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/models.py",
+          "start_line": 56,
+          "end_line": 56,
+          "detector": "py@0.5",
+          "content_hash": "sha256:e3c88b16e30ca9005e0c7d49b2991e918c396cbf490e97f1b994dde35d1369ad"
+        },
+        {
+          "path": "conduit/apps/authentication/backends.py",
+          "start_line": 84,
+          "end_line": 84,
+          "detector": "py@0.5",
+          "content_hash": "sha256:db3a2e0279a08c8f13f02df14971bd6539c0830a73f62ba4f4b82bd0cdd35c76"
+        },
+        {
+          "path": "conduit/apps/authentication/serializers.py",
+          "start_line": 33,
+          "end_line": 33,
+          "detector": "py@0.5",
+          "content_hash": "sha256:710510fe3cf491b4187d53c3d521c13c0f0c9bc335d0b326dce82850b05b5877"
+        }
+      ]
+    },
+    {
+      "id": "store:xtmonnto7q",
+      "identity": [
+        "store",
+        "sqlite",
+        "articles_tag"
+      ],
+      "origin": "observed",
+      "name": "SQLite: articles_tag",
+      "technology": "sqlite",
+      "logical_name": "articles_tag",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/models.py",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "py@0.5",
+          "content_hash": "sha256:2ad5bf0fbc29482f3eedbf6ccf1d3806b7272cfae3aa6df1f9c2c40035af544a"
+        },
+        {
+          "path": "conduit/apps/articles/relations.py",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "py@0.5",
+          "content_hash": "sha256:d6b3839a679b14fee675087f83e3089fe5fb5044fb257decc07fe2772274f748"
+        },
+        {
+          "path": "conduit/apps/articles/relations.py",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "py@0.5",
+          "content_hash": "sha256:80a7d867fe58b1ffd2b5574394534ffe7a07a2cc2ee0a3896543181678526085"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 197,
+          "end_line": 197,
+          "detector": "py@0.5",
+          "content_hash": "sha256:173e811386fcd8b6bbcf1ed8ab3715685d66e231fc443b020a3600cb539df98f"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "bnd:rfirrtwvda",
+      "identity": [
+        "boundary",
+        "repository"
+      ],
+      "origin": "inferred",
+      "confidence": 0.5,
+      "rationale": "no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary",
+      "name": "repository: django-realworld",
+      "kind": "repository",
+      "contains": [
+        "proc:2exdazxl3l",
+        "proc:33wzzzoyv2",
+        "proc:4hynhrg5gc",
+        "proc:5qsca4arye",
+        "proc:bwai5ky2wd",
+        "proc:c42pbenfdd",
+        "proc:d5xbsv7iap",
+        "proc:e5dupbg4ja",
+        "proc:gtjqsuifap",
+        "proc:h4k4tm2sto",
+        "proc:hi7cm7zwl7",
+        "proc:hmpub66zbg",
+        "proc:jgzpnwagx6",
+        "proc:ouwl2rgwdq",
+        "proc:puzpe4bj26",
+        "proc:qfrmhnntgt",
+        "proc:r2kboxiksa",
+        "proc:s47gxcq36p",
+        "proc:tnarbi2eez",
+        "proc:tvior4wcwp",
+        "proc:usxrzltcja",
+        "proc:vhlctughfd",
+        "proc:x2wt4ta5i7",
+        "proc:xyskhh4hzi",
+        "proc:y4fxknsghq",
+        "proc:zwqt2n4ih5"
+      ],
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow:3a4teoaq6x",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:5qsca4arye",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:5qsca4arye",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api/articles/{pk}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ]
+    },
+    {
+      "id": "flow:3kk7yp4miq",
+      "identity": [
+        "flow",
+        "proc:33wzzzoyv2",
+        "store:xtmonnto7q",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:33wzzzoyv2",
+      "target": "store:xtmonnto7q",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "objects.get_or_create",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/relations.py",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "py@0.5",
+          "content_hash": "sha256:80a7d867fe58b1ffd2b5574394534ffe7a07a2cc2ee0a3896543181678526085"
+        }
+      ]
+    },
+    {
+      "id": "flow:4m3g6w3jla",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:tnarbi2eez",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:tnarbi2eez",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "PUT /api/articles/{pk}",
+      "payload": {
+        "schema_ref": "sch:3xmqq3tl7p",
+        "name": "request fields (ArticleViewSet.update)",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qoutpmjmdo"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ]
+    },
+    {
+      "id": "flow:5kmjws4saa",
+      "identity": [
+        "flow",
+        "store:p5paxv5bh3",
+        "proc:usxrzltcja",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:p5paxv5bh3",
+      "target": "proc:usxrzltcja",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "objects.select_related",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/views.py",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "py@0.5",
+          "content_hash": "sha256:5406336c36054803c759f8002d65815f420f89e9f7bf15ccc3e00283e4b73a4c"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: profiles_profile record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:6yeuuxnvc6",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:jgzpnwagx6",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:jgzpnwagx6",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /api/users",
+      "payload": {
+        "schema_ref": "sch:womoo3ce5t",
+        "name": "request fields (RegistrationAPIView.post)",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/urls.py",
+          "start_line": 9,
+          "end_line": 9,
+          "detector": "py@0.5",
+          "content_hash": "sha256:64d6809c4c7177e2062ea81478fc574edcb03088f9ee4830bc7634c5acf38295"
+        }
+      ]
+    },
+    {
+      "id": "flow:aor5sgvdbi",
+      "identity": [
+        "flow",
+        "proc:bwai5ky2wd",
+        "store:p5paxv5bh3",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:bwai5ky2wd",
+      "target": "store:p5paxv5bh3",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "objects.create",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/signals.py",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "py@0.5",
+          "content_hash": "sha256:dd307af3b0e54095a2358522f52861af2d1db7b7945237dbb686f4cd10189a91"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: profiles_profile record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:arlvgdbdbz",
+      "identity": [
+        "flow",
+        "store:vkcz6qda64",
+        "proc:y4fxknsghq",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:vkcz6qda64",
+      "target": "proc:y4fxknsghq",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "objects.get",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 185,
+          "end_line": 185,
+          "detector": "py@0.5",
+          "content_hash": "sha256:0898df500a1deec0f06545c27d3ee2fbc4b2c2df0935f419f03cea6e4b697be2"
+        }
+      ]
+    },
+    {
+      "id": "flow:cgemenavxm",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:r2kboxiksa",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:r2kboxiksa",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api/tags",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "py@0.5",
+          "content_hash": "sha256:8b7864f84feb3c2aca1a4e7eed248758f2d9a5bed6e8e4ca0304147266bacc13"
+        }
+      ]
+    },
+    {
+      "id": "flow:cvcu45v3vk",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:tvior4wcwp",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:tvior4wcwp",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "objects.get",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/backends.py",
+          "start_line": 84,
+          "end_line": 84,
+          "detector": "py@0.5",
+          "content_hash": "sha256:db3a2e0279a08c8f13f02df14971bd6539c0830a73f62ba4f4b82bd0cdd35c76"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:dh7wtb7dcc",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:y4fxknsghq",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:y4fxknsghq",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "POST /api/articles/{article_slug}/favorite",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:k5eptjmcdi"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "py@0.5",
+          "content_hash": "sha256:64e082f50573d5e8cf0c1da1147fba716fc56dffe50b47e95d681dc52b5457fc"
+        }
+      ]
+    },
+    {
+      "id": "flow:efzabeekwh",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:2exdazxl3l",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:2exdazxl3l",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /api/user",
+      "payload": {
+        "schema_ref": "sch:dtk3w2tlyi",
+        "name": "request fields (UserRetrieveUpdateAPIView.update)",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:xhkrwx63kz"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/urls.py",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "py@0.5",
+          "content_hash": "sha256:36d39e4a33786a27dbda640ecf60fc51fac8310423f519317657ce63fc3c4cfd"
+        }
+      ]
+    },
+    {
+      "id": "flow:eoa7tdcx6l",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:hmpub66zbg",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:hmpub66zbg",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/articles/{article_slug}/comments/{comment_pk}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qoutpmjmdo"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 24,
+          "end_line": 24,
+          "detector": "py@0.5",
+          "content_hash": "sha256:25eccd1857af0594e554c7c4b904bb59823557ff68b91ff1ca0aaed784ef0f2c"
+        }
+      ]
+    },
+    {
+      "id": "flow:g2rkw3kybl",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:vhlctughfd",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:vhlctughfd",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /api/articles/feed",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:k5eptjmcdi"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 16,
+          "end_line": 16,
+          "detector": "py@0.5",
+          "content_hash": "sha256:85cf64d0f09adc25d68a5d8d913ac2ae9caafc7bb00d5faaf3530ec3d346c9c6"
+        }
+      ]
+    },
+    {
+      "id": "flow:gherojvsdq",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:zwqt2n4ih5",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:zwqt2n4ih5",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /api/articles/{article_slug}/comments",
+      "payload": {
+        "schema_ref": "sch:g5sfzcisvg",
+        "name": "request fields (CommentsListCreateAPIView.create)",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qoutpmjmdo"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "py@0.5",
+          "content_hash": "sha256:fbe840f239408f7184e8258c2788ad8978107ac61f01a65c65221ab8aed7bdb4"
+        }
+      ]
+    },
+    {
+      "id": "flow:jmxoj2kcai",
+      "identity": [
+        "flow",
+        "store:hrm3edzn54",
+        "proc:hi7cm7zwl7",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:hrm3edzn54",
+      "target": "proc:hi7cm7zwl7",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "objects.all",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 113,
+          "end_line": 113,
+          "detector": "py@0.5",
+          "content_hash": "sha256:e182e8ca5679eebd2194ae09ad04401fd3e92fa1e4d5e9aac912b6f7f6c1e166"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 147,
+          "end_line": 147,
+          "detector": "py@0.5",
+          "content_hash": "sha256:5a136e6b06221a366c60376d9e184d5d60ba03d848cfdd0bb119503ff23c2f9f"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 151,
+          "end_line": 151,
+          "detector": "py@0.5",
+          "content_hash": "sha256:35d2d0bb0c2c58552eb34e96f5535a8ff8e8666233fa0b16067300e3d9f577e5"
+        }
+      ]
+    },
+    {
+      "id": "flow:kem7x2p4mc",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:xyskhh4hzi",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:xyskhh4hzi",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/articles/{article_slug}/favorite",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:k5eptjmcdi"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "py@0.5",
+          "content_hash": "sha256:64e082f50573d5e8cf0c1da1147fba716fc56dffe50b47e95d681dc52b5457fc"
+        }
+      ]
+    },
+    {
+      "id": "flow:lzlyepxyix",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:e5dupbg4ja",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:e5dupbg4ja",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "POST /api/profiles/{username}/follow",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:7wqfb46zvk"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/urls.py",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "py@0.5",
+          "content_hash": "sha256:7a39730dd61b7ec756a49f21eff762831fe01355e4397df83d24d6c7dd295852"
+        }
+      ]
+    },
+    {
+      "id": "flow:m4fse5hcqc",
+      "identity": [
+        "flow",
+        "proc:puzpe4bj26",
+        "store:hrm3edzn54",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:puzpe4bj26",
+      "target": "store:hrm3edzn54",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "objects.create",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/serializers.py",
+          "start_line": 97,
+          "end_line": 97,
+          "detector": "py@0.5",
+          "content_hash": "sha256:f267b1d266206fb520a1cba7fb1a038f16b9cf436d39fa86d63c833d2002016d"
+        }
+      ]
+    },
+    {
+      "id": "flow:mptmvvzeye",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:ouwl2rgwdq",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:ouwl2rgwdq",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /api/users/login",
+      "payload": {
+        "schema_ref": "sch:b73dh5nrmc",
+        "name": "request fields (LoginAPIView.post)",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/urls.py",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "py@0.5",
+          "content_hash": "sha256:667df51af47281f8b82adf92a332f3feb1d362a1d317f8099cc7d0b0082ce358"
+        }
+      ]
+    },
+    {
+      "id": "flow:qcy25jh7ct",
+      "identity": [
+        "flow",
+        "store:p5paxv5bh3",
+        "proc:h4k4tm2sto",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:p5paxv5bh3",
+      "target": "proc:h4k4tm2sto",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "objects.get",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/views.py",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "py@0.5",
+          "content_hash": "sha256:56037ebb19ecf422f7a5d50a7785d344e37afa52a1456ccac4075647c5b95bb9"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: profiles_profile record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:rr4iiv64qz",
+      "identity": [
+        "flow",
+        "store:vkcz6qda64",
+        "proc:xyskhh4hzi",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:vkcz6qda64",
+      "target": "proc:xyskhh4hzi",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "objects.get",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 170,
+          "end_line": 170,
+          "detector": "py@0.5",
+          "content_hash": "sha256:0898df500a1deec0f06545c27d3ee2fbc4b2c2df0935f419f03cea6e4b697be2"
+        }
+      ]
+    },
+    {
+      "id": "flow:s7qfvl57nz",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:d5xbsv7iap",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:d5xbsv7iap",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "POST /api/articles",
+      "payload": {
+        "schema_ref": "sch:py5huyoeph",
+        "name": "request fields (ArticleViewSet.create)",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qoutpmjmdo"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ]
+    },
+    {
+      "id": "flow:segttfiypa",
+      "identity": [
+        "flow",
+        "store:p5paxv5bh3",
+        "proc:e5dupbg4ja",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:p5paxv5bh3",
+      "target": "proc:e5dupbg4ja",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "objects.get",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/views.py",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "py@0.5",
+          "content_hash": "sha256:56037ebb19ecf422f7a5d50a7785d344e37afa52a1456ccac4075647c5b95bb9"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: profiles_profile record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:so2cdhqal5",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:c42pbenfdd",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:c42pbenfdd",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api/profiles/{username}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/urls.py",
+          "start_line": 6,
+          "end_line": 6,
+          "detector": "py@0.5",
+          "content_hash": "sha256:d92c5c0692ec5a31f49ef8895a9e40a98aaa9f60464fca78162ee23e56a1a1fb"
+        }
+      ]
+    },
+    {
+      "id": "flow:tn5iggkzn7",
+      "identity": [
+        "flow",
+        "store:vkcz6qda64",
+        "proc:hi7cm7zwl7",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:vkcz6qda64",
+      "target": "proc:hi7cm7zwl7",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "objects.all",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:9e6aac053385207d71681b0990280a42a0c40517ff0446784cb5c7ed07a3c1df"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 133,
+          "end_line": 133,
+          "detector": "py@0.5",
+          "content_hash": "sha256:9f36d7f2ab0139c329b0cdc2d0f0fc5abc438c9bb7ec48f66f43d593ee38e46f"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 213,
+          "end_line": 213,
+          "detector": "py@0.5",
+          "content_hash": "sha256:d8582feed621cbc94be9ef10e595859bedc66a9828ae21747e81649e1c74b338"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 218,
+          "end_line": 218,
+          "detector": "py@0.5",
+          "content_hash": "sha256:2e6a774b1294c8a1893bdd438525a62fcb275539d3c85e82549e15384c4117de"
+        }
+      ]
+    },
+    {
+      "id": "flow:va3gpeilwc",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:4hynhrg5gc",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:4hynhrg5gc",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api/articles",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ]
+    },
+    {
+      "id": "flow:w4os5fbi22",
+      "identity": [
+        "flow",
+        "proc:puzpe4bj26",
+        "proc:33wzzzoyv2",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:puzpe4bj26",
+      "target": "proc:33wzzzoyv2",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "uses TagRelatedField",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/serializers.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:7048e473fee74bf4541a905699bb6687715781eaf64caf3a81eb5f9a871f8e34"
+        }
+      ]
+    },
+    {
+      "id": "flow:wlp5cg3mpn",
+      "identity": [
+        "flow",
+        "proc:puzpe4bj26",
+        "store:vkcz6qda64",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:puzpe4bj26",
+      "target": "store:vkcz6qda64",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "objects.create",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/serializers.py",
+          "start_line": 49,
+          "end_line": 49,
+          "detector": "py@0.5",
+          "content_hash": "sha256:88f6c484671b3332e6c519746f19fb60a33f589d3abf78fac35bcd9c2b67876f"
+        }
+      ]
+    },
+    {
+      "id": "flow:xihlhaa55v",
+      "identity": [
+        "flow",
+        "store:xtmonnto7q",
+        "proc:33wzzzoyv2",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:xtmonnto7q",
+      "target": "proc:33wzzzoyv2",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "objects.all",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/relations.py",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "py@0.5",
+          "content_hash": "sha256:d6b3839a679b14fee675087f83e3089fe5fb5044fb257decc07fe2772274f748"
+        }
+      ]
+    },
+    {
+      "id": "flow:xwbx7yrptv",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:s47gxcq36p",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:s47gxcq36p",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "objects.create_user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/serializers.py",
+          "start_line": 33,
+          "end_line": 33,
+          "detector": "py@0.5",
+          "content_hash": "sha256:710510fe3cf491b4187d53c3d521c13c0f0c9bc335d0b326dce82850b05b5877"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:zdrafqvhqg",
+      "identity": [
+        "flow",
+        "store:xtmonnto7q",
+        "proc:hi7cm7zwl7",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:xtmonnto7q",
+      "target": "proc:hi7cm7zwl7",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "objects.all",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 197,
+          "end_line": 197,
+          "detector": "py@0.5",
+          "content_hash": "sha256:173e811386fcd8b6bbcf1ed8ab3715685d66e231fc443b020a3600cb539df98f"
+        }
+      ]
+    },
+    {
+      "id": "flow:zfosn7obhl",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:h4k4tm2sto",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:h4k4tm2sto",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/profiles/{username}/follow",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:7wqfb46zvk"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/urls.py",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "py@0.5",
+          "content_hash": "sha256:7a39730dd61b7ec756a49f21eff762831fe01355e4397df83d24d6c7dd295852"
+        }
+      ]
+    }
+  ],
+  "entry_points": [
+    {
+      "id": "ep:2jyt2tdcor",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/tags",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:r2kboxiksa",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/tags",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:r2kboxiksa"
+      ],
+      "reaches": [
+        "store:vkcz6qda64",
+        "store:xtmonnto7q"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "py@0.5",
+          "content_hash": "sha256:8b7864f84feb3c2aca1a4e7eed248758f2d9a5bed6e8e4ca0304147266bacc13"
+        }
+      ]
+    },
+    {
+      "id": "ep:2xxuejqrbb",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/articles",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:4hynhrg5gc",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/articles",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:4hynhrg5gc"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ]
+    },
+    {
+      "id": "ep:5w67ocsdhh",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/user",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:2exdazxl3l",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/user",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:xhkrwx63kz"
+      ],
+      "call_chain": [
+        "proc:2exdazxl3l"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/urls.py",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "py@0.5",
+          "content_hash": "sha256:36d39e4a33786a27dbda640ecf60fc51fac8310423f519317657ce63fc3c4cfd"
+        }
+      ]
+    },
+    {
+      "id": "ep:al3ovfgwzc",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/users/login",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:ouwl2rgwdq",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/users/login",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:ouwl2rgwdq"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/urls.py",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "py@0.5",
+          "content_hash": "sha256:667df51af47281f8b82adf92a332f3feb1d362a1d317f8099cc7d0b0082ce358"
+        }
+      ]
+    },
+    {
+      "id": "ep:crwje4ggj5",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/api/articles/{article_slug}/favorite",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:xyskhh4hzi",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/api/articles/{article_slug}/favorite",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:k5eptjmcdi"
+      ],
+      "call_chain": [
+        "proc:xyskhh4hzi"
+      ],
+      "reaches": [
+        "store:vkcz6qda64"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "py@0.5",
+          "content_hash": "sha256:64e082f50573d5e8cf0c1da1147fba716fc56dffe50b47e95d681dc52b5457fc"
+        }
+      ]
+    },
+    {
+      "id": "ep:ctgskx4vmx",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/articles/{article_slug}/favorite",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:y4fxknsghq",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/articles/{article_slug}/favorite",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:k5eptjmcdi"
+      ],
+      "call_chain": [
+        "proc:y4fxknsghq"
+      ],
+      "reaches": [
+        "store:vkcz6qda64"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "py@0.5",
+          "content_hash": "sha256:64e082f50573d5e8cf0c1da1147fba716fc56dffe50b47e95d681dc52b5457fc"
+        }
+      ]
+    },
+    {
+      "id": "ep:cyjnoo2him",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/profiles/{username}/follow",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:e5dupbg4ja",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/profiles/{username}/follow",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:7wqfb46zvk"
+      ],
+      "call_chain": [
+        "proc:e5dupbg4ja"
+      ],
+      "reaches": [
+        "store:p5paxv5bh3"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/urls.py",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "py@0.5",
+          "content_hash": "sha256:7a39730dd61b7ec756a49f21eff762831fe01355e4397df83d24d6c7dd295852"
+        }
+      ]
+    },
+    {
+      "id": "ep:dzaajcoaj5",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/articles/{article_slug}/comments",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:zwqt2n4ih5",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/articles/{article_slug}/comments",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qoutpmjmdo"
+      ],
+      "call_chain": [
+        "proc:zwqt2n4ih5"
+      ],
+      "reaches": [
+        "store:hrm3edzn54",
+        "store:vkcz6qda64"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "py@0.5",
+          "content_hash": "sha256:fbe840f239408f7184e8258c2788ad8978107ac61f01a65c65221ab8aed7bdb4"
+        }
+      ]
+    },
+    {
+      "id": "ep:elw44m5kgr",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/articles/{pk}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:5qsca4arye",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/articles/{pk}",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:5qsca4arye"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ]
+    },
+    {
+      "id": "ep:exifealhqd",
+      "identity": [
+        "entry_point",
+        "http",
+        "PATCH",
+        "/api/user",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:2exdazxl3l",
+      "protocol": "http",
+      "method": "PATCH",
+      "path": "/api/user",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:xhkrwx63kz"
+      ],
+      "call_chain": [
+        "proc:2exdazxl3l"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/urls.py",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "py@0.5",
+          "content_hash": "sha256:36d39e4a33786a27dbda640ecf60fc51fac8310423f519317657ce63fc3c4cfd"
+        }
+      ]
+    },
+    {
+      "id": "ep:jn7ylv2ipt",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/profiles/{username}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:c42pbenfdd",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/profiles/{username}",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:c42pbenfdd"
+      ],
+      "reaches": [
+        "store:p5paxv5bh3"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/urls.py",
+          "start_line": 6,
+          "end_line": 6,
+          "detector": "py@0.5",
+          "content_hash": "sha256:d92c5c0692ec5a31f49ef8895a9e40a98aaa9f60464fca78162ee23e56a1a1fb"
+        }
+      ]
+    },
+    {
+      "id": "ep:kky32qvqnk",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/articles/{article_slug}/comments",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:zwqt2n4ih5",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/articles/{article_slug}/comments",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:zwqt2n4ih5"
+      ],
+      "reaches": [
+        "store:hrm3edzn54",
+        "store:vkcz6qda64"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "py@0.5",
+          "content_hash": "sha256:fbe840f239408f7184e8258c2788ad8978107ac61f01a65c65221ab8aed7bdb4"
+        }
+      ]
+    },
+    {
+      "id": "ep:pz3ue524ib",
+      "identity": [
+        "entry_point",
+        "http",
+        "PUT",
+        "/api/user",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:2exdazxl3l",
+      "protocol": "http",
+      "method": "PUT",
+      "path": "/api/user",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:xhkrwx63kz"
+      ],
+      "call_chain": [
+        "proc:2exdazxl3l"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/urls.py",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "py@0.5",
+          "content_hash": "sha256:36d39e4a33786a27dbda640ecf60fc51fac8310423f519317657ce63fc3c4cfd"
+        }
+      ]
+    },
+    {
+      "id": "ep:q3seby6kep",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/api/articles/{article_slug}/comments/{comment_pk}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:hmpub66zbg",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/api/articles/{article_slug}/comments/{comment_pk}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qoutpmjmdo"
+      ],
+      "call_chain": [
+        "proc:hmpub66zbg"
+      ],
+      "reaches": [
+        "store:hrm3edzn54"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 24,
+          "end_line": 24,
+          "detector": "py@0.5",
+          "content_hash": "sha256:25eccd1857af0594e554c7c4b904bb59823557ff68b91ff1ca0aaed784ef0f2c"
+        }
+      ]
+    },
+    {
+      "id": "ep:qvdee2tne6",
+      "identity": [
+        "entry_point",
+        "http",
+        "PUT",
+        "/api/articles/{pk}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:tnarbi2eez",
+      "protocol": "http",
+      "method": "PUT",
+      "path": "/api/articles/{pk}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qoutpmjmdo"
+      ],
+      "call_chain": [
+        "proc:tnarbi2eez"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ]
+    },
+    {
+      "id": "ep:s45224sx5a",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/articles",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:d5xbsv7iap",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/articles",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qoutpmjmdo"
+      ],
+      "call_chain": [
+        "proc:d5xbsv7iap"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ]
+    },
+    {
+      "id": "ep:wmwvfjquhj",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/api/profiles/{username}/follow",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:h4k4tm2sto",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/api/profiles/{username}/follow",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:7wqfb46zvk"
+      ],
+      "call_chain": [
+        "proc:h4k4tm2sto"
+      ],
+      "reaches": [
+        "store:p5paxv5bh3"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/urls.py",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "py@0.5",
+          "content_hash": "sha256:7a39730dd61b7ec756a49f21eff762831fe01355e4397df83d24d6c7dd295852"
+        }
+      ]
+    },
+    {
+      "id": "ep:xdkawybe2a",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/users",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:jgzpnwagx6",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/users",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:jgzpnwagx6"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/urls.py",
+          "start_line": 9,
+          "end_line": 9,
+          "detector": "py@0.5",
+          "content_hash": "sha256:64d6809c4c7177e2062ea81478fc574edcb03088f9ee4830bc7634c5acf38295"
+        }
+      ]
+    },
+    {
+      "id": "ep:yuab26ezyk",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/articles/feed",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:vhlctughfd",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/articles/feed",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:k5eptjmcdi"
+      ],
+      "call_chain": [
+        "proc:vhlctughfd"
+      ],
+      "reaches": [
+        "store:vkcz6qda64"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 16,
+          "end_line": 16,
+          "detector": "py@0.5",
+          "content_hash": "sha256:85cf64d0f09adc25d68a5d8d913ac2ae9caafc7bb00d5faaf3530ec3d346c9c6"
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "ctl:7wqfb46zvk",
+      "identity": [
+        "control",
+        "authn",
+        "conduit/apps/profiles/views.py",
+        "IsAuthenticated"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "IsAuthenticated",
+      "scope": "route",
+      "applies_to": [
+        "ep:cyjnoo2him",
+        "ep:wmwvfjquhj"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/views.py",
+          "start_line": 35,
+          "end_line": 35,
+          "detector": "py@0.5",
+          "content_hash": "sha256:c0497ac136ce11a0080e9f83c06b1c9e4e276a18a291e47919ab0b3ec44b2152"
+        }
+      ]
+    },
+    {
+      "id": "ctl:k5eptjmcdi",
+      "identity": [
+        "control",
+        "authn",
+        "conduit/apps/articles/views.py",
+        "IsAuthenticated"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "IsAuthenticated",
+      "scope": "route",
+      "applies_to": [
+        "ep:crwje4ggj5",
+        "ep:ctgskx4vmx",
+        "ep:yuab26ezyk"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 212,
+          "end_line": 212,
+          "detector": "py@0.5",
+          "content_hash": "sha256:c0497ac136ce11a0080e9f83c06b1c9e4e276a18a291e47919ab0b3ec44b2152"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 161,
+          "end_line": 161,
+          "detector": "py@0.5",
+          "content_hash": "sha256:c0497ac136ce11a0080e9f83c06b1c9e4e276a18a291e47919ab0b3ec44b2152"
+        }
+      ]
+    },
+    {
+      "id": "ctl:qoutpmjmdo",
+      "identity": [
+        "control",
+        "authn",
+        "conduit/apps/articles/views.py",
+        "IsAuthenticatedOrReadOnly"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "IsAuthenticatedOrReadOnly",
+      "scope": "route",
+      "applies_to": [
+        "ep:dzaajcoaj5",
+        "ep:q3seby6kep",
+        "ep:qvdee2tne6",
+        "ep:s45224sx5a"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "py@0.5",
+          "content_hash": "sha256:3d01edecc8d3748f467401bb8b8e122b2ab051b9e17512eed7ff9ba72c1d4dce"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 112,
+          "end_line": 112,
+          "detector": "py@0.5",
+          "content_hash": "sha256:3d01edecc8d3748f467401bb8b8e122b2ab051b9e17512eed7ff9ba72c1d4dce"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 146,
+          "end_line": 146,
+          "detector": "py@0.5",
+          "content_hash": "sha256:3d01edecc8d3748f467401bb8b8e122b2ab051b9e17512eed7ff9ba72c1d4dce"
+        }
+      ]
+    },
+    {
+      "id": "ctl:xhkrwx63kz",
+      "identity": [
+        "control",
+        "authn",
+        "conduit/apps/authentication/views.py",
+        "IsAuthenticated"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "IsAuthenticated",
+      "scope": "route",
+      "applies_to": [
+        "ep:5w67ocsdhh",
+        "ep:exifealhqd",
+        "ep:pz3ue524ib"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/views.py",
+          "start_line": 51,
+          "end_line": 51,
+          "detector": "py@0.5",
+          "content_hash": "sha256:c0497ac136ce11a0080e9f83c06b1c9e4e276a18a291e47919ab0b3ec44b2152"
+        }
+      ]
+    }
+  ],
+  "weaknesses": [
+    {
+      "id": "wk:3spemiqrx5",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:2xxuejqrbb"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /api/articles",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:2xxuejqrbb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ]
+    },
+    {
+      "id": "wk:62jrodvhoj",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:al3ovfgwzc"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /api/users/login",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:al3ovfgwzc"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/urls.py",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "py@0.5",
+          "content_hash": "sha256:667df51af47281f8b82adf92a332f3feb1d362a1d317f8099cc7d0b0082ce358"
+        }
+      ]
+    },
+    {
+      "id": "wk:b3yoy5t43h",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:2jyt2tdcor"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /api/tags",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:2jyt2tdcor"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "py@0.5",
+          "content_hash": "sha256:8b7864f84feb3c2aca1a4e7eed248758f2d9a5bed6e8e4ca0304147266bacc13"
+        }
+      ]
+    },
+    {
+      "id": "wk:bfyot3tisv",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:xdkawybe2a"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /api/users",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:xdkawybe2a"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/urls.py",
+          "start_line": 9,
+          "end_line": 9,
+          "detector": "py@0.5",
+          "content_hash": "sha256:64d6809c4c7177e2062ea81478fc574edcb03088f9ee4830bc7634c5acf38295"
+        }
+      ]
+    },
+    {
+      "id": "wk:cvhivctipg",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:jn7ylv2ipt"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /api/profiles/{username}",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:jn7ylv2ipt"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/urls.py",
+          "start_line": 6,
+          "end_line": 6,
+          "detector": "py@0.5",
+          "content_hash": "sha256:d92c5c0692ec5a31f49ef8895a9e40a98aaa9f60464fca78162ee23e56a1a1fb"
+        }
+      ]
+    },
+    {
+      "id": "wk:d3cycjurhd",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:kky32qvqnk"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /api/articles/{article_slug}/comments",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:kky32qvqnk"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "py@0.5",
+          "content_hash": "sha256:fbe840f239408f7184e8258c2788ad8978107ac61f01a65c65221ab8aed7bdb4"
+        }
+      ]
+    },
+    {
+      "id": "wk:ehqo5fu5lq",
+      "identity": [
+        "weakness",
+        "plaintext_credentials",
+        "conduit/settings.py",
+        "hard-coded SECRET_KEY",
+        "1"
+      ],
+      "origin": "observed",
+      "kind": "plaintext_credentials",
+      "name": "hard-coded SECRET_KEY",
+      "severity": "high",
+      "cwe": "CWE-798",
+      "stride": [
+        "S",
+        "I",
+        "E"
+      ],
+      "applies_to": [
+        "proc:gtjqsuifap"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/settings.py",
+          "start_line": 23,
+          "end_line": 23,
+          "detector": "py@0.5",
+          "content_hash": "sha256:9339cb9851e43338a95d1ea75ef6783c834da3a49372d032acc3f1489317a881"
+        }
+      ]
+    },
+    {
+      "id": "wk:xcv7yn7dke",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:elw44m5kgr"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /api/articles/{pk}",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:elw44m5kgr"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ]
+    }
+  ],
+  "schemas": [
+    {
+      "id": "sch:3xmqq3tl7p",
+      "identity": [
+        "schema",
+        "conduit/apps/articles/views.py",
+        "request fields",
+        "ArticleViewSet.update"
+      ],
+      "origin": "observed",
+      "name": "request fields (ArticleViewSet.update)",
+      "fields": [
+        {
+          "name": "article",
+          "type": "request",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 95,
+          "end_line": 95,
+          "detector": "py@0.5",
+          "content_hash": "sha256:063b62179cbfba133f6b16cbd8aa39342399dc34ac83e0a5347ca8226a37fc68"
+        }
+      ]
+    },
+    {
+      "id": "sch:5c4nidp3ep",
+      "identity": [
+        "schema",
+        "conduit/apps/authentication/serializers.py",
+        "UserSerializer"
+      ],
+      "origin": "observed",
+      "name": "UserSerializer",
+      "fields": [
+        {
+          "name": "password",
+          "type": "serializers.CharField",
+          "data_class": "credential"
+        },
+        {
+          "name": "bio",
+          "type": "serializers.CharField",
+          "data_class": "pii"
+        },
+        {
+          "name": "image",
+          "type": "serializers.CharField",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/serializers.py",
+          "start_line": 99,
+          "end_line": 176,
+          "detector": "py@0.5",
+          "content_hash": "sha256:df458495eea119019e8a4c1a3939c194e7b068f289f8d5eb206a0b9bab4fddb0"
+        }
+      ]
+    },
+    {
+      "id": "sch:b73dh5nrmc",
+      "identity": [
+        "schema",
+        "conduit/apps/authentication/views.py",
+        "request fields",
+        "LoginAPIView.post"
+      ],
+      "origin": "observed",
+      "name": "request fields (LoginAPIView.post)",
+      "fields": [
+        {
+          "name": "user",
+          "type": "request",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/views.py",
+          "start_line": 38,
+          "end_line": 38,
+          "detector": "py@0.5",
+          "content_hash": "sha256:e4442d909868c81cf9a6e2b47298de82778ffb81197371de67c3c0216c14a3c7"
+        }
+      ]
+    },
+    {
+      "id": "sch:dodqirffle",
+      "identity": [
+        "schema",
+        "conduit/apps/authentication/serializers.py",
+        "RegistrationSerializer"
+      ],
+      "origin": "observed",
+      "name": "RegistrationSerializer",
+      "fields": [
+        {
+          "name": "password",
+          "type": "serializers.CharField",
+          "data_class": "credential"
+        },
+        {
+          "name": "token",
+          "type": "serializers.CharField",
+          "data_class": "credential"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/serializers.py",
+          "start_line": 10,
+          "end_line": 33,
+          "detector": "py@0.5",
+          "content_hash": "sha256:cbe640e66fdaf36db272f43052a034e713971fe27de8e03270e0d5a1a3c153f7"
+        }
+      ]
+    },
+    {
+      "id": "sch:dtk3w2tlyi",
+      "identity": [
+        "schema",
+        "conduit/apps/authentication/views.py",
+        "request fields",
+        "UserRetrieveUpdateAPIView.update"
+      ],
+      "origin": "observed",
+      "name": "request fields (UserRetrieveUpdateAPIView.update)",
+      "fields": [
+        {
+          "name": "user",
+          "type": "request",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/views.py",
+          "start_line": 64,
+          "end_line": 64,
+          "detector": "py@0.5",
+          "content_hash": "sha256:f1c280bb4b0b305b768e96b54264058f85fa54ca7dd4b8b30ed66f2c391d12cb"
+        }
+      ]
+    },
+    {
+      "id": "sch:e72u3ka4zb",
+      "identity": [
+        "schema",
+        "conduit/apps/authentication/models.py",
+        "authentication_user"
+      ],
+      "origin": "observed",
+      "name": "authentication_user",
+      "fields": [
+        {
+          "name": "created_at",
+          "type": "models.DateTimeField",
+          "data_class": "internal"
+        },
+        {
+          "name": "updated_at",
+          "type": "models.DateTimeField",
+          "data_class": "internal"
+        },
+        {
+          "name": "username",
+          "type": "models.CharField",
+          "data_class": "pii"
+        },
+        {
+          "name": "email",
+          "type": "models.EmailField",
+          "data_class": "pii"
+        },
+        {
+          "name": "is_active",
+          "type": "models.BooleanField",
+          "data_class": "internal"
+        },
+        {
+          "name": "is_staff",
+          "type": "models.BooleanField",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/models.py",
+          "start_line": 56,
+          "end_line": 139,
+          "detector": "py@0.5",
+          "content_hash": "sha256:50276b613ade0981d4b0d7d8729ac50d81a4112acb136c611817b42cc79ffde2"
+        }
+      ]
+    },
+    {
+      "id": "sch:fce7rckyhs",
+      "identity": [
+        "schema",
+        "conduit/apps/articles/serializers.py",
+        "ArticleSerializer"
+      ],
+      "origin": "observed",
+      "name": "ArticleSerializer",
+      "fields": [
+        {
+          "name": "description",
+          "type": "serializers.CharField",
+          "data_class": "internal"
+        },
+        {
+          "name": "slug",
+          "type": "serializers.SlugField",
+          "data_class": "internal"
+        },
+        {
+          "name": "favorited",
+          "type": "serializers.SerializerMethodFi",
+          "data_class": "internal"
+        },
+        {
+          "name": "favoritesCount",
+          "type": "serializers.SerializerMethodFi",
+          "data_class": "internal"
+        },
+        {
+          "name": "tagList",
+          "type": "TagRelatedField",
+          "data_class": "internal"
+        },
+        {
+          "name": "createdAt",
+          "type": "serializers.SerializerMethodFi",
+          "data_class": "internal"
+        },
+        {
+          "name": "updatedAt",
+          "type": "serializers.SerializerMethodFi",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/serializers.py",
+          "start_line": 9,
+          "end_line": 74,
+          "detector": "py@0.5",
+          "content_hash": "sha256:4b5f0d6135642d534f9998c5825b38f3a6990caef71c31f1ad60abb210804893"
+        }
+      ]
+    },
+    {
+      "id": "sch:g5sfzcisvg",
+      "identity": [
+        "schema",
+        "conduit/apps/articles/views.py",
+        "request fields",
+        "CommentsListCreateAPIView.create"
+      ],
+      "origin": "observed",
+      "name": "request fields (CommentsListCreateAPIView.create)",
+      "fields": [
+        {
+          "name": "comment",
+          "type": "request",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 129,
+          "end_line": 129,
+          "detector": "py@0.5",
+          "content_hash": "sha256:95ffb74f1676044f31d6b690756bb980a588c2eacdf1ab8cb20edbbdbb7356ed"
+        }
+      ]
+    },
+    {
+      "id": "sch:nyvdew2nti",
+      "identity": [
+        "schema",
+        "conduit/apps/articles/models.py",
+        "articles_comment"
+      ],
+      "origin": "observed",
+      "name": "articles_comment",
+      "fields": [
+        {
+          "name": "created_at",
+          "type": "models.DateTimeField",
+          "data_class": "internal"
+        },
+        {
+          "name": "updated_at",
+          "type": "models.DateTimeField",
+          "data_class": "internal"
+        },
+        {
+          "name": "body",
+          "type": "models.TextField",
+          "data_class": "internal"
+        },
+        {
+          "name": "article",
+          "type": "models.ForeignKey",
+          "data_class": "internal"
+        },
+        {
+          "name": "author",
+          "type": "models.ForeignKey",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/models.py",
+          "start_line": 30,
+          "end_line": 39,
+          "detector": "py@0.5",
+          "content_hash": "sha256:b44d33b0776fd8b3d2321501c70691ffb1b12afe35057679b28e1c7317b3f854"
+        }
+      ]
+    },
+    {
+      "id": "sch:py5huyoeph",
+      "identity": [
+        "schema",
+        "conduit/apps/articles/views.py",
+        "request fields",
+        "ArticleViewSet.create"
+      ],
+      "origin": "observed",
+      "name": "request fields (ArticleViewSet.create)",
+      "fields": [
+        {
+          "name": "article",
+          "type": "request",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 49,
+          "end_line": 49,
+          "detector": "py@0.5",
+          "content_hash": "sha256:063b62179cbfba133f6b16cbd8aa39342399dc34ac83e0a5347ca8226a37fc68"
+        }
+      ]
+    },
+    {
+      "id": "sch:rtkppaibug",
+      "identity": [
+        "schema",
+        "conduit/apps/profiles/models.py",
+        "profiles_profile"
+      ],
+      "origin": "observed",
+      "name": "profiles_profile",
+      "fields": [
+        {
+          "name": "created_at",
+          "type": "models.DateTimeField",
+          "data_class": "internal"
+        },
+        {
+          "name": "updated_at",
+          "type": "models.DateTimeField",
+          "data_class": "internal"
+        },
+        {
+          "name": "user",
+          "type": "models.OneToOneField",
+          "data_class": "internal"
+        },
+        {
+          "name": "bio",
+          "type": "models.TextField",
+          "data_class": "pii"
+        },
+        {
+          "name": "image",
+          "type": "models.URLField",
+          "data_class": "internal"
+        },
+        {
+          "name": "follows",
+          "type": "models.ManyToManyField",
+          "data_class": "internal"
+        },
+        {
+          "name": "favorites",
+          "type": "models.ManyToManyField",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/models.py",
+          "start_line": 6,
+          "end_line": 70,
+          "detector": "py@0.5",
+          "content_hash": "sha256:93d1680f40f30ec9e5841fa900056ac4e4a47fc0997c0b95774ad4b60dc291f1"
+        }
+      ]
+    },
+    {
+      "id": "sch:ssda3g4f4m",
+      "identity": [
+        "schema",
+        "conduit/apps/authentication/serializers.py",
+        "LoginSerializer"
+      ],
+      "origin": "observed",
+      "name": "LoginSerializer",
+      "fields": [
+        {
+          "name": "email",
+          "type": "serializers.CharField",
+          "data_class": "pii"
+        },
+        {
+          "name": "username",
+          "type": "serializers.CharField",
+          "data_class": "pii"
+        },
+        {
+          "name": "password",
+          "type": "serializers.CharField",
+          "data_class": "credential"
+        },
+        {
+          "name": "token",
+          "type": "serializers.CharField",
+          "data_class": "credential"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/serializers.py",
+          "start_line": 36,
+          "end_line": 96,
+          "detector": "py@0.5",
+          "content_hash": "sha256:1cbff90846a7e4c2bf5e059207936ad88ef7ff7f37dfc18745a3fc4af6e05376"
+        }
+      ]
+    },
+    {
+      "id": "sch:t4toyfcs43",
+      "identity": [
+        "schema",
+        "conduit/apps/articles/models.py",
+        "articles_article"
+      ],
+      "origin": "observed",
+      "name": "articles_article",
+      "fields": [
+        {
+          "name": "created_at",
+          "type": "models.DateTimeField",
+          "data_class": "internal"
+        },
+        {
+          "name": "updated_at",
+          "type": "models.DateTimeField",
+          "data_class": "internal"
+        },
+        {
+          "name": "slug",
+          "type": "models.SlugField",
+          "data_class": "internal"
+        },
+        {
+          "name": "title",
+          "type": "models.CharField",
+          "data_class": "internal"
+        },
+        {
+          "name": "description",
+          "type": "models.TextField",
+          "data_class": "internal"
+        },
+        {
+          "name": "body",
+          "type": "models.TextField",
+          "data_class": "internal"
+        },
+        {
+          "name": "author",
+          "type": "models.ForeignKey",
+          "data_class": "internal"
+        },
+        {
+          "name": "tags",
+          "type": "models.ManyToManyField",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/models.py",
+          "start_line": 6,
+          "end_line": 27,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be428a265652847d3480504cdc9d474f5011280ae83ec73e89b68466bcb8e8af"
+        }
+      ]
+    },
+    {
+      "id": "sch:womoo3ce5t",
+      "identity": [
+        "schema",
+        "conduit/apps/authentication/views.py",
+        "request fields",
+        "RegistrationAPIView.post"
+      ],
+      "origin": "observed",
+      "name": "request fields (RegistrationAPIView.post)",
+      "fields": [
+        {
+          "name": "user",
+          "type": "request",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/views.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:e4442d909868c81cf9a6e2b47298de82778ffb81197371de67c3c0216c14a3c7"
+        }
+      ]
+    },
+    {
+      "id": "sch:xgjawswsro",
+      "identity": [
+        "schema",
+        "conduit/apps/articles/models.py",
+        "articles_tag"
+      ],
+      "origin": "observed",
+      "name": "articles_tag",
+      "fields": [
+        {
+          "name": "created_at",
+          "type": "models.DateTimeField",
+          "data_class": "internal"
+        },
+        {
+          "name": "updated_at",
+          "type": "models.DateTimeField",
+          "data_class": "internal"
+        },
+        {
+          "name": "tag",
+          "type": "models.CharField",
+          "data_class": "internal"
+        },
+        {
+          "name": "slug",
+          "type": "models.SlugField",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/models.py",
+          "start_line": 42,
+          "end_line": 47,
+          "detector": "py@0.5",
+          "content_hash": "sha256:c651d517ef4d74f75a2a5271bf34dad70e7f05aef7efd37e5046b66e5eb3f256"
+        }
+      ]
+    },
+    {
+      "id": "sch:xoyztnfkfx",
+      "identity": [
+        "schema",
+        "conduit/apps/articles/serializers.py",
+        "CommentSerializer"
+      ],
+      "origin": "observed",
+      "name": "CommentSerializer",
+      "fields": [
+        {
+          "name": "createdAt",
+          "type": "serializers.SerializerMethodFi",
+          "data_class": "internal"
+        },
+        {
+          "name": "updatedAt",
+          "type": "serializers.SerializerMethodFi",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/serializers.py",
+          "start_line": 77,
+          "end_line": 105,
+          "detector": "py@0.5",
+          "content_hash": "sha256:e22c259ca48674a99dcaa5b137bf6b53d5f9e9556d9b8aca2ff3e6462fcb82ed"
+        }
+      ]
+    },
+    {
+      "id": "sch:yxp7xxixck",
+      "identity": [
+        "schema",
+        "conduit/apps/profiles/serializers.py",
+        "ProfileSerializer"
+      ],
+      "origin": "observed",
+      "name": "ProfileSerializer",
+      "fields": [
+        {
+          "name": "username",
+          "type": "serializers.CharField",
+          "data_class": "pii"
+        },
+        {
+          "name": "bio",
+          "type": "serializers.CharField",
+          "data_class": "pii"
+        },
+        {
+          "name": "image",
+          "type": "serializers.SerializerMethodFi",
+          "data_class": "internal"
+        },
+        {
+          "name": "following",
+          "type": "serializers.SerializerMethodFi",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/serializers.py",
+          "start_line": 6,
+          "end_line": 35,
+          "detector": "py@0.5",
+          "content_hash": "sha256:602e84d98f7feae0601e77f593748c8d102758a7e3c73b49a543bedb7c3e4555"
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "asset:jz4nahgsoa",
+      "identity": [
+        "asset",
+        "data",
+        "pii"
+      ],
+      "origin": "observed",
+      "name": "Personal data (PII)",
+      "kind": "data",
+      "data_classes": [
+        "pii"
+      ],
+      "held_by": [
+        "store:p5paxv5bh3",
+        "store:wiv72wsmmb"
+      ],
+      "processed_by": [
+        "proc:bwai5ky2wd",
+        "proc:e5dupbg4ja",
+        "proc:h4k4tm2sto",
+        "proc:s47gxcq36p",
+        "proc:tvior4wcwp",
+        "proc:usxrzltcja"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/authentication/serializers.py",
+          "start_line": 99,
+          "end_line": 176,
+          "detector": "py@0.5",
+          "content_hash": "sha256:df458495eea119019e8a4c1a3939c194e7b068f289f8d5eb206a0b9bab4fddb0"
+        },
+        {
+          "path": "conduit/apps/authentication/models.py",
+          "start_line": 56,
+          "end_line": 139,
+          "detector": "py@0.5",
+          "content_hash": "sha256:50276b613ade0981d4b0d7d8729ac50d81a4112acb136c611817b42cc79ffde2"
+        },
+        {
+          "path": "conduit/apps/profiles/models.py",
+          "start_line": 6,
+          "end_line": 70,
+          "detector": "py@0.5",
+          "content_hash": "sha256:93d1680f40f30ec9e5841fa900056ac4e4a47fc0997c0b95774ad4b60dc291f1"
+        }
+      ]
+    }
+  ],
+  "threat_agents": [
+    {
+      "id": "agent:iz42vhqvjp",
+      "identity": [
+        "agent",
+        "anonymous",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "19 entry points are reachable from outside, 7 of them without a detected authentication control",
+      "name": "Anonymous HTTP caller",
+      "access": "anonymous",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [],
+      "goals": [
+        "reach data or functions without authenticating"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "py@0.5",
+          "content_hash": "sha256:8b7864f84feb3c2aca1a4e7eed248758f2d9a5bed6e8e4ca0304147266bacc13"
+        }
+      ],
+      "canonical_class": "unauthorized_external"
+    },
+    {
+      "id": "agent:olrewnbpsd",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:rfirrtwvda"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 5 data store(s), holds 0 secret(s) and processes 1 data asset(s)",
+      "name": "Insider with access to repository: django-realworld",
+      "access": "insider",
+      "location": "bnd:rfirrtwvda",
+      "entry": [
+        "proc:2exdazxl3l",
+        "proc:33wzzzoyv2",
+        "proc:4hynhrg5gc",
+        "proc:5qsca4arye",
+        "proc:bwai5ky2wd",
+        "proc:c42pbenfdd",
+        "proc:d5xbsv7iap",
+        "proc:e5dupbg4ja",
+        "proc:h4k4tm2sto",
+        "proc:hi7cm7zwl7",
+        "proc:hmpub66zbg",
+        "proc:jgzpnwagx6",
+        "proc:ouwl2rgwdq",
+        "proc:puzpe4bj26",
+        "proc:r2kboxiksa",
+        "proc:s47gxcq36p",
+        "proc:tnarbi2eez",
+        "proc:tvior4wcwp",
+        "proc:usxrzltcja",
+        "proc:vhlctughfd",
+        "proc:xyskhh4hzi",
+        "proc:y4fxknsghq",
+        "proc:zwqt2n4ih5"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "read data stores directly",
+        "read sensitive data it processes",
+        "tamper with the workload's processing"
+      ],
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ],
+      "canonical_class": "authorized_internal"
+    },
+    {
+      "id": "agent:ro6hlangl4",
+      "identity": [
+        "agent",
+        "authenticated",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "12 entry points require authentication; a holder of valid credentials is a distinct agent",
+      "name": "Authenticated HTTP caller",
+      "access": "authenticated",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [
+        "authn"
+      ],
+      "goals": [
+        "access other users' data",
+        "use functions beyond their role"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/urls.py",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "py@0.5",
+          "content_hash": "sha256:8b7864f84feb3c2aca1a4e7eed248758f2d9a5bed6e8e4ca0304147266bacc13"
+        }
+      ],
+      "canonical_class": "authorized_external"
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "no_boundary_info",
+      "detail": "no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "conduit/apps/articles/urls.py",
+      "detail": "Question: is TLS terminated in front of the HTTP listener of django-realworld? Inbound flows are marked encryption=unknown until answered."
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "conduit/apps/articles/relations.py",
+      "line": 11,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: articles_tag?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "conduit/apps/profiles/views.py",
+      "line": 15,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: profiles_profile?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "conduit/apps/articles/views.py",
+      "line": 185,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: articles_article?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "conduit/apps/authentication/backends.py",
+      "line": 84,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: authentication_user?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "conduit/apps/articles/views.py",
+      "line": 113,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: articles_comment?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "conduit/apps/profiles/models.py",
+      "line": 6,
+      "detail": "Question: is SQLite: profiles_profile encrypted at rest? It holds pii."
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "conduit/apps/authentication/models.py",
+      "line": 56,
+      "detail": "Question: is SQLite: authentication_user encrypted at rest? It holds pii."
+    }
+  ]
+}

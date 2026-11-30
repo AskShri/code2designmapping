@@ -1,0 +1,12 @@
+%% Control flow: GET /api/profile
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_mudlnt5pwi as jwt.Authenticator
+  participant proc_lcxq6fur5a as GET /api/profile handler
+  ext_sga4qktkap->>ctl_mudlnt5pwi: GET /api/profile (authn)
+  opt authn fails
+    ctl_mudlnt5pwi-->>ext_sga4qktkap: rejected
+  end
+  ctl_mudlnt5pwi->>proc_lcxq6fur5a: dispatch
+  proc_lcxq6fur5a-->>ext_sga4qktkap: response

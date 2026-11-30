@@ -1,0 +1,163 @@
+# code2design report: aspnet-todoapi
+
+Commit `307a1eadbbd7`, code2design 0.6.0, IR 0.3.
+
+## Threat model status
+
+Black Duck's five steps (scoping, data gathering, system model, attack model, risk analysis; single source, see docs/threat-modeling-alignment.md) and how far this run takes each.
+
+| Step | Done by the tool | Left to the team |
+|---|---|---|
+| 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
+| 2. Data gathering | 12 source files, 0 deployment descriptors and 0 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 20 processes, 2 data stores, 2 external entities, 1 trust boundaries, 24 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 4. Attack model | 4 threat-agent groups, 4 assets, 11 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
+| 5. Risk analysis | not performed by the tool: 6 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
+
+## Scope
+
+Analyzed `aspnet-todoapi` at depth 2 (L0 context, L1 components, L2 handlers and modules). Include globs: **. Exclude globs: none.
+
+## Inputs (data gathering)
+
+What the model was built from. The logical view comes from source code; the deployment view from descriptors; overrides record human decisions.
+
+| Input | Files | Examples |
+|---|---|---|
+| Source code (logical view) | 12 | Todo.Api/Authorization/CurrentUserExtensions.cs, Todo.Api/Program.cs, Todo.Api/TodoDbContext.cs, Todo.Api/Todos/Todo.cs ... |
+| Deployment descriptors (deployment view) | 0 | - |
+| Dependency manifests | 0 | - |
+| Overrides (human decisions) | 0 | - |
+| Source files read, nothing recognized | 15 | Todo.Api/Authorization/CheckCurrentUserAuthHandler.cs, Todo.Api/Authorization/CurrentUser.cs, Todo.Api/Extensions/OpenApiOptionsExtensions.cs, Todo.Api/Extensions/RateLimitExtensions.cs ... |
+
+## Coverage
+
+| Language | Files parsed |
+|---|---|
+| c_sharp | 33 |
+| (test files, not modelled) | 6 |
+
+Detectors: csharp@0.5, synth@0.6.0
+
+Facts: app 2, config_value 1, control 3, entry_point 11, listener 2, outbound_call 9, router 4, router_mount 4, schema 2, store_access 12, weakness 1
+
+## Model
+
+| Collection | Count |
+|---|---|
+| processes | 20 |
+| entities | 2 |
+| stores | 2 |
+| boundaries | 1 |
+| flows | 24 |
+| entry_points | 11 |
+| controls | 2 |
+| weaknesses | 6 |
+| schemas | 2 |
+| assets | 4 |
+| threat_agents | 4 |
+| gaps | 6 |
+
+## Attack surface
+
+Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
+
+- **http**: 11 entry points, 5 without a detected authentication control (0 of them published outside the deployment)
+- **listeners**: Todo.Api/Program.cs port ?, Todo.Web/Server/Program.cs port ? (TLS)
+- **exit points carrying sensitive data**: none detected
+- **weaknesses**: 1 high, 5 info (see stride-table.md and findings.sarif)
+
+### Entry points
+
+| Entry point | Exposure | Controls (registration order) | Reaches |
+|---|---|---|---|
+| POST /todos | unknown | RequireAuthorization | SQLite: Todo |
+| POST /auth/register | unknown | none | Unresolved HTTP target |
+| POST /users/token/{provider} | unknown | none | SQLite: AspNetUsers |
+| POST /auth/login | unknown | none | Unresolved HTTP target |
+| GET /todos | unknown | RequireAuthorization | SQLite: Todo |
+| DELETE /todos/{id} | unknown | RequireAuthorization | SQLite: Todo |
+| POST /auth/logout | unknown | RequireAuthorization | - |
+| GET /todos/{id} | unknown | RequireAuthorization | SQLite: Todo |
+| GET /auth/login/{provider} | unknown | none | - |
+| GET /auth/signin/{provider} | unknown | none | Unresolved HTTP target |
+| PUT /todos/{id} | unknown | RequireAuthorization | SQLite: Todo |
+
+### Weaknesses
+
+| Severity | CWE | Weakness | Location |
+|---|---|---|---|
+| high | CWE-798 | hard-coded AccessToken | Todo.Web/Server/Authentication/TokenNames.cs:5 |
+| info | CWE-306 | no authentication control detected on POST /users/token/{provider} | Todo.Api/Users/UsersApi.cs:24 |
+| info | CWE-306 | no authentication control detected on GET /auth/login/{provider} | Todo.Web/Server/AuthApi.cs:55 |
+| info | CWE-306 | no authentication control detected on GET /auth/signin/{provider} | Todo.Web/Server/AuthApi.cs:64 |
+| info | CWE-306 | no authentication control detected on POST /auth/login | Todo.Web/Server/AuthApi.cs:27 |
+| info | CWE-306 | no authentication control detected on POST /auth/register | Todo.Web/Server/AuthApi.cs:14 |
+
+### External entities
+
+| Entity | Kind | Host |
+|---|---|---|
+| Unresolved HTTP target | system | - |
+| HTTP client | system | - |
+
+### Data stores
+
+| Store | Technology | Data classes | Encryption at rest | Boundary |
+|---|---|---|---|---|
+| SQLite: Todo | sqlite | - | unknown | - |
+| SQLite: AspNetUsers | sqlite | credential, pii | unknown | - |
+
+## Diagrams
+
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd); 11 of 11 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+
+## Lint
+
+- **warning** `asset-without-control` Anonymous HTTP caller reaches Personal data (PII) with no control that stops it (row trace:juvqrkzocp)
+- **warning** `asset-without-control` Authenticated HTTP caller reaches Personal data (PII) with no control that stops it (row trace:tmmg2jtr3b)
+- **warning** `asset-without-control` Insider with access to repository: aspnet-todoapi reaches Personal data (PII) with no control that stops it (row trace:onha3idmra)
+- **warning** `asset-without-control` Anonymous HTTP caller reaches User credentials with no control that stops it (row trace:qmuqz3mvqz)
+- **warning** `asset-without-control` Authenticated HTTP caller reaches User credentials with no control that stops it (row trace:gkomxoc5gi)
+- **warning** `asset-without-control` Insider with access to repository: aspnet-todoapi reaches User credentials with no control that stops it (row trace:sshoxvypi4)
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /auth/signin/{provider} handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /auth/login handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /users/token/{provider} handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /auth/register handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /auth/login/{provider} handler
+- **warning** `weakness-plaintext-credentials` CWE-798 hard-coded AccessToken (Todo.Web/Server/Authentication/TokenNames.cs:5)
+- **info** `black-hole-or-miracle` process GET /todos/{id} handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process PUT /todos/{id} handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /todos handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process TodoClient has only outputs; a detector may be missing
+- **info** `black-hole-or-miracle` process POST /auth/logout handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /auth/login/{provider} handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process DELETE /todos/{id} handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process CurrentUserExtensions has only inputs; a detector may be missing
+- **info** `unknown-link-attributes` AuthClient -> Unresolved HTTP target: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQLite: AspNetUsers -> POST /users/token/{provider} handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` TodoClient -> Unresolved HTTP target: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQLite: AspNetUsers -> CurrentUserExtensions: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQLite: Todo -> PUT /todos/{id} handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQLite: Todo -> GET /todos handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /users/token/{provider} handler -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQLite: Todo -> GET /todos/{id} handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQLite: Todo -> DELETE /todos/{id} handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /todos handler -> SQLite: Todo: authentication=unknown, encryption=unknown
+
+## Inferred elements (dashed in diagrams)
+
+- repository: aspnet-todoapi (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
+- Compromised external service (confidence 0.7): each of the 1 outbound dependencies is a potentially hostile responder
+- Anonymous HTTP caller (confidence 0.9): 11 entry points are reachable from outside, 5 of them without a detected authentication control
+- Insider with access to repository: aspnet-todoapi (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 2 data store(s), holds 1 secret(s) and processes 2 data asset(s)
+- Authenticated HTTP caller (confidence 0.9): 6 entry points require authentication; a holder of valid credentials is a distinct agent
+
+## Gaps and questions
+
+- `unresolved` Todo.Web/Client/TodoClient.cs:17: the target of an outbound call is built from a variable; the host is not resolvable statically
+- `no_boundary_info` : no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary
+- `unknown_attribute` Todo.Web/Server/AuthClient.cs:7: Question: what is the authentication and encryption of the link to Unresolved HTTP target?
+- `unknown_attribute` Todo.Api/Users/UsersApi.cs:30: Question: what is the authentication and encryption of the link to SQLite: AspNetUsers?
+- `unknown_attribute` Todo.Api/Todos/TodoApi.cs:59: Question: what is the authentication and encryption of the link to SQLite: Todo?
+- `unknown_attribute` Todo.Api/TodoDbContext.cs:6: Question: is SQLite: AspNetUsers encrypted at rest? It holds credential, pii.

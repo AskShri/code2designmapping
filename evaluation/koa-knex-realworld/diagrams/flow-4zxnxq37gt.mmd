@@ -1,0 +1,21 @@
+%% Control flow: DELETE /api/articles/{slug}/favorite
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_6shbmdddyn as helmet
+  participant ctl_oisldm2ugi as cors
+  participant ctl_oagbaxnk7n as jwt
+  participant ctl_rz5wpys3cy as auth
+  participant proc_mgz5eiutgt as DELETE /api/articles/{slug}/favorite handler
+  ext_sga4qktkap->>ctl_6shbmdddyn: DELETE /api/articles/{slug}/favorite (security_headers)
+  ctl_6shbmdddyn->>ctl_oisldm2ugi: DELETE /api/articles/{slug}/favorite (cors)
+  ctl_oisldm2ugi->>ctl_oagbaxnk7n: DELETE /api/articles/{slug}/favorite (authn)
+  opt authn fails
+    ctl_oagbaxnk7n-->>ext_sga4qktkap: rejected
+  end
+  ctl_oagbaxnk7n->>ctl_rz5wpys3cy: DELETE /api/articles/{slug}/favorite (authn)
+  opt authn fails
+    ctl_rz5wpys3cy-->>ext_sga4qktkap: rejected
+  end
+  ctl_rz5wpys3cy->>proc_mgz5eiutgt: dispatch
+  proc_mgz5eiutgt-->>ext_sga4qktkap: response

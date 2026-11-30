@@ -1,0 +1,20 @@
+%% L2 - node-jwt-auth-sequelize
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: node-jwt-auth-sequelize"]
+    proc_5ow474hlxo(["GET / handler"])
+    proc_qgzzdqulwb(["server"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_sdxeu7f3xi[("MySQL: roles")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_5ow474hlxo
+  proc_qgzzdqulwb -->|"⟨TLS? auth:?⟩ sql"| store_sdxeu7f3xi
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,6 +1,6 @@
 # code2design report: spring-petclinic
 
-Commit `500158f73241`, code2design 0.5.2, IR 0.3.
+Commit `500158f73241`, code2design 0.6.0, IR 0.3.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | java | 50 |
 | (test files, not modelled) | 20 |
 
-Detectors: config@0.5, java@0.5, synth@0.5.2
+Detectors: config@0.5, java@0.5, synth@0.6.0
 
 Facts: app 1, boundary_hint 4, call_edge 19, control 5, dependencies 1, entry_point 17, module 1, router 6, schema 4, service_host 2, store_access 24, weakness 3
 

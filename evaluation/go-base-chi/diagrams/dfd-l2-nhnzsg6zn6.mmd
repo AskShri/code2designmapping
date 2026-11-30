@@ -1,0 +1,38 @@
+%% L2 - admin
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_b2y3ilzjj4["container: server"]
+    proc_duuh6moler(["GET /admin handler"])
+    proc_ervtndaw6w(["GET /admin/accounts/{accountID} handler"])
+    proc_nhnzsg6zn6(["admin (+6)"])
+    proc_rca6n3xjnb(["GET /admin/accounts handler"])
+    proc_s25urlh3sd(["POST /admin/accounts handler"])
+    proc_uihhiioayv(["PUT /admin/accounts/{accountID} handler"])
+    proc_xzstmse4qo(["DELETE /admin/accounts/{accountID} handler"])
+  end
+  subgraph bnd_3sndb7dob5["container: postgres"]
+    store_ctwgzvsuvh[("Postgres")]
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_duuh6moler
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_ervtndaw6w
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_rca6n3xjnb
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_s25urlh3sd
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_uihhiioayv
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_xzstmse4qo
+  proc_nhnzsg6zn6 -.->|"⟨TLS? auth:?⟩ sql"| store_ctwgzvsuvh
+  style bnd_b2y3ilzjj4 stroke-dasharray: 8 4,fill:none
+  style bnd_3sndb7dob5 stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_f["dashed arrow: inferred flow"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

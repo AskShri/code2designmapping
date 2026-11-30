@@ -7,7 +7,7 @@ The transformation is built around three properties:
 
 | Property    | How it is guaranteed                                                                 |
 |-------------|--------------------------------------------------------------------------------------|
-| Accurate    | Every element and flow carries code evidence (`file:line` plus a content hash that `verify` re-checks). Nothing is drawn without a fact behind it; inferred items carry confidence and a rationale and are drawn dashed. Measured against hand-written ground truth on 10 samples. |
+| Accurate    | Every element and flow carries code evidence (`file:line` plus a content hash that `verify` re-checks). Nothing is drawn without a fact behind it; inferred items carry confidence and a rationale and are drawn dashed. Measured against hand-written ground truth on 19 samples. |
 | Consistent  | One fact vocabulary and one routing model for every framework, a single canonical IR with content-addressed IDs that ignore line numbers and checkout paths, and sorted iteration everywhere. Outputs are byte-identical across runs and Python hash seeds. |
 | Clear       | Leveled diagrams (L0/L1/L2) with node and edge budgets, explicit trust boundaries, a fixed notation with a legend, unique sanitised labels, and controls drawn in execution order. |
 
@@ -24,12 +24,12 @@ code2design diff base/model.ir.json head/model.ir.json        # design delta for
 code2design verify .code2design/model.ir.json --repo path/to/repo
 code2design export .code2design/model.ir.json --format sarif --source-root path/to/repo  # or otm
 python -m pytest                                              # 255 tests: frameworks, determinism, ID stability, standards, overrides, threat-model alignment
-python scripts/evaluate.py evaluation/samples.json            # 23-sample evaluation (expects the clones listed there)
+python scripts/evaluate.py evaluation/samples.json            # 32-sample evaluation (expects the clones listed there)
 ```
 
 Outputs: `model.ir.json`, `model.otm.json`, `findings.sarif`, `report.md` (threat-model status, scope, inputs, coverage, attack surface, third-party components, weaknesses, lint, gaps and questions), `stride-table.md`, `traceability-matrix.md` / `.json` / `.csv`, `diagrams/threat-model.mmd`, `diagrams/*.mmd` (L0, L1, one L2 per L1 process with modelled flows, sequence diagrams for up to 40 entry points; the report names any left out), `facts.jsonl`, `lint.json`.
 
-Evaluation ([docs/evaluation.md](docs/evaluation.md)): 23 open-source applications in five languages. All runs are deterministic across hash seeds, schema-valid, OTM- and SARIF-valid, free of lint errors, and every diagram renders. On the 10 samples with ground truth, entry points, authentication, data stores and route-to-store reachability are at or near 1.0 precision and recall.
+Evaluation ([docs/evaluation.md](docs/evaluation.md)): 32 open-source applications in five languages. All runs are deterministic across hash seeds, schema-valid, OTM- and SARIF-valid, free of lint errors, and every diagram renders. On the original 10 ground-truth samples, entry points, authentication, data stores and reachability are at or near 1.0; on 9 newer ones, entry points are mostly 0.85 to 1.0 recall and reachability edges are the main gap.
 
 ## Intended uses
 

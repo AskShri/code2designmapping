@@ -1,6 +1,6 @@
 # code2design report: hackathon-starter
 
-Commit `fb53b17c28c9`, code2design 0.5.2, IR 0.3.
+Commit `fb53b17c28c9`, code2design 0.6.0, IR 0.3.
 
 ## Threat model status
 
@@ -38,7 +38,7 @@ What the model was built from. The logical view comes from source code; the depl
 | (test files, not modelled) | 36 |
 | front-end asset, not analyzed | 3 (not analyzed) |
 
-Detectors: config@0.5, js@0.5, synth@0.5.2
+Detectors: config@0.5, js@0.5, synth@0.6.0
 
 Facts: app 1, auth_strategy 11, config_value 24, control 74, dependencies 1, entry_point 101, listener 1, module 1, outbound_call 84, router 1, schema 65, store_access 66, unresolved 2, weakness 7
 

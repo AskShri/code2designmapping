@@ -1,0 +1,16 @@
+%% Control flow: POST /_app/redirect
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_nni7uvoxvh as @fastify/cors
+  participant ctl_ldjcqcuiur as authorize
+  participant ctl_bjaejcahvl as csrfProtection
+  participant proc_e4xzfnoqzm as POST /_app/redirect handler
+  ext_sga4qktkap->>ctl_nni7uvoxvh: POST /_app/redirect (cors)
+  ctl_nni7uvoxvh->>ctl_ldjcqcuiur: POST /_app/redirect (authz)
+  opt authz fails
+    ctl_ldjcqcuiur-->>ext_sga4qktkap: rejected
+  end
+  ctl_ldjcqcuiur->>ctl_bjaejcahvl: POST /_app/redirect (csrf)
+  ctl_bjaejcahvl->>proc_e4xzfnoqzm: dispatch
+  proc_e4xzfnoqzm-->>ext_sga4qktkap: response

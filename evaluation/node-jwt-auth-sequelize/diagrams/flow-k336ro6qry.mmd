@@ -1,0 +1,12 @@
+%% Control flow: POST /api/auth/signin
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_wivfkbrhwv as cors
+  participant proc_xczn6dzy6a as POST /api/auth/signin handler
+  participant store_mftq653qte as MySQL - users
+  ext_sga4qktkap->>ctl_wivfkbrhwv: POST /api/auth/signin (cors)
+  ctl_wivfkbrhwv->>proc_xczn6dzy6a: dispatch
+  proc_xczn6dzy6a->>store_mftq653qte: read
+  store_mftq653qte-->>proc_xczn6dzy6a: sql - MySQL - users record (credential,pii)
+  proc_xczn6dzy6a-->>ext_sga4qktkap: response

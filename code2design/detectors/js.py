@@ -2001,7 +2001,7 @@ class _JsFile:
         sf, idx, facts = self.sf, self.idx, self.facts
         pairs = _object_pairs(sf, opts) if opts is not None else {}
         d = pairs.get("dir")
-        m = re.match(r"^(?:path\.)?(?:join|resolve)\(\s*(?:__dirname|import\.meta\.dirname|dirname\([^)]*\))\s*,\s*['\"]([^'\"]+)['\"]\s*\)$", re.sub(r"\s+", "", sf.node_text(d))) if d is not None else None
+        m = re.match(r"^(?:path\.)?(?:join|resolve)\(\s*(?:__dirname|import\.meta\.dirname|import\.meta\.url|dirname\([^)]*\))\s*,\s*['\"]([^'\"]+)['\"]\s*\)$", re.sub(r"\s+", "", sf.node_text(d))) if d is not None else None
         if not m:
             facts.add("unresolved", DET, self.ev(reg), file=sf.path, detail="@fastify/autoload directory is not static; the plugins it loads are not modelled")
             return
@@ -2011,13 +2011,19 @@ class _JsFile:
         if o is not None and o.type == "object":
             pv = _object_pairs(sf, o).get("prefix"); prefix = (_str(sf, pv) if pv is not None else "") or ""
         hooks = bool(pairs.get("autoHooks") is not None and sf.node_text(pairs["autoHooks"]) == "true")
+        dir_prefix = not (pairs.get("dirNameRoutePrefix") is not None and sf.node_text(pairs["dirNameRoutePrefix"]) == "false")
+
+        def auto_prefix(f):
+            """A plugin file's exported `autoPrefix` is prepended to its routes."""
+            am = re.search(r"(?:export\s+const\s+autoPrefix|(?:module\.)?exports\.autoPrefix)\s*=\s*['\"]([^'\"]*)['\"]", idx.files[f].text)
+            return am.group(1) if am else ""
         files = sorted(f for f in idx.files if f.startswith(base + "/") and idx.files[f].lang in JS_LANGS and not idx.files[f].is_test)
         by_dir = {}
         for f in files:
             by_dir.setdefault(os.path.dirname(f), []).append(f)
         for dname, fs in sorted(by_dir.items()):
             rel = os.path.relpath(dname, base).replace(os.sep, "/")
-            dprefix = join_path(prefix, "" if rel == "." else rel)
+            dprefix = join_path(prefix, "" if rel == "." or not dir_prefix else rel)
             hookf = next((f for f in fs if re.search(r"(^|/)autohooks\.(js|ts|mjs|cjs)$", f)), None) if hooks else None
             plugins = [f for f in fs if f != hookf and not re.search(r"(^|/)autohooks\.", f)]
             idxf = [f for f in plugins if re.search(r"/index\.(js|ts|mjs|cjs)$", f)]
@@ -2027,10 +2033,10 @@ class _JsFile:
                 facts.add("router_mount", DET, self.ev(reg), file=sf.path, parent=owner, prefix=dprefix, child_file=hookf, child_local=None, order=_pos(sf, reg))
                 hparam = _plugin_param(hsf) or "fastify"
                 for f in plugins:
-                    facts.add("router_mount", DET, evidence(hsf, 1, 1, DET), file=hookf, parent=hparam, prefix="", child_file=f, child_local=None)
+                    facts.add("router_mount", DET, evidence(hsf, 1, 1, DET), file=hookf, parent=hparam, prefix=auto_prefix(f), child_file=f, child_local=None)
             else:
                 for f in plugins:
-                    facts.add("router_mount", DET, self.ev(reg), file=sf.path, parent=owner, prefix=dprefix, child_file=f, child_local=None, order=_pos(sf, reg))
+                    facts.add("router_mount", DET, self.ev(reg), file=sf.path, parent=owner, prefix=join_path(dprefix, auto_prefix(f)), child_file=f, child_local=None, order=_pos(sf, reg))
 
     def _route_object(self, n, reg, owner, obj):
         """Fastify route({ method, url, preHandler, handler })."""

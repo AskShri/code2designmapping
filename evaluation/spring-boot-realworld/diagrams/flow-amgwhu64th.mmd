@@ -1,0 +1,23 @@
+%% Control flow: PUT /user
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_qrdqh6uv5g as Spring Security authenticated(/**)
+  participant ctl_yuq7p54lqm as Valid
+  participant proc_vzvdrqjmkp as PUT /user handler
+  participant proc_yu346bjnoy as UserQueryService
+  participant proc_csbfvv7mn4 as MyBatisUserRepository
+  participant store_slwfxwdsxt as SQLite - users
+  ext_sga4qktkap->>ctl_qrdqh6uv5g: PUT /user (authn)
+  opt authn fails
+    ctl_qrdqh6uv5g-->>ext_sga4qktkap: rejected
+  end
+  ctl_qrdqh6uv5g->>ctl_yuq7p54lqm: PUT /user (input_validation)
+  ctl_yuq7p54lqm->>proc_vzvdrqjmkp: dispatch
+  proc_vzvdrqjmkp->>proc_yu346bjnoy: call
+  proc_yu346bjnoy->>store_slwfxwdsxt: read
+  store_slwfxwdsxt-->>proc_yu346bjnoy: sql
+  proc_csbfvv7mn4->>store_slwfxwdsxt: read
+  store_slwfxwdsxt-->>proc_csbfvv7mn4: sql
+  proc_csbfvv7mn4->>store_slwfxwdsxt: sql
+  proc_vzvdrqjmkp-->>ext_sga4qktkap: response

@@ -1,6 +1,6 @@
 # code2design report: compose-django
 
-Commit `30f4b7f6a6c3`, code2design 0.5.2, IR 0.3.
+Commit `30f4b7f6a6c3`, code2design 0.6.0, IR 0.3.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 5 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, py@0.5, synth@0.5.2
+Detectors: config@0.5, py@0.5, synth@0.6.0
 
 Facts: boundary_hint 2, config_value 1, dependencies 1, router 1
 

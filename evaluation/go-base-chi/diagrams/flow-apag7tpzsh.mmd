@@ -1,0 +1,12 @@
+%% Control flow: POST /auth/refresh
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_ansmx5t2f2 as jwt.AuthenticateRefreshJWT
+  participant proc_wwi332ok5k as POST /auth/refresh handler
+  ext_sga4qktkap->>ctl_ansmx5t2f2: POST /auth/refresh (authn)
+  opt authn fails
+    ctl_ansmx5t2f2-->>ext_sga4qktkap: rejected
+  end
+  ctl_ansmx5t2f2->>proc_wwi332ok5k: dispatch
+  proc_wwi332ok5k-->>ext_sga4qktkap: response

@@ -1,0 +1,47 @@
+%% Threat model - go-base-chi
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_b2y3ilzjj4["container: server"]
+    proc_nhnzsg6zn6(["admin · A1 Priv. function"])
+    proc_qfrmhnntgt(["server (+8)"])
+    proc_xxa3qowvzg(["auth (+4)"])
+  end
+  subgraph bnd_3sndb7dob5["container: postgres"]
+    store_ctwgzvsuvh[("Postgres")]
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  agent_T1>"T1 Anonymous HTTP caller - unauthorized external"]
+  style agent_T1 stroke-dasharray: 5 5
+  agent_T2>"T2 Insider with access to container: server - authorized internal"]
+  style agent_T2 stroke-dasharray: 5 5
+  agent_T3>"T3 Authenticated HTTP caller - authorized external"]
+  style agent_T3 stroke-dasharray: 5 5
+  controls_key["Blocking controls: C1 authorize.RequiresRole (authz, 6 entry points), C2 jwt.AuthenticateRefreshJWT (authn, 2 entry points), C3 jwt.Authenticator (authn, 13 entry points)"]
+  style controls_key fill:none,stroke-dasharray: 3 3
+  ext_sga4qktkap -->|"⟨C1 authz⟩ ⟨C3 authn⟩ ⟨TLS? auth:token⟩ http"| proc_nhnzsg6zn6
+  ext_sga4qktkap -->|"⟨C3 authn⟩ ⟨TLS? auth:none⟩ http"| proc_qfrmhnntgt
+  ext_sga4qktkap -->|"⟨C2 authn⟩ ⟨TLS? auth:none⟩ http"| proc_xxa3qowvzg
+  proc_nhnzsg6zn6 -.->|"⟨TLS? auth:?⟩ sql"| store_ctwgzvsuvh
+  agent_T1 -.->|"starts here"| ext_sga4qktkap
+  agent_T2 -.->|"starts here"| proc_nhnzsg6zn6
+  agent_T2 -.->|"starts here"| proc_qfrmhnntgt
+  agent_T2 -.->|"starts here"| proc_xxa3qowvzg
+  agent_T3 -.->|"starts here"| ext_sga4qktkap
+  style bnd_b2y3ilzjj4 stroke-dasharray: 8 4,fill:none
+  style bnd_3sndb7dob5 stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_f["dashed arrow: inferred flow"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+    lg_a>"Threat agent group (dashed: inferred)"]
+    lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]
+    lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

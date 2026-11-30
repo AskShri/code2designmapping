@@ -1,0 +1,40 @@
+%% L0 context - spring-boot-realworld
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: spring-boot-realworld"]
+    proc_x2wt4ta5i7(["spring-boot-realworld (+2)"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_2puquqk3wg[("SQLite: articles")]
+  store_cjwetcz3jn[("SQLite: tags")]
+  store_g3bojxzjvx[("SQLite: follows")]
+  store_gf4s7lyshx[("SQLite: article_favorites")]
+  store_pmmghu5vhb[("SQLite: article_tags")]
+  store_slwfxwdsxt[("SQLite: users")]
+  store_soasszmlvf[("SQLite: comments")]
+  store_zud464dxbb[("SQLite (table unresolved)")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_2puquqk3wg
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_cjwetcz3jn
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_g3bojxzjvx
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_gf4s7lyshx
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_pmmghu5vhb
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_slwfxwdsxt
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_soasszmlvf
+  store_2puquqk3wg -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_cjwetcz3jn -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_g3bojxzjvx -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_gf4s7lyshx -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_slwfxwdsxt -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_soasszmlvf -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_zud464dxbb -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

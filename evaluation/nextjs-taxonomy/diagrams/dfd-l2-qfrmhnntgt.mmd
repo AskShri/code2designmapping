@@ -1,0 +1,31 @@
+%% L2 - nextjs-taxonomy
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: nextjs-taxonomy"]
+    proc_25osmt3qui(["auth (25os)"])
+    proc_3m2w7akizr(["(editor) (+1)"])
+    proc_mo6ydzyolk(["subscription"])
+    proc_o5a5ylsx7y(["posts (+5)"])
+    proc_vs2jnehpwb(["(dashboard) (+2)"])
+    proc_wyaeuvkfrz(["users (+2)"])
+  end
+  ext_52judy3jgp["Postmark API"]
+  store_mftq653qte[("MySQL: User")]
+  proc_25osmt3qui -->|"⟨TLS auth:?⟩ https"| ext_52judy3jgp
+  proc_3m2w7akizr -->|"call"| proc_25osmt3qui
+  proc_o5a5ylsx7y -->|"call"| proc_mo6ydzyolk
+  proc_vs2jnehpwb -->|"call"| proc_25osmt3qui
+  proc_vs2jnehpwb -->|"call"| proc_mo6ydzyolk
+  proc_wyaeuvkfrz -->|"call"| proc_mo6ydzyolk
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: User record (financial,pii)"| proc_25osmt3qui
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: User record (financial,pii)"| proc_mo6ydzyolk
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

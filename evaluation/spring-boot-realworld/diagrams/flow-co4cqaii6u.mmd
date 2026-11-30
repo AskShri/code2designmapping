@@ -1,0 +1,12 @@
+%% Control flow: GET /tags
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_g3l7umnsjz as GET /tags handler
+  participant proc_6fmom7sgal as TagsQueryService
+  participant store_cjwetcz3jn as SQLite - tags
+  ext_sga4qktkap->>proc_g3l7umnsjz: GET /tags
+  proc_g3l7umnsjz->>proc_6fmom7sgal: call
+  proc_6fmom7sgal->>store_cjwetcz3jn: read
+  store_cjwetcz3jn-->>proc_6fmom7sgal: sql
+  proc_g3l7umnsjz-->>ext_sga4qktkap: response

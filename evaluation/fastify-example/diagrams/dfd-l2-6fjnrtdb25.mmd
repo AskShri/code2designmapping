@@ -1,0 +1,30 @@
+%% L2 - routes
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: fastify-example"]
+    proc_4zkwotwws5(["GET /_app handler"])
+    proc_555xhhzgo2(["DELETE /_app/redirect handler"])
+    proc_7v3pa26vmr(["GET /_app/login/github/callback handler"])
+    proc_e4xzfnoqzm(["POST /_app/redirect handler"])
+    proc_leincme55b(["GET /_app/refresh handler"])
+    proc_nnntrh7aai(["PUT /_app/redirect handler"])
+    proc_sxziwyooh4(["GET * handler"])
+    proc_y5fk2sp34e(["GET /_app/redirects handler"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_4zkwotwws5
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: request fields (onDeleteRedirect)"| proc_555xhhzgo2
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_7v3pa26vmr
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: request fields (onEditRedirect)"| proc_e4xzfnoqzm
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_leincme55b
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: request fields (onAddRedirect)"| proc_nnntrh7aai
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_sxziwyooh4
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: request fields (onGetRedirects)"| proc_y5fk2sp34e
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

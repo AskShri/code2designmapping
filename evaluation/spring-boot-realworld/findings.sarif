@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "code2design",
+          "version": "0.6.0",
+          "semanticVersion": "0.6.0",
+          "informationUri": "https://github.com/AskShri/code2designmapping",
+          "rules": [
+            {
+              "id": "c2d/csrf_disabled",
+              "name": "CsrfDisabled",
+              "shortDescription": {
+                "text": "CSRF protection disabled"
+              },
+              "fullDescription": {
+                "text": "Cross-site request forgery protection is turned off for state-changing requests that rely on cookies."
+              },
+              "help": {
+                "text": "Cross-site request forgery protection is turned off for state-changing requests that rely on cookies.\n\nRemediation: Re-enable the framework's CSRF protection, or use tokens in headers instead of cookies for authentication.\n\nCWE-352: https://cwe.mitre.org/data/definitions/352.html",
+                "markdown": "Cross-site request forgery protection is turned off for state-changing requests that rely on cookies.\n\n**Remediation.** Re-enable the framework's CSRF protection, or use tokens in headers instead of cookies for authentication.\n\n[CWE-352](https://cwe.mitre.org/data/definitions/352.html)"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/352.html",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-352",
+                  "external/cwe/cwe-352",
+                  "STRIDE:T"
+                ],
+                "precision": "medium",
+                "security-severity": "5.0"
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "352",
+                    "index": 0,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "c2d/plaintext_credentials",
+              "name": "PlaintextCredentials",
+              "shortDescription": {
+                "text": "Hard-coded or committed credentials"
+              },
+              "fullDescription": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it."
+              },
+              "help": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\nRemediation: Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\nCWE-798: https://cwe.mitre.org/data/definitions/798.html",
+                "markdown": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\n**Remediation.** Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\n[CWE-798](https://cwe.mitre.org/data/definitions/798.html)"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-798",
+                  "external/cwe/cwe-798",
+                  "STRIDE:SIE"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "798",
+                    "index": 1,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            }
+          ],
+          "supportedTaxonomies": [
+            {
+              "name": "CWE",
+              "index": 0
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "SRCROOT": {
+          "description": {
+            "text": "Root of the repository checkout"
+          }
+        }
+      },
+      "taxonomies": [
+        {
+          "name": "CWE",
+          "organization": "MITRE",
+          "informationUri": "https://cwe.mitre.org/",
+          "shortDescription": {
+            "text": "Common Weakness Enumeration"
+          },
+          "taxa": [
+            {
+              "id": "352",
+              "name": "CSRF protection disabled",
+              "helpUri": "https://cwe.mitre.org/data/definitions/352.html"
+            },
+            {
+              "id": "798",
+              "name": "Hard-coded or committed credentials",
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html"
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "c2d/csrf_disabled",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Spring Security CSRF protection disabled (CWE-352). Applies to: spring (io/spring)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/main/java/io/spring/api/security/WebSecurityConfig.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 38,
+                  "endLine": 38
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e335aa166175c9b4:1",
+            "c2dWeaknessId/v1": "wk:4uvaxew6ru"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:e5efcdrk42"
+            ],
+            "stride": [
+              "T"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "jwt.secret has a literal value in application.properties (CWE-798). Applies to: spring-boot-realworld."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/main/resources/application.properties",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 9,
+                  "endLine": 9
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "a51417b10754836b:1",
+            "c2dWeaknessId/v1": "wk:tqauunew7b"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:x2wt4ta5i7"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        }
+      ],
+      "versionControlProvenance": [
+        {
+          "repositoryUri": "https://github.com/gothinkster/spring-boot-realworld-example-app.git",
+          "revisionId": "ee17e31aafe733d98c4853c8b9a74d7f2f6c924a",
+          "mappedTo": {
+            "uriBaseId": "SRCROOT"
+          }
+        }
+      ]
+    }
+  ]
+}

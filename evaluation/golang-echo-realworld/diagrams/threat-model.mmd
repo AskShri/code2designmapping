@@ -1,0 +1,56 @@
+%% Threat model - golang-echo-realworld
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_ycbot7mf4h["container: app"]
+    proc_67y3zi3u46(["store (+2)"])
+    proc_icwfecyxn6(["handler (+19)"])
+    proc_qfrmhnntgt(["app (+1)"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_2puquqk3wg[("SQLite: Article")]
+  store_cjwetcz3jn[("SQLite: Tag")]
+  store_g3bojxzjvx[("SQLite: Follow")]
+  store_slwfxwdsxt[("SQLite: User · A1 PII, A2 Credential")]
+  store_soasszmlvf[("SQLite: Comment")]
+  store_zud464dxbb[("SQLite (table unresolved)")]
+  agent_T1>"T1 Anonymous HTTP caller - unauthorized external"]
+  style agent_T1 stroke-dasharray: 5 5
+  agent_T2>"T2 Authenticated HTTP caller - authorized external"]
+  style agent_T2 stroke-dasharray: 5 5
+  agent_T3>"T3 Insider with access to container: app - authorized internal"]
+  style agent_T3 stroke-dasharray: 5 5
+  controls_key["Blocking controls: C2 jwtMiddleware (authn, 5 entry points), C3 middleware.JWTWithConfig (authn, 11 entry points)"]
+  style controls_key fill:none,stroke-dasharray: 3 3
+  ext_sga4qktkap -->|"⟨C2 authn⟩ ⟨C3 authn⟩ ⟨TLS? auth:none⟩ http"| proc_icwfecyxn6
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_qfrmhnntgt
+  proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql"| store_2puquqk3wg
+  proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql"| store_g3bojxzjvx
+  proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql: SQLite: User record (credential,pii)"| store_slwfxwdsxt
+  proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql"| store_soasszmlvf
+  proc_icwfecyxn6 -->|"call"| proc_67y3zi3u46
+  store_2puquqk3wg -->|"⟨TLS? auth:?⟩ sql"| proc_67y3zi3u46
+  store_cjwetcz3jn -->|"⟨TLS? auth:?⟩ sql"| proc_67y3zi3u46
+  store_g3bojxzjvx -->|"⟨TLS? auth:?⟩ sql"| proc_67y3zi3u46
+  store_slwfxwdsxt -->|"⟨TLS? auth:?⟩ sql: SQLite: User record (credential,pii)"| proc_67y3zi3u46
+  store_soasszmlvf -->|"⟨TLS? auth:?⟩ sql"| proc_67y3zi3u46
+  store_zud464dxbb -->|"⟨TLS? auth:?⟩ sql"| proc_67y3zi3u46
+  agent_T1 -.->|"missing control: A1,A2"| ext_sga4qktkap
+  agent_T2 -.->|"missing control: A1,A2"| ext_sga4qktkap
+  agent_T3 -.->|"missing control: A1,A2"| proc_67y3zi3u46
+  agent_T3 -.->|"missing control: A1,A2"| proc_icwfecyxn6
+  agent_T3 -.->|"missing control: A1,A2"| proc_qfrmhnntgt
+  linkStyle 13,14,15,16,17 stroke-width:4px
+  style bnd_ycbot7mf4h stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_k["thick line: see its label"]
+    lg_n["(+N): N elements collapsed into this one"]
+    lg_a>"Threat agent group (dashed: inferred)"]
+    lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]
+    lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

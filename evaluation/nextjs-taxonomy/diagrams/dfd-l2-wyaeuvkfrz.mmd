@@ -1,0 +1,26 @@
+%% L2 - users
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: nextjs-taxonomy"]
+    proc_3frcd5rrn4(["PATCH /api/users/{userId} handler"])
+    proc_qfrmhnntgt(["nextjs-taxonomy (+2)"])
+    proc_umcveym2yv(["GET /api/users/stripe handler"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  ext_slqdx4hifp["Stripe API"]
+  store_mftq653qte[("MySQL: User")]
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http: routeContextSchema (+2)"| proc_3frcd5rrn4
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_umcveym2yv
+  proc_3frcd5rrn4 -->|"⟨TLS? auth:?⟩ sql: MySQL: User record (financial,pii)"| store_mftq653qte
+  proc_umcveym2yv -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
+  proc_umcveym2yv -->|"call"| proc_qfrmhnntgt
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,32 @@
+%% L1 component view - django-realworld
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: django-realworld"]
+    proc_gtjqsuifap(["conduit (+23)"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_hrm3edzn54[("SQLite: articles_comment")]
+  store_p5paxv5bh3[("SQLite: profiles_profile")]
+  store_vkcz6qda64[("SQLite: articles_article")]
+  store_wiv72wsmmb[("SQLite: authentication_user")]
+  store_xtmonnto7q[("SQLite: articles_tag")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (ArticleViewSet.create)<br/>http: request fields (ArticleViewSet.update)<br/>..."| proc_gtjqsuifap
+  proc_gtjqsuifap -->|"⟨TLS? auth:?⟩ sql"| store_hrm3edzn54
+  proc_gtjqsuifap -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| store_p5paxv5bh3
+  proc_gtjqsuifap -->|"⟨TLS? auth:?⟩ sql"| store_vkcz6qda64
+  proc_gtjqsuifap -->|"⟨TLS? auth:?⟩ sql"| store_xtmonnto7q
+  store_hrm3edzn54 -->|"⟨TLS? auth:?⟩ sql"| proc_gtjqsuifap
+  store_p5paxv5bh3 -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_gtjqsuifap
+  store_vkcz6qda64 -->|"⟨TLS? auth:?⟩ sql"| proc_gtjqsuifap
+  store_wiv72wsmmb -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_gtjqsuifap
+  store_xtmonnto7q -->|"⟨TLS? auth:?⟩ sql"| proc_gtjqsuifap
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

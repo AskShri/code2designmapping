@@ -1,0 +1,24 @@
+%% L1 component view - fastify-example
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: fastify-example"]
+    proc_6fjnrtdb25(["routes (+8)"])
+    proc_afz35ysb66(["plugins (+2)"])
+  end
+  ext_miziwfdicw["Unresolved HTTP target"]
+  ext_sga4qktkap["HTTP client"]
+  store_i7jsjm575z[("Elasticsearch")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (onAddRedirect)<br/>http: request fields (onDeleteRedirect)<br/>..."| proc_6fjnrtdb25
+  proc_afz35ysb66 -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_afz35ysb66 -->|"⟨TLS? auth:?⟩ https"| store_i7jsjm575z
+  store_i7jsjm575z -->|"⟨TLS? auth:?⟩ https"| proc_afz35ysb66
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

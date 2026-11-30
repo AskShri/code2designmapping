@@ -1,0 +1,32 @@
+%% L2 - routes
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: node-jwt-auth-sequelize"]
+    proc_4vkd5c5gy5(["GET /api/test/mod handler"])
+    proc_6ix5egrajn(["GET /api/test/admin handler"])
+    proc_jqaxhglyf3(["POST /api/auth/signup handler"])
+    proc_kycahwvhgw(["GET /api/test/user handler"])
+    proc_xczn6dzy6a(["POST /api/auth/signin handler"])
+    proc_zj3tifeyy4(["GET /api/test/all handler"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_mftq653qte[("MySQL: users")]
+  store_sdxeu7f3xi[("MySQL: roles")]
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_4vkd5c5gy5
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_6ix5egrajn
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: request fields (signup) (credential,pii)"| proc_jqaxhglyf3
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_kycahwvhgw
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (signin) (credential,pii)"| proc_xczn6dzy6a
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_zj3tifeyy4
+  proc_jqaxhglyf3 -->|"⟨TLS? auth:?⟩ sql: from request fields (signup) (credential,pii)"| store_mftq653qte
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (credential,pii)"| proc_xczn6dzy6a
+  store_sdxeu7f3xi -->|"⟨TLS? auth:?⟩ sql"| proc_jqaxhglyf3
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

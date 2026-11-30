@@ -122,7 +122,16 @@ v0.6 aligns the threat-model outputs with the Black Duck (formerly Synopsys/Cigi
 | Pull requests | Design delta | Also revisit triggers and `diff --fail-on-revisit` |
 | IR | 0.2 | 0.3, closed schema; 0.2 still readable |
 
-Ground-truth scores are unchanged from v0.5. Element IDs changed once, because they are now content-addressed without line numbers or display names.
+On the ten earlier ground-truth samples, scores are unchanged from v0.5.
+
+### Nine new ground-truth samples
+
+v0.6 adds ground truth for nine more real repositories: Django REST Framework, Koa with knex, Spring Boot with MyBatis, Next.js App Router, Go echo, Go chi, Express with Sequelize, ASP.NET Core minimal APIs, and Fastify with autoload. Five files were written by one reader and corrected by a second; four by a single reader. None was tuned to the tool: they were written from the source before scoring, and the only later change renamed Django stores to the table names Django actually creates. They show where the tool is weaker than on the original ten:
+
+* **Reachability edges** are the main gap, at 0.18 to 0.56 recall on most new samples. The ground truth counts edges through authentication middleware that loads the user, and through helpers the call graph does not follow yet (knex query builders passed between functions, MyBatis XML mappers, go-pg models).
+* **Stores without a resolvable table**: go-pg in go-base and the Elasticsearch indexes in the Fastify sample are reported at engine level, so they do not match table-level ground truth.
+* **ASP.NET Core**: routes added by extension methods such as `MapIdentityApi` and the BFF's proxy routes are not detected, which halves entry-point recall on the todo API.
+* Entry points elsewhere are at 0.85 to 1.0 recall; the one fix made from this round (Fastify autoload `autoPrefix` and `dirNameRoutePrefix`) raised the Fastify sample from 0 to 0.64. Element IDs changed once, because they are now content-addressed without line numbers or display names.
 
 ## What changed in v0.5, and why
 
@@ -148,7 +157,7 @@ The "Before and after" table above shows the effect: the samples v0.4 already ha
 * **gRPC service scope.** A gRPC service implemented by a class is scoped to that class; one registered from a Go package starts from that package's receiver methods; Node and Python servers are scoped to the registering file.
 * **Conditional middleware** is shown and flagged but its condition is not evaluated; it does not count as blocking in the matrix.
 * **Unanalyzed languages.** Ruby, PHP, Kotlin and Rust files are listed as gaps.
-* **Ground truth is small and single-author.** Ten samples, written by reading the code; the microservices edges cover the services whose code is analyzable.
+* **Ground truth is small.** Nineteen samples, written by reading the code; four of the new nine and the original ten have a single author. The microservices edges cover the services whose code is analyzable.
 """
 open(os.path.join(ROOT, "docs", "evaluation.md"), "w").write(head + body + notes)
 print("wrote docs/evaluation.md")

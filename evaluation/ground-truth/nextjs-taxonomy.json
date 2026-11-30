@@ -1,0 +1,109 @@
+{
+ "entry_points": [
+  "PATCH /api/users/:param",
+  "GET /api/users/stripe",
+  "GET /api/posts",
+  "POST /api/posts",
+  "DELETE /api/posts/:param",
+  "PATCH /api/posts/:param",
+  "GET /api/og",
+  "POST /api/webhooks/stripe",
+  "ANY /api/auth/:param"
+ ],
+ "infrastructure": [
+  "GET /robots.txt"
+ ],
+ "authenticated": [
+  "PATCH /api/users/:param",
+  "GET /api/users/stripe",
+  "GET /api/posts",
+  "POST /api/posts",
+  "POST /api/webhooks/stripe"
+ ],
+ "stores": [
+  "mysql:users",
+  "mysql:posts",
+  "mysql:accounts",
+  "mysql:verification_tokens"
+ ],
+ "entities": [
+  "stripe",
+  "github",
+  "postmark"
+ ],
+ "edges": [
+  [
+   "PATCH /api/users/:param",
+   "mysql:users"
+  ],
+  [
+   "GET /api/users/stripe",
+   "mysql:users"
+  ],
+  [
+   "GET /api/users/stripe",
+   "stripe"
+  ],
+  [
+   "GET /api/posts",
+   "mysql:users"
+  ],
+  [
+   "GET /api/posts",
+   "mysql:posts"
+  ],
+  [
+   "POST /api/posts",
+   "mysql:users"
+  ],
+  [
+   "POST /api/posts",
+   "mysql:posts"
+  ],
+  [
+   "DELETE /api/posts/:param",
+   "mysql:users"
+  ],
+  [
+   "DELETE /api/posts/:param",
+   "mysql:posts"
+  ],
+  [
+   "PATCH /api/posts/:param",
+   "mysql:users"
+  ],
+  [
+   "PATCH /api/posts/:param",
+   "mysql:posts"
+  ],
+  [
+   "POST /api/webhooks/stripe",
+   "stripe"
+  ],
+  [
+   "POST /api/webhooks/stripe",
+   "mysql:users"
+  ],
+  [
+   "ANY /api/auth/:param",
+   "mysql:users"
+  ],
+  [
+   "ANY /api/auth/:param",
+   "mysql:accounts"
+  ],
+  [
+   "ANY /api/auth/:param",
+   "mysql:verification_tokens"
+  ],
+  [
+   "ANY /api/auth/:param",
+   "github"
+  ],
+  [
+   "ANY /api/auth/:param",
+   "postmark"
+  ]
+ ],
+ "notes": "Independent re-derivation. Routes: app/api/users/[userId]/route.ts:14 PATCH; app/api/users/stripe/route.ts:12 GET; app/api/posts/route.ts:14 GET, :41 POST; app/api/posts/[postId]/route.ts:14 DELETE, :44 PATCH; app/api/og/route.tsx:15 GET (edge runtime, only fetches bundled fonts through import.meta.url at lines 7-13); app/api/webhooks/stripe/route.ts:8 POST; pages/api/auth/[...nextauth].ts:6 default NextAuth handler for every method, written ANY /api/auth/:param; app/robots.ts:3 metadata route GET /robots.txt goes under infrastructure. next.config.mjs sets no basePath. No other route.ts or pages/api files exist. Static files in public/ (favicon.ico etc.) are not registered by code, so they are not listed. Authentication: middleware.ts matcher (line 45) covers only /dashboard, /editor, /login and /register, so no API route. Explicit 403 checks: users/[userId]/route.ts:24-26, users/stripe/route.ts:16-18, posts/route.ts:18-20 and :45-47. Webhook: stripe.webhooks.constructEvent with STRIPE_WEBHOOK_SECRET rejects unsigned callers with 400 (webhooks/stripe/route.ts:14-22), so it is counted as authenticated. posts/[postId] DELETE/PATCH are not authenticated: verifyCurrentUserHasAccessToPost (lines 83-93) uses authorId: session?.user.id, which is undefined without a session, and Prisma ignores undefined filters, so an anonymous caller passes the check for any existing post. Stores: prisma/schema.prisma:9 provider = \"mysql\" (fixed). @@map gives users, posts, accounts, verification_tokens, sessions. sessions is unused because lib/auth.ts:19-21 sets the session strategy to jwt. Edges: getServerSession(authOptions) runs the jwt callback (lib/auth.ts:93-97 db.user.findFirst) for any request that carries a token, so every route that reads the session reaches mysql:users, including posts/[postId] through verifyCurrentUserHasAccessToPost. getUserSubscriptionPlan (lib/subscription.ts:9) reads users for GET /api/users/stripe and POST /api/posts. The webhook calls stripe.subscriptions.retrieve and db.user.update (lines 28-47 and 52-67). /api/auth/*: PrismaAdapter (lib/auth.ts:17) reads and writes users, accounts and verification_tokens; GitHubProvider (line 23) calls github; sendVerificationRequest reads users (line 31) and calls Postmark (line 47). Entities: stripe from lib/stripe.ts:5, github, postmark. The api.github.com fetch in app/(marketing)/page.tsx belongs to a page, not an API route. Pages: app/**/page.tsx, where route groups add no segment and the optional catch-all docs/[[...slug]] gives /docs and /docs/:param."
+}

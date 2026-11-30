@@ -1,0 +1,9 @@
+%% Control flow: GET /_app/login/github/callback
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_nni7uvoxvh as @fastify/cors
+  participant proc_7v3pa26vmr as GET /_app/login/github/callback handler
+  ext_sga4qktkap->>ctl_nni7uvoxvh: GET /_app/login/github/callback (cors)
+  ctl_nni7uvoxvh->>proc_7v3pa26vmr: dispatch
+  proc_7v3pa26vmr-->>ext_sga4qktkap: response
