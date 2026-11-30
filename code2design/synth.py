@@ -305,6 +305,12 @@ class Synth:
                 label = f"gRPC {full}" if proto == "grpc" else f"{ep['method']} {full}"
             route_ctls = [facts.get(c) for c in ep.get("route_controls", [])]
             key = self._handler_key(ep)
+            sf_ = idx.files.get(f)
+            ref_root = re.split(r"[.(]", ep.get("handler_ref") or "")[0]
+            external = sf_ is not None and sf_.lang == "go" and ref_root in sf_.go_imports and sf_.go_imports[ref_root] is None
+            if key is None and (ep.get("handler_ref") or ep.get("handler_symbol")) and not external:   # a library handler (http.FileServer) is not a gap
+                self.gaps.append(OrderedDict(kind="unresolved", path=f, line=ep["evidence"][0]["start_line"],
+                                             detail=f"the handler '{ep.get('handler_ref') or ep.get('handler_symbol')}' of {label} in {f} could not be resolved; what it reaches is not modelled"))
             hctl = handler_controls.get(key, []) if key and len(key) == 2 else []
             ordered = list(ctl_facts) + route_ctls + hctl
             if ep.get("anonymous"):

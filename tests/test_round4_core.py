@@ -207,3 +207,59 @@ def test_go_constructor_chain_handler_reference():
     # needs the Go detector to keep `pkg.NewT(x).Method` as the handler reference
     idx, _facts, cg, _ir = analyze(fx("go_inline_ctor"))
     assert cg.resolve_ref(idx.files["main.go"], "handlers.NewUserHandler(uh).List", 16) == ("handlers/user.go", "UserHandler.List")
+
+
+# ---------------------------------------------------------------- js-ts#8: class instances; coverage-real#10: require(...).member
+def test_js_instance_controller_methods_are_resolved():
+    idx, _facts, cg, ir = analyze(fx("js_instance"))
+    r = by_route(ir)
+    assert sorted(r) == ["GET /items", "GET /items/bound", "POST /items/audit"]
+    assert r["GET /items"][2] == ["Postgres: items"]
+    assert r["POST /items/audit"][2] == ["Postgres: audit_log"]
+    assert cg.resolve_ref(idx.files["src/routes/items.js"], "controller.list", 5) == ("src/controllers/ItemController.js", "ItemController.list")
+    assert cg.resolve_ref(idx.files["src/routes/items.js"], "controller.list.bind", 7) == ("src/controllers/ItemController.js", "ItemController.list")
+    assert "Postgres (table unresolved)" not in {s["name"] for s in ir["stores"]}
+
+
+def test_js_instance_variants():
+    r = by_route(model(fx("js_instance_variants")))
+    assert r["GET /v1"][2] == ["Postgres: t_items"]                         # method reference
+    assert r["GET /v2"][2] == ["Postgres: t_items"]                         # arrow wrapper
+    assert r["GET /v4"][2] == ["Postgres: t_orders"]                        # ESM named import
+    assert "Postgres: t_stock" in r["GET /v5"][2]                           # function-local instance
+    assert r["GET /v6"][2] == ["Postgres: t_stock"]                         # this.svc = new StockService()
+    assert r["POST /v7"][2] == ["Postgres: t_audit"]                        # instance exported by a container module
+    assert r["GET /v8"][2] == ["Postgres: t_local"]                         # class in the routes file
+    assert r["GET /v9"][2] == ["Postgres: t_static"]                        # static method (unchanged)
+    assert by_route(model(fx("js_instance_ts")))["GET /t1"][2] == ["Postgres: t_users"]
+
+
+def test_instances_of_external_classes_and_shadowed_names_call_no_repo_code():
+    _idx, _facts, cg, ir = analyze(fx("js_instance_external"))
+    r = by_route(ir)
+    assert r["GET /emit"][2] == []                                          # new EventEmitter(), not the repo's AuditBus subclass
+    assert r["GET /ok"][2] == ["Postgres: secrets"]
+    callers = {k for k, v in cg.calls.items() if ("src/Svc.js", "Svc.list") in v}
+    assert all(cg.functions[k][0] == 10 for k in callers), callers          # `svc` is a parameter inside make()
+
+
+def test_python_module_instance_methods_are_resolved():
+    r = by_route(model(fx("py_instance")))
+    assert r["GET /items"][2] == ["Postgres: items"] and r["GET /items2"][2] == ["Postgres: items"]
+
+
+def test_require_member_handlers_resolve_to_their_controller():
+    idx, _facts, cg, ir = analyze(fx("js_require_member"))
+    app = idx.files["app.js"]
+    assert cg.resolve_ref(app, "ctrl.list", 9) == ("controllers/users-controller.js", "list")
+    assert cg.resolve_ref(app, "tctrl.list", 10) == ("controllers/tags-controller.js", "list")
+    assert cg.resolve_ref(app, "ctrl.nothing", 9) is None                   # never another file's <module>
+    r = by_route(ir)
+    assert r["GET /b/users"][0]["process"] != r["GET /b/tags"][0]["process"]
+    assert r["GET /b/users"][2] == r["GET /a/users"][2] == ["Postgres: users"]
+    assert r["GET /b/tags"][2] == r["GET /a/tags"][2] == ["Postgres: tags"]
+
+
+def test_unresolved_handler_reference_is_a_gap():
+    ir = model(fx("js_instance"))
+    assert any("'controller' of GET /items/bound" in g["detail"] for g in ir["gaps"])

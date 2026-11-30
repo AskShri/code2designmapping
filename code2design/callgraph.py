@@ -96,6 +96,7 @@ class ClassIndex:
         self.classes = {}    # (file, cls) -> dict(start, end, bases=[(name, generic)], decorators text before it)
         self.fields = {}     # (file, cls) -> {field: (type, generic)}
         self.impls = {}      # base type name -> sorted [(file, cls)]
+        self.new_fields = {} # (file, cls) -> {field: constructor text} for fields assigned `new X()` / `X()` (JS/TS, Python)
         self._spans = {}     # file -> [(start, end, cls)] innermost-first
         for sf in idx.files.values():
             self._collect(sf)
@@ -143,6 +144,21 @@ class ClassIndex:
                         continue
                     fields.setdefault(name, (typ.split(".")[-1], gen.split(".")[-1] if gen else None))
             self.fields[key] = fields
+            # fields that hold an instance created in the class: this.svc = new Svc() / private svc = new Svc() / self.svc = Svc()
+            body = sf.node_text(n)
+            if sf.lang in JS_LANGS:
+                rxs = (r"\bthis\.#?(\w+)\s*=\s*new\s+([A-Za-z_][\w.]*)\s*[(<]",
+                       r"(?:private|public|protected|readonly|static)\s+(?:readonly\s+)?#?(\w+)\s*=\s*new\s+([A-Za-z_][\w.]*)\s*[(<]",
+                       r"(?:^|\n)\s*#(\w+)\s*=\s*new\s+([A-Za-z_][\w.]*)\s*[(<]")
+            elif sf.lang == "python":
+                rxs = (r"\bself\.(\w+)\s*=\s*([A-Z][\w]*(?:\.[A-Z]\w*)?|\w+\.[A-Z]\w*)\s*\(",)
+            else:
+                rxs = ()
+            nf = {}
+            for rx in rxs:
+                for m in re.finditer(rx, body):
+                    nf.setdefault(m.group(1), m.group(2))
+            self.new_fields[key] = nf
         spans.sort(key=lambda s: (s[1] - s[0], s[0]))
         self._spans[sf.path] = spans
 
@@ -194,11 +210,16 @@ class CallGraph:
         self._go_methods = {}     # (dir, T) -> {method: key}
         self._go_scope_cache = {}
         self._go_mod_cache = {}
+        self._inst = {}           # JS/TS, Python: (file, scope qualname) -> {local: constructor text} for `x = new C()` / `x = C()`
+        self._binding_members = {}  # JS: file -> {local: [members]} for `const x = require('./m').a.b`
         for sf in idx.files.values():
             self._collect(sf)
             self._collect_reexports(sf)
         for k in self._by_dir:
             self._by_dir[k] = sorted(set(self._by_dir[k]))
+        for sf in idx.files.values():
+            if sf.lang in JS_LANGS or sf.lang == "python":
+                self._collect_instances(sf)
         for sf in idx.files.values():
             self._edges(sf)
         for file, line, tfile, tsym in sorted(extra_edges):
@@ -511,6 +532,104 @@ class CallGraph:
         if rx:
             self.reexports[sf.path] = rx
 
+    # ------------------------------------------------------------ JS / Python instances
+    def _collect_instances(self, sf):
+        """Locals that hold an instance of a class: `const c = new ItemController()` (JS/TS), `svc = ItemService()`
+        (Python). Recorded per enclosing function; resolved to a class only when the class is in the repository."""
+        if sf.lang in JS_LANGS:
+            for m in re.finditer(r"(?:\bconst|\blet|\bvar)\s+(\w+)\s*=\s*require\(\s*['\"]([^'\"]+)['\"]\s*\)((?:\s*\.\s*\w+)+)", sf.text):
+                if sf.bindings.get(m.group(1)) == m.group(2):
+                    self._binding_members.setdefault(sf.path, {})[m.group(1)] = re.findall(r"\w+", m.group(3))
+        by_span = {(s_, e_): q for s_, e_, q in self._spans.get(sf.path, ())}
+        ftypes = FUNC_TYPES.get(sf.lang, ())
+        for n in walk(sf.tree.root_node):
+            if n.type in ftypes:                # parameters shadow outer instances of the same name
+                q = by_span.get((sf.line(n), sf.end_line(n)))
+                ps = n.child_by_field_name("parameters") or n.child_by_field_name("parameter")
+                if q and ps is not None:
+                    names = set(re.findall(r"[A-Za-z_$][\w$]*", re.sub(r"(:[^,)=]*|=[^,)]*)", "", sf.node_text(ps))))
+                    self._inst.setdefault((sf.path, q), {}).update({nm: None for nm in names})
+                continue
+            if sf.lang in JS_LANGS and n.type == "variable_declarator":
+                name, val = n.child_by_field_name("name"), n.child_by_field_name("value")
+                while val is not None and val.type in ("await_expression", "parenthesized_expression", "as_expression", "non_null_expression", "satisfies_expression"):
+                    val = val.named_children[0] if val.named_children else None
+                if name is None or name.type != "identifier" or val is None or val.type != "new_expression":
+                    continue
+                ctor = val.child_by_field_name("constructor")
+            elif sf.lang == "python" and n.type == "assignment":
+                name, val = n.child_by_field_name("left"), n.child_by_field_name("right")
+                if name is None or name.type != "identifier" or val is None or val.type != "call":
+                    continue
+                ctor = val.child_by_field_name("function")
+                if ctor is None or not sf.node_text(ctor).split(".")[-1][:1].isupper():
+                    continue
+            else:
+                continue
+            if ctor is None or ctor.type not in ("identifier", "member_expression", "attribute"):
+                continue
+            scope = self.enclosing(sf.path, sf.line(n))[1]
+            self._inst.setdefault((sf.path, scope), {})[sf.node_text(name)] = re.sub(r"\s+", "", sf.node_text(ctor))
+
+    def _instance_ctor(self, file, name, line=None):
+        """Constructor text of local `name` visible at `line` (innermost scope first; None: module scope only)."""
+        if line is None:
+            return self._inst.get((file, "<module>"), {}).get(name)
+        for s_, e_, q in self._spans.get(file, ()):
+            if s_ <= line <= e_ and name in self._inst.get((file, q), {}):
+                return self._inst[(file, q)][name]
+        return None
+
+    def _class_of(self, sf, ctor):
+        """A constructor expression -> (file, class) declared in the repository, else None."""
+        parts = ctor.split(".")
+        root, rest = parts[0], parts[1:]
+        cands = []
+        if not rest and (sf.path, root) in self.classes.classes:
+            return (sf.path, root)
+        if root in sf.bindings and sf.lang in JS_LANGS:
+            tgt = self.idx.resolve(sf, sf.bindings[root])
+            if tgt:
+                tgt2, rem = self.follow(tgt, rest or [root])
+                want = rem[-1] if rem else (rest[-1] if rest else root)
+                cands = [(tgt2, want)]
+                in_file = sorted(c for (f, c) in self.classes.classes if f == tgt2)
+                if not rest and len(in_file) == 1:          # default export under another local name
+                    cands.append((tgt2, in_file[0]))
+        elif root in sf.bindings and sf.lang == "python":
+            tfile, sym = self.idx.resolve_symbol(sf, sf.bindings[root])
+            if tfile:
+                cands = [(tfile, rest[-1] if rest else (sym or root))]
+        elif not rest and sf.lang in JS_LANGS:
+            tf = self.idx.type_file(sf, root)
+            if tf:
+                cands = [(tf, root)]
+        return next((c for c in cands if c in self.classes.classes), None)
+
+    def _class_method(self, file, cls, method, depth=0):
+        """`method` of a repository class or the nearest repository base class that defines it. Never the
+        implementations of a base: an instance of an external class (EventEmitter, Pool) calls no repo code."""
+        k = (file, f"{cls}.{method}")
+        if k in self.functions:
+            return [k]
+        if depth < 4:
+            sf = self.idx.files.get(file)
+            for b, _g in self.classes.classes.get((file, cls), {}).get("bases", ()):
+                bc = self._class_of(sf, b) if sf is not None else None
+                if bc:
+                    hits = self._class_method(bc[0], bc[1], method, depth + 1)
+                    if hits:
+                        return hits
+        return []
+
+    def _instance_call(self, sf, file, name, members, line):
+        ctor = self._instance_ctor(file, name, line)
+        if not ctor or not members:
+            return None
+        csf = self.idx.files.get(file)
+        c = self._class_of(csf, ctor) if csf is not None else None
+        return self._class_method(c[0], c[1], members[0]) if c else None
+
     # ------------------------------------------------------------ lookup
     def enclosing(self, file, line):
         for s, e, name in self._spans.get(file, ()):
@@ -568,7 +687,7 @@ class CallGraph:
         parts = [p for p in re.split(r"[.?!]+", re.sub(r"\s+", "", text).split("(")[0]) if re.match(r"^\w+$", p)]
         if not parts:
             return None
-        hits = self._resolve(sf, self.classes.class_at(sf.path, line), parts, line)
+        hits = self._resolve(sf, self.classes.class_at(sf.path, line), parts, line, strict=True)
         return hits[0] if hits else None
 
     def type_method(self, sf, type_name, method):
@@ -589,12 +708,17 @@ class CallGraph:
                 out += self.type_method(sf, b, method)
         return sorted(set(out))
 
-    def _resolve(self, sf, cls, parts, line=None):
+    def _resolve(self, sf, cls, parts, line=None, strict=False):
+        """Call-graph keys a call or reference `parts` (root and members) can reach. `strict` (handler references):
+        a member reference that resolves to no function gives nothing rather than the target module."""
         f = sf.path
         root, members = parts[0], parts[1:]
         if root in ("this", "self", "cls", "base", "super"):
             if not members:
                 return []
+            if len(members) >= 2 and cls and members[0] in self.classes.new_fields.get((f, cls), {}):
+                c = self._class_of(sf, self.classes.new_fields[(f, cls)][members[0]])     # this.svc = new Svc()
+                return self._class_method(c[0], c[1], members[1]) if c else []
             if len(members) >= 2 and cls:
                 ft = self.classes.field_type(f, cls, members[0])
                 if ft:
@@ -609,6 +733,10 @@ class CallGraph:
             return [k] if k else []
         if sf.lang == "go":
             return self._go_resolve(sf, parts, line)
+        if members and (sf.lang in JS_LANGS or sf.lang == "python") and line is not None:
+            hits = self._instance_call(sf, f, root, members, line)      # const c = new ItemController(); c.list
+            if hits is not None:
+                return hits
         if not members:
             if cls:
                 k = self.function_at(f, f"{cls}.{root}")
@@ -623,6 +751,13 @@ class CallGraph:
             tgt = self.idx.resolve(sf, sf.bindings[root])
             if not tgt:
                 return []
+            bound = self._binding_members.get(f, {}).get(root, [])     # const ctrl = require('./controllers').users
+            if bound:
+                tgt2, rest = self.follow(tgt, bound + list(members))
+                if not rest:
+                    return [self.function_at(tgt2, "<default>") or (tgt2, "<module>")]
+                k = self.function_at(tgt2, rest[0]) if len(rest) == 1 else None
+                return [k] if k else ([] if strict or members else [(tgt2, "<module>")])
             if members:
                 tgt2, rest = self.follow(tgt, [root] + list(members))
                 if tgt2 == tgt and rest and rest[0] == root:
@@ -635,8 +770,14 @@ class CallGraph:
                 if len(rest) >= 2:             # Class.staticMethod / namespace.fn
                     k = self.function_at(tgt2, rest[-1])
                     if k: return [k]
+            if members:
+                hits = self._instance_call(sf, tgt2, root, list(members), None)   # an instance the module exports
+                if hits is not None:
+                    return hits
             if not members:
                 return [self.function_at(tgt, "<default>") or (tgt, "<module>")]
+            if strict:
+                return []
             return [self.function_at(tgt2, "<default>") or (tgt2, "<module>")]
         if root in sf.bindings and sf.lang == "python":
             tfile, sym = self.idx.resolve_symbol(sf, sf.bindings[root])
@@ -644,6 +785,9 @@ class CallGraph:
                 return []
             name = members[-1] if members else sym
             if sym and members:                 # imported class or object: Class.method / obj.method
+                hits = self._instance_call(sf, tfile, sym, list(members), None)     # svc = ItemService() in that module
+                if hits is not None:
+                    return hits
                 k = self.function_at(tfile, f"{sym}.{members[0]}") or self.function_at(tfile, members[0])
                 return [k] if k else []
             k = self.function_at(tfile, name) if name else None
