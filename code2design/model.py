@@ -252,13 +252,13 @@ def auth_scheme(control_names):
 
 # ---- weakness taxonomy: kind -> (CWE, severity, STRIDE categories, title)
 WEAKNESSES = {
-    "plaintext_credentials":       ("CWE-798", "high",   ["I", "E"], "Hard-coded or committed credentials"),
+    "plaintext_credentials":       ("CWE-798", "high",   ["S", "I", "E"], "Hard-coded or committed credentials"),
     "tls_verification_disabled":   ("CWE-295", "high",   ["S", "T", "I"], "TLS certificate verification disabled"),
     "unencrypted_transport":       ("CWE-319", "medium", ["T", "I"], "Cleartext transport to a non-local host"),
     "permissive_cors":             ("CWE-942", "medium", ["I"], "Permissive cross-origin policy"),
     "csrf_disabled":               ("CWE-352", "medium", ["T"], "CSRF protection disabled"),
-    "public_data_store":           ("CWE-284", "high",   ["I", "T"], "Data store reachable from the internet"),
-    "unencrypted_data_store":      ("CWE-311", "medium", ["I"], "Data store without encryption at rest"),
+    "public_data_store":           ("CWE-668", "high",   ["I", "T"], "Data store reachable from the internet"),
+    "unencrypted_data_store":      ("CWE-312", "medium", ["I"], "Data store without encryption at rest"),
     "debug_mode_enabled":          ("CWE-489", "medium", ["I", "E"], "Debug mode enabled on the application server"),
     "unauthenticated_entry_point": ("CWE-306", "info",   ["S", "E"], "Entry point without a detected authentication control (review)"),
 }

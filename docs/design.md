@@ -389,7 +389,7 @@ Enumerations (closed, extensible only by a schema change; the schema's lists are
 * `technology` (stores): `postgres`, `mysql`, `sqlite`, `mssql`, `sql` (engine chosen by configuration), `mongodb`, `dynamodb`, `redis`, `memcached`, `elasticsearch`, `kafka`, `rabbitmq`, `sqs`, `s3`, `gcs`, `filesystem`, `unknown`
 * `data_class`: `public`, `internal`, `pii`, `financial`, `health`, `credential`, `secret`, `unknown`
 * `control.kind`: `authn`, `authz` (the two blocking kinds), `input_validation`, `rate_limit`, `tls`, `encryption_at_rest`, `signing`, `audit_log`, `csrf`, `cors`, `security_headers`
-* `weakness.kind` (with CWE): `plaintext_credentials` (798), `tls_verification_disabled` (295), `unencrypted_transport` (319), `permissive_cors` (942), `csrf_disabled` (352), `public_data_store` (284), `unencrypted_data_store` (311), `debug_mode_enabled` (489), `unauthenticated_entry_point` (306)
+* `weakness.kind` (with CWE): `plaintext_credentials` (798), `tls_verification_disabled` (295), `unencrypted_transport` (319), `permissive_cors` (942), `csrf_disabled` (352), `public_data_store` (668), `unencrypted_data_store` (312), `debug_mode_enabled` (489), `unauthenticated_entry_point` (306)
 * `flow.authentication`: `none`, `credentials`, `session_id`, `token`, `client_certificate`, `two_factor`, `unknown` (Threagile-compatible)
 * `flow.encryption`: `tls`, `none`, `unknown`; `store.encryption_at_rest`: `yes`, `no`, `unknown`
 * `boundary.kind`: `internet`, `network_segment`, `host`, `container`, `process`, `iam_role`, `auth_context`, `repository`

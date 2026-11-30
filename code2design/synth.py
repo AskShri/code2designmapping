@@ -101,6 +101,8 @@ class Synth:
             self.flows[fid] = f
             return fid
         self._add_ev(f, ev)
+        if enc == "none" and f["encryption"] != "none":
+            f["encryption"] = "none"             # the weakest call on a link decides, whatever the fact order
         for c in controls:
             if c not in f["controls"]:
                 f["controls"].append(c)
@@ -476,6 +478,12 @@ class Synth:
             self._add_ev(st, [ev])
         return key
 
+    @staticmethod
+    def _merge_enc(st, value):
+        """Pessimistic: one unencrypted declaration makes the store unencrypted; 'yes' only fills 'unknown'."""
+        if value == "no" or st["encryption_at_rest"] == "unknown":
+            st["encryption_at_rest"] = value
+
     def _stores(self):
         facts = self.facts
         self._declared()
@@ -510,6 +518,14 @@ class Synth:
         # stores declared by deployment descriptors or IaC
         for fct in self.declared:
             tech = fct["technology"]
+            names = {(f.get("logical_name") or "").lower() for f in self.declared_by_tech.get(tech, [])}
+            if fct.get("iac") and fct.get("logical_name") and len(names) > 1:
+                # several distinct IaC resources of one technology: each is its own store, never folded into another
+                st = self.store_for(tech, fct["logical_name"], fct["evidence"][0])
+                self.stores[st]["description"] = f"declared as '{fct['logical_name']}' in {fct['file']}"
+                if fct.get("encryption_at_rest") in ("yes", "no"):
+                    self._merge_enc(self.stores[st], fct["encryption_at_rest"])
+                continue
             same = [s for s in self.stores.values() if s["technology"] == tech]
             if not same and tech in SQL_TECHS:
                 same = [s for s in self.stores.values() if s["technology"] == "sql"]
@@ -527,7 +543,7 @@ class Synth:
                 same = [self.stores[st]]
             if fct.get("encryption_at_rest") in ("yes", "no"):
                 for s in same:
-                    s["encryption_at_rest"] = fct["encryption_at_rest"]
+                    self._merge_enc(s, fct["encryption_at_rest"])
         # an unnamed store next to named ones of the same technology is an unresolved table/collection
         for st in sorted(self.stores.values(), key=lambda s: s["id"]):
             if not st.get("logical_name") and any(o.get("logical_name") and o["technology"] == st["technology"] for o in self.stores.values()):
@@ -626,7 +642,7 @@ class Synth:
             else:
                 kind_hint = None
             proto = fct["protocol"] if fct["protocol"] in ("https", "http", "grpc", "smtp") else "unknown"
-            enc = "tls" if proto == "https" else "none" if (proto == "http" or fct.get("insecure")) else "unknown"
+            enc = "none" if (fct.get("insecure") or proto == "http") else "tls" if proto == "https" else "unknown"   # TLS without verification is not encryption the link can rely on
             auth = "credentials" if (name and fct["file"] in secret_files) else "unknown"
             srcs = [self.module_process(fct["file"])] if imported_only else self.sources_for(fct)
             inferred = (0.6, f"the {name} SDK is imported in {fct['file']} but no call site could be resolved") if imported_only else None

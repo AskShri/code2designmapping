@@ -484,3 +484,48 @@ def test_control_policy_detail_is_kept_and_separates_controls():
     assert normalize_control_name({"name": "Depends(get_current_user)"})["name"] == "get_current_user"
     assert normalize_control_name({"name": "Spring Security authenticated(/**)"})["name"] == "Spring Security authenticated(/**)"
     assert normalize_control_name({"name": "passport.authenticate"}) == {"name": "passport.authenticate"}
+
+
+# ---------------------------------------------------------------- standards#1: distinct IaC databases stay distinct
+def test_distinct_iac_databases_are_distinct_stores():
+    ir = model(fx("iac_stores", "two_rds"))
+    st = {s["logical_name"]: s for s in ir["stores"] if s["technology"] == "postgres"}
+    assert sorted(st) == ["audit-db", "orders-db"]
+    assert st["orders-db"]["encryption_at_rest"] == "no" and [e["start_line"] for e in st["orders-db"]["evidence"]] == [1]
+    assert st["audit-db"]["encryption_at_rest"] == "yes" and [e["start_line"] for e in st["audit-db"]["evidence"]] == [8]
+    for w in ir["weaknesses"]:
+        assert st["audit-db"]["id"] not in w["applies_to"]
+    ir2 = model(fx("iac_stores", "two_rds_with_code"))
+    for ir_ in (ir, ir2):
+        yes = {s["id"] for s in ir_["stores"] if s["encryption_at_rest"] == "yes"}
+        assert not [w for w in ir_["weaknesses"] if w["kind"] == "unencrypted_data_store" and set(w["applies_to"]) & yes]
+    code = next(s for s in ir2["stores"] if s.get("logical_name") == "orders")
+    assert code["encryption_at_rest"] != "yes" and not [w for w in ir2["weaknesses"] if code["id"] in w["applies_to"]]
+
+
+# ---------------------------------------------------------------- standards#6: TLS without verification is not encryption
+def test_insecure_https_call_downgrades_its_link():
+    ir = model(fx("tls_off"))
+    by_ev = {}
+    for f in ir["flows"]:
+        for e in f["evidence"]:
+            by_ev[f"{e['path']}:{e['start_line']}"] = f
+    assert by_ev["client.py:9"]["encryption"] == "tls"                       # a verified call is unaffected
+    # the detectors mark the insecure calls (pending: py.py verify=False, js.py rejectUnauthorized); synthesis must honour it
+    idx, facts, cg, _ir = analyze(fx("tls_off"))
+    from code2design.synth import Synth
+    for f in facts.by_kind("outbound_call"):
+        if f["file"] == "merge.py" and f["evidence"][0]["start_line"] == 5:
+            f["insecure"] = True
+    ir3 = Synth(idx, facts, cg, name="x").build()
+    merged = next(f for f in ir3["flows"] if any(e["path"] == "merge.py" for e in f["evidence"]))
+    assert merged["protocol"] == "https" and merged["encryption"] == "none"
+
+
+# ---------------------------------------------------------------- standards#14: taxonomy precision
+def test_weakness_taxonomy_avoids_pillars_and_credentials_spoof():
+    from code2design.model import WEAKNESSES
+    pillars = {"CWE-284", "CWE-693", "CWE-664", "CWE-682", "CWE-691", "CWE-697", "CWE-703", "CWE-707", "CWE-710", "CWE-435"}
+    assert not {v[0] for v in WEAKNESSES.values()} & pillars
+    assert WEAKNESSES["public_data_store"][0] == "CWE-668" and WEAKNESSES["unencrypted_data_store"][0] == "CWE-312"
+    assert "S" in WEAKNESSES["plaintext_credentials"][2]
