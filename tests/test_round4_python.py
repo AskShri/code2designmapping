@@ -246,3 +246,26 @@ def test_sqlalchemy_session_named_db_and_result_chains():
     eps, acc, ir = _acc_routes(fx("flask_db_session"))
     assert {(f["method"], f["operation"], f["logical_name"]) for f in acc} == {("scalars", "read", "users"), ("scalar", "read", "users"), ("execute", "write", "users")}
     assert eps == {"GET /users": ["Postgres: users"], "GET /count": ["Postgres: users"], "DELETE /users": ["Postgres: users"]}
+
+
+# ---------------------------------------------------------------- python#12: pymongo subscripts and get_collection
+def test_pymongo_database_and_collection_aliases():
+    ir = model(fx("pymongo_subscript"))
+    r = by_route(ir)
+    assert {k: v[2] for k, v in r.items()} == {"GET /a": ["MongoDB: products"], "POST /b": ["MongoDB: users"], "GET /c": ["MongoDB: orders"],
+                                               "GET /d": ["MongoDB: products"], "POST /e": ["MongoDB: audit"]}
+    assert _store_names(ir) == ["MongoDB: audit", "MongoDB: orders", "MongoDB: products", "MongoDB: users"]
+    writes = {f["target"] for f in ir["flows"] if f["target"].startswith("store:")}
+    assert {s["name"] for s in ir["stores"] if s["id"] in writes} == {"MongoDB: users", "MongoDB: audit"}
+    assert by_route(model(fx("pymongo_subq_negative")))["GET /z"][2] == []      # cur.fetchall()[0] is a row, not a client
+
+
+# ---------------------------------------------------------------- python#9: HTTP clients bound by with ... as
+def test_http_clients_bound_by_with_and_base_url():
+    _idx, facts, _cg, ir = analyze(fx("http_with_clients"))
+    r = by_route(ir)
+    assert {k: v[2] for k, v in r.items()} == {"GET /price/{item_id}": ["prices.example.com"], "GET /geo": ["geo.example.net"], "GET /rates": ["rates.example.com"],
+                                               "GET /fx": ["fx.example.org"], "GET /control": ["control.example.org"]}
+    assert ir["stores"] == []
+    assert not [f for f in facts.by_kind("store_access") if f.get("method") == "get"]
+    assert {"prices.example.com", "geo.example.net", "rates.example.com", "fx.example.org", "control.example.org"} <= {f["host"] for f in facts.by_kind("outbound_call")}

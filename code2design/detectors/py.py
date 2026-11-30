@@ -116,6 +116,32 @@ def _chain(text):
     return [x for x in out if re.match(r"^\w+$", x)]
 
 
+_MONGO_NAV_RX = re.compile(r"""\.get_(?:database|collection)\(\s*[rbu]?['"]([\w.$-]+)['"][^()]*\)|\.get_default_database\(\s*\)|\[\s*[rbu]?['"]([\w.$-]+)['"]\s*\]|\.(\w+)(?!\w|\()|\[[^\]]*\]""")
+
+
+def _mongo_nav(text):
+    """pymongo/motor navigation after a root name: client["shop"].get_collection("users") -> ("client", ["shop", "users"], True).
+    A step is a literal subscript, get_database/get_collection("x") (name), get_default_database() or a
+    non-literal subscript (None), or a plain attribute. The flag says the whole text was navigation (no other call)."""
+    text = re.sub(r"\s+", "", text or "")
+    m = re.match(r"^(\w+)", text)
+    if not m:
+        return None, [], False
+    pos, steps = m.end(), []
+    while pos < len(text):
+        mm = _MONGO_NAV_RX.match(text, pos)
+        if not mm:
+            return m.group(1), steps, False
+        steps.append(mm.group(1) or mm.group(2) or mm.group(3))
+        pos = mm.end()
+    return m.group(1), steps, True
+
+
+def _callee_is_class(rt):
+    callee = rt.split("(")[0].strip()
+    return callee.split(".")[-1][:1].isupper()
+
+
 def _kwarg(argtext, name):
     m = re.search(r"\b" + name + r"\s*=\s*((?:[^,()\[\]]|\([^()]*\)|\[[^\[\]]*\])+)", argtext or "")
     return m.group(1).strip() if m else None
@@ -444,6 +470,8 @@ class _PyFile:
         self.idx, self.sf, self.facts, self.repo = idx, sf, facts, repo
         self.specs = {v.split(":")[0] for v in sf.bindings.values()} | {s for s, _, _ in sf.imports}
         self.local_store = {}
+        self.mongo_level = {}   # mongodb alias -> 0 client, 1 database, 2 collection
+        self.mongo_coll = {}    # mongodb collection alias -> collection name (or None)
         for nm, spec in sf.bindings.items():
             base = spec.split(":")[0]
             for s, t in STORE_PKGS.items():
@@ -451,6 +479,7 @@ class _PyFile:
                     self.local_store[nm] = t
         self.local_sdk = {nm: s for nm, spec in sf.bindings.items() for s in SDK_PKGS if spec.split(":")[0] == s or spec.split(":")[0].startswith(s + ".")}
         self.local_http = {nm for nm, spec in sf.bindings.items() if spec.split(":")[0] in HTTP_CLIENT_PKGS}
+        self.http_base = {}
         self.routers = {}       # local -> True (declared in this file)
         self.env_of_var = {}
         self.func_cache = {}
@@ -621,28 +650,45 @@ class _PyFile:
     # ------------------------------------------------------------------ assignments: routers, aliases, env, secrets
     def _assignments(self):
         sf, facts, repo = self.sf, self.facts, self.repo
-        nodes = [n for n in walk(sf.tree.root_node) if n.type == "assignment"]
+        nodes = []
+        for n in walk(sf.tree.root_node):
+            if n.type == "assignment":
+                nodes.append((n, n.child_by_field_name("left"), n.child_by_field_name("right")))
+            elif n.type == "as_pattern" and n.parent is not None and n.parent.type == "with_item":
+                tgt = n.child_by_field_name("alias")
+                nodes.append((n, tgt.named_children[0] if tgt is not None and tgt.named_children else None, n.named_children[0] if n.named_children else None))
         for _pass in (0, 1):
-            for n in nodes:
-                left = n.child_by_field_name("left"); right = n.child_by_field_name("right")
+            for n, left, right in nodes:
                 if left is None or right is None or left.type not in ("identifier", "attribute"):
                     continue
                 lt = sf.node_text(left); rt = sf.node_text(right)
                 callee = rt.split("(")[0].strip()
-                rparts = callee.split(".")
+                rparts = _chain(callee) or callee.split(".")
                 root = next((".".join(rparts[:k]) for k in (3, 2, 1) if ".".join(rparts[:k]) in self.local_store or ".".join(rparts[:k]) in self.local_sdk or ".".join(rparts[:k]) in self.local_http), rparts[0])
                 last = rparts[-1]
                 # aliases come from constructors and factories, never from query or response results
-                factory = right.type in ("attribute", "subscript") or last[:1].isupper() or last in ("connect", "cursor", "client", "resource", "from_url", "create_engine", "get_database", "get_collection", "get_default_database", "session", "Session", "sessionmaker", "pipeline", "pool", "create_pool", "AsyncClient")
+                factory = right.type == "attribute" or (right.type == "subscript" and right.child_by_field_name("value") is not None and right.child_by_field_name("value").type != "call") or last[:1].isupper() or last in ("connect", "cursor", "client", "resource", "from_url", "create_engine", "get_database", "get_collection", "get_default_database", "session", "Session", "sessionmaker", "pipeline", "pool", "create_pool", "AsyncClient")
                 bm = re.match(r"^(?:boto3|session)\.(?:client|resource)\(\s*['\"](s3|dynamodb|sqs)['\"]", rt)
+                if n.type != "assignment":
+                    # `with X() as y`: only HTTP client sessions become aliases (a `with Session(engine) as session`
+                    # ORM session is already handled by SESSION_RX and must not become a raw-driver store alias)
+                    if root in self.local_http and factory and last in ("Session", "Client", "AsyncClient", "ClientSession"):
+                        self.local_http.add(lt)
+                        bu = re.search(r"\bbase_url\s*=\s*['\"](https?)://([A-Za-z0-9.-]+)", rt)
+                        if bu: self.http_base[lt] = (bu.group(1), bu.group(2).lower())
+                    continue
                 if bm:
                     self.local_store[lt] = bm.group(1)
                 elif root in self.local_store and lt not in self.local_store and factory:
                     self.local_store[lt] = self.local_store[root]
+                    if self.local_store[lt] == "mongodb":
+                        self._mongo_alias(lt, rt, right, root)
                 elif root in self.local_sdk and lt not in self.local_sdk and factory:
                     self.local_sdk[lt] = self.local_sdk[root]
                 elif root in self.local_http and factory and last in ("Session", "Client", "AsyncClient", "ClientSession"):
                     self.local_http.add(lt)
+                    bu = re.search(r"\bbase_url\s*=\s*['\"](https?)://([A-Za-z0-9.-]+)", rt)
+                    if bu: self.http_base[lt] = (bu.group(1), bu.group(2).lower())
                 if _pass:
                     continue
                 if re.search(r"(environ|getenv)", rt):
@@ -1160,6 +1206,35 @@ class _PyFile:
         return bool(re.search(r"^[ \t]*" + v + r"\s*(?::[^=\n]+)?=\s*" + SESSION_CTOR, body, re.M) or
                     re.search(r"\bwith\s+" + SESSION_CTOR + r"[^\n]*?\)(?:\.begin\(\))?\s+as\s+" + v + r"\b", body))
 
+    def _mongo_alias(self, lt, rt, right, root):
+        if right.type == "call" and root in self.sf.bindings and _callee_is_class(rt):
+            self.mongo_level[lt] = 0                     # MongoClient(...), AsyncIOMotorClient(...), PyMongo(app)
+            return
+        nroot, steps, whole = _mongo_nav(rt)
+        if not whole or nroot not in self.mongo_level:
+            return
+        level = self.mongo_level[nroot] + len(steps)
+        self.mongo_level[lt] = min(level, 2)
+        if level >= 2:
+            self.mongo_coll[lt] = steps[-1] if steps else self.mongo_coll.get(nroot)
+
+    def _mongo_collection(self, n, root, members):
+        """Collection a pymongo/motor call reaches: from the receiver's literal subscripts, get_collection
+        arguments and attributes, or from the collection alias it is called on."""
+        fnode = n.child_by_field_name("function")
+        obj = fnode.child_by_field_name("object") if fnode is not None and fnode.type == "attribute" else None
+        nroot, steps, _whole = _mongo_nav(self.sf.node_text(obj) if obj is not None else "")
+        if nroot is not None and nroot in self.mongo_level:
+            level = self.mongo_level[nroot] + len(steps)
+            if level >= 2:
+                return steps[2 - self.mongo_level[nroot] - 1] if steps and self.mongo_level[nroot] < 2 else self.mongo_coll.get(nroot)
+            return None
+        if len(members) >= 2 and members[-2] not in ("db", "client"):
+            return members[-2]
+        if steps and nroot in ("db", "database", "mongo_db"):
+            return steps[0]
+        return None
+
     def _emit_store(self, node, tech, operation, logical, method):
         self.facts.add("store_access", DET, self.ev(node), file=self.sf.path, technology=tech, operation=operation, logical_name=logical, method=method)
 
@@ -1277,9 +1352,12 @@ class _PyFile:
             if host is None:
                 lit = _lit(raw)
                 if lit is not None and lit.startswith("/"):
-                    return
-                var = next((v for v in re.findall(r"\b([A-Za-z_]\w*)\b", raw) if v in self.env_of_var), None)
-                host = ("env:" + self.env_of_var[var]) if var else "variable:" + raw[:40]
+                    if root not in self.http_base:
+                        return
+                    scheme, host = self.http_base[root]
+                if host is None:
+                    var = next((v for v in re.findall(r"\b([A-Za-z_]\w*)\b", raw) if v in self.env_of_var), None)
+                    host = ("env:" + self.env_of_var[var]) if var else "variable:" + raw[:40]
             resolved = not host.startswith(("env:", "variable:"))
             facts.add("outbound_call", DET, self.ev(n), file=sf.path, protocol=scheme if resolved else "unknown", operation=op or "request", sdk_service=None, host=host, entity_kind="system", package=sf.bindings.get(root, root).split(":")[0])
             if scheme == "http" and resolved and not is_local(host):
@@ -1390,7 +1468,7 @@ class _PyFile:
         sa_root = sf.bindings.get(root, "").split(":")[0].startswith(("sqlalchemy", "sqlmodel")) or root in ("db", "sa", "sqlalchemy")
         if root in SQL_EXPR_HELPERS or (sa_root and any(p in SQL_STATEMENT_BUILDERS for p in members)):
             return                  # statement construction, not an access: the session call that runs it is
-        if (root in self.local_store or (generic and (self.store_techs() or self.local_store))) and members and not session_recv:
+        if (root in self.local_store or (generic and root not in self.local_http and (self.store_techs() or self.local_store))) and members and not session_recv:
             if op in ("fetchone", "fetchall", "fetchmany", "commit", "rollback", "close", "cursor", "connect", "ping", "pipeline"):
                 return
             if _receiver_is_call(n) and (parts[-2] in ("execute", "executemany") or any(SESSION_RX.search(".".join(parts[:k])) for k in range(1, len(parts) - 1))):
@@ -1412,8 +1490,8 @@ class _PyFile:
             elif tech == "redis":
                 key = _lit(sf.node_text(nargs[0])) if nargs else None
                 logical = (re.split(r"[:{]", key)[0] + ":*") if key and re.search(r"[:{]", key) and re.split(r"[:{]", key)[0] else None
-            elif tech == "mongodb" and len(members) >= 2 and members[-2] not in ("db", "client"):
-                logical = members[-2]
+            elif tech == "mongodb":
+                logical = self._mongo_collection(n, root, members)
             if tech == "sql":
                 tech = repo.tech
             self._emit_store(n, tech, operation, logical, op)
