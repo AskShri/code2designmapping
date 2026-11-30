@@ -213,6 +213,14 @@ class Synth:
         svc = self.service_of(path)
         return self.svcs[svc] if svc is not None else "."
 
+    def unit_of_file(self, path):
+        """The deployable unit a file belongs to: the deepest directory holding a package manifest (package.json,
+        pyproject.toml, requirements.txt, go.mod, pom.xml), else its L1 module directory."""
+        if not hasattr(self, "_unit_roots"):
+            roots = {m["path"] for m in self.facts.by_kind("module")} | {os.path.dirname(d["file"]) or "." for d in self.facts.by_kind("dependencies")}
+            self._unit_roots = sorted((r for r in roots if r not in (".", "")), key=lambda r: (-len(r), r))
+        return next((r for r in self._unit_roots if path.startswith(r + "/")), self.l1_of_file[path][1])
+
     # ================================================================== entry points and controls
     def _control_id(self, c):
         # a conditional registration is a different control from an unconditional one of the same middleware:
@@ -290,12 +298,12 @@ class Synth:
             svc = self.service_of(l["file"])
             self.listener_tls[svc] = self.listener_tls.get(svc, False) or bool(l["tls"])
         unrooted = {}
+        resolved = []
         for ep in sorted(facts.by_kind("entry_point"), key=lambda e: e["id"]):
             f = ep["file"]
             if f not in idx.files:
                 continue
             proto = ep["protocol"]
-            svc_key = self.service_key(f)
             if proto == "http":
                 full, ctl_facts, rooted = routing.resolve(ep)
                 label = f"{ep['method']} {full}"
@@ -304,6 +312,17 @@ class Synth:
             else:
                 full, ctl_facts = ep["path"], []
                 label = f"gRPC {full}" if proto == "grpc" else f"{ep['method']} {full}"
+            resolved.append((ep, full, ctl_facts, label))
+        # One route declared by several deployable units (two apps of one repository), or by several files of one
+        # unit, is several entry points: each keeps its own controls and handler. Every declaration of such a route
+        # gets the unit (and file) in its identity, so the choice does not depend on which one was seen first.
+        decl = {}
+        for ep, full, _c, _l in resolved:
+            base = (ep["protocol"], ep["method"], full, self.service_key(ep["file"]))
+            decl.setdefault(base, {}).setdefault(self.unit_of_file(ep["file"]), set()).add(ep["file"])
+        for ep, full, ctl_facts, label in resolved:
+            f, proto = ep["file"], ep["protocol"]
+            svc_key = self.service_key(f)
             route_ctls = [facts.get(c) for c in ep.get("route_controls", [])]
             key = self._handler_key(ep)
             infra = ep["method"] == "OPTIONS" or bool(proto == "http" and INFRA_PATH_RX.search(full)) or (proto == "grpc" and ("health" in full.lower() or "reflection" in full.lower()))
@@ -322,11 +341,13 @@ class Synth:
                 ordered = [c for c in ordered if c["control_kind"] not in BLOCKING_KINDS]
             ctls = list(dict.fromkeys(self._control_id(c) for c in ordered))
             ident = ("entry_point", proto, ep["method"], full, svc_key)
+            units = decl[(proto, ep["method"], full, svc_key)]
+            unit = self.unit_of_file(f)
+            if len(units) > 1:
+                ident = ident + (unit,)                       # two apps in one repository both serve this route
+            if len(units[unit]) > 1:
+                ident = ident + (f,)                          # declared in two files of one app
             eid = sid("ep", *ident)
-            if eid in self.ep_facts and self.l1_of_file[self.ep_facts[eid]["file"]] != self.l1_of_file[f] and \
-                    self.service_of(self.ep_facts[eid]["file"]) == self.service_of(f) and len(self.svcs) <= 1:
-                ident = ident + (self.l1_of_file[f][1],)     # two apps in one repository both serve this route
-                eid = sid("ep", *ident)
             if eid in self.entry_points:       # the same route declared twice ("" and "/" variants)
                 node = self.entry_points[eid]
                 self._add_ev(node, ep["evidence"])

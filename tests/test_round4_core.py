@@ -350,3 +350,26 @@ def test_handler_body_control_inside_a_callback():
     ctl = {c["id"]: c for c in ir["controls"]}
     ep = next(e for e in ir["entry_points"] if (e["method"], e["path"]) == ("POST", "/a"))
     assert "input_validation" in [ctl[c]["kind"] for c in ep["controls"]]
+
+
+# ---------------------------------------------------------------- synthesis#1: one route, two apps (or two files)
+def test_same_route_in_two_apps_keeps_both_entry_points():
+    for variant, node, py in (("services", "services/node-api/server.js", "services/py-api/app.py"), ("toplevel", "node-api/server.js", "py-api/app.py")):
+        ir = model(fx("two_apps", variant), name="two")
+        procs = {p["id"]: p for p in ir["processes"]}
+        names = {n["id"]: n["name"] for k in ("processes", "entities", "stores") for n in ir[k]}
+        ctl = {c["id"]: c["name"] for c in ir["controls"]}
+        eps = {procs[e["process"]]["module"]: e for e in ir["entry_points"] if (e["method"], e["path"]) == ("GET", "/users")}
+        assert sorted(eps) == sorted([node, py]), variant
+        assert [ctl[c] for c in eps[node]["controls"]] == ["requireAuth"] and [names[x] for x in eps[node]["reaches"]] == ["Postgres: users"]
+        assert eps[py]["controls"] == [] and [names[x] for x in eps[py]["reaches"]] == ["Redis"]
+        for e in eps.values():
+            assert len({x["path"] for x in e["evidence"]}) == 1
+        assert [w["applies_to"] for w in ir["weaknesses"] if w["kind"] == "unauthenticated_entry_point"] == [[eps[py]["id"]]]
+
+
+def test_same_route_in_two_files_of_one_app_is_not_hidden():
+    ir = model(fx("two_apps", "sameunit"))
+    eps = [e for e in ir["entry_points"] if (e["method"], e["path"]) == ("GET", "/users")]
+    assert len(eps) == 2
+    assert any(w["kind"] == "unauthenticated_entry_point" for w in ir["weaknesses"])
