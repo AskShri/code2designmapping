@@ -6,7 +6,7 @@ depends on set iteration order, line numbers in identities, or the clock.
 import hashlib, os, re, subprocess
 from collections import OrderedDict
 from . import __version__, IR_VERSION
-from .model import (sid, classify_field, sorted_by_id, evidence, span_hash, auth_scheme, requires_auth,
+from .model import (sid, classify_field, sorted_by_id, evidence, span_hash, auth_scheme, blocking_controls, conditional_auth,
                     TECH_PROTOCOL, TECH_LABEL, SQL_TECHS, SENSITIVE_CLASSES, WEAKNESSES, BLOCKING_KINDS)
 from .routing import Routing
 from .index import JS_LANGS
@@ -215,16 +215,17 @@ class Synth:
 
     # ================================================================== entry points and controls
     def _control_id(self, c):
-        cid = sid("ctl", "control", c["control_kind"], c["file"], c["name"])
+        # a conditional registration is a different control from an unconditional one of the same middleware:
+        # it must not make the unconditional registrations conditional too
+        ident = ["control", c["control_kind"], c["file"], c["name"]] + (["conditional"] if c.get("conditional") else [])
+        cid = sid("ctl", *ident)
         if cid not in self.controls:
-            node = OrderedDict(id=cid, identity=["control", c["control_kind"], c["file"], c["name"]], origin="observed", kind=c["control_kind"], name=c["name"], scope=c["scope"], applies_to=[], evidence=list(c["evidence"]))
+            node = OrderedDict(id=cid, identity=ident, origin="observed", kind=c["control_kind"], name=c["name"], scope=c["scope"], applies_to=[], evidence=list(c["evidence"]))
             if c.get("conditional"):
                 node["conditional"] = True
             self.controls[cid] = node
         else:
             self._add_ev(self.controls[cid], c["evidence"])
-            if c.get("conditional"):
-                self.controls[cid]["conditional"] = True
         return cid
 
     def _handler_key(self, ep):
@@ -881,8 +882,10 @@ class Synth:
                 self.entities[cid] = OrderedDict(id=cid, identity=["external", key, "inbound"], origin="observed", name=label, kind="system", evidence=[])
                 self.inbound_clients[key] = cid
             self._add_ev(self.entities[cid], ep["evidence"][:1]) if len(self.entities[cid]["evidence"]) < 3 else None
-            kinds = [self.controls[c]["kind"] for c in ep["controls"]]
-            auth = auth_scheme([self.controls[c]["name"] for c in ep["controls"] if self.controls[c]["kind"] in BLOCKING_KINDS]) if requires_auth(kinds) else "none"
+            ctls = [self.controls[c] for c in ep["controls"]]
+            blocking = blocking_controls(ctls)
+            # only a conditionally registered authn/authz control: neither authenticated nor provably open
+            auth = auth_scheme([c["name"] for c in blocking]) if blocking else "unknown" if conditional_auth(ctls) else "none"
             svc = self.service_of(self.ep_facts[eid]["file"])
             tls = self.listener_tls.get(svc, False)
             proto = ep["protocol"] if ep["protocol"] != "http" else ("https" if tls else "http")
@@ -1010,8 +1013,12 @@ class Synth:
             ep = self.entry_points[eid]
             if ep["protocol"] != "http" or ep.get("infrastructure") or ep["exposure"] == "internal":
                 continue
-            if not requires_auth([self.controls[c]["kind"] for c in ep["controls"]]):
-                self._weakness("unauthenticated_entry_point", (eid,), f"no authentication control detected on {ep['method']} {ep['path']}", [eid], ep["evidence"])
+            ctls = [self.controls[c] for c in ep["controls"]]
+            if not blocking_controls(ctls):
+                cond = conditional_auth(ctls)
+                msg = (f"authentication on {ep['method']} {ep['path']} depends on a conditionally registered control ({', '.join(c['name'] for c in cond)})" if cond
+                       else f"no authentication control detected on {ep['method']} {ep['path']}")
+                self._weakness("unauthenticated_entry_point", (eid,), msg, [eid], ep["evidence"])
 
     def _privileged_functions(self):
         """Black Duck counts functionality as an asset, not only data. A function is privileged when an
@@ -1080,7 +1087,7 @@ class Synth:
             if not eps or key.startswith("queue"):
                 continue
             main = [e for e in eps if not e.get("infrastructure")]
-            guarded = [e for e in main if requires_auth([self.controls[c]["kind"] for c in e["controls"]])]
+            guarded = [e for e in main if blocking_controls([self.controls[c] for c in e["controls"]])]
             ev = [sorted(eps, key=lambda e: e["id"])[0]["evidence"][0]]
             if key.startswith("internal-"):
                 add("insider", (key,), f"Workload inside the deployment calling {self.entities[cid]['name'].replace('Internal ', '')} endpoints", [cid], [], ["call internal services directly"], 0.7,

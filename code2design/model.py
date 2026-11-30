@@ -188,6 +188,18 @@ def requires_auth(kinds):
     return any(k in BLOCKING_KINDS for k in kinds)
 
 
+def blocking_controls(controls):
+    """Control nodes that stop a caller lacking the credential or privilege: authn/authz registered
+    unconditionally. A control registered inside a condition (`if (env) app.use(auth)`) is reported but
+    never credited: flow.authentication, CWE-306, threat agents and the matrix all use this rule."""
+    return [c for c in controls if c["kind"] in BLOCKING_KINDS and not c.get("conditional")]
+
+
+def conditional_auth(controls):
+    """authn/authz control nodes registered conditionally (reported, never credited)."""
+    return [c for c in controls if c["kind"] in BLOCKING_KINDS and c.get("conditional")]
+
+
 def auth_scheme(control_names):
     """Flow authentication value (Threagile-compatible) from the names of the authn controls on a route."""
     names = " ".join(control_names).lower()

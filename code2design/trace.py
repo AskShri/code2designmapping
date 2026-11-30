@@ -19,7 +19,7 @@ import hashlib
 import heapq
 import json
 from collections import OrderedDict
-from .model import BLOCKING_KINDS, sid
+from .model import BLOCKING_KINDS, blocking_controls, sid
 
 STATUS_RANK = OrderedDict([("MISSING", 0), ("WEAK", 1), ("UNVERIFIED", 2), ("PRESENT", 3), ("INSIDE HOLDER", 4), ("UNREACHABLE", 5)])
 VERDICT_TEXT = {
@@ -68,7 +68,7 @@ class Tracer:
     def effective(self, flow, agent):
         """Controls on a flow that stop this agent: blocking kinds it does not hold, registered unconditionally."""
         held = set(agent.get("passes_controls", []))
-        return [c for c in flow["controls"] if c in self.ctl and self.ctl[c]["kind"] in BLOCKING_KINDS and self.ctl[c]["kind"] not in held and not self.ctl[c].get("conditional")]
+        return [c["id"] for c in blocking_controls([self.ctl[c] for c in flow["controls"] if c in self.ctl]) if c["kind"] not in held]
 
     # ------------------------------------------------------------ starts
     def starts(self, agent):

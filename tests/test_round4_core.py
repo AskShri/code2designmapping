@@ -110,3 +110,31 @@ def test_inline_handler_ids_survive_line_shifts(tmp_path):
                     text = open(p).read()
                     open(p, "w").write("\n\n\n" + text.replace("\n\n", "\n\n\n"))
         assert ids(base) == ids(model(str(moved), name="x")), name
+
+
+# ---------------------------------------------------------------- consistency#6: conditional controls are never credited
+def test_conditional_authentication_is_not_credited():
+    from code2design.trace import matrix_rows
+    ir = model(fx("conditional_auth", "single"))
+    ctl = {c["id"]: c for c in ir["controls"]}
+    ep = next(e for e in ir["entry_points"] if (e["method"], e["path"]) == ("POST", "/users"))
+    assert [ctl[c].get("conditional") for c in ep["controls"] if ctl[c]["kind"] == "authn"] == [True]
+    inbound = next(f for f in ir["flows"] if f["target"] == ep["process"] and f["source"].startswith("ext:"))
+    assert inbound["authentication"] == "unknown"
+    w = [w for w in ir["weaknesses"] if w["kind"] == "unauthenticated_entry_point" and ep["id"] in w["applies_to"]]
+    assert w and "conditionally registered" in w[0]["name"]
+    assert not [a for a in ir["threat_agents"] if a["access"] == "authenticated"]
+    anon = next(a for a in ir["threat_agents"] if a["access"] == "anonymous")
+    assert "1 of them without a detected authentication control" in anon["rationale"]
+    pii = next(a["id"] for a in ir["assets"] if a["data_classes"] == ["pii"])
+    row = next(r for r in matrix_rows(ir) if r["agent_id"] == anon["id"] and r["asset_id"] == pii)
+    assert row["control_status"] in ("MISSING", "WEAK") and not row["blocking_control_ids"]
+
+
+def test_conditional_registration_does_not_taint_unconditional_one():
+    ir = model(fx("conditional_auth", "merge"))
+    ctl = {c["id"]: c for c in ir["controls"]}
+    flows = {f["target"]: f for f in ir["flows"] if f["source"].startswith("ext:")}
+    got = {e["path"]: ([bool(ctl[c].get("conditional")) for c in e["controls"]], flows[e["process"]]["authentication"]) for e in ir["entry_points"]}
+    assert got == {"/admin/a": ([False], "credentials"), "/beta/b": ([True], "unknown")}
+    assert [w["name"] for w in ir["weaknesses"]] == ["authentication on GET /beta/b depends on a conditionally registered control (requireAuth)"]
