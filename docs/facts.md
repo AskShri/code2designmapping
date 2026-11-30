@@ -61,3 +61,5 @@ starts from receiver methods only). Every store access, outbound call and schema
 function that contains it. An entry point's `reaches` is the set of stores, external entities and other
 services whose backing facts are owned by functions reachable from its handler (calls through
 interfaces fan out to their implementations). Callers of the handler are never counted.
+
+Go calls `x.M()` are resolved by the declared type of `x`: the method receiver, a parameter, `var x T`, `x := T{}`, `&pkg.T{}`, `new(T)`, a type assertion, or the declared result type of `x := pkg.NewT()`. Struct fields are read from the syntax tree, so `h.repo.All()` follows the field's type across packages. A Go interface fans out to the types of the caller's Go module whose method sets cover it. When the type is unknown, a same-package method of that name is used only if at most three exist; a call on a type declared outside the repository has no callee.
