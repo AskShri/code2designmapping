@@ -39,7 +39,7 @@ class Routing:
         return [m for m in self.mounts if m["child_file"] == key[0] and m["child_local"] is None and (m["file"], m["parent"]) != key]
 
     def _chain(self, key, before_line, depth, seen):
-        """-> (base prefix of `key`, [(router key, line before which controls apply, base prefix)], rooted)."""
+        """-> (base prefix of `key`, [(router key, (line, pos) before which controls apply, base prefix)], rooted)."""
         r = self.routers.get(key)
         own = (r or {}).get("own_prefix") or ""
         if (r and r["root"]) or depth > 8 or key in seen:
@@ -50,7 +50,7 @@ class Routing:
             base = join_path(self.global_prefix.get(self.service_of(key[0]), ""), own)
             return base, [(key, before_line, base)], False
         m = ms[0]
-        pbase, pctx, rooted = self._chain((m["file"], m["parent"]), m["evidence"][0]["start_line"], depth + 1, seen | {key})
+        pbase, pctx, rooted = self._chain((m["file"], m["parent"]), (m["evidence"][0]["start_line"], m.get("pos")), depth + 1, seen | {key})
         base = join_path(pbase, m["prefix"], own)
         return base, pctx + [(key, before_line, base)], rooted
 
@@ -58,12 +58,15 @@ class Routing:
         """-> (full normalized path, [control facts], rooted) for an entry_point fact."""
         key = (ep.get("router_file") or ep["file"], ep["router"])
         line = ep["evidence"][0]["start_line"]
-        base, ctx, rooted = self._chain(key, line, 0, frozenset())
+        base, ctx, rooted = self._chain(key, (line, ep.get("pos")), 0, frozenset())
         full = norm_path(join_path(base, ep["path"])) if ep["path"] != "*" else "*"
         out = []
-        for rkey, before, rbase in ctx:
+        for rkey, (bline, bpos), rbase in ctx:
             for c in self.router_controls.get(rkey, ()):
-                if c.get("ordered", True) and c["evidence"][0]["start_line"] > before:
+                cline = c["evidence"][0]["start_line"]
+                # registration order: by line, and on one line by the detector's `pos` (byte offset of the argument or
+                # call) when both sides carry it: app.use('/p', router, auth) does not guard the router's routes
+                if c.get("ordered", True) and (cline > bline or (cline == bline and bpos is not None and c.get("pos") is not None and c["pos"] > bpos)):
                     continue
                 if c.get("path_prefix"):
                     want = norm_path(join_path(rbase, c["path_prefix"]))

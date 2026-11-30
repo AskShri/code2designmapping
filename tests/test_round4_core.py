@@ -373,3 +373,33 @@ def test_same_route_in_two_files_of_one_app_is_not_hidden():
     eps = [e for e in ir["entry_points"] if (e["method"], e["path"]) == ("GET", "/users")]
     assert len(eps) == 2
     assert any(w["kind"] == "unauthenticated_entry_point" for w in ir["weaknesses"])
+
+
+# ---------------------------------------------------------------- synthesis#0: same-line registration order
+def test_middleware_after_the_router_in_one_mount_call_does_not_guard_it():
+    from code2design.model import FactStore
+    from code2design.routing import Routing
+
+    def ev(line):
+        return [{"path": "app.js", "start_line": line, "end_line": line, "detector": "t", "content_hash": "x"}]
+    fs = FactStore()
+    fs.add("router", "t", ev(1), file="app.js", local="app", own_prefix="", root=True)
+    fs.add("router", "t", ev(2), file="app.js", local="pub", own_prefix="", root=False)
+    fs.add("router", "t", ev(3), file="app.js", local="priv", own_prefix="", root=False)
+    # app.use('/pub', pub, auth)            -> auth after the router argument
+    fs.add("router_mount", "t", ev(5), file="app.js", parent="app", prefix="/pub", child_file="app.js", child_local="pub", pos=100)
+    fs.add("control", "t", ev(5), file="app.js", control_kind="authn", name="auth", scope="router", router="app", path_prefix="/pub", pos=110)
+    # app.use('/priv', auth, priv)          -> auth before the router argument
+    fs.add("control", "t", ev(6), file="app.js", control_kind="authn", name="auth", scope="router", router="app", path_prefix="/priv", pos=200)
+    fs.add("router_mount", "t", ev(6), file="app.js", parent="app", prefix="/priv", child_file="app.js", child_local="priv", pos=210)
+    # without positions (other detectors), a same-line registration still counts as before
+    fs.add("router_mount", "t", ev(7), file="app.js", parent="app", prefix="/old", child_file="app.js", child_local="old")
+    fs.add("router", "t", ev(4), file="app.js", local="old", own_prefix="", root=False)
+    fs.add("control", "t", ev(7), file="app.js", control_kind="authn", name="auth", scope="router", router="app", path_prefix="/old")
+    r = Routing(fs, lambda p: None)
+    got = {}
+    for local, line in (("pub", 9), ("priv", 10), ("old", 11)):
+        fid = fs.add("entry_point", "t", ev(line), file="app.js", protocol="http", method="GET", path="/x", router=local)
+        full, ctls, _rooted = r.resolve(fs.get(fid))
+        got[full] = [c["name"] for c in ctls]
+    assert got == {"/pub/x": [], "/priv/x": ["auth"], "/old/x": ["auth"]}

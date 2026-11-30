@@ -43,7 +43,7 @@ every framework:
 
 | Scope | Registered on | Applies to |
 |---|---|---|
-| `router` | a router object (`app.use(x)`, `router.use(x)`, `@UseGuards` on a controller, `[Authorize]` on a controller, gin `group.Use(x)`) | routes of that router and its mounted children; when `ordered`, only routes and mounts registered after it; when `path_prefix` is set, only routes under it |
+| `router` | a router object (`app.use(x)`, `router.use(x)`, `@UseGuards` on a controller, `[Authorize]` on a controller, gin `group.Use(x)`) | routes of that router and its mounted children; when `ordered`, only routes and mounts registered after it (by line, and on one line by the optional `pos` byte offset that `router_mount`, `control` and `entry_point` facts may carry); when `path_prefix` is set, only routes under it |
 | `route` | the route registration itself (middleware arguments, decorators, `[Authorize]` on an action) | that entry point |
 | `service` | the whole service (Spring Security filter chain, `APP_GUARD`, `useGlobalGuards`, Nest `consumer.apply().forRoutes()`) | every entry point of the service, or the ones selected by `routes` (method and path pattern, relative to the global prefix) and `router_names` (controller classes) |
 | `handler` | inside the handler (`Depends` parameters, `Schema.parse(req.body)`, Django view decorators) | the entry points whose handler function contains it |
