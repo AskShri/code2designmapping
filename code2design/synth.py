@@ -4,7 +4,7 @@ Every element carries evidence; inferred elements carry confidence and rationale
 depends on set iteration order, line numbers in identities, or the clock.
 """
 import hashlib, os, re, subprocess
-from collections import OrderedDict
+from collections import OrderedDict, deque
 from . import __version__, IR_VERSION
 from .model import (sid, classify_field, sorted_by_id, evidence, span_hash, auth_scheme, blocking_controls, conditional_auth,
                     TECH_PROTOCOL, TECH_LABEL, SQL_TECHS, SENSITIVE_CLASSES, WEAKNESSES, BLOCKING_KINDS)
@@ -699,23 +699,39 @@ class Synth:
             hpid, hkey = self.handler_proc[eid], self.handler_key[eid]
             keys = self.reach[eid]
             chain = []
-            for k in keys:
+            for k in keys:                          # call_chain: every module the handler reaches, transitively
                 if k == hkey or k not in self.fact_funcs or k in self.handlers_of_key:
                     continue
                 if hkey and len(hkey) == 3:
                     continue                        # scoped handlers own their scope's functions directly
                 mp = self.module_process(k[0])
-                if mp != hpid:
-                    self._flow(hpid, mp, "in_process", "request_response", "none", "none", [self._ev_fn(k)], purpose=f"calls {k[1].split('#')[0]}")
-                    if mp not in chain:
-                        chain.append(mp)
+                if mp != hpid and mp not in chain:
+                    chain.append(mp)
             if hkey and len(hkey) == 2:
-                for k in keys:
-                    if k == hkey or k not in self.fact_funcs:
+                # flows: only along real call edges; a function without facts collapses into its caller's process
+                rset = self.reach_set[eid]
+                seen = {(hkey, hpid)}
+                q = deque([(hkey, hpid, 0)])
+                while q:
+                    k, cur, d = q.popleft()
+                    if d >= 8:
                         continue
+                    nxs = []
                     for nx in sorted(cg.calls.get(k, ())):
-                        if nx in self.reach_set[eid] and nx in self.fact_funcs and nx not in self.handlers_of_key and k[0] != nx[0] and k not in self.handlers_of_key:
-                            self._flow(self.module_process(k[0]), self.module_process(nx[0]), "in_process", "request_response", "none", "none", [self._ev_fn(nx)], purpose=f"calls {nx[1].split('#')[0]}")
+                        nxs.append(nx)
+                        nxs.extend(cg.implementations(nx))
+                    for nx in nxs:
+                        if nx == hkey or nx not in rset:
+                            continue
+                        nxt = cur
+                        if nx in self.fact_funcs and nx not in self.handlers_of_key:
+                            mp = self.module_process(nx[0])
+                            if mp != cur:
+                                self._flow(cur, mp, "in_process", "request_response", "none", "none", [self._ev_fn(nx)], purpose=f"calls {nx[1].split('#')[0]}")
+                            nxt = mp
+                        if (nx, nxt) not in seen:
+                            seen.add((nx, nxt))
+                            q.append((nx, nxt, d + 1))
             self.modules_reached[eid] = chain
             self.entry_points[eid]["call_chain"] = [hpid] + chain[:11]
         # scoped (gRPC) handlers: facts of the scope belong to the handler itself

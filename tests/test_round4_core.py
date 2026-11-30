@@ -413,3 +413,17 @@ def test_insider_goals_follow_the_boundary_contents():
     api, worker = ins["Insider with access to container: api"], ins["Insider with access to container: worker"]
     assert {"read data stores directly", "exfiltrate secrets"} <= set(api["goals"]) and api["confidence"] == 0.8
     assert not {"read data stores directly", "exfiltrate secrets"} & set(worker["goals"]) and worker["goals"] and worker["confidence"] < 0.8
+
+
+# ---------------------------------------------------------------- synthesis#7: in-process flows follow real calls
+def test_in_process_flows_follow_call_edges_not_transitive_reach():
+    _idx, _facts, cg, ir = analyze(fx("inproc_layers"))
+    names = {p["id"]: p["name"] for p in ir["processes"]}
+    edges = {(names[f["source"]], names[f["target"]]) for f in ir["flows"] if f["protocol"] == "in_process"}
+    assert {("POST /orders handler", "service"), ("service", "payments"), ("GET /orders/{id} handler", "service")} <= edges
+    assert ("POST /orders handler", "payments") not in edges
+    assert "helpers" not in names.values()
+    r = by_route(ir)
+    assert [names[p] for p in r["POST /orders"][0]["call_chain"]] == ["POST /orders handler", "service", "payments"]
+    assert r["POST /orders"][2] == ["Postgres: orders", "api.stripe.com"]
+    assert not [k for k in cg.functions if k[0] == "service.js" and k[1].startswith("<anon")]   # `function` keywords are not functions

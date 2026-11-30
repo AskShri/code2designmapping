@@ -274,7 +274,7 @@ class CallGraph:
         ftypes = FUNC_TYPES.get(sf.lang, ())
         d = os.path.dirname(sf.path)
         for n in walk(sf.tree.root_node):
-            if n.type not in ftypes:
+            if n.type not in ftypes or not n.is_named:      # the `function` keyword token is not a function
                 continue
             span = (sf.line(n), sf.end_line(n))
             name = self._raw_name(sf, n)
@@ -306,7 +306,7 @@ class CallGraph:
             taken[span] = qual
             if anon:
                 p = n.parent
-                while p is not None and p.type not in ftypes:
+                while p is not None and (p.type not in ftypes or not p.is_named):
                     p = p.parent
                 parent_span[qual] = (sf.line(p), sf.end_line(p)) if p is not None else None
             spans.append((span[0], span[1], qual))
@@ -556,7 +556,7 @@ class CallGraph:
         by_span = {(s_, e_): q for s_, e_, q in self._spans.get(sf.path, ())}
         ftypes = FUNC_TYPES.get(sf.lang, ())
         for n in walk(sf.tree.root_node):
-            if n.type in ftypes:                # parameters shadow outer instances of the same name
+            if n.type in ftypes and n.is_named:     # parameters shadow outer instances of the same name
                 q = by_span.get((sf.line(n), sf.end_line(n)))
                 ps = n.child_by_field_name("parameters") or n.child_by_field_name("parameter")
                 if q and ps is not None:
