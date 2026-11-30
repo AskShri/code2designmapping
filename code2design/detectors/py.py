@@ -7,7 +7,7 @@ Coverage statement: literal route paths and prefixes (one level of constant reso
 write whose object cannot be traced to a model class is reported with an unresolved table.
 """
 import os, re
-from ..model import classify_control, is_secret_name, evidence
+from ..model import classify_control, is_secret_name, evidence, BLOCKING_KINDS
 from ..index import walk
 from .common import manifest_engine, sql_operation, sql_table, sql_schema, is_local, looks_like_secret_literal, grpc_service_name
 
@@ -32,6 +32,15 @@ SESSION_EXEC = {"execute", "exec"}
 SEGMENT_TECH = {"elasticsearch": "elasticsearch", "es": "elasticsearch", "opensearch": "elasticsearch", "redis": "redis", "redis_client": "redis", "mongo": "mongodb", "memcache": "memcached", "s3": "s3"}
 DB_URL_TECH = [("postgres", "postgres"), ("mysql", "mysql"), ("mariadb", "mysql"), ("sqlite", "sqlite"), ("mssql", "mssql"), ("oracle", "sql"), ("mongodb", "mongodb")]
 STRING_RX = r"[rbfu]{0,2}(?:'''|\"\"\"|'|\")"
+# Flask request hooks: <router>.before_request / <blueprint>.before_app_request, as a decorator or a call
+HOOK_RX = re.compile(r"^([\w.]+)\.before_(app_)?request$")
+_HOOK_STATUS = r"(?:40[13]\b|[\w.]*(?:UNAUTHORIZED|FORBIDDEN)\b)"
+_HOOK_DENY = re.compile(r"\babort\(\s*" + _HOOK_STATUS + r"|\braise\s+[\w.]*(?:Unauthorized|Forbidden|PermissionDenied|NotAuthenticated|AuthenticationFailed)\b|(?:,|\bstatus(?:_code)?\s*=)\s*" + _HOOK_STATUS + r"|\blogin_manager\.unauthorized\(")
+_HOOK_REDIRECT = re.compile(r"\bredirect\(")
+_HOOK_IDENT = re.compile(r"is_authenticated|is_anonymous|current_user|logged_?in|\buser(?:_?id)?\b|authorization|api[_-]?key|token|jwt|bearer|credential|\bsession\b|\bauth\b", re.I)
+_HOOK_NEG = re.compile(r"\bnot\b|\bis\s+None\b|==\s*None\b|!=|is_anonymous")
+_HOOK_EXEMPT = re.compile(r"\brequest\.(?:endpoint|path|blueprint|url_rule|full_path)\b")
+_HOOK_ENFORCER = re.compile(r"^(verify|require|check|ensure|validate|authenticate|enforce|assert|login_required)", re.I)
 
 
 def _ev(sf, start, end=None, symbol=None):
@@ -225,26 +234,134 @@ class _PyFile:
         return self.sf.path, local
 
     # ------------------------------------------------------------------ driver
-    def _before_request_guards(self):
-        """@bp.before_request / @app.before_request functions that enforce authentication guard every
-        route of that blueprint (before_app_request: of the whole app)."""
+    def _fn_named(self, name, near=None):
+        """The function definition called `name` visible from `near`: defined in an enclosing function
+        body first, then at module level; methods are never picked by a bare name. Else None."""
+        if not hasattr(self, "_fn_index"):
+            self._fn_index = {}
+            for n in walk(self.sf.tree.root_node):
+                if n.type == "function_definition" and n.child_by_field_name("name") is not None:
+                    owner = n.parent.parent if n.parent is not None and n.parent.type == "decorated_definition" else n.parent
+                    while owner is not None and owner.type not in ("function_definition", "class_definition", "module"):
+                        owner = owner.parent
+                    self._fn_index.setdefault(self.sf.node_text(n.child_by_field_name("name")), []).append((owner, n))
+        cands = [(o, n) for o, n in self._fn_index.get(name, []) if o is not None and o.type != "class_definition"]
+        scope = near.parent if near is not None else None
+        while scope is not None:
+            if scope.type in ("function_definition", "module"):
+                hit = next((n for o, n in cands if o.id == scope.id), None)
+                if hit is not None:
+                    return hit
+            scope = scope.parent
+        return next((n for o, n in cands if o.type == "module"), None)
+
+    def _hook_in_repo(self, name):
+        """(detector for the defining file, function node) of an imported hook function, else None."""
+        head = name.split(".")[0]
+        if head not in self.sf.bindings:
+            return None
+        f, sym = self.idx.resolve_symbol(self.sf, self.sf.bindings[head])
+        if not f or f not in self.idx.files or self.idx.files[f].lang != "python" or self.idx.files[f].tree is None:
+            return None
+        other = _PyFile(self.idx, self.idx.files[f], self.facts, self.repo)
+        h = other._fn_named(sym or name.split(".")[-1] if "." not in name else name.split(".")[-1])
+        return (other, h) if h is not None else None
+
+    def _deco_text(self, d):
+        """Decorator expression text; tree-sitter keeps a trailing `# comment` inside the decorator node."""
+        expr = next((c for c in d.named_children if c.type != "comment"), None)
+        return self.sf.node_text(expr).strip() if expr is not None else self.sf.node_text(d)[1:].strip()
+
+    def _decorators_of(self, fn):
+        p = fn.parent
+        if p is None or p.type != "decorated_definition":
+            return []
+        out = []
+        for d in (c for c in p.children if c.type == "decorator"):
+            dt = self._deco_text(d)
+            name = dt.split("(")[0].strip()
+            out.append((name, dt[len(name):].strip()[1:-1] if "(" in dt else ""))
+        return out
+
+    def _hook_guard(self, fn, decos, depth=0):
+        """(control kind, conditional) a Flask request hook enforces on every request it sees, else (None, False).
+        Evidence, in order: an auth decorator applied before registration; an enforcing call
+        (verify_jwt_in_request(), check_auth()); a denial (abort(401/403), `..., 401`, raise Unauthorized,
+        login redirect) guarded by a negated identity test; one level of delegation to a local helper.
+        A hook that tests request.endpoint / request.path exempts some routes: the control is conditional."""
         sf = self.sf
-        for m in re.finditer(r"^@(\w+)\.before_(app_)?request\s*\n((?:@[^\n]+\n)*)\s*(?:async\s+)?def\s+(\w+)\([^)]*\)[^:]*:\n((?:[ \t]+[^\n]*\n|\n)*)", sf.text, re.M):
-            decos = [d.strip().lstrip("@").split("(")[0] for d in m.group(3).splitlines() if d.strip()]
-            kind = next((k for k in (classify_control(d.split(".")[-1]) for d in decos) if k in ("authn", "authz")), None)
-            if not kind and re.search(r"abort\(\s*40[13]\b|\b40[13]\b\s*$|Unauthorized|login_manager\.unauthorized|verify_jwt_in_request", m.group(5), re.M):
-                kind = "authn"
-            if kind:
-                rf, rl = self.router_key(m.group(1))
-                attrs = dict(file=sf.path, control_kind=kind, name=f"before_request:{m.group(4)}"[:60])
-                if m.group(2):
-                    self.facts.add("control", DET, _ev(sf, sf.line_of_offset(m.start())), scope="service", **attrs)
-                else:
-                    self.facts.add("control", DET, _ev(sf, sf.line_of_offset(m.start())), scope="router", router=rl, router_file=rf, ordered=False, **attrs)
+        for name, args in decos:
+            k = classify_control(name.split(".")[-1], args)
+            if k in BLOCKING_KINDS:
+                return k, False
+        body = fn.child_by_field_name("body")
+        if body is None:
+            return None, False
+        code = sf.node_text(body)
+        for n in walk(body):        # drop comments and docstrings: prose is not evidence
+            if n.type == "comment" or (n.type == "expression_statement" and len(n.named_children) == 1 and n.named_children[0].type == "string"):
+                code = code.replace(sf.node_text(n), " ")
+        conditional = bool(_HOOK_EXEMPT.search(code))
+        fname = sf.node_text(fn.child_by_field_name("name"))
+        if re.search(r"csrf|xsrf", fname + " " + code, re.I):
+            return ("csrf" if any(_HOOK_DENY.search(sf.node_text(n)) for n in walk(body) if n.type == "call") else None), conditional
+        helpers = []
+        for n in walk(body):
+            if n.type == "call" and n.child_by_field_name("function") is not None:
+                callee = sf.node_text(n.child_by_field_name("function")).split(".")[-1]
+                cargs = sf.node_text(n.child_by_field_name("arguments")) if n.child_by_field_name("arguments") is not None else ""
+                if re.search(r"\boptional\s*=\s*True\b", cargs):
+                    continue                           # verify_jwt_in_request(optional=True) lets anonymous requests through
+                k = classify_control(callee, cargs.strip("()"))
+                if k in BLOCKING_KINDS and _HOOK_ENFORCER.search(callee):
+                    return k, conditional
+                helpers.append((sf.node_text(n.child_by_field_name("function")), n))
+            if n.type not in ("call", "raise_statement", "return_statement"):
+                continue
+            text = sf.node_text(n)
+            deny, redirect = bool(_HOOK_DENY.search(text)), bool(_HOOK_REDIRECT.search(text))
+            if not (deny or redirect):
+                continue
+            guards, in_except, p = [], False, n.parent
+            while p is not None and p.id != fn.id:
+                if p.type in ("if_statement", "elif_clause") and p.child_by_field_name("condition") is not None:
+                    guards.append(sf.node_text(p.child_by_field_name("condition")))
+                elif p.type == "except_clause" and p.parent is not None:
+                    in_except = in_except or bool(_HOOK_IDENT.search(sf.node_text(p.parent)))
+                p = p.parent
+            if any("is_authenticated" in g and not re.search(r"\bnot\s+[\w.()]*is_authenticated", g) for g in guards):
+                continue                               # applies to signed-in callers only: not an authentication gate
+            if in_except or any(_HOOK_IDENT.search(g) and _HOOK_NEG.search(g) for g in guards) or (deny and not guards and _HOOK_IDENT.search(code)):
+                return "authn", conditional
+        if depth < 1:
+            seen = set()
+            for callee, node in helpers:
+                if callee in seen:
+                    continue
+                seen.add(callee)
+                h = self._fn_named(callee, node) if "." not in callee else None
+                det, h = (self, h) if h is not None else (self._hook_in_repo(callee) or (None, None))
+                if h is not None and not (det is self and h.id == fn.id):
+                    k, c = det._hook_guard(h, det._decorators_of(h), depth + 1)
+                    if k in BLOCKING_KINDS:
+                        return k, conditional or c
+        return None, False
+
+    def _hook_control(self, node, router_expr, app_wide, hook_name, kind, conditional):
+        """before_request guards every route of that router (and of the routers mounted on it);
+        before_app_request guards the whole application."""
+        sf = self.sf
+        attrs = dict(file=sf.path, control_kind=kind, name=f"before_request:{hook_name}"[:60])
+        if conditional:
+            attrs["conditional"] = True
+        if app_wide:
+            self.facts.add("control", DET, self.ev(node), scope="service", **attrs)
+        else:
+            rf, rl = self.router_key(router_expr.split(".")[-1])
+            self.facts.add("control", DET, self.ev(node), scope="router", router=rl, router_file=rf, ordered=False, **attrs)
 
     def run(self):
         sf, facts = self.sf, self.facts
-        self._before_request_guards()
         for spec, line, names in sf.imports:
             base = spec.split(":")[0]
             hit = next(((s, t) for s, t in sorted(STORE_PKGS.items(), key=lambda kv: -len(kv[0])) if base == s or base.startswith(s + ".")), None)
@@ -354,8 +471,16 @@ class _PyFile:
             cls = self.idx.classes.class_at(sf.path, fline)
             symbol = f"{cls}.{fname}" if cls else fname
             routes, controls, other = [], [], []
-            for d in (c for c in n.children if c.type == "decorator"):
-                dt = sf.node_text(d)[1:].strip()
+            decos = [c for c in n.children if c.type == "decorator"]
+            hook = next(((i, HOOK_RX.match(self._deco_text(d))) for i, d in enumerate(decos) if HOOK_RX.match(self._deco_text(d))), None)
+            if hook:        # a request hook, not a handler: only the decorators below the registration wrap it
+                i, hm = hook
+                kind, cond = self._hook_guard(fn, self._decorators_of(fn)[i + 1:])
+                if kind:
+                    self._hook_control(decos[i], hm.group(1), bool(hm.group(2)), fname, kind, cond)
+                continue
+            for pos, d in enumerate(decos):
+                dt = self._deco_text(d)
                 m = re.match(r"^([\w.]+)\.(route|get|post|put|patch|delete|head|options|api_route|websocket)\s*\((.*)\)\s*$", dt, re.S)
                 if m and "." not in m.group(1) or (m and m.group(1).split(".")[-1] in ("bp", "app", "router", "blueprint", "api")):
                     args = m.group(3)
@@ -372,34 +497,45 @@ class _PyFile:
                         methods = ["WS"]
                     else:
                         methods = [m.group(2).upper()]
-                    routes.append((m.group(1).split(".")[-1], path, methods, d, args))
+                    routes.append((m.group(1).split(".")[-1], path, methods, d, args, pos))
                     continue
                 if re.match(r"^(\w+\.)?(task|shared_task|periodic_task)\b", dt) and re.search(r"(celery|shared_task|\.task)", dt + sf.text[:2000]):
                     facts.add("entry_point", DET, _ev(sf, sf.line(d), fline), file=sf.path, protocol="amqp", method="TASK", path=fname, router="<tasks>", handler_file=sf.path, handler_symbol=symbol)
                     continue
-                other.append((d, dt))
-            for d, dt in other:
+                other.append((d, dt, pos))
+            # a route decorator registers the function as decorated so far: decorators listed above it
+            # wrap the registered function's caller-less copy and never run for requests through that route
+            first_route = min((r[5] for r in routes), default=-1)
+            ctl_pos = {}
+            for d, dt, pos in other:
                 name = dt.split("(")[0]
                 args = dt[len(name):].strip("()")
                 kind = classify_control(name, args)
                 if name.endswith("permission_classes"):
                     kind = "authn" if re.search(r"IsAuthenticated|IsAdminUser|DjangoModelPermissions", args) else None
+                if kind and routes and pos < first_route:
+                    facts.add("unresolved", DET, _ev(sf, sf.line(d)), file=sf.path,
+                              detail=f"@{name[:60]} in {sf.path} is listed above the route decorator of {symbol}(); the route registers the undecorated "
+                                     f"function, so the decorator does not run for requests and is not counted as a control")
+                    continue
                 if kind:
                     scope = "route" if routes else "handler"
                     attrs = dict(file=sf.path, control_kind=kind, name=name[:60], scope=scope)
                     if scope == "handler":
                         attrs.update(handler_file=sf.path, handler_symbol=symbol)
-                    controls.append(facts.add("control", DET, _ev(sf, sf.line(d)), **attrs))
+                    cid = facts.add("control", DET, _ev(sf, sf.line(d)), **attrs)
+                    ctl_pos[cid] = pos
+                    controls.append(cid)
             if not routes:
                 continue
             params = sf.node_text(fn.child_by_field_name("parameters")) if fn.child_by_field_name("parameters") is not None else ""
             payload_types = sorted({t for t in re.findall(r":\s*(?:Annotated\[\s*)?([A-Z]\w*)", params) if t in repo.schemas and t not in repo.dep_alias})
             body_text = sf.node_text(fn)
             payload_types += sorted({t for t in re.findall(r"\b([A-Z]\w*Form)\(", body_text) if t in repo.schemas})
-            for local, path, methods, d, args in routes:
+            for local, path, methods, d, args, rpos in routes:
                 rfile, rlocal = self.router_key(local)
                 body = fn.child_by_field_name("body")
-                rc = list(controls) + self._deps_controls(d, args, "route", caller_line=sf.line(body) if body is not None else fline)
+                rc = [c for c in controls if ctl_pos[c] > rpos] + self._deps_controls(d, args, "route", caller_line=sf.line(body) if body is not None else fline)
                 for meth in methods:
                     facts.add("entry_point", DET, _ev(sf, sf.line(d), fline), file=sf.path, protocol="http", method=meth, path=path, router=rlocal, router_file=rfile,
                               route_controls=rc, handler_file=sf.path, handler_symbol=symbol, payload_types=payload_types)
@@ -723,6 +859,23 @@ class _PyFile:
         if op == "include_router" and nargs:
             self._mount(n, recv.split(".")[-1], sf.node_text(nargs[0]), repo.const(_kwarg(argtext, "prefix")) or "")
             self._deps_controls(n, argtext, "router", sf.node_text(nargs[0]).split(".")[0] if sf.node_text(nargs[0]).split(".")[0] in sf.bindings else sf.node_text(nargs[0]).split(".")[-1])
+            return
+        if op in ("before_request", "before_app_request") and len(nargs) == 1 and recv:
+            arg = nargs[0]
+            kind, cond, hname = None, False, sf.node_text(arg).split("(")[0].split(".")[-1]
+            if arg.type == "call":              # bp.before_request(login_required(lambda: None))
+                kind = classify_control(hname)
+            elif arg.type in ("identifier", "attribute"):
+                h = self._fn_named(hname, n) if arg.type == "identifier" else None
+                other = self._hook_in_repo(sf.node_text(arg)) if h is None else None
+                if h is not None:
+                    kind, cond = self._hook_guard(h, self._decorators_of(h))
+                elif other is not None:         # imported from the repository: judged by its body, like a local hook
+                    kind, cond = other[0]._hook_guard(other[1], other[0]._decorators_of(other[1]))
+                elif arg.type == "identifier" and arg.type and sf.node_text(arg) in sf.bindings or arg.type == "attribute":
+                    kind = classify_control(hname)   # a guard from a library: classified by name, like any middleware
+            if kind in BLOCKING_KINDS or kind == "csrf":
+                self._hook_control(n, recv, op == "before_app_request", hname, kind, cond)
             return
         if op == "add_middleware" and nargs:
             mw = sf.node_text(nargs[0])
