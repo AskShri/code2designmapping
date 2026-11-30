@@ -98,7 +98,7 @@ SENSITIVE_CLASSES = ("pii", "financial", "health", "credential", "secret")
 # Field names are split into lower-case tokens (camelCase, snake_case, kebab-case) and matched on token
 # boundaries, so "avatar" is not "vat" and "template" is not "lat".
 _DATA_CLASS_TOKENS = [
-    ("financial", r"card_token|credit_card|card_number|payment_token"),
+    ("financial", r"card_token|credit_card|card_number|payment_token|stripe_token|paypal_token|braintree_token|braintree_nonce|payment_nonce|payment_method_nonce|card_nonce"),
     ("credential", r"password|passwd|pwd|secret|api_key|apikey|access_token|refresh_token|auth_token|private_key|credential|credentials|otp|mfa_secret|token|pin|passphrase"),
     ("financial", r"card|card_number|card_token|cvv|cvc|iban|bic|swift|account_number|routing_number|amount|price|balance|salary|invoice|payment|charge|tax_id|vat|vat_number|total_cents|total_amount|total_price|subtotal|grand_total|credit_card"),
     ("health", r"diagnosis|diagnoses|medical|health|patient|prescription|allergy|allergies|blood_type"),
@@ -116,10 +116,21 @@ def _snake(name):
 CONFIG_SUFFIX_RX = re.compile(r"_(expiration|expires|expiry|ttl|minutes|hours|days|seconds|timeout|enabled|length|min_length|max_length|algorithm|rounds|url|uri|host|port|path|count|limit)$")
 
 
+# a name that points at a secret (its key in a secret manager) without holding it
+SECRET_REF_RX = re.compile(r"(secret|secrets|token|password|passwd|key|credential|credentials)_(name|arn|ref)$")
+
+
+def is_config_setting(name):
+    """A name that configures data (a lifetime, a length, a secret's lookup key) rather than holding it.
+    classify_field and is_secret_name share this rule so the two classifiers agree."""
+    s = _snake(name)
+    return bool(CONFIG_SUFFIX_RX.search(s) or SECRET_REF_RX.search(s))
+
+
 def classify_field(name):
     """Data class of a field name: credential, financial, health, pii, else internal."""
     s = _snake(name)
-    if CONFIG_SUFFIX_RX.search(s):
+    if is_config_setting(name):
         return "internal"           # JWT_VERIFY_EMAIL_EXPIRATION_MINUTES configures data, it does not hold it
     for cls, rx in DATA_CLASS_RULES:
         if rx.search(s):
@@ -137,7 +148,7 @@ def is_secret_name(name):
     """A configuration name that holds a secret value. Names that configure a secret (its lifetime, its
     name in a secret manager, a public key ID) are not secrets themselves."""
     n = (name or "").upper()
-    if not SECRET_ENV_RX.search(n) or CONFIG_SUFFIX_RX.search(n.lower()):
+    if not SECRET_ENV_RX.search(n) or is_config_setting(name):
         return False
     if n in ("AWS_ACCESS_KEY_ID",) or n.endswith(("_KEY_ID", "_KEY_NAME", "_SECRET_NAME", "_TOKEN_NAME")):
         return False

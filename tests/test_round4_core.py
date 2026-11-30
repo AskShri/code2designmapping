@@ -138,3 +138,27 @@ def test_conditional_registration_does_not_taint_unconditional_one():
     got = {e["path"]: ([bool(ctl[c].get("conditional")) for c in e["controls"]], flows[e["process"]]["authentication"]) for e in ir["entry_points"]}
     assert got == {"/admin/a": ([False], "credentials"), "/beta/b": ([True], "unknown")}
     assert [w["name"] for w in ir["weaknesses"]] == ["authentication on GET /beta/b depends on a conditionally registered control (requireAuth)"]
+
+
+# ---------------------------------------------------------------- synthesis#11: one classifier rule for names
+def test_field_and_secret_classifiers_agree():
+    from code2design.model import classify_field, is_secret_name
+    for n in ("ACCESS_TOKEN_EXPIRE_MINUTES", "EMAIL_RESET_TOKEN_EXPIRE_HOURS", "ALLOYDB_SECRET_NAME", "PASSWORD_MIN_LENGTH", "DB_PASSWORD_ARN"):
+        assert classify_field(n) == "internal" and not is_secret_name(n), n
+    assert classify_field("first_name") == "pii" and classify_field("tax_id") == "financial"
+    for n in ("stripeToken", "paypal_token", "cardToken", "braintree_nonce"):
+        assert classify_field(n) == "financial", n
+    assert classify_field("SECRET_KEY") == "credential" and is_secret_name("SECRET_KEY")
+
+
+def test_secret_references_and_payment_tokens_in_the_model():
+    ir = model(fx("classifiers"))
+    names = {a["name"] for a in ir["assets"]}
+    assert not names & {"Secret ACCESS_TOKEN_EXPIRE_MINUTES", "Secret EMAIL_RESET_TOKEN_EXPIRE_HOURS", "Secret ALLOYDB_SECRET_NAME"}
+    assert "Secret SECRET_KEY" in names
+    procs = {p["id"]: p["name"] for p in ir["processes"]}
+    by_name = {a["name"]: a for a in ir["assets"]}
+    fin = {procs[p] for p in by_name["Financial data"]["processed_by"]}
+    assert {"POST /api/stripe handler", "POST /api/orders handler"} <= fin
+    cred = by_name.get("User credentials")
+    assert cred is None or "POST /api/stripe handler" not in {procs[p] for p in cred["processed_by"]}
