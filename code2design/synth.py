@@ -786,6 +786,9 @@ class Synth:
         owner = self.owner_of.get(sc["id"])
         if sc["schema_kind"] == "request":
             fn = owner[1].split("#")[0] if owner and not owner[1].startswith("<") else None
+            if owner and owner[1].startswith("<anon") and owner in self.handlers_of_key:
+                # an inline handler is named by its route, never by its line
+                fn = sorted(f"{self.entry_points[e]['method']} {self.entry_points[e]['path']}" for e in self.handlers_of_key[owner])[0]
             ident = ("schema", sc["file"], "request fields", fn or "<module>")
             name = f"request fields ({fn})" if fn else "request fields"
         else:
@@ -901,9 +904,21 @@ class Synth:
             if fl["target"] not in self.stores and fl["target"] not in self.entities:
                 continue
             classes, sources = set(), set()
-            for eid, (cls, sname) in req_classes.items():
-                if cls and (fl["source"] == self.handler_proc[eid] or any(self.owner_of.get(x) in self.reach_set[eid] for x in self.flow_facts.get(fid, ()))):
-                    classes |= cls
+            exit_flow = fl["target"] in self.entities
+            for eid, (cls, sname) in sorted(req_classes.items()):
+                if not cls:
+                    continue
+                backing = [x for x in sorted(self.flow_facts.get(fid, ())) if self.owner_of.get(x) in self.reach_set[eid]]
+                if not backing and fl["source"] != self.handler_proc[eid]:
+                    continue
+                got = set()
+                for x in backing or [None]:
+                    carried = self._carried(eid, self.facts.get(x), exit_flow) if x else None
+                    if carried is None:            # not traceable: the request's classes, but never its credentials to an exit
+                        carried = cls - ({"credential", "secret"} if exit_flow else set())
+                    got |= carried
+                if got:
+                    classes |= got
                     sources.add(sname)
             if classes:
                 srcs = sorted(sources)
@@ -917,6 +932,179 @@ class Synth:
                 fl["payload"] = OrderedDict(name=f"{self.stores[fl['source']]['name']} record", data_classes=list(self.stores[fl["source"]]["data_classes"]))
             if fl["target"] in self.stores and fl["source"] in self.processes and not fl.get("payload") and fl["target"] in modelled and self.stores[fl["target"]]["data_classes"] and fl["direction"] == "one_way":
                 fl["payload"] = OrderedDict(name=f"{self.stores[fl['target']]['name']} record", data_classes=list(self.stores[fl["target"]]["data_classes"]))
+
+    # ------------------------------------------------------------------ field-level request data propagation
+    _IDENT_RX = re.compile(r"\b[A-Za-z_]\w*\b")
+
+    def _fn_text(self, key, a=None, b=None):
+        s_, e_ = self.cg.functions[key]
+        return "\n".join(self.idx.files[key[0]].lines[(a or s_) - 1:(b or e_)])
+
+    def _fn_params(self, key):
+        """Parameter names of a JS/TS or Python function (None for other languages: not traced)."""
+        if self.idx.files[key[0]].lang not in JS_LANGS + ("python",):
+            return None
+        text = self._fn_text(key)
+        m = re.search(r"\(([^()]*)\)", text) or re.search(r"(?:^|=|\s)(\w+)\s*=>", text)
+        if not m:
+            return None
+        out = []
+        for p in m.group(1).split(","):
+            p = re.sub(r"^[\s*.]+", "", p.split("=")[0].split(":")[0]).strip()
+            if p and p not in ("self", "cls"):
+                out.append(p)
+        return out
+
+    @staticmethod
+    def _call_args(text, callee):
+        out = []
+        for m in re.finditer(r"\b" + re.escape(callee) + r"\s*\(", text):
+            i, depth, cur, args = m.end(), 1, "", []
+            while i < len(text) and depth:
+                ch = text[i]
+                if ch in "([{":
+                    depth += 1
+                elif ch in ")]}":
+                    depth -= 1
+                if depth == 1 and ch == ",":
+                    args.append(cur); cur = ""
+                elif depth:
+                    cur += ch
+                i += 1
+            args.append(cur)
+            out.append(args)
+        return out
+
+    def _call_path(self, src, dst, allowed):
+        prev, q = {src: None}, deque([src])
+        while q:
+            cur = q.popleft()
+            if cur == dst:
+                break
+            for nx in sorted(self.cg.calls.get(cur, ())):
+                if nx in allowed and nx not in prev:
+                    prev[nx] = cur; q.append(nx)
+        if dst not in prev:
+            return None
+        path, c = [], dst
+        while c is not None:
+            path.append(c); c = prev[c]
+        return path[::-1]
+
+    @staticmethod
+    def _code_only(text):
+        """Text with string contents removed (template-literal substitutions kept), so words in messages are not names."""
+        text = re.sub(r"`([^`]*)`", lambda m: " ".join(re.findall(r"\$\{([^}]*)\}", m.group(1))), text)
+        return re.sub(r"'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"", "''", text)
+
+    @staticmethod
+    def _local_inits(text):
+        """(name, initializer text) for `const|let|var name = ...` and Python `name = ...` declarations."""
+        out = []
+        for m in re.finditer(r"(?:\b(?:const|let|var)\s+|^\s*)(\w+)\s*=(?!=)", text, re.M):
+            i, depth, cur = m.end(), 0, ""
+            while i < len(text):
+                ch = text[i]
+                if ch in "([{":
+                    depth += 1
+                elif ch in ")]}":
+                    depth -= 1
+                    if depth < 0:
+                        break
+                if depth == 0 and ch in ";\n" and cur.strip():
+                    break
+                cur += ch
+                i += 1
+            out.append((m.group(1), cur))
+        return out
+
+    def _carried(self, eid, fact, exit_flow):
+        """Data classes of the request fields of `eid` that reach the access `fact`: each field is followed from the
+        handler along the call path, through the call-site argument that names it (or the whole request object) to
+        the callee parameter, and kept if its carried name appears in the accessing function (a store) or in the call
+        at the access (an exit). None when the path or the arguments cannot be traced."""
+        hk, owner = self.handler_key.get(eid), self.owner_of.get(fact["id"])
+        if not hk or len(hk) != 2 or owner is None or hk not in self.cg.functions or owner not in self.cg.functions:
+            return None
+        fields = {f["name"]: f["data_class"] for r in self.ep_schemas.get(eid) or [] for f in self.schemas[r]["fields"] if f["data_class"] in SENSITIVE_CLASSES}
+        if not fields:
+            return set()
+        path = self._call_path(hk, owner, self.reach_set[eid] | {hk})
+        if path is None:
+            return None
+        htext = self._code_only(self._fn_text(hk))
+        objs = {"req.body.", "request.body.", "req.query.", "request.json.", "request.form.", "body."}
+        for m in re.finditer(r"\b(?:const|let|var)?\s*(\w+)\s*=\s*(?:await\s+)?(?:[\w.]+\.(?:parse|validate|get_json)\()?(?:req|request)\.(?:body|query|json|form|get_json\(\))", htext):
+            objs.add(m.group(1) + ".")
+        alias = {n: {n} | objs for n in fields}
+        idents = self._IDENT_RX
+
+        def hits(al, text, n):
+            ids = set(idents.findall(text))
+            for a in al:
+                if a.endswith("."):
+                    if a + n in text:
+                        return True
+                elif a == n and a in ids:
+                    return True                  # the field's own name, however it is read (form.email.data, data["email"])
+                elif a in ids:
+                    # `user` passed whole, or `user.email` read for field email; `user.email` does not carry password
+                    for m in re.finditer(r"(?<![\w.])" + re.escape(a) + r"\b(\s*(?:\?\.|\.)\s*(\w+))?", text):
+                        if not m.group(1) or m.group(2) == n:
+                            return True
+            return False
+
+        def widen(alias, text, key):
+            """locals initialised from a carried value carry it too (const opts = { to: email }); the result of a call
+            to repository code does not (const charge = await chargeCard(cardToken) holds a charge, not the token)"""
+            callees = {k[1].split("#")[0].split(".")[-1] for k in self.cg.calls.get(key, ()) if not k[1].startswith("<")}
+            inits = []
+            for v, init in self._local_inits(text):
+                for name in callees:
+                    init = re.sub(r"\b" + re.escape(name) + r"\s*\([^()]*\)", "()", init)
+                inits.append((v, init))
+            for n, al in alias.items():
+                for _ in range(3):
+                    more = {v for v, init in inits if v not in al and hits(al, init, n)}
+                    if not more:
+                        break
+                    al |= more
+        for c, d in zip(path, path[1:]):
+            ctext = self._code_only(self._fn_text(c))
+            widen(alias, ctext, c)
+            cs, ce = self.cg.functions[c]
+            ds, de = self.cg.functions[d]
+            if d[1].startswith("<") or (d[0] == c[0] and cs <= ds and de <= ce):
+                continue                       # a lambda or closure inside the caller shares its variables
+            params, calls = self._fn_params(d), self._call_args(ctext, d[1].split("#")[0].split(".")[-1])
+            if not calls or params is None:
+                return None
+            new = {n: set() for n in fields}
+            for args in calls:
+                for i, arg in enumerate(args[:len(params)]):
+                    arg = arg.strip()
+                    for n, al in alias.items():
+                        if any(x.endswith(".") and arg == x[:-1] for x in al):
+                            new[n].add(params[i] + ".")      # the whole object is passed on
+                        elif hits(al, arg, n):
+                            new[n].add(params[i])
+            alias = new
+        text = self._code_only(self._fn_text(owner))
+        widen(alias, text, owner)
+        if exit_flow:                          # what leaves is what the call at the access is given
+            ev = fact["evidence"][0]
+            span = self._code_only(self._fn_text(owner, ev["start_line"], self.cg.functions[owner][1]))
+            depth, end, seen = 0, len(span), False
+            for i, ch in enumerate(span):
+                if ch in "([{":
+                    depth += 1; seen = True
+                elif ch in ")]}":
+                    depth -= 1
+                    if seen and depth <= 0:
+                        end = i + 1
+                        break
+            text = span[:end]
+        return {fields[n] for n, al in alias.items() if hits(al, text, n)}
 
     # ================================================================== inbound
     def _inbound(self):

@@ -427,3 +427,36 @@ def test_in_process_flows_follow_call_edges_not_transitive_reach():
     assert [names[p] for p in r["POST /orders"][0]["call_chain"]] == ["POST /orders handler", "service", "payments"]
     assert r["POST /orders"][2] == ["Postgres: orders", "api.stripe.com"]
     assert not [k for k in cg.functions if k[0] == "service.js" and k[1].startswith("<anon")]   # `function` keywords are not functions
+
+
+# ---------------------------------------------------------------- synthesis#6: only the fields that reach a call travel with it
+def _payloads(ir):
+    els = {e["id"]: e["name"] for k in ("processes", "entities", "stores") for e in ir[k]}
+    return els, {f"{els[f['source']]} -> {els[f['target']]}": (f.get("payload") or {}).get("data_classes", []) for f in ir["flows"]}
+
+
+def test_request_fields_follow_call_arguments_to_exits():
+    ir = model(fx("payload_fields"))
+    els, dc = _payloads(ir)
+    assert dc["HTTP client -> POST /login handler"] == ["credential", "pii"]
+    assert dc["HTTP client -> POST /orders handler"] == ["financial", "pii"]
+    assert "pii" in dc["POST /orders handler -> Postgres: orders"]
+    assert dc["pay -> Stripe API"] == ["financial"]                         # only cardToken is passed to Stripe
+    assert dc["mail -> SMTP mail relay"] == ["pii"]                         # the password is checked, never mailed
+    assets = {a["name"]: sorted(els[x] for x in a["processed_by"]) for a in ir["assets"]}
+    assert assets["User credentials"] == ["POST /login handler"]
+    assert "pay" not in assets["Personal data (PII)"]
+
+
+def test_inline_handlers_get_their_own_request_schema():
+    ir = model(fx("payload_anon"))
+    names = sorted(s["name"] for s in ir["schemas"] if s["name"].startswith("request fields"))
+    assert names == ["request fields (POST /login)", "request fields (POST /orders)"]
+    _els, dc = _payloads(ir)
+    assert dc["HTTP client -> POST /orders handler"] == ["financial", "pii"] and dc["pay -> Stripe API"] == ["financial"]
+
+
+def test_orders_example_sends_only_financial_data_to_stripe():
+    from conftest import EXAMPLE
+    _els, dc = _payloads(model(EXAMPLE, name="orders"))
+    assert dc["stripe -> Stripe API"] == ["financial"]

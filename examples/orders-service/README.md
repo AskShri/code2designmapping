@@ -76,7 +76,7 @@ flowchart LR
 
 ## 4. Threat-model views
 
-* `stride-table.md`: STRIDE per element, weaknesses first, then the exit point (financial and personal data leaving for Stripe) and the open questions on boundary-crossing links, then the rest; a data-asset table says where each data class is processed, stored and where it leaves.
+* `stride-table.md`: STRIDE per element, weaknesses first, then the exit point (financial data, the card token, leaving for Stripe) and the open questions on boundary-crossing links, then the rest; a data-asset table says where each data class is processed, stored and where it leaves.
 * `traceability-matrix.md`: for each threat agent and asset, the route that crosses the fewest blocking controls. The authenticated caller reaches PII with authentication but no authorization check on the path, which is flagged for object-level access review; the anonymous caller is blocked by `requireJwt`, with the unanswered link attributes named.
 * `model.otm.json` (OTM 0.2.0) and `findings.sarif` (SARIF 2.1.0) for threat modeling tools and code scanning.
 
