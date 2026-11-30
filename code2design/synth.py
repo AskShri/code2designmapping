@@ -912,7 +912,8 @@ class Synth:
                 continue
             seen_contains[tuple(contains)] = bid
             self.boundaries[bid] = OrderedDict(id=bid, identity=["boundary", "container", b["name"]], origin="observed", name=f"container: {b['name']}", kind="container", contains=contains, evidence=list(b["evidence"]))
-        placed = {x for b in self.boundaries.values() for x in b["contains"]}
+        self._zones()
+        placed = {x for b in self.boundaries.values() if b["kind"] != "internet" for x in b["contains"]}
         unplaced = sorted(p for p in self.processes if p not in placed)
         if unplaced:
             bid = sid("bnd", "boundary", "repository", self.name)
@@ -922,6 +923,34 @@ class Synth:
             if not hints:
                 self.gaps.append(OrderedDict(kind="no_boundary_info", detail="no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary"))
         self._recompute_crossings()
+
+    def _zones(self):
+        """Trust zones from the deployment view: compose networks (network segments that contain their
+        containers; a container on one network nests inside it, one on several bridges them), and an
+        Internet zone around inbound callers when an entry point is published outside the deployment."""
+        by_name = {b["identity"][2]: b for b in self.boundaries.values() if b["kind"] == "container"}
+        nets = sorted((h for h in self.facts.by_kind("boundary_hint") if h["boundary_kind"] == "network_segment"), key=lambda h: (h["name"], h["id"]))
+        membership = {}
+        for h in nets:
+            kids = [by_name[m] for m in h.get("members", []) if m in by_name]
+            contains = sorted({x for k in kids for x in k["contains"]})
+            if not contains:
+                continue
+            bid = sid("bnd", "boundary", "network_segment", h["name"])
+            self.boundaries[bid] = OrderedDict(id=bid, identity=["boundary", "network_segment", h["name"]], origin="observed", name=f"network: {h['name']}",
+                                               kind="network_segment", contains=contains, evidence=list(h["evidence"]))
+            for k in kids:
+                membership.setdefault(k["id"], []).append(bid)
+        for cid, parents in sorted(membership.items()):
+            if len(parents) == 1:
+                self.boundaries[cid]["parent"] = parents[0]
+        public = [e for e in self.entry_points.values() if e.get("exposure") == "public"]
+        callers = sorted({f["source"] for e in public for f in self.flows.values() if f["target"] == e["process"] and f["source"] in self.entities})
+        if callers:
+            bid = sid("bnd", "boundary", "internet", "inbound")
+            self.boundaries[bid] = OrderedDict(id=bid, identity=["boundary", "internet", "inbound"], origin="inferred", confidence=0.8,
+                                               rationale=f"{len(public)} entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
+                                               name="Internet", kind="internet", contains=callers, evidence=list(public[0]["evidence"])[:1])
 
     def _recompute_crossings(self):
         bnd_of = {}
@@ -969,6 +998,27 @@ class Synth:
             if not requires_auth([self.controls[c]["kind"] for c in ep["controls"]]):
                 self._weakness("unauthenticated_entry_point", (eid,), f"no authentication control detected on {ep['method']} {ep['path']}", [eid], ep["evidence"])
 
+    def _privileged_functions(self):
+        """Black Duck counts functionality as an asset, not only data. A function is privileged when an
+        authorization control guards it; path names alone (/admin) never make one. One asset per
+        (service or package, authorization control), held by the handlers it guards."""
+        groups = {}
+        for eid in sorted(self.entry_points):
+            ep = self.entry_points[eid]
+            if ep.get("infrastructure"):
+                continue
+            for c in ep["controls"]:
+                ctl = self.controls[c]
+                if ctl["kind"] == "authz" and not ctl.get("conditional"):
+                    parent = self.processes[ep["process"]].get("parent") or self.root
+                    groups.setdefault((parent, ctl["name"]), (ctl, []))[1].append(ep["process"])
+        for (parent, cname), (ctl, procs) in sorted(groups.items()):
+            procs = sorted(set(procs))
+            aid = sid("asset", "asset", "privileged_function", self.processes[parent]["module"], cname)
+            self.assets[aid] = OrderedDict(id=aid, identity=["asset", "privileged_function", self.processes[parent]["module"], cname], origin="observed",
+                                           name=f"Functions guarded by {cname} in {self.processes[parent]['name']}", kind="privileged_function", data_classes=["internal"],
+                                           held_by=procs, processed_by=procs, evidence=list(ctl["evidence"])[:1])
+
     def _assets(self):
         for cv in sorted(self.facts.by_kind("config_value"), key=lambda f: f["id"]):
             if cv["data_class"] != "secret":
@@ -982,6 +1032,7 @@ class Synth:
             else:
                 a["held_by"] = sorted(set(a["held_by"]) | set(holders)); a["processed_by"] = sorted(set(a["processed_by"]) | set(holders))
                 self._add_ev(a, cv["evidence"][:1])
+        self._privileged_functions()
         for cls in ("pii", "financial", "health", "credential"):
             held = sorted(s["id"] for s in self.stores.values() if cls in s["data_classes"])
             proc = sorted({fl[end] for fl in self.flows.values() if cls in (fl.get("payload") or {}).get("data_classes", []) for end in ("source", "target") if fl[end] in self.processes})
@@ -999,6 +1050,15 @@ class Synth:
             if location:
                 node["location"] = location
             node.update(entry=sorted(entry), passes_controls=passes, goals=goals, evidence=ev)
+            # Cigital's canonical agent classes, from access and starting point only
+            if access == "anonymous":
+                node["canonical_class"] = "unauthorized_external"
+            elif access == "authenticated":
+                node["canonical_class"] = "authorized_external"
+            elif access == "insider":
+                node["canonical_class"] = "authorized_internal" if location else "unauthorized_internal"
+            elif access == "third_party":
+                node["canonical_class"] = "third_party_dependency"
             self.agents[aid] = node
         for key, cid in sorted(self.inbound_clients.items()):
             eps = [e for e in self.entry_points.values() if any(f["source"] == cid and f["target"] == e["process"] for f in self.flows.values())]

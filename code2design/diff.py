@@ -1,6 +1,7 @@
 """Design delta between two IRs, matched by stable ID. Written for a pull-request comment: the
 security-relevant changes first, each with the file and line that caused it."""
 import json
+from collections import OrderedDict
 from .model import BLOCKING_KINDS, SENSITIVE_CLASSES
 
 COLLECTIONS = ("processes", "entities", "stores", "boundaries", "flows", "entry_points", "controls", "weaknesses", "schemas", "assets", "threat_agents")
@@ -106,9 +107,123 @@ def severity(k, n, names, change=None):
     return 2
 
 
+def _ev(n):
+    e = (n.get("evidence") or [{}])[0]
+    return f"{e.get('path')}:{e.get('start_line')}" if e.get("path") else ""
+
+
+def revisit_triggers(base, head):
+    """Black Duck revisits a threat model when assets or controls, the attack surface, or the threat
+    agents change. Pure set differences over the two models; each item names the element and its line."""
+    def by_id(ir, k):
+        return {n["id"]: n for n in ir.get(k, [])}
+    t = OrderedDict([("assets_or_controls", []), ("attack_surface", []), ("threat_agents", [])])
+    for k, label in (("assets", "asset"), ("controls", "control")):
+        b, h = by_id(base, k), by_id(head, k)
+        t["assets_or_controls"] += [f"+ {label} {h[i]['name']} ({_ev(h[i])})" for i in sorted(set(h) - set(b))]
+        t["assets_or_controls"] += [f"- {label} {b[i]['name']}" for i in sorted(set(b) - set(h))]
+    bs, hs = by_id(base, "stores"), by_id(head, "stores")
+    for i in sorted(set(bs) & set(hs)):
+        if bs[i]["data_classes"] != hs[i]["data_classes"]:
+            t["assets_or_controls"].append(f"~ data classes of {hs[i]['name']}: {', '.join(bs[i]['data_classes']) or '-'} -> {', '.join(hs[i]['data_classes']) or '-'}")
+    be, he = by_id(base, "entry_points"), by_id(head, "entry_points")
+    label = lambda e: f"{e['method']} {e['path']}"  # noqa: E731
+    for i in sorted(set(be) & set(he)):
+        if be[i]["controls"] != he[i]["controls"]:
+            t["assets_or_controls"].append(f"~ controls of {label(he[i])} ({_ev(he[i])})")
+    for i in sorted(set(he) - set(be)):
+        t["attack_surface"].append(f"+ entry point {label(he[i])} ({he[i].get('exposure', 'unknown')}, {_ev(he[i])})")
+    for i in sorted(set(be) - set(he)):
+        t["attack_surface"].append(f"- entry point {label(be[i])}")
+    for i in sorted(set(be) & set(he)):
+        if be[i].get("exposure") != he[i].get("exposure"):
+            t["attack_surface"].append(f"~ exposure of {label(he[i])}: {be[i].get('exposure')} -> {he[i].get('exposure')}")
+    bx, hx = by_id(base, "entities"), by_id(head, "entities")
+    t["attack_surface"] += [f"+ external entity {hx[i]['name']} ({_ev(hx[i])})" for i in sorted(set(hx) - set(bx))]
+    bf, hf = by_id(base, "flows"), by_id(head, "flows")
+    for i in sorted(set(hf)):
+        if hf[i].get("crosses_boundary") and (i not in bf or bf[i].get("crosses_boundary") != hf[i]["crosses_boundary"]):
+            t["attack_surface"].append(f"~ boundary crossing on flow {i} ({_ev(hf[i])})")
+    ba, ha = by_id(base, "threat_agents"), by_id(head, "threat_agents")
+    t["threat_agents"] += [f"+ threat agent {ha[i]['name']}" for i in sorted(set(ha) - set(ba))]
+    t["threat_agents"] += [f"- threat agent {ba[i]['name']}" for i in sorted(set(ba) - set(ha))]
+    for i in sorted(set(ba) & set(ha)):
+        if any(ba[i].get(f) != ha[i].get(f) for f in ("entry", "access", "passes_controls", "canonical_class")):
+            t["threat_agents"].append(f"~ threat agent {ha[i]['name']}")
+    for a in head.get("assessments", []):
+        if a.get("stale"):
+            t["assets_or_controls"].append(f"! team assessment of {a['agent']} x {a['asset']} is stale: the path it judged has changed")
+    return t
+
+
+def control_path_changes(base, head):
+    """Traceability rows whose status got worse or better, or whose weakest path changed."""
+    from . import trace
+    b = {r["row_id"]: r for r in trace.matrix_rows(base)}
+    h = {r["row_id"]: r for r in trace.matrix_rows(head)}
+    rank = trace.STATUS_RANK
+    worse, better, moved = [], [], []
+    for rid in sorted(set(b) | set(h)):
+        rb, rh = b.get(rid), h.get(rid)
+        if rh is None or rb is None:
+            continue
+        if rank[rh["control_status"]] < rank[rb["control_status"]]:
+            worse.append((rb, rh))
+        elif rank[rh["control_status"]] > rank[rb["control_status"]]:
+            better.append((rb, rh))
+        elif rb["path_fingerprint"] != rh["path_fingerprint"]:
+            moved.append((rb, rh))
+    return worse, better, moved
+
+
+def revisit_section(base, head):
+    t = revisit_triggers(base, head)
+    titles = {"assets_or_controls": "Assets or controls changed", "attack_surface": "Attack surface changed", "threat_agents": "Threat agents changed"}
+    out = ["### Threat model revisit", ""]
+    for k, items in t.items():
+        out.append(f"- **{titles[k]}: {'yes' if items else 'no'}**")
+        for x in items[:12]:
+            out.append(f"  - {x}")
+        if len(items) > 12:
+            out.append(f"  - ... {len(items) - 12} more")
+    fired = any(t.values())
+    if not fired:
+        out.append("")
+        out.append("No threat-model revisit trigger.")
+    names = {n["id"]: n.get("name", n["id"]) for ir in (base, head) for k in ("threat_agents", "assets") for n in ir.get(k, [])}
+    worse, better, moved = control_path_changes(base, head)
+    if worse or better or moved:
+        out += ["", "### Control-path changes", ""]
+        for title_, lst in (("Worsened", worse), ("Improved", better), ("Path changed, same status", moved)):
+            for rb, rh in lst[:15]:
+                out.append(f"- {title_}: {names.get(rh['agent_id'], rh['agent_id'])} x {names.get(rh['asset_id'], rh['asset_id'])}: {rb['control_status']} -> {rh['control_status']}")
+    q = asset_questions(base, head)
+    if q:
+        out += ["", "### Asset questions", ""] + q
+    return out, fired
+
+
+def asset_questions(base, head):
+    """For new assets and stores newly holding sensitive data: the questions Black Duck asks of an asset."""
+    from .model import SENSITIVE_CLASSES
+    out = []
+    bs = {s["id"]: s for s in base.get("stores", [])}
+    names = {n["id"]: n.get("name", n["id"]) for k in ("processes", "stores", "entities") for n in head.get(k, [])}
+    for a in sorted(head.get("assets", []), key=lambda a: a["id"]):
+        if a["id"] not in {x["id"] for x in base.get("assets", [])}:
+            out.append(f"- New asset **{a['name']}**: held by {', '.join(names.get(x, x) for x in a['held_by']) or 'nothing modelled'}; who may read or change it, and how is that enforced?")
+    for st in sorted(head.get("stores", []), key=lambda s: s["id"]):
+        new = set(st["data_classes"]) - set(bs.get(st["id"], {}).get("data_classes", []))
+        if new & set(SENSITIVE_CLASSES):
+            out.append(f"- **{st['name']}** now holds {', '.join(sorted(new))}: is it encrypted at rest (currently {st['encryption_at_rest']}), and who can reach it directly?")
+    return out[:10] + ([f"- ... {len(out) - 10} more"] if len(out) > 10 else [])
+
+
 def markdown(base, head, title="Design delta"):
     d, names = diff(base, head)
     out = [f"## {title}", ""]
+    rev, _fired = revisit_section(base, head)
+    out += rev + [""]
     for section, label, sign in (("added", "New", "+"), ("removed", "Removed", "-")):
         items = sorted(d[section], key=lambda kn: (severity(kn[0], kn[1], names), kn[0], kn[1]["id"]))
         out += [f"### {label} ({len(items)})", ""]

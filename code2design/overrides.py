@@ -12,11 +12,18 @@ add_boundary:        [{name, kind, contains: [targets], author}]
 add_asset:           [{name, kind, data_classes, held_by: [targets], processed_by: [targets], author}]
 add_threat_agent:    [{name, access, entry: [targets], passes_controls?, goals?, location?, author}]
 mark_infrastructure: [{target, author}]                   # entry point
+add_control:         [{name, kind, applies_to: [entry points or flows], conditional?, author}]   # a control code does not show
+mark_out_of_scope:   [{target, reason, author}]           # scoping decision; the element is drawn greyed
+assess:              [{agent, asset, status, note?, ticket?, path_fingerprint?, author, expires?}]
+                     # status: control_halts_agent | control_bypassable | mitigated | accepted | not_applicable
+add_threat_agent also takes canonical_class, motivation and capability (free text, never inferred).
 """
 import datetime, os
 from collections import OrderedDict
 import yaml
-from .model import sid, span_hash, sorted_by_id
+from .model import sid, span_hash, sorted_by_id, CONTROL_KINDS
+
+ASSESS_STATUSES = ("control_halts_agent", "control_bypassable", "mitigated", "accepted", "not_applicable")
 
 COLLECTIONS = ("processes", "entities", "stores", "boundaries", "flows", "entry_points", "controls", "weaknesses", "schemas", "assets", "threat_agents")
 DET = "overrides@0.5"
@@ -170,7 +177,66 @@ def apply(ir, overrides, rel_path, today=None):
         if loc:
             ag["location"] = loc[0]["id"]
         ag.update(entry=entry, passes_controls=list(e.get("passes_controls", [])), goals=list(e.get("goals", [])), evidence=[ev(e)])
+        for k in ("canonical_class", "motivation", "capability"):
+            if isinstance(e.get(k), str) and e[k]:
+                ag[k] = e[k]
         ir["threat_agents"] = [t for t in ir["threat_agents"] if t["id"] != aid] + [ag]
+    for e in ops("add_control"):
+        # a control the team knows exists but code does not show (a WAF, a gateway policy): it takes part
+        # in the traceability matrix like an observed one, marked declared
+        check(e, "add_control")
+        kind = e.get("kind")
+        if kind not in CONTROL_KINDS or not e.get("name"):
+            gaps.append(OrderedDict(kind="unresolved", path=rel_path, detail=f"add_control '{e.get('name')}': kind must be one of {', '.join(CONTROL_KINDS)}")); continue
+        targets = [n for t in (e.get("applies_to") or []) for k, n in resolve(t) if k in ("entry_points", "flows")]
+        if not targets:
+            missing(OrderedDict(target=", ".join(map(str, e.get("applies_to") or []))), "add_control"); continue
+        cid = sid("ctl", "control", kind, "declared", str(e["name"]))
+        node = OrderedDict(id=cid, identity=["control", kind, "declared", str(e["name"])], origin="declared", kind=kind, name=str(e["name"]), scope="declared", applies_to=[], evidence=[ev(e)])
+        if e.get("conditional"):
+            node["conditional"] = True
+        ir["controls"] = [c for c in ir["controls"] if c["id"] != cid] + [node]
+        procs = {n["process"]: n for n in targets if n["id"].startswith("ep:")}
+        for n in targets:
+            if n["id"].startswith("ep:"):
+                n["controls"] = n["controls"] + [cid] if cid not in n["controls"] else n["controls"]
+                node["applies_to"].append(n["id"])
+            elif cid not in n["controls"]:
+                n["controls"].append(cid)
+        for f in ir["flows"]:                    # requests into a guarded entry point pass the control
+            if f["target"] in procs and f["source"].startswith("ext:") and cid not in f["controls"]:
+                f["controls"].append(cid)
+        node["applies_to"] = sorted(set(node["applies_to"]))
+    for e in ops("mark_out_of_scope"):
+        check(e, "mark_out_of_scope")
+        hits = resolve(e.get("target"))
+        if not hits:
+            missing(e, "mark_out_of_scope"); continue
+        sc = ir["provenance"].setdefault("scope", OrderedDict())
+        for _k, n in hits:
+            sc["out_of_scope_elements"] = sorted(set(sc.get("out_of_scope_elements", [])) | {n["id"]})
+            sc.setdefault("out_of_scope_reasons", OrderedDict())[n["id"]] = OrderedDict(reason=str(e.get("reason", "")), author=str(e.get("author", "")))
+        sc["out_of_scope_reasons"] = OrderedDict(sorted(sc["out_of_scope_reasons"].items()))
+    for e in ops("assess"):
+        # the team's judgement on one matrix row; statuses are outcomes, not scores
+        check(e, "assess")
+        ag = [n for k, n in resolve(e.get("agent")) if k == "threat_agents"]
+        asset = [n for k, n in resolve(e.get("asset")) if k == "assets"]
+        if not ag or not asset:
+            missing(OrderedDict(target=f"{e.get('agent')} / {e.get('asset')}"), "assess"); continue
+        if e.get("status") not in ASSESS_STATUSES:
+            gaps.append(OrderedDict(kind="unresolved", path=rel_path, detail=f"assess: status must be one of {', '.join(ASSESS_STATUSES)}")); continue
+        row_id = sid("trace", *ag[0]["identity"], "|", *asset[0]["identity"])
+        a = OrderedDict(id=sid("assess", row_id), row_id=row_id, agent=ag[0]["id"], asset=asset[0]["id"], status=e["status"])
+        for k in ("note", "ticket", "author", "path_fingerprint"):
+            if e.get(k):
+                a[k] = str(e[k])
+        if e.get("expires"):
+            a["expires"] = str(e["expires"])
+        a.setdefault("author", "")
+        a.update(origin="declared", evidence=[ev(OrderedDict(target=e.get("agent")))])
+        ir["assessments"] = sorted([x for x in ir.get("assessments", []) if x["id"] != a["id"]] + [a], key=lambda x: x["id"])
+
     # suppress last, so the other operations can still name the same elements
     suppressed = set()
     for e in ops("suppress"):
@@ -255,3 +321,6 @@ def _remove(ir, gone):
     for w in ir["weaknesses"]:
         w["applies_to"] = [x for x in w["applies_to"] if x not in gone and (not x.startswith("ep:") or x in live_eps)]
     ir["weaknesses"] = [w for w in ir["weaknesses"] if w["applies_to"]]
+    live_agents, live_assets = {t["id"] for t in ir["threat_agents"]}, {a["id"] for a in ir["assets"]}
+    if "assessments" in ir:
+        ir["assessments"] = [a for a in ir["assessments"] if a["agent"] in live_agents and a["asset"] in live_assets]

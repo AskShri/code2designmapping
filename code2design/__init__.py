@@ -5,4 +5,5 @@ overrides -> lint -> render / export. Deterministic: every collection is sorted 
 no ID depends on a line number, a timestamp or a hash seed.
 """
 __version__ = "0.5.2"
-IR_VERSION = "0.2"
+IR_VERSION = "0.3"
+READABLE_IR_VERSIONS = ("0.2", "0.3")   # 0.3 only adds optional fields

@@ -7,8 +7,9 @@
   matrix()     Black Duck style control-path traceability matrix (threat agent x asset)
   report()     coverage, attack surface, lint, inferred elements and open questions
 """
-import heapq
+import re
 from collections import Counter, OrderedDict
+from . import trace
 from .model import BLOCKING_KINDS, SENSITIVE_CLASSES, SEVERITY_ORDER, WEAKNESSES, requires_auth
 
 NODE_BUDGET = 25
@@ -62,6 +63,7 @@ class View:
             if p.get("parent"):
                 self.children.setdefault(p["parent"], []).append(p["id"])
         self.display = self._unique_display()
+        self.out_of_scope = set(ir["provenance"].get("scope", {}).get("out_of_scope_elements", []))
 
     def name(self, nid):
         if nid in self.display:
@@ -88,21 +90,33 @@ class View:
 
     def mm_node(self, nid, label=None):
         lab = _label(label) if label else self.display[nid]
+        oos = ":::oos" if nid in self.out_of_scope else ""
         if nid.startswith("proc"):
-            return f'{_mm(nid)}(["{lab}"])'
+            return f'{_mm(nid)}(["{lab}"]){oos}'
         if nid.startswith("store"):
-            return f'{_mm(nid)}[("{lab}")]'
-        return f'{_mm(nid)}["{lab}"]'
+            return f'{_mm(nid)}[("{lab}")]{oos}'
+        return f'{_mm(nid)}["{lab}"]{oos}'
 
     def edge_label(self, f, n=LABEL_MAX):
         p = f.get("payload") or {}
         name = p.get("name") or (self.sch[p["schema_ref"]]["name"] if p.get("schema_ref") in self.sch else "")
         dc = ",".join(c for c in p.get("data_classes", []) if c not in ("internal", "public"))
-        return _label(f'{f["protocol"]}: {name}'.rstrip(": ") + (f" ({dc})" if dc else ""), n)
+        proto = "call" if f["protocol"] == "in_process" else f["protocol"]
+        return _label(f"{proto}: {name}".rstrip(": ") + (f" ({dc})" if dc else ""), n)
+
+    @staticmethod
+    def link_tag(fs):
+        """Per-hop transport and authentication on a boundary-crossing edge; rolled-up edges show the
+        weakest value, '?' where code cannot tell."""
+        crossing = [f for f in fs if f["crosses_boundary"] and f["protocol"] != "in_process"]
+        if not crossing:
+            return ""
+        enc = min((f["encryption"] for f in crossing), key=lambda v: {"none": 0, "unknown": 1}.get(v, 2))
+        auth = min((f["authentication"] for f in crossing), key=lambda v: {"none": 0, "unknown": 1}.get(v, 2))
+        return f"⟨{ {'tls': 'TLS', 'none': 'plaintext'}.get(enc, 'TLS?') } auth:{ {'unknown': '?'}.get(auth, auth) }⟩ "
 
     # ================================================================ DFD
-    def dfd(self, level, title, focus=None):
-        """Flows rolled up to `level`. With focus=<L1 id>: that process's L2 children and their neighbours."""
+    def _rollup(self, level, focus=None):
         rolled = OrderedDict()
 
         def in_focus(x):
@@ -122,54 +136,192 @@ class View:
             if s != t:
                 rolled.setdefault((s, t), []).append(f)
         shown = {s for s, _ in rolled} | {t for _, t in rolled}
-        if focus:
-            shown.add(focus) if not any(in_focus(x) for x in shown) else None
+        if focus and not any(in_focus(x) for x in shown):
+            shown.add(focus)
+        return rolled, shown
+
+    def _budget(self, rolled, shown, extra=0):
         summaries = Counter()
-        if len(shown) > NODE_BUDGET:          # collapse the least-connected entities, then stores
+        if len(shown) + extra > NODE_BUDGET:          # collapse the least-connected entities, then stores
             deg = Counter()
             for s, t in rolled:
                 deg[s] += 1; deg[t] += 1
             for group, summary in ((self.ents - self.inbound, "ext:summary"), (self.stores, "store:summary")):
                 members = sorted((x for x in shown if x in group), key=lambda x: (deg[x], x))
-                while len(shown) > NODE_BUDGET and len(members) > 3:
+                while len(shown) + extra > NODE_BUDGET and len(members) > 3:
                     victim = members.pop(0)
                     for key in [k for k in rolled if victim in k]:
                         fs = rolled.pop(key)
                         rolled.setdefault(tuple(summary if k == victim else k for k in key), []).extend(fs)
                     shown.discard(victim); shown.add(summary); summaries[summary] += 1
-        out = [f"%% {_seq_text(title, 120)}", "flowchart LR"]
+        return summaries
+
+    def _emit(self, title, rolled, shown, summaries, labeller, extra_nodes=(), extra_edges=(), legend_extra=()):
+        out = [f"%% {_seq_text(title, 120)}", "flowchart LR", "  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777"]
         placed, emitted = set(), []
-        for b in sorted(self.ir["boundaries"], key=lambda b: (-len(b["contains"]), b["id"])):
-            members = sorted(m for m in b["contains"] if m in shown and m not in placed)
-            if not members:
-                continue
-            out.append(f'  subgraph {_mm(b["id"])}["{_label(b["name"])}"]')
-            for m in members:
-                out.append("    " + self._node_with_count(m)); placed.add(m)
-            out.append("  end")
-            emitted.append(b["id"])
+        bnds = {b["id"]: b for b in self.ir["boundaries"]}
+        home = {}                                  # each element is drawn in the smallest boundary holding it
+        for b in sorted(bnds.values(), key=lambda b: (len(b["contains"]), b["id"])):
+            for m in b["contains"]:
+                if m in shown:
+                    home.setdefault(m, b["id"])
+        kids = {}
+        for b in bnds.values():
+            if b.get("parent") in bnds:
+                kids.setdefault(b["parent"], []).append(b["id"])
+
+        def has_content(bid):
+            return any(h == bid for h in home.values()) or any(has_content(k) for k in kids.get(bid, []))
+
+        def emit_boundary(bid, depth):
+            b = bnds[bid]
+            pad = "  " * depth
+            out.append(f'{pad}subgraph {_mm(bid)}["{_label(b["name"])}"]')
+            for k in sorted(kids.get(bid, [])):
+                if has_content(k):
+                    emit_boundary(k, depth + 1)
+            for m in sorted(x for x, h in home.items() if h == bid):
+                out.append(pad + "  " + labeller(m)); placed.add(m)
+            out.append(f"{pad}end")
+            emitted.append(bid)
+        for bid in sorted((b for b in bnds if bnds[b].get("parent") not in bnds), key=lambda b: (-len(bnds[b]["contains"]), b)):
+            if has_content(bid):
+                emit_boundary(bid, 1)
         for m in sorted(shown - placed):
             if m in summaries:
                 lab = ("other external services" if m.startswith("ext") else "other data stores") + f" (+{summaries[m]})"
                 out.append(f'  {_mm(m)}["{lab}"]' if m.startswith("ext") else f'  {_mm(m)}[("{lab}")]')
             else:
-                out.append("  " + self._node_with_count(m))
+                out.append("  " + labeller(m))
+        out += ["  " + n for n in extra_nodes]
         edges = sorted(rolled.items())
+        omitted = 0
         if len(edges) > EDGE_BUDGET:
-            out.append(f"  %% {len(edges) - EDGE_BUDGET} lower-weight edges omitted (edge budget {EDGE_BUDGET})")
+            omitted = len(edges) - EDGE_BUDGET
             edges = sorted(sorted(edges, key=lambda kv: (-len(kv[1]), kv[0]))[:EDGE_BUDGET])
+        link, thick, any_inferred_edge = 0, [], False
         for (s, t), fs in edges:
             labels = sorted({self.edge_label(f, 56) for f in fs})
-            lab = "<br/>".join(labels[:3]) + ("<br/>..." if len(labels) > 3 else "")
-            arrow = "-.->" if all(f["origin"] == "inferred" for f in fs) else "-->"
-            out.append(f'  {_mm(s)} {arrow}|"{lab}"| {_mm(t)}')
-        for n in sorted(shown):
-            if n in self.nodes and self.nodes[n]["origin"] == "inferred":
-                out.append(f"  style {_mm(n)} stroke-dasharray: 5 5")
+            lab = self.link_tag(fs) + "<br/>".join(labels[:3]) + ("<br/>..." if len(labels) > 3 else "")
+            inferred = all(f["origin"] == "inferred" for f in fs)
+            any_inferred_edge |= inferred
+            out.append(f'  {_mm(s)} {"-.->" if inferred else "-->"}|"{lab}"| {_mm(t)}')
+            if any(f["encryption"] == "none" and f["protocol"] != "in_process" and any(c in SENSITIVE_CLASSES for c in (f.get("payload") or {}).get("data_classes", [])) for f in fs):
+                thick.append(link)
+            link += 1
+        for s_, t_, lab, heavy in extra_edges:
+            out.append(f'  {s_} -.->|"{_label(lab, 120)}"| {t_}')
+            if heavy:
+                thick.append(link)
+            link += 1
+        if thick:
+            out.append(f"  linkStyle {','.join(map(str, thick))} stroke-width:4px")
+        inferred_nodes = [n for n in sorted(shown) if n in self.nodes and self.nodes[n]["origin"] == "inferred"]
+        for n in inferred_nodes:
+            out.append(f"  style {_mm(n)} stroke-dasharray: 5 5")
         for bid in emitted:
             out.append(f"  style {_mm(bid)} stroke-dasharray: 8 4,fill:none")
-        out += ['  subgraph legend["Legend"]', '    lg_e["External entity"]', '    lg_p(["Process"])', '    lg_s[("Data store")]', "  end", "  style legend stroke-dasharray: 8 4,fill:none"]
+        if omitted:
+            out.append(f'  note_omitted["{omitted} lower-weight flows not drawn (edge budget {EDGE_BUDGET}); all are in model.ir.json"]')
+            out.append("  style note_omitted stroke-dasharray: 3 3,fill:none")
+        # the legend lists only the notations this diagram uses
+        legend = []
+        kinds = {n.split(":")[0] for n in shown}
+        if "ext" in kinds:
+            legend.append('lg_e["External entity"]')
+        if "proc" in kinds:
+            legend.append('lg_p(["Process"])')
+        if "store" in kinds:
+            legend.append('lg_s[("Data store")]')
+        if emitted:
+            legend.append('lg_b["dashed box: trust boundary"]')
+        if inferred_nodes:
+            legend.append('lg_i["dashed outline: inferred element"]')
+        if any_inferred_edge:
+            legend.append('lg_f["dashed arrow: inferred flow"]')
+        if any(self.link_tag(fs) for (_s, _t), fs in edges):
+            legend.append('lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]')
+        if thick:
+            legend.append('lg_k["thick line: see its label"]')
+        if summaries or any("(+" in labeller(m) for m in shown if m in self.procs):
+            legend.append('lg_n["(+N): N elements collapsed into this one"]')
+        if self.out_of_scope & shown:
+            legend.append('lg_o["grey dotted: out of scope (human decision)"]:::oos')
+        legend += list(legend_extra)
+        if legend:
+            out += ['  subgraph legend["Legend"]'] + ["    " + x for x in legend] + ["  end", "  style legend stroke-dasharray: 8 4,fill:none"]
         return "\n".join(out) + "\n"
+
+    def dfd(self, level, title, focus=None):
+        """Flows rolled up to `level`. With focus=<L1 id>: that process's L2 children and their neighbours."""
+        rolled, shown = self._rollup(level, focus)
+        summaries = self._budget(rolled, shown)
+        return self._emit(title, rolled, shown, summaries, self._node_with_count)
+
+    def threat_model(self, rows, title):
+        """Black Duck's threat-model diagram on the L1 component view: threat-agent groups and where they
+        start, asset badges on the elements that hold them, blocking controls on inbound edges, and
+        paths that reach an asset with no stopping control marked in text and line weight."""
+        rows = rows if rows is not None else trace.matrix_rows(self.ir)
+        keys = self.keys()
+        rolled, shown = self._rollup(1)
+        groups = trace.agent_groups(self.ir)
+        summaries = self._budget(rolled, shown, extra=len(groups) + 1)
+        short = {"data": lambda a: a["data_classes"][0].upper() if a["data_classes"][0] in ("pii",) else a["data_classes"][0].capitalize(),
+                 "credential": lambda a: "Secret", "privileged_function": lambda a: "Priv. function"}
+
+        def holder(n):
+            return n if n in self.stores or n in self.ents else (self.ancestor_at(n, 1) if n in self.procs else n)
+        badges = {}
+        for a in sorted(self.ir["assets"], key=lambda a: keys[a["id"]]):
+            for h in a["held_by"]:
+                badges.setdefault(holder(h), [])
+                tag = f"{keys[a['id']]} {short.get(a['kind'], lambda a: a['kind'])(a)}"
+                if tag not in badges[holder(h)]:
+                    badges[holder(h)].append(tag)
+
+        def labeller(m):
+            base = self._node_with_count(m)
+            if m not in badges:
+                return base
+            lab = self.display.get(m, m) + " · " + ", ".join(badges[m][:4]) + (" …" if len(badges[m]) > 4 else "")
+            return self.mm_node(m, lab)
+
+        def blocking_prefix(fs):
+            cs = sorted({c for f in fs for c in f["controls"] if self.ctl.get(c, {}).get("kind") in BLOCKING_KINDS}, key=lambda c: keys.get(c, c))
+            return "".join(f"⟨{keys[c]} {self.ctl[c]['kind']}⟩ " for c in cs[:3])
+        orig = self.link_tag
+        self.link_tag = lambda fs: blocking_prefix(fs) + orig(fs) if any(f["source"] in self.inbound for f in fs) else orig(fs)
+        try:
+            missing = {}
+            for r in rows:
+                if r["control_status"] == "MISSING" and r["path_ids"]:
+                    gk = trace.agent_group_key({k: v for k, v in [(x, y) for x, y in next(a for a in self.ir["threat_agents"] if a["id"] == r["agent_id"]).items()]})
+                    missing.setdefault(gk, set()).add(keys[r["asset_id"]])
+            extra_nodes, extra_edges = [], []
+            for gk, members in groups.items():
+                m0 = members[0]
+                gid = "agent_" + keys[m0["id"]]
+                cls = m0.get("canonical_class", "").replace("_", " ")
+                extra_nodes.append(f'{gid}>"{_label(keys[m0["id"]] + " " + m0["name"] + (f" (x{len(members)})" if len(members) > 1 else "") + (" - " + cls if cls else ""), 90)}"]')
+                if m0.get("origin") == "inferred":
+                    extra_nodes.append(f"style {gid} stroke-dasharray: 5 5")
+                starts = sorted({holder(e) if e in self.procs else e for m in members for e in m["entry"]} & (shown | set(self.ents)))
+                for st in starts[:6]:
+                    if st not in shown:
+                        continue
+                    lab = "missing control: " + ",".join(sorted(missing[gk])) if gk in missing else "starts here"
+                    extra_edges.append((gid, _mm(st), lab, gk in missing))
+            used = sorted({c for (_s, _t), fs in rolled.items() for f in fs if any(x in self.inbound for x in (f["source"],)) for c in f["controls"] if self.ctl.get(c, {}).get("kind") in BLOCKING_KINDS}, key=lambda c: keys[c])
+            if used:
+                lines = [f"{keys[c]} {self.ctl[c]['name']} ({self.ctl[c]['kind']}, {len(self.ctl[c]['applies_to'])} entry points)" for c in used[:8]]
+                extra_nodes.append(f'controls_key["{_label("Blocking controls: " + "; ".join(lines), 400)}"]')
+                extra_nodes.append("style controls_key fill:none,stroke-dasharray: 3 3")
+            legend = ['lg_a>"Threat agent group (dashed: inferred)"]', 'lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]',
+                      'lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]']
+            return self._emit(title, rolled, shown, summaries, labeller, extra_nodes, extra_edges, legend)
+        finally:
+            self.link_tag = orig
 
     def _node_with_count(self, nid):
         if nid in self.procs and self.procs[nid]["level"] < 2 and self.children.get(nid):
@@ -282,85 +434,169 @@ class View:
         return (", ".join(self.name(x) for x in ids[:n]) + (f" (+{len(ids) - n})" if len(ids) > n else "")) if ids else "-"
 
     # ================================================================ traceability matrix
-    def _effective(self, f, agent):
-        """Controls on a flow that stop this agent: blocking kinds it does not hold, registered unconditionally."""
-        return [c for c in f["controls"] if self.ctl[c]["kind"] in BLOCKING_KINDS and self.ctl[c]["kind"] not in agent.get("passes_controls", []) and not self.ctl[c].get("conditional")]
+    def keys(self):
+        """Per-run display keys: T# per threat-agent group, A# per asset, C# per control, Z# per trust zone.
+        Labels only; IDs stay content-addressed and are what JSON and diff use."""
+        if not hasattr(self, "_keys"):
+            k = {}
+            for i, (gk, members) in enumerate(trace.agent_groups(self.ir).items(), 1):
+                for m in members:
+                    k[m["id"]] = f"T{i}"
+            for prefix, coll in (("A", "assets"), ("C", "controls"), ("Z", "boundaries")):
+                for i, n in enumerate(sorted(self.ir[coll], key=lambda n: n["id"]), 1):
+                    k[n["id"]] = f"{prefix}{i}"
+            self._keys = k
+        return self._keys
 
-    def _weakest_path(self, agent, goals):
-        """Path from the agent's entry to any goal that crosses the fewest effective controls (ties: shortest).
-        Flows are walked in either direction (a read is still a route to the data); external entities
-        other than the start are not traversed (an attacker does not route through Stripe)."""
-        adj = {}
-        for f in self.ir["flows"]:
-            adj.setdefault(f["source"], []).append((f["target"], f))
-            adj.setdefault(f["target"], []).append((f["source"], f))
-        starts = sorted(agent["entry"])
-        heap = [(0, 0, s, (s,), ()) for s in starts]
-        best = {}
-        while heap:
-            cost, hops, cur, path, fl = heapq.heappop(heap)
-            if cur in goals:
-                return list(path), list(fl), cost
-            if best.get(cur, (99, 99)) <= (cost, hops):
-                continue
-            best[cur] = (cost, hops)
-            for nx, f in sorted(adj.get(cur, []), key=lambda x: (x[0], x[1]["id"])):
-                if nx in path or (nx in self.ents and nx not in goals):
-                    continue
-                c = cost + (1 if self._effective(f, agent) else 0)
-                heapq.heappush(heap, (c, hops + 1, nx, path + (nx,), fl + (f["id"],)))
-        return None, None, None
-
-    def matrix(self):
-        flows = {f["id"]: f for f in self.ir["flows"]}
-        rows = []
-        for ag in self.ir["threat_agents"]:
-            for a in self.ir["assets"]:
-                path, fl, cost = self._weakest_path(ag, set(a["held_by"]))
-                if path is None:
-                    path, fl, cost = self._weakest_path(ag, set(a["processed_by"]))
-                if path is None:
-                    rows.append((4, ag, a, "no path", "-", "-", "unreachable from this agent over the modelled flows"))
-                    continue
-                fl = [flows[i] for i in fl]
-                eff = list(dict.fromkeys(self.ctl[c]["name"] for f in fl for c in self._effective(f, ag)))
-                other = list(dict.fromkeys(self.ctl[c]["name"] for f in fl for c in f["controls"] if self.ctl[c]["name"] not in eff))
-                unknown = [f for f in fl if f["protocol"] != "in_process" and (f["authentication"] == "unknown" or f["encryption"] == "unknown")]
-                kinds_on_path = {self.ctl[c]["kind"] for f in fl for c in f["controls"]}
-                if len(path) == 1:
-                    verdict, rank = "agent starts at the asset holder: no control can apply", 0
-                elif not eff and "authn" in kinds_on_path and "authz" not in kinds_on_path and "authn" in ag.get("passes_controls", []):
-                    verdict, rank = "authentication only: no authorization control detected on the path (check object- and function-level access)", 1
-                elif not eff:
-                    verdict, rank = "NO BLOCKING CONTROL on the weakest path: potential attack path", 0
-                elif unknown:
-                    verdict, rank = "blocked at entry; unanswered: " + "; ".join(f"{self.name(f['source'])} -> {self.name(f['target'])} " + " and ".join(k for k in ("authentication", "encryption") if f[k] == "unknown") for f in unknown[:2]), 2
-                else:
-                    verdict, rank = "blocked", 3
-                shown = self.name(path[0]) + " (inside)" if len(path) == 1 else " -> ".join(self.name(x) for x in path)
-                rows.append((rank, ag, a, shown, ", ".join(eff) or "none", ", ".join(other) or "none", verdict))
-        rows.sort(key=lambda r: (r[0], r[1]["id"], r[2]["id"]))
+    def matrix(self, rows=None, mode="flow"):
+        rows = rows if rows is not None else trace.matrix_rows(self.ir, mode)
+        keys = self.keys()
+        agents = {a["id"]: a for a in self.ir["threat_agents"]}
+        assets = {a["id"]: a for a in self.ir["assets"]}
+        groups = trace.agent_groups(self.ir)
+        group_of = {m["id"]: gk for gk, ms in groups.items() for m in ms}
+        assessed = {a["row_id"]: a for a in self.ir.get("assessments", [])}
+        weak = {w["id"]: w for w in self.ir["weaknesses"]}
+        # one row per (agent group, asset): the worst member's path
+        best = OrderedDict()
+        for r in rows:
+            key = (group_of[r["agent_id"]], r["asset_id"])
+            cur = best.get(key)
+            rank = (trace.STATUS_RANK[r["control_status"]], len(r["path_ids"]), r["agent_id"])
+            if cur is None or rank < cur[0]:
+                best[key] = (rank, r)
+        grouped = sorted((v[1] for v in best.values()), key=lambda r: (trace.STATUS_RANK[r["control_status"]], keys[r["agent_id"]], keys[r["asset_id"]]))
+        shown = [r for r in grouped if r["control_status"] != "UNREACHABLE"]
+        unreachable = [r for r in grouped if r["control_status"] == "UNREACHABLE"]
+        counts = Counter(r["control_status"] for r in grouped)
+        names = lambda ids: ", ".join(f"{keys.get(c, '')} {self.ctl[c]['name']}".strip() for c in ids) or "-"  # noqa: E731
         out = ["# Control-path traceability matrix", "",
-               "One row per (threat agent, asset) pair. The path is the route from where the agent starts to an element holding (else processing) the asset that crosses the fewest blocking controls (authentication, authorization) the agent does not already hold. "
-               "Conditionally registered controls do not count as blocking. Other controls on the path (validation, rate limiting, CSRF, headers) are listed separately because they mitigate but do not stop the agent. Worst first.", "",
-               "| Threat agent | Asset | Weakest path | Blocking controls | Other controls | Verdict |", "|---|---|---|---|---|---|"]
-        for _, ag, a, path, eff, oth, v in rows:
-            out.append("| " + " | ".join(cell(x) for x in [ag["name"], a["name"], path, eff, oth, v]) + " |")
-        out += ["", "## Threat agent profiles", "", "| Agent | Access | Location | Starts at | Holds | Goals | Origin |", "|---|---|---|---|---|---|---|"]
-        for ag in self.ir["threat_agents"]:
-            out.append("| " + " | ".join(cell(x) for x in [ag["name"], ag["access"], self.bnames.get(ag.get("location"), "outside all boundaries"), self._names(ag["entry"], 5),
-                                                         ", ".join(ag.get("passes_controls", [])) or "-", "; ".join(ag["goals"]), ag["origin"]]) + " |")
-        out += ["", "## Assets", "", "| Asset | Kind | Data classes | Held by | Processed by |", "|---|---|---|---|---|"]
-        for a in self.ir["assets"]:
-            out.append("| " + " | ".join(cell(x) for x in [a["name"], a["kind"], ", ".join(a["data_classes"]), self._names(a["held_by"]), self._names(a["processed_by"])]) + " |")
+               "Black Duck's matrix: for each threat agent and asset, follow the flow-of-control path from where the agent starts to an element holding "
+               "(else processing) the asset, and record whether the controls on that path are missing or weak. One row per agent group and asset, "
+               "worst first. The path shown crosses the fewest blocking controls (authentication, authorization) that the agent does not already hold. "
+               "Attack, attack vector, impact, likelihood and mitigation are left to the team; `traceability-matrix.csv` has those columns empty for them to fill.", "",
+               f"Reach mode `{mode}`. {len(rows)} agent and asset pairs evaluated, shown as {len(shown)} rows for {len(groups)} agent groups; "
+               f"{len(unreachable)} group and asset pairs have no modelled path. "
+               + ", ".join(f"{counts[s]} {s}" for s in trace.STATUS_RANK if counts[s] and s != "UNREACHABLE") + ".", "",
+               "Control status: **MISSING** no control on the path stops this agent; **WEAK** a stopping control is on the path but a detected weakness or a "
+               "conditional registration may let the agent past it; **UNVERIFIED** a stopping control is on the path but a link's authentication or encryption is unknown; "
+               "**PRESENT** a stopping control is on the path (whether it halts this agent is the team's call); **INSIDE HOLDER** the agent starts where the asset is held.", "",
+               "| Key | Threat agent | Class | Asset | Attack surface | Weakest path | Control status | Blocking | Passed by agent | Mitigating | Weaknesses on path | Explanation |",
+               "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for r in shown:
+            ag, a = agents[r["agent_id"]], assets[r["asset_id"]]
+            n = len(groups[group_of[ag["id"]]])
+            surf = r["attack_surface"]["label"] + (f"; also via {len(r['also_via']) - 1} more entry points with no control that stops this agent" if len(r["also_via"]) > 1 else "")
+            status = r["control_status"] + (" (authorization not detected)" if r["verdict_code"] == "authn_only" else "")
+            note = r["verdict_text"]
+            if r["row_id"] in assessed:
+                x = assessed[r["row_id"]]
+                note = f"team: {x['status']}" + (f" ({x['note']})" if x.get("note") else "") + ("; STALE, the path changed" if x.get("stale") else "")
+            path = self.name(r["path_ids"][0]) + " (inside)" if len(r["path_ids"]) == 1 else " -> ".join(self.name(x) for x in r["path_ids"])
+            out.append("| " + " | ".join(cell(x) for x in [
+                f"{keys[ag['id']]}x{keys[a['id']]}", ag["name"] + (f" (x{n})" if n > 1 else ""), ag.get("canonical_class", "-"), a["name"], surf, path, status,
+                names(r["blocking_control_ids"]), names(r["passed_control_ids"]), names(r["mitigating_control_ids"]),
+                ", ".join(sorted({weak[w]["cwe"] for w in r["weakness_ids"]})) or "-", note]) + " |")
+        if unreachable:
+            out += ["", "## Pairs with no modelled path", "", "These agent groups cannot reach these assets over the modelled flows. Absence of a modelled path is not proof of safety.", ""]
+            by_agent = OrderedDict()
+            for r in unreachable:
+                by_agent.setdefault(keys[r["agent_id"]] + " " + agents[r["agent_id"]]["name"], []).append(keys[r["asset_id"]] + " " + assets[r["asset_id"]]["name"])
+            for ag, al in by_agent.items():
+                out.append(f"- {cell(ag)}: {cell(', '.join(al))}")
+        unguarded = OrderedDict()
+        for r in rows:
+            if r["also_via"] and not agents[r["agent_id"]].get("passes_controls"):
+                unguarded.setdefault(r["asset_id"], set()).update(r["also_via"])
+        if unguarded:
+            eps = {e["id"]: e for e in self.ir["entry_points"]}
+            out += ["", "## Unguarded entry points per asset", "", "Entry points an unauthenticated caller can use with no blocking control on the way, whose handler reaches the asset.", "",
+                    "| Asset | Entry points |", "|---|---|"]
+            for aid in sorted(unguarded, key=lambda a: keys[a]):
+                lst = sorted(f"{eps[e]['method']} {eps[e]['path']}" for e in unguarded[aid])
+                out.append(f"| {cell(keys[aid] + ' ' + assets[aid]['name'])} | {cell(', '.join(lst[:15]) + (f' (+{len(lst) - 15})' if len(lst) > 15 else ''))} |")
+        out += ["", "## Threat agent profiles", "", "Agents with the same access, held controls, goals and origin produce the same rows and are shown as one group.", "",
+                "| Key | Agent | Class | Access | Members (starting location) | Holds | Goals | Motivation | Capability | Origin |", "|---|---|---|---|---|---|---|---|---|---|"]
+        for gk, members in groups.items():
+            m0 = members[0]
+            locs = ", ".join(self.bnames.get(m.get("location"), "outside all boundaries") for m in members[:6]) + (f" (+{len(members) - 6})" if len(members) > 6 else "")
+            out.append("| " + " | ".join(cell(x) for x in [keys[m0["id"]], m0["name"] + (f" (x{len(members)})" if len(members) > 1 else ""), m0.get("canonical_class", "-"), m0["access"],
+                                                         locs, ", ".join(m0.get("passes_controls", [])) or "-", "; ".join(m0["goals"]),
+                                                         m0.get("motivation", "-"), m0.get("capability", "-"), m0["origin"]]) + " |")
+        out += ["", "## Assets", "", "| Key | Asset | Kind | Data classes | Held by | Processed by |", "|---|---|---|---|---|---|"]
+        for a in sorted(self.ir["assets"], key=lambda a: keys[a["id"]]):
+            out.append("| " + " | ".join(cell(x) for x in [keys[a["id"]], a["name"], a["kind"], ", ".join(a["data_classes"]), self._names(a["held_by"]), self._names(a["processed_by"])]) + " |")
         return "\n".join(out) + "\n"
 
     # ================================================================ report
-    def report(self, idx, facts, lint_rows):
+    def _status_and_inputs(self, idx, facts, matrix_rows):
+        """Black Duck's five steps (scoping, data gathering, system model, attack model, risk analysis):
+        what the tool did for each and what is left to the team; then scope and inputs."""
         ir = self.ir
         prov = ir["provenance"]
-        out = [f"# code2design report: {cell(prov['generated_from'])}", "", f"Commit `{prov['commit'][:12]}`, code2design {prov['tool_version']}, IR {ir['version']}.", "", "## Coverage", "",
-               "| Language | Files parsed |", "|---|---|"]
+        scope = prov.get("scope", {})
+        oos = scope.get("out_of_scope_elements", [])
+        groups = trace.agent_groups(ir)
+        counts = Counter(r["control_status"] for r in matrix_rows)
+        assessed = sum(1 for a in ir.get("assessments", []) if not a.get("stale"))
+        stale = sum(1 for a in ir.get("assessments", []) if a.get("stale"))
+        ev_paths = sorted({e["path"] for f in facts.facts for e in f["evidence"] if e["path"] != "."})
+        deploy = [p for p in ev_paths if re.search(r"(^|/)(docker-compose|compose)[^/]*\.ya?ml$|(^|/)Dockerfile|\.tf$", p) or p in idx.k8s_files]
+        manifests = [p for p in ev_paths if re.search(r"(^|/)(package\.json|pyproject\.toml|requirements[^/]*\.txt|go\.mod|pom\.xml|build\.gradle|[^/]+\.csproj)$", p)]
+        code = [p for p in ev_paths if p in idx.files]
+        silent = sorted(p for p, sf in idx.files.items() if not sf.is_test and p not in set(ev_paths))
+        main_eps = [e for e in ir["entry_points"] if not e.get("infrastructure")]
+        out = ["## Threat model status", "",
+               "Black Duck's five steps (scoping, data gathering, system model, attack model, risk analysis; single source, see docs/threat-modeling-alignment.md) and how far this run takes each.", "",
+               "| Step | Done by the tool | Left to the team |", "|---|---|---|",
+               f"| 1. Scoping | include {', '.join(scope.get('include') or ['**'])}; exclude {', '.join(scope.get('exclude') or []) or 'nothing'}; {len(oos)} elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |",
+               f"| 2. Data gathering | {len(code)} source files, {len(deploy)} deployment descriptors and {len(manifests)} manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |",
+               f"| 3. System model | {len(ir['processes'])} processes, {len(ir['stores'])} data stores, {len(ir['entities'])} external entities, {len(ir['boundaries'])} trust boundaries, {len(ir['flows'])} flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |",
+               f"| 4. Attack model | {len(groups)} threat-agent groups, {len(ir['assets'])} assets, {len(main_eps)} entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |",
+               f"| 5. Risk analysis | not performed by the tool: {counts['MISSING']} MISSING, {counts['WEAK']} WEAK, {counts['UNVERIFIED']} UNVERIFIED rows in traceability-matrix.md; {assessed} assessed by the team{f', {stale} stale' if stale else ''} | rate likelihood and impact, decide mitigations, record decisions with `assess` |",
+               "", "## Scope", ""]
+        out.append(f"Analyzed `{cell(prov['generated_from'])}` at depth {scope.get('depth', 2)} (L0 context, L1 components, L2 handlers and modules). Include globs: {', '.join(scope.get('include') or ['**'])}. Exclude globs: {', '.join(scope.get('exclude') or []) or 'none'}.")
+        if oos:
+            out += ["", "| Out of scope | Reason | Decided by |", "|---|---|---|"]
+            reasons = scope.get("out_of_scope_reasons", {})
+            for x in oos:
+                r = reasons.get(x, {})
+                out.append("| " + " | ".join(cell(v) for v in [self.name(x), r.get("reason", "-") or "-", r.get("author", "-") or "-"]) + " |")
+        out += ["", "## Inputs (data gathering)", "", "What the model was built from. The logical view comes from source code; the deployment view from descriptors; overrides record human decisions.", "",
+                "| Input | Files | Examples |", "|---|---|---|"]
+        for label, files in (("Source code (logical view)", code), ("Deployment descriptors (deployment view)", deploy), ("Dependency manifests", manifests),
+                             ("Overrides (human decisions)", [prov["overrides_file"]] if prov.get("overrides_file") else []),
+                             ("Source files read, nothing recognized", silent)):
+            out.append(f"| {label} | {len(files)} | {cell(', '.join(files[:4]) + (' ...' if len(files) > 4 else '')) or '-'} |")
+        return out
+
+    def _components(self, facts):
+        """Third-party components (Black Duck's dependency analysis input): declared packages and the role
+        a recognizer gave them. No vulnerability lookup: that is SCA's job and would make output time-dependent."""
+        roles = {}
+        for f in facts.facts:
+            pkg = f.get("package")
+            if not pkg:
+                continue
+            if f["kind"] == "store_access":
+                roles.setdefault(pkg, set()).add(f"data store client ({f['technology']})")
+            elif f["kind"] == "outbound_call":
+                roles.setdefault(pkg, set()).add(f"external service client ({f.get('sdk_service') or f.get('host') or 'http'})")
+        out = []
+        for d in sorted(facts.by_kind("dependencies"), key=lambda d: d["file"]):
+            for spec in d["packages"]:
+                name, _, ver = spec.rpartition("@") if spec.count("@") and not spec.startswith("@") or spec.count("@") > 1 else (spec, "", "")
+                name = name or spec
+                out.append((name, ver or "-", d["ecosystem"], d["file"], ", ".join(sorted(roles.get(name, []))) or "-"))
+        return out
+
+    def report(self, idx, facts, lint_rows, matrix_rows=None):
+        ir = self.ir
+        prov = ir["provenance"]
+        matrix_rows = matrix_rows if matrix_rows is not None else trace.matrix_rows(ir)
+        out = [f"# code2design report: {cell(prov['generated_from'])}", "", f"Commit `{prov['commit'][:12]}`, code2design {prov['tool_version']}, IR {ir['version']}.", ""]
+        out += self._status_and_inputs(idx, facts, matrix_rows)
+        out += ["", "## Coverage", "", "| Language | Files parsed |", "|---|---|"]
         for lang, n in sorted(idx.counts.items()):
             out.append(f"| {lang} | {n} |")
         out.append(f"| (test files, not modelled) | {sum(1 for f in idx.files.values() if f.is_test)} |")
@@ -392,6 +628,14 @@ class View:
         if ir["weaknesses"]:
             sev = Counter(w["severity"] for w in ir["weaknesses"])
             out.append("- **weaknesses**: " + ", ".join(f"{sev[s]} {s}" for s in ("high", "medium", "low", "info") if sev[s]) + " (see stride-table.md and findings.sarif)")
+        comps = self._components(facts)
+        if comps:
+            out += ["", "### Third-party components", "", "Code the team did not write. Roles come from the recognizers; packages with no role are not modelled. Vulnerability status is not looked up (use an SCA tool).", "",
+                    "| Package | Declared version | Ecosystem | Manifest | Role in the model |", "|---|---|---|---|---|"]
+            for row in comps[:120]:
+                out.append("| " + " | ".join(cell(x) for x in row) + " |")
+            if len(comps) > 120:
+                out.append(f"| ... {len(comps) - 120} more | | | | |")
         out += ["", "### Entry points", "", "| Entry point | Exposure | Controls (registration order) | Reaches |", "|---|---|---|---|"]
         for ep in ir["entry_points"][:80]:
             out.append("| " + " | ".join(cell(x) for x in [f"{ep['method']} {ep['path']}" + (" (infrastructure)" if ep.get("infrastructure") else ""), ep["exposure"],

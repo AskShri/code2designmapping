@@ -146,6 +146,7 @@ def _compose(idx, facts, rel, text, lines):
     services = doc.get("services") if isinstance(doc, dict) else None
     if not isinstance(services, dict):
         return
+    _compose_networks(facts, rel, lines, doc, services)
     base = os.path.dirname(rel)
     svc_start = _line(lines, r"^services\s*:") - 1
     names = sorted(str(k) for k in services)
@@ -193,6 +194,22 @@ def _compose(idx, facts, rel, text, lines):
             if h not in seen:
                 seen.add(h)
                 facts.add("declared_link", DET, _ev(rel, lines, _line(lines, r"\b" + re.escape(key) + r"\b", info[name]["line"] - 1, info[name]["line"])), file=rel, source_service=name, target_host=h, via=key)
+
+
+def _compose_networks(facts, rel, lines, doc, services):
+    """Declared compose networks are trust zones of the deployment view: one network_segment hint per
+    network, listing the services attached to it. The implicit default network is not a zone."""
+    members = {}
+    for name in sorted(str(k) for k in services):
+        svc = services[name]
+        nets = svc.get("networks") if isinstance(svc, dict) else None
+        for n in (sorted(str(k) for k in nets) if isinstance(nets, dict) else [str(x) for x in nets] if isinstance(nets, list) else []):
+            members.setdefault(n, []).append(name)
+    declared = doc.get("networks") if isinstance(doc.get("networks"), dict) else {}
+    top = _line(lines, r"^networks\s*:")
+    for net in sorted(members):
+        line = _line(lines, r"^\s{1,4}['\"]?" + re.escape(net) + r"['\"]?\s*:", top - 1) if net in declared and top else 1
+        facts.add("boundary_hint", DET, _ev(rel, lines, line), name=net, boundary_kind="network_segment", source="compose", members=sorted(members[net]), context=None)
 
 
 def _k8s(idx, facts, rel):

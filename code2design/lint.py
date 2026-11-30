@@ -6,7 +6,7 @@ COLLECTIONS = ("processes", "entities", "stores", "boundaries", "flows", "entry_
 WEAKNESS_LINT = {"high": "warning", "medium": "warning", "low": "info", "info": None}
 
 
-def lint(ir):
+def lint(ir, matrix_rows=None):
     out = []
     ids = {n["id"]: n for k in COLLECTIONS for n in ir[k]}
     procs = {p["id"]: p for p in ir["processes"]}
@@ -84,5 +84,34 @@ def lint(ir):
         if sev:
             ev = w["evidence"][0]
             out.append((sev, f"weakness-{w['kind'].replace('_', '-')}", w["id"], f"{w['cwe']} {w['name']} ({ev['path']}:{ev['start_line']})"))
+    for a in ir.get("assessments", []):
+        ref(a, "agent", a["agent"], "agent:")
+        ref(a, "asset", a["asset"], "asset:")
+    # Black Duck: an asset an agent reaches with no stopping control is a missing control (the gap is the unit of record)
+    from . import trace
+    rows = matrix_rows if matrix_rows is not None else trace.matrix_rows(ir)
+    groups = trace.agent_groups(ir)
+    group_of = {m["id"]: gk for gk, ms in groups.items() for m in ms}
+    assessed = {a["row_id"] for a in ir.get("assessments", []) if not a.get("stale")}
+    seen = set()
+    for r in rows:
+        if r["control_status"] != "MISSING" or r["row_id"] in assessed:
+            continue
+        key = (group_of.get(r["agent_id"]), r["asset_id"])
+        if key in seen:
+            continue
+        seen.add(key)
+        ag, asset = ids.get(r["agent_id"], {}), ids.get(r["asset_id"], {})
+        out.append(("warning", "asset-without-control", r["asset_id"], f"{ag.get('name')} reaches {asset.get('name')} with no control that stops it (row {r['row_id']})"))
+    # Black Duck adds application-specific agents only when they create new rows
+    sig = {}
+    for r in rows:
+        sig.setdefault(r["agent_id"], []).append((r["asset_id"], r["control_status"], tuple(r["path_ids"][1:])))
+    for t in ir["threat_agents"]:
+        if t.get("origin") != "declared":
+            continue
+        mine = sorted(sig.get(t["id"], []))
+        if mine and any(o["id"] != t["id"] and sorted(sig.get(o["id"], [])) == mine for o in ir["threat_agents"]):
+            out.append(("info", "redundant-threat-agent", t["id"], f"declared agent {t['name']} produces the same matrix rows as another agent"))
     order = {"error": 0, "warning": 1, "info": 2}
     return sorted(set(out), key=lambda r: (order[r[0]], r[1], r[2], r[3]))

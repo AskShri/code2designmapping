@@ -23,7 +23,10 @@
   "additionalProperties": false,
   "properties": {
     "version": {
-      "const": "0.2"
+      "enum": [
+        "0.2",
+        "0.3"
+      ]
     },
     "provenance": {
       "$ref": "#/$defs/provenance"
@@ -99,13 +102,19 @@
       "items": {
         "$ref": "#/$defs/gap"
       }
+    },
+    "assessments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assessment"
+      }
     }
   },
   "$defs": {
     "id": {
       "type": "string",
       "description": "Stable content-addressed id: <kind>:<base32(sha256(identity tuple))[:10]>",
-      "pattern": "^(proc|ext|store|bnd|flow|ep|ctl|wk|sch|asset|agent):[a-z2-7]{10}$"
+      "pattern": "^(proc|ext|store|bnd|flow|ep|ctl|wk|sch|asset|agent|assess):[a-z2-7]{10}$"
     },
     "origin": {
       "type": "string",
@@ -382,6 +391,21 @@
               "type": "array",
               "items": {
                 "$ref": "#/$defs/id"
+              }
+            },
+            "out_of_scope_reasons": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  },
+                  "author": {
+                    "type": "string"
+                  }
+                }
               }
             }
           }
@@ -754,9 +778,14 @@
                 "route",
                 "router",
                 "service",
-                "handler"
+                "handler",
+                "declared"
               ],
               "description": "Where the control is registered"
+            },
+            "provided_by": {
+              "type": "string",
+              "description": "Third-party package that implements the control, when a recognizer maps it"
             }
           }
         }
@@ -814,11 +843,13 @@
         "kind": {
           "type": "string",
           "enum": [
-            "unresolved",
-            "unsupported_file",
+            "assessment_stale",
             "no_boundary_info",
             "override_target_missing",
-            "unknown_attribute"
+            "scope_question",
+            "unknown_attribute",
+            "unresolved",
+            "unsupported_file"
           ]
         },
         "path": {
@@ -1038,6 +1069,26 @@
             },
             "description": {
               "type": "string"
+            },
+            "canonical_class": {
+              "type": "string",
+              "enum": [
+                "unauthorized_external",
+                "unauthorized_internal",
+                "authorized_external",
+                "authorized_internal",
+                "third_party_dependency",
+                "custom"
+              ],
+              "description": "Cigital's canonical agent classes; third_party_dependency is an extra class with no Cigital equivalent"
+            },
+            "motivation": {
+              "type": "string",
+              "description": "Declared by the team; never inferred"
+            },
+            "capability": {
+              "type": "string",
+              "description": "Declared by the team; never inferred"
             }
           }
         }
@@ -1063,6 +1114,74 @@
         "E"
       ],
       "description": "Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege"
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "row_id",
+        "agent",
+        "asset",
+        "status",
+        "author",
+        "origin",
+        "evidence"
+      ],
+      "description": "A team judgement on one traceability-matrix row (agent, asset). Statuses are closed outcomes, not scores.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^assess:[a-z2-7]{10}$"
+        },
+        "row_id": {
+          "type": "string"
+        },
+        "agent": {
+          "$ref": "#/$defs/id"
+        },
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "control_halts_agent",
+            "control_bypassable",
+            "mitigated",
+            "accepted",
+            "not_applicable"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "ticket": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "expires": {
+          "type": "string"
+        },
+        "path_fingerprint": {
+          "type": "string"
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "origin": {
+          "const": "declared"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        }
+      }
     }
   }
 }

@@ -31,12 +31,15 @@ def to_otm(ir, repo_url=None):
         e = n["evidence"][0] if n.get("evidence") else None
         return [OrderedDict(representation=rep, id=f"{n['id']}-code", file=e["path"], line=e["start_line"])] if e else []
     zones, bnd_of = [], {}
-    for b in sorted(ir["boundaries"], key=lambda b: (-len(b["contains"]), b["id"])):
-        zones.append(OrderedDict(id=b["id"], name=b["name"], type=ZONE_TYPE.get(b["kind"], "private-secured"), risk=OrderedDict(trustRating=10 if b["kind"] == "internet" else 80),
-                                 representations=code_rep(b), attributes=OrderedDict(kind=b["kind"], origin=b["origin"])))
+    for b in sorted(ir["boundaries"], key=lambda b: (len(b["contains"]), b["id"])):      # innermost zone first
+        zones.append(OrderedDict(id=b["id"], name=b["name"], type=ZONE_TYPE.get(b["kind"], "private-secured"), risk=OrderedDict(trustRating=1 if b["kind"] == "internet" else 60 if b["kind"] == "network_segment" else 80),
+                                 representations=code_rep(b), attributes=OrderedDict(kind=b["kind"], origin=b["origin"]),
+                                 **({"parent": OrderedDict(trustZone=b["parent"])} if b.get("parent") else {})))
         for x in b["contains"]:
             bnd_of.setdefault(x, b["id"])
-    zones.append(OrderedDict(id="tz-internet", name="Internet", type="public-cloud", risk=OrderedDict(trustRating=1)))
+    internet = next((b["id"] for b in ir["boundaries"] if b["kind"] == "internet"), "tz-internet")
+    if internet == "tz-internet":
+        zones.append(OrderedDict(id="tz-internet", name="Internet", type="public-cloud", risk=OrderedDict(trustRating=1)))
     zones.append(OrderedDict(id="tz-unplaced", name="Deployment (no declared boundary)", type="private-secured", risk=OrderedDict(trustRating=50)))
     outside = {e["id"] for e in ir["entities"]}           # only external entities live on the Internet
     for x in [p["id"] for p in ir["processes"]] + [s["id"] for s in ir["stores"]]:
@@ -53,13 +56,13 @@ def to_otm(ir, repo_url=None):
         return [OrderedDict(threat=t, state="exposed", mitigations=[]) for t in sorted(set(threats_on.get(nid, [])))]
     comps = []
     for p in ir["processes"]:
-        parent = OrderedDict(component=p["parent"]) if p.get("parent") else OrderedDict(trustZone=bnd_of.get(p["id"], "tz-internet"))
+        parent = OrderedDict(component=p["parent"]) if p.get("parent") else OrderedDict(trustZone=bnd_of.get(p["id"], internet))
         if p.get("parent") and p["id"] in bnd_of and bnd_of.get(p["parent"]) != bnd_of[p["id"]]:
             parent = OrderedDict(trustZone=bnd_of[p["id"]])
         comps.append(OrderedDict(id=p["id"], name=p["name"], type="process" if p["level"] == 2 else "service", parent=parent, representations=code_rep(p), threats=threats(p["id"]),
                                  tags=[f"level:{p['level']}", f"origin:{p['origin']}"], attributes=OrderedDict(module=p["module"])))
     for e in ir["entities"]:
-        comps.append(OrderedDict(id=e["id"], name=e["name"], type="llm" if e["kind"] == "llm_api" else "external-entity", parent=OrderedDict(trustZone=bnd_of.get(e["id"], "tz-internet")),
+        comps.append(OrderedDict(id=e["id"], name=e["name"], type="llm" if e["kind"] == "llm_api" else "external-entity", parent=OrderedDict(trustZone=bnd_of.get(e["id"], internet)),
                                  representations=code_rep(e), threats=threats(e["id"]), tags=[f"kind:{e['kind']}", f"direction:{e['identity'][-1]}"],
                                  attributes=OrderedDict([("host", e["host"])] if e.get("host") else [])))
     stored = {}
@@ -76,7 +79,7 @@ def to_otm(ir, repo_url=None):
         attrs = OrderedDict(technology=s["technology"], encryption_at_rest=s["encryption_at_rest"], data_classes=", ".join(s["data_classes"]))
         if s.get("candidate_engines"):
             attrs["candidate_engines"] = ", ".join(s["candidate_engines"])
-        comps.append(OrderedDict(id=s["id"], name=s["name"], type="datastore", parent=OrderedDict(trustZone=bnd_of.get(s["id"], "tz-internet")),
+        comps.append(OrderedDict(id=s["id"], name=s["name"], type="datastore", parent=OrderedDict(trustZone=bnd_of.get(s["id"], internet)),
                                  assets=OrderedDict(processed=sorted(processed.get(s["id"], [])), stored=sorted(stored.get(s["id"], []))),
                                  representations=code_rep(s), threats=threats(s["id"]), tags=[f"technology:{s['technology']}"] + [f"data:{c}" for c in s["data_classes"]], attributes=attrs))
     otm["components"] = comps

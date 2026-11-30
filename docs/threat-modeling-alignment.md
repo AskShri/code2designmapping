@@ -1,119 +1,194 @@
-# Alignment with the Black Duck threat modeling model
+# Alignment with the Black Duck (Synopsys, Cigital) threat-modeling approach
 
-**References (all Black Duck, formerly Synopsys Software Integrity Group):**
-* Glossary: "What Is Threat Modeling and How Does It Work?" https://www.blackduck.com/glossary/what-is-threat-modeling.html
-* "The Step-by-Step Guide to Threat Modeling" (six steps) https://www.blackduck.com/blog/threat-modeling-guide.html
-* "The 5 Pillars of a Successful Threat Model" https://www.blackduck.com/blog/5-pillars-successful-threat-model.html
-* "Guide to Creating a System Model in Threat Modeling" https://www.blackduck.com/blog/creating-a-system-model-in-threat-modeling.html
-* AppSec Decoded series (five steps: scoping, data gathering, system model, attack model, risk analysis): https://www.blackduck.com/blog/appsec-decoded-scoping-data-gathering-in-threat-modeling.html , https://www.blackduck.com/blog/appsec-decoded-attack-model.html , https://www.blackduck.com/blog/appsec-decoded-threat-modeling-risk-analysis.html
-* Threat modeling datasheet and Architecture Risk Analysis (ARA) datasheet: https://www.blackduck.com/content/dam/black-duck/en-us/datasheets/threat-modeling-datasheet.pdf , https://www.blackduck.com/content/dam/black-duck/en-us/datasheets/architecture-risk-analysis-datasheet.pdf
-* "Effective Threat Modeling in SDLC" https://www.blackduck.com/blog/threat-modeling-sdlc.html
+This document says what Black Duck prescribes for system modelling, diagramming and threat-model
+artifacts, where code2design follows it, and where it deliberately does not. Black Duck is the
+former Synopsys Software Integrity Group; its method descends from Cigital, which Synopsys acquired
+in 2016. The rule throughout: align where the practice can be derived from code or recorded as a
+human decision, and never invent what Black Duck itself leaves to people.
 
-**Caveat:** blackduck.com is not reachable from the sandbox this document was written in, so every page above was read through search-engine summaries rather than verbatim. The quoted phrases are the ones those summaries attribute to Black Duck. Re-check against the live pages before quoting externally.
+## How the sources were read
 
-## Black Duck's guidance in one place
+blackduck.com and synopsys.com cannot be fetched from the environment this was written in, so
+every source was read through web-search results that summarise the page. Each claim was then
+re-checked by an independent, differently worded search, and claims without independent support
+were dropped (237 researched, 124 kept). Every statement below carries a support tag:
 
-Black Duck describes the same practice at three granularities, and the tool is aligned to all three:
+- **[STRONG]** confirmed by two or more independent sources, or by Black Duck plus its Cigital predecessor;
+- **[ONE-SRC]** confirmed, but resting on one page or deck;
+- **[WEAK]** only partly supported; the corrected, narrower wording is what is used here.
 
-| Granularity | Steps | Where code2design supports it |
-|---|---|---|
-| Glossary, four steps | Diagram; Identify threats; Mitigate; Validate | Section "The four steps" below |
-| AppSec Decoded, five steps | Scoping; Data gathering; System model; Attack model; Risk analysis | Section "The five steps" below |
-| Step-by-step guide, six activities | Scoping with stakeholders; reading the development team's artifacts; the component diagram; adding assets, controls, threat agents and trust zones; threat analysis along control paths with a traceability matrix; documentation of system descriptions, potential risks, actual risks, likelihood and impact | Covered by the two sections above plus "Documentation" |
+Quoted wording may differ from the pages. Reading them directly would tighten this document.
 
-Black Duck's Architecture Risk Analysis service adds a fourth lens: build the threat model (components, assets, threat agents, controls and their relationships), prioritize software risks by business impact, and analyze three ways: known attacks, system-specific attacks against established security principles, and **dependency analysis** of third-party components. The tool's attack-surface report now lists declared third-party dependencies for that last analysis.
-
-## What Black Duck's model asks of a DFD
-
-Black Duck describes threat modeling as a structured process whose artifacts are "an abstraction of the system," "profiles of potential attackers, including their goals and methods," and "a catalog of threats that could arise." It describes four steps: **Diagram** (what are we building?), **Identify threats** (what could go wrong?), **Mitigate** (what are we doing to defend against threats?), **Validate** (have we acted on each of the previous steps?). Its best practices are:
-
-1. **Define the scope and depth of analysis** with stakeholders.
-2. **Gain a visual understanding**: diagram the major system components and the interactions among them.
-3. **Model the attack possibilities**: "identify software assets, security controls, and threat agents and diagram their locations to create a security model of the system." The step-by-step guide names the elements added to the component diagram as **assets, controls, threat agents and trust zones**.
-4. **Identify threats** by asking "Are there paths where a threat agent can reach an asset without going through a control?", "Could a threat agent defeat this security control?" and "What must a threat agent do to defeat this control?"
-5. **Create a traceability matrix of missing or weak security controls**: for every threat agent and asset pair, follow the agent along the control path; reaching the asset without passing a control is a potential attack, and each control crossed is judged on whether it would halt the agent or could be bypassed.
-
-## The five steps (AppSec Decoded, "Threat Modeling, Decoded")
-
-| Step | What Black Duck says it needs | What code2design produces | Gap the human fills |
-|---|---|---|---|
-| 1. Scoping | Stakeholders set the parameters and boundaries for which components are reviewed, and the depth. | `provenance.scope` records include/exclude globs, depth and out-of-scope element IDs; the report's coverage table states which files and languages were analyzed and which were not. | Decide the boundary of the review; the tool only records it. |
-| 2. Data gathering | Read and review the artifacts the development team provides: architecture documents, existing diagrams, code, configuration, deployment descriptors. | Code, compose and Kubernetes manifests, Dockerfiles, package manifests, Prisma schemas and committed env files are read automatically; the report lists what was read and what produced no facts. Overrides and imported OTM files bring in human-held knowledge. | Supply what the code does not contain: network topology, managed-service settings, business context. |
-| 3. System model | A component diagram with data flows, then assets, controls, threat agents and trust zones added to make the security model of the system. | Leveled DFDs with every element evidence-backed, plus the `assets`, `controls`, `threat_agents` and `boundaries` collections. | Correct names and groupings; declare assets and agents the heuristics cannot see. |
-| 4. Attack model | How well are the assets protected against threats: attack surface (entry points), threat agents and their paths to assets through the controls. | The attack-surface section of the report (entry points by protocol with and without authn, listeners, exit points carrying sensitive data, dependency count), the STRIDE-per-element table, and the control-path traceability matrix. | Judge whether each control actually halts the agent or can be bypassed. |
-| 5. Risk analysis | Likelihood and impact per threat; assets prioritized by risk, threats by likelihood; a prioritized remediation plan. | Not produced. Exports (OTM, Threat Dragon, pytm, Threagile) carry the model into tools that score risk; the matrix's ordering (no effective control first) is an input, not a rating. | All of it. |
-
-## Documentation (step six of the guide)
-
-Black Duck closes with documenting "all your models, system descriptions, potential risks, actual risks, and their associated likelihood and impact." The report is the system description; the STRIDE table is the catalog of potential risks; the "no effective control" and "weakness" rows are the candidates for actual risks; likelihood and impact are left blank for the analyst. Everything is regenerated from code on every run, which is what keeps the documentation from drifting.
-
-## Element-by-element mapping
-
-| Black Duck element | code2design IR | Status |
-|---|---|---|
-| System components and their interactions | `processes` (L0/L1/L2), `entities`, `stores`, `flows` with protocol and payload | Already present |
-| Trust zones / trust boundaries | `boundaries`, nested, always rendered; flows record `crosses_boundary` | Already present |
-| Security controls, diagrammed at their location | `controls` attached to entry points and flows; `authentication` and `encryption` on every flow; `encryption_at_rest` on stores | Already present |
-| Missing or weak controls | `weaknesses` (provable negatives) and `unknown` attribute values surfaced as questions | Already present |
-| **Software assets** | **New `assets` collection**: `kind` (data, credential, key, privileged_function, system), `data_classes`, `held_by`, `processed_by`, with evidence. Derived from schema fields with sensitive data classes, stores that hold them, and secrets read from config; extendable by overrides. | Added |
-| **Threat agents with goals, methods and location** | **New `threat_agents` collection**: `access` (anonymous, authenticated, insider, third_party, physical), `location` (boundary), `entry` (elements the agent reaches directly), `passes_controls` (controls the agent legitimately satisfies), `goals`. Default agents are derived, one per way into the system: an anonymous caller at every public entry point, an authenticated caller where authn exists, an insider per trust boundary, and a potentially hostile responder per external dependency. All are `origin: inferred` and meant to be edited in `overrides.yaml`. | Added |
-| **Traceability matrix of control paths** | **New `traceability-matrix.md` export**: for every (agent, asset) pair, the shortest path over the flow graph from the agent's entry to an element holding the asset, the controls crossed, the controls still effective for that agent, and a verdict ordered worst first. | Added |
-| Scope and depth of analysis | `provenance.scope` (include/exclude globs, depth level, out-of-scope element IDs); out-of-scope elements are rendered greyed | Added |
-| Catalog of threats | STRIDE-per-element table (`stride-table.md`), plus OTM, Threat Dragon, pytm and Threagile exports for tools that enumerate threats | Already present |
-| Attacker profiles | Threat agent profile table in the traceability export | Added |
-| Attack surface | Report section: entry points per protocol (with the count lacking authn), listeners and ports, exit points carrying sensitive data, declared third-party dependencies | Added |
-| Dependency analysis (ARA) | Dependency count and manifests in the attack-surface section; packages recognized as stores, SDKs or auth middleware become model elements, the rest are listed as unmodeled surface | Partial: inventory only, no vulnerability data |
-
-## The four steps, mapped to the tool
-
-| Step | Black Duck question | What code2design produces | Where the human comes in |
-|---|---|---|---|
-| Diagram | What are we building? | L0/L1/L2 DFDs, per-entry-point control flows, per-store neighborhoods, all evidence-backed and deterministic | Confirms scope; corrects names and groupings via overrides |
-| Identify threats | What could go wrong? | STRIDE table with exit points and weaknesses first; traceability matrix with "no effective control" rows first; questions list for unknown attributes | Answers the unknowns; edits the derived threat agents; rates risk in a downstream tool |
-| Mitigate | What are we doing to defend against threats? | Controls and their coverage per flow and entry point; weaknesses; the matrix shows which controls each agent must defeat | Adds or strengthens controls in code; records accepted risks downstream (Threat Dragon, FlowStrider, IriusRisk) |
-| Validate | Have we acted on each of the previous steps? | `verify` re-checks every evidence span and content hash; PR mode diffs the model and flags new exit points, removed controls, new uncontrolled paths; lint gates fail CI | Reviews the PR design delta |
-
-## How the traceability matrix is computed
-
-1. Build an undirected graph whose nodes are processes, entities and stores and whose edges are flows (an attacker can push requests along a request flow and pull data back along a response or read flow).
-2. For each threat agent, start a breadth-first search at its `entry` elements. Neighbours are visited in ID order, so the result is deterministic.
-3. For each asset, the target set is `held_by`; if nothing in it is reachable, fall back to `processed_by`.
-4. Among the routes, take the one that crosses the fewest **blocking** controls the agent does not hold (authentication and authorization; an authenticated user holds `authn`), ties broken by length and then by ID. Controls registered only under a condition do not count as blocking. Other controls on the route (validation, rate limiting, CSRF, security headers) are listed separately because they reduce risk without stopping the agent. External entities other than the agent's own starting point are not traversed.
-5. Verdict: no route is "unreachable"; a route with no blocking control is a potential attack path; a route where the agent's credentials pass authentication and no authorization check is detected is flagged for object- and function-level access review; a route whose non-local links have `unknown` authentication or encryption is "blocked at entry" with the unanswered link named; otherwise "blocked". An agent that starts inside the asset holder's element gets its own verdict, since no flow-level control can apply.
-
-The matrix answers Black Duck's three questions directly: the "no blocking control" rows are the paths where an agent reaches an asset without a control; the "blocking controls" column lists what the agent must defeat; the "unknown" verdict marks controls the tool cannot vouch for.
-
-## Evidence that the alignment holds on real code
-
-`docs/evaluation.md` runs the prototype over 23 sample applications (Express, NestJS, Flask, FastAPI, Django, Spring, Gin, ASP.NET Core, gRPC microservices, compose and Kubernetes deployments) and checks, for each, that the security model elements above are produced: entry points with their controls, declared and used data stores, external dependencies, trust boundaries from deployment descriptors, derived threat agents, assets, and a traceability matrix. The misses found there (dynamic route tables, aliased database clients, unsupported languages) are listed with the fixes applied or the gap recorded.
-
-## Worked example
-
-`examples/orders-service/output/traceability-matrix.md` for the sample service shows, worst first:
-
-* the insider agent starting at the processes that hold the Stripe key and read the stores, with no control that can apply;
-* a compromised Stripe responder reaching the charge path with no control on the response;
-* the authenticated client reaching the PII and financial data with only `requireJwt` on the path and no authorization check, flagged for object-level access review;
-* the anonymous client blocked by `requireJwt`, with the store links named as open questions because their authentication and encryption are unknown.
-
-Each row is a question the team can answer with an override (for example, declaring the Postgres link as `encryption: tls, authentication: credentials` from the infrastructure they know), after which the row's verdict changes on the next run.
-
-## Status of the earlier limitations
-
-The first evaluation listed six limitations against this alignment. Their status after the second iteration (details in `evaluation.md`):
-
-| Limitation | Status |
+| Key | Source |
 |---|---|
-| Controls credited by path, including plumbing | Fixed: registration-order aware, plumbing excluded, conditional registration flagged |
-| File-level attribution of accesses | Fixed: function-level call graph; each entry point lists what its handler reaches |
-| Go, Java, C# invisible | Fixed at recognizer level for the mainstream frameworks; Ruby, PHP, Kotlin, Rust remain gaps |
-| No schemas, no assets | Fixed: request fields read in handlers become schemas; overrides can declare assets and agents |
-| Infrastructure routes polluting the attack surface | Fixed: tagged and counted separately |
-| No precision/recall measurement | Fixed: ground truth for ten samples; entry points, authentication, stores, entities and reachability edges scored |
-| Weaknesses without a standard classification | Fixed in v0.5: each weakness kind carries a CWE, a severity and its STRIDE categories, and is exported as OTM threats and SARIF results |
+| S1 | AppSec Decoded: Guide to Creating a System Model in Threat Modeling, https://www.blackduck.com/blog/creating-a-system-model-in-threat-modeling.html |
+| S2 | The Step-by-Step Guide to Threat Modeling, https://www.blackduck.com/blog/threat-modeling-guide.html |
+| S3 | The 5 Pillars of a Successful Threat Model, https://www.blackduck.com/blog/5-pillars-successful-threat-model.html |
+| S4 | Threat Modeling glossary, https://www.blackduck.com/glossary/what-is-threat-modeling.html |
+| S5 | Jim DelGrosso (Cigital), Threat Modeling, SecAppDev 2015 handout |
+| S6 | Cigital, Secure Design: Threat Modeling (Amit Sethi, OWASP Cleveland 2016), slideshare |
+| S7 | Andrew Lee-Thorp (Cigital), Threat Modeling Lab, SecAppDev 2017 handout |
+| S8 | Essential Threat Modeling Questions for Agile Sprints, https://www.blackduck.com/blog/threat-modeling-questions.html |
+| S9 | Effective Threat Modeling in SDLC, https://www.blackduck.com/blog/threat-modeling-sdlc.html |
+| S10 | Software Risk Analysis & Assessment in the SDLC, https://www.blackduck.com/blog/software-risk-analysis.html |
+| S11 | Architecture Risk Analysis, Black Duck Community article |
+| S12 | Application & Architectural Risk Assessments, Black Duck services page |
+| S13 | Architecture Risk Analysis datasheet (Black Duck) |
+| S14 | Is Threat Modeling Compatible with Agile and DevSecOps? (Synopsys / Black Duck blog) |
+| S17 | Securing Connected Medical Devices for FDA Submissions, white paper (Black Duck) |
+| S18 | Manage AppSec Risk at Enterprise Scale, e-book (Black Duck) |
+| S20 | Adam Shostack, Threat Model Thursday: Synopsys (2018) |
+| S21 | Threat Modeling datasheet, https://www.blackduck.com/content/dam/black-duck/en-us/datasheets/threat-modeling-datasheet.pdf |
+| S23 | BSIMM16 report (Black Duck) |
+| S24 | BSIMM15, Architecture Analysis practice |
 
-## Not covered on purpose
+## The process, and how far the tool takes each step
 
-* **Risk rating and prioritization** (likelihood, impact, CVSS, DREAD). Black Duck's process scores threats after the matrix; that belongs in the downstream tool, and the IR carries no scores.
-* **Threat methodology choice.** The tool is methodology-neutral. STRIDE-per-element is the default export because it maps mechanically to DFD elements; PASTA, VAST, Trike and attack trees consume the same model through the OTM, pytm and Threat Dragon exports.
-* **Attacker profiling beyond defaults.** Derived agents are placeholders. The goals and skills of real threat agents are a human input.
+Black Duck's five steps are scoping, data gathering, system model, attack model and risk analysis
+**[ONE-SRC S1]**. The step-by-step guide orders the same content as: component diagram; add assets,
+controls, threat agents and trust zones; review dataflows and connections component by component;
+traceability matrix; risk analysis **[STRONG S2]**. The Cigital lab order behind it is: draw only a
+component diagram; add assets and threat agents; add existing controls; ask whether an agent can
+reach an asset or defeat a control **[STRONG S5, S7]**; then build the matrix, rank risks and propose
+mitigations **[ONE-SRC S6]**.
+
+Every run writes this table at the top of `report.md` ("Threat model status"), filled in with that run's numbers:
+
+| Step | Done by the tool | Left to the team |
+|---|---|---|
+| 1. Scoping | records include/exclude globs, depth, and human `mark_out_of_scope` decisions (drawn greyed, not removed) | agree scope with stakeholders **[ONE-SRC S1]** |
+| 2. Data gathering | lists the source files (logical view), deployment descriptors (deployment view) and manifests that produced facts, and files read with nothing recognized ("Inputs" section) | interviews, architecture documents, runtime configuration |
+| 3. System model | components, data stores, external entities, flows, trust zones; L1 component view and the threat-model diagram | review names and boundaries; answer the gaps |
+| 4. Attack model | threat agents by access, assets (data, secrets, privileged functions), attack surface | add agents, motivation and capability, and assets code cannot show |
+| 5. Risk analysis | **not performed by the tool.** It produces the inputs: matrix rows with control status | rate likelihood and impact, choose mitigations, record decisions with `assess` |
+
+## The system model and its diagram
+
+| Black Duck says | Support | code2design |
+|---|---|---|
+| The base artifact is a simplified diagram of components and connections, including adjacent out-of-scope components | [STRONG S2, S3] | `diagrams/dfd-l1.mmd` is the **L1 component view** (services or packages, stores, external entities). Out-of-scope elements stay drawn, grey and dotted |
+| A second layer overlays assets, security controls, threat agents and trust zones to make the "full threat model diagram" | [STRONG S2, S4, S3, S11, S13, S18] | `diagrams/threat-model.mmd`: the L1 view plus threat-agent groups linked to the elements they start at, asset badges (A#) on the elements that hold them, blocking controls (C#) on inbound edges, and the paths that reach an asset with no stopping control marked in text and line weight |
+| Relationships between components, assets, agents and controls are part of the model | [STRONG S11, S13, S17, S18] | all are IR elements with explicit references (`held_by`, `entry`, `applies_to`, flow `controls`) |
+| Connections carry their protocol; data types and classifications are superimposed on flows | [STRONG S2, S5, S7]; [ONE-SRC S10] | every flow has a protocol and a payload with data classes; edge labels show both |
+| Transport protection is judged per hop | [ONE-SRC S10] | every boundary-crossing edge carries `⟨TLS auth:token⟩`-style tags (`?` when unknown); rolled-up edges show the weakest hop |
+| Trust zones come from host boundaries and network zones of the deployment model | [STRONG S5, S6, S7] | container boundaries from compose and Kubernetes; compose networks as network-segment zones (a container on one network nests in it, one on several bridges them); an Internet zone around callers of published entry points |
+| Components come from the logical model; machines, zones and protocols from the deployment model | [STRONG S5, S7] | detectors read source code for the logical view and compose, Kubernetes, Dockerfiles and Terraform for the deployment view; the report says which files fed which |
+| The right abstraction is the whiteboard view of interacting components, not code | [STRONG S10, S3, S5] | L0 context, L1 components, L2 handlers and modules only; functions never become diagram nodes |
+| No notation is mandated; BSIMM AA2.2 asks for an agreed format with icons and a way to show data flow | [ONE-SRC S10]; [STRONG S23, S24] | one fixed notation (external entity, process, data store, flow, dashed boundary) with a legend that lists only the notations each diagram uses |
+
+## Assets, threat agents, attack surface and controls
+
+**Assets** are data and functionality the system must protect **[STRONG S7, S8]**, placed where they
+are held **[STRONG S4, S2]**. code2design derives data assets from field classification (PII,
+financial, health, credentials), secrets from configuration, and privileged functions from
+authorization controls: a function is an asset only when an authorization check guards it, never
+because of a path name such as `/admin`. Secret detection excludes names that configure a secret
+rather than hold one (`*_EXPIRE_MINUTES`, `*_SECRET_NAME`, `AWS_ACCESS_KEY_ID`).
+
+**Threat agents** are defined mainly by access, which ties them to trust zones and entry points
+**[STRONG S5, S7, S20]**. Cigital's canonical set is unauthorized external, unauthorized internal,
+authorized external and authorized internal **[STRONG S5, S7]**. Agents with equivalent access are
+merged **[STRONG S6, S7]**. code2design infers agents from exposure and boundaries and labels each
+with its canonical class (`canonical_class`); a compromised third-party service is an extra class
+(`third_party_dependency`) with no Cigital equivalent. Equivalent agents stay separate in the IR,
+because their starting boundaries differ, but every rendered artifact shows them as one group
+(`T3 ... (x13)`). Motivation and capability are recorded only when the team declares them
+(`add_threat_agent`), as the datasheet asks **[ONE-SRC S21]**. Extra agents are worth adding only if
+they create new matrix rows **[ONE-SRC S5]**; lint flags a declared agent that does not
+(`redundant-threat-agent`).
+
+**Attack surface** is the entry points threat agents use **[STRONG S3, S8]**. Each matrix row names
+the entry point its path uses, and the matrix lists, per asset, the entry points an unauthenticated
+caller can use with no blocking control on the way.
+
+**Controls** are the mechanisms designed and implemented to protect assets **[STRONG S5, S7]**. A
+control is **missing** when an asset is reachable with no control on the path, and **weak** when a
+control is on the path but the agent can defeat it **[STRONG S5, S3, S2]**. Black Duck documents only
+controls known to exist **[ONE-SRC S7]**: controls code cannot show (a gateway policy, a WAF) are
+declared with `add_control` and then count like observed ones.
+
+## Traceability matrix
+
+Black Duck's row reads: "A threat agent, trying to compromise some asset, using attack, interacting
+via attack surface, in order to achieve attack goal, having impact, mitigated to an acceptable risk
+level by control" **[ONE-SRC S6]**; the five pillars page restates it as a paraphrase **[S3]**. Rows
+are produced by taking each agent and asset, following the flow-of-control path from the agent's
+entry toward the asset, and recording a row when the asset is reached without a control or through
+a weak one **[STRONG S3, S2, S5, S6]**. The gap is the unit of record **[STRONG S2, S5, S6]**.
+
+code2design computes this in `code2design/trace.py`:
+
+- **Path tracing follows flow direction.** Flows are followed source to target; the final hop into
+  the asset holder may run backwards (reading data back still reaches it); data stores end a path
+  and are never passed through; external entities are never passed through; a compromised third
+  party enters on the response side of the process that calls it. The path chosen crosses the fewest
+  blocking controls the agent does not hold. `--matrix-reach any` restores the undirected walk.
+- **Control status** uses Black Duck's vocabulary:
+
+| Status | Meaning | When the tool says it |
+|---|---|---|
+| MISSING | no control on the path stops this agent | no blocking control the agent lacks; or authentication only, with no authorization, for an authenticated agent |
+| WEAK | a stopping control is on the path, but it may be defeated | only with evidence: a detected weakness on the path, or a control registered only under a condition. Whether a control can be bypassed is otherwise a human judgement **[STRONG S3, S5]**, so the tool does not guess |
+| UNVERIFIED | a stopping control is on the path, but a link's authentication or encryption is unknown | |
+| PRESENT | a stopping control is on the path | whether it halts the agent is the team's call |
+| INSIDE HOLDER | the agent starts where the asset is held | listed, not counted as a gap |
+
+- **Columns.** The Markdown view (`traceability-matrix.md`) shows agent group, canonical class,
+  asset, attack surface, weakest path, control status, blocking controls, controls the agent already
+  passes, mitigating controls, and CWEs of weaknesses on the path. `traceability-matrix.csv` has
+  Black Duck's seven core columns and five optional ones **[STRONG S3, S2]**:
+
+| Column | Filled by the tool? |
+|---|---|
+| Threat agent, Asset, Attack surface, Control (with status), path, weaknesses on path | yes, derived from code |
+| Attack goal | from the agent's goals, marked `(default)` for inferred agents |
+| Skill, Motivation | only echoes what the team declared |
+| Attack, Impact, Attack vector, Discoverability, Probability, judgement, mitigation | **never**; left blank for the team |
+
+- **Stable rows.** Every row has a content-addressed `row_id` and a `path_fingerprint`.
+  `traceability-matrix.json` keeps every agent and asset pair; the Markdown view groups equivalent
+  agents and collapses unreachable pairs into a list.
+- **Team judgements.** `assess` records a closed outcome for a row (`control_halts_agent`,
+  `control_bypassable`, `mitigated`, `accepted`, `not_applicable`), never a score. If the path it
+  judged changes, the assessment is marked stale and becomes a gap.
+- **Lint.** `asset-without-control` warns once per agent group and asset with a MISSING row that the
+  team has not assessed.
+
+## Keeping the model current
+
+Black Duck revisits a threat model when assets or controls change, when the attack surface changes,
+or when threat agents change **[WEAK S8, S14]**, and adding or removing entry points is a named
+trigger **[ONE-SRC S8]**. `code2design diff` answers those three questions first, each with the
+elements and lines involved. It then lists traceability rows that got worse or better, and asks
+Black Duck's asset questions for new assets and newly sensitive stores **[ONE-SRC S8]**.
+`--fail-on-revisit` exits with code 3 when a trigger fires, so CI can require a review. To keep a
+reviewed baseline, commit the reviewed `model.ir.json` and diff each change against it.
+
+## Deliberately not aligned
+
+| Point | Black Duck basis | Why code2design does not follow it |
+|---|---|---|
+| No likelihood, probability, discoverability, skill, motivation, impact or business-impact ranking is computed | optional matrix columns [STRONG S3, S2]; ARA ranks by business impact [STRONG S13, S18, S11] | Code carries no evidence of motivation, discoverability or business impact, and Black Duck assigns these to people. The CSV leaves the columns blank and `assess` records outcomes, never scores |
+| `attack` and `attack_vector` are not filled | "Attack vector" is an optional column without a verified definition | Filling it with CVSS-style values would import another framework's precision under a Black Duck label |
+| DFD notation is kept, with no UML or Black Duck-specific component notation | no notation mandated [ONE-SRC S10]; AA2.2 asks for data flow [STRONG] | It keeps OTM, Threat Dragon and Microsoft TMT conventions. L1 is labelled the component view and `threat-model.mmd` supplies the security layer |
+| L0 stays a single-process context diagram | component diagram of deployable units [STRONG] | The DFD context level is a standards output. The Black Duck component view is L1 plus `threat-model.mmd` |
+| Controls are drawn where they are enforced, not next to the asset they protect | placement unconfirmed [WEAK S7] | Code proves the enforcement point, not which asset a control protects |
+| The STRIDE-per-element table is kept alongside the matrix | STRIDE is one method [ONE-SRC S4] | Other tools consume it; the matrix is the Black Duck artifact |
+| Equivalent threat agents are grouped when rendered, not merged in the IR | merge agents with equivalent access [STRONG] | Their starting boundaries differ, and merging would change IDs |
+| No zones are inferred from missing firewalls, network policies or security groups | zones based on controls such as firewalls [WEAK S6] | Absence in the repository is not absence in production; these stay questions and `add_boundary` inputs |
+| Outbound SaaS entities are not placed in an Internet zone | zones from the deployment model [STRONG] | No code evidence fixes their zone |
+| No IEEE CSD "Top 10 design flaws" mapping | Cigital co-authored it, but the list could not be verified [WEAK] | CWE and STRIDE remain the taxonomy |
+| No user-story or backlog export | Agile findings become backlog items [WEAK S14] | SARIF and `traceability-matrix.json` with stable row IDs already serve this |
+| No CVE or vulnerability lookup for third-party components | dependency analysis [WEAK S13, S11] | It changes over time and needs the network, which would break byte-identical output; SCA tools do it. The report lists the components and their roles |
+| Scope is never decided by the tool | scoping with stakeholders [ONE-SRC S1] | The tool records and renders human `mark_out_of_scope` decisions |
+| Business context, readout calls and the acceptable-risk level are not modelled | human steps [ONE-SRC S11, S13] | They are human processes; the status table and the matrix are their inputs |
+
+## BSIMM
+
+BSIMM's Architecture Analysis practice asks for architecture captured in concise diagrams and a
+defined review process **[STRONG S23]**. AA2.2 asks for standardized architectural descriptions in an
+agreed format that represents data flow and shows how the software itself is structured **[STRONG
+S23, S24]**. code2design's fixed notation, generated from code with evidence for every element, is
+such a format, and the IR schema (`schema/dfd-ir.schema.json`) makes it machine-readable. AA2.1
+(a defined process that also documents business risk) **[WEAK S23, S24]** stays with the team: the
+tool supplies the architecture and the gaps, not the business risk.

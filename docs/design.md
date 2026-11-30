@@ -297,7 +297,7 @@ Two layers, both blocking:
 | Flow carries `pii`/`secret` over `http` (not `https`) | warning | Security hygiene.                           |
 | Diagram exceeds node budget    | info     | Triggers automatic collapsing.                              |
 | Override targets missing ID    | warning  | Stale annotations.                                          |
-| Asset reachable by an agent with no effective control | warning | Surfaced from the traceability matrix; gate-able in CI. |
+| Asset reachable by an agent with no effective control (`asset-without-control`) | warning | One per agent group and asset with a MISSING matrix row the team has not assessed. |
 | Threat agent with `origin: inferred` older than N releases | info | Derived agents should be reviewed and declared. |
 
 **Evidence verification** re-opens every evidence span at the recorded commit, checks that the referenced symbol still exists there, and compares the span's `content_hash`; a mismatch is reported as "evidence changed" even when the lines still resolve. Lint errors veto the run before any quality score is computed (the veto-then-rubric ordering from drawing-agent).
@@ -316,16 +316,18 @@ Formats:
 | Format            | Use                                                                 |
 |-------------------|---------------------------------------------------------------------|
 | Mermaid           | Renders natively in GitHub, GitLab, and most wikis. Default for PR comments. |
-| Graphviz DOT      | Higher-quality layout for large views; SVG/PNG output.              |
-| PlantUML          | Teams already standardised on it.                                   |
-| Structurizr DSL   | For teams that keep C4 models; L0/L1 map onto Context and Container. |
+| Graphviz DOT (planned) | Higher-quality layout for large views; SVG/PNG output.              |
+| PlantUML (planned) | Teams already standardised on it.                                   |
+| Structurizr DSL (planned) | For teams that keep C4 models; L0/L1 map onto Context and Container. |
 | Open Threat Model (OTM) | IriusRisk's open interchange format (CC-BY-SA, schema 0.2.0). Boundaries map to trust zones, elements to components with a single parent, flows to dataflows, schemas to assets, evidence to `code` representations with `file` and `line`. Consumed by IriusRisk and StartLeft tooling. |
-| Threagile YAML    | Technical assets, communication links (protocol, authentication, authorization, data assets sent/received), data assets and trust boundaries, so Threagile's rule set runs unchanged. |
-| OWASP Threat Dragon JSON | Direct import into Threat Dragon for threat enumeration.      |
-| pytm Python       | OWASP pytm script, so its rule engine can run on the model. `order`, `isResponse` and `sourceFiles` are populated from `call_chain`, `direction` and evidence. |
+| Threagile YAML (planned) | Technical assets, communication links (protocol, authentication, authorization, data assets sent/received), data assets and trust boundaries, so Threagile's rule set runs unchanged. |
+| OWASP Threat Dragon JSON (planned) | Direct import into Threat Dragon for threat enumeration.      |
+| pytm Python (planned) | OWASP pytm script, so its rule engine can run on the model. `order`, `isResponse` and `sourceFiles` are populated from `call_chain`, `direction` and evidence. |
 | STRIDE table (Markdown/CSV) | One row per element with applicable STRIDE categories, data classes handled, boundary crossings, and existing controls. |
-| Traceability matrix (Markdown/CSV) | One row per (threat agent, asset) pair: shortest control path, controls crossed, controls effective against that agent, verdict. Black Duck's "traceability matrix of missing or weak security controls," computed deterministically from the IR. |
-| HTML report       | Self-contained page with all views, legend, coverage, and the inferred-items list. |
+| Traceability matrix (Markdown, JSON, CSV) | Black Duck's matrix: one row per (threat agent, asset) pair with the attack surface, the flow-directed path crossing the fewest blocking controls, control status (MISSING, WEAK, UNVERIFIED, PRESENT, INSIDE HOLDER), weaknesses on the path, a stable `row_id` and a `path_fingerprint`. The CSV has Black Duck's core and optional columns, leaving attack, impact and likelihood blank for the team. See `trace.py` and `threat-modeling-alignment.md`. |
+| Threat-model diagram (Mermaid) | `diagrams/threat-model.mmd`: the L1 component view overlaid with threat-agent groups, asset badges, blocking controls and missing-control paths. |
+| SARIF 2.1.0 | Weaknesses with CWE, severity and location, for code scanning. |
+| HTML report (planned) | Self-contained page with all views, legend, coverage, and the inferred-items list. |
 
 Rendering rules: nodes sorted by ID within each subgraph; edge labels `protocol: payload [data-class]`; inferred elements dashed; boundaries as nested subgraphs; a legend block in every diagram.
 
@@ -411,10 +413,10 @@ The model already contains what STRIDE-per-element needs. The exporter adds:
 
 * **Element applicability table.** External entity: S, R. Process: S, T, R, I, D, E. Data store: T, R, I, D. Data flow: T, I, D. Standard STRIDE mapping.
 * **Priority hints.** Exit points first (flows to an external entity carrying `pii`, `financial`, `credential` or `secret`; LLM API clients called out), then weaknesses, then flows that cross a boundary without a control or with unknown authentication or encryption, stores holding sensitive classes, and entry points without `authn`.
-* **Control-path traceability matrix.** For every threat agent and asset, the path from the agent's entry to the asset's holder and the controls on it, worst first. This answers "can a threat agent reach an asset without going through a control" mechanically; see `threat-modeling-alignment.md`.
+* **Control-path traceability matrix.** For every threat agent and asset, the flow-directed path from the agent's entry to the asset's holder, the controls on it and Black Duck's control status (missing or weak), worst first. Team judgements are recorded with `assess` and go stale when the path changes; see `threat-modeling-alignment.md`.
 * **Data asset view.** For each data class, where it is processed and where it is stored (Threagile's `data_assets_processed` and `data_assets_stored`), so a reviewer can answer "where does PII live" without reading the diagram.
-* **Threat Dragon export** preserves IDs in `properties.code2design_id` so re-exports update rather than duplicate.
-* **pytm export** emits `Boundary`, `Actor`, `Server`, `Datastore`, `Dataflow` objects with `protocol`, `data`, `isEncrypted`, `authenticatesSource` populated from controls, so pytm's built-in threat library can run unchanged.
+* **Threat Dragon export (planned)** preserves IDs in `properties.code2design_id` so re-exports update rather than duplicate.
+* **pytm export (planned)** emits `Boundary`, `Actor`, `Server`, `Datastore`, `Dataflow` objects with `protocol`, `data`, `isEncrypted`, `authenticatesSource` populated from controls, so pytm's built-in threat library can run unchanged.
 
 Threat modeling needs the model to stay current, which is why PR mode and stable IDs matter more than any single diagram.
 
@@ -428,7 +430,7 @@ Threat modeling needs the model to stay current, which is why PR mode and stable
 code2design analyze <path|url> [--ref <sha>] [--out .code2design] [--no-llm] [--level l0|l1|l2]
 code2design render <ir.json> --view l1 --format mermaid
 code2design diff <base.ir.json> <head.ir.json> --format markdown
-code2design export <ir.json> --format threat-dragon|pytm|stride-table
+code2design export <ir.json> --format otm|sarif          # threat-dragon and pytm are planned
 code2design lint <ir.json>
 code2design verify <ir.json> --repo <path>
 ```

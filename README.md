@@ -27,12 +27,12 @@ python -m pytest                                              # 34 tests: framew
 python scripts/evaluate.py evaluation/samples.json            # 23-sample evaluation (expects the clones listed there)
 ```
 
-Outputs: `model.ir.json`, `model.otm.json`, `findings.sarif`, `report.md` (coverage, attack surface, weaknesses, lint, gaps and questions), `stride-table.md`, `traceability-matrix.md`, `diagrams/*.mmd` (L0, L1, one L2 per L1 process, one sequence diagram per entry point), `facts.jsonl`, `lint.json`.
+Outputs: `model.ir.json`, `model.otm.json`, `findings.sarif`, `report.md` (threat-model status, scope, inputs, coverage, attack surface, third-party components, weaknesses, lint, gaps and questions), `stride-table.md`, `traceability-matrix.md` / `.json` / `.csv`, `diagrams/threat-model.mmd`, `diagrams/*.mmd` (L0, L1, one L2 per L1 process, one sequence diagram per entry point), `facts.jsonl`, `lint.json`.
 
 Evaluation ([docs/evaluation.md](docs/evaluation.md)): 23 open-source applications in five languages. All runs are deterministic across hash seeds, schema-valid, OTM- and SARIF-valid, free of lint errors, and every diagram renders. On the 10 samples with ground truth, entry points, authentication, data stores and route-to-store reachability are at or near 1.0 precision and recall.
 
 ## Intended uses
 
 * Understanding an unfamiliar service or a large PR quickly.
-* Threat modeling: assets, threat agents, controls, weaknesses (with CWE and severity) and trust boundaries are first-class, so the tool emits a STRIDE-per-element table and a control-path traceability matrix (see [docs/threat-modeling-alignment.md](docs/threat-modeling-alignment.md)), and exports OTM for threat modeling tools and SARIF for code scanning.
+* Threat modeling, aligned with Black Duck's approach where it can be derived from code: a threat-model diagram (component view plus agents, assets and controls), Black Duck's traceability matrix of missing and weak controls, team judgements recorded with `assess`, and revisit triggers on every PR. Assets, threat agents, controls, weaknesses (with CWE and severity) and trust boundaries are first-class; the tool also emits a STRIDE-per-element table and a control-path traceability matrix (see [docs/threat-modeling-alignment.md](docs/threat-modeling-alignment.md)), and exports OTM for threat modeling tools and SARIF for code scanning.
 * Architecture drift detection: a PR comment that lists new entry points, external entities, data stores and boundary crossings, and changed or removed controls, security-relevant changes first.

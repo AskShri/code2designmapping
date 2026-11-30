@@ -134,7 +134,15 @@ LOCAL_HOSTS = ("localhost", "127.0.0.1", "0.0.0.0", "::1", "::", "[::]", "[::1]"
 
 
 def is_secret_name(name):
-    return bool(SECRET_ENV_RX.search(name or "")) and not (name or "").upper().endswith(("_URL", "_URI", "_ADDR", "_HOST", "_PORT", "_PATH", "_FILE", "_EXPIRES", "_EXPIRATION", "_TTL", "_ALGORITHM"))
+    """A configuration name that holds a secret value. Names that configure a secret (its lifetime, its
+    name in a secret manager, a public key ID) are not secrets themselves."""
+    n = (name or "").upper()
+    if not SECRET_ENV_RX.search(n) or CONFIG_SUFFIX_RX.search(n.lower()):
+        return False
+    if n in ("AWS_ACCESS_KEY_ID",) or n.endswith(("_KEY_ID", "_KEY_NAME", "_SECRET_NAME", "_TOKEN_NAME")):
+        return False
+    return not n.endswith(("_URL", "_URI", "_ADDR", "_HOST", "_PORT", "_PATH", "_FILE", "_EXPIRES", "_EXPIRATION", "_TTL", "_ALGORITHM",
+                           "_NAME", "_ID", "_MINUTES", "_HOURS", "_DAYS", "_SECONDS", "_EXPIRE", "_LIFETIME", "_LENGTH", "_TYPE", "_HEADER"))
 
 
 # ---- controls: classification by the middleware / decorator / annotation name (callee name only)
