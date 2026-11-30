@@ -7,7 +7,7 @@ Coverage statement: literal route paths and prefixes (one level of constant reso
 write whose object cannot be traced to a model class is reported with an unresolved table.
 """
 import os, re
-from ..model import classify_control, is_secret_name, evidence, BLOCKING_KINDS
+from ..model import classify_control, is_csrf_exemption, is_optional_control, is_secret_name, evidence, BLOCKING_KINDS
 from ..index import walk
 from .common import manifest_engine, sql_operation, sql_table, sql_schema, is_local, looks_like_secret_literal, grpc_service_name
 
@@ -75,6 +75,48 @@ def _kwarg(argtext, name):
     return m.group(1).strip() if m else None
 
 
+def _kwarg_nested(argtext, name):
+    """Like _kwarg, for values with brackets nested to any depth: dependencies=[Security(f, scopes=["a"])]."""
+    m = re.search(r"\b" + name + r"\s*=\s*", argtext or "")
+    if not m:
+        return None
+    depth, i, quote = 0, m.end(), None
+    while i < len(argtext):
+        ch = argtext[i]
+        if quote:
+            if ch == "\\":
+                i += 1
+            elif ch == quote:
+                quote = None
+        elif ch in "'\"":
+            quote = ch
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            if depth == 0:
+                break
+            depth -= 1
+        elif ch == "," and depth == 0:
+            break
+        i += 1
+    return argtext[m.end():i].strip() or None
+
+
+# Depends(f) / Security(f, scopes=[...]): group 1 the marker, 2 the dependency, 3 the scopes expression
+DEP_RX = re.compile(r"\b(Depends|Security)\(\s*([\w.]+)\s*(?:,\s*scopes\s*=\s*(\[[^\]]*\]|\([^)]*\)|[\w.]+))?")
+# fastapi.security scheme classes: an instance used as a dependency authenticates the caller
+SECURITY_SCHEMES = {"OAuth2PasswordBearer", "OAuth2AuthorizationCodeBearer", "OAuth2", "OpenIdConnect", "HTTPBearer", "HTTPBasic", "HTTPDigest", "APIKeyHeader", "APIKeyQuery", "APIKeyCookie"}
+
+
+def _deps_in(text):
+    """[(dependency expression, scopes text or None)] for every Depends()/Security() in `text`."""
+    out = []
+    for m in DEP_RX.finditer(text or ""):
+        scopes = m.group(3) if m.group(1) == "Security" and m.group(3) and m.group(3) not in ("[]", "()", "None") else None
+        out.append((m.group(2), scopes))
+    return out
+
+
 SQL_EXPR_HELPERS = {"func", "select", "col", "text", "and_", "or_", "not_", "insert", "update", "delete", "literal", "column", "table", "case", "cast", "desc", "asc", "exists", "Field", "Relationship"}
 
 
@@ -106,14 +148,26 @@ class _Repo:
         self.models = {}       # class name -> (logical table name, file, line, end, kind)
         self.schemas = {}      # class name -> (file, line, end)
         self.dep_alias = {}    # alias name -> (dependency function name, annotated type, file)
+        self.alias_scopes = {} # alias name -> scopes text of `Annotated[T, Security(f, scopes=[...])]`
+        self.schemes = {}      # (file, name) -> enforcing?  for `name = OAuth2PasswordBearer(...)` and the like
+        self.fn_params = {}    # (file, function name) -> parameter list text, for files that use Depends/Security
         self.constants = {}    # NAME -> string value (only when unique in the repo)
         self.rq = any("rq" in {v.split(":")[0] for v in sf.bindings.values()} for sf in self.files)
         seen_const = {}
         for sf in self.files:
             for (f, cls), info in idx.classes.classes.items():
                 pass
-            for m in re.finditer(r"^(\w+)\s*=\s*Annotated\[\s*([\w.\[\], |]+?)\s*,\s*Depends\(\s*([\w.]*)\s*\)", sf.text, re.M):
-                self.dep_alias[m.group(1)] = (m.group(3), m.group(2).split("[")[0].split(".")[-1], sf.path)
+            for m in re.finditer(r"^(\w+)\s*=\s*Annotated\[\s*([\w.\[\], |]+?)\s*,\s*((?:Depends|Security)\(\s*([\w.]*)\s*[,)][^\n]*)", sf.text, re.M):
+                self.dep_alias[m.group(1)] = (m.group(4), m.group(2).split("[")[0].split(".")[-1], sf.path)
+                scoped = [sc for _d, sc in _deps_in(m.group(3)) if sc]
+                if scoped:
+                    self.alias_scopes[m.group(1)] = scoped[0]
+            if "Depends" in sf.text or "Security" in sf.text:
+                for m in re.finditer(r"^(\w+)\s*(?::[^=\n]+)?=\s*(?:[\w.]+\.)?(\w+)\(([^\n]*)", sf.text, re.M):
+                    if m.group(2) in SECURITY_SCHEMES:
+                        self.schemes[(sf.path, m.group(1))] = not re.search(r"auto_error\s*=\s*False", m.group(3))
+                for m in re.finditer(r"^[ \t]*(?:async[ \t]+)?def[ \t]+(\w+)[ \t]*\(", sf.text, re.M):
+                    self.fn_params.setdefault((sf.path, m.group(1)), _balanced(sf.text, m.end() - 1, 4000))
             for m in re.finditer(r"^\s*([A-Z][A-Z0-9_]{2,})\s*(?::\s*[\w.\[\] |]+)?\s*=\s*[rbfu]{0,2}(['\"])([^'\"\n]*)\2\s*$", sf.text, re.M):
                 seen_const.setdefault(m.group(1), set()).add(m.group(3))
         self.constants = {k: sorted(v)[0] for k, v in seen_const.items() if len(v) == 1}
@@ -160,6 +214,43 @@ class _Repo:
         if len(hits) == 1:
             return sorted(hits)[0]
         return (manifest_engine(self.idx) or "sql") if not hits else "sql"
+
+    def dep_kinds(self, file, expr, seen=None, depth=0):
+        """Blocking control kinds a FastAPI dependency enforces through its own dependency chain.
+        FastAPI resolves sub-dependencies on every request, so `Depends(load_account)` authenticates
+        when load_account (or anything it depends on) declares Depends(get_current_user),
+        Security(...), or a fastapi.security scheme instance."""
+        seen = set() if seen is None else seen
+        sf = self.idx.files.get(file)
+        head, name = expr.split(".")[0], expr.split(".")[-1]
+        if sf is None or depth > 6 or is_optional_control(name):
+            return set()
+        if head in sf.bindings:
+            tfile, sym = self.idx.resolve_symbol(sf, sf.bindings[head])
+            sym = name if ("." in expr or not sym) else sym
+        else:
+            tfile, sym = file, name
+        if not tfile or (tfile, sym) in seen:
+            return set()
+        seen.add((tfile, sym))
+        if (tfile, sym) in self.schemes:
+            return {"authn"} if self.schemes[(tfile, sym)] else set()
+        params = self.fn_params.get((tfile, sym))
+        if params is None:
+            return set()
+        deps = [(tfile, d, sc) for d, sc in _deps_in(params)]
+        deps += [(afile, depfn, self.alias_scopes.get(a)) for a, (depfn, _t, afile) in sorted(self.dep_alias.items())
+                 if depfn and re.search(r":\s*" + re.escape(a) + r"\b", params)]
+        out = set()
+        for dfile, depfn, scopes in deps:
+            k = classify_control(depfn.split(".")[-1])
+            if k in BLOCKING_KINDS:
+                out.add(k)
+            else:
+                out |= self.dep_kinds(dfile, depfn, seen, depth + 1)
+            if scopes:
+                out.add("authz")
+        return out
 
     def const(self, expr):
         """Resolve a prefix expression: literal, NAME, or obj.NAME (one level, unique constants only)."""
@@ -428,23 +519,31 @@ class _PyFile:
     def _deps_controls(self, node, argtext, scope, router=None, caller_line=None):
         """dependencies=[Depends(f), ...] on an app, router, include_router or route decorator."""
         out = []
-        deps = _kwarg(argtext, "dependencies")
-        for fn in re.findall(r"Depends\(\s*([\w.]+)", deps or ""):
-            out += self._dep(node, fn, scope, router, caller_line=caller_line)
+        for fn, scopes in _deps_in(_kwarg_nested(argtext, "dependencies")):
+            out += self._dep(node, fn, scope, router, caller_line=caller_line, scopes=scopes)
         return out
 
-    def _dep(self, node, fn, scope, router=None, caller_line=None):
-        """A dependency function: a control when its name says so, and a call edge to its body."""
+    def _dep(self, node, fn, scope, router=None, caller_line=None, scopes=None, origin=None):
+        """A dependency function: a control when its name says so or when its own dependency chain
+        authenticates, an authz control for Security(f, scopes=[...]), and a call edge to its body.
+        `origin` is the file that names the dependency when it is not this one (Annotated aliases)."""
         sf = self.sf
         out = []
         name = fn.split(".")[-1]
         kind = classify_control(name)
-        if kind:
-            attrs = dict(file=sf.path, control_kind=kind, name=f"Depends({name})", scope=scope)
+        kinds = [(kind, f"Depends({name})")] if kind else []
+        if kind not in BLOCKING_KINDS:
+            kinds += [(k, f"Depends({name})") for k in sorted(self.repo.dep_kinds(origin or sf.path, fn))]
+        if scopes and all(k != "authz" for k, _ in kinds):
+            kinds.append(("authz", f"Security({name}, scopes={','.join(re.findall(r'[\w:.-]+', scopes))[:40]})"))
+        for kind, label in kinds:
+            attrs = dict(file=sf.path, control_kind=kind, name=label, scope=scope)
             if scope == "router":
-                rf, rl = self.router_key(router)
+                rf, rl = router if isinstance(router, tuple) else self.router_key(router)
                 attrs.update(router=rl, router_file=rf, ordered=False)
             out.append(self.facts.add("control", DET, self.ev(node), **attrs))
+        if origin:
+            return out
         tfile, sym = (None, None)
         if fn.split(".")[0] in sf.bindings:
             tfile, sym = self.idx.resolve_symbol(sf, sf.bindings[fn.split(".")[0]])
@@ -464,6 +563,11 @@ class _PyFile:
             if n.type != "decorated_definition":
                 continue
             fn = n.child_by_field_name("definition")
+            if fn is not None and fn.type == "class_definition":      # @method_decorator(csrf_exempt, name="dispatch") class V(View)
+                cname = sf.node_text(fn.child_by_field_name("name"))
+                for d in (c for c in n.children if c.type == "decorator"):
+                    self._csrf_exemption(d, sf.node_text(d)[1:].strip(), cname, handler_class=cname)
+                continue
             if fn is None or fn.type != "function_definition":
                 continue
             fname = sf.node_text(fn.child_by_field_name("name"))
@@ -510,9 +614,12 @@ class _PyFile:
             for d, dt, pos in other:
                 name = dt.split("(")[0]
                 args = dt[len(name):].strip("()")
+                if self._csrf_exemption(d, dt, symbol, line=fline, handler_symbol=symbol):
+                    continue
                 kind = classify_control(name, args)
                 if name.endswith("permission_classes"):
-                    kind = "authn" if re.search(r"IsAuthenticated|IsAdminUser|DjangoModelPermissions", args) else None
+                    kind = ("authz" if re.search(r"Admin|Owner|Permission|Staff|Role|DjangoModel", args)
+                            else "authn" if re.search(r"Authenticated", args) else None)
                 if kind and routes and pos < first_route:
                     facts.add("unresolved", DET, _ev(sf, sf.line(d)), file=sf.path,
                               detail=f"@{name[:60]} in {sf.path} is listed above the route decorator of {symbol}(); the route registers the undecorated "
@@ -540,6 +647,34 @@ class _PyFile:
                     facts.add("entry_point", DET, _ev(sf, sf.line(d), fline), file=sf.path, protocol="http", method=meth, path=path, router=rlocal, router_file=rfile,
                               route_controls=rc, handler_file=sf.path, handler_symbol=symbol, payload_types=payload_types)
 
+    def _function_def(self, ref):
+        """(file, def line) of a module-level function a view reference names (`views.fn`, `fn`), else None."""
+        head, name = ref.split(".")[0], ref.split(".")[-1]
+        f = self.sf.path
+        if head in self.sf.bindings:
+            f, _sym = self.idx.resolve_symbol(self.sf, self.sf.bindings[head])
+        tf = self.idx.files.get(f) if f else None
+        m = re.search(r"^(?:async\s+)?def\s+" + re.escape(name) + r"\s*\(", tf.text, re.M) if tf is not None else None
+        return (tf, tf.line_of_offset(m.start())) if m else None
+
+    def _csrf_exemption(self, node, text, target, line=None, where=None, **handler):
+        """A decorator or wrapper that removes CSRF protection (`csrf_exempt`, Flask-WTF `csrf.exempt`,
+        `method_decorator(csrf_exempt, ...)`) is a csrf_disabled weakness on that handler, never a control.
+        The evidence starts on the handler's own `def` line when known, so the weakness lands on the
+        handler rather than on the module."""
+        name = text.split("(")[0]
+        inner = text[len(name):].strip("()").split(",")[0].strip()
+        if not is_csrf_exemption(name):
+            if name.split(".")[-1] != "method_decorator" or not is_csrf_exemption(inner):
+                return False
+            name = inner
+        if where:                       # a wrapper in urls.py: the weakness belongs to the wrapped view
+            self.facts.add("weakness", DET, _ev(where[0], where[1]), file=where[0].path, weakness_kind="csrf_disabled", name=f"CSRF protection disabled on {target} ({name})"[:120])
+            return True
+        ev = _ev(self.sf, line) if line else self.ev(node)
+        self.facts.add("weakness", DET, ev, file=self.sf.path, weakness_kind="csrf_disabled", name=f"CSRF protection disabled on {target} ({name})"[:120], **handler)
+        return True
+
     def _function_deps(self, fn):
         """Parameters that carry FastAPI dependencies: `x = Depends(f)`, `x: Annotated[T, Depends(f)]`, `x: Alias`."""
         sf, repo = self.sf, self.repo
@@ -547,26 +682,27 @@ class _PyFile:
         if pnode is None:
             return
         params = sf.node_text(pnode)
-        if "Depends" not in params and not any(re.search(r":\s*" + re.escape(a) + r"\b", params) for a in repo.dep_alias):
+        if "Depends" not in params and "Security" not in params and not any(re.search(r":\s*" + re.escape(a) + r"\b", params) for a in repo.dep_alias):
             return
         fname = sf.node_text(fn.child_by_field_name("name"))
         cls = self.idx.classes.class_at(sf.path, sf.line(fn))
         symbol = f"{cls}.{fname}" if cls else fname
         body = fn.child_by_field_name("body")
         caller_line = sf.line(body) if body is not None else sf.line(fn)
-        deps = set(re.findall(r"Depends\(\s*([\w.]+)", params))
+        deps = {}
+        for depfn, scopes in _deps_in(params):
+            deps[depfn] = deps.get(depfn) or scopes
         alias_deps = set()
         for a, (depfn, _typ, afile) in repo.dep_alias.items():
             if depfn and re.search(r":\s*" + re.escape(a) + r"\b", params):
-                alias_deps.add((depfn, afile))
+                alias_deps.add((depfn, afile, repo.alias_scopes.get(a)))
         for depfn in sorted(deps):
-            for cid in self._dep(pnode, depfn, "handler", caller_line=caller_line):
+            for cid in self._dep(pnode, depfn, "handler", caller_line=caller_line, scopes=deps[depfn]):
                 f = self.facts.get(cid); f["handler_file"] = sf.path; f["handler_symbol"] = symbol
-        for depfn, afile in sorted(alias_deps):
+        for depfn, afile, scopes in sorted(alias_deps, key=lambda t: (t[0], t[1], t[2] or "")):
             name = depfn.split(".")[-1]
-            kind = classify_control(name)
-            if kind:
-                self.facts.add("control", DET, self.ev(pnode), file=sf.path, control_kind=kind, name=f"Depends({name})", scope="handler", handler_file=sf.path, handler_symbol=symbol)
+            for cid in self._dep(pnode, depfn, "handler", scopes=scopes, origin=afile):
+                f = self.facts.get(cid); f["handler_file"] = sf.path; f["handler_symbol"] = symbol
             af = self.idx.files.get(afile)
             tfile, tsym = afile, name
             if af is not None and depfn.split(".")[0] in af.bindings:
@@ -761,6 +897,11 @@ class _PyFile:
                 continue
             if "include(" in target or "admin.site" in target:
                 continue
+            wm = re.match(r"^\s*([\w.]+)\(\s*([\w.]+(?:\.as_view\(.*\))?)\s*\)\s*$", target, re.S)     # path("hook", csrf_exempt(views.hook))
+            if wm and not wm.group(1).endswith(".as_view") and is_csrf_exemption(wm.group(1)):
+                target = wm.group(2)                                                                   # the wrapped view is the handler
+                inner = re.sub(r"\.as_view\(.*$", "", target, flags=re.S)
+                self._csrf_exemption(n, wm.group(1), inner, where=self._function_def(inner))
             ref = re.sub(r"\.as_view\(.*$", "", target, flags=re.S)
             self._emit_view(n, route, ref)
         for rv, regs in sorted(registered.items()):        # urlpatterns += router.urls
@@ -857,8 +998,12 @@ class _PyFile:
             self._mount(n, recv.split(".")[-1], sf.node_text(nargs[0]), repo.const(_kwarg(argtext, "url_prefix")) or "")
             return
         if op == "include_router" and nargs:
-            self._mount(n, recv.split(".")[-1], sf.node_text(nargs[0]), repo.const(_kwarg(argtext, "prefix")) or "")
-            self._deps_controls(n, argtext, "router", sf.node_text(nargs[0]).split(".")[0] if sf.node_text(nargs[0]).split(".")[0] in sf.bindings else sf.node_text(nargs[0]).split(".")[-1])
+            child_expr = _kwarg(argtext, "router") if nargs[0].type == "keyword_argument" else sf.node_text(nargs[0])
+            if child_expr:
+                child = self._mount(n, recv.split(".")[-1], child_expr, repo.const(_kwarg(argtext, "prefix")) or "")
+                if child:
+                    # the dependencies guard the router that was mounted: same (file, local) as the router_mount
+                    self._deps_controls(n, argtext, "router", child)
             return
         if op in ("before_request", "before_app_request") and len(nargs) == 1 and recv:
             arg = nargs[0]
@@ -981,12 +1126,31 @@ class _PyFile:
             cfile, clocal = sf.path, child_expr
         elif head in sf.bindings:
             cfile, sym = self.idx.resolve_symbol(sf, sf.bindings[head])
-            clocal = child_expr.split(".")[-1] if "." in child_expr else (sym or child_expr)
+            chain = child_expr.split(".")
+            clocal = chain[-1] if len(chain) > 1 else (sym or child_expr)
+            # `pkg.mod.router`: walk the intermediate modules, then follow re-exports
+            # (`from .mod import router as mod_router` in a package __init__)
+            for name in chain[1:-1] + [None, None, None]:
+                tsf = self.idx.files.get(cfile) if cfile else None
+                want = name or clocal
+                if tsf is None or want not in tsf.bindings:
+                    if name is None:
+                        break
+                    cfile = self.idx.resolve_symbol(tsf, ".:" + name)[0] if tsf is not None and tsf.path.endswith("__init__.py") else None
+                    continue
+                f2, s2 = self.idx.resolve_symbol(tsf, tsf.bindings[want])
+                if not f2:
+                    break
+                cfile = f2
+                if name is None:
+                    clocal = s2 or clocal
         else:
             cfile, clocal = sf.path, child_expr.split(".")[-1]
         if cfile:
             pfile, plocal = self.router_key(parent)
             self.facts.add("router_mount", DET, self.ev(node), file=pfile if pfile != sf.path else sf.path, parent=plocal, prefix=prefix, child_file=cfile, child_local=clocal)
+            return cfile, clocal
+        return None
 
     def _store_call(self, n, ftxt, parts, root, members, op, recv, argtext, nargs):
         sf, repo = self.sf, self.repo

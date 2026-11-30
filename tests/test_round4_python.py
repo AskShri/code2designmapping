@@ -3,6 +3,7 @@ import os
 from conftest import ROOT
 from helpers import model, by_route
 from code2design.pipeline import analyze
+from code2design.model import classify_control
 
 FX = os.path.join(ROOT, "tests", "fixtures4", "python")
 
@@ -81,3 +82,80 @@ def test_route_decorator_with_trailing_comment(tmp_path):
     (tmp_path / "app.py").write_text("from flask import Flask\nfrom flask_login import login_required\napp = Flask(__name__)\n\n"
                                      "@app.route('/a')  # comment\n@login_required\ndef a():\n    return 'x'\n")
     assert by_route(analyze(str(tmp_path))[3])["GET /a"][1] == ["authn"]
+
+
+# ---------------------------------------------------------------- python#0: csrf_exempt is a weakness, not a control
+def _csrf_weak(ir):
+    names = {e["id"]: f"{e['method']} {e['path']}" for e in ir["entry_points"]}
+    procs = {p["id"]: p["name"] for p in ir["processes"]}
+    return sorted((w["name"], tuple(sorted(names.get(a) or procs.get(a, a) for a in w["applies_to"]))) for w in ir["weaknesses"] if w["kind"] == "csrf_disabled")
+
+
+def test_csrf_exempt_is_a_csrf_disabled_weakness():
+    ir = model(fx("dj_csrf_exempt"))
+    c = controls(ir)
+    assert c["ANY /hook"] == [] and [k for k, _n, _c in c["ANY /form"]] == ["csrf"]
+    w = [x for x in ir["weaknesses"] if x["kind"] == "csrf_disabled"]
+    assert len(w) == 1 and w[0]["cwe"] == "CWE-352" and w[0]["evidence"][0]["path"] == "hooks/views.py"
+    assert _csrf_weak(ir) == [("CSRF protection disabled on webhook (csrf_exempt)", ("ANY /hook handler",))]
+
+
+def test_csrf_exempt_variants_and_passive_csrf_helpers():
+    ir = model(fx("dj_csrf_variants"))
+    r = by_route(ir)
+    assert [n for n, _a in _csrf_weak(ir)] == ["CSRF protection disabled on MethodDeco (csrf_exempt)", "CSRF protection disabled on deco (csrf_exempt)",
+                                               "CSRF protection disabled on views.Wrapped (csrf_exempt)", "CSRF protection disabled on views.wrapped (csrf_exempt)"]
+    assert ("CSRF protection disabled on views.wrapped (csrf_exempt)", ("ANY /wrapped handler",)) in _csrf_weak(ir)
+    assert r["ANY /wrapped"][2] == ["SQL database: Note"] and r["POST /wrapped-class"][2] == ["SQL database: Note"]   # wrapper unwrapped
+    assert r["ANY /cookie"][1] == [] and r["ANY /token"][1] == []
+    assert classify_control("ensure_csrf_cookie") is None and classify_control("requires_csrf_token") is None and classify_control("csrf_protect") == "csrf"
+    fl = model(fx("flask_csrf_exempt"))
+    assert [n for n, _a in _csrf_weak(fl)] == ["CSRF protection disabled on hook (csrf.exempt)"]
+
+
+# ---------------------------------------------------------------- python#2: Security(), scheme instances, transitive dependencies
+def test_fastapi_security_scopes_schemes_and_dependency_chains():
+    ir = model(fx("fastapi_security"))
+    r = {k: sorted(v[1]) for k, v in by_route(ir).items()}
+    for route in ("GET /active", "GET /active-decorator", "GET /key", "GET /basic", "GET /transitive", "GET /direct"):
+        assert r[route] == ["authn"], route
+    for route in ("GET /scoped", "GET /scoped-default", "DELETE /scoped-decorator", "GET /scoped-alias", "GET /admin/stats", "GET /reports/daily"):
+        assert r[route] == ["authn", "authz"], route
+    for route in ("GET /public", "GET /paged", "GET /optional"):
+        assert r[route] == [], route
+    assert unauth(ir) == ["GET /optional", "GET /paged", "GET /public"]
+    assert classify_control("get_current_active_user") == "authn" and classify_control("verify_api_key") == "authn"
+    assert classify_control("get_openai_api_key") is None and classify_control("load_api_keys") is None
+
+
+# ---------------------------------------------------------------- python#13: optional jwt, staff and test decorators
+def test_optional_and_django_permission_decorators():
+    c = controls(model(fx("flask_optional_jwt")))
+    assert c["GET /v/optional"] == [] and c["GET /v/strict"] == [("authn", "jwt_required", False)]
+    assert classify_control("jwt_required", "optional=True") is None and classify_control("jwt_required", "") == "authn"
+    ir = model(fx("dj_staff_decorators"))
+    c = controls(ir)
+    assert c["ANY /staff"] == [("authz", "staff_member_required", False)] and c["ANY /su"] == [("authz", "user_passes_test", False)]
+    assert [k for k, _n, _c in c["ANY /drfadmin"]] == ["authz"] and [k for k, _n, _c in c["ANY /drfauth"]] == ["authn"]
+    assert c["ANY /li"] == [("authn", "login_required", False)]
+    assert unauth(ir) == []
+    assert classify_control("admin_required") == "authz" and classify_control("require_admin") == "authz"
+
+
+# ---------------------------------------------------------------- python#1: include_router(module.router, dependencies=[...])
+def test_include_router_dependencies_reach_module_referenced_routers():
+    facts, ir = analyze(fx("fastapi_include_dotted"))[1], model(fx("fastapi_include_dotted"))
+    c = controls(ir)
+    for route in ("GET /accounts", "PATCH /accounts/{aid}"):
+        assert c[route] == [("authn", "Depends(get_current_user)", False)], route
+    assert c["GET /health"] == []
+    assert [len(x["applies_to"]) for x in ir["controls"]] == [2]
+    assert not [w for w in unauth(ir) if "/accounts" in w]
+    rc = [f for f in facts.by_kind("control") if f["scope"] == "router"]
+    mounts = [(m["child_file"], m["child_local"]) for m in facts.by_kind("router_mount")]
+    assert [(f["router_file"], f["router"]) for f in rc] == [("app/routers/accounts.py", "router")] and mounts == [("app/routers/accounts.py", "router")]
+    t = by_route(model(fx("fastapi_include_tworouters")))
+    assert t["GET /private/me"][1] == ["authn"] and t["GET /ping"][1] == []
+    for name in ("fastapi_include_bare", "fastapi_include_kw", "fastapi_include_reexport"):
+        r = by_route(model(fx(name)))
+        assert all(v[1] == ["authn"] for k, v in r.items() if "/users" in k or "/accounts" in k) and len([k for k in r if "/users" in k or "/accounts" in k]) == 2, name
