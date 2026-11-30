@@ -220,8 +220,8 @@ _CONTROL_RULES = [
     (re.compile(r"(helmet|hsts|x_?frame|xframe|xss_?protection|nosniff|content_?security|referrer_?policy|lusca\.(?!csrf)\w+|secure_?headers|talisman)", re.I), "security_headers"),
     (re.compile(r"(csrf|csurf|xsrf|^lusca$|antiforgery)", re.I), "csrf"),
     (re.compile(r"(^cors$|cors\b|CORSMiddleware|flask_cors|CrossOrigin|UseCors)", re.I), "cors"),
-    (re.compile(r"(authori[sz]|permission|role|can_|is_?admin|admin_?only|require_?admin|admin_?required|acl|rbac|scope|grant|has_?access|owner_?only|superuser|PreAuthorize|Secured|RolesAllowed)", re.I), "authz"),
-    (re.compile(r"(auth|jwt|passport|login_?required|require_?user|protect|verify_?token|is_?authenticated|bearer|oauth|current_?user|get_?user|authenticate|ensure_?logged|guard)", re.I), "authn"),
+    (re.compile(r"(authori[sz]|permission|role|can_|is_?admin|admin_?only|require_?admin|admin_?required|staff_?member|user_passes_test|acl|rbac|scope|grant|has_?access|owner_?only|superuser|PreAuthorize|Secured|RolesAllowed)", re.I), "authz"),
+    (re.compile(r"(auth|jwt|passport|login_?required|require_?user|protect|verify_?token|is_?authenticated|bearer|oauth|current\w*user|get_?user|authenticate|ensure_?logged|guard|(?:verify|check|require|validate|ensure|get|has)_?api_?key|api_?key_?(?:auth|header|query|cookie|scheme|required|guard|middleware|filter))", re.I), "authn"),
     (re.compile(r"(validat|joi|zod|yup|celebrate|schema|sanitiz|hpp|xss|mongo_?sanitize|Valid\b|express_?validator|check_?schema)", re.I), "input_validation"),
     (re.compile(r"(audit|morgan|winston|pino|log_?request)", re.I), "audit_log"),
 ]
@@ -229,7 +229,22 @@ _CONTROL_RULES = [
 _PLUMBING_RX = re.compile(r"^(passport\.initialize|passport\.session|session|express_?session|cookie_?session|cookie_?parser|body_?parser(\.\w+)?|express\.json|express\.urlencoded|express\.static|compression|flash|errorhandler|methodOverride|favicon|serve_?static|"
                           r"UseAuthentication|AddAuthentication|AddJwtBearer|UseAuthorization|AddAuthorization|UseRouting|UseStaticFiles)$", re.I)
 # optional authentication attaches identity when present but lets anonymous requests through
+_OPTIONAL_ARGS_RX = re.compile(r"\boptional\s*[:=]\s*(True|true)\b")
 _OPTIONAL_RX = re.compile(r"(csrf_?exempt|exempt|skip_?auth|optional|maybe|try_?auth|soft_?auth|anonymous|allow_?anon|PermitAll|AllowAnonymous)", re.I)
+# a decorator / attribute / wrapper that switches CSRF protection off for one handler: never a control, always a csrf_disabled weakness
+_CSRF_EXEMPT_RX = re.compile(r"(csrf[_.]?exempt|exempt[_.]?csrf|ignore_?(csrf|antiforgery)|skip_?csrf|disable_?csrf)", re.I)
+# CSRF helpers that set or expose the token and never reject a request
+_CSRF_PASSIVE_RX = re.compile(r"(^|\.)(ensure_csrf_cookie|requires_csrf_token)$")
+
+
+def is_csrf_exemption(name):
+    """True for names such as csrf_exempt, csrf.exempt, IgnoreAntiforgeryToken (callee name only)."""
+    return bool(_CSRF_EXEMPT_RX.search((name or "").strip().split("(")[0]))
+
+
+def is_optional_control(name):
+    """True when the name marks a non-enforcing variant (optional auth, exemptions)."""
+    return bool(_OPTIONAL_RX.search((name or "").strip()))
 
 
 def classify_control(name, args=""):
@@ -239,11 +254,12 @@ def classify_control(name, args=""):
     base = name.split("(")[0]
     if _PLUMBING_RX.search(base):
         return None
-    if _OPTIONAL_RX.search(name):
+    if _OPTIONAL_RX.search(name) or is_csrf_exemption(base) or _CSRF_PASSIVE_RX.search(base):
         return None
     for rx, kind in _CONTROL_RULES:
         if rx.search(base):
-            if kind == "authn" and re.fullmatch(r"\s*(false|False|0|required\s*[:=]\s*(false|False))\s*", args or "x"):
+            if kind == "authn" and (re.fullmatch(r"\s*(false|False|0|required\s*[:=]\s*(false|False))\s*", args or "x")
+                                    or _OPTIONAL_ARGS_RX.search(args or "")):
                 return None
             return kind
     return None
