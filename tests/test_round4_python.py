@@ -159,3 +159,26 @@ def test_include_router_dependencies_reach_module_referenced_routers():
     for name in ("fastapi_include_bare", "fastapi_include_kw", "fastapi_include_reexport"):
         r = by_route(model(fx(name)))
         assert all(v[1] == ["authn"] for k, v in r.items() if "/users" in k or "/accounts" in k) and len([k for k in r if "/users" in k or "/accounts" in k]) == 2, name
+
+
+# ---------------------------------------------------------------- python#4, coverage-real#13: Django roots and regex routes
+def _paths(ir):
+    return {e["path"] for e in ir["entry_points"]}
+
+
+def test_django_root_urlconf_by_reachability_and_regex_routes():
+    idx, facts, _cg, ir = analyze(fx("dj_include_root"))
+    roots = {f["file"]: f["root"] for f in facts.by_kind("router")}
+    assert roots["blog/urls.py"] is False and roots["mysite/urls.py"] is True
+    assert [(m["file"], m["prefix"], m["child_file"]) for m in facts.by_kind("router_mount")] == [("mysite/urls.py", "blog/", "blog/urls.py")]
+    assert set(by_route(ir)) == {"ANY /blog", "ANY /blog/{pk}", "ANY /blog/legacy/{pk}"}
+    assert not any("not mounted" in g["detail"] for g in ir["gaps"])
+    assert _paths(model(fx("dj_repath"))) == {"/legacy/{pk}", "/articles/{year}", "/users/{param}", "/files/{path}", "/api/v1", "/{slug}/comments/{id}",
+                                              "/robots.txt", "/{param}/about", "/plain/{pk}"}
+    assert all(p.startswith("/blog") for p in _paths(model(fx("dj_nosettings"))))
+    two = model(fx("dj_two_projects"))
+    assert all(p.startswith("/blog") for p in _paths(two)) and not any("not mounted" in g["detail"] for g in two["gaps"])
+    assert {"/shop/cart", "/blog"} <= _paths(model(fx("dj_include_module")))
+    rr = model(fx("dj_regex_routes"))
+    assert _paths(rr) == {"/api/orders/{order_id}", "/api/items/{param}", "/api/ping"}
+    assert not any(x in p for p in _paths(rr) for x in ("(?P", "(", "\\", "/?", "?"))

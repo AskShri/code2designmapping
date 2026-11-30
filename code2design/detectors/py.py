@@ -6,7 +6,7 @@ gRPC, pydantic and ORM schemas, secrets and weaknesses.
 Coverage statement: literal route paths and prefixes (one level of constant resolution); a session
 write whose object cannot be traced to a model class is reported with an unresolved table.
 """
-import os, re
+import re
 from ..model import classify_control, is_csrf_exemption, is_optional_control, is_secret_name, evidence, BLOCKING_KINDS
 from ..index import walk
 from .common import manifest_engine, sql_operation, sql_table, sql_schema, is_local, looks_like_secret_literal, grpc_service_name
@@ -45,6 +45,37 @@ _HOOK_ENFORCER = re.compile(r"^(verify|require|check|ensure|validate|authenticat
 
 def _ev(sf, start, end=None, symbol=None):
     return evidence(sf, start, end, DET, symbol)
+
+
+_RX_GROUP_BODY = r"(?:[^()]|\((?:[^()]|\([^()]*\))*\))*"
+
+
+def _regex_route(rx):
+    """A Django re_path()/url() regex as a path template: anchors dropped, (?P<name>...) -> {name},
+    other groups -> {param}, optional slash and escapes resolved."""
+    p = re.sub(r"^\^", "", rx)
+    p = re.sub(r"(\$|\\Z)$", "", p)
+    p = re.sub(r"\(\?P<(\w+)>" + _RX_GROUP_BODY + r"\)\??", r"{\1}", p)
+    p = re.sub(r"\((?:\?[:=!])?" + _RX_GROUP_BODY + r"\)\??", "{param}", p)
+    p = p.replace("/?", "/")
+    return re.sub(r"\\(.)", r"\1", p)
+
+
+_INCLUDE_RX = re.compile(r"\binclude\(\s*(?:\(\s*)?(?:['\"]([\w.]+)['\"]|([A-Za-z_][\w.]*)\s*[,)])")
+
+
+def _include_file(idx, sf, m):
+    """The urls module an include(...) names (an _INCLUDE_RX match): a dotted string or an imported module object."""
+    if m.group(1):
+        return idx._py_module(sf, m.group(1))
+    parts = m.group(2).split(".")
+    for k in range(len(parts), 0, -1):
+        spec = sf.bindings.get(".".join(parts[:k]))
+        if spec:
+            mod, _, name = spec.partition(":")
+            dotted = ((mod.rstrip(".") + "." + name) if not mod.endswith(".") else mod + name) if name else mod
+            return idx._py_module(sf, ".".join([dotted] + parts[k:]))
+    return None
 
 
 def _lit(text):
@@ -197,6 +228,18 @@ class _Repo:
             if is_model or SCHEMA_BASES.search(header) or any(b in self.schemas for b in base_names):
                 self.schemas[cls] = (f, info["start"], info["end"])
         self.tech = self._engine()
+        # Django: which urlconfs are roots (named by ROOT_URLCONF) and which are reached through include()
+        self.root_urlconfs, self.included_urlconfs = set(), set()
+        for sf in self.files:
+            for m in re.finditer(r"^[ \t]*ROOT_URLCONF\s*(?::\s*[\w.]+\s*)?=\s*['\"]([\w.]+)['\"]", sf.text, re.M):
+                t = idx._py_module(sf, m.group(1))
+                if t:
+                    self.root_urlconfs.add(t)
+            if re.search(r"^urlpatterns\s*(\+)?=", sf.text, re.M):
+                for m in _INCLUDE_RX.finditer(sf.text):
+                    t = _include_file(idx, sf, m)
+                    if t and t != sf.path:
+                        self.included_urlconfs.add(t)
 
     def _engine(self):
         """SQL engine from connection-string literals in configuration code, else 'sql'."""
@@ -719,13 +762,6 @@ class _PyFile:
         for line, fields in sorted(by_line.items()):
             self.facts.add("schema", DET, _ev(sf, line), file=sf.path, name="request fields", fields=[{"name": f, "type": "request"} for f in sorted(fields)], schema_kind="request")
 
-    def _root_urlconf(self):
-        for f in self.repo.files:
-            m = re.search(r"^ROOT_URLCONF\s*=\s*['\"]([\w.]+)['\"]", f.text, re.M)
-            if m:
-                return self.idx._py_module(f, m.group(1))
-        return None
-
     def _view_class(self, ref):
         """(file, class, info) for a view reference: a local class or an imported one."""
         sf, C = self.sf, self.idx.classes
@@ -865,8 +901,9 @@ class _PyFile:
         self._drf_defaults()
         if not re.search(r"^urlpatterns\s*(\+)?=", sf.text, re.M):
             return
-        root_conf = self._root_urlconf()
-        is_root = sf.path == root_conf if root_conf else ("admin.site.urls" in sf.text or os.path.dirname(sf.path).count("/") == 0)
+        repo = self.repo
+        # root = named by a ROOT_URLCONF; without any resolvable ROOT_URLCONF, a urlconf nothing includes
+        is_root = sf.path in repo.root_urlconfs or (sf.path not in repo.included_urlconfs and (not repo.root_urlconfs or "admin.site.urls" in sf.text))
         facts.add("router", DET, _ev(sf, 1), file=sf.path, local="urlpatterns", own_prefix="", root=bool(is_root))
         registered = {}
         for m in re.finditer(r"^(\w+)\.register\(\s*r?['\"]([^'\"]*)['\"]\s*,\s*([\w.]+)", sf.text, re.M):
@@ -881,7 +918,8 @@ class _PyFile:
             route = _lit(sf.node_text(args.named_children[0]))
             if route is None or args.named_child_count < 2:
                 continue
-            route = re.sub(r"^\^|\$$", "", route)
+            if sf.node_text(fn) in ("re_path", "url"):
+                route = _regex_route(route)
             target = sf.node_text(args.named_children[1])
             rinc = re.match(r"include\(\s*(\w+)\.urls\s*\)", target)
             if rinc and rinc.group(1) in registered:
@@ -889,9 +927,9 @@ class _PyFile:
                 for prefix, ref, _line in registered[rinc.group(1)]:
                     self._emit_viewset(n, route.rstrip("/") + "/" + prefix if route else prefix, ref)
                 continue
-            inc = re.match(r"include\(\s*(?:\(\s*)?['\"]([\w.]+)['\"]", target)
-            if inc:
-                tfile = self.idx._py_module(sf, inc.group(1))
+            inc = _INCLUDE_RX.match(target)
+            tfile = _include_file(self.idx, sf, inc) if inc else None
+            if inc and (inc.group(1) or tfile):
                 if tfile:
                     facts.add("router_mount", DET, self.ev(n), file=sf.path, parent="urlpatterns", prefix=route, child_file=tfile, child_local="urlpatterns")
                 continue
