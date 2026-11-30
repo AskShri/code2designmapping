@@ -1,0 +1,18 @@
+const express = require('express');
+const authRoutes = require('./routes/auth');
+const requireAuthSetting = require('./middleware/setting-auth');
+const requireAuthDocumented = require('./middleware/documented-auth');
+const requireAuthIdp = require('./middleware/idp-auth');
+const app = express();
+app.get('/health', (req, res) => res.send('ok'));
+app.use('/api/auth', authRoutes);
+app.use('/api/users', require('./routes/users'));
+app.use('/a', requireAuthSetting);
+app.get('/a/x', (req, res) => res.json({}));
+app.use('/b', requireAuthDocumented);
+app.get('/b/x', (req, res) => res.json({}));
+app.use('/c', requireAuthIdp);
+app.get('/c/x', (req, res) => res.json({}));
+app.use('/d', require('./middleware/authenticate'));
+app.get('/d/x', (req, res) => res.json({}));
+app.listen(3000);

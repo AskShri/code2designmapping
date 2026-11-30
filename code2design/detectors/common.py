@@ -98,3 +98,28 @@ def manifest_engine(idx):
     if len(hits) > 1:
         hits.discard("sqlite")
     return sorted(hits)[0] if len(hits) == 1 else None
+
+
+def snake_case(name):
+    """OrderItem -> order_item, HTTPRequestLog -> http_request_log."""
+    s = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", name or "")
+    s = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", s)
+    return s.lower()
+
+
+def effective_table(orm, cls, explicit=None):
+    """The table an ORM entity class maps to when no explicit name overrides it: the store's logical name.
+    typeorm, flask_sqlalchemy and spring_jpa snake_case the class name; gorm also pluralises the last word;
+    sqlmodel lower-cases it; any other ORM keeps the class name."""
+    if explicit:
+        return explicit
+    if orm in ("typeorm", "flask_sqlalchemy", "spring_jpa"):
+        return snake_case(cls)
+    if orm == "gorm":
+        s = snake_case(cls)
+        if re.search(r"[^aeiou]y$", s):
+            return s[:-1] + "ies"
+        return s + ("es" if re.search(r"(s|x|z|ch|sh)$", s) else "s")
+    if orm == "sqlmodel":
+        return (cls or "").lower()
+    return cls
