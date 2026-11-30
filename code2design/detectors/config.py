@@ -20,6 +20,16 @@ TF_STORES = {"aws_db_instance": None, "aws_rds_cluster": None, "aws_s3_bucket": 
              "google_storage_bucket": "gcs", "google_redis_instance": "redis", "azurerm_postgresql_server": "postgres", "azurerm_postgresql_flexible_server": "postgres", "azurerm_mysql_server": "mysql",
              "azurerm_mssql_server": "mssql", "azurerm_redis_cache": "redis", "azurerm_storage_account": "unknown", "azurerm_cosmosdb_account": "unknown"}
 
+# Platform-managed encryption at rest that cannot be switched off (Azure Storage Service Encryption).
+ALWAYS_ENCRYPTED_AT_REST = ("azurerm_storage_account",)
+# Transport flags that allow cleartext connections to a managed store (CWE-319), azurerm v3 and v4 names.
+CLEARTEXT_TRANSPORT = {
+    "azurerm_storage_account": [(r"\b(?:enable_https_traffic_only|https_traffic_only_enabled)\s*=\s*false\b", "allows plain HTTP (HTTPS-only disabled)")],
+    "azurerm_redis_cache": [(r"\b(?:enable_non_ssl_port|non_ssl_port_enabled)\s*=\s*true\b", "opens the non-TLS port")],
+    "azurerm_postgresql_server": [(r"\bssl_enforcement_enabled\s*=\s*false\b", "does not enforce TLS (ssl_enforcement_enabled = false)")],
+    "azurerm_mysql_server": [(r"\bssl_enforcement_enabled\s*=\s*false\b", "does not enforce TLS (ssl_enforcement_enabled = false)")],
+}
+
 
 def _ev(path, lines, start, end=None):
     return text_evidence(path, lines, start, end, DET)
@@ -47,6 +57,7 @@ def _is_literal_secret(value):
 
 
 def run(idx, facts):
+    projects = {}
     for rel in idx.config_files:
         fn = os.path.basename(rel)
         try:
@@ -55,7 +66,7 @@ def run(idx, facts):
             continue
         lines = text.splitlines() or [""]
         if fn.startswith(("docker-compose", "compose")) and fn.endswith((".yml", ".yaml")):
-            _compose(idx, facts, rel, text, lines)
+            projects.setdefault(os.path.dirname(rel), []).append((rel, text, lines))
         elif fn.startswith("Dockerfile"):
             ctx = os.path.dirname(rel) or "."
             ports = [p for l in lines if l.strip().upper().startswith("EXPOSE") for p in l.split()[1:]]
@@ -121,6 +132,8 @@ def run(idx, facts):
                 m = re.search(r"\"([\w.]+)\"\s*:\s*\"([^\"]*(?:Password|Pwd)\s*=\s*([^;\"]+)[^\"]*)\"", l, re.I)
                 if m and _is_literal_secret(m.group(3)):
                     facts.add("weakness", DET, _ev(rel, lines, i), file=rel, weakness_kind="plaintext_credentials", name=f"connection string {m.group(1)} embeds a password in {fn}")
+    for d in sorted(projects):
+        _compose_project(idx, facts, projects[d])
     for rel in idx.k8s_files:
         _k8s(idx, facts, rel)
     for rel in idx.tf_files:
@@ -137,63 +150,318 @@ def _link_hosts(value, hosts):
     return out
 
 
-def _compose(idx, facts, rel, text, lines):
+REVERSE_PROXIES = ("traefik", "caddy", "nginx", "haproxy", "envoy")
+PROXY_CONF_LINE_RX = re.compile(r"\b(proxy_pass|grpc_pass|uwsgi_pass|fastcgi_pass|server|reverse_proxy|to|address|url|backend)\b", re.I)
+
+
+def _compose_rank(rel):
+    """Base file first, then its override, then any other overlay (compose.deploy.yml, ...)."""
+    fn = os.path.basename(rel)
+    return (0 if re.fullmatch(r"(docker-)?compose\.ya?ml", fn) else 1 if ".override." in fn else 2, fn)
+
+
+def _labels(svc):
+    lab = svc.get("labels") or {}
+    if isinstance(lab, list):
+        lab = dict((str(e).split("=", 1) + [""])[:2] for e in lab)
+    return {str(k).strip(): str(v).strip() for k, v in lab.items()} if isinstance(lab, dict) else {}
+
+
+def _env(svc):
+    env = svc.get("environment") or {}
+    if isinstance(env, list):
+        env = dict((str(e).split("=", 1) + [""])[:2] for e in env)
+    return env if isinstance(env, dict) else {}
+
+
+def _deps(svc):
+    deps = svc.get("depends_on") or []
+    return [str(d) for d in deps] if isinstance(deps, (list, dict)) else []
+
+
+def _routed_by(labels, env):
+    """Label- or environment-driven reverse proxy that routes this service (traefik, caddy-docker-proxy,
+    nginx-proxy), or None."""
+    if labels.get("traefik.enable", "").lower() != "false" and (labels.get("traefik.enable", "").lower() == "true" or any(re.match(r"traefik\.(http|tcp|udp)\.routers\.[^.]+\.rule$", k) for k in labels)):
+        return "traefik"
+    if any(k == "caddy" or k.startswith(("caddy.", "caddy_")) for k in labels):
+        return "caddy"
+    if "VIRTUAL_HOST" in env:
+        return "nginx-proxy"
+    return None
+
+
+def _inside(idx, path):
+    full = os.path.normpath(os.path.join(idx.root, path))
+    return full if full == idx.root or full.startswith(idx.root + os.sep) else None
+
+
+def _dockerfile_from(idx, dockerfile):
+    full = _inside(idx, dockerfile) if dockerfile else None
     try:
-        doc = yaml.safe_load(text) or {}
-    except yaml.YAMLError:
-        facts.add("unresolved", DET, _ev(rel, lines, 1), file=rel, detail="compose file could not be parsed")
-        return
-    services = doc.get("services") if isinstance(doc, dict) else None
-    if not isinstance(services, dict):
-        return
-    _compose_networks(facts, rel, lines, doc, services)
-    base = os.path.dirname(rel)
-    svc_start = _line(lines, r"^services\s*:") - 1
-    names = sorted(str(k) for k in services)
-    info = {}
-    for name in names:
-        svc = services[name]
-        if not isinstance(svc, dict):
-            continue
-        line = _line(lines, r"^\s{1,4}['\"]?" + re.escape(name) + r"['\"]?\s*:\s*(#.*)?$", svc_start)
-        image = str(svc.get("image") or "")
-        build = svc.get("build")
-        ctx = None
-        if isinstance(build, str):
-            ctx = os.path.normpath(os.path.join(base, build)).replace(os.sep, "/")
-        elif isinstance(build, dict):
-            ctx = os.path.normpath(os.path.join(base, str(build.get("context", ".")))).replace(os.sep, "/")
-        env = svc.get("environment") or {}
-        if isinstance(env, list):
-            env = dict((str(e).split("=", 1) + [""])[:2] for e in env)
-        ports = [str(p) for p in (svc.get("ports") or [])]
-        tech = image_tech(image) if not build else None
-        base_img = image.split(":")[0].split("/")[-1].lower()
-        infra = (not tech) and (not build) and any(base_img == k or base_img.startswith(k) for k in INFRA_IMAGES)
-        info[name] = dict(line=line, env=env, tech=tech, ctx=ctx, infra=infra)
-        common = dict(name=name, boundary_kind="container", source="compose", host=name, ports=ports, image=image, exposed=bool(ports))
-        if tech:
-            facts.add("store_access", DET, _ev(rel, lines, line), file=rel, technology=tech, operation="service_definition", logical_name=name, host=name)
-            facts.add("boundary_hint", DET, _ev(rel, lines, line), holds_store=True, technology=tech, context=None, **common)
+        text = open(full, encoding="utf-8", errors="replace").read() if full else ""
+    except OSError:
+        return ""
+    m = re.search(r"^\s*FROM\s+(?:--\S+\s+)?(\S+)", text, re.M | re.I)
+    return m.group(1) if m else ""
+
+
+def _proxy_kind(image, from_image):
+    for img in (image, from_image):
+        base = (img or "").split("@")[0].split(":")[0].split("/")[-1].lower()
+        if base in ("nginx-proxy", "docker-gen"):
+            return "nginx-proxy"
+        if "caddy" in base and "docker-proxy" in (img or "").lower():
+            return "caddy"
+        k = next((k for k in REVERSE_PROXIES if base == k or base.startswith(k)), None)
+        if k:
+            return k
+    return None
+
+
+def _service_root(idx, base, build):
+    """(code root, raw build context, Dockerfile path) of a compose `build:`. The code root is the
+    Dockerfile's directory when it holds source files (context '.' with dockerfile src/Web/Dockerfile
+    builds src/Web), else the build context."""
+    if isinstance(build, str):
+        ctx = os.path.normpath(os.path.join(base, build)).replace(os.sep, "/")
+        return ctx, ctx, os.path.normpath(os.path.join(ctx, "Dockerfile")).replace(os.sep, "/")
+    if not isinstance(build, dict):
+        return None, None, None
+    ctx = os.path.normpath(os.path.join(base, str(build.get("context", ".")))).replace(os.sep, "/")
+    df = build.get("dockerfile")
+    dockerfile = os.path.normpath(os.path.join(ctx, str(df) if isinstance(df, str) and df else "Dockerfile")).replace(os.sep, "/")
+    root = ctx
+    ddir = os.path.dirname(dockerfile)
+    if isinstance(df, str) and ddir != ctx and ddir not in ("", ".") and any(p.startswith(ddir + "/") for p in idx.files):
+        root = ddir
+    return root, ctx, dockerfile
+
+
+def _dockerfile_code_root(idx, ctx, dockerfile):
+    """Narrow a shared build context to the directory a Dockerfile actually builds: the single directory
+    named by its COPY/ADD sources or by the source file its CMD/ENTRYPOINT runs. None when not decidable."""
+    full = _inside(idx, dockerfile) if dockerfile else None
+    try:
+        text = open(full, encoding="utf-8", errors="replace").read() if full else ""
+    except OSError:
+        return None
+    pre = "" if ctx in ("", ".") else ctx + "/"
+    cands = set()
+    for m in re.finditer(r"^\s*(COPY|ADD|CMD|ENTRYPOINT)\s+(.+)$", text, re.M | re.I):
+        args = m.group(2).strip()
+        toks = re.findall(r"\"([^\"]+)\"", args) if args.startswith("[") else args.split()
+        toks = [t for t in toks if not t.startswith("--")]
+        if m.group(1).upper() in ("COPY", "ADD"):
+            if re.search(r"--from=", args):
+                continue
+            for t in toks[:-1]:
+                t = os.path.normpath(t).replace(os.sep, "/").strip("/")
+                if t not in ("", ".") and not t.startswith("..") and any(p.startswith(pre + t + "/") for p in idx.files):
+                    cands.add(t)
         else:
-            facts.add("boundary_hint", DET, _ev(rel, lines, line), context=ctx, infra=infra or ctx is None, **common)
-        for k, v in sorted(env.items(), key=lambda kv: str(kv[0])):
-            if PASSWORD_KEY_RX.search(str(k)) and v not in (None, "") and _is_literal_secret(v):
-                facts.add("weakness", DET, _ev(rel, lines, _line(lines, r"\b" + re.escape(str(k)) + r"\b", line - 1, line)), file=rel, weakness_kind="plaintext_credentials", name=f"{k} set in compose service '{name}'")
-    for name in names:
-        if name not in info:
+            for t in toks:
+                t = os.path.normpath(t.split("=")[-1]).replace(os.sep, "/").lstrip("./")
+                if "/" in t and (pre + t) in idx.files:
+                    cands.add(os.path.dirname(t))
+    if len(cands) != 1:
+        return None
+    return os.path.normpath(pre + cands.pop()).replace(os.sep, "/")
+
+
+def _proxy_conf_targets(idx, base, svc, root_dir, names):
+    """Service hosts named by a reverse proxy's configuration files (bind-mounted or in its build
+    context): [(host, rel path, line)]."""
+    paths = []
+    for v in svc.get("volumes") or []:
+        src = v.get("source") if isinstance(v, dict) and v.get("type") == "bind" else str(v).split(":")[0] if isinstance(v, str) else None
+        if src and src.startswith((".", "/")) and not src.startswith("/var/run"):
+            paths.append(os.path.normpath(os.path.join(base, src)).replace(os.sep, "/"))
+    if root_dir:
+        paths.append(root_dir)
+    files = []
+    for pth in paths:
+        full = _inside(idx, pth) if pth not in ("", ".") else None
+        if not full:
             continue
-        targets = []
-        for k, v in sorted(info[name]["env"].items(), key=lambda kv: str(kv[0])):
-            targets += [(h, str(k)) for h in _link_hosts(v, [n for n in names if n != name])]
-        svc = services[name]
-        deps = svc.get("depends_on") or []
-        deps = list(deps) if isinstance(deps, (list, dict)) else []
-        seen = set()
-        for h, key in targets:
-            if h not in seen:
-                seen.add(h)
-                facts.add("declared_link", DET, _ev(rel, lines, _line(lines, r"\b" + re.escape(key) + r"\b", info[name]["line"] - 1, info[name]["line"])), file=rel, source_service=name, target_host=h, via=key)
+        if os.path.isfile(full):
+            files.append(pth)
+        elif os.path.isdir(full):
+            for dp, dns, fns in os.walk(full):
+                dns[:] = sorted(d for d in dns if not d.startswith("."))
+                rd = os.path.relpath(dp, idx.root).replace(os.sep, "/")
+                files += [f"{rd}/{f}" for f in sorted(fns) if re.search(r"(\.conf|\.template|\.cfg|\.ya?ml|Caddyfile)$", f)]
+                if rd.count("/") - pth.count("/") >= 1:
+                    dns[:] = []
+    out = []
+    for rel in sorted(set(files))[:40]:
+        try:
+            if os.path.getsize(os.path.join(idx.root, rel)) > 200_000:
+                continue
+            text = open(os.path.join(idx.root, rel), encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        for i, l in enumerate(text.splitlines(), 1):
+            if l.lstrip().startswith("#") or not PROXY_CONF_LINE_RX.search(l):
+                continue
+            for h in _link_hosts(l, names):
+                out.append((h, rel, i, text.splitlines() or [""]))
+    return out
+
+
+def _compose_project(idx, facts, files):
+    """All compose files of one directory form one deployment project (base, override, overlays):
+    a service is the merge of its entries, so ports published only in an override, or a build declared
+    only in the base, apply to every entry of that service. Exposure covers published ports and
+    routing through a published reverse proxy (traefik / caddy-docker-proxy labels, nginx-proxy
+    VIRTUAL_HOST, or a proxy that depends_on, names in its environment, or proxies to the service)."""
+    parsed = []
+    for rel, text, lines in sorted(files, key=lambda f: _compose_rank(f[0])):
+        try:
+            doc = yaml.safe_load(text) or {}
+        except yaml.YAMLError:
+            facts.add("unresolved", DET, _ev(rel, lines, 1), file=rel, detail="compose file could not be parsed")
+            continue
+        services = doc.get("services") if isinstance(doc, dict) else None
+        if isinstance(services, dict):
+            parsed.append((rel, lines, doc, {str(k): v for k, v in services.items() if isinstance(v, dict)}))
+    if not parsed:
+        return
+    base = os.path.dirname(parsed[0][0])
+    names = sorted({n for _, _, _, svcs in parsed for n in svcs})
+    merged = {}
+    for rel, lines, _doc, svcs in parsed:
+        for n, svc in sorted(svcs.items()):
+            m = merged.setdefault(n, dict(build=None, image="", ports=[], labels={}, env={}, deps=[], svc=svc))
+            if svc.get("build") is not None and m["build"] is None:
+                m["build"] = svc["build"]; m["svc"] = svc
+            if svc.get("image") and not m["image"]:
+                m["image"] = str(svc["image"])
+                if m["build"] is None:
+                    m["svc"] = svc
+            m["ports"] += [(str(p), rel) for p in (svc.get("ports") or [])]
+            if svc.get("network_mode") == "host":
+                m["ports"].append(("network_mode: host", rel))
+            m["labels"].update(_labels(svc))
+            m["env"].update(_env(svc))
+            m["deps"] += [d for d in _deps(svc) if d not in m["deps"]]
+    for n in names:
+        m = merged[n]
+        m["root"], m["build_context"], m["dockerfile"] = _service_root(idx, base, m["build"])
+        m["tech"] = image_tech(m["image"]) if m["build"] is None else None
+        m["proxy"] = _proxy_kind(m["image"], _dockerfile_from(idx, m["dockerfile"]) if m["build"] is not None else "")
+        base_img = m["image"].split(":")[0].split("/")[-1].lower()
+        m["infra"] = (not m["tech"]) and m["build"] is None and any(base_img == k or base_img.startswith(k) for k in INFRA_IMAGES)
+        m["routed_by"] = _routed_by(m["labels"], m["env"])
+    # a shared build context with different Dockerfiles: narrow each to the code its Dockerfile builds
+    by_root = {}
+    for n in names:
+        if merged[n]["build"] is not None and not merged[n]["proxy"]:
+            by_root.setdefault(merged[n]["root"], []).append(n)
+    ambiguous = []
+    for root_dir, group in sorted(by_root.items()):
+        if len(group) < 2 or len({merged[n]["dockerfile"] for n in group}) < 2:
+            continue
+        for n in group:
+            r = _dockerfile_code_root(idx, merged[n]["build_context"], merged[n]["dockerfile"])
+            if r:
+                merged[n]["root"] = r
+        still = sorted(n for n in group if merged[n]["root"] == root_dir)
+        if len(still) > 1:
+            ambiguous.append((root_dir, still))
+    # reverse proxies and what they forward to
+    published = {n: bool(merged[n]["ports"]) for n in names}
+    targets = {}             # proxy -> {service: (how, rel, line, lines)}
+    for n in names:
+        m = merged[n]
+        if not m["proxy"] or m["proxy"] in ("traefik", "nginx-proxy") or (m["proxy"] == "caddy" and "docker-proxy" in m["image"].lower()):
+            continue
+        t = targets.setdefault(n, {})
+        for k, v in sorted(m["env"].items(), key=lambda kv: str(kv[0])):
+            for h in _link_hosts(v, [x for x in names if x != n]):
+                t.setdefault(h, ("environment " + str(k), None, None, None))
+        for d in m["deps"]:
+            if d in merged and not merged[d]["tech"]:
+                t.setdefault(d, ("depends_on", None, None, None))
+        for h, crel, cline, clines in _proxy_conf_targets(idx, base, m["svc"], m["build_context"], [x for x in names if x != n]):
+            t.setdefault(h, (f"proxy configuration {crel}", crel, cline, clines))
+    label_proxies = {}
+    for n in names:
+        m = merged[n]
+        kind = m["proxy"] if m["proxy"] in ("traefik", "nginx-proxy") else "caddy" if m["proxy"] == "caddy" and "docker-proxy" in m["image"].lower() else None
+        if kind and published[n]:
+            label_proxies.setdefault(kind, []).append(n)
+    via, unresolved_proxy = {n: [] for n in names}, []
+    for n in names:
+        for p, rel in merged[n]["ports"]:
+            msg = f"ports published in {rel}"
+            if msg not in via[n]:
+                via[n].append(msg)
+        rb = merged[n]["routed_by"]
+        if rb and label_proxies.get(rb) and not merged[n]["proxy"]:
+            via[n].append(f"routed by {rb} proxy '{label_proxies[rb][0]}' (labels)" if rb != "nginx-proxy" else f"routed by nginx-proxy '{label_proxies[rb][0]}' (VIRTUAL_HOST)")
+    for p in sorted(targets):
+        if not published[p]:
+            continue
+        if not targets[p]:
+            unresolved_proxy.append(p)
+        for tgt, (how, _r, _l, _ls) in sorted(targets[p].items()):
+            if tgt in via and not merged[tgt]["tech"]:
+                via[tgt].append(f"reverse proxy '{p}' forwards to it ({how})")
+    # emit per file, so every entry keeps its own evidence
+    linked = set()
+    for rel, lines, doc, svcs in parsed:
+        _compose_networks(facts, rel, lines, doc, svcs)
+        svc_start = _line(lines, r"^services\s*:") - 1
+        info = {}
+        for name in sorted(svcs):
+            svc, m = svcs[name], merged[name]
+            line = _line(lines, r"^\s{1,4}['\"]?" + re.escape(name) + r"['\"]?\s*:\s*(#.*)?$", svc_start)
+            info[name] = line
+            own_def = svc.get("build") is not None or bool(svc.get("image"))
+            exposed = bool(via[name])
+            common = dict(name=name, boundary_kind="container", source="compose", host=name, ports=[str(p) for p in (svc.get("ports") or [])], image=m["image"], exposed=exposed)
+            if exposed:
+                common["exposed_via"] = list(via[name])
+            elif unresolved_proxy and not m["tech"] and not m["infra"] and not m["proxy"]:
+                common["exposure_unresolved"] = True
+            if m["routed_by"]:
+                common["routed_by"] = m["routed_by"]
+            if m["tech"]:
+                if own_def:
+                    facts.add("store_access", DET, _ev(rel, lines, line), file=rel, technology=m["tech"], operation="service_definition", logical_name=name, host=name)
+                facts.add("boundary_hint", DET, _ev(rel, lines, line), holds_store=True, technology=m["tech"], context=None, **common)
+            else:
+                extra = {}
+                if m["build"] is not None:
+                    extra = dict(build_context=m["build_context"], dockerfile=m["dockerfile"])
+                if m["proxy"]:
+                    extra["proxy"] = m["proxy"]
+                facts.add("boundary_hint", DET, _ev(rel, lines, line), context=m["root"], infra=m["infra"] or m["root"] is None, **extra, **common)
+            for k, v in sorted(_env(svc).items(), key=lambda kv: str(kv[0])):
+                if PASSWORD_KEY_RX.search(str(k)) and v not in (None, "") and _is_literal_secret(v):
+                    facts.add("weakness", DET, _ev(rel, lines, _line(lines, r"\b" + re.escape(str(k)) + r"\b", line - 1, line)), file=rel, weakness_kind="plaintext_credentials", name=f"{k} set in compose service '{name}'")
+        for name in sorted(svcs):
+            seen = set()
+            for k, v in sorted(_env(svcs[name]).items(), key=lambda kv: str(kv[0])):
+                for h in _link_hosts(v, [x for x in names if x != name]):
+                    if h not in seen:
+                        seen.add(h)
+                        facts.add("declared_link", DET, _ev(rel, lines, _line(lines, r"\b" + re.escape(str(k)) + r"\b", info[name] - 1, info[name])), file=rel, source_service=name, target_host=h, via=str(k))
+            if name in targets:          # a reverse proxy forwards to the services it depends on / proxies to
+                for d in _deps(svcs[name]):
+                    if d in targets[name] and targets[name][d][0] == "depends_on" and d not in seen:
+                        seen.add(d)
+                        facts.add("declared_link", DET, _ev(rel, lines, _line(lines, r"^\s*-?\s*['\"]?" + re.escape(d) + r"['\"]?\s*:?\s*$", info[name], info[name])), file=rel, source_service=name, target_host=d, via="depends_on")
+            linked |= {(name, h) for h in seen}
+    for p in sorted(targets):
+        for tgt, (how, crel, cline, clines) in sorted(targets[p].items()):
+            if crel and (p, tgt) not in linked:
+                facts.add("declared_link", DET, _ev(crel, clines, cline), file=crel, source_service=p, target_host=tgt, via="proxy configuration")
+    for root_dir, group in ambiguous:
+        rel, lines = parsed[0][0], parsed[0][1]
+        facts.add("unresolved", DET, _ev(rel, lines, _line(lines, r"^\s{1,4}['\"]?" + re.escape(group[0]) + r"['\"]?\s*:", 0)), file=rel,
+                  detail=f"compose services {', '.join(group)} are built from the same directory '{root_dir}' with different Dockerfiles; code under it cannot be attributed to one service")
 
 
 def _compose_networks(facts, rel, lines, doc, services):
@@ -294,11 +562,14 @@ def _terraform(idx, facts, rel):
             e = (eng.group(1) if eng else "").lower()
             tech = "postgres" if "postgres" in e else "mysql" if ("mysql" in e or "maria" in e or "aurora" == e) else "mssql" if "sqlserver" in e else "sql"
         enc = "unknown"
-        em = re.search(r"\b(storage_encrypted|encrypted|at_rest_encryption_enabled|server_side_encryption_enabled|enable_https_traffic_only)\s*=\s*(true|false)", body)
+        em = re.search(r"\b(storage_encrypted|encrypted|at_rest_encryption_enabled|server_side_encryption_enabled)\s*=\s*(true|false)", body)
         if em:
             enc = "yes" if em.group(2) == "true" else "no"
         elif "server_side_encryption" in body or "kms_key" in body or "kms_master_key_id" in body:
             enc = "yes"
+        elif rtype in ALWAYS_ENCRYPTED_AT_REST:
+            enc = "yes"
+        cleartext = next((f"{rtype}.{rname} {why}" for rx, why in CLEARTEXT_TRANSPORT.get(rtype, ()) if re.search(rx, body)), None)
         pub = bool(re.search(r"\bpublicly_accessible\s*=\s*true", body) or re.search(r"\bacl\s*=\s*\"public-read", body) or re.search(r"authorized_networks[^}]*0\.0\.0\.0/0", body, re.S))
         ident = re.search(r"\b(?:identifier|bucket|name|cluster_identifier|cluster_id|replication_group_id)\s*=\s*\"([^\"$]+)\"", body)
         logical = ident.group(1) if ident else rname
@@ -307,3 +578,5 @@ def _terraform(idx, facts, rel):
             facts.add("weakness", DET, _ev(rel, lines, start), file=rel, weakness_kind="public_data_store", name=f"{rtype}.{rname} is publicly accessible")
         if enc == "no":
             facts.add("weakness", DET, _ev(rel, lines, start), file=rel, weakness_kind="unencrypted_data_store", name=f"{rtype}.{rname} has encryption at rest disabled")
+        if cleartext:
+            facts.add("weakness", DET, _ev(rel, lines, start), file=rel, weakness_kind="unencrypted_transport", name=cleartext)
