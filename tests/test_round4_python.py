@@ -19,7 +19,13 @@ def controls(ir):
 
 
 def unauth(ir):
-    return sorted(w["name"].split(" on ", 1)[1] for w in ir["weaknesses"] if w["kind"] == "unauthenticated_entry_point")
+    """Routes with no unconditional authentication (a conditionally registered guard is never credited)."""
+    out = []
+    for w in ir["weaknesses"]:
+        if w["kind"] == "unauthenticated_entry_point":
+            n = w["name"]
+            out.append(n.split(" on ", 1)[1] if n.startswith("no authentication") else n.split(" depends on ", 1)[0].replace("authentication on ", ""))
+    return sorted(out)
 
 
 # ---------------------------------------------------------------- consistency#2, python#3: Flask request hooks
@@ -50,7 +56,7 @@ def test_flask_before_request_forms_and_non_auth_hooks():
     assert "authn" not in kinds["POST /csrf/transfer"]        # CSRF token check with abort(403)
     assert kinds["GET /ipblock/public"] == []                 # address block list; "Unauthorized" only in a docstring
     assert kinds["GET /optional/public"] == []                # verify_jwt_in_request(optional=True)
-    assert unauth(ir) == ["GET /ipblock/public", "GET /optional/public", "POST /csrf/transfer"]
+    assert unauth(ir) == ["GET /exempt/secret", "GET /ipblock/public", "GET /optional/public", "POST /csrf/transfer", "POST /exempt/login"]   # an allow-list guard is conditional, so never credited
     for route in ("POST /exempt/login", "GET /exempt/secret"):    # request.endpoint allow-list
         assert [(k, cond) for k, _n, cond in c[route]] == [("authn", True)]
 
@@ -147,7 +153,7 @@ def test_include_router_dependencies_reach_module_referenced_routers():
     facts, ir = analyze(fx("fastapi_include_dotted"))[1], model(fx("fastapi_include_dotted"))
     c = controls(ir)
     for route in ("GET /accounts", "PATCH /accounts/{aid}"):
-        assert c[route] == [("authn", "Depends(get_current_user)", False)], route
+        assert c[route] == [("authn", "get_current_user", False)], route
     assert c["GET /health"] == []
     assert [len(x["applies_to"]) for x in ir["controls"]] == [2]
     assert not [w for w in unauth(ir) if "/accounts" in w]
@@ -327,7 +333,7 @@ def test_drf_defaults_apply_to_drf_views_only_and_view_permissions_replace_them(
     assert c["GET /openfn"] == [] and "ANY /openfn" not in c                       # @api_view(["GET"]) @permission_classes([AllowAny])
     assert c["POST /adminfn"] == [("authz", "IsAdminUser", False)]
     assert c["GET /nobody"] == [] and c["GET /feed"] == []
-    assert c["GET /api/orders"] == [("authn", "DEFAULT_PERMISSION_CLASSES:IsAuthenticated", False)]
+    assert c["GET /api/orders"] == [("authn", "IsAuthenticated", False)]
     assert r["POST /api/orders/{pk}/ship"][2] == ["S3"]
 
 

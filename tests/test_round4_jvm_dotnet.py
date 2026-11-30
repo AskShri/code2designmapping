@@ -23,7 +23,7 @@ def flows(ir):
 def controls(ir, route):
     ctl = {c["id"]: c for c in ir["controls"]}
     e = next(e for e in ir["entry_points"] if f"{e['method']} {e['path']}" == route)
-    return [(ctl[c]["kind"], ctl[c]["name"]) for c in e["controls"]]
+    return [(ctl[c]["kind"], ctl[c]["name"] + (f"({ctl[c]['detail']})" if ctl[c].get("detail") else "")) for c in e["controls"]]
 
 
 # ---------------------------------------------------------------- Java
@@ -74,7 +74,7 @@ def test_spring_interface_routes_use_the_implementation():                 # go-
     assert not any("OrderController" in (s, t) for s, t, _p in fl)
     r = by_route(ir)
     for route in ("GET /api/orders/{id}", "POST /api/orders"):
-        assert ("authz", "@PreAuthorize") in controls(ir, route)
+        assert ("authz", "PreAuthorize") in controls(ir, route)
         assert "Postgres: orders" in r[route][2]
     assert not any("/api/orders" in w for w in unauthenticated(ir))
     # @Query / @Modifying decide read or write before the method name
@@ -90,8 +90,8 @@ def test_jaxrs_resources():                                                # go-
     ir = model(fx("jaxrs"))
     r = by_route(ir)
     assert set(r) == {"GET /api/items", "GET /api/items/{id}", "POST /api/items", "DELETE /api/items/{id}"}
-    assert ("authz", "@RolesAllowed") in controls(ir, "POST /api/items")
-    assert ("authz", "@RolesAllowed") in controls(ir, "DELETE /api/items/{id}")
+    assert ("authz", "RolesAllowed") in controls(ir, "POST /api/items")
+    assert ("authz", "RolesAllowed") in controls(ir, "DELETE /api/items/{id}")
     assert r["GET /api/items"][1] == [] and r["GET /api/items/{id}"][1] == []
     assert [s["name"] for s in ir["stores"]] == ["SQL database: items"]
     fl = flows(ir)
@@ -200,7 +200,7 @@ def test_aspnet_authorize_roles_and_policies_are_authz():                  # go-
     post = controls(ir, "POST /api/Customers")
     assert [n for k, n in post if k == "authz" and "Admin" in n] and [n for k, n in post if k == "authz" and "CanWrite" in n]
     assert [n for k, n in controls(ir, "DELETE /admin/cache") if "AdminPolicy" in n] == ["RequireAuthorization(AdminPolicy)"]
-    assert controls(ir, "GET /api/Profile") == [("authn", "[Authorize]")]
+    assert controls(ir, "GET /api/Profile") == [("authn", "Authorize")]
     assert controls(ir, "GET /me") == [("authn", "RequireAuthorization")]
 
 

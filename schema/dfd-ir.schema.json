@@ -860,6 +860,14 @@
             "provided_by": {
               "type": "string",
               "description": "Third-party package that implements the control, when a recognizer maps it"
+            },
+            "syntax": {
+              "type": "string",
+              "description": "The control as written in source (@PreAuthorize, [Authorize(Roles = ...)], Depends(x)); name holds the bare identifier"
+            },
+            "detail": {
+              "type": "string",
+              "description": "The control's argument that changes what it enforces (a role, policy or scope); part of its identity"
             }
           }
         }
@@ -1168,7 +1176,7 @@
               "then": {
                 "properties": {
                   "cwe": {
-                    "const": "CWE-284"
+                    "const": "CWE-668"
                   },
                   "severity": {
                     "const": "high"
@@ -1190,7 +1198,7 @@
               "then": {
                 "properties": {
                   "cwe": {
-                    "const": "CWE-311"
+                    "const": "CWE-312"
                   },
                   "severity": {
                     "const": "medium"

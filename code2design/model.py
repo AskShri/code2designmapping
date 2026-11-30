@@ -93,6 +93,7 @@ _CONTROL_WRAPPERS = (
     re.compile(r"^\[([A-Za-z_][\w.]*)(?:\((?P<detail>.*)\))?\]$", re.S),
     re.compile(r"^Depends\(\s*([A-Za-z_][\w.]*)\s*(?:\(\s*\))?\)$"),
     re.compile(r"^(?:before_request|before_app_request|DEFAULT_PERMISSION_CLASSES|DEFAULT_AUTHENTICATION_CLASSES):([A-Za-z_][\w.]*)$"),
+    re.compile(r"^((?:RequireAuthorization|Authorize|PreAuthorize|PostAuthorize|Secured|RolesAllowed|HasPermission|Roles))\((?P<detail>.+)\)$", re.S),
 )
 
 

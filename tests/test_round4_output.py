@@ -33,7 +33,7 @@ def test_diff_does_not_report_back_references_to_added_or_removed_elements():
     base = ir_of(fx("rename_route", "base"), "rename-fixture")
     head = ir_of(fx("rename_route", "head"), "rename-fixture")
     text = markdown(base, head)
-    assert "### New (4)" in text and "### Removed (4)" in text
+    assert "### New (5)" in text and "### Removed (5)" in text   # entry point, handler, two flows, its request schema
     new, removed = text.split("### New")[1].split("### Removed")[0], text.split("### Removed")[1].split("### Changed")[0]
     assert "Entry point: POST /send-verification-email" in new and "Process: POST /send-verification-email handler" in new
     assert "Entry point: POST /verification-email" in removed and "Process: POST /verification-email handler" in removed
@@ -339,7 +339,7 @@ def test_override_value_normalisation_robustness4():
     st = next(s for s in ir["stores"] if s["name"] == "Postgres: orders")
     assert st["encryption_at_rest"] == "yes" and st["data_classes"] == ["financial", "pii"]
     assert "encryption at rest: yes" in View(ir).stride() and "True" not in View(ir).stride()
-    fl = next(f for f in ir["flows"] if f["id"] == "flow:vaxtqsn36b")
+    fl = next(f for f in ir["flows"] if f["id"] == "flow:s5cidneqje")
     assert fl["encryption"] == "unknown" and fl["authentication"] == "unknown"
     gaps = " ".join(g["detail"] for g in ir["gaps"])
     assert "'TLS 1.3'" in gaps and "'mTLS'" in gaps and "'pci'" in gaps and "'P, o, s" not in gaps

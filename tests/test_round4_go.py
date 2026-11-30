@@ -67,7 +67,9 @@ def test_echo_multiline_group_jwt_with_skipper_is_conditional():
     c = controls(ir)
     assert c["POST /api/articles"] == c["GET /api/articles"] == [("authn", "echojwt.WithConfig", True)]
     assert c["GET /api/admin/stats"] == [("authn", "echojwt.JWT", False)]
-    assert cwe306(ir) == []
+    # a conditionally registered guard is never credited: those routes carry a conditional CWE-306 note
+    assert cwe306(ir) == ["authentication on GET /api/articles depends on a conditionally registered control (echojwt.WithConfig)",
+                          "authentication on POST /api/articles depends on a conditionally registered control (echojwt.WithConfig)"]
 
 
 def test_chi_with_route_group_closures_braces_and_named_route():

@@ -16,9 +16,9 @@ the same few facts and the same code path.
 | `app` | file | framework | A framework bootstrap |
 | `listener` | file, port, tls | | A server listen call; `tls` when the listener itself terminates TLS |
 | `router` | file, local, own_prefix, root | | A router object: an app, Express `Router`, Flask `Blueprint`, FastAPI `APIRouter`, gin group, controller class. `root` marks objects that serve without being mounted |
-| `router_mount` | file, parent, prefix, child_file, child_local | conditional | `parent --prefix--> child`. `child_local` null means "the router(s) that file exports" |
+| `router_mount` | file, parent, prefix, child_file, child_local | conditional, order | `parent --prefix--> child`. `child_local` null means "the router(s) that file exports" |
 | `global_prefix` | file, prefix | | A prefix applied to every route of the service (Nest `app.setGlobalPrefix`) |
-| `entry_point` | file, protocol, method, path, router | handler_span, handler_file, handler_symbol, handler_ref, handler_scope, handler_class, route_controls, payload_types, anonymous, router_file | A route, RPC service, consumer or task. Exactly one way of naming the handler is set |
+| `entry_point` | file, protocol, method, path, router | handler_span, handler_file, handler_symbol, handler_ref, handler_scope, handler_class, route_controls, payload_types, anonymous, router_file, order | A route, RPC service, consumer or task. Exactly one way of naming the handler is set |
 | `control` | file, control_kind, name, scope | router, router_file, ordered, path_prefix, conditional, routes, router_names, handler_file, handler_symbol, detail, syntax, pos, except_routes | A security control and where it is registered (see scopes below) |
 | `call_edge` | file, line, target_file, target_symbol | | A call the call graph cannot see syntactically: FastAPI `Depends`, Spring `@ModelAttribute` |
 | `store_access` | file, technology, operation | logical_name, method, package, encryption_at_rest, iac, host, public | `read`, `write`, `unknown`, or the non-usage kinds `client_init`, `model_definition`, `service_definition` |
@@ -29,6 +29,7 @@ the same few facts and the same code path.
 | `boundary_hint` | name, boundary_kind, source | context, host, exposed, holds_store, technology, infra, env_hosts, ports, image, members | A deployment unit from compose, Kubernetes, Dockerfile or Terraform |
 | `service_host` | host, file | selector | A hostname a deployment descriptor defines |
 | `declared_link` | file, source_service, target_host | via | An environment variable of one service naming another service's host |
+| `auth_strategy` | file, strategy, provider | verify_span, token_host | A login strategy (passport.use) and the identity provider it trusts; the verify callback runs during login, so it joins that route's reach |
 | `unresolved` | file, detail | | Something a detector saw but could not resolve; becomes a gap |
 
 Control names use one notation in every language: the bare identifier (`PreAuthorize`, `Authorize`, `require_auth`). `FactStore.add` rewrites the source forms `@X`, `[X]`, `[X(args)]`, `Depends(x)`, `before_request:x` and `DEFAULT_PERMISSION_CLASSES:X` and keeps the original in `syntax`. A policy argument (`hasRole('ADMIN')`, `Roles = "Admin"`) goes to `detail`, which is part of the control's identity, so different policies are different controls.
