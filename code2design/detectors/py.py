@@ -30,6 +30,8 @@ SESSION_RX = re.compile(r"(^|\.)(session|db_session|sess|async_session|db\.sessi
 SESSION_WRITE = {"add", "add_all", "delete", "merge", "bulk_save_objects", "bulk_insert_mappings", "bulk_update_mappings"}
 SESSION_READ = {"get", "query", "scalar", "scalars", "first_or_404", "get_or_404", "one_or_404", "paginate", "get_one"}
 SESSION_EXEC = {"execute", "exec"}
+SESSION_TYPES = {"Session", "AsyncSession", "scoped_session", "async_scoped_session"}
+SESSION_CTOR = r"(?:await\s+)?(?:[\w.]+\.)?(?:\w*[Ss]ession(?:Local|_?[Ff]actory|[Mm]aker)?\w*)\("
 SEGMENT_TECH = {"elasticsearch": "elasticsearch", "es": "elasticsearch", "opensearch": "elasticsearch", "redis": "redis", "redis_client": "redis", "mongo": "mongodb", "memcache": "memcached", "s3": "s3"}
 DB_URL_TECH = [("postgres", "postgres"), ("mysql", "mysql"), ("mariadb", "mysql"), ("sqlite", "sqlite"), ("mssql", "mssql"), ("oracle", "sql"), ("mongodb", "mongodb")]
 STRING_RX = r"[rbfu]{0,2}(?:'''|\"\"\"|'|\")"
@@ -452,6 +454,7 @@ class _PyFile:
         self.routers = {}       # local -> True (declared in this file)
         self.env_of_var = {}
         self.func_cache = {}
+        self.session_cache = {}
 
     def ev(self, node, end=None):
         return _ev(self.sf, self.sf.line(node), end)
@@ -1115,6 +1118,48 @@ class _PyFile:
                 return [x for x in re.findall(r"\b([A-Z]\w*)\b", m.group(1)) if x in self.repo.models]
         return []
 
+    def _is_session(self, node, recv):
+        """An SQLAlchemy/SQLModel session receiver: a session-like name (SESSION_RX); a local name
+        annotated Session/AsyncSession (directly or through an Annotated[..., Depends()] alias),
+        assigned from a session factory (SessionLocal(), Session(engine), async_session()) or bound
+        by `with <factory>() as name`; or `self.<attr>` set from such a name or factory in its class."""
+        if SESSION_RX.search(recv):
+            return True
+        m = re.match(r"^(?:(self)\.)?(\w+)$", recv)
+        if not m:
+            return False
+        scope = self._enclosing_class(node) if m.group(1) else self._enclosing(node)
+        key = (scope.start_byte if scope is not None else -1, recv)
+        if key not in self.session_cache:
+            if m.group(1):
+                ctext = self.sf.node_text(scope) if scope is not None else ""
+                src = re.search(r"\bself\." + m.group(2) + r"\s*(?::[^=\n]+)?=\s*(\w+)\s*$", ctext, re.M)
+                ok = bool(re.search(r"\bself\." + m.group(2) + r"\s*(?::[^=\n]+)?=\s*" + SESSION_CTOR, ctext)) or \
+                    bool(re.search(r"^\s*" + m.group(2) + r"\s*:\s*(?:Annotated\[\s*)?(?:[\w.]+\.)?(" + "|".join(SESSION_TYPES) + r")\b", ctext, re.M)) or \
+                    bool(src and self._session_text(ctext, ctext, src.group(1)))
+            else:
+                body, params = self._fn_text(node)
+                ok = self._session_text(body, params, m.group(2)) or self._session_text(
+                    "\n".join(l for l in self.sf.text.splitlines() if l[:1] not in (" ", "\t")), "", m.group(2))
+            self.session_cache[key] = ok
+        return self.session_cache[key]
+
+    def _enclosing_class(self, node):
+        p = node.parent
+        while p is not None and p.type != "class_definition":
+            p = p.parent
+        return p
+
+    def _session_text(self, body, params, name):
+        """`name` is a session in this code: annotated with a session type, or bound from a factory."""
+        v = re.escape(name)
+        for pm in re.finditer(r"\b" + v + r"\s*:\s*(?:Annotated\[\s*)?([\w.]+)", params):
+            t = pm.group(1).split(".")[-1]
+            if t in SESSION_TYPES or (t in self.repo.dep_alias and self.repo.dep_alias[t][1] in SESSION_TYPES):
+                return True
+        return bool(re.search(r"^[ \t]*" + v + r"\s*(?::[^=\n]+)?=\s*" + SESSION_CTOR, body, re.M) or
+                    re.search(r"\bwith\s+" + SESSION_CTOR + r"[^\n]*?\)(?:\.begin\(\))?\s+as\s+" + v + r"\b", body))
+
     def _emit_store(self, node, tech, operation, logical, method):
         self.facts.add("store_access", DET, self.ev(node), file=self.sf.path, technology=tech, operation=operation, logical_name=logical, method=method)
 
@@ -1297,7 +1342,8 @@ class _PyFile:
         if op is None:
             return
         # (a) SQLAlchemy-style sessions
-        if SESSION_RX.search(recv) and (op in SESSION_WRITE or op in SESSION_READ or op in SESSION_EXEC):
+        session_recv = self._is_session(n, recv)
+        if session_recv and (op in SESSION_WRITE or op in SESSION_READ or op in SESSION_EXEC):
             models = self._models_for_args(n, argtext)
             if op in SESSION_EXEC:
                 raw = argtext
@@ -1315,6 +1361,10 @@ class _PyFile:
                 operation = "write" if op in SESSION_WRITE else "read"
             for mdl in models or [None]:
                 self._emit_store(n, repo.models[mdl][4] == "mongodb" and "mongodb" or repo.tech if mdl else repo.tech, operation, repo.models[mdl][0] if mdl else None, op)
+            return
+        # methods on the result of a session call (.filter/.first/.all/.scalars) are not accesses:
+        # the session call is, and it was recorded above
+        if any(parts[i] in SESSION_READ | SESSION_EXEC | SESSION_WRITE and self._is_session(n, ".".join(parts[:i])) for i in range(1, len(parts) - 1)):
             return
         # (b) Model.query / Model.objects / Model.select() chains and db.first_or_404(select(Model))
         if parts[0] in repo.models and len(parts) >= 2:
@@ -1337,9 +1387,10 @@ class _PyFile:
             return
         # (d) raw drivers and typed clients
         generic = parts[0] in ("db", "cursor", "cur", "conn", "connection", "redis_client", "r", "rdb", "cache", "client", "collection", "mongo", "pool", "engine", "table", "bucket", "vector_store", "vectorstore", "store", "retriever")
-        if root in SQL_EXPR_HELPERS or (op in SQL_STATEMENT_BUILDERS and (sf.bindings.get(root, "").split(":")[0].startswith(("sqlalchemy", "sqlmodel")) or root in ("db", "sa", "sqlalchemy"))):
+        sa_root = sf.bindings.get(root, "").split(":")[0].startswith(("sqlalchemy", "sqlmodel")) or root in ("db", "sa", "sqlalchemy")
+        if root in SQL_EXPR_HELPERS or (sa_root and any(p in SQL_STATEMENT_BUILDERS for p in members)):
             return                  # statement construction, not an access: the session call that runs it is
-        if (root in self.local_store or (generic and (self.store_techs() or self.local_store))) and members and not SESSION_RX.search(recv):
+        if (root in self.local_store or (generic and (self.store_techs() or self.local_store))) and members and not session_recv:
             if op in ("fetchone", "fetchall", "fetchmany", "commit", "rollback", "close", "cursor", "connect", "ping", "pipeline"):
                 return
             if _receiver_is_call(n) and (parts[-2] in ("execute", "executemany") or any(SESSION_RX.search(".".join(parts[:k])) for k in range(1, len(parts) - 1))):

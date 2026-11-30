@@ -224,3 +224,25 @@ def test_inherited_model_fields_carry_pii_to_the_store():
     assert store["data_classes"] == ["credential", "pii"]
     assert store["id"] in next(a for a in ir["assets"] if a["name"] == "Personal data (PII)")["held_by"]
     assert any("pii" in f.get("payload", {}).get("data_classes", []) for f in ir["flows"] if f["source"] == store["id"])
+
+
+# ---------------------------------------------------------------- python#11: sessions named db, result chains, db.func
+def _acc_routes(path):
+    _idx, facts, _cg, ir = analyze(path)
+    names = {n["id"]: n["name"] for k in ("processes", "entities", "stores") for n in ir[k]}
+    eps = {f"{e['method']} {e['path']}": sorted(names[x] for x in e["reaches"] if x.startswith("store:")) for e in ir["entry_points"]}
+    return eps, [f for f in facts.by_kind("store_access") if f["operation"] in ("read", "write")], ir
+
+
+def test_sqlalchemy_session_named_db_and_result_chains():
+    eps, acc, ir = _acc_routes(fx("fastapi_db_session"))
+    assert all(f["logical_name"] for f in acc)
+    assert "Postgres (table unresolved)" not in _store_names(ir)
+    assert eps["GET /users/{user_id}"] == ["Postgres: users"] and eps["POST /items"] == ["Postgres: items"]
+    assert eps["DELETE /items/{item_id}"] == ["Postgres: items"] and eps["GET /stats"] == ["Postgres: users"]
+    assert {(f["method"], f["operation"], f["logical_name"]) for f in acc} == {
+        ("query", "read", "users"), ("add", "write", "items"), ("get", "read", "items"), ("delete", "write", "items"), ("execute", "write", "items"), ("scalars", "read", "users")}
+    assert not [g for g in ir["gaps"] if "declared but no code access" in g["detail"]]
+    eps, acc, ir = _acc_routes(fx("flask_db_session"))
+    assert {(f["method"], f["operation"], f["logical_name"]) for f in acc} == {("scalars", "read", "users"), ("scalar", "read", "users"), ("execute", "write", "users")}
+    assert eps == {"GET /users": ["Postgres: users"], "GET /count": ["Postgres: users"], "DELETE /users": ["Postgres: users"]}
