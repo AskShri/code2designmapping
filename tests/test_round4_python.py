@@ -269,3 +269,16 @@ def test_http_clients_bound_by_with_and_base_url():
     assert ir["stores"] == []
     assert not [f for f in facts.by_kind("store_access") if f.get("method") == "get"]
     assert {"prices.example.com", "geo.example.net", "rates.example.com", "fx.example.org", "control.example.org"} <= {f["host"] for f in facts.by_kind("outbound_call")}
+
+
+# ---------------------------------------------------------------- python#10: clients created in another module, boto3 service names
+def test_store_and_sdk_clients_imported_from_another_module():
+    ir = model(fx("clients_cross"))
+    r = by_route(ir)
+    assert r["GET /cart/{uid}"][2] == ["Redis: cart:*"] and r["GET /products"][2] == ["MongoDB: products"]
+    assert r["POST /enqueue"][2] == ["SQS"] and r["POST /mail"][2] == ["AWS SES"]
+    assert [e["name"] for e in ir["entities"] if "AWS" in e["name"]] == ["AWS SES"]
+    single = model(fx("clients_single"))
+    rs = by_route(single)
+    assert rs["GET /products"][2] == ["MongoDB: products"] and rs["POST /mail"][2] == ["AWS SES"]
+    assert "AWS SDK" not in {e["name"] for e in single["entities"]}

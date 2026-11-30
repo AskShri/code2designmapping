@@ -461,6 +461,19 @@ def run(idx, facts):
                 for fld in fields:
                     if is_secret_name(fld["name"]):
                         facts.add("config_value", DET, _ev(sf, start), file=f, name=fld["name"], data_class="secret")
+    # client objects created in one module and imported by another (from app.clients import r)
+    repo.client_aliases = {}
+    for _round in (0, 1):
+        for sf in repo.files:
+            pf = _PyFile(idx, sf, facts, repo)
+            bound = set(pf.local_store) | set(pf.local_sdk)
+            pf._aliases()
+            for nm, t in pf.local_store.items():
+                if nm not in bound and "." not in nm:
+                    repo.client_aliases[(sf.path, nm)] = ("store", t, (pf.mongo_level[nm], pf.mongo_coll.get(nm)) if nm in pf.mongo_level else None)
+            for nm, pkg in pf.local_sdk.items():
+                if nm not in bound and "." not in nm:
+                    repo.client_aliases[(sf.path, nm)] = ("sdk", pkg, pf.sdk_service.get(nm))
     for sf in repo.files:
         _PyFile(idx, sf, facts, repo).run()
 
@@ -480,6 +493,22 @@ class _PyFile:
         self.local_sdk = {nm: s for nm, spec in sf.bindings.items() for s in SDK_PKGS if spec.split(":")[0] == s or spec.split(":")[0].startswith(s + ".")}
         self.local_http = {nm for nm, spec in sf.bindings.items() if spec.split(":")[0] in HTTP_CLIENT_PKGS}
         self.http_base = {}
+        self.sdk_service = {}   # local -> "AWS SES" for boto3.client("ses") aliases
+        aliases = getattr(repo, "client_aliases", {})
+        for nm, spec in sorted(sf.bindings.items()):        # client objects created in another module of the repository
+            if nm in self.local_store or nm in self.local_sdk or not aliases:
+                continue
+            f, sym = idx.resolve_symbol(sf, spec)
+            targets = [(nm, aliases.get((f, sym)))] if sym else [(nm + "." + a, v) for (af, a), v in sorted(aliases.items()) if af == f]
+            for local, hit in targets:
+                if hit and hit[0] == "store":
+                    self.local_store[local] = hit[1]
+                    if hit[2] is not None:
+                        self.mongo_level[local], self.mongo_coll[local] = hit[2]
+                elif hit:
+                    self.local_sdk[local] = hit[1]
+                    if hit[2]:
+                        self.sdk_service[local] = hit[2]
         self.routers = {}       # local -> True (declared in this file)
         self.env_of_var = {}
         self.func_cache = {}
@@ -636,6 +665,8 @@ class _PyFile:
             if hit and hit[1] != "sql":
                 facts.add("store_access", DET, _ev(sf, line), file=sf.path, technology=hit[1], operation="client_init", package=hit[0])
             sdk = next((s for s in sorted(SDK_PKGS, key=len, reverse=True) if base == s or base.startswith(s + ".")), None)
+            if sdk in ("boto3", "botocore") and re.search(r"\b(?:boto3|session)\.(?:client|resource)\(\s*(?:service_name\s*=\s*)?['\"][\w-]+['\"]", sf.text):
+                sdk = None          # the named clients built here (AWS SES, S3, ...) stand for the package; a generic "AWS SDK" would duplicate them
             if sdk:
                 name, host, kind = SDK_PKGS[sdk]
                 facts.add("outbound_call", DET, _ev(sf, line), file=sf.path, protocol="smtp" if "SMTP" in name else "https", operation="sdk_import", sdk_service=name, host=host, entity_kind=kind, package=sdk)
@@ -648,7 +679,10 @@ class _PyFile:
                 self._call(n)
 
     # ------------------------------------------------------------------ assignments: routers, aliases, env, secrets
-    def _assignments(self):
+    def _aliases(self):
+        self._assignments(emit=False)
+
+    def _assignments(self, emit=True):
         sf, facts, repo = self.sf, self.facts, self.repo
         nodes = []
         for n in walk(sf.tree.root_node):
@@ -669,6 +703,7 @@ class _PyFile:
                 # aliases come from constructors and factories, never from query or response results
                 factory = right.type == "attribute" or (right.type == "subscript" and right.child_by_field_name("value") is not None and right.child_by_field_name("value").type != "call") or last[:1].isupper() or last in ("connect", "cursor", "client", "resource", "from_url", "create_engine", "get_database", "get_collection", "get_default_database", "session", "Session", "sessionmaker", "pipeline", "pool", "create_pool", "AsyncClient")
                 bm = re.match(r"^(?:boto3|session)\.(?:client|resource)\(\s*['\"](s3|dynamodb|sqs)['\"]", rt)
+                sm = re.match(r"^(?:boto3|session)\.(?:client|resource)\(\s*['\"]([\w-]+)['\"]", rt)
                 if n.type != "assignment":
                     # `with X() as y`: only HTTP client sessions become aliases (a `with Session(engine) as session`
                     # ORM session is already handled by SESSION_RX and must not become a raw-driver store alias)
@@ -685,11 +720,15 @@ class _PyFile:
                         self._mongo_alias(lt, rt, right, root)
                 elif root in self.local_sdk and lt not in self.local_sdk and factory:
                     self.local_sdk[lt] = self.local_sdk[root]
+                    if sm:
+                        self.sdk_service[lt] = f"AWS {sm.group(1).upper()}"
+                    elif root in self.sdk_service:
+                        self.sdk_service[lt] = self.sdk_service[root]
                 elif root in self.local_http and factory and last in ("Session", "Client", "AsyncClient", "ClientSession"):
                     self.local_http.add(lt)
                     bu = re.search(r"\bbase_url\s*=\s*['\"](https?)://([A-Za-z0-9.-]+)", rt)
                     if bu: self.http_base[lt] = (bu.group(1), bu.group(2).lower())
-                if _pass:
+                if _pass or not emit:
                     continue
                 if re.search(r"(environ|getenv)", rt):
                     m = re.search(r"['\"]([A-Z0-9_]+)['\"]", rt)
@@ -1367,6 +1406,7 @@ class _PyFile:
         if root in self.local_sdk and members:
             sdk = self.local_sdk[root]
             name, host, kind = SDK_PKGS[sdk]
+            name = self.sdk_service.get(root, name)
             if sdk in ("boto3", "botocore") and members[0] in ("client", "resource") and nargs and nargs[0].type == "string":
                 svc = _lit(sf.node_text(nargs[0]))
                 if svc in ("s3", "dynamodb", "sqs"):
