@@ -108,9 +108,9 @@ Lessons:
 A YAML architecture model checked into git, evaluated by built-in and custom risk rules (written in Go), with DFD, data-asset diagram, JSON, Excel and PDF outputs and a risk-tracking section for accepted risks. Its vocabulary is the most complete of the open tools. Technical assets carry `type` (external-entity, process, datastore), `technology`, `size`, `machine` (physical, virtual, container, serverless), `encryption` (none, transparent, data-with-symmetric-shared-key, …), `internet`, `multi_tenant`, `data_assets_processed`, `data_assets_stored`, CIA ratings. Communication links carry `protocol`, `authentication` (none, credentials, session-id, token, client-certificate, two-factor), `authorization` (none, technical-user, end-user-identity-propagation), `data_assets_sent`, `data_assets_received`, and tags such as `vpn`, `ip_filtered`, `readonly`. Data assets carry `quantity`, `confidentiality` (public → strictly-confidential), `integrity`, `availability`, `origin`, `owner`.
 
 Lessons:
-* **Adopted.** Threagile's link attributes are what a rule engine needs and what reviewers ask first: "is this flow authenticated, and how?" Our flows gain `authentication` and `encryption` fields with Threagile-compatible values, derived from controls when a detector can tell and `unknown` otherwise. Stores gain `encryption_at_rest`.
+* **Adopted.** Threagile's link attributes are what a rule engine needs and what reviewers ask first: "is this flow authenticated, and how?" Our flows gain `authentication` and `encryption` fields with values modelled on Threagile's (mapping in standards.md), derived from controls when a detector can tell and `unknown` otherwise. Stores gain `encryption_at_rest`.
 * **Adopted.** Separate *data assets* from flows. Our `schemas` collection already plays this role; the STRIDE export now also lists per data class where it is processed and stored, Threagile-style.
-* **Adopted.** A Threagile YAML export, so teams already running its rules can point them at a generated model.
+* **Planned, not built.** A Threagile YAML export, so teams already running its rules can point them at a generated model. The value mapping it needs is in standards.md.
 * **Avoid.** CIA ratings and risk scores in the extracted model. They are human judgments; we leave them to overrides or the downstream tool.
 
 ### OWASP pytm
@@ -203,7 +203,7 @@ The following were applied to `design.md`, `schema/dfd-ir.schema.json` and the w
 | 1 | Evidence spans carry a `content_hash` of the referenced text; `verify` reports elements whose code changed even when the lines still resolve. | vibeX anchored claims, StrideGPT manifests |
 | 2 | Flows gain `authentication` (none, credentials, session_id, token, client_certificate, two_factor, unknown) and `encryption` (tls, none, unknown); stores gain `encryption_at_rest` (yes, no, unknown). Unknowns are listed as questions in the report. | Threagile, pytm, FlowStrider |
 | 3 | New `weaknesses` collection for negative findings a detector can prove (plaintext credentials, missing TLS, unauthenticated entry point, secret in env read at import). | Code2DFD extractors (`plaintext_credentials`, `ssl`, `http_security`) |
-| 4 | OTM and Threagile YAML added as exports; OTM `code` representations carry our evidence. | OTM spec, StartLeft, IriusRisk |
+| 4 | OTM added as an export (Threagile YAML planned); OTM `code` representations carry our evidence. | OTM spec, StartLeft, IriusRisk |
 | 5 | Semgrep/CodeQL rule packs as a fact source in Phase 2 instead of hand-writing every sink. Declarative YAML recognizers for teams. | Structurizr component finder, Joern/Semgrep/CodeQL |
 | 6 | PR mode caches the base IR by commit; incremental re-analysis of changed files. | CodeBoarding incremental mode |
 | 7 | Collapsed nodes are rendered as "expandable" with a count rather than hidden. | CodeBoarding |

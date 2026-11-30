@@ -72,11 +72,11 @@ def test_otm_and_sarif_exports(tmp_path):
     otm = to_otm(ir)
     ids = {c["id"] for c in otm["components"]}
     assert all(f["source"] in ids and f["destination"] in ids for f in otm["dataflows"])
-    assert {t["id"] for t in otm["threats"]} == {w["id"] for w in ir["weaknesses"]}
+    assert {t["id"] for t in otm["threats"] if not t["id"].startswith("stride:")} == {w["id"] for w in ir["weaknesses"]}
     otm_schema = os.environ.get("OTM_SCHEMA", "/home/user/iriusrisk/openthreatmodel/otm_schema.json")
     if os.path.exists(otm_schema):
         jsonschema.Draft7Validator(json.load(open(otm_schema))).validate(otm)
-    sarif = to_sarif(ir)
+    sarif = to_sarif(ir, include_review=True)
     assert sarif["version"] == "2.1.0"
     res = sarif["runs"][0]["results"]
     assert len(res) == len(ir["weaknesses"]) and all(r["ruleId"].startswith("c2d/") for r in res)

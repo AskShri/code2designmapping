@@ -1,0 +1,10 @@
+# none of these crash, but each writes a schema-invalid IR and reports no gap
+set_attribute:
+  - {target: "Postgres: orders", encryption_at_rest: yes, author: a}          # unquoted yes -> boolean True
+  - {target: "flow:nns3ksbosn", authentication: {a: 1}, encryption: 5, author: a}
+add_boundary:
+  - {name: zone, kind: bogus_kind, contains: ["Postgres: orders"], author: a}
+add_asset:
+  - {name: 7, kind: bogus, data_classes: [5], held_by: ["Postgres: orders"], author: a}
+add_threat_agent:
+  - {name: 7, access: bogus, entry: ["HTTP client"], author: a}

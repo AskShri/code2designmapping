@@ -96,7 +96,7 @@ IDs survive refactors that move files only when the identity tuple is unchanged;
 
 ### 3.3 Clarity
 
-**Leveling with hard budgets.** Each rendered diagram has a maximum of 25 nodes and 40 edges by default. When an L1 view exceeds the budget, the tool collapses the smallest processes into their parent and emits an L2 view for the parent instead. Collapsing is deterministic (smallest by evidence count, ties by ID), and a collapsed node is drawn as *expandable* with the count of hidden children ("payments (+4)") rather than silently removed.
+**Leveling with hard budgets.** Each rendered diagram has a maximum of 25 nodes and 40 edges. L1 processes are drawn with the count of their hidden children ("payments (+4)") and get their own L2 view. When a view is still over the node budget, the least-connected external services and stores are collapsed into "other ..." nodes, then the deepest processes are grouped (by first route segment, else by module, else into name-ordered chunks), each group drawn as one node with its member count. When flows are over the edge budget, every drawn node keeps its heaviest flow and the rest of the budget goes by weight; the number of flows not drawn is shown in a note on the diagram. Collapsing is deterministic and nothing is silently removed: model.ir.json has every element. Sequence diagrams are written for the first 40 entry points in priority order (public and unauthenticated first); the report names the rest.
 
 **One notation.** Gane-Sarson shapes: rectangles for external entities, rounded rectangles for processes, open-ended rectangles for stores, dashed boxes for trust boundaries. Edge labels carry `protocol: payload`. A legend is always rendered.
 
@@ -232,7 +232,7 @@ Synthesis turns flat facts into the hierarchical IR. It is deterministic and doe
 1. **Process tree.** Build the process hierarchy from module structure. Repo root is the L0 process. L1 processes are chosen by repo shape: one per service in a monorepo (detected via workspaces, compose services, or `cmd/*`), else one per top-level package. L2 processes are entry-point handlers and the internal modules they call, discovered by walking `call_edge` facts from each entry point with a bounded depth.
 2. **Entity and store nodes.** `outbound_call` facts become external entities keyed by canonical host or SDK service. `store_access` facts become stores keyed by technology plus logical name. Multiple facts with the same identity tuple merge into one node with multiple evidence entries.
 3. **Flows.** Flows are always recorded between the finest-level elements (L2 processes, entities, stores). Higher-level views roll flows up to the ancestor process at that level and merge duplicates, so one IR serves every level. For each entry point, the caller is an external entity named by the protocol and any auth control (`HTTP client (authenticated)`), unless a consumer is identified elsewhere in the repo. Each `store_access` reachable from a process becomes a flow in the direction of the operation (read: store to process; write: process to store; unknown: bidirectional and flagged). Each `outbound_call` becomes a flow to the external entity, with a response flow back if the call site uses the result.
-4. **Security attributes.** Each flow gets `authentication` (none, credentials, session_id, token, client_certificate, two_factor, unknown) and `encryption` (tls, none, unknown), derived from the controls on its entry point, the protocol, and client configuration (for example `rejectUnauthorized: false` yields `encryption: none` plus a weakness). Each store gets `encryption_at_rest` (yes, no, unknown) from IaC when available. The vocabulary matches Threagile's so the export is lossless.
+4. **Security attributes.** Each flow gets `authentication` (none, credentials, session_id, token, client_certificate, two_factor, unknown) and `encryption` (tls, none, unknown), derived from the controls on its entry point, the protocol, and client configuration (for example `rejectUnauthorized: false` yields `encryption: none` plus a weakness). Each store gets `encryption_at_rest` (yes, no, unknown) from IaC when available. The values are modelled on Threagile's; `docs/standards.md` gives the mapping and what has no Threagile equivalent.
 5. **Payloads.** Flows pick up a payload type from `schema` facts attached to the entry point, ORM model, or message type. Data classification is computed from field names using a rule list (`email`, `ssn`, `card_number`, `password`, `token`), then optionally refined by the LLM stage with a rationale.
 6. **Boundaries.** Boundaries are built from `boundary_hint` facts: each container/service is a boundary; each IaM role or network segment from IaC is a boundary; the public ingress is the outermost. Entities are placed outside all boundaries unless IaC places them inside (an RDS instance inside the VPC). A flow that crosses a boundary gets `crosses_boundary: [ids]`.
 7. **Assets and threat agents.** Assets are derived from schema fields with sensitive data classes (grouped by class), the stores that hold them, and secrets read from config. Default threat agents are derived one per way in: an anonymous caller at each public entry point, an authenticated caller where an `authn` control exists, an insider per trust boundary, and a potentially hostile responder per external dependency. Both carry `origin: inferred` until the team declares or edits them in overrides.
@@ -252,36 +252,42 @@ Allowed ops are only: `set_description`, `set_display_name` (when the identifier
 
 ```yaml
 rename:
-  - from: "ext:api.stripe.com"
+  - target: "api.stripe.com"            # an element name, an ID such as ext:k3jd9s0a1m, or "METHOD /path"
     to: "Stripe Payments API"
     author: "a.person@example.com"
 add_boundary:
   - name: "PCI zone"
-    contains: ["proc:src/payments", "store:postgres:payments"]
+    kind: network_segment
+    contains: ["POST /payments handler", "Postgres: payments"]
     author: "a.person@example.com"
 suppress:
-  - id: "ext:localhost:9229"
-    reason: "debugger, not a dependency"
+  - target: "telemetry.example.com"
+    reason: "test double, not a production dependency"
     author: "a.person@example.com"
     expires: 2027-06-30
 set_attribute:
-  - id: "flow:...:stripe"
+  - target: "flow:p4k2m7xq3a"           # flows have no name; use the ID from model.ir.json
     encryption: tls
     authentication: credentials
     author: "a.person@example.com"
 set_data_class:
-  - id: "flow:...:ordersrow"
-    value: "pii"
+  - target: "Postgres: orders"
+    value: pii
+    author: "a.person@example.com"
+mark_infrastructure:
+  - target: "GET /api/health"
     author: "a.person@example.com"
 ```
 
-Overrides are applied last, carry `origin: declared`, and are validated against the IR. Every entry names an `author`; an optional `expires` date turns the entry into a warning after that date. An override for an ID that no longer exists is a warning in the report. Both are how stale human assertions are caught (vibeX's "asserted" claims with expiry).
+The other operations are `add_asset`, `add_threat_agent`, `add_control`, `mark_out_of_scope` and `assess` (see the docstring of `code2design/overrides.py`). `id` and `from` are accepted as aliases of `target`. A name that matches several elements is ambiguous and is not applied; the gap lists the IDs to use.
+
+Overrides are applied last and carry `origin: declared`. Values are checked against the IR's vocabularies before they are written: a value outside them is skipped with an `unresolved` gap, unquoted YAML `yes`/`no` for `encryption_at_rest` is read as the string, and a single string where a list is expected is a one-element list. Problems with the file itself (unreadable, not YAML, an unknown or misspelled operation, an operation that is not a list, an entry without its required keys) are `override_invalid` gaps, which lint reports as errors, so the run fails rather than silently ignoring them. After applying, the passes synthesis derives are re-run for what changed (unauthenticated-entry-point weaknesses, inbound flow authentication, the inferred authenticated caller, open questions). Every entry names an `author`; an optional `expires` date turns the entry into a warning after that date. An override for an ID that no longer exists is a warning in the report. Both are how stale human assertions are caught (vibeX's "asserted" claims with expiry).
 
 ### 5.4 Validation
 
 Two layers, both blocking:
 
-**Schema validation** against `schema/dfd-ir.schema.json`.
+**Schema validation** against `schema/dfd-ir.schema.json`, run by `lint` (and so by `analyze`, `export` and `diff`) with a dependency-free validator. Element definitions are closed (`unevaluatedProperties: false`), every ID reference names the collection it must point into, and a weakness kind fixes its CWE and severity. A violation is a lint error with its JSON path; `export` and `diff` refuse such a model.
 
 **DFD lint** (classic structural rules plus security rules):
 
@@ -381,14 +387,14 @@ Model (IR 0.2)
   gaps[]       { kind: unresolved|unsupported_file|no_boundary_info|override_target_missing|unknown_attribute, path?, line?, detail }
 ```
 
-Enumerations (closed, extensible only by a schema change; the schema's lists are generated from and tested against `code2design/model.py`):
+Enumerations (closed, extensible only by a schema change; the schema's lists are tested against `code2design/model.py` and `code2design/overrides.py`):
 
 * `protocol`: `http`, `https`, `grpc`, `graphql`, `websocket`, `amqp`, `kafka`, `sqs`, `pubsub`, `sql`, `redis`, `mongo`, `file`, `s3`, `smtp`, `cli`, `in_process`, `unknown`
 * `technology` (stores): `postgres`, `mysql`, `sqlite`, `mssql`, `sql` (engine chosen by configuration), `mongodb`, `dynamodb`, `redis`, `memcached`, `elasticsearch`, `kafka`, `rabbitmq`, `sqs`, `s3`, `gcs`, `filesystem`, `unknown`
 * `data_class`: `public`, `internal`, `pii`, `financial`, `health`, `credential`, `secret`, `unknown`
 * `control.kind`: `authn`, `authz` (the two blocking kinds), `input_validation`, `rate_limit`, `tls`, `encryption_at_rest`, `signing`, `audit_log`, `csrf`, `cors`, `security_headers`
 * `weakness.kind` (with CWE): `plaintext_credentials` (798), `tls_verification_disabled` (295), `unencrypted_transport` (319), `permissive_cors` (942), `csrf_disabled` (352), `public_data_store` (284), `unencrypted_data_store` (311), `debug_mode_enabled` (489), `unauthenticated_entry_point` (306)
-* `flow.authentication`: `none`, `credentials`, `session_id`, `token`, `client_certificate`, `two_factor`, `unknown` (Threagile-compatible)
+* `flow.authentication`: `none`, `credentials`, `session_id`, `token`, `client_certificate`, `two_factor`, `unknown` (modelled on Threagile; see the mapping in `standards.md`)
 * `flow.encryption`: `tls`, `none`, `unknown`; `store.encryption_at_rest`: `yes`, `no`, `unknown`
 * `boundary.kind`: `internet`, `network_segment`, `host`, `container`, `process`, `iam_role`, `auth_context`, `repository`
 * `origin`: `observed`, `inferred`, `declared`

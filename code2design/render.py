@@ -10,10 +10,11 @@
 import re
 from collections import Counter, OrderedDict
 from . import trace
-from .model import BLOCKING_KINDS, SENSITIVE_CLASSES, SEVERITY_ORDER, WEAKNESSES, requires_auth
+from .model import BLOCKING_KINDS, SENSITIVE_CLASSES, SEVERITY_ORDER, WEAKNESSES, requires_auth, sid
 
 NODE_BUDGET = 25
 EDGE_BUDGET = 40
+MAX_FLOW_DIAGRAMS = 40          # sequence diagrams written per run; the report lists the entry points left out
 LABEL_MAX = 60
 STRIDE_LETTERS = {"S": "Spoofing", "T": "Tampering", "R": "Repudiation", "I": "Information disclosure", "D": "Denial of service", "E": "Elevation of privilege"}
 STRIDE_BY_TYPE = {"ext": "S R", "proc": "S T R I D E", "store": "T R I D", "flow": "T I D"}
@@ -52,11 +53,11 @@ class View:
         self.nodes = {**self.procs, **{e["id"]: e for e in ir["entities"]}, **{s["id"]: s for s in ir["stores"]}}
         self.stores = {s["id"] for s in ir["stores"]}
         self.ents = {e["id"] for e in ir["entities"]}
-        self.inbound = {e["id"] for e in ir["entities"] if e["identity"][-1] == "inbound"}
+        self.inbound = {e["id"] for e in ir["entities"] if (e.get("direction") or (e.get("identity") or [""])[-1]) == "inbound"}
         self.sch = {s["id"]: s for s in ir["schemas"]}
         self.ctl = {c["id"]: c for c in ir["controls"]}
         self.eps = {e["id"]: e for e in ir["entry_points"]}
-        self.bnames = {b["id"]: b["name"] for b in ir["boundaries"]}
+        self.bnames = {b["id"]: str(b["name"]) for b in ir["boundaries"]}
         self.infra_procs = {e["process"] for e in ir["entry_points"] if e.get("infrastructure")} - {e["process"] for e in ir["entry_points"] if not e.get("infrastructure")}
         self.children = {}
         for p in self.procs.values():
@@ -64,6 +65,9 @@ class View:
                 self.children.setdefault(p["parent"], []).append(p["id"])
         self.display = self._unique_display()
         self.out_of_scope = set(ir["provenance"].get("scope", {}).get("out_of_scope_elements", []))
+        # an out-of-scope entry point takes its handler out of scope with it
+        self.oos_nodes = self.out_of_scope | {self.eps[x]["process"] for x in self.out_of_scope if x in self.eps}
+        self.groups = {}                  # synthetic node id -> (label, member ids), made by the node budget
 
     def name(self, nid):
         if nid in self.display:
@@ -75,11 +79,11 @@ class View:
         """Labels are truncated for diagrams; two elements must never render the same label."""
         out, seen = {}, Counter()
         for nid in sorted(self.nodes):
-            out[nid] = _label(self.nodes[nid]["name"])
+            out[nid] = _label(self.nodes[nid].get("name") or nid)
             seen[out[nid]] += 1
         for nid in sorted(self.nodes):
             if seen[out[nid]] > 1:
-                out[nid] = _label(self.nodes[nid]["name"], LABEL_MAX - 7) + f" ({nid.split(':')[1][:4]})"
+                out[nid] = _label(self.nodes[nid].get("name") or nid, LABEL_MAX - 7) + f" ({nid.split(':')[1][:4]})"
         return out
 
     def ancestor_at(self, pid, level):
@@ -90,7 +94,7 @@ class View:
 
     def mm_node(self, nid, label=None):
         lab = _label(label) if label else self.display[nid]
-        oos = ":::oos" if nid in self.out_of_scope else ""
+        oos = ":::oos" if nid in self.oos_nodes else ""
         if nid.startswith("proc"):
             return f'{_mm(nid)}(["{lab}"]){oos}'
         if nid.startswith("store"):
@@ -154,21 +158,100 @@ class View:
                         fs = rolled.pop(key)
                         rolled.setdefault(tuple(summary if k == victim else k for k in key), []).extend(fs)
                     shown.discard(victim); shown.add(summary); summaries[summary] += 1
+        if len(shown) + extra > NODE_BUDGET:
+            self._group_processes(rolled, shown, NODE_BUDGET - extra)
         return summaries
+
+    def _group_key_fns(self):
+        eps_of = {}
+        for e in self.ir["entry_points"]:
+            eps_of.setdefault(e["process"], []).append(e)
+
+        def segment(pid):
+            eps = sorted(eps_of.get(pid, []), key=lambda e: e["id"])
+            if not eps:
+                return None
+            seg = [x for x in eps[0]["path"].split("/") if x][:1]
+            return "/" + seg[0] + "/*" if seg and not seg[0].startswith("{") else "/"
+
+        def module(pid):
+            return self.procs[pid].get("module")
+        return (("route", segment), ("module", module))
+
+    def _group_processes(self, rolled, shown, budget):
+        """Collapse the deepest processes in view into groups until the view fits the node budget: by
+        first route segment, else by module, else into ID-ordered chunks. Each group is one node
+        labelled with its member count; its edges are the members' edges."""
+        depth = max((self.procs[x]["level"] for x in shown if x in self.procs), default=0)
+        cands = sorted(x for x in shown if x in self.procs and self.procs[x]["level"] == depth)
+        fixed = len(shown) - len(cands)
+        avail = max(budget - fixed, 1)
+        if len(cands) <= avail:
+            return
+        chosen = None
+        for kind, fn in self._group_key_fns():
+            keys = {x: fn(x) for x in cands}
+            if any(v is None for v in keys.values()):
+                continue
+            groups = OrderedDict()
+            for x in cands:
+                groups.setdefault(keys[x], []).append(x)
+            if 1 < len(groups) <= avail:
+                chosen = (kind, groups)
+                break
+        if chosen is None:                        # equal chunks in name order
+            byname = sorted(cands, key=lambda x: (self.name(x), x))
+            n = min(avail, len(cands))
+            size = -(-len(cands) // n)
+            groups = OrderedDict((f"#{i + 1}", byname[i * size:(i + 1) * size]) for i in range(n) if byname[i * size:(i + 1) * size])
+            chosen = ("chunk", groups)
+        kind, groups = chosen
+        # collapse the largest groups first, only as far as needed
+        order = sorted(groups.items(), key=lambda kv: (-len(kv[1]), str(kv[0])))
+        count = len(shown)
+        for key, members in order:
+            if count <= budget:
+                break
+            if len(members) < 2:
+                continue
+            gid = sid("proc", "group", *members)
+            names = sorted(self.name(m) for m in members)
+            lab = (f"{key} handlers" if kind == "route" else f"{key}" if kind == "module" else f"{_short(names[0], 24)} .. {_short(names[-1], 24)}") + f" (+{len(members)})"
+            self.groups[gid] = (lab, list(members))
+            for victim in members:
+                for k in [k for k in rolled if victim in k]:
+                    fs = rolled.pop(k)
+                    nk = tuple(gid if x == victim else x for x in k)
+                    if nk[0] != nk[1]:
+                        rolled.setdefault(nk, []).extend(fs)
+                shown.discard(victim)
+            shown.add(gid)
+            count = len(shown)
 
     def _emit(self, title, rolled, shown, summaries, labeller, extra_nodes=(), extra_edges=(), legend_extra=()):
         out = [f"%% {_seq_text(title, 120)}", "flowchart LR", "  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777"]
         placed, emitted = set(), []
         bnds = {b["id"]: b for b in self.ir["boundaries"]}
         home = {}                                  # each element is drawn in the smallest boundary holding it
+        member_home = {}
         for b in sorted(bnds.values(), key=lambda b: (len(b["contains"]), b["id"])):
             for m in b["contains"]:
+                member_home.setdefault(m, b["id"])
                 if m in shown:
                     home.setdefault(m, b["id"])
+        for gid, (_lab, members) in self.groups.items():
+            hs = {member_home.get(m) for m in members}
+            if gid in shown and len(hs) == 1 and None not in hs:
+                home[gid] = hs.pop()
         kids = {}
         for b in bnds.values():
             if b.get("parent") in bnds:
                 kids.setdefault(b["parent"], []).append(b["id"])
+
+        def node(m):
+            if m in self.groups:
+                return f'{_mm(m)}(["{_label(self.groups[m][0])}"])'
+            return labeller(m)
 
         def has_content(bid):
             return any(h == bid for h in home.values()) or any(has_content(k) for k in kids.get(bid, []))
@@ -181,7 +264,7 @@ class View:
                 if has_content(k):
                     emit_boundary(k, depth + 1)
             for m in sorted(x for x, h in home.items() if h == bid):
-                out.append(pad + "  " + labeller(m)); placed.add(m)
+                out.append(pad + "  " + node(m)); placed.add(m)
             out.append(f"{pad}end")
             emitted.append(bid)
         for bid in sorted((b for b in bnds if bnds[b].get("parent") not in bnds), key=lambda b: (-len(bnds[b]["contains"]), b)):
@@ -192,13 +275,25 @@ class View:
                 lab = ("other external services" if m.startswith("ext") else "other data stores") + f" (+{summaries[m]})"
                 out.append(f'  {_mm(m)}["{lab}"]' if m.startswith("ext") else f'  {_mm(m)}[("{lab}")]')
             else:
-                out.append("  " + labeller(m))
+                out.append("  " + node(m))
         out += ["  " + n for n in extra_nodes]
         edges = sorted(rolled.items())
         omitted = 0
         if len(edges) > EDGE_BUDGET:
-            omitted = len(edges) - EDGE_BUDGET
-            edges = sorted(sorted(edges, key=lambda kv: (-len(kv[1]), kv[0]))[:EDGE_BUDGET])
+            # every drawn node keeps its heaviest edge; the rest of the budget goes by weight
+            heavy = sorted(edges, key=lambda kv: (-len(kv[1]), kv[0]))
+            keep = []
+            for n in sorted(shown):
+                best = next((kv for kv in heavy if n in kv[0]), None)
+                if best is not None and best not in keep:
+                    keep.append(best)
+            for kv in heavy:
+                if len(keep) >= EDGE_BUDGET:
+                    break
+                if kv not in keep:
+                    keep.append(kv)
+            omitted = len(edges) - len(keep)
+            edges = sorted(keep)
         link, thick, any_inferred_edge = 0, [], False
         for (s, t), fs in edges:
             labels = sorted({self.edge_label(f, 56) for f in fs})
@@ -243,9 +338,9 @@ class View:
             legend.append('lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]')
         if thick:
             legend.append('lg_k["thick line: see its label"]')
-        if summaries or any("(+" in labeller(m) for m in shown if m in self.procs):
+        if summaries or self.groups.keys() & shown or any("(+" in labeller(m) for m in shown if m in self.procs):
             legend.append('lg_n["(+N): N elements collapsed into this one"]')
-        if self.out_of_scope & shown:
+        if self.oos_nodes & shown:
             legend.append('lg_o["grey dotted: out of scope (human decision)"]:::oos')
         legend += list(legend_extra)
         if legend:
@@ -254,6 +349,7 @@ class View:
 
     def dfd(self, level, title, focus=None):
         """Flows rolled up to `level`. With focus=<L1 id>: that process's L2 children and their neighbours."""
+        self.groups = {}
         rolled, shown = self._rollup(level, focus)
         summaries = self._budget(rolled, shown)
         return self._emit(title, rolled, shown, summaries, self._node_with_count)
@@ -264,6 +360,7 @@ class View:
         paths that reach an asset with no stopping control marked in text and line weight."""
         rows = rows if rows is not None else trace.matrix_rows(self.ir)
         keys = self.keys()
+        self.groups = {}
         rolled, shown = self._rollup(1)
         groups = trace.agent_groups(self.ir)
         summaries = self._budget(rolled, shown, extra=len(groups) + 1)
@@ -306,7 +403,8 @@ class View:
                 extra_nodes.append(f'{gid}>"{_label(keys[m0["id"]] + " " + m0["name"] + (f" (x{len(members)})" if len(members) > 1 else "") + (" - " + cls if cls else ""), 90)}"]')
                 if m0.get("origin") == "inferred":
                     extra_nodes.append(f"style {gid} stroke-dasharray: 5 5")
-                starts = sorted({holder(e) if e in self.procs else e for m in members for e in m["entry"]} & (shown | set(self.ents)))
+                grouped = {x: gid_ for gid_, (_l, ms) in self.groups.items() for x in ms}
+                starts = sorted({grouped.get(h, h) for h in (holder(e) if e in self.procs else e for m in members for e in m["entry"])} & (shown | set(self.ents)))
                 for st in starts[:6]:
                     if st not in shown:
                         continue
@@ -384,22 +482,29 @@ class View:
     # ================================================================ STRIDE
     def stride(self):
         rows = []
+        oos = self.oos_nodes
         for w in sorted(self.ir["weaknesses"], key=lambda w: (SEVERITY_ORDER.get(w["severity"], 9), w["kind"], w["id"])):
+            if w["applies_to"] and all(x in oos or self.eps.get(x, {}).get("process") in oos for x in w["applies_to"]):
+                continue
             ev = w["evidence"][0]
             on = ", ".join(_short(self.name(x), 40) for x in w["applies_to"][:3])
             rows.append((0 if w["severity"] in ("high", "medium") else 3, [w["name"], f"Weakness ({w['severity']})", " ".join(w["stride"]), "-", "-", on or "-",
                                                                          f"{w['cwe']} {WEAKNESSES[w['kind']][3]} at {ev['path']}:{ev['start_line']}"]))
         for e in self.ir["entities"]:
+            if e["id"] in oos:
+                continue
             hint = "inbound caller: verify authentication on every entry point" if e["id"] in self.inbound else \
                 "outbound dependency: confirm credential storage, TLS and timeouts" + (" (LLM API: check what data is sent)" if e.get("kind") == "llm_api" else "")
             rows.append((2, [e["name"], "External entity", STRIDE_BY_TYPE["ext"], "-", "-", "-", hint]))
         for s in self.ir["stores"]:
+            if s["id"] in oos:
+                continue
             inb = ", ".join(b["name"] for b in self.ir["boundaries"] if s["id"] in b["contains"]) or "no boundary"
             sens = [c for c in s["data_classes"] if c in SENSITIVE_CLASSES]
             rows.append((1 if sens else 2, [s["name"], "Data store", STRIDE_BY_TYPE["store"], ", ".join(s["data_classes"]) or "-", f"in {inb}", f"encryption at rest: {s['encryption_at_rest']}",
                                             "holds sensitive data: confirm encryption at rest, access control and retention" if sens else ""]))
         for f in self.ir["flows"]:
-            if f["protocol"] == "in_process":
+            if f["protocol"] == "in_process" or f["id"] in oos or f["source"] in oos or f["target"] in oos:
                 continue
             dc = (f.get("payload") or {}).get("data_classes", [])
             hints, rank = [], 2
@@ -412,12 +517,13 @@ class View:
             rows.append((rank, [f"{self.name(f['source'])} -> {self.name(f['target'])}", "Data flow" + (" (inferred)" if f["origin"] == "inferred" else ""), STRIDE_BY_TYPE["flow"], ", ".join(dc) or "-",
                                 ", ".join(self.bnames.get(b, b) for b in f["crosses_boundary"]) or "-", ", ".join(self.ctl[c]["name"] for c in f["controls"]) or "none", "; ".join(hints)]))
         for p in self.ir["processes"]:
-            if p["level"] != 2 or p["id"] in self.infra_procs:
+            if p["level"] != 2 or p["id"] in self.infra_procs or p["id"] in oos:
                 continue
             eps = [x for x in self.ir["entry_points"] if x["process"] == p["id"]]
             c = ", ".join(dict.fromkeys(self.ctl[x]["name"] for e in eps for x in e["controls"])) if eps else "n/a (internal)"
             rows.append((2, [p["name"], "Process", STRIDE_BY_TYPE["proc"], "-", "-", c or "none", "entry point" if eps else ""]))
-        head = ["# STRIDE per element", "", "Weaknesses first (by severity), then exit points and unanswered link questions, then the rest. "
+        head = ["# STRIDE per element", "", (("Out of scope by team decision and not listed: " + ", ".join(cell(self.name(x)) for x in sorted(self.out_of_scope)) + ". ") if self.out_of_scope else "") +
+                "Weaknesses first (by severity), then exit points and unanswered link questions, then the rest. "
                 "STRIDE letters: " + ", ".join(f"{k} {v}" for k, v in STRIDE_LETTERS.items()) + ". Risk ratings are left to the team.", "",
                 "| Element | Type | STRIDE | Data classes | Boundary crossings | Existing controls / applies to | Notes |", "|---|---|---|---|---|---|---|"]
         body = ["| " + " | ".join(cell(x) for x in r) + " |" for _, r in sorted(rows, key=lambda x: x[0])]
@@ -480,7 +586,8 @@ class View:
                + ", ".join(f"{counts[s]} {s}" for s in trace.STATUS_RANK if counts[s] and s != "UNREACHABLE") + ".", "",
                "Control status: **MISSING** no control on the path stops this agent; **WEAK** a stopping control is on the path but a detected weakness or a "
                "conditional registration may let the agent past it; **UNVERIFIED** a stopping control is on the path but a link's authentication or encryption is unknown; "
-               "**PRESENT** a stopping control is on the path (whether it halts this agent is the team's call); **INSIDE HOLDER** the agent starts where the asset is held.", "",
+               "**PRESENT** a stopping control is on the path (whether it halts this agent is the team's call); **INSIDE HOLDER** the agent starts where the asset is held."
+               + (" Out of scope by team decision: " + ", ".join(cell(self.name(x)) for x in sorted(self.out_of_scope)) + "; rows whose path passes them say so." if self.out_of_scope else ""), "",
                "| Key | Threat agent | Class | Asset | Attack surface | Weakest path | Control status | Blocking | Passed by agent | Mitigating | Weaknesses on path | Explanation |",
                "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for r in shown:
@@ -489,6 +596,9 @@ class View:
             surf = r["attack_surface"]["label"] + (f"; also via {len(r['also_via']) - 1} more entry points with no control that stops this agent" if len(r["also_via"]) > 1 else "")
             status = r["control_status"] + (" (authorization not detected)" if r["verdict_code"] == "authn_only" else "")
             note = r["verdict_text"]
+            through = [x for x in r["path_ids"] if x in self.oos_nodes]
+            if through:
+                note += "; the path passes out-of-scope " + ", ".join(self.name(x) for x in through)
             if r["row_id"] in assessed:
                 x = assessed[r["row_id"]]
                 note = f"team: {x['status']}" + (f" ({x['note']})" if x.get("note") else "") + ("; STALE, the path changed" if x.get("stale") else "")
@@ -654,6 +764,13 @@ class View:
         for s in ir["stores"]:
             tech = s["technology"] + (f" (one of {', '.join(s['candidate_engines'])})" if s.get("candidate_engines") else "")
             out.append("| " + " | ".join(cell(x) for x in [s["name"], tech, ", ".join(s["data_classes"]) or "-", s["encryption_at_rest"], ", ".join(b["name"] for b in ir["boundaries"] if s["id"] in b["contains"]) or "-"]) + " |")
+        plan = diagram_plan(ir)
+        out += ["", "## Diagrams", "", f"diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; {len(plan['l2'])} L2 views (dfd-l2-*.mmd); "
+                f"{len(plan['sequence'])} of {len(ir['entry_points'])} entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. "
+                f"Each DFD keeps at most {NODE_BUDGET} nodes and {EDGE_BUDGET} edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything."]
+        if plan["skipped"]:
+            names = sorted(f"{e['method']} {e['path']}" for e in plan["skipped"])
+            out += ["", f"Entry points with no sequence diagram ({len(names)}): " + cell(", ".join(names[:60]) + (f" (+{len(names) - 60})" if len(names) > 60 else ""))]
         out += ["", "## Lint", ""]
         if not lint_rows:
             out.append("No findings.")
@@ -674,6 +791,17 @@ class View:
         if len(ir["gaps"]) > 80:
             out.append(f"- ... {len(ir['gaps']) - 80} more")
         return "\n".join(out) + "\n"
+
+
+def diagram_plan(ir):
+    """Which L2 views and sequence diagrams a run writes. An L1 gets an L2 only when one of its
+    non-infrastructure children takes part in a flow; sequence diagrams follow flow_diagram_order up to
+    MAX_FLOW_DIAGRAMS, and the report names the entry points left without one."""
+    infra = {e["process"] for e in ir["entry_points"] if e.get("infrastructure")} - {e["process"] for e in ir["entry_points"] if not e.get("infrastructure")}
+    in_flow = {f[end] for f in ir["flows"] for end in ("source", "target")}
+    l2 = [p["id"] for p in ir["processes"] if p["level"] == 1 and any(c.get("parent") == p["id"] and c["id"] not in infra and c["id"] in in_flow for c in ir["processes"])]
+    order = flow_diagram_order(ir)
+    return {"l2": l2, "sequence": order[:MAX_FLOW_DIAGRAMS], "skipped": order[MAX_FLOW_DIAGRAMS:]}
 
 
 def flow_diagram_order(ir):
