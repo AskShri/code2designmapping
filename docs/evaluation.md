@@ -16,7 +16,7 @@ Each sample is analyzed twice, in separate processes with different `PYTHONHASHS
 | OTM | `model.otm.json` validates against the official Open Threat Model 0.2.0 schema. |
 | SARIF | `findings.sarif` is SARIF 2.1.0 with a rule and a location for every result. |
 | Lint errors | Structural rules: unevidenced elements, dangling references of any kind, store-to-store or entity-to-entity flows, level-order violations, inferred elements without confidence. |
-| Diagrams | Every generated Mermaid diagram (L0, L1, one L2 per L1 process, one sequence diagram per entry point) parses and renders in headless Chromium. |
+| Diagrams | Every generated Mermaid diagram (L0, L1, one L2 per L1 process with modelled flows, sequence diagrams for up to 40 entry points) parses and renders in headless Chromium. |
 | Expectations | Named elements expected from reading each repository (entities, stores, controls, a minimum entry-point count). |
 | Ground truth | For 10 samples, hand-written lists of entry points, infrastructure endpoints, authenticated entry points, stores, external entities and route-to-target reachability edges (`evaluation/ground-truth/`), scored for precision and recall. |
 

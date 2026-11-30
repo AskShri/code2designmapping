@@ -13,25 +13,31 @@ the same few facts and the same code path.
 |---|---|---|---|
 | `module` | path, name | | A package manifest (`package.json`, `pyproject.toml`, `pom.xml`, `go.mod`); the root one names the model |
 | `dependencies` | file, ecosystem, packages | | Declared third-party packages, for the attack-surface count |
-| `app` | file | | A framework bootstrap |
+| `app` | file | framework | A framework bootstrap |
 | `listener` | file, port, tls | | A server listen call; `tls` when the listener itself terminates TLS |
 | `router` | file, local, own_prefix, root | | A router object: an app, Express `Router`, Flask `Blueprint`, FastAPI `APIRouter`, gin group, controller class. `root` marks objects that serve without being mounted |
-| `router_mount` | file, parent, prefix, child_file, child_local | | `parent --prefix--> child`. `child_local` null means "the router(s) that file exports" |
+| `router_mount` | file, parent, prefix, child_file, child_local | conditional | `parent --prefix--> child`. `child_local` null means "the router(s) that file exports" |
 | `global_prefix` | file, prefix | | A prefix applied to every route of the service (Nest `app.setGlobalPrefix`) |
-| `entry_point` | file, protocol, method, path, router | handler_span, handler_file, handler_symbol, handler_ref, handler_scope, handler_class, route_controls, payload_types, anonymous | A route, RPC service, consumer or task. Exactly one way of naming the handler is set |
-| `control` | file, control_kind, name, scope | router, router_file, ordered, path_prefix, conditional, routes, router_names, handler_file, handler_symbol, detail, syntax, pos | A security control and where it is registered (see scopes below) |
+| `entry_point` | file, protocol, method, path, router | handler_span, handler_file, handler_symbol, handler_ref, handler_scope, handler_class, route_controls, payload_types, anonymous, router_file | A route, RPC service, consumer or task. Exactly one way of naming the handler is set |
+| `control` | file, control_kind, name, scope | router, router_file, ordered, path_prefix, conditional, routes, router_names, handler_file, handler_symbol, detail, syntax, pos, except_routes | A security control and where it is registered (see scopes below) |
 | `call_edge` | file, line, target_file, target_symbol | | A call the call graph cannot see syntactically: FastAPI `Depends`, Spring `@ModelAttribute` |
-| `store_access` | file, technology, operation | logical_name, method, package, encryption_at_rest, iac, host | `read`, `write`, `unknown`, or the non-usage kinds `client_init`, `model_definition`, `service_definition` |
+| `store_access` | file, technology, operation | logical_name, method, package, encryption_at_rest, iac, host, public | `read`, `write`, `unknown`, or the non-usage kinds `client_init`, `model_definition`, `service_definition` |
 | `outbound_call` | file, protocol, operation | host, sdk_service, entity_kind, service_hint, insecure, package | A call to something outside the process. `host` may be `env:NAME`, `svc:Name` or `variable:expr` until synthesis resolves it |
 | `schema` | file, name, fields, schema_kind | class_name | `validation`, `request`, `model` or `sql`; fields carry names and types, data classes are assigned in synthesis |
 | `config_value` | file, name, data_class | | A configuration value; `secret` ones become credential assets |
 | `weakness` | file, weakness_kind, name | | A provable negative finding; kinds and their CWE, severity and STRIDE categories are in `model.WEAKNESSES` |
-| `boundary_hint` | name, boundary_kind, source | context, host, exposed, holds_store, technology, infra, env_hosts, ports, image | A deployment unit from compose, Kubernetes, Dockerfile or Terraform |
-| `service_host` | host, file | | A hostname a deployment descriptor defines |
+| `boundary_hint` | name, boundary_kind, source | context, host, exposed, holds_store, technology, infra, env_hosts, ports, image, members | A deployment unit from compose, Kubernetes, Dockerfile or Terraform |
+| `service_host` | host, file | selector | A hostname a deployment descriptor defines |
 | `declared_link` | file, source_service, target_host | via | An environment variable of one service naming another service's host |
 | `unresolved` | file, detail | | Something a detector saw but could not resolve; becomes a gap |
 
 Control names use one notation in every language: the bare identifier (`PreAuthorize`, `Authorize`, `require_auth`). `FactStore.add` rewrites the source forms `@X`, `[X]`, `[X(args)]`, `Depends(x)`, `before_request:x` and `DEFAULT_PERMISSION_CLASSES:X` and keeps the original in `syntax`. A policy argument (`hasRole('ADMIN')`, `Roles = "Admin"`) goes to `detail`, which is part of the control's identity, so different policies are different controls.
+
+Optional fields not read by synthesis today: `app.framework`, `router_mount.conditional` (a mount registered
+inside a condition; routing does not yet carry it to the entry point), `service_host.selector`,
+`store_access.public`. `entry_point.router_file` is the file of the router object when it is not the
+route's own file; `control.except_routes` lists `(method, pattern)` pairs an earlier rule already decided.
+A test checks that every keyword a detector passes to `facts.add` is listed in this table.
 
 ## The routing model (`code2design/routing.py`)
 

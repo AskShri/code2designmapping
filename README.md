@@ -22,12 +22,12 @@ pip install -e ".[dev]"
 code2design analyze path/to/repo --out .code2design          # reads path/to/repo/.code2design/overrides.yaml if present
 code2design diff base/model.ir.json head/model.ir.json        # design delta for a pull request
 code2design verify .code2design/model.ir.json --repo path/to/repo
-code2design export .code2design/model.ir.json --format sarif  # or otm
+code2design export .code2design/model.ir.json --format sarif --source-root path/to/repo  # or otm
 python -m pytest                                              # 34 tests: frameworks, determinism, ID stability, standards, overrides
 python scripts/evaluate.py evaluation/samples.json            # 23-sample evaluation (expects the clones listed there)
 ```
 
-Outputs: `model.ir.json`, `model.otm.json`, `findings.sarif`, `report.md` (threat-model status, scope, inputs, coverage, attack surface, third-party components, weaknesses, lint, gaps and questions), `stride-table.md`, `traceability-matrix.md` / `.json` / `.csv`, `diagrams/threat-model.mmd`, `diagrams/*.mmd` (L0, L1, one L2 per L1 process, one sequence diagram per entry point), `facts.jsonl`, `lint.json`.
+Outputs: `model.ir.json`, `model.otm.json`, `findings.sarif`, `report.md` (threat-model status, scope, inputs, coverage, attack surface, third-party components, weaknesses, lint, gaps and questions), `stride-table.md`, `traceability-matrix.md` / `.json` / `.csv`, `diagrams/threat-model.mmd`, `diagrams/*.mmd` (L0, L1, one L2 per L1 process with modelled flows, sequence diagrams for up to 40 entry points; the report names any left out), `facts.jsonl`, `lint.json`.
 
 Evaluation ([docs/evaluation.md](docs/evaluation.md)): 23 open-source applications in five languages. All runs are deterministic across hash seeds, schema-valid, OTM- and SARIF-valid, free of lint errors, and every diagram renders. On the 10 samples with ground truth, entry points, authentication, data stores and route-to-store reachability are at or near 1.0 precision and recall.
 

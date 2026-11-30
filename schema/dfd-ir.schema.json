@@ -256,6 +256,7 @@
       "type": "object",
       "required": [
         "id",
+        "identity",
         "origin",
         "evidence"
       ],
@@ -265,10 +266,11 @@
         },
         "identity": {
           "type": "array",
-          "description": "Identity tuple the id was hashed from, kept in the clear for debugging.",
+          "description": "Identity tuple the id was hashed from. Required: consumers read an external entity's direction from its last element when `direction` is absent.",
           "items": {
             "type": "string"
-          }
+          },
+          "minItems": 1
         },
         "origin": {
           "$ref": "#/$defs/origin"
@@ -409,6 +411,15 @@
               }
             }
           }
+        },
+        "path_prefix": {
+          "type": "string",
+          "pattern": "^([^/]+/)*$",
+          "description": "Path of the analysed directory inside its repository ('' at the root); SARIF URIs are made repository-relative with it"
+        },
+        "repository_url": {
+          "type": "string",
+          "description": "Remote URL of the repository (credentials removed), when known"
         }
       }
     },
@@ -425,6 +436,10 @@
             "module"
           ],
           "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(proc):[a-z2-7]{10}$"
+            },
             "name": {
               "type": "string",
               "description": "Derived from the code identifier"
@@ -435,7 +450,8 @@
               "maximum": 2
             },
             "parent": {
-              "$ref": "#/$defs/id"
+              "type": "string",
+              "pattern": "^(proc):[a-z2-7]{10}$"
             },
             "module": {
               "type": "string",
@@ -450,7 +466,8 @@
             }
           }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "entity": {
       "allOf": [
@@ -464,6 +481,10 @@
             "kind"
           ],
           "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(ext):[a-z2-7]{10}$"
+            },
             "name": {
               "type": "string"
             },
@@ -487,10 +508,23 @@
             "code_name": {
               "type": "string",
               "description": "The code-derived name, kept when an override renames the element"
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "inbound",
+                "outbound"
+              ],
+              "description": "Whether the entity calls the system (inbound) or is called by it (outbound); when absent, the last element of identity"
+            },
+            "resolved": {
+              "type": "boolean",
+              "description": "false for an outbound target whose host could not be resolved statically"
             }
           }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "store": {
       "allOf": [
@@ -506,6 +540,10 @@
             "encryption_at_rest"
           ],
           "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(store):[a-z2-7]{10}$"
+            },
             "name": {
               "type": "string"
             },
@@ -541,7 +579,8 @@
             }
           }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "boundary": {
       "allOf": [
@@ -556,6 +595,10 @@
             "contains"
           ],
           "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(bnd):[a-z2-7]{10}$"
+            },
             "name": {
               "type": "string"
             },
@@ -565,16 +608,19 @@
             "contains": {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/id"
+                "type": "string",
+                "pattern": "^(proc|ext|store):[a-z2-7]{10}$"
               },
               "minItems": 1
             },
             "parent": {
-              "$ref": "#/$defs/id"
+              "type": "string",
+              "pattern": "^(bnd):[a-z2-7]{10}$"
             }
           }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "payload": {
       "type": "object",
@@ -584,7 +630,8 @@
       "additionalProperties": false,
       "properties": {
         "schema_ref": {
-          "$ref": "#/$defs/id"
+          "type": "string",
+          "pattern": "^(sch):[a-z2-7]{10}$"
         },
         "name": {
           "type": "string"
@@ -615,11 +662,17 @@
             "controls"
           ],
           "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(flow):[a-z2-7]{10}$"
+            },
             "source": {
-              "$ref": "#/$defs/id"
+              "type": "string",
+              "pattern": "^(proc|ext|store):[a-z2-7]{10}$"
             },
             "target": {
-              "$ref": "#/$defs/id"
+              "type": "string",
+              "pattern": "^(proc|ext|store):[a-z2-7]{10}$"
             },
             "protocol": {
               "$ref": "#/$defs/protocol"
@@ -644,13 +697,15 @@
             "crosses_boundary": {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/id"
+                "type": "string",
+                "pattern": "^(bnd):[a-z2-7]{10}$"
               }
             },
             "controls": {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/id"
+                "type": "string",
+                "pattern": "^(ctl):[a-z2-7]{10}$"
               }
             },
             "authentication": {
@@ -661,7 +716,8 @@
             }
           }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "entry_point": {
       "allOf": [
@@ -681,8 +737,13 @@
             "reaches"
           ],
           "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(ep):[a-z2-7]{10}$"
+            },
             "process": {
-              "$ref": "#/$defs/id"
+              "type": "string",
+              "pattern": "^(proc):[a-z2-7]{10}$"
             },
             "protocol": {
               "$ref": "#/$defs/protocol"
@@ -703,7 +764,8 @@
             "controls": {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/id"
+                "type": "string",
+                "pattern": "^(ctl):[a-z2-7]{10}$"
               },
               "description": "Controls guarding this entry point, in registration (execution) order"
             },
@@ -711,7 +773,8 @@
               "type": "array",
               "description": "Ordered process ids the request passes through; drives the control-flow view",
               "items": {
-                "$ref": "#/$defs/id"
+                "type": "string",
+                "pattern": "^(proc):[a-z2-7]{10}$"
               }
             },
             "infrastructure": {
@@ -722,7 +785,8 @@
               "type": "array",
               "description": "Stores, external entities and services this entry point's handler reaches through its own call graph",
               "items": {
-                "$ref": "#/$defs/id"
+                "type": "string",
+                "pattern": "^(proc|ext|store):[a-z2-7]{10}$"
               }
             },
             "code_name": {
@@ -737,10 +801,15 @@
                 "unknown"
               ],
               "description": "public: published outside the deployment (compose port, LoadBalancer/NodePort/Ingress); internal: reachable only inside it; unknown: no deployment descriptor"
+            },
+            "conditional": {
+              "type": "boolean",
+              "description": "Mounted or registered inside a condition (e.g. only in development); flagged for review"
             }
           }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "control": {
       "allOf": [
@@ -756,6 +825,10 @@
             "applies_to"
           ],
           "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(ctl):[a-z2-7]{10}$"
+            },
             "kind": {
               "$ref": "#/$defs/control_kind"
             },
@@ -765,7 +838,8 @@
             "applies_to": {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/id"
+                "type": "string",
+                "pattern": "^(ep):[a-z2-7]{10}$"
               }
             },
             "conditional": {
@@ -789,7 +863,8 @@
             }
           }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "data_schema": {
       "allOf": [
@@ -803,6 +878,10 @@
             "fields"
           ],
           "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(sch):[a-z2-7]{10}$"
+            },
             "name": {
               "type": "string"
             },
@@ -812,7 +891,8 @@
                 "type": "object",
                 "required": [
                   "name",
-                  "type"
+                  "type",
+                  "data_class"
                 ],
                 "additionalProperties": false,
                 "properties": {
@@ -830,7 +910,8 @@
             }
           }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "gap": {
       "type": "object",
@@ -845,6 +926,7 @@
           "enum": [
             "assessment_stale",
             "no_boundary_info",
+            "override_invalid",
             "override_target_missing",
             "scope_question",
             "unknown_attribute",
@@ -861,6 +943,10 @@
         },
         "detail": {
           "type": "string"
+        },
+        "element": {
+          "$ref": "#/$defs/id",
+          "description": "The element a question is about, so it can be dropped or renamed with it"
         }
       }
     },
@@ -889,7 +975,7 @@
         "two_factor",
         "unknown"
       ],
-      "description": "Threagile-compatible"
+      "description": "Modelled on Threagile's authentication types, spelled with underscores; `unknown` has no Threagile equivalent. Mapping in docs/standards.md"
     },
     "encryption": {
       "type": "string",
@@ -923,6 +1009,10 @@
             "applies_to"
           ],
           "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(wk):[a-z2-7]{10}$"
+            },
             "kind": {
               "$ref": "#/$defs/weakness_kind"
             },
@@ -932,7 +1022,8 @@
             "applies_to": {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/id"
+                "type": "string",
+                "pattern": "^(proc|ext|store|ep):[a-z2-7]{10}$"
               }
             },
             "severity": {
@@ -950,8 +1041,211 @@
               }
             }
           }
+        },
+        {
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "plaintext_credentials"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "cwe": {
+                    "const": "CWE-798"
+                  },
+                  "severity": {
+                    "const": "high"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "tls_verification_disabled"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "cwe": {
+                    "const": "CWE-295"
+                  },
+                  "severity": {
+                    "const": "high"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "unencrypted_transport"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "cwe": {
+                    "const": "CWE-319"
+                  },
+                  "severity": {
+                    "const": "medium"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "permissive_cors"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "cwe": {
+                    "const": "CWE-942"
+                  },
+                  "severity": {
+                    "const": "medium"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "csrf_disabled"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "cwe": {
+                    "const": "CWE-352"
+                  },
+                  "severity": {
+                    "const": "medium"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "public_data_store"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "cwe": {
+                    "const": "CWE-284"
+                  },
+                  "severity": {
+                    "const": "high"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "unencrypted_data_store"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "cwe": {
+                    "const": "CWE-311"
+                  },
+                  "severity": {
+                    "const": "medium"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "debug_mode_enabled"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "cwe": {
+                    "const": "CWE-489"
+                  },
+                  "severity": {
+                    "const": "medium"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "unauthenticated_entry_point"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "cwe": {
+                    "const": "CWE-306"
+                  },
+                  "severity": {
+                    "const": "info"
+                  }
+                }
+              }
+            }
+          ]
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "asset_kind": {
       "type": "string",
@@ -978,6 +1272,10 @@
             "processed_by"
           ],
           "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(asset):[a-z2-7]{10}$"
+            },
             "name": {
               "type": "string"
             },
@@ -995,13 +1293,15 @@
               "type": "array",
               "description": "Stores (or processes, for in-memory secrets) that hold the asset",
               "items": {
-                "$ref": "#/$defs/id"
+                "type": "string",
+                "pattern": "^(proc|ext|store):[a-z2-7]{10}$"
               }
             },
             "processed_by": {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/id"
+                "type": "string",
+                "pattern": "^(proc|ext|store):[a-z2-7]{10}$"
               }
             },
             "description": {
@@ -1009,7 +1309,8 @@
             }
           }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "agent_access": {
       "type": "string",
@@ -1036,6 +1337,10 @@
             "goals"
           ],
           "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(agent):[a-z2-7]{10}$"
+            },
             "name": {
               "type": "string"
             },
@@ -1043,7 +1348,8 @@
               "$ref": "#/$defs/agent_access"
             },
             "location": {
-              "$ref": "#/$defs/id",
+              "type": "string",
+              "pattern": "^(bnd):[a-z2-7]{10}$",
               "description": "Boundary the agent sits in; absent means outside every boundary"
             },
             "entry": {
@@ -1051,7 +1357,8 @@
               "minItems": 1,
               "description": "Elements the agent can reach directly",
               "items": {
-                "$ref": "#/$defs/id"
+                "type": "string",
+                "pattern": "^(proc|ext|store):[a-z2-7]{10}$"
               }
             },
             "passes_controls": {
@@ -1092,7 +1399,8 @@
             }
           }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "severity": {
       "type": "string",

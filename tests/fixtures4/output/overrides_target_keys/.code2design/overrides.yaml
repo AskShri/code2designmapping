@@ -1,0 +1,18 @@
+# Same as overrides_doc_keys but with the `target:` key the loader reads.
+rename:
+  - target: "hooks.example.com"
+    to: "Notification webhook"
+    author: "a.person@example.com"
+suppress:
+  - target: "GET /health"
+    reason: "health probe, not a dependency"
+    author: "a.person@example.com"
+    expires: 2027-06-30
+set_attribute:
+  - target: "Postgres: customers"
+    encryption_at_rest: "yes"
+    author: "a.person@example.com"
+set_data_class:
+  - target: "Postgres: customers"
+    value: "pii"
+    author: "a.person@example.com"

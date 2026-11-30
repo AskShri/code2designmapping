@@ -6,19 +6,34 @@ from .model import BLOCKING_KINDS, SENSITIVE_CLASSES
 
 COLLECTIONS = ("processes", "entities", "stores", "boundaries", "flows", "entry_points", "controls", "weaknesses", "schemas", "assets", "threat_agents")
 VOLATILE = ("evidence", "confidence", "rationale")
+# inverse indexes synthesis builds from other elements; their forward side (an entry point's controls,
+# a process's flows) is already on the New/Removed lines, so a back-reference to an added or removed
+# element is not a change of its own
+DERIVED = {"controls": ("applies_to",), "boundaries": ("contains",), "assets": ("held_by", "processed_by"), "threat_agents": ("entry",)}
 
 
 def _strip(n):
     return {k: v for k, v in n.items() if k not in VOLATILE}
 
 
+def _core(k, n, churn):
+    d = _strip(n)
+    for f in DERIVED.get(k, ()):
+        if isinstance(d.get(f), list):
+            d[f] = sorted(x for x in d[f] if x not in churn)
+    return d
+
+
 def diff(base, head):
-    out = {"added": [], "removed": [], "changed": []}
+    """-> ({added, removed, changed, derived}, names). `derived` counts elements whose only difference
+    is a back-reference to an added or removed element; they are not listed as changed."""
+    out = {"added": [], "removed": [], "changed": [], "derived": 0}
     names = {}
     for ir in (base, head):
         for k in COLLECTIONS:
             for n in ir.get(k, []):
                 names[n["id"]] = (k, n)
+    churn = {n["id"] for k in COLLECTIONS for n in base.get(k, [])} ^ {n["id"] for k in COLLECTIONS for n in head.get(k, [])}
     for k in COLLECTIONS:
         b = {n["id"]: n for n in base.get(k, [])}
         h = {n["id"]: n for n in head.get(k, [])}
@@ -27,8 +42,12 @@ def diff(base, head):
         for i in sorted(set(b) - set(h)):
             out["removed"].append((k, b[i]))
         for i in sorted(set(b) & set(h)):
-            if json.dumps(_strip(b[i]), sort_keys=True) != json.dumps(_strip(h[i]), sort_keys=True):
-                out["changed"].append((k, b[i], h[i]))
+            cb, ch = _core(k, b[i], churn), _core(k, h[i], churn)
+            if json.dumps(cb, sort_keys=True) != json.dumps(ch, sort_keys=True):
+                keep = [f for f in DERIVED.get(k, ()) if f in cb or f in ch]
+                out["changed"].append((k, {**b[i], **{f: cb[f] for f in keep if f in cb}}, {**h[i], **{f: ch[f] for f in keep if f in ch}}))
+            elif json.dumps(_strip(b[i]), sort_keys=True) != json.dumps(_strip(h[i]), sort_keys=True):
+                out["derived"] += 1
     return out, names
 
 
@@ -55,7 +74,7 @@ def describe(k, n, names):
     if k == "weaknesses":
         return f"Weakness ({n['severity']}, {n['cwe']}): {n['name']}"
     if k == "schemas":
-        return f"Schema: {n['name']} ({len(n['fields'])} fields: {', '.join(sorted({f['data_class'] for f in n['fields']}))})"
+        return f"Schema: {n['name']} ({len(n['fields'])} fields: {', '.join(sorted({f.get('data_class', 'unknown') for f in n['fields']}))})"
     singular = {"processes": "Process", "entities": "External entity", "stores": "Data store", "boundaries": "Boundary", "controls": "Control", "assets": "Asset", "threat_agents": "Threat agent"}
     return f"{singular.get(k, k)}: {n.get('name', n['id'])}"
 
@@ -76,8 +95,8 @@ def describe_change(k, b, h, names):
             parts.append(f"{f} {_list_delta(bv, hv, names)}")
         elif f == "fields":
             bf, hf = {x["name"]: x for x in bv or []}, {x["name"]: x for x in hv or []}
-            parts.append("fields " + ", ".join([f"+{x} ({hf[x]['data_class']})" for x in sorted(set(hf) - set(bf))] + [f"-{x}" for x in sorted(set(bf) - set(hf))] +
-                                                [f"{x}: {bf[x]['data_class']} -> {hf[x]['data_class']}" for x in sorted(set(bf) & set(hf)) if bf[x] != hf[x]]))
+            parts.append("fields " + ", ".join([f"+{x} ({hf[x].get('data_class', 'unknown')})" for x in sorted(set(hf) - set(bf))] + [f"-{x}" for x in sorted(set(bf) - set(hf))] +
+                                                [f"{x}: {bf[x].get('data_class', 'unknown')} -> {hf[x].get('data_class', 'unknown')}" for x in sorted(set(bf) & set(hf)) if bf[x] != hf[x]]))
         elif isinstance(bv, (str, int, float, bool)) or isinstance(hv, (str, int, float, bool)) or bv is None or hv is None:
             parts.append(f"{f}: {bv} -> {hv}")
         else:
@@ -102,7 +121,7 @@ def severity(k, n, names, change=None):
         return 1
     if k == "flows" and n.get("crosses_boundary"):
         return 1
-    if k == "schemas" and change and "data_class" in change or k == "schemas" and any(f["data_class"] in SENSITIVE_CLASSES for f in n.get("fields", [])):
+    if k == "schemas" and change and "data_class" in change or k == "schemas" and any(f.get("data_class") in SENSITIVE_CLASSES for f in n.get("fields", [])):
         return 1
     return 2
 
@@ -242,6 +261,8 @@ def markdown(base, head, title="Design delta"):
         out.append(f"- ~ {mark}{describe(k, h, names)}{mark}: {describe_change(k, b, h, names)}" + (f"  ({ev.get('path')}:{ev.get('start_line')})" if ev else ""))
     if len(changed) > 60:
         out.append(f"- ... {len(changed) - 60} more")
+    if d["derived"]:
+        out.append(f"- {d['derived']} back-reference updates (control coverage, boundary membership, asset holders, agent entry) follow from the New and Removed items above and are not listed")
     out.append("")
     touched = {n["id"] for _k, n in d["removed"]} | {b["id"] for _k, b, _h in d["changed"]}
     same = sum(1 for k in ("processes", "entities", "stores", "flows") for n in base.get(k, []) if n["id"] not in touched)
