@@ -46,6 +46,50 @@ def _split_bases(header):
     return out
 
 
+GO_EXTERNAL = ("<external>", None)     # a Go type declared outside the repository: no callee in the graph
+
+
+def _go_type(sf, node):
+    """Go type node -> (package alias or None, type name); pointers, parentheses and generic arguments are
+    stripped. Slices, maps, channels and function types have no methods of their own: None."""
+    while node is not None and node.type in ("pointer_type", "parenthesized_type", "generic_type"):
+        node = node.child_by_field_name("type") if node.type == "generic_type" else (node.named_children[0] if node.named_children else None)
+    if node is None:
+        return None
+    if node.type == "qualified_type":
+        pkg = next((c for c in node.named_children if c.type == "package_identifier"), None)
+        nm = node.child_by_field_name("name")
+        return (sf.node_text(pkg) if pkg is not None else None, sf.node_text(nm)) if nm is not None else None
+    if node.type == "type_identifier":
+        return (None, sf.node_text(node))
+    return None
+
+
+def _go_value_spec(sf, node):
+    """What a Go expression tells about its type: ("type", pkg, T) for `T{}` / `&pkg.T{}` / `x.(T)`,
+    ("call", pkg, F) for `F(...)` / `pkg.F(...)` (the callee's declared result type decides), else None."""
+    if node is None:
+        return None
+    if node.type == "unary_expression" and node.child_by_field_name("operand") is not None:
+        node = node.child_by_field_name("operand")
+    if node.type in ("composite_literal", "type_assertion_expression"):
+        t = _go_type(sf, node.child_by_field_name("type"))
+        return ("type",) + t if t else None
+    if node.type == "call_expression":
+        fn = node.child_by_field_name("function")
+        if fn is not None and fn.type == "identifier" and sf.node_text(fn) == "new":     # new(T)
+            args = node.child_by_field_name("arguments")
+            t = _go_type(sf, args.named_children[0]) if args is not None and args.named_children else None
+            return ("type",) + t if t else None
+        if fn is not None and fn.type == "identifier":
+            return ("call", None, sf.node_text(fn))
+        if fn is not None and fn.type == "selector_expression":
+            op, fld = fn.child_by_field_name("operand"), fn.child_by_field_name("field")
+            if op is not None and op.type == "identifier" and fld is not None and sf.node_text(op) in sf.go_imports:
+                return ("call", sf.node_text(op), sf.node_text(fld))
+    return None
+
+
 class ClassIndex:
     def __init__(self, idx):
         self.idx = idx
@@ -141,6 +185,15 @@ class CallGraph:
         self._spans = {}          # file -> [(start, end, qualname)] innermost-first
         self._by_dir = {}         # (dir, bare name) -> sorted [keys]   (Go / Java / C# package lookup)
         self.reexports = {}       # file -> {exported name: target file | [files]}
+        # Go typing: declared types of variables per function, struct fields, interfaces, method sets
+        self._go_vars = {}        # (file, qualname | "<module>") -> {var: ("type", pkg, T) | ("call", pkg, F)}
+        self._go_results = {}     # (dir, func) -> (file, pkg, T): first declared result type
+        self._go_structs = {}     # (dir, T) -> {field: (file, pkg, T2)}; embedded fields under the type name
+        self._go_embeds = {}      # (dir, T) -> [field names of embedded types]
+        self._go_ifaces = {}      # (dir, T) -> set of method names
+        self._go_methods = {}     # (dir, T) -> {method: key}
+        self._go_scope_cache = {}
+        self._go_mod_cache = {}
         for sf in idx.files.values():
             self._collect(sf)
             self._collect_reexports(sf)
@@ -228,8 +281,208 @@ class CallGraph:
             spans.append((span[0], span[1], qual))
             if not anon:
                 self._by_dir.setdefault((d, name), []).append((sf.path, qual))
+            if sf.lang == "go":
+                self._go_function(sf, n, (sf.path, qual), cls, name)
         spans.sort(key=lambda s: (s[1] - s[0], s[0]))
         self._spans[sf.path] = spans
+        if sf.lang == "go":
+            self._go_module(sf)
+
+    # ------------------------------------------------------------ Go typing
+    def _go_function(self, sf, n, key, cls, name):
+        d = os.path.dirname(sf.path)
+        if cls and n.type == "method_declaration" and name:
+            self._go_methods.setdefault((d, cls), {}).setdefault(name, key)
+        if n.type == "function_declaration" and name:
+            res = n.child_by_field_name("result")
+            if res is not None and res.type == "parameter_list":
+                res = next((pd.child_by_field_name("type") for pd in res.named_children if pd.type == "parameter_declaration"), None)
+            t = _go_type(sf, res) if res is not None else None
+            if t:
+                self._go_results.setdefault((d, name), (sf.path,) + t)
+        found = []
+        for plist in (n.child_by_field_name("receiver"), n.child_by_field_name("parameters")):
+            for pd in (plist.named_children if plist is not None else ()):
+                if pd.type in ("parameter_declaration", "variadic_parameter_declaration"):
+                    t = _go_type(sf, pd.child_by_field_name("type")) if pd.type == "parameter_declaration" else None
+                    for nm in pd.children_by_field_name("name"):
+                        found.append((pd.start_byte, sf.node_text(nm), ("type",) + t if t else None))
+        body = n.child_by_field_name("body")
+        if body is not None:
+            self._go_decls(sf, body, found)
+        found.sort(key=lambda x: x[0])
+        self._go_vars[key] = {v: spec for _b, v, spec in found}      # later declarations shadow earlier ones
+
+    def _go_decls(self, sf, node, found):
+        """Variable declarations in a Go block, not descending into nested function literals."""
+        stack = [node]
+        while stack:
+            x = stack.pop()
+            for c in x.children:
+                if c.type == "func_literal":
+                    continue
+                if c.type == "short_var_declaration":
+                    left, right = c.child_by_field_name("left"), c.child_by_field_name("right")
+                    names = [v for v in (left.named_children if left is not None else ()) if v.type == "identifier"]
+                    vals = right.named_children if right is not None else []
+                    for i, v in enumerate(names):
+                        spec = _go_value_spec(sf, vals[i]) if len(vals) == len(names) else (_go_value_spec(sf, vals[0]) if i == 0 and vals else None)
+                        found.append((c.start_byte, sf.node_text(v), spec))
+                elif c.type == "var_spec":
+                    t = _go_type(sf, c.child_by_field_name("type"))
+                    val = c.child_by_field_name("value")
+                    vals = val.named_children if val is not None else []
+                    for i, v in enumerate(c.children_by_field_name("name")):
+                        spec = ("type",) + t if t else (_go_value_spec(sf, vals[i]) if i < len(vals) else None)
+                        found.append((c.start_byte, sf.node_text(v), spec))
+                stack.append(c)
+
+    def _go_module(self, sf):
+        d = os.path.dirname(sf.path)
+        found = []
+        for c in sf.tree.root_node.children:
+            if c.type == "var_declaration":
+                self._go_decls(sf, c, found)
+            elif c.type == "type_declaration":
+                for ts in c.named_children:
+                    if ts.type != "type_spec" or ts.child_by_field_name("name") is None:
+                        continue
+                    tname, t = sf.node_text(ts.child_by_field_name("name")), ts.child_by_field_name("type")
+                    if t is not None and t.type == "struct_type":
+                        fields, embeds = {}, []
+                        for fd in walk(t):
+                            if fd.type != "field_declaration":
+                                continue
+                            ft = _go_type(sf, fd.child_by_field_name("type"))
+                            names = fd.children_by_field_name("name")
+                            if not names and ft:              # embedded field: named by its type
+                                embeds.append(ft[1])
+                                fields.setdefault(ft[1], (sf.path,) + ft)
+                            for nm in names:
+                                fields[sf.node_text(nm)] = (sf.path,) + ft if ft else None
+                        self._go_structs[(d, tname)] = fields
+                        self._go_embeds[(d, tname)] = embeds
+                    elif t is not None and t.type == "interface_type":
+                        self._go_ifaces[(d, tname)] = {sf.node_text(m.child_by_field_name("name")) for m in t.named_children
+                                                      if m.type in ("method_elem", "method_spec") and m.child_by_field_name("name") is not None}
+        found.sort(key=lambda x: x[0])
+        self._go_vars.setdefault((sf.path, "<module>"), {}).update({v: spec for _b, v, spec in found})
+
+    def _go_dir(self, file, pkg):
+        """Package directory of a type or function named in `file` with package alias pkg; None if external."""
+        if pkg is None:
+            return os.path.dirname(file)
+        return self.idx.files[file].go_imports.get(pkg) if file in self.idx.files else None
+
+    def _go_scope(self, file, line):
+        """Variable -> declaration spec visible at a line: the module, then each enclosing function, inner last."""
+        keys = tuple(n for s_, e_, n in reversed(self._spans.get(file, ())) if s_ <= line <= e_)
+        hit = self._go_scope_cache.get((file, keys))
+        if hit is None:
+            hit = {}
+            for k in keys:
+                hit.update({v: spec for v, spec in self._go_vars.get((file, k), {}).items()})
+            self._go_scope_cache[(file, keys)] = hit
+        return hit
+
+    def _go_spec_type(self, file, spec):
+        """A declaration spec -> (dir, T), GO_EXTERNAL, or None when unknown."""
+        if spec is None:
+            return None
+        kind, pkg, name = spec
+        d = self._go_dir(file, pkg)
+        if d is None:
+            return GO_EXTERNAL
+        if kind == "type":
+            return (d, name)
+        r = self._go_results.get((d, name))
+        if r is None:
+            return None
+        rd = self._go_dir(r[0], r[1])
+        return (rd, r[2]) if rd is not None else GO_EXTERNAL
+
+    def _go_field(self, tdir, typ, field, depth=0):
+        """Type of a field of Go struct (tdir, typ), through embedded structs."""
+        fields = self._go_structs.get((tdir, typ))
+        if fields is None:
+            return None
+        if field in fields:
+            f = fields[field]
+            return self._go_spec_type(f[0], ("type", f[1], f[2])) if f else None
+        for emb in self._go_embeds.get((tdir, typ), ()) if depth < 3 else ():
+            et = self._go_spec_type(fields[emb][0], ("type", fields[emb][1], fields[emb][2]))
+            if et and et is not GO_EXTERNAL:
+                hit = self._go_field(et[0], et[1], field, depth + 1)
+                if hit:
+                    return hit
+        return None
+
+    def _go_module_of(self, d):
+        """Directory of the go.mod that owns package directory d ('' for the root, None when there is none)."""
+        if d not in self._go_mod_cache:
+            cur, hit = d, None
+            while True:
+                if os.path.isfile(os.path.join(self.idx.root, cur, "go.mod")):
+                    hit = cur
+                    break
+                if not cur:
+                    break
+                cur = os.path.dirname(cur)
+            self._go_mod_cache[d] = hit
+        return self._go_mod_cache[d]
+
+    def _go_type_method(self, tdir, typ, method, depth=0, caller_dir=None):
+        """Keys of `method` on Go type (tdir, typ): its own method, a method promoted from an embedded type,
+        or for an interface every type of the caller's Go module whose method set covers the interface (a
+        module cannot hand an interface a type from another module of the repository it does not import)."""
+        k = self._go_methods.get((tdir, typ), {}).get(method)
+        if k:
+            return [k]
+        iface = self._go_ifaces.get((tdir, typ))
+        if iface is not None:
+            if method not in iface and iface:
+                return []
+            mod = self._go_module_of(caller_dir if caller_dir is not None else tdir)
+            return sorted(ms[method] for (d2, _t), ms in self._go_methods.items() if method in ms and iface <= set(ms) and self._go_module_of(d2) == mod)
+        for emb in self._go_embeds.get((tdir, typ), ()) if depth < 3 else ():
+            f = self._go_structs[(tdir, typ)][emb]
+            et = self._go_spec_type(f[0], ("type", f[1], f[2]))
+            if et and et is not GO_EXTERNAL:
+                hits = self._go_type_method(et[0], et[1], method, depth + 1, caller_dir)
+                if hits:
+                    return hits
+        return []
+
+    def _go_resolve(self, sf, parts, line):
+        f, root, members = sf.path, parts[0], parts[1:]
+        imports = sf.go_imports
+        scope = self._go_scope(f, line) if line else {}
+        if root in imports and root not in scope:
+            d = imports[root]
+            if d is None or not members:
+                return []                       # an external package
+            if len(members) == 1:               # pkg.Func(): package-level functions only, never methods named Func
+                return [k for k in self._by_dir.get((d, members[0]), []) if "." not in k[1]]
+            t = next((self._go_spec_type(p, self._go_vars[(p, "<module>")][members[0]]) for p in sorted(self.idx.files)
+                      if os.path.dirname(p) == d and members[0] in self._go_vars.get((p, "<module>"), {})), None)
+            members = members[1:]               # pkg.Var.Method(): through the package variable's type
+        elif not members:
+            return [k for k in self._by_dir.get((os.path.dirname(f), root), []) if "." not in k[1]]
+        else:
+            t = self._go_spec_type(f, scope[root]) if root in scope else None
+        if t is None and len(members) == 1 and root not in imports:
+            # nothing is known about the receiver: a same-package method of that name, only when unambiguous
+            cands = [k for k in self._by_dir.get((os.path.dirname(f), members[0]), []) if "." in k[1]]
+            return cands if len(cands) <= 3 else []
+        if t is None or t is GO_EXTERNAL:
+            return []
+        tdir, typ = t
+        for fld in members[:-1]:
+            t = self._go_field(tdir, typ, fld)
+            if t is None or t is GO_EXTERNAL:
+                return []
+            tdir, typ = t
+        return self._go_type_method(tdir, typ, members[-1], caller_dir=os.path.dirname(f))
 
     def _collect_reexports(self, sf):
         if sf.lang not in JS_LANGS:
@@ -306,10 +559,16 @@ class CallGraph:
 
     def resolve_ref(self, sf, text, line=1):
         """Resolve a handler reference ('ctrl.register', 'views.index', 'svc.homeHandler') to a function key."""
+        if sf.lang == "go":
+            m = re.match(r"^\s*(?:(\w+)\.)?(\w+)\s*\(.*\)\s*\.\s*(\w+)\s*$", text, re.S)
+            if m and (m.group(1) is None or m.group(1) in sf.go_imports):     # pkg.NewT(x).Method: the constructor's result type
+                t = self._go_spec_type(sf.path, ("call", m.group(1), m.group(2)))
+                hits = self._go_type_method(t[0], t[1], m.group(3), caller_dir=os.path.dirname(sf.path)) if t and t is not GO_EXTERNAL else []
+                return hits[0] if hits else None
         parts = [p for p in re.split(r"[.?!]+", re.sub(r"\s+", "", text).split("(")[0]) if re.match(r"^\w+$", p)]
         if not parts:
             return None
-        hits = self._resolve(sf, self.classes.class_at(sf.path, line), parts)
+        hits = self._resolve(sf, self.classes.class_at(sf.path, line), parts, line)
         return hits[0] if hits else None
 
     def type_method(self, sf, type_name, method):
@@ -330,23 +589,7 @@ class CallGraph:
                 out += self.type_method(sf, b, method)
         return sorted(set(out))
 
-    def _go_field_type(self, d, typ, field):
-        """Type name of `field` in Go struct `typ` declared in package directory d (pointer and package stripped)."""
-        if not hasattr(self, "_go_structs"):
-            self._go_structs = {}
-            for path, gsf in self.idx.files.items():
-                if gsf.lang != "go":
-                    continue
-                for m in re.finditer(r"^type\s+(\w+)\s+struct\s*\{(.*?)^\}", gsf.text, re.M | re.S):
-                    fields = {}
-                    for fm in re.finditer(r"^\s*(\w+(?:\s*,\s*\w+)*)\s+\*?(?:\[\])?(?:\w+\.)?(\w+)", m.group(2), re.M):
-                        for name in re.split(r"\s*,\s*", fm.group(1)):
-                            fields[name] = fm.group(2)
-                    self._go_structs[(os.path.dirname(path), m.group(1))] = fields
-            self.files_lang = {p: x.lang for p, x in self.idx.files.items()}
-        return self._go_structs.get((d, typ), {}).get(field)
-
-    def _resolve(self, sf, cls, parts):
+    def _resolve(self, sf, cls, parts, line=None):
         f = sf.path
         root, members = parts[0], parts[1:]
         if root in ("this", "self", "cls", "base", "super"):
@@ -365,24 +608,7 @@ class CallGraph:
             k = self.function_at(f, members[0])
             return [k] if k else []
         if sf.lang == "go":
-            if members and sf.go_imports.get(root):
-                return list(self._by_dir.get((sf.go_imports[root], members[0]), []))[:3]
-            if members and root in sf.go_imports:
-                return []                      # external package
-            cands = self._by_dir.get((os.path.dirname(f), members[-1] if members else root), [])
-            if members:
-                if len(members) == 2 and cls:   # h.store.List(): a field of the receiver's struct type
-                    ftype = self._go_field_type(os.path.dirname(f), cls, members[0])
-                    if ftype:
-                        exact = sorted(k for k in self.functions if k[1] == f"{ftype}.{members[1]}")
-                        if exact:
-                            return exact[:3]
-                        impl = sorted(k for k in self.functions if k[1].endswith("." + members[1]) and self.files_lang.get(k[0]) == "go")
-                        return impl[:3] if len(impl) <= 3 else []     # an interface field: its implementations
-                if len(members) > 1:
-                    return []                  # a.b.c(): a field of another type, not a package-local method
-                return [k for k in cands if "." in k[1]][:3]
-            return [k for k in cands if "." not in k[1]][:3]
+            return self._go_resolve(sf, parts, line)
         if not members:
             if cls:
                 k = self.function_at(f, f"{cls}.{root}")
@@ -458,9 +684,7 @@ class CallGraph:
             line = sf.line(n)
             caller = self.enclosing(sf.path, line)
             cls = self.classes.class_at(sf.path, line)
-            if sf.lang == "go" and "." in caller[1]:
-                cls = caller[1].split(".")[0]            # Go: the receiver type of the enclosing method
-            for target in self._resolve(sf, cls, parts):
+            for target in self._resolve(sf, cls, parts, line):
                 if target and target != caller:
                     self.calls.setdefault(caller, set()).add(target)
 

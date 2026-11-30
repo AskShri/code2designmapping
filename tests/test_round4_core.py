@@ -162,3 +162,48 @@ def test_secret_references_and_payment_tokens_in_the_model():
     assert {"POST /api/stripe handler", "POST /api/orders handler"} <= fin
     cred = by_name.get("User credentials")
     assert cred is None or "POST /api/stripe handler" not in {procs[p] for p in cred["processed_by"]}
+
+
+# ---------------------------------------------------------------- Go typing (coverage-real#2, synthesis#8, go-java-cs#8)
+def test_go_method_call_uses_the_local_variable_type():
+    idx, _facts, cg, ir = analyze(fx("go_local_receiver_many"))
+    assert cg.calls[("main.go", "signUp")] == {("main.go", "userRequest.save")}
+    assert by_route(ir)["POST /users"][2] == ["Postgres: User"]
+
+
+def test_go_composite_literal_and_var_declarations():
+    _idx, _facts, cg, ir = analyze(fx("go_local_receiver"))
+    assert sorted(cg.calls[("main.go", "listTags")]) == [("repos.go", "Tags.Load")]
+    r = by_route(ir)
+    assert r["GET /tags"][2] == ["Postgres: tags"] and r["GET /tags2"][2] == ["Postgres: tags"]
+
+
+def test_go_package_call_never_resolves_to_a_method():
+    _idx, _facts, cg, _ir = analyze(fx("go_pkgcall"))
+    assert cg.calls[("main.go", "main")] == {("store/s.go", "Load")}
+
+
+def test_go_handler_on_a_struct_from_another_package():
+    for name in ("go_layers", "go_layers_literal"):
+        idx, _facts, cg, ir = analyze(fx(name))
+        line = next(i + 1 for i, l in enumerate(idx.files["main.go"].lines) if "uh.List" in l)
+        assert cg.resolve_ref(idx.files["main.go"], "uh.List", line) == ("handlers/user.go", "UserHandler.List"), name
+        assert ("repo/user.go", "UserRepo.All") in cg.calls[("handlers/user.go", "UserHandler.List")]
+        assert ("repo/user.go", "UserRepo.Insert") in cg.calls[("handlers/user.go", "UserHandler.Create")]
+        r = by_route(ir)
+        assert r["GET /users"][2] == ["SQL database: users"] and r["POST /users"][2] == ["SQL database: users"], name
+        procs = {p["id"]: p for p in ir["processes"]}
+        assert [procs[p]["module"] for p in r["GET /users"][0]["call_chain"]][1:] == ["repo/user.go"]
+
+
+def test_go_one_line_struct_does_not_swallow_the_next_type():
+    _idx, _facts, cg, ir = analyze(fx("go_struct_swallow"))
+    assert by_route(ir)["GET /me"][2] == ["SQL database: users"]
+    assert cg._go_field("", "Handler", "users") == ("", "UserStore")
+    assert cg._go_field("", "Small", "users") is None
+
+
+def test_go_constructor_chain_handler_reference():
+    # needs the Go detector to keep `pkg.NewT(x).Method` as the handler reference
+    idx, _facts, cg, _ir = analyze(fx("go_inline_ctor"))
+    assert cg.resolve_ref(idx.files["main.go"], "handlers.NewUserHandler(uh).List", 16) == ("handlers/user.go", "UserHandler.List")
