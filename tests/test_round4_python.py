@@ -282,3 +282,5 @@ def test_store_and_sdk_clients_imported_from_another_module():
     rs = by_route(single)
     assert rs["GET /products"][2] == ["MongoDB: products"] and rs["POST /mail"][2] == ["AWS SES"]
     assert "AWS SDK" not in {e["name"] for e in single["entities"]}
+    mod = by_route(model(fx("clients_module_import")))          # import svc.clients as c; from svc import clients
+    assert mod["GET /cart/{uid}"][2] == ["Redis: cart:*"] and mod["POST /mail"][2] == ["AWS SES"]
