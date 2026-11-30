@@ -106,7 +106,7 @@ def test_csrf_exempt_variants_and_passive_csrf_helpers():
     assert [n for n, _a in _csrf_weak(ir)] == ["CSRF protection disabled on MethodDeco (csrf_exempt)", "CSRF protection disabled on deco (csrf_exempt)",
                                                "CSRF protection disabled on views.Wrapped (csrf_exempt)", "CSRF protection disabled on views.wrapped (csrf_exempt)"]
     assert ("CSRF protection disabled on views.wrapped (csrf_exempt)", ("ANY /wrapped handler",)) in _csrf_weak(ir)
-    assert r["ANY /wrapped"][2] == ["SQL database: Note"] and r["POST /wrapped-class"][2] == ["SQL database: Note"]   # wrapper unwrapped
+    assert r["ANY /wrapped"][2] == ["SQL database: app_note"] and r["POST /wrapped-class"][2] == ["SQL database: app_note"]   # wrapper unwrapped
     assert r["ANY /cookie"][1] == [] and r["ANY /token"][1] == []
     assert classify_control("ensure_csrf_cookie") is None and classify_control("requires_csrf_token") is None and classify_control("csrf_protect") == "csrf"
     fl = model(fx("flask_csrf_exempt"))
@@ -182,3 +182,45 @@ def test_django_root_urlconf_by_reachability_and_regex_routes():
     rr = model(fx("dj_regex_routes"))
     assert _paths(rr) == {"/api/orders/{order_id}", "/api/items/{param}", "/api/ping"}
     assert not any(x in p for p in _paths(rr) for x in ("(?P", "(", "\\", "/?", "?"))
+
+
+# ---------------------------------------------------------------- python#14, coverage-real#8, synthesis#10: model tables, inheritance, fields
+def _store_names(ir):
+    return sorted(s["name"] for s in ir["stores"])
+
+
+def test_django_and_flask_sqlalchemy_default_table_names_and_single_access_per_chain():
+    _idx, facts, _cg, ir = analyze(fx("dj_default_tables"))
+    assert _store_names(ir) == ["Postgres: blog_blogcomment", "Postgres: blog_post"]
+    r = by_route(ir)
+    assert r["ANY /posts"][2] == r["ANY /raw"][2] == ["Postgres: blog_post"]
+    assert "Postgres: blog_blogcomment" in r["ANY /d/{pk}"][2] and r["ANY /comments"][2] == ["Postgres: blog_blogcomment"]
+    acc = lambda line: [(f["operation"], f["method"]) for f in facts.by_kind("store_access") if f["file"] == "blog/views.py" and f["evidence"][0]["start_line"] == line]
+    assert acc(17) == [("write", "objects.filter.update")] and [m for _o, m in acc(22)] == ["objects.select_related.get"]
+    upd = r["ANY /upd"][0]["process"]
+    assert not [f for f in ir["flows"] if f["target"] == upd and f["source"].startswith("store:")]
+    _idx, facts, _cg, fsa = analyze(fx("fsa_default_tables"))
+    assert _store_names(fsa) == ["Postgres: blog_post"]
+    assert len({tuple(v[2]) for v in by_route(fsa).values()}) == 1
+    assert all(f.get("logical_name") for f in facts.by_kind("store_access") if f["operation"] in ("read", "write"))
+
+
+def test_django_models_through_abstract_and_user_bases_in_any_file_order(tmp_path):
+    names = ["Postgres: app_article", "Postgres: app_author", "Postgres: app_book", "Postgres: app_comment"]
+    assert _store_names(model(fx("dj_abstract_models"))) == sorted(names + ["Postgres: zcore_baseitem"])
+    import shutil
+    shutil.copytree(fx("dj_abstract_models"), tmp_path / "r")
+    (tmp_path / "r" / "zcore").rename(tmp_path / "r" / "acore")
+    m = tmp_path / "r" / "app" / "models.py"
+    m.write_text(m.read_text().replace("zcore", "acore"))
+    assert _store_names(analyze(str(tmp_path / "r"))[3]) == sorted(names + ["Postgres: acore_baseitem"])
+
+
+def test_inherited_model_fields_carry_pii_to_the_store():
+    ir = model(fx("sqlmodel_inherited_fields"))
+    sch = next(s for s in ir["schemas"] if s["identity"] == ["schema", "app/models.py", "user"])
+    assert {"email", "full_name", "id", "hashed_password"} <= {f["name"] for f in sch["fields"]}
+    store = next(s for s in ir["stores"] if s["name"] == "Postgres: user")
+    assert store["data_classes"] == ["credential", "pii"]
+    assert store["id"] in next(a for a in ir["assets"] if a["name"] == "Personal data (PII)")["held_by"]
+    assert any("pii" in f.get("payload", {}).get("data_classes", []) for f in ir["flows"] if f["source"] == store["id"])

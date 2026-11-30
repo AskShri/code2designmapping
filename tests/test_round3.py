@@ -13,7 +13,7 @@ def test_drf_viewsets_views_and_permissions():
     assert r["GET /api/posts"][1] == ["authn"]                  # DEFAULT_PERMISSION_CLASSES
     assert r["GET /api/health"][1] == []                        # AllowAny
     assert r["GET /api/stats"][1] == ["authn", "authz"]         # IsAdminUser on top of the default
-    assert all(v[2] == ["Postgres: Post"] for k, v in r.items() if "posts" in k)
+    assert all(v[2] == ["Postgres: blog_post"] for k, v in r.items() if "posts" in k)   # Django default table <app>_<model>
 
 
 def test_nextjs_file_system_routes():

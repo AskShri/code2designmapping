@@ -24,6 +24,7 @@ STORE_PKGS.pop("celery", None); STORE_PKGS.pop("flask_caching", None)
 STORE_PKGS.update({"rq": "redis", "flask_redis": "redis", "opensearchpy": "elasticsearch", "google.cloud.storage": "gcs", "google.cloud.firestore": "unknown", "cassandra": "unknown"})
 HTTP_VERBS = ("get", "post", "put", "patch", "delete", "head", "options")
 MODEL_BASES = re.compile(r"\b(db\.Model|models\.Model|Model|Base|DeclarativeBase|SQLModel|Document|DynamicDocument|EmbeddedDocument)\b")
+DJANGO_USER_BASES = re.compile(r"\b(AbstractUser|AbstractBaseUser)\b")
 SCHEMA_BASES = re.compile(r"\b(BaseModel|SQLModel|Schema|FlaskForm|Form|ModelForm|Serializer|ModelSerializer|BaseSettings|TypedDict)\b")
 SESSION_RX = re.compile(r"(^|\.)(session|db_session|sess|async_session|db\.session|dbsession|_session)$", re.I)
 SESSION_WRITE = {"add", "add_all", "delete", "merge", "bulk_save_objects", "bulk_insert_mappings", "bulk_update_mappings"}
@@ -82,6 +83,18 @@ def _lit(text):
     """String literal value of an expression text, else None."""
     m = re.match(r"^\s*[rbfu]{0,2}(['\"])(.*?)\1\s*$", text or "", re.S)
     return m.group(2) if m else None
+
+
+def _receiver_is_call(n):
+    """True when the call's function is an attribute of another call's result: a(...).b(...)."""
+    fn = n.child_by_field_name("function")
+    return fn is not None and fn.type == "attribute" and fn.child_by_field_name("object") is not None and fn.child_by_field_name("object").type == "call"
+
+
+def _inner_of_chain(n):
+    """True when this call's result is the receiver of an enclosing call: the inner a(...) of a(...).b(...)."""
+    p = n.parent
+    return p is not None and p.type == "attribute" and p.child_by_field_name("object") == n and p.parent is not None and p.parent.type == "call" and p.parent.child_by_field_name("function") == p
 
 
 def _chain(text):
@@ -202,31 +215,7 @@ class _Repo:
             for m in re.finditer(r"^\s*([A-Z][A-Z0-9_]{2,})\s*(?::\s*[\w.\[\] |]+)?\s*=\s*[rbfu]{0,2}(['\"])([^'\"\n]*)\2\s*$", sf.text, re.M):
                 seen_const.setdefault(m.group(1), set()).add(m.group(3))
         self.constants = {k: sorted(v)[0] for k, v in seen_const.items() if len(v) == 1}
-        for (f, cls), info in sorted(idx.classes.classes.items()):
-            sf = idx.files.get(f)
-            if sf is None or sf.lang != "python" or sf.is_test:
-                continue
-            header = info["header"]
-            body = "\n".join(sf.lines[info["start"] - 1:info["end"]])
-            base_names = [b for b, _ in info["bases"]]
-            is_model = bool(MODEL_BASES.search(header)) and not re.search(r"\b(BaseModel|FlaskForm|Form|Schema)\b", header)
-            if re.search(r"\btable\s*=\s*True\b", header):
-                is_model = True     # SQLModel table class, whatever its (possibly not yet visited) base
-            elif "SQLModel" in header or any(b in self.schemas and b not in self.models for b in base_names):
-                is_model = False
-            if any(b in self.models for b in base_names) and not re.search(r"\btable\s*=", header) and "SQLModel" not in header:
-                is_model = True     # subclass of a model base declared in the repo
-            if re.match(r"^(Base|Model|BaseModel|DeclarativeBase|Document|TimestampMixin|\w+Mixin)$", cls) and "__tablename__" not in body:
-                is_model = False    # abstract bases are not tables
-            if "abstract = True" in body or "__abstract__ = True" in body:
-                is_model = False
-            if is_model:
-                t = re.search(r"__tablename__\s*=\s*['\"](\w+)['\"]", body) or re.search(r"db_table\s*=\s*['\"](\w+)['\"]", body) or re.search(r"['\"]collection['\"]\s*:\s*['\"](\w+)['\"]", body)
-                kind = "mongodb" if re.search(r"Document\b", header) else "sql"
-                default = cls.lower() if re.search(r"\btable\s*=\s*True\b", header) else cls    # SQLModel's default table name
-                self.models[cls] = (t.group(1) if t else default, f, info["start"], info["end"], kind)
-            if is_model or SCHEMA_BASES.search(header) or any(b in self.schemas for b in base_names):
-                self.schemas[cls] = (f, info["start"], info["end"])
+        self._model_classes(idx)
         self.tech = self._engine()
         # Django: which urlconfs are roots (named by ROOT_URLCONF) and which are reached through include()
         self.root_urlconfs, self.included_urlconfs = set(), set()
@@ -240,6 +229,99 @@ class _Repo:
                     t = _include_file(idx, sf, m)
                     if t and t != sf.path:
                         self.included_urlconfs.add(t)
+
+    def resolve_base(self, f, name):
+        """(file, class) of a base class name used in file f: the same file, the import binding, else the
+        only Python class of that name in the repository."""
+        C = self.idx.classes.classes
+        if (f, name) in C:
+            return (f, name)
+        sf = self.idx.files.get(f)
+        if sf is not None and name in sf.bindings:
+            tf, sym = self.idx.resolve_symbol(sf, sf.bindings[name])
+            if tf and (tf, sym or name) in C:
+                return (tf, sym or name)
+        hits = self._class_by_name.get(name, [])
+        return hits[0] if len(hits) == 1 else None
+
+    def _model_classes(self, idx):
+        """ORM model classes, decided over the whole inheritance graph so file order does not matter:
+        a class is a table when a framework base or a repository base that is a model (or an abstract model
+        base) says so, unless it is abstract itself or a SQLModel class without table=True."""
+        info_of, self._class_by_name = {}, {}
+        for (f, cls), info in sorted(idx.classes.classes.items()):
+            sf = idx.files.get(f)
+            if sf is None or sf.lang != "python" or sf.is_test:
+                continue
+            info_of[(f, cls)] = info
+            self._class_by_name.setdefault(cls, []).append((f, cls))
+        direct, table, abstract, nontable, bases = {}, {}, {}, {}, {}
+        for key, info in info_of.items():
+            f, cls = key
+            sf = idx.files[f]
+            header = info["header"]
+            body = "\n".join(sf.lines[info["start"] - 1:info["end"]])
+            base_names = [b for b, _ in info["bases"]]
+            bases[key] = [k for k in (self.resolve_base(f, b) for b in base_names) if k in info_of and k != key]
+            direct[key] = (bool(MODEL_BASES.search(header) or DJANGO_USER_BASES.search(header))) and not re.search(r"\b(BaseModel|FlaskForm|Form|Schema)\b", header)
+            table[key] = bool(re.search(r"\btable\s*=\s*True\b", header))
+            nontable[key] = ("SQLModel" in header or re.search(r"\btable\s*=", header)) and not table[key]
+            abstract[key] = bool(re.search(r"^[ \t]+(?:abstract|__abstract__)\s*=\s*True\b", body, re.M)) or \
+                (bool(re.match(r"^(Base|Model|BaseModel|DeclarativeBase|Document|TimestampMixin|\w+Mixin)$", cls)) and "__tablename__" not in body)
+        # model-ish: carries ORM mapping (a table, or an abstract model base whose subclasses are tables)
+        modelish = {k for k in info_of if (direct[k] or table[k]) and not nontable[k]}
+        changed = True
+        while changed:
+            changed = False
+            for k in sorted(info_of):
+                if k not in modelish and not nontable[k] and any(b in modelish for b in bases[k]):
+                    modelish.add(k); changed = True
+        fw = {}
+        for k in sorted(info_of, key=lambda k: self._depth(k, bases)):
+            header = info_of[k]["header"]
+            fw[k] = ("django" if re.search(r"\bmodels\.Model\b", header) or DJANGO_USER_BASES.search(header)
+                     else "flask_sqlalchemy" if re.search(r"\b(?!models\.)\w+\.Model\b", header)
+                     else next((fw[b] for b in bases[k] if fw.get(b)), None))
+        for key in sorted(info_of):
+            f, cls = key
+            info = info_of[key]
+            if key in modelish and not abstract[key] or table[key]:
+                sf = idx.files[f]
+                body = "\n".join(sf.lines[info["start"] - 1:info["end"]])
+                t = re.search(r"__tablename__\s*=\s*['\"](\w+)['\"]", body) or re.search(r"db_table\s*=\s*['\"](\w+)['\"]", body) or re.search(r"['\"]collection['\"]\s*:\s*['\"](\w+)['\"]", body)
+                kind = "mongodb" if re.search(r"Document\b", info["header"]) or any("Document" in info_of[b]["header"] for b in bases[key]) else "sql"
+                self.models[cls] = (t.group(1) if t else self._default_table(cls, f, info["header"], body, fw.get(key)), f, info["start"], info["end"], kind, fw.get(key))
+        self.class_bases = bases
+        changed = True
+        while changed:
+            changed = False
+            for key in sorted(info_of):
+                f, cls = key
+                if cls in self.schemas and self.schemas[cls][0] == f:
+                    continue
+                if cls in self.models and self.models[cls][1] == f or SCHEMA_BASES.search(info_of[key]["header"]) or any(b[1] in self.schemas for b in bases[key]):
+                    info = info_of[key]
+                    self.schemas[cls] = (f, info["start"], info["end"]); changed = True
+
+    @staticmethod
+    def _depth(key, bases, seen=()):
+        if key in seen or len(seen) > 8:
+            return 0
+        return 1 + max((_Repo._depth(b, bases, seen + (key,)) for b in bases.get(key, [])), default=0)
+
+    @staticmethod
+    def _default_table(cls, f, header, body, framework):
+        """The table name the ORM derives when the model names none."""
+        if re.search(r"\btable\s*=\s*True\b", header):
+            return cls.lower()                                   # SQLModel
+        if framework == "django":
+            m = re.search(r"\bapp_label\s*=\s*['\"](\w+)['\"]", body)
+            d = f.split("/")
+            app = m.group(1) if m else (d[-3] if len(d) >= 3 and d[-2] == "models" else (d[-2] if len(d) >= 2 else ""))
+            return f"{app}_{cls.lower()}" if app else cls.lower()  # Django: <app_label>_<modelname>
+        if framework == "flask_sqlalchemy":
+            return re.sub(r"((?<=[a-z0-9])[A-Z]|(?!^)[A-Z](?=[a-z]))", r"_\1", cls).lower().lstrip("_")   # Flask-SQLAlchemy 3
+        return cls
 
     def _engine(self):
         """SQL engine from connection-string literals in configuration code, else 'sql'."""
@@ -309,13 +391,12 @@ def run(idx, facts):
     if not repo.files:
         return
     # ORM models and schema classes once, repo-wide
-    for cls, (logical, f, start, end, kind) in sorted(repo.models.items()):
+    for cls, (logical, f, start, end, kind, _fw) in sorted(repo.models.items()):
         sf = idx.files[f]
         facts.add("store_access", DET, _ev(sf, start), file=f, technology=repo.tech if kind == "sql" else "mongodb", operation="model_definition", logical_name=logical)
-    for cls, (f, start, end) in sorted(repo.schemas.items()):
-        sf = idx.files[f]
+    def own_fields(f, start, end):
         fields = []
-        for line in sf.lines[start:end]:
+        for line in idx.files[f].lines[start:end]:
             m = re.match(r"^\s{2,8}(\w+)\s*(?::\s*([^=#]+?))?\s*(?:=\s*(.+))?$", line)
             if not m or m.group(1).startswith("_") or m.group(1) in ("class", "def", "return", "pass", "model_config", "objects", "query", "metadata") or (m.group(2) is None and m.group(3) is None):
                 continue
@@ -324,6 +405,27 @@ def run(idx, facts):
             if "relationship(" in (m.group(3) or "") or "Relationship(" in (m.group(3) or ""):
                 continue
             fields.append({"name": m.group(1), "type": (m.group(2) or (m.group(3) or "").split("(")[0]).strip()[:30]})
+        return fields
+
+    def all_fields(key, seen):
+        """Fields declared on the class and on its repository base classes (SQLModel bases, mixins,
+        abstract models, pydantic bases); a redefinition in the subclass wins."""
+        if key in seen or len(seen) > 10 or key not in idx.classes.classes:
+            return []
+        seen = seen | {key}
+        info = idx.classes.classes[key]
+        out = {}
+        for b in reversed(repo.class_bases.get(key, [])):
+            for fld in all_fields(b, seen):
+                out[fld["name"]] = fld
+        for fld in own_fields(key[0], info["start"], info["end"]):
+            out.pop(fld["name"], None)
+            out[fld["name"]] = fld
+        return list(out.values())
+
+    for cls, (f, start, end) in sorted(repo.schemas.items()):
+        sf = idx.files[f]
+        fields = all_fields((f, cls), frozenset())
         if fields:
             name = repo.models[cls][0] if cls in repo.models else cls
             facts.add("schema", DET, _ev(sf, start, end), file=f, name=name, fields=fields, schema_kind="model" if cls in repo.models else "validation", class_name=cls)
@@ -1216,7 +1318,9 @@ class _PyFile:
             return
         # (b) Model.query / Model.objects / Model.select() chains and db.first_or_404(select(Model))
         if parts[0] in repo.models and len(parts) >= 2:
-            logical, _f, _s, _e, kind = repo.models[parts[0]]
+            if _inner_of_chain(n):
+                return              # the enclosing call of the same chain emits one access with the chain's operation
+            logical, _f, _s, _e, kind = repo.models[parts[0]][:5]
             chain = parts[1:]
             if chain[0] in ("query", "objects", "select", "find", "find_one", "get", "get_or_none", "filter", "create", "insert", "insert_many", "update", "delete", "get_or_create", "bulk_create", "all", "count", "search", "reindex", "aggregate") or op in ("search",):
                 write = any(c in ("create", "insert", "insert_many", "update", "delete", "get_or_create", "bulk_create", "update_or_create", "bulk_update", "save", "remove") for c in chain)
@@ -1238,6 +1342,8 @@ class _PyFile:
         if (root in self.local_store or (generic and (self.store_techs() or self.local_store))) and members and not SESSION_RX.search(recv):
             if op in ("fetchone", "fetchall", "fetchmany", "commit", "rollback", "close", "cursor", "connect", "ping", "pipeline"):
                 return
+            if _receiver_is_call(n) and (parts[-2] in ("execute", "executemany") or any(SESSION_RX.search(".".join(parts[:k])) for k in range(1, len(parts) - 1))):
+                return              # .all()/.first() on the result of execute() or of a session call: that call is the access
             if not (WRITE_RX.match(op) or READ_RX.match(op) or op in ("execute", "executemany", "fetch", "fetchrow", "fetchval")):
                 return
             techs = [t for t in self.store_techs() if t != "sql"]
