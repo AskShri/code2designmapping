@@ -1,0 +1,112 @@
+"""Round 4 regressions for the core (call graph, routing, synthesis, trace)."""
+import os, shutil
+from conftest import ROOT
+from helpers import by_route
+from code2design.pipeline import analyze
+from code2design.diff import diff
+
+FX = os.path.join(ROOT, "tests", "fixtures4", "core")
+KINDS = ("processes", "entities", "stores", "boundaries", "flows", "entry_points", "controls", "weaknesses", "schemas", "assets", "threat_agents")
+ROUTE_KINDS = ("entry_points", "processes", "flows", "weaknesses")
+
+
+def fx(*parts):
+    return os.path.join(FX, *parts)
+
+
+def model(path, **kw):
+    return analyze(path, **kw)[3]
+
+
+def ids(ir, kinds=KINDS):
+    return {n["id"] for k in kinds for n in ir[k]}
+
+
+# ---------------------------------------------------------------- consistency#7: no display names in IDs
+def test_ids_do_not_depend_on_the_model_name():
+    a = model(fx("stable_ids", "single", "svc"), name="shop")
+    b = model(fx("stable_ids", "single", "svc"), name="Shop API")
+    assert len(a["entry_points"]) == 2
+    assert ids(a) == ids(b)
+    assert {p["name"] for p in a["processes"] if p["level"] == 0} == {"shop"}
+    assert {p["name"] for p in b["processes"] if p["level"] == 0} == {"Shop API"}
+    d = diff(a, b)[0]
+    assert not d["added"] and not d["removed"]
+
+
+def test_ids_do_not_depend_on_the_checkout_directory(tmp_path):
+    one, two = tmp_path / "orig", tmp_path / "renamed-checkout-xyz"
+    shutil.copytree(fx("stable_ids", "single", "svc"), one)
+    shutil.copytree(fx("stable_ids", "single", "svc"), two)
+    assert ids(model(str(one))) == ids(model(str(two)))
+
+
+def test_adding_a_compose_file_changes_exposure_not_route_ids():
+    a = model(fx("stable_ids", "single", "svc"), name="x")
+    b = model(fx("stable_ids", "single_compose", "svc"), name="x")
+    assert ids(a, ROUTE_KINDS) == ids(b, ROUTE_KINDS)
+    assert {e["exposure"] for e in a["entry_points"]} == {"unknown"}
+    assert {e["exposure"] for e in b["entry_points"]} == {"public"}
+    assert [x["kind"] for x in a["boundaries"]] == ["repository"] and "container" in [x["kind"] for x in b["boundaries"]]
+
+
+def test_renaming_a_compose_service_label_keeps_route_ids():
+    a = model(fx("stable_ids", "multi_a", "shop"), name="x")
+    b = model(fx("stable_ids", "multi_b", "shop"), name="x")
+    assert sorted((e["method"], e["path"]) for e in a["entry_points"]) == [("GET", "/health"), ("GET", "/health"), ("POST", "/orders")]
+    assert ids(a, ROUTE_KINDS) == ids(b, ROUTE_KINDS)
+    assert {x["name"] for x in a["boundaries"]} >= {"container: api", "container: worker"}
+    assert {x["name"] for x in b["boundaries"]} >= {"container: backend", "container: worker"}
+
+
+# ---------------------------------------------------------------- consistency#8: handler identity is the function
+def _handler_shape(path):
+    ir = model(path, name="shared")
+    procs = [p for p in ir["processes"] if p["identity"][1] == "handler"]
+    assert len(procs) == 1, procs
+    pid = procs[0]["id"]
+    flows = sorted(f["id"] for f in ir["flows"] if pid in (f["source"], f["target"]))
+    eps = {f"{e['method']} {e['path']}": (e["id"], e["process"]) for e in ir["entry_points"]}
+    return ir, pid, flows, eps
+
+
+def test_handler_process_id_survives_method_reorder_and_drop():
+    base_ir, b_pid, b_flows, b_eps = _handler_shape(fx("handler_identity", "base"))
+    re_ir, r_pid, r_flows, r_eps = _handler_shape(fx("handler_identity", "reorder"))
+    dr_ir, d_pid, d_flows, d_eps = _handler_shape(fx("handler_identity", "drop_first"))
+    assert b_pid == r_pid == d_pid
+    assert b_flows == r_flows
+    assert set(d_flows) <= set(b_flows) and len(d_flows) >= 2
+    assert b_eps == r_eps
+    assert set(d_eps) == {"DELETE /customers/{cid}"} and d_eps["DELETE /customers/{cid}"] == b_eps["DELETE /customers/{cid}"]
+    d = diff(base_ir, re_ir)[0]
+    assert not d["added"] and not d["removed"] and not d["changed"]
+    d = diff(base_ir, dr_ir)[0]
+    assert not d["added"] and sorted(k for k, _n in d["removed"]) == ["entry_points", "weaknesses"]   # the GET route and its CWE-306 row
+
+
+def test_two_apps_with_the_same_route_keep_separate_handlers():
+    ir = model(fx("handler_identity", "two_apps_same_route"), name="two")
+    procs = {p["module"]: p for p in ir["processes"] if p["identity"][1] == "handler"}
+    assert sorted(procs) == ["admin/app.py", "api/app.py"]
+    r = {}
+    names = {n["id"]: n["name"] for k in ("processes", "entities", "stores") for n in ir[k]}
+    for e in ir["entry_points"]:
+        r[ir["processes"] and next(p["module"] for p in ir["processes"] if p["id"] == e["process"])] = sorted(names[x] for x in e["reaches"])
+    assert r == {"api/app.py": ["Redis: api:*"], "admin/app.py": ["SQLite: admins"]}
+
+
+def test_inline_handler_ids_survive_line_shifts(tmp_path):
+    # inline handlers are named by line in the call graph; that line must never reach an ID
+    for name in ("express_mount_mw", "fastify_app", "gin_group_mw", "minimal_api"):
+        src = os.path.join(ROOT, "tests", "fixtures2", name)
+        base = model(src, name="x")
+        moved = tmp_path / name
+        shutil.copytree(src, moved)
+        for dp, _, fns in os.walk(moved):
+            for fn in fns:
+                if fn.endswith((".py", ".ts", ".js", ".go", ".java", ".cs")):
+                    p = os.path.join(dp, fn)
+                    text = open(p).read()
+                    open(p, "w").write("\n\n\n" + text.replace("\n\n", "\n\n\n"))
+        assert ids(base) == ids(model(str(moved), name="x")), name

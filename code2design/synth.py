@@ -65,7 +65,7 @@ class Synth:
         return evidence(sf, start, None, DET, symbol=None if key[1].startswith("<") else f"{key[0]}::{key[1].split('#')[0]}")
 
     def _ev_synthetic(self):
-        return OrderedDict(path=".", start_line=1, end_line=1, detector=DET, content_hash=span_hash([self.name]))
+        return OrderedDict(path=".", start_line=1, end_line=1, detector=DET, content_hash=span_hash(["<synthetic>"]))
 
     def _add_ev(self, node, evs):
         for e in evs:
@@ -186,14 +186,14 @@ class Synth:
 
     def _processes(self):
         root_ev = next((m["evidence"] for m in sorted(self.facts.by_kind("module"), key=lambda m: m["id"]) if m["path"] == "."), [self._ev_synthetic()])
-        self.root = self._proc(("process", "L0", self.name), self.name, 0, None, ".", root_ev)
+        self.root = self._proc(("process", "L0"), self.name, 0, None, ".", root_ev)     # the model name is display only
         self.l1_of_file, self.l1_ids = {}, OrderedDict()
         for path in self.idx.files:
             self.l1_of_file[path] = self._l1_key(path)
         for path in sorted(self.l1_of_file):
             key = self.l1_of_file[path]
             if key not in self.l1_ids:
-                self.l1_ids[key] = self._proc(("process", "L1", key[1], key[0]), key[0], 1, self.root, key[1], [self._ev_file(path)])
+                self.l1_ids[key] = self._proc(("process", "L1", key[1]), key[0], 1, self.root, key[1], [self._ev_file(path)])
         self.module_proc = {}
 
     def module_process(self, f):
@@ -204,8 +204,14 @@ class Synth:
             self.module_proc[f] = self._proc(("process", "module", f), nm, 2, self.l1_ids[self.l1_of_file[f]], f, [self._ev_file(f)])
         return self.module_proc[f]
 
-    def service_label(self, path):
-        return self.l1_of_file[path][0] if len(self.svcs) > 1 else (self.service_of(path) or self.name)
+    def service_key(self, path):
+        """Identity component for the service a file belongs to: a directory under the analysed root (the
+        service's build context, or the L1 module directory in a multi-service repository), never a display
+        name. --name, the checkout directory and compose service labels must not re-ID routes and handlers."""
+        if len(self.svcs) > 1:
+            return self.l1_of_file[path][1]
+        svc = self.service_of(path)
+        return self.svcs[svc] if svc is not None else "."
 
     # ================================================================== entry points and controls
     def _control_id(self, c):
@@ -287,7 +293,7 @@ class Synth:
             if f not in idx.files:
                 continue
             proto = ep["protocol"]
-            svc_label = self.service_label(f)
+            svc_key = self.service_key(f)
             if proto == "http":
                 full, ctl_facts, rooted = routing.resolve(ep)
                 label = f"{ep['method']} {full}"
@@ -304,7 +310,7 @@ class Synth:
                 ordered = [c for c in ordered if c["control_kind"] not in BLOCKING_KINDS or c["scope"] == "route"]
                 ordered = [c for c in ordered if c["control_kind"] not in BLOCKING_KINDS]
             ctls = list(dict.fromkeys(self._control_id(c) for c in ordered))
-            ident = ("entry_point", proto, ep["method"], full, svc_label)
+            ident = ("entry_point", proto, ep["method"], full, svc_key)
             eid = sid("ep", *ident)
             if eid in self.ep_facts and self.l1_of_file[self.ep_facts[eid]["file"]] != self.l1_of_file[f] and \
                     self.service_of(self.ep_facts[eid]["file"]) == self.service_of(f) and len(self.svcs) <= 1:
@@ -315,10 +321,19 @@ class Synth:
                 self._add_ev(node, ep["evidence"])
                 self.ep_of_fact[ep["id"]] = eid
                 continue
-            hkey = ("key", svc_label) + tuple(key) if key else ("label", svc_label, label)
+            hkey = ("key", svc_key) + tuple(key) if key else ("label", svc_key, label)
             pid = self.handler_by_key.get(hkey)
             if pid is None:
-                pid = self._proc(("process", "handler", svc_label, label), f"{label} handler", 2, self.l1_ids[self.l1_of_file[f]], f, ep["evidence"])
+                # A handler process is its handler function, so its identity is the function (file and qualified
+                # name, or the gRPC scope), not whichever of its routes was emitted first. Anonymous functions are
+                # named by line ("<anon:12>") and line numbers never enter an ID: they keep their route label.
+                if key and not str(key[1]).startswith("<anon"):
+                    pident = ("process", "handler", svc_key, "fn") + tuple("" if k is None else str(k) for k in key)
+                elif key:
+                    pident = ("process", "handler", svc_key, "inline", key[0], label)
+                else:
+                    pident = ("process", "handler", svc_key, label)
+                pid = self._proc(pident, f"{label} handler", 2, self.l1_ids[self.l1_of_file[f]], f, ep["evidence"])
                 self.handler_by_key[hkey] = pid
                 self.handler_labels[pid] = []
             else:
@@ -916,8 +931,8 @@ class Synth:
         placed = {x for b in self.boundaries.values() if b["kind"] != "internet" for x in b["contains"]}
         unplaced = sorted(p for p in self.processes if p not in placed)
         if unplaced:
-            bid = sid("bnd", "boundary", "repository", self.name)
-            self.boundaries[bid] = OrderedDict(id=bid, identity=["boundary", "repository", self.name], origin="inferred", confidence=0.5,
+            bid = sid("bnd", "boundary", "repository")
+            self.boundaries[bid] = OrderedDict(id=bid, identity=["boundary", "repository"], origin="inferred", confidence=0.5,
                                                rationale="no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary",
                                                name=f"repository: {self.name}", kind="repository", contains=unplaced, evidence=[self._ev_synthetic()])
             if not hints:
