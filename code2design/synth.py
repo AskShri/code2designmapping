@@ -274,12 +274,13 @@ class Synth:
         facts, idx = self.facts, self.idx
         routing = Routing(facts, lambda p: self.service_of(p) if p in idx.files or "/" in p or True else None)
         handler_controls = {}
+        inline_keys = {k for k in (self._handler_key(ep) for ep in sorted(facts.by_kind("entry_point"), key=lambda e: e["id"]) if ep["file"] in idx.files) if k and len(k) == 2}
         for c in facts.by_kind("control"):
             if c["scope"] == "handler" and c.get("handler_file") in idx.files:
                 if c.get("handler_symbol"):
                     k = self.cg.function_at(c["handler_file"], c["handler_symbol"])
                 else:       # a check made inside the handler body: the function that contains it
-                    k = self.cg.enclosing(c["handler_file"], c["evidence"][0]["start_line"])
+                    k = self.cg.owner(c["handler_file"], c["evidence"][0]["start_line"], inline_keys)
                 if k and k[1] != "<module>":
                     handler_controls.setdefault(k, []).append(c)
         self.handler_proc, self.handler_key, self.ep_of_fact, self.ep_facts = {}, {}, {}, {}
@@ -391,10 +392,11 @@ class Synth:
     def _ownership(self):
         cg = self.cg
         self.owner_of = {}
+        self.hkeys = {k for k in self.handler_key.values() if k and len(k) == 2}
         for kind in ("store_access", "outbound_call", "schema", "weakness"):
             for fct in self.facts.by_kind(kind):
                 if fct.get("file") in self.idx.files and fct.get("operation") not in USAGE_SKIP:
-                    self.owner_of[fct["id"]] = cg.enclosing(fct["file"], fct["evidence"][0]["start_line"])
+                    self.owner_of[fct["id"]] = cg.owner(fct["file"], fct["evidence"][0]["start_line"], self.hkeys)
         self.handlers_of_key = {}
         for eid, key in sorted(self.handler_key.items()):
             if key and len(key) == 2:
@@ -998,7 +1000,7 @@ class Synth:
     # ================================================================== weaknesses, assets, agents
     def _process_for_file(self, f, line=None):
         if f in self.idx.files and line is not None:
-            owner = self.cg.enclosing(f, line)
+            owner = self.cg.owner(f, line, getattr(self, "hkeys", ()))
             if owner in self.handlers_of_key:
                 return [self.handler_proc[eid] for eid in self.handlers_of_key[owner]]
         if f in self.module_proc:

@@ -200,6 +200,7 @@ class CallGraph:
         self.calls = {}           # key -> set(keys)
         self._spans = {}          # file -> [(start, end, qualname)] innermost-first
         self._by_dir = {}         # (dir, bare name) -> sorted [keys]   (Go / Java / C# package lookup)
+        self.parent_fn = {}       # anonymous function key -> key of the function it is written in
         self.reexports = {}       # file -> {exported name: target file | [files]}
         # Go typing: declared types of variables per function, struct fields, interfaces, method sets
         self._go_vars = {}        # (file, qualname | "<module>") -> {var: ("type", pkg, T) | ("call", pkg, F)}
@@ -222,6 +223,9 @@ class CallGraph:
                 self._collect_instances(sf)
         for sf in idx.files.values():
             self._edges(sf)
+        for anon, parent in sorted(self.parent_fn.items()):
+            if parent[1] != "<module>" and parent != anon:   # a lambda runs as part of the function it is written in
+                self.calls.setdefault(parent, set()).add(anon)
         for file, line, tfile, tsym in sorted(extra_edges):
             if file not in idx.files or tfile not in idx.files:
                 continue
@@ -266,6 +270,7 @@ class CallGraph:
         spans = [(1, len(sf.lines), "<module>")]
         self.functions[(sf.path, "<module>")] = (1, len(sf.lines))
         taken = {}
+        parent_span = {}
         ftypes = FUNC_TYPES.get(sf.lang, ())
         d = os.path.dirname(sf.path)
         for n in walk(sf.tree.root_node):
@@ -299,6 +304,11 @@ class CallGraph:
                 qual = f"{qual}#{sum(1 for k in self.functions if k[0] == sf.path and k[1].split('#')[0] == qual) + 1}"
             self.functions[(sf.path, qual)] = span
             taken[span] = qual
+            if anon:
+                p = n.parent
+                while p is not None and p.type not in ftypes:
+                    p = p.parent
+                parent_span[qual] = (sf.line(p), sf.end_line(p)) if p is not None else None
             spans.append((span[0], span[1], qual))
             if not anon:
                 self._by_dir.setdefault((d, name), []).append((sf.path, qual))
@@ -306,6 +316,9 @@ class CallGraph:
                 self._go_function(sf, n, (sf.path, qual), cls, name)
         spans.sort(key=lambda s: (s[1] - s[0], s[0]))
         self._spans[sf.path] = spans
+        for qual, ps in sorted(parent_span.items()):
+            if (sf.path, qual) in self.functions:
+                self.parent_fn[(sf.path, qual)] = (sf.path, taken.get(ps, "<module>") if ps else "<module>")
         if sf.lang == "go":
             self._go_module(sf)
 
@@ -636,6 +649,19 @@ class CallGraph:
             if s <= line <= e:
                 return (file, name)
         return (file, "<module>")
+
+    def owner(self, file, line, keep=()):
+        """The function a statement on `line` belongs to: the innermost span, lifted out of anonymous
+        functions (lambdas, callbacks) into the function they are written in, unless the lambda is in `keep`
+        (a registered handler) or sits at module level. Lines carry no columns, so a lambda on the same line
+        as a call would otherwise capture it."""
+        k = self.enclosing(file, line)
+        while k[1].startswith("<anon") and k not in keep:
+            p = self.parent_fn.get(k)
+            if p is None or p[1] == "<module>":
+                break
+            k = p
+        return k
 
     def function_at(self, file, name):
         """Function key for a (possibly bare) name in a file: exact, then `Class.name`, then `name#n`."""

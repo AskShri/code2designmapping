@@ -318,3 +318,35 @@ def test_shared_handler_is_named_after_one_of_its_own_routes():
     assert p["name"] == "POST /apple handler (+1 route)"
     ir = model(fx("grpc_health_go"))
     assert not any(p["name"].startswith(("grpc ", "gRPC Health handler (+")) for p in ir["processes"])
+
+
+# ---------------------------------------------------------------- go-java-cs#7: lambdas belong to the function they are written in
+def _lambda_check(name, expect):
+    ir = model(fx(name))
+    names = {x["id"]: x["name"] for k in ("processes", "stores", "entities") for x in ir[k]}
+    stores = {s["id"] for s in ir["stores"]}
+    eps = {f"{e['method']} {e['path']}": e for e in ir["entry_points"]}
+    store_flows = {(names[f["source"]], names[f["target"]]) for f in ir["flows"] if f["source"] in stores or f["target"] in stores}
+    for ep, (store, direct) in expect.items():
+        assert store in {names[r] for r in eps[ep]["reaches"] if r in stores}, (name, ep)
+        if direct:
+            assert (store, f"{ep} handler") in store_flows, (name, ep)
+    assert all(dst.endswith(" handler") or dst == "OrderService" for _src, dst in store_flows), store_flows
+    return ir
+
+
+def test_store_access_inside_lambdas_belongs_to_the_handler():
+    ir = _lambda_check("lambda_java", {"GET /admin/same-line": ("SQL database: orders", True), "GET /admin/block": ("SQL database: orders", True),
+                                       "GET /admin/via-service": ("SQL database: orders", False), "GET /admin/plain": ("SQL database: orders", True)})
+    procs = {p["id"]: p["name"] for p in ir["processes"]}
+    via = next(e for e in ir["entry_points"] if e["path"] == "/admin/via-service")
+    assert any("OrderService" in procs[p] for p in via["call_chain"])
+    _lambda_check("lambda_cs", {"GET /api/Customers/by-email/{email}": ("Postgres: Customer", True), "GET /api/Customers": ("Postgres: Customer", True)})
+    _lambda_check("lambda_js", {"GET /a": ("Postgres: items", True), "GET /b": ("Postgres: items", True), "GET /c": ("Postgres: users", True)})
+
+
+def test_handler_body_control_inside_a_callback():
+    ir = model(fx("lambda_ctl"))
+    ctl = {c["id"]: c for c in ir["controls"]}
+    ep = next(e for e in ir["entry_points"] if (e["method"], e["path"]) == ("POST", "/a"))
+    assert "input_validation" in [ctl[c]["kind"] for c in ep["controls"]]
