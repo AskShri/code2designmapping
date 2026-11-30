@@ -1,0 +1,17 @@
+%% Control flow: POST /Manage/SetPassword
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_gizbmbiljp as Authorize
+  participant ctl_htz7ysydm7 as ValidateAntiForgeryToken
+  participant proc_dazvhi54g5 as GET/POST /Manage/SetPassword handler
+  participant store_hbntbeoonr as SQL Server - AspNetUsers
+  ext_sga4qktkap->>ctl_gizbmbiljp: POST /Manage/SetPassword (authn)
+  opt authn fails
+    ctl_gizbmbiljp-->>ext_sga4qktkap: rejected
+  end
+  ctl_gizbmbiljp->>ctl_htz7ysydm7: POST /Manage/SetPassword (csrf)
+  ctl_htz7ysydm7->>proc_dazvhi54g5: dispatch
+  proc_dazvhi54g5->>store_hbntbeoonr: read
+  store_hbntbeoonr-->>proc_dazvhi54g5: sql - SQL Server - AspNetUsers record (credential,pii)
+  proc_dazvhi54g5-->>ext_sga4qktkap: response

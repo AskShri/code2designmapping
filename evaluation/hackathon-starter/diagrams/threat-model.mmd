@@ -1,0 +1,89 @@
+%% Threat model - hackathon-starter
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: hackathon-starter"]
+    proc_jkg2ya3k5r(["config · A1 Secret, A11 Secret, A13 Secret, A14 Secret …"])
+    proc_k7jjr4apeq(["controllers · A12 Secret, A14 Secret, A18 Secret, A19 Sec..."])
+    proc_qfrmhnntgt(["hackathon-starter (qfrm) · A20 Secret, A25 Priv. function..."])
+    proc_vuh7v5mtzn(["models (+1)"])
+  end
+  ext_gwedqcokmf["api.tumblr.com"]
+  ext_l2biskukaq["SMTP mail relay"]
+  ext_miziwfdicw["Unresolved HTTP target"]
+  ext_nggth6fowo["Groq API"]
+  ext_sga4qktkap["HTTP client"]
+  ext_si4fnyazwf["Facebook identity provider"]
+  ext_slqdx4hifp["Stripe API"]
+  ext_summary["other external services (+19)"]
+  ext_tq5xvm2pwe["GitHub API"]
+  ext_u6x5oiec77["pubchem.ncbi.nlm.nih.gov"]
+  ext_uuhu7borqt["api.sandbox.paypal.com"]
+  ext_xni44h6o4c["api.nytimes.com"]
+  ext_ynjx7s3xky["en.wikipedia.org"]
+  ext_yydkmj7yh6["Hugging Face Inference API"]
+  store_3ufptbo5k3[("MongoDB (collection unresolved)")]
+  store_x3kis6s6op[("MongoDB: User · A10 Credential, A8 PII")]
+  agent_T1>"T1 Compromised external service - third party dependency"]
+  style agent_T1 stroke-dasharray: 5 5
+  agent_T2>"T2 Anonymous HTTP caller - unauthorized external"]
+  style agent_T2 stroke-dasharray: 5 5
+  agent_T3>"T3 Insider with access to repository: hackathon-starter - authorized internal"]
+  style agent_T3 stroke-dasharray: 5 5
+  agent_T4>"T4 Authenticated HTTP caller - authorized external"]
+  style agent_T4 stroke-dasharray: 5 5
+  controls_key["Blocking controls: C4 passportConfig.isAuthenticated (authn, 23 entry points), C5 passport.authorize (authz, 6 entry points), C7 passportConfig.isAuthorized (authz, 7 entry points), C9 passport.authenticate (authn, 16 entry points)"]
+  style controls_key fill:none,stroke-dasharray: 3 3
+  ext_sga4qktkap -->|"⟨C4 authn⟩ ⟨C5 authz⟩ ⟨C7 authz⟩ ⟨TLS? auth:none⟩ http<br/>http: request fields<br/>http: request fields (getGiphy)<br/>..."| proc_qfrmhnntgt
+  proc_jkg2ya3k5r -->|"⟨TLS auth:?⟩ https"| ext_gwedqcokmf
+  proc_jkg2ya3k5r -->|"⟨TLS? auth:credentials⟩ smtp"| ext_l2biskukaq
+  proc_jkg2ya3k5r -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_jkg2ya3k5r -.->|"⟨TLS auth:credentials⟩ https"| ext_si4fnyazwf
+  proc_jkg2ya3k5r -->|"⟨plaintext auth:?⟩ http<br/>https"| ext_summary
+  proc_jkg2ya3k5r -->|"⟨TLS? auth:?⟩ mongo"| store_x3kis6s6op
+  proc_k7jjr4apeq -->|"⟨TLS? auth:?⟩ smtp: from request fields (postContact) (pii)<br/>smtp: from request fields (postSignup) (pii)"| ext_l2biskukaq
+  proc_k7jjr4apeq -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_k7jjr4apeq -->|"⟨TLS auth:credentials⟩ https"| ext_nggth6fowo
+  proc_k7jjr4apeq -->|"⟨TLS auth:?⟩ https"| ext_summary
+  proc_k7jjr4apeq -.->|"⟨TLS auth:credentials⟩ https"| ext_tq5xvm2pwe
+  proc_k7jjr4apeq -->|"⟨TLS auth:?⟩ https"| ext_uuhu7borqt
+  proc_k7jjr4apeq -->|"⟨TLS auth:?⟩ https"| ext_ynjx7s3xky
+  proc_k7jjr4apeq -->|"⟨TLS auth:credentials⟩ https"| ext_yydkmj7yh6
+  proc_k7jjr4apeq -->|"call"| proc_jkg2ya3k5r
+  proc_qfrmhnntgt -->|"⟨TLS auth:?⟩ https"| ext_gwedqcokmf
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ smtp<br/>smtp: from request fields (postForgot) (pii)<br/>smtp: from request fields (postLogin) (pii)"| ext_l2biskukaq
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_qfrmhnntgt -->|"⟨TLS auth:credentials⟩ https"| ext_nggth6fowo
+  proc_qfrmhnntgt -->|"⟨TLS auth:credentials⟩ https: from request fields (postStripe) (financial,pii)"| ext_slqdx4hifp
+  proc_qfrmhnntgt -->|"⟨TLS auth:?⟩ https"| ext_summary
+  proc_qfrmhnntgt -->|"⟨TLS auth:?⟩ https"| ext_u6x5oiec77
+  proc_qfrmhnntgt -->|"⟨TLS auth:?⟩ https"| ext_uuhu7borqt
+  proc_qfrmhnntgt -->|"⟨TLS auth:?⟩ https"| ext_xni44h6o4c
+  proc_qfrmhnntgt -->|"call"| proc_jkg2ya3k5r
+  proc_qfrmhnntgt -->|"call"| proc_k7jjr4apeq
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ mongo"| store_3ufptbo5k3
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ mongo<br/>mongo: from request fields (postForgot) (pii)<br/>mongo: from request fields (postLogin) (credential,pii)<br/>..."| store_x3kis6s6op
+  store_3ufptbo5k3 -->|"⟨TLS? auth:?⟩ mongo"| proc_k7jjr4apeq
+  store_3ufptbo5k3 -->|"⟨TLS? auth:?⟩ mongo"| proc_qfrmhnntgt
+  store_3ufptbo5k3 -->|"⟨TLS? auth:?⟩ mongo"| proc_vuh7v5mtzn
+  store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_jkg2ya3k5r
+  store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_qfrmhnntgt
+  agent_T2 -.->|"missing control: A10,A12,A13,A14,A17,A18,A19,A2,A20,A22,A23,A24,A25,A4,A5,A7,A8"| ext_sga4qktkap
+  agent_T3 -.->|"missing control: A1,A10,A11,A12,A13,A14,A15,A16,A18,A19,A2,A21,A22,A23,A24,A26,A3,A4,A5,A7,A8,A9"| proc_jkg2ya3k5r
+  agent_T3 -.->|"missing control: A1,A10,A11,A12,A13,A14,A15,A16,A18,A19,A2,A21,A22,A23,A24,A26,A3,A4,A5,A7,A8,A9"| proc_qfrmhnntgt
+  agent_T4 -.->|"missing control: A10,A12,A13,A14,A17,A18,A19,A2,A20,A22,A23,A24,A25,A4,A5,A7,A8"| ext_sga4qktkap
+  linkStyle 34,35,36,37 stroke-width:4px
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_f["dashed arrow: inferred flow"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_k["thick line: see its label"]
+    lg_n["(+N): N elements collapsed into this one"]
+    lg_a>"Threat agent group (dashed: inferred)"]
+    lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]
+    lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

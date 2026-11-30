@@ -1,0 +1,31 @@
+%% L2 - python
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: stripe-checkout-sample"]
+    proc_dbwrlzgeuk(["GET / handler (dbwr)"])
+    proc_fgwfwe57ka(["POST /webhook handler (fgwf)"])
+    proc_iu66ozukmx(["POST /create-checkout-session handler (iu66)"])
+    proc_oqg3pgw3vs(["GET /config handler (oqg3)"])
+    proc_szei6oke3f(["GET /checkout-session handler (szei)"])
+    proc_zyjthuvdu6(["python (zyjt)"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  ext_slqdx4hifp["Stripe API"]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_dbwrlzgeuk
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_fgwfwe57ka
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (create_checkout_session)"| proc_iu66ozukmx
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_oqg3pgw3vs
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (get_checkout_session)"| proc_szei6oke3f
+  proc_fgwfwe57ka -->|"⟨TLS auth:credentials⟩ https"| ext_slqdx4hifp
+  proc_iu66ozukmx -->|"⟨TLS auth:credentials⟩ https"| ext_slqdx4hifp
+  proc_oqg3pgw3vs -->|"⟨TLS auth:credentials⟩ https"| ext_slqdx4hifp
+  proc_szei6oke3f -->|"⟨TLS auth:credentials⟩ https"| ext_slqdx4hifp
+  proc_zyjthuvdu6 -->|"⟨TLS auth:credentials⟩ https"| ext_slqdx4hifp
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

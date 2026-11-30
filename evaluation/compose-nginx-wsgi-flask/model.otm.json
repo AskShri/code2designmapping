@@ -11,7 +11,7 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "compose-nginx-wsgi-flask"
+        "url": "https://github.com/docker/awesome-compose"
       }
     }
   ],
@@ -37,7 +37,27 @@
       }
     },
     {
-      "id": "bnd:vonlgym2lq",
+      "id": "bnd:62k6ejkhnu",
+      "name": "Internet",
+      "type": "internet",
+      "risk": {
+        "trustRating": 1
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:62k6ejkhnu-code",
+          "file": "flask/app.py",
+          "line": 5
+        }
+      ],
+      "attributes": {
+        "kind": "internet",
+        "origin": "inferred"
+      }
+    },
+    {
+      "id": "bnd:rfirrtwvda",
       "name": "repository: compose-nginx-wsgi-flask",
       "type": "private-secured",
       "risk": {
@@ -46,7 +66,7 @@
       "representations": [
         {
           "representation": "code",
-          "id": "bnd:vonlgym2lq-code",
+          "id": "bnd:rfirrtwvda-code",
           "file": ".",
           "line": 1
         }
@@ -54,14 +74,6 @@
       "attributes": {
         "kind": "repository",
         "origin": "inferred"
-      }
-    },
-    {
-      "id": "tz-internet",
-      "name": "Internet",
-      "type": "public-cloud",
-      "risk": {
-        "trustRating": 1
       }
     },
     {
@@ -75,67 +87,7 @@
   ],
   "components": [
     {
-      "id": "proc:5zmdsr4rb5",
-      "name": "GET /flask-health-check handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:m66cahthjo"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:5zmdsr4rb5-code",
-          "file": "flask/app.py",
-          "line": 25
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:fhzqxnammi",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "flask/app.py"
-      }
-    },
-    {
-      "id": "proc:6erds2pkzv",
-      "name": "GET /cache-me handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:m66cahthjo"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:6erds2pkzv-code",
-          "file": "flask/app.py",
-          "line": 9
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:f7kn6druen",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "flask/app.py"
-      }
-    },
-    {
-      "id": "proc:m66cahthjo",
+      "id": "proc:4svp3k4vwe",
       "name": "flask-app",
       "type": "service",
       "parent": {
@@ -144,7 +96,7 @@
       "representations": [
         {
           "representation": "code",
-          "id": "proc:m66cahthjo-code",
+          "id": "proc:4svp3k4vwe-code",
           "file": "flask/app.py",
           "line": 1
         }
@@ -159,23 +111,23 @@
       }
     },
     {
-      "id": "proc:ostlsfronr",
+      "id": "proc:6c42kaffbu",
       "name": "GET /info handler",
       "type": "process",
       "parent": {
-        "component": "proc:m66cahthjo"
+        "component": "proc:4svp3k4vwe"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:ostlsfronr-code",
+          "id": "proc:6c42kaffbu-code",
           "file": "flask/app.py",
           "line": 13
         }
       ],
       "threats": [
         {
-          "threat": "wk:s7zif2qfcz",
+          "threat": "wk:llyu46piju",
           "state": "exposed",
           "mitigations": []
         }
@@ -189,16 +141,106 @@
       }
     },
     {
-      "id": "proc:ruln7avr7f",
-      "name": "compose-nginx-wsgi-flask",
-      "type": "service",
+      "id": "proc:cqojb744bo",
+      "name": "GET /cache-me handler",
+      "type": "process",
       "parent": {
-        "trustZone": "bnd:vonlgym2lq"
+        "component": "proc:4svp3k4vwe"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:ruln7avr7f-code",
+          "id": "proc:cqojb744bo-code",
+          "file": "flask/app.py",
+          "line": 9
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:yntosevpgx",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "flask/app.py"
+      }
+    },
+    {
+      "id": "proc:dtenrn4kxs",
+      "name": "GET / handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:4svp3k4vwe"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:dtenrn4kxs-code",
+          "file": "flask/app.py",
+          "line": 5
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:yrj6dve6zu",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "flask/app.py"
+      }
+    },
+    {
+      "id": "proc:i27lomtbx6",
+      "name": "GET /flask-health-check handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:4svp3k4vwe"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:i27lomtbx6-code",
+          "file": "flask/app.py",
+          "line": 25
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:2fwtztg3sa",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "flask/app.py"
+      }
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "name": "compose-nginx-wsgi-flask",
+      "type": "service",
+      "parent": {
+        "trustZone": "bnd:rfirrtwvda"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:x2wt4ta5i7-code",
           "file": ".",
           "line": 1
         }
@@ -213,48 +255,18 @@
       }
     },
     {
-      "id": "proc:skicnyqa64",
-      "name": "GET / handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:m66cahthjo"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:skicnyqa64-code",
-          "file": "flask/app.py",
-          "line": 5
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:cn4tlcd2td",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "flask/app.py"
-      }
-    },
-    {
       "id": "ext:sga4qktkap",
       "name": "HTTP client",
       "type": "external-entity",
       "parent": {
-        "trustZone": "tz-internet"
+        "trustZone": "bnd:62k6ejkhnu"
       },
       "representations": [
         {
           "representation": "code",
           "id": "ext:sga4qktkap-code",
           "file": "flask/app.py",
-          "line": 13
+          "line": 25
         }
       ],
       "threats": [],
@@ -267,34 +279,17 @@
   ],
   "dataflows": [
     {
-      "id": "flow:2g7vzresto",
-      "name": "GET /cache-me",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:6erds2pkzv",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "flask/app.py:9"
-      }
-    },
-    {
-      "id": "flow:2kjt4xf4fi",
+      "id": "flow:nvzvgvro2m",
       "name": "GET /",
       "source": "ext:sga4qktkap",
-      "destination": "proc:skicnyqa64",
+      "destination": "proc:dtenrn4kxs",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
@@ -303,16 +298,36 @@
       }
     },
     {
-      "id": "flow:3jobndym6o",
-      "name": "GET /info",
+      "id": "flow:r4ko57jwch",
+      "name": "GET /flask-health-check",
       "source": "ext:sga4qktkap",
-      "destination": "proc:ostlsfronr",
+      "destination": "proc:i27lomtbx6",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "flask/app.py:25"
+      }
+    },
+    {
+      "id": "flow:skpdrxivql",
+      "name": "GET /info",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:6c42kaffbu",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
@@ -321,76 +336,29 @@
       }
     },
     {
-      "id": "flow:wx3l25j74n",
-      "name": "GET /flask-health-check",
+      "id": "flow:zn2lly2rt2",
+      "name": "GET /cache-me",
       "source": "ext:sga4qktkap",
-      "destination": "proc:5zmdsr4rb5",
+      "destination": "proc:cqojb744bo",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "flask/app.py:25"
+        "evidence": "flask/app.py:9"
       }
     }
   ],
   "assets": [],
   "threats": [
     {
-      "id": "wk:cn4tlcd2td",
-      "name": "no authentication control detected on GET /",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "flask/app.py:5"
-      }
-    },
-    {
-      "id": "wk:f7kn6druen",
-      "name": "no authentication control detected on GET /cache-me",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "flask/app.py:9"
-      }
-    },
-    {
-      "id": "wk:fhzqxnammi",
+      "id": "wk:2fwtztg3sa",
       "name": "no authentication control detected on GET /flask-health-check",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
@@ -410,11 +378,12 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "flask/app.py:25"
+        "evidence": "flask/app.py:25",
+        "likelihoodRated": false
       }
     },
     {
-      "id": "wk:s7zif2qfcz",
+      "id": "wk:llyu46piju",
       "name": "no authentication control detected on GET /info",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
@@ -434,7 +403,58 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "flask/app.py:13"
+        "evidence": "flask/app.py:13",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:yntosevpgx",
+      "name": "no authentication control detected on GET /cache-me",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "flask/app.py:9",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:yrj6dve6zu",
+      "name": "no authentication control detected on GET /",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "flask/app.py:5",
+        "likelihoodRated": false
       }
     }
   ],

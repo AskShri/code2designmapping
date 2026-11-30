@@ -1,31 +1,51 @@
 # Control-path traceability matrix
 
-One row per (threat agent, asset) pair. The path is the route from where the agent starts to an element holding (else processing) the asset that crosses the fewest blocking controls (authentication, authorization) the agent does not already hold. Conditionally registered controls do not count as blocking. Other controls on the path (validation, rate limiting, CSRF, headers) are listed separately because they mitigate but do not stop the agent. Worst first.
+Black Duck's matrix: for each threat agent and asset, follow the flow-of-control path from where the agent starts to an element holding (else processing) the asset, and record whether the controls on that path are missing or weak. One row per agent group and asset, worst first. The path shown crosses the fewest blocking controls (authentication, authorization) that the agent does not already hold. Attack, attack vector, impact, likelihood and mitigation are left to the team; `traceability-matrix.csv` has those columns empty for them to fill.
 
-| Threat agent | Asset | Weakest path | Blocking controls | Other controls | Verdict |
-|---|---|---|---|---|---|
-| Anonymous HTTP caller | Personal data (PII) | HTTP client -> POST /api/users/login handler -> auth.service -> Postgres: User | none | cors | NO BLOCKING CONTROL on the weakest path: potential attack path |
-| Anonymous HTTP caller | User credentials | HTTP client -> POST /api/users/login handler -> auth.service -> Postgres: User | none | cors | NO BLOCKING CONTROL on the weakest path: potential attack path |
-| Authenticated HTTP caller | Personal data (PII) | HTTP client -> POST /api/users/login handler -> auth.service -> Postgres: User | none | cors | NO BLOCKING CONTROL on the weakest path: potential attack path |
-| Authenticated HTTP caller | User credentials | HTTP client -> POST /api/users/login handler -> auth.service -> Postgres: User | none | cors | NO BLOCKING CONTROL on the weakest path: potential attack path |
-| Insider with access to container: app | Personal data (PII) | auth.service -> Postgres: User | none | none | NO BLOCKING CONTROL on the weakest path: potential attack path |
-| Insider with access to container: app | User credentials | auth.service -> Postgres: User | none | none | NO BLOCKING CONTROL on the weakest path: potential attack path |
-| Anonymous HTTP caller | Secret JWT_SECRET | no path | - | - | unreachable from this agent over the modelled flows |
-| Authenticated HTTP caller | Secret JWT_SECRET | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: app | Secret JWT_SECRET | no path | - | - | unreachable from this agent over the modelled flows |
+Reach mode `flow`. 9 agent and asset pairs evaluated, shown as 6 rows for 3 agent groups; 3 group and asset pairs have no modelled path. 6 MISSING.
+
+Control status: **MISSING** no control on the path stops this agent; **WEAK** a stopping control is on the path but a detected weakness or a conditional registration may let the agent past it; **UNVERIFIED** a stopping control is on the path but a link's authentication or encryption is unknown; **PRESENT** a stopping control is on the path (whether it halts this agent is the team's call); **INSIDE HOLDER** the agent starts where the asset is held.
+
+| Key | Threat agent | Class | Asset | Attack surface | Weakest path | Control status | Blocking | Passed by agent | Mitigating | Weaknesses on path | Explanation |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| T1xA2 | Anonymous HTTP caller | unauthorized_external | Personal data (PII) | POST /api/users/login (http, unknown); also via 2 more entry points with no control that stops this agent | HTTP client -> POST /api/users/login handler -> auth.service -> Postgres: User | MISSING | - | - | C2 cors | CWE-306 | no blocking control on the weakest path: potential attack path |
+| T1xA3 | Anonymous HTTP caller | unauthorized_external | User credentials | POST /api/users/login (http, unknown); also via 2 more entry points with no control that stops this agent | HTTP client -> POST /api/users/login handler -> auth.service -> Postgres: User | MISSING | - | - | C2 cors | CWE-306 | no blocking control on the weakest path: potential attack path |
+| T2xA2 | Authenticated HTTP caller | authorized_external | Personal data (PII) | POST /api/users/login (http, unknown); also via 6 more entry points with no control that stops this agent | HTTP client -> POST /api/users/login handler -> auth.service -> Postgres: User | MISSING | - | - | C2 cors | CWE-306 | no blocking control on the weakest path: potential attack path |
+| T2xA3 | Authenticated HTTP caller | authorized_external | User credentials | POST /api/users/login (http, unknown); also via 6 more entry points with no control that stops this agent | HTTP client -> POST /api/users/login handler -> auth.service -> Postgres: User | MISSING | - | - | C2 cors | CWE-306 | no blocking control on the weakest path: potential attack path |
+| T3xA2 | Insider with access to container: app | authorized_internal | Personal data (PII) | inside the boundary (process or container access) | auth.service -> Postgres: User | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
+| T3xA3 | Insider with access to container: app | authorized_internal | User credentials | inside the boundary (process or container access) | auth.service -> Postgres: User | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
+
+## Pairs with no modelled path
+
+These agent groups cannot reach these assets over the modelled flows. Absence of a modelled path is not proof of safety.
+
+- T1 Anonymous HTTP caller: A1 Secret JWT_SECRET
+- T2 Authenticated HTTP caller: A1 Secret JWT_SECRET
+- T3 Insider with access to container: app: A1 Secret JWT_SECRET
+
+## Unguarded entry points per asset
+
+Entry points an unauthenticated caller can use with no blocking control on the way, whose handler reaches the asset.
+
+| Asset | Entry points |
+|---|---|
+| A2 Personal data (PII) | GET /api/profiles/{username}, POST /api/users, POST /api/users/login |
+| A3 User credentials | GET /api/profiles/{username}, POST /api/users, POST /api/users/login |
 
 ## Threat agent profiles
 
-| Agent | Access | Location | Starts at | Holds | Goals | Origin |
-|---|---|---|---|---|---|---|
-| Anonymous HTTP caller | anonymous | outside all boundaries | HTTP client | - | reach data or functions without authenticating | inferred |
-| Authenticated HTTP caller | authenticated | outside all boundaries | HTTP client | authn | access other users' data; use functions beyond their role | inferred |
-| Insider with access to container: app | insider | container: app | POST /api/articles handler, DELETE /api/articles/{slug} handler, POST /api/users/login handler, POST /api/profiles/{username}/follow handler, GET /api/articles/{slug}/comments handler (+19) | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets | inferred |
+Agents with the same access, held controls, goals and origin produce the same rows and are shown as one group.
+
+| Key | Agent | Class | Access | Members (starting location) | Holds | Goals | Motivation | Capability | Origin |
+|---|---|---|---|---|---|---|---|---|---|
+| T1 | Anonymous HTTP caller | unauthorized_external | anonymous | outside all boundaries | - | reach data or functions without authenticating | - | - | inferred |
+| T2 | Authenticated HTTP caller | authorized_external | authenticated | outside all boundaries | authn | access other users' data; use functions beyond their role | - | - | inferred |
+| T3 | Insider with access to container: app | authorized_internal | insider | container: app | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets; read sensitive data it processes; tamper with the workload's processing | - | - | inferred |
 
 ## Assets
 
-| Asset | Kind | Data classes | Held by | Processed by |
-|---|---|---|---|---|
-| Secret JWT_SECRET | credential | secret | routes | routes |
-| Personal data (PII) | data | pii | Postgres: User | auth.service, profile.service |
-| User credentials | data | credential | Postgres: User | auth.service, profile.service |
+| Key | Asset | Kind | Data classes | Held by | Processed by |
+|---|---|---|---|---|---|
+| A1 | Secret JWT_SECRET | credential | secret | routes | routes |
+| A2 | Personal data (PII) | data | pii | Postgres: User | auth.service, profile.service |
+| A3 | User credentials | data | credential | Postgres: User | auth.service, profile.service |

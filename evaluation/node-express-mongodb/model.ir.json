@@ -1,5 +1,5 @@
 {
-  "version": "0.2",
+  "version": "0.3",
   "provenance": {
     "tool_version": "0.5.2",
     "commit": "30851145f343ca374dd1bd69998e63c740fea428",
@@ -24,59 +24,41 @@
       "app/routes/turorial.routes.js": "sha256:0b8709d840bf89930b8ab76990d783374bcc8dbe268de7e0a65c15daba4376a2",
       "package.json": "sha256:3976c3c0d480f73901405be45925258c308591fb77e6a344d2424c282c7362b9",
       "server.js": "sha256:bad85eb4756856912d920d991189dd62706c65b3f4b41bb6e4f6487968fdff2e"
-    }
+    },
+    "path_prefix": "",
+    "repository_url": "https://github.com/bezkoder/node-express-mongodb"
   },
   "processes": [
     {
-      "id": "proc:4xme3n37oe",
+      "id": "proc:2tsgf6rbt6",
+      "identity": [
+        "process",
+        "L1",
+        "app/models"
+      ],
+      "origin": "observed",
+      "name": "models",
+      "level": 1,
+      "module": "app/models",
+      "evidence": [
+        {
+          "path": "app/models/index.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:7e336090e242190a5e28846c4f31857d45ce2cfa513ae0fc7d696b6c2c476bbb"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:5ow474hlxo",
       "identity": [
         "process",
         "handler",
-        "node-express-mongodb",
-        "GET /api/tutorials/published"
-      ],
-      "origin": "observed",
-      "name": "GET /api/tutorials/published handler",
-      "level": 2,
-      "module": "app/routes/turorial.routes.js",
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 13,
-          "end_line": 13,
-          "detector": "js@0.5",
-          "content_hash": "sha256:6edfa66da9f4a8eddb394e816d7897d5771fe2ba277ce5161adc8ef2887d3bf3"
-        }
-      ],
-      "parent": "proc:jbsphjhpuh"
-    },
-    {
-      "id": "proc:6x2n67kyrv",
-      "identity": [
-        "process",
-        "L0",
-        "node-express-mongodb"
-      ],
-      "origin": "observed",
-      "name": "node-express-mongodb",
-      "level": 0,
-      "module": ".",
-      "evidence": [
-        {
-          "path": "package.json",
-          "start_line": 2,
-          "end_line": 2,
-          "detector": "config@0.5",
-          "content_hash": "sha256:0375380b8a5cc826736c2d95f3c7c20eef9bf27c100db49e7c976ae8d2114328"
-        }
-      ]
-    },
-    {
-      "id": "proc:7nagzrywro",
-      "identity": [
-        "process",
-        "handler",
-        "node-express-mongodb",
+        ".",
+        "inline",
+        "server.js",
         "GET /"
       ],
       "origin": "observed",
@@ -92,38 +74,17 @@
           "content_hash": "sha256:83b1788cc30001b696a69d3512e250b99fc42ebe0936b1e463aff59a8596a159"
         }
       ],
-      "parent": "proc:wb7f6knya7"
+      "parent": "proc:qfrmhnntgt"
     },
     {
-      "id": "proc:clywgtyerd",
+      "id": "proc:akz6bfql4r",
       "identity": [
         "process",
         "handler",
-        "node-express-mongodb",
-        "GET /api/tutorials"
-      ],
-      "origin": "observed",
-      "name": "GET /api/tutorials handler",
-      "level": 2,
-      "module": "app/routes/turorial.routes.js",
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 10,
-          "end_line": 10,
-          "detector": "js@0.5",
-          "content_hash": "sha256:f95d185ea54ef0cb2c36dd650c3872d06b6e87d8f59b16d45cd8a0afbc7a1c6e"
-        }
-      ],
-      "parent": "proc:jbsphjhpuh"
-    },
-    {
-      "id": "proc:dgbuvoysko",
-      "identity": [
-        "process",
-        "handler",
-        "node-express-mongodb",
-        "DELETE /api/tutorials/{id}"
+        ".",
+        "fn",
+        "app/controllers/tutorial.controller.js",
+        "delete"
       ],
       "origin": "observed",
       "name": "DELETE /api/tutorials/{id} handler",
@@ -138,199 +99,14 @@
           "content_hash": "sha256:895d876962165f861e2e25f1febe87d4c3ef98b4783d5adb97f3490ef408649b"
         }
       ],
-      "parent": "proc:jbsphjhpuh"
+      "parent": "proc:vytucns77r"
     },
     {
-      "id": "proc:djcftaezls",
+      "id": "proc:bz43446v5u",
       "identity": [
         "process",
         "L1",
-        "app/config",
-        "config"
-      ],
-      "origin": "observed",
-      "name": "config",
-      "level": 1,
-      "module": "app/config",
-      "evidence": [
-        {
-          "path": "app/config/db.config.js",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:c95f6bedc3093e156a34529d8c92c2513166e0530a89d780212869a7102f9c29"
-        }
-      ],
-      "parent": "proc:6x2n67kyrv"
-    },
-    {
-      "id": "proc:gh6kceac37",
-      "identity": [
-        "process",
-        "handler",
-        "node-express-mongodb",
-        "DELETE /api/tutorials"
-      ],
-      "origin": "observed",
-      "name": "DELETE /api/tutorials handler",
-      "level": 2,
-      "module": "app/routes/turorial.routes.js",
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 25,
-          "end_line": 25,
-          "detector": "js@0.5",
-          "content_hash": "sha256:a34f6c755bbbd55366f67f1e1be4cf7cf98c8597837e32a4063958e64f2fb878"
-        }
-      ],
-      "parent": "proc:jbsphjhpuh"
-    },
-    {
-      "id": "proc:jbsphjhpuh",
-      "identity": [
-        "process",
-        "L1",
-        "app/routes",
-        "routes"
-      ],
-      "origin": "observed",
-      "name": "routes",
-      "level": 1,
-      "module": "app/routes",
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:5ecc0d21dee7f2afd4e1321569d9a15a28349105dd1ae1cd7b727ec45cb00cb1"
-        }
-      ],
-      "parent": "proc:6x2n67kyrv"
-    },
-    {
-      "id": "proc:n4uxjgntc3",
-      "identity": [
-        "process",
-        "L1",
-        "app/models",
-        "models"
-      ],
-      "origin": "observed",
-      "name": "models",
-      "level": 1,
-      "module": "app/models",
-      "evidence": [
-        {
-          "path": "app/models/index.js",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:7e336090e242190a5e28846c4f31857d45ce2cfa513ae0fc7d696b6c2c476bbb"
-        }
-      ],
-      "parent": "proc:6x2n67kyrv"
-    },
-    {
-      "id": "proc:rj5zljzevu",
-      "identity": [
-        "process",
-        "handler",
-        "node-express-mongodb",
-        "PUT /api/tutorials/{id}"
-      ],
-      "origin": "observed",
-      "name": "PUT /api/tutorials/{id} handler",
-      "level": 2,
-      "module": "app/routes/turorial.routes.js",
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 19,
-          "end_line": 19,
-          "detector": "js@0.5",
-          "content_hash": "sha256:96dabfd76d40680221f1e4f387691d07bcfa38f5186c452f7db698cf3a866891"
-        }
-      ],
-      "parent": "proc:jbsphjhpuh"
-    },
-    {
-      "id": "proc:sgtu5mrli3",
-      "identity": [
-        "process",
-        "handler",
-        "node-express-mongodb",
-        "POST /api/tutorials"
-      ],
-      "origin": "observed",
-      "name": "POST /api/tutorials handler",
-      "level": 2,
-      "module": "app/routes/turorial.routes.js",
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 7,
-          "end_line": 7,
-          "detector": "js@0.5",
-          "content_hash": "sha256:4b5b95d5bddcfe8ed345dd6d43287fd0b7e61e84577ee0d17b5d70ea3ae3c808"
-        }
-      ],
-      "parent": "proc:jbsphjhpuh"
-    },
-    {
-      "id": "proc:un4ex5movl",
-      "identity": [
-        "process",
-        "handler",
-        "node-express-mongodb",
-        "GET /api/tutorials/{id}"
-      ],
-      "origin": "observed",
-      "name": "GET /api/tutorials/{id} handler",
-      "level": 2,
-      "module": "app/routes/turorial.routes.js",
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 16,
-          "end_line": 16,
-          "detector": "js@0.5",
-          "content_hash": "sha256:1274f9a54cc096141f44439ba290c6600ae563a289e25a7da606087c15e01c6a"
-        }
-      ],
-      "parent": "proc:jbsphjhpuh"
-    },
-    {
-      "id": "proc:wb7f6knya7",
-      "identity": [
-        "process",
-        "L1",
-        ".",
-        "node-express-mongodb"
-      ],
-      "origin": "observed",
-      "name": "node-express-mongodb",
-      "level": 1,
-      "module": ".",
-      "evidence": [
-        {
-          "path": "server.js",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:a114ba8585270b16d29ba0c0b190e3d07ada2f860167b912383d4c8ff56b8cc6"
-        }
-      ],
-      "parent": "proc:6x2n67kyrv"
-    },
-    {
-      "id": "proc:wnhygcdf6l",
-      "identity": [
-        "process",
-        "L1",
-        "app/controllers",
-        "controllers"
+        "app/controllers"
       ],
       "origin": "observed",
       "name": "controllers",
@@ -345,7 +121,243 @@
           "content_hash": "sha256:c04dc5d7015ad80caa442751969d01f26591c8ead8e6761e40bc6038d49af1be"
         }
       ],
-      "parent": "proc:6x2n67kyrv"
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:fshg65sphg",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "app/controllers/tutorial.controller.js",
+        "update"
+      ],
+      "origin": "observed",
+      "name": "PUT /api/tutorials/{id} handler",
+      "level": 2,
+      "module": "app/routes/turorial.routes.js",
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "js@0.5",
+          "content_hash": "sha256:96dabfd76d40680221f1e4f387691d07bcfa38f5186c452f7db698cf3a866891"
+        }
+      ],
+      "parent": "proc:vytucns77r"
+    },
+    {
+      "id": "proc:j5utt3atoi",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "app/controllers/tutorial.controller.js",
+        "findAll"
+      ],
+      "origin": "observed",
+      "name": "GET /api/tutorials handler",
+      "level": 2,
+      "module": "app/routes/turorial.routes.js",
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f95d185ea54ef0cb2c36dd650c3872d06b6e87d8f59b16d45cd8a0afbc7a1c6e"
+        }
+      ],
+      "parent": "proc:vytucns77r"
+    },
+    {
+      "id": "proc:nb4kicbwbu",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "app/controllers/tutorial.controller.js",
+        "findOne"
+      ],
+      "origin": "observed",
+      "name": "GET /api/tutorials/{id} handler",
+      "level": 2,
+      "module": "app/routes/turorial.routes.js",
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 16,
+          "end_line": 16,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1274f9a54cc096141f44439ba290c6600ae563a289e25a7da606087c15e01c6a"
+        }
+      ],
+      "parent": "proc:vytucns77r"
+    },
+    {
+      "id": "proc:nfd3owk45k",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "app/controllers/tutorial.controller.js",
+        "deleteAll"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/tutorials handler",
+      "level": 2,
+      "module": "app/routes/turorial.routes.js",
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 25,
+          "end_line": 25,
+          "detector": "js@0.5",
+          "content_hash": "sha256:a34f6c755bbbd55366f67f1e1be4cf7cf98c8597837e32a4063958e64f2fb878"
+        }
+      ],
+      "parent": "proc:vytucns77r"
+    },
+    {
+      "id": "proc:qfrmhnntgt",
+      "identity": [
+        "process",
+        "L1",
+        "."
+      ],
+      "origin": "observed",
+      "name": "node-express-mongodb",
+      "level": 1,
+      "module": ".",
+      "evidence": [
+        {
+          "path": "server.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:a114ba8585270b16d29ba0c0b190e3d07ada2f860167b912383d4c8ff56b8cc6"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:rqunhuwi3t",
+      "identity": [
+        "process",
+        "L1",
+        "app/config"
+      ],
+      "origin": "observed",
+      "name": "config",
+      "level": 1,
+      "module": "app/config",
+      "evidence": [
+        {
+          "path": "app/config/db.config.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:c95f6bedc3093e156a34529d8c92c2513166e0530a89d780212869a7102f9c29"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:sm3jd4davq",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "app/controllers/tutorial.controller.js",
+        "findAllPublished"
+      ],
+      "origin": "observed",
+      "name": "GET /api/tutorials/published handler",
+      "level": 2,
+      "module": "app/routes/turorial.routes.js",
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6edfa66da9f4a8eddb394e816d7897d5771fe2ba277ce5161adc8ef2887d3bf3"
+        }
+      ],
+      "parent": "proc:vytucns77r"
+    },
+    {
+      "id": "proc:vytucns77r",
+      "identity": [
+        "process",
+        "L1",
+        "app/routes"
+      ],
+      "origin": "observed",
+      "name": "routes",
+      "level": 1,
+      "module": "app/routes",
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:5ecc0d21dee7f2afd4e1321569d9a15a28349105dd1ae1cd7b727ec45cb00cb1"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:w44opm4do4",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "app/controllers/tutorial.controller.js",
+        "create"
+      ],
+      "origin": "observed",
+      "name": "POST /api/tutorials handler",
+      "level": 2,
+      "module": "app/routes/turorial.routes.js",
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "js@0.5",
+          "content_hash": "sha256:4b5b95d5bddcfe8ed345dd6d43287fd0b7e61e84577ee0d17b5d70ea3ae3c808"
+        }
+      ],
+      "parent": "proc:vytucns77r"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "node-express-mongodb",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": "package.json",
+          "start_line": 2,
+          "end_line": 2,
+          "detector": "config@0.5",
+          "content_hash": "sha256:0375380b8a5cc826736c2d95f3c7c20eef9bf27c100db49e7c976ae8d2114328"
+        }
+      ]
     }
   ],
   "entities": [
@@ -362,10 +374,17 @@
       "evidence": [
         {
           "path": "app/routes/turorial.routes.js",
-          "start_line": 10,
-          "end_line": 10,
+          "start_line": 19,
+          "end_line": 19,
           "detector": "js@0.5",
-          "content_hash": "sha256:f95d185ea54ef0cb2c36dd650c3872d06b6e87d8f59b16d45cd8a0afbc7a1c6e"
+          "content_hash": "sha256:96dabfd76d40680221f1e4f387691d07bcfa38f5186c452f7db698cf3a866891"
+        },
+        {
+          "path": "server.js",
+          "start_line": 33,
+          "end_line": 35,
+          "detector": "js@0.5",
+          "content_hash": "sha256:83b1788cc30001b696a69d3512e250b99fc42ebe0936b1e463aff59a8596a159"
         },
         {
           "path": "app/routes/turorial.routes.js",
@@ -373,13 +392,6 @@
           "end_line": 22,
           "detector": "js@0.5",
           "content_hash": "sha256:895d876962165f861e2e25f1febe87d4c3ef98b4783d5adb97f3490ef408649b"
-        },
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 16,
-          "end_line": 16,
-          "detector": "js@0.5",
-          "content_hash": "sha256:1274f9a54cc096141f44439ba290c6600ae563a289e25a7da606087c15e01c6a"
         }
       ]
     }
@@ -446,11 +458,10 @@
   ],
   "boundaries": [
     {
-      "id": "bnd:fg4rasskqa",
+      "id": "bnd:rfirrtwvda",
       "identity": [
         "boundary",
-        "repository",
-        "node-express-mongodb"
+        "repository"
       ],
       "origin": "inferred",
       "confidence": 0.5,
@@ -458,20 +469,20 @@
       "name": "repository: node-express-mongodb",
       "kind": "repository",
       "contains": [
-        "proc:4xme3n37oe",
-        "proc:6x2n67kyrv",
-        "proc:7nagzrywro",
-        "proc:clywgtyerd",
-        "proc:dgbuvoysko",
-        "proc:djcftaezls",
-        "proc:gh6kceac37",
-        "proc:jbsphjhpuh",
-        "proc:n4uxjgntc3",
-        "proc:rj5zljzevu",
-        "proc:sgtu5mrli3",
-        "proc:un4ex5movl",
-        "proc:wb7f6knya7",
-        "proc:wnhygcdf6l"
+        "proc:2tsgf6rbt6",
+        "proc:5ow474hlxo",
+        "proc:akz6bfql4r",
+        "proc:bz43446v5u",
+        "proc:fshg65sphg",
+        "proc:j5utt3atoi",
+        "proc:nb4kicbwbu",
+        "proc:nfd3owk45k",
+        "proc:qfrmhnntgt",
+        "proc:rqunhuwi3t",
+        "proc:sm3jd4davq",
+        "proc:vytucns77r",
+        "proc:w44opm4do4",
+        "proc:x2wt4ta5i7"
       ],
       "evidence": [
         {
@@ -479,416 +490,30 @@
           "start_line": 1,
           "end_line": 1,
           "detector": "synth@0.5.2",
-          "content_hash": "sha256:52a8e7c09a6a9909e7a9494f98044f66b89a2b7386017a40e7c619748605e3ad"
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
     }
   ],
   "flows": [
     {
-      "id": "flow:5xjxxs5qhc",
-      "identity": [
-        "flow",
-        "proc:rj5zljzevu",
-        "store:uujc2npyud",
-        "mongo"
-      ],
-      "origin": "observed",
-      "source": "proc:rj5zljzevu",
-      "target": "store:uujc2npyud",
-      "protocol": "mongo",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "findByIdAndUpdate",
-      "crosses_boundary": [
-        "bnd:fg4rasskqa"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "app/controllers/tutorial.controller.js",
-          "start_line": 77,
-          "end_line": 77,
-          "detector": "js@0.5",
-          "content_hash": "sha256:016f3896c3f3a11b002b930e9dad085ecfc4a5d20b1a3a0854d4f97c8ed897bf"
-        }
-      ]
-    },
-    {
-      "id": "flow:5xvh2ns63f",
+      "id": "flow:5vjtcohqkf",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:sgtu5mrli3",
+        "proc:nfd3owk45k",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:sgtu5mrli3",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "POST /api/tutorials",
-      "payload": {
-        "schema_ref": "sch:j5sr4twezl",
-        "name": "request fields (create)",
-        "data_classes": [
-          "internal"
-        ]
-      },
-      "crosses_boundary": [
-        "bnd:fg4rasskqa"
-      ],
-      "controls": [
-        "ctl:wivfkbrhwv"
-      ],
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 7,
-          "end_line": 7,
-          "detector": "js@0.5",
-          "content_hash": "sha256:4b5b95d5bddcfe8ed345dd6d43287fd0b7e61e84577ee0d17b5d70ea3ae3c808"
-        }
-      ]
-    },
-    {
-      "id": "flow:6bgcg6qjco",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:4xme3n37oe",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:4xme3n37oe",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "GET /api/tutorials/published",
-      "crosses_boundary": [
-        "bnd:fg4rasskqa"
-      ],
-      "controls": [
-        "ctl:wivfkbrhwv"
-      ],
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 13,
-          "end_line": 13,
-          "detector": "js@0.5",
-          "content_hash": "sha256:6edfa66da9f4a8eddb394e816d7897d5771fe2ba277ce5161adc8ef2887d3bf3"
-        }
-      ]
-    },
-    {
-      "id": "flow:a2a26674zm",
-      "identity": [
-        "flow",
-        "proc:sgtu5mrli3",
-        "store:uujc2npyud",
-        "mongo"
-      ],
-      "origin": "observed",
-      "source": "proc:sgtu5mrli3",
-      "target": "store:uujc2npyud",
-      "protocol": "mongo",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "save",
-      "crosses_boundary": [
-        "bnd:fg4rasskqa"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "app/controllers/tutorial.controller.js",
-          "start_line": 20,
-          "end_line": 20,
-          "detector": "js@0.5",
-          "content_hash": "sha256:fe30030e102ecf8fab72edd523758d54b314224d81ef9f50265efeac824fb56e"
-        }
-      ]
-    },
-    {
-      "id": "flow:f5w2e3fcj2",
-      "identity": [
-        "flow",
-        "store:uujc2npyud",
-        "proc:un4ex5movl",
-        "mongo"
-      ],
-      "origin": "observed",
-      "source": "store:uujc2npyud",
-      "target": "proc:un4ex5movl",
-      "protocol": "mongo",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "findById",
-      "crosses_boundary": [
-        "bnd:fg4rasskqa"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "app/controllers/tutorial.controller.js",
-          "start_line": 54,
-          "end_line": 54,
-          "detector": "js@0.5",
-          "content_hash": "sha256:8d0a87ff29f17ee878945697afe9d84d02ea5f5e63dcdcbdfc92b6165de6bf8e"
-        }
-      ]
-    },
-    {
-      "id": "flow:hj43ry4wxc",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:un4ex5movl",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:un4ex5movl",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "GET /api/tutorials/{id}",
-      "crosses_boundary": [
-        "bnd:fg4rasskqa"
-      ],
-      "controls": [
-        "ctl:wivfkbrhwv"
-      ],
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 16,
-          "end_line": 16,
-          "detector": "js@0.5",
-          "content_hash": "sha256:1274f9a54cc096141f44439ba290c6600ae563a289e25a7da606087c15e01c6a"
-        }
-      ]
-    },
-    {
-      "id": "flow:kmdxvhd2ib",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:dgbuvoysko",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:dgbuvoysko",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "DELETE /api/tutorials/{id}",
-      "crosses_boundary": [
-        "bnd:fg4rasskqa"
-      ],
-      "controls": [
-        "ctl:wivfkbrhwv"
-      ],
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 22,
-          "end_line": 22,
-          "detector": "js@0.5",
-          "content_hash": "sha256:895d876962165f861e2e25f1febe87d4c3ef98b4783d5adb97f3490ef408649b"
-        }
-      ]
-    },
-    {
-      "id": "flow:mhhqpexzc2",
-      "identity": [
-        "flow",
-        "store:uujc2npyud",
-        "proc:4xme3n37oe",
-        "mongo"
-      ],
-      "origin": "observed",
-      "source": "store:uujc2npyud",
-      "target": "proc:4xme3n37oe",
-      "protocol": "mongo",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "find",
-      "crosses_boundary": [
-        "bnd:fg4rasskqa"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "app/controllers/tutorial.controller.js",
-          "start_line": 133,
-          "end_line": 133,
-          "detector": "js@0.5",
-          "content_hash": "sha256:0e8314422b9ed04a57ef8c1edf604fa8de1ccdfe491235bf86450d74b2769d53"
-        }
-      ]
-    },
-    {
-      "id": "flow:pbd6rjehja",
-      "identity": [
-        "flow",
-        "proc:gh6kceac37",
-        "store:uujc2npyud",
-        "mongo"
-      ],
-      "origin": "observed",
-      "source": "proc:gh6kceac37",
-      "target": "store:uujc2npyud",
-      "protocol": "mongo",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "deleteMany",
-      "crosses_boundary": [
-        "bnd:fg4rasskqa"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "app/controllers/tutorial.controller.js",
-          "start_line": 117,
-          "end_line": 117,
-          "detector": "js@0.5",
-          "content_hash": "sha256:f4eedee93aa16f5addbae3fea1f50c00ab92809694365dd34b8fb38c07d1f73f"
-        }
-      ]
-    },
-    {
-      "id": "flow:shjduuywcu",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:7nagzrywro",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:7nagzrywro",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "GET /",
-      "crosses_boundary": [
-        "bnd:fg4rasskqa"
-      ],
-      "controls": [
-        "ctl:wivfkbrhwv"
-      ],
-      "evidence": [
-        {
-          "path": "server.js",
-          "start_line": 33,
-          "end_line": 35,
-          "detector": "js@0.5",
-          "content_hash": "sha256:83b1788cc30001b696a69d3512e250b99fc42ebe0936b1e463aff59a8596a159"
-        }
-      ]
-    },
-    {
-      "id": "flow:snrnhti6tt",
-      "identity": [
-        "flow",
-        "store:uujc2npyud",
-        "proc:clywgtyerd",
-        "mongo"
-      ],
-      "origin": "observed",
-      "source": "store:uujc2npyud",
-      "target": "proc:clywgtyerd",
-      "protocol": "mongo",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "find",
-      "crosses_boundary": [
-        "bnd:fg4rasskqa"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "app/controllers/tutorial.controller.js",
-          "start_line": 38,
-          "end_line": 38,
-          "detector": "js@0.5",
-          "content_hash": "sha256:a9d1b3b97a0ca61a5861bbe50f921536400623340ed90ec166e2a753b183f0b1"
-        }
-      ]
-    },
-    {
-      "id": "flow:yglhujg7ed",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:clywgtyerd",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:clywgtyerd",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "GET /api/tutorials",
-      "payload": {
-        "schema_ref": "sch:mnmw7vi6s3",
-        "name": "request fields (findAll)",
-        "data_classes": [
-          "internal"
-        ]
-      },
-      "crosses_boundary": [
-        "bnd:fg4rasskqa"
-      ],
-      "controls": [
-        "ctl:wivfkbrhwv"
-      ],
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 10,
-          "end_line": 10,
-          "detector": "js@0.5",
-          "content_hash": "sha256:f95d185ea54ef0cb2c36dd650c3872d06b6e87d8f59b16d45cd8a0afbc7a1c6e"
-        }
-      ]
-    },
-    {
-      "id": "flow:yrsbn5yzru",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:gh6kceac37",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:gh6kceac37",
+      "target": "proc:nfd3owk45k",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "none",
       "encryption": "unknown",
       "purpose": "DELETE /api/tutorials",
       "crosses_boundary": [
-        "bnd:fg4rasskqa"
+        "bnd:rfirrtwvda"
       ],
       "controls": [
         "ctl:wivfkbrhwv"
@@ -904,23 +529,409 @@
       ]
     },
     {
-      "id": "flow:z2g7d7qjyy",
+      "id": "flow:d2q7cruvos",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:rj5zljzevu",
+        "proc:nb4kicbwbu",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:rj5zljzevu",
+      "target": "proc:nb4kicbwbu",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api/tutorials/{id}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 16,
+          "end_line": 16,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1274f9a54cc096141f44439ba290c6600ae563a289e25a7da606087c15e01c6a"
+        }
+      ]
+    },
+    {
+      "id": "flow:f6zlzfvuwe",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:w44opm4do4",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:w44opm4do4",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /api/tutorials",
+      "payload": {
+        "schema_ref": "sch:j5sr4twezl",
+        "name": "request fields (create)",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "js@0.5",
+          "content_hash": "sha256:4b5b95d5bddcfe8ed345dd6d43287fd0b7e61e84577ee0d17b5d70ea3ae3c808"
+        }
+      ]
+    },
+    {
+      "id": "flow:gydku72mfc",
+      "identity": [
+        "flow",
+        "proc:w44opm4do4",
+        "store:uujc2npyud",
+        "mongo"
+      ],
+      "origin": "observed",
+      "source": "proc:w44opm4do4",
+      "target": "store:uujc2npyud",
+      "protocol": "mongo",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "save",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/controllers/tutorial.controller.js",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:fe30030e102ecf8fab72edd523758d54b314224d81ef9f50265efeac824fb56e"
+        }
+      ]
+    },
+    {
+      "id": "flow:l6otgmlo6a",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:j5utt3atoi",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:j5utt3atoi",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api/tutorials",
+      "payload": {
+        "schema_ref": "sch:mnmw7vi6s3",
+        "name": "request fields (findAll)",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f95d185ea54ef0cb2c36dd650c3872d06b6e87d8f59b16d45cd8a0afbc7a1c6e"
+        }
+      ]
+    },
+    {
+      "id": "flow:m7dtvdjkrt",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:sm3jd4davq",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:sm3jd4davq",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api/tutorials/published",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6edfa66da9f4a8eddb394e816d7897d5771fe2ba277ce5161adc8ef2887d3bf3"
+        }
+      ]
+    },
+    {
+      "id": "flow:p5tpccf4nl",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:5ow474hlxo",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:5ow474hlxo",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "evidence": [
+        {
+          "path": "server.js",
+          "start_line": 33,
+          "end_line": 35,
+          "detector": "js@0.5",
+          "content_hash": "sha256:83b1788cc30001b696a69d3512e250b99fc42ebe0936b1e463aff59a8596a159"
+        }
+      ]
+    },
+    {
+      "id": "flow:qusuwd42lq",
+      "identity": [
+        "flow",
+        "store:uujc2npyud",
+        "proc:j5utt3atoi",
+        "mongo"
+      ],
+      "origin": "observed",
+      "source": "store:uujc2npyud",
+      "target": "proc:j5utt3atoi",
+      "protocol": "mongo",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "find",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/controllers/tutorial.controller.js",
+          "start_line": 38,
+          "end_line": 38,
+          "detector": "js@0.5",
+          "content_hash": "sha256:a9d1b3b97a0ca61a5861bbe50f921536400623340ed90ec166e2a753b183f0b1"
+        }
+      ]
+    },
+    {
+      "id": "flow:sfrgt4svk4",
+      "identity": [
+        "flow",
+        "proc:fshg65sphg",
+        "store:uujc2npyud",
+        "mongo"
+      ],
+      "origin": "observed",
+      "source": "proc:fshg65sphg",
+      "target": "store:uujc2npyud",
+      "protocol": "mongo",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findByIdAndUpdate",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/controllers/tutorial.controller.js",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "js@0.5",
+          "content_hash": "sha256:016f3896c3f3a11b002b930e9dad085ecfc4a5d20b1a3a0854d4f97c8ed897bf"
+        }
+      ]
+    },
+    {
+      "id": "flow:spoym5u4wf",
+      "identity": [
+        "flow",
+        "store:uujc2npyud",
+        "proc:nb4kicbwbu",
+        "mongo"
+      ],
+      "origin": "observed",
+      "source": "store:uujc2npyud",
+      "target": "proc:nb4kicbwbu",
+      "protocol": "mongo",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/controllers/tutorial.controller.js",
+          "start_line": 54,
+          "end_line": 54,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8d0a87ff29f17ee878945697afe9d84d02ea5f5e63dcdcbdfc92b6165de6bf8e"
+        }
+      ]
+    },
+    {
+      "id": "flow:uyrkvt4qz7",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:akz6bfql4r",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:akz6bfql4r",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/tutorials/{id}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "js@0.5",
+          "content_hash": "sha256:895d876962165f861e2e25f1febe87d4c3ef98b4783d5adb97f3490ef408649b"
+        }
+      ]
+    },
+    {
+      "id": "flow:vp2up7xx3f",
+      "identity": [
+        "flow",
+        "store:uujc2npyud",
+        "proc:sm3jd4davq",
+        "mongo"
+      ],
+      "origin": "observed",
+      "source": "store:uujc2npyud",
+      "target": "proc:sm3jd4davq",
+      "protocol": "mongo",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "find",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/controllers/tutorial.controller.js",
+          "start_line": 133,
+          "end_line": 133,
+          "detector": "js@0.5",
+          "content_hash": "sha256:0e8314422b9ed04a57ef8c1edf604fa8de1ccdfe491235bf86450d74b2769d53"
+        }
+      ]
+    },
+    {
+      "id": "flow:x3namueobb",
+      "identity": [
+        "flow",
+        "proc:nfd3owk45k",
+        "store:uujc2npyud",
+        "mongo"
+      ],
+      "origin": "observed",
+      "source": "proc:nfd3owk45k",
+      "target": "store:uujc2npyud",
+      "protocol": "mongo",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "deleteMany",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/controllers/tutorial.controller.js",
+          "start_line": 117,
+          "end_line": 117,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f4eedee93aa16f5addbae3fea1f50c00ab92809694365dd34b8fb38c07d1f73f"
+        }
+      ]
+    },
+    {
+      "id": "flow:xdtcw2dfam",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:fshg65sphg",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:fshg65sphg",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "none",
       "encryption": "unknown",
       "purpose": "PUT /api/tutorials/{id}",
       "crosses_boundary": [
-        "bnd:fg4rasskqa"
+        "bnd:rfirrtwvda"
       ],
       "controls": [
         "ctl:wivfkbrhwv"
@@ -938,218 +949,16 @@
   ],
   "entry_points": [
     {
-      "id": "ep:27vyldmhnz",
-      "identity": [
-        "entry_point",
-        "http",
-        "GET",
-        "/api/tutorials",
-        "node-express-mongodb"
-      ],
-      "origin": "observed",
-      "process": "proc:clywgtyerd",
-      "protocol": "http",
-      "method": "GET",
-      "path": "/api/tutorials",
-      "exposure": "unknown",
-      "controls": [
-        "ctl:wivfkbrhwv"
-      ],
-      "call_chain": [
-        "proc:clywgtyerd"
-      ],
-      "reaches": [
-        "store:uujc2npyud"
-      ],
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 10,
-          "end_line": 10,
-          "detector": "js@0.5",
-          "content_hash": "sha256:f95d185ea54ef0cb2c36dd650c3872d06b6e87d8f59b16d45cd8a0afbc7a1c6e"
-        }
-      ]
-    },
-    {
-      "id": "ep:a4hpo7ddb5",
-      "identity": [
-        "entry_point",
-        "http",
-        "DELETE",
-        "/api/tutorials/{id}",
-        "node-express-mongodb"
-      ],
-      "origin": "observed",
-      "process": "proc:dgbuvoysko",
-      "protocol": "http",
-      "method": "DELETE",
-      "path": "/api/tutorials/{id}",
-      "exposure": "unknown",
-      "controls": [
-        "ctl:wivfkbrhwv"
-      ],
-      "call_chain": [
-        "proc:dgbuvoysko"
-      ],
-      "reaches": [],
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 22,
-          "end_line": 22,
-          "detector": "js@0.5",
-          "content_hash": "sha256:895d876962165f861e2e25f1febe87d4c3ef98b4783d5adb97f3490ef408649b"
-        }
-      ]
-    },
-    {
-      "id": "ep:fl3av674hk",
-      "identity": [
-        "entry_point",
-        "http",
-        "GET",
-        "/api/tutorials/{id}",
-        "node-express-mongodb"
-      ],
-      "origin": "observed",
-      "process": "proc:un4ex5movl",
-      "protocol": "http",
-      "method": "GET",
-      "path": "/api/tutorials/{id}",
-      "exposure": "unknown",
-      "controls": [
-        "ctl:wivfkbrhwv"
-      ],
-      "call_chain": [
-        "proc:un4ex5movl"
-      ],
-      "reaches": [
-        "store:uujc2npyud"
-      ],
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 16,
-          "end_line": 16,
-          "detector": "js@0.5",
-          "content_hash": "sha256:1274f9a54cc096141f44439ba290c6600ae563a289e25a7da606087c15e01c6a"
-        }
-      ]
-    },
-    {
-      "id": "ep:ia3tbrm6wn",
-      "identity": [
-        "entry_point",
-        "http",
-        "DELETE",
-        "/api/tutorials",
-        "node-express-mongodb"
-      ],
-      "origin": "observed",
-      "process": "proc:gh6kceac37",
-      "protocol": "http",
-      "method": "DELETE",
-      "path": "/api/tutorials",
-      "exposure": "unknown",
-      "controls": [
-        "ctl:wivfkbrhwv"
-      ],
-      "call_chain": [
-        "proc:gh6kceac37"
-      ],
-      "reaches": [
-        "store:uujc2npyud"
-      ],
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 25,
-          "end_line": 25,
-          "detector": "js@0.5",
-          "content_hash": "sha256:a34f6c755bbbd55366f67f1e1be4cf7cf98c8597837e32a4063958e64f2fb878"
-        }
-      ]
-    },
-    {
-      "id": "ep:mde7efirmd",
-      "identity": [
-        "entry_point",
-        "http",
-        "GET",
-        "/api/tutorials/published",
-        "node-express-mongodb"
-      ],
-      "origin": "observed",
-      "process": "proc:4xme3n37oe",
-      "protocol": "http",
-      "method": "GET",
-      "path": "/api/tutorials/published",
-      "exposure": "unknown",
-      "controls": [
-        "ctl:wivfkbrhwv"
-      ],
-      "call_chain": [
-        "proc:4xme3n37oe"
-      ],
-      "reaches": [
-        "store:uujc2npyud"
-      ],
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 13,
-          "end_line": 13,
-          "detector": "js@0.5",
-          "content_hash": "sha256:6edfa66da9f4a8eddb394e816d7897d5771fe2ba277ce5161adc8ef2887d3bf3"
-        }
-      ]
-    },
-    {
-      "id": "ep:vsbu34ogyq",
-      "identity": [
-        "entry_point",
-        "http",
-        "POST",
-        "/api/tutorials",
-        "node-express-mongodb"
-      ],
-      "origin": "observed",
-      "process": "proc:sgtu5mrli3",
-      "protocol": "http",
-      "method": "POST",
-      "path": "/api/tutorials",
-      "exposure": "unknown",
-      "controls": [
-        "ctl:wivfkbrhwv"
-      ],
-      "call_chain": [
-        "proc:sgtu5mrli3"
-      ],
-      "reaches": [
-        "store:uujc2npyud"
-      ],
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 7,
-          "end_line": 7,
-          "detector": "js@0.5",
-          "content_hash": "sha256:4b5b95d5bddcfe8ed345dd6d43287fd0b7e61e84577ee0d17b5d70ea3ae3c808"
-        }
-      ]
-    },
-    {
-      "id": "ep:x4qyectef6",
+      "id": "ep:3ib2rsjff2",
       "identity": [
         "entry_point",
         "http",
         "PUT",
         "/api/tutorials/{id}",
-        "node-express-mongodb"
+        "."
       ],
       "origin": "observed",
-      "process": "proc:rj5zljzevu",
+      "process": "proc:fshg65sphg",
       "protocol": "http",
       "method": "PUT",
       "path": "/api/tutorials/{id}",
@@ -1158,7 +967,7 @@
         "ctl:wivfkbrhwv"
       ],
       "call_chain": [
-        "proc:rj5zljzevu"
+        "proc:fshg65sphg"
       ],
       "reaches": [
         "store:uujc2npyud"
@@ -1174,16 +983,16 @@
       ]
     },
     {
-      "id": "ep:xikdto6k2u",
+      "id": "ep:jig5kz4ss7",
       "identity": [
         "entry_point",
         "http",
         "GET",
         "/",
-        "node-express-mongodb"
+        "."
       ],
       "origin": "observed",
-      "process": "proc:7nagzrywro",
+      "process": "proc:5ow474hlxo",
       "protocol": "http",
       "method": "GET",
       "path": "/",
@@ -1192,7 +1001,7 @@
         "ctl:wivfkbrhwv"
       ],
       "call_chain": [
-        "proc:7nagzrywro"
+        "proc:5ow474hlxo"
       ],
       "reaches": [],
       "evidence": [
@@ -1202,6 +1011,208 @@
           "end_line": 35,
           "detector": "js@0.5",
           "content_hash": "sha256:83b1788cc30001b696a69d3512e250b99fc42ebe0936b1e463aff59a8596a159"
+        }
+      ]
+    },
+    {
+      "id": "ep:kvhpolc7pr",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/api/tutorials/{id}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:akz6bfql4r",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/api/tutorials/{id}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "call_chain": [
+        "proc:akz6bfql4r"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "js@0.5",
+          "content_hash": "sha256:895d876962165f861e2e25f1febe87d4c3ef98b4783d5adb97f3490ef408649b"
+        }
+      ]
+    },
+    {
+      "id": "ep:rvfzgvkktl",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/tutorials",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:w44opm4do4",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/tutorials",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "call_chain": [
+        "proc:w44opm4do4"
+      ],
+      "reaches": [
+        "store:uujc2npyud"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "js@0.5",
+          "content_hash": "sha256:4b5b95d5bddcfe8ed345dd6d43287fd0b7e61e84577ee0d17b5d70ea3ae3c808"
+        }
+      ]
+    },
+    {
+      "id": "ep:ufk3ybqtmz",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/tutorials",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:j5utt3atoi",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/tutorials",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "call_chain": [
+        "proc:j5utt3atoi"
+      ],
+      "reaches": [
+        "store:uujc2npyud"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f95d185ea54ef0cb2c36dd650c3872d06b6e87d8f59b16d45cd8a0afbc7a1c6e"
+        }
+      ]
+    },
+    {
+      "id": "ep:uxcnhfl3ja",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/tutorials/published",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:sm3jd4davq",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/tutorials/published",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "call_chain": [
+        "proc:sm3jd4davq"
+      ],
+      "reaches": [
+        "store:uujc2npyud"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6edfa66da9f4a8eddb394e816d7897d5771fe2ba277ce5161adc8ef2887d3bf3"
+        }
+      ]
+    },
+    {
+      "id": "ep:wcb3ncilxr",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/tutorials/{id}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:nb4kicbwbu",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/tutorials/{id}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "call_chain": [
+        "proc:nb4kicbwbu"
+      ],
+      "reaches": [
+        "store:uujc2npyud"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 16,
+          "end_line": 16,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1274f9a54cc096141f44439ba290c6600ae563a289e25a7da606087c15e01c6a"
+        }
+      ]
+    },
+    {
+      "id": "ep:zxxupvxfcy",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/api/tutorials",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:nfd3owk45k",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/api/tutorials",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "call_chain": [
+        "proc:nfd3owk45k"
+      ],
+      "reaches": [
+        "store:uujc2npyud"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 25,
+          "end_line": 25,
+          "detector": "js@0.5",
+          "content_hash": "sha256:a34f6c755bbbd55366f67f1e1be4cf7cf98c8597837e32a4063958e64f2fb878"
         }
       ]
     }
@@ -1220,14 +1231,14 @@
       "name": "cors",
       "scope": "router",
       "applies_to": [
-        "ep:27vyldmhnz",
-        "ep:a4hpo7ddb5",
-        "ep:fl3av674hk",
-        "ep:ia3tbrm6wn",
-        "ep:mde7efirmd",
-        "ep:vsbu34ogyq",
-        "ep:x4qyectef6",
-        "ep:xikdto6k2u"
+        "ep:3ib2rsjff2",
+        "ep:jig5kz4ss7",
+        "ep:kvhpolc7pr",
+        "ep:rvfzgvkktl",
+        "ep:ufk3ybqtmz",
+        "ep:uxcnhfl3ja",
+        "ep:wcb3ncilxr",
+        "ep:zxxupvxfcy"
       ],
       "evidence": [
         {
@@ -1242,127 +1253,11 @@
   ],
   "weaknesses": [
     {
-      "id": "wk:44gfzy4ji5",
+      "id": "wk:2wvfx7hm72",
       "identity": [
         "weakness",
         "unauthenticated_entry_point",
-        "ep:a4hpo7ddb5"
-      ],
-      "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on DELETE /api/tutorials/{id}",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
-      ],
-      "applies_to": [
-        "ep:a4hpo7ddb5"
-      ],
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 22,
-          "end_line": 22,
-          "detector": "js@0.5",
-          "content_hash": "sha256:895d876962165f861e2e25f1febe87d4c3ef98b4783d5adb97f3490ef408649b"
-        }
-      ]
-    },
-    {
-      "id": "wk:bccslsfclt",
-      "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:x4qyectef6"
-      ],
-      "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on PUT /api/tutorials/{id}",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
-      ],
-      "applies_to": [
-        "ep:x4qyectef6"
-      ],
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 19,
-          "end_line": 19,
-          "detector": "js@0.5",
-          "content_hash": "sha256:96dabfd76d40680221f1e4f387691d07bcfa38f5186c452f7db698cf3a866891"
-        }
-      ]
-    },
-    {
-      "id": "wk:bt6zf54bza",
-      "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:27vyldmhnz"
-      ],
-      "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on GET /api/tutorials",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
-      ],
-      "applies_to": [
-        "ep:27vyldmhnz"
-      ],
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 10,
-          "end_line": 10,
-          "detector": "js@0.5",
-          "content_hash": "sha256:f95d185ea54ef0cb2c36dd650c3872d06b6e87d8f59b16d45cd8a0afbc7a1c6e"
-        }
-      ]
-    },
-    {
-      "id": "wk:eqfvvz3adi",
-      "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:ia3tbrm6wn"
-      ],
-      "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on DELETE /api/tutorials",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
-      ],
-      "applies_to": [
-        "ep:ia3tbrm6wn"
-      ],
-      "evidence": [
-        {
-          "path": "app/routes/turorial.routes.js",
-          "start_line": 25,
-          "end_line": 25,
-          "detector": "js@0.5",
-          "content_hash": "sha256:a34f6c755bbbd55366f67f1e1be4cf7cf98c8597837e32a4063958e64f2fb878"
-        }
-      ]
-    },
-    {
-      "id": "wk:ev7k5cr4gv",
-      "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:xikdto6k2u"
+        "ep:jig5kz4ss7"
       ],
       "origin": "observed",
       "kind": "unauthenticated_entry_point",
@@ -1374,7 +1269,7 @@
         "E"
       ],
       "applies_to": [
-        "ep:xikdto6k2u"
+        "ep:jig5kz4ss7"
       ],
       "evidence": [
         {
@@ -1387,11 +1282,98 @@
       ]
     },
     {
-      "id": "wk:f2dxrw23zz",
+      "id": "wk:bihd2pdxum",
       "identity": [
         "weakness",
         "unauthenticated_entry_point",
-        "ep:mde7efirmd"
+        "ep:rvfzgvkktl"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /api/tutorials",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:rvfzgvkktl"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "js@0.5",
+          "content_hash": "sha256:4b5b95d5bddcfe8ed345dd6d43287fd0b7e61e84577ee0d17b5d70ea3ae3c808"
+        }
+      ]
+    },
+    {
+      "id": "wk:cwwsetoywn",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:ufk3ybqtmz"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /api/tutorials",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:ufk3ybqtmz"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f95d185ea54ef0cb2c36dd650c3872d06b6e87d8f59b16d45cd8a0afbc7a1c6e"
+        }
+      ]
+    },
+    {
+      "id": "wk:hwegf6rlz4",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:zxxupvxfcy"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on DELETE /api/tutorials",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:zxxupvxfcy"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 25,
+          "end_line": 25,
+          "detector": "js@0.5",
+          "content_hash": "sha256:a34f6c755bbbd55366f67f1e1be4cf7cf98c8597837e32a4063958e64f2fb878"
+        }
+      ]
+    },
+    {
+      "id": "wk:kqa3mj7xms",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:uxcnhfl3ja"
       ],
       "origin": "observed",
       "kind": "unauthenticated_entry_point",
@@ -1403,7 +1385,7 @@
         "E"
       ],
       "applies_to": [
-        "ep:mde7efirmd"
+        "ep:uxcnhfl3ja"
       ],
       "evidence": [
         {
@@ -1416,11 +1398,11 @@
       ]
     },
     {
-      "id": "wk:mlkvtfnc2i",
+      "id": "wk:rla6fc52xm",
       "identity": [
         "weakness",
         "unauthenticated_entry_point",
-        "ep:fl3av674hk"
+        "ep:wcb3ncilxr"
       ],
       "origin": "observed",
       "kind": "unauthenticated_entry_point",
@@ -1432,7 +1414,7 @@
         "E"
       ],
       "applies_to": [
-        "ep:fl3av674hk"
+        "ep:wcb3ncilxr"
       ],
       "evidence": [
         {
@@ -1445,15 +1427,15 @@
       ]
     },
     {
-      "id": "wk:s2tejfxmqr",
+      "id": "wk:sshkb3nvha",
       "identity": [
         "weakness",
         "unauthenticated_entry_point",
-        "ep:vsbu34ogyq"
+        "ep:kvhpolc7pr"
       ],
       "origin": "observed",
       "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on POST /api/tutorials",
+      "name": "no authentication control detected on DELETE /api/tutorials/{id}",
       "severity": "info",
       "cwe": "CWE-306",
       "stride": [
@@ -1461,15 +1443,44 @@
         "E"
       ],
       "applies_to": [
-        "ep:vsbu34ogyq"
+        "ep:kvhpolc7pr"
       ],
       "evidence": [
         {
           "path": "app/routes/turorial.routes.js",
-          "start_line": 7,
-          "end_line": 7,
+          "start_line": 22,
+          "end_line": 22,
           "detector": "js@0.5",
-          "content_hash": "sha256:4b5b95d5bddcfe8ed345dd6d43287fd0b7e61e84577ee0d17b5d70ea3ae3c808"
+          "content_hash": "sha256:895d876962165f861e2e25f1febe87d4c3ef98b4783d5adb97f3490ef408649b"
+        }
+      ]
+    },
+    {
+      "id": "wk:vjrszztnns",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:3ib2rsjff2"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on PUT /api/tutorials/{id}",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:3ib2rsjff2"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/turorial.routes.js",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "js@0.5",
+          "content_hash": "sha256:96dabfd76d40680221f1e4f387691d07bcfa38f5186c452f7db698cf3a866891"
         }
       ]
     }
@@ -1585,35 +1596,36 @@
       "evidence": [
         {
           "path": "app/routes/turorial.routes.js",
-          "start_line": 10,
-          "end_line": 10,
+          "start_line": 19,
+          "end_line": 19,
           "detector": "js@0.5",
-          "content_hash": "sha256:f95d185ea54ef0cb2c36dd650c3872d06b6e87d8f59b16d45cd8a0afbc7a1c6e"
+          "content_hash": "sha256:96dabfd76d40680221f1e4f387691d07bcfa38f5186c452f7db698cf3a866891"
         }
-      ]
+      ],
+      "canonical_class": "unauthorized_external"
     },
     {
-      "id": "agent:olmyefboqa",
+      "id": "agent:olrewnbpsd",
       "identity": [
         "agent",
         "insider",
-        "bnd:fg4rasskqa"
+        "bnd:rfirrtwvda"
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 0 secret(s) and processes 0 data asset(s)",
       "name": "Insider with access to repository: node-express-mongodb",
       "access": "insider",
-      "location": "bnd:fg4rasskqa",
+      "location": "bnd:rfirrtwvda",
       "entry": [
-        "proc:4xme3n37oe",
-        "proc:7nagzrywro",
-        "proc:clywgtyerd",
-        "proc:dgbuvoysko",
-        "proc:gh6kceac37",
-        "proc:rj5zljzevu",
-        "proc:sgtu5mrli3",
-        "proc:un4ex5movl"
+        "proc:5ow474hlxo",
+        "proc:akz6bfql4r",
+        "proc:fshg65sphg",
+        "proc:j5utt3atoi",
+        "proc:nb4kicbwbu",
+        "proc:nfd3owk45k",
+        "proc:sm3jd4davq",
+        "proc:w44opm4do4"
       ],
       "passes_controls": [
         "authn",
@@ -1627,7 +1639,7 @@
       ],
       "goals": [
         "read data stores directly",
-        "exfiltrate secrets"
+        "tamper with the workload's processing"
       ],
       "evidence": [
         {
@@ -1635,9 +1647,10 @@
           "start_line": 1,
           "end_line": 1,
           "detector": "synth@0.5.2",
-          "content_hash": "sha256:52a8e7c09a6a9909e7a9494f98044f66b89a2b7386017a40e7c619748605e3ad"
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
-      ]
+      ],
+      "canonical_class": "authorized_internal"
     }
   ],
   "gaps": [
@@ -1653,7 +1666,7 @@
     {
       "kind": "unknown_attribute",
       "path": "app/controllers/tutorial.controller.js",
-      "line": 77,
+      "line": 20,
       "detail": "Question: what is the authentication and encryption of the link to MongoDB: tutorial?"
     }
   ]

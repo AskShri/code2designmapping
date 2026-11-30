@@ -7,6 +7,7 @@
         "driver": {
           "name": "code2design",
           "version": "0.5.2",
+          "semanticVersion": "0.5.2",
           "informationUri": "https://github.com/AskShri/code2designmapping",
           "rules": [
             {
@@ -14,6 +15,13 @@
               "name": "PlaintextCredentials",
               "shortDescription": {
                 "text": "Hard-coded or committed credentials"
+              },
+              "fullDescription": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it."
+              },
+              "help": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\nRemediation: Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\nCWE-798: https://cwe.mitre.org/data/definitions/798.html",
+                "markdown": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\n**Remediation.** Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\n[CWE-798](https://cwe.mitre.org/data/definitions/798.html)"
               },
               "helpUri": "https://cwe.mitre.org/data/definitions/798.html",
               "defaultConfiguration": {
@@ -23,73 +31,62 @@
                 "tags": [
                   "security",
                   "CWE-798",
-                  "STRIDE:IE"
+                  "external/cwe/cwe-798",
+                  "STRIDE:SIE"
                 ],
+                "precision": "high",
                 "security-severity": "8.0"
-              }
-            },
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "798",
+                    "index": 0,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            }
+          ],
+          "supportedTaxonomies": [
             {
-              "id": "c2d/unauthenticated_entry_point",
-              "name": "UnauthenticatedEntryPoint",
-              "shortDescription": {
-                "text": "Entry point without a detected authentication control (review)"
-              },
-              "helpUri": "https://cwe.mitre.org/data/definitions/306.html",
-              "defaultConfiguration": {
-                "level": "note"
-              },
-              "properties": {
-                "tags": [
-                  "security",
-                  "CWE-306",
-                  "STRIDE:SE"
-                ],
-                "security-severity": "1.0"
-              }
+              "name": "CWE",
+              "index": 0
             }
           ]
         }
       },
       "originalUriBaseIds": {
         "SRCROOT": {
-          "uri": "file:///"
+          "description": {
+            "text": "Root of the repository checkout"
+          }
         }
       },
-      "results": [
+      "taxonomies": [
         {
-          "ruleId": "c2d/unauthenticated_entry_point",
-          "ruleIndex": 1,
-          "level": "note",
-          "message": {
-            "text": "no authentication control detected on POST /api/v1/password-recovery/{email} (CWE-306). Applies to: POST /api/v1/password-recovery/{email}."
+          "name": "CWE",
+          "organization": "MITRE",
+          "informationUri": "https://cwe.mitre.org/",
+          "shortDescription": {
+            "text": "Common Weakness Enumeration"
           },
-          "locations": [
+          "taxa": [
             {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "backend/app/api/routes/login.py",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 53,
-                  "endLine": 54
-                }
-              }
+              "id": "798",
+              "name": "Hard-coded or committed credentials",
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html"
             }
-          ],
-          "partialFingerprints": {
-            "c2dWeaknessId": "wk:2z7rtm2tqy"
-          },
-          "properties": {
-            "dfdElements": [
-              "ep:zvx6asexrs"
-            ],
-            "stride": [
-              "S",
-              "E"
-            ]
-          }
-        },
+          ]
+        }
+      ],
+      "results": [
         {
           "ruleId": "c2d/plaintext_credentials",
           "ruleIndex": 0,
@@ -112,82 +109,16 @@
             }
           ],
           "partialFingerprints": {
-            "c2dWeaknessId": "wk:3bqz5b654s"
+            "primaryLocationLineHash": "901e1c28a8994fe8:1",
+            "c2dWeaknessId/v1": "wk:3bqz5b654s"
           },
           "properties": {
             "dfdElements": [
-              "proc:phcojwwzyn"
+              "proc:x2wt4ta5i7"
             ],
             "stride": [
+              "S",
               "I",
-              "E"
-            ]
-          }
-        },
-        {
-          "ruleId": "c2d/unauthenticated_entry_point",
-          "ruleIndex": 1,
-          "level": "note",
-          "message": {
-            "text": "no authentication control detected on POST /api/v1/reset-password (CWE-306). Applies to: POST /api/v1/reset-password."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "backend/app/api/routes/login.py",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 77,
-                  "endLine": 78
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "c2dWeaknessId": "wk:h2reymqc3j"
-          },
-          "properties": {
-            "dfdElements": [
-              "ep:tt7z7txqki"
-            ],
-            "stride": [
-              "S",
-              "E"
-            ]
-          }
-        },
-        {
-          "ruleId": "c2d/unauthenticated_entry_point",
-          "ruleIndex": 1,
-          "level": "note",
-          "message": {
-            "text": "no authentication control detected on POST /api/v1/private/users (CWE-306). Applies to: POST /api/v1/private/users."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "backend/app/api/routes/private.py",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 23,
-                  "endLine": 24
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "c2dWeaknessId": "wk:h574y2hmp2"
-          },
-          "properties": {
-            "dfdElements": [
-              "ep:fjgxgn5wsl"
-            ],
-            "stride": [
-              "S",
               "E"
             ]
           }
@@ -214,48 +145,16 @@
             }
           ],
           "partialFingerprints": {
-            "c2dWeaknessId": "wk:l7khc4cbyw"
+            "primaryLocationLineHash": "60190faad9fbf76d:1",
+            "c2dWeaknessId/v1": "wk:l7khc4cbyw"
           },
           "properties": {
             "dfdElements": [
-              "proc:phcojwwzyn"
-            ],
-            "stride": [
-              "I",
-              "E"
-            ]
-          }
-        },
-        {
-          "ruleId": "c2d/unauthenticated_entry_point",
-          "ruleIndex": 1,
-          "level": "note",
-          "message": {
-            "text": "no authentication control detected on POST /api/v1/users/signup (CWE-306). Applies to: POST /api/v1/users/signup."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "backend/app/api/routes/users.py",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 146,
-                  "endLine": 147
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "c2dWeaknessId": "wk:sxukjuons7"
-          },
-          "properties": {
-            "dfdElements": [
-              "ep:s2g4fsb6is"
+              "proc:x2wt4ta5i7"
             ],
             "stride": [
               "S",
+              "I",
               "E"
             ]
           }
@@ -282,13 +181,15 @@
             }
           ],
           "partialFingerprints": {
-            "c2dWeaknessId": "wk:vorlzimtdt"
+            "primaryLocationLineHash": "99f5cee7b769967c:1",
+            "c2dWeaknessId/v1": "wk:vorlzimtdt"
           },
           "properties": {
             "dfdElements": [
-              "proc:nmmdbtjh6y"
+              "proc:mkjr3pfrsr"
             ],
             "stride": [
+              "S",
               "I",
               "E"
             ]
@@ -316,50 +217,27 @@
             }
           ],
           "partialFingerprints": {
-            "c2dWeaknessId": "wk:w3hgrwjhhp"
+            "primaryLocationLineHash": "7a3438d9538dcd8c:1",
+            "c2dWeaknessId/v1": "wk:w3hgrwjhhp"
           },
           "properties": {
             "dfdElements": [
-              "proc:phcojwwzyn"
+              "proc:x2wt4ta5i7"
             ],
             "stride": [
+              "S",
               "I",
               "E"
             ]
           }
-        },
+        }
+      ],
+      "versionControlProvenance": [
         {
-          "ruleId": "c2d/unauthenticated_entry_point",
-          "ruleIndex": 1,
-          "level": "note",
-          "message": {
-            "text": "no authentication control detected on POST /api/v1/login/access-token (CWE-306). Applies to: POST /api/v1/login/access-token."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "backend/app/api/routes/login.py",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 23,
-                  "endLine": 24
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "c2dWeaknessId": "wk:w7bvmrd6kl"
-          },
-          "properties": {
-            "dfdElements": [
-              "ep:zhqgi6fae7"
-            ],
-            "stride": [
-              "S",
-              "E"
-            ]
+          "repositoryUri": "https://github.com/fastapi/full-stack-fastapi-template",
+          "revisionId": "aabb90126964a164e02aff39e7c385bb0598236d",
+          "mappedTo": {
+            "uriBaseId": "SRCROOT"
           }
         }
       ]

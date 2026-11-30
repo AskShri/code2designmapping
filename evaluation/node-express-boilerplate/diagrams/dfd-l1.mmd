@@ -1,29 +1,39 @@
-%% L1 - node-express-boilerplate
+%% L1 component view - node-express-boilerplate
 flowchart LR
-  subgraph bnd_4tjp4yui4o["container: node-app"]
-    proc_f5s7zdyd53(["config (+1)"])
-    proc_fgezikvj6p(["services (+4)"])
-    proc_otosc4pvai(["routes (+13)"])
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_wbcaoy3p2d["network: node-network"]
+    subgraph bnd_3bw6z3ysco["container: mongodb"]
+      store_x3kis6s6op[("MongoDB: User")]
+      store_yc7brpyrnt[("MongoDB: Token")]
+    end
+    subgraph bnd_4tjp4yui4o["container: node-app"]
+      proc_psabszb6gc(["services (+4)"])
+      proc_pynyo2p73x(["routes (+13)"])
+      proc_u6cwarejdb(["config (+1)"])
+    end
   end
-  subgraph bnd_3bw6z3ysco["container: mongodb"]
-    store_x3kis6s6op[("MongoDB: User")]
-    store_yc7brpyrnt[("MongoDB: Token")]
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
   end
   ext_l2biskukaq["SMTP mail relay"]
-  ext_sga4qktkap["HTTP client"]
-  ext_sga4qktkap -->|"http<br/>http: register.body (credential,pii)<br/>http: request fields (forgotPassword) (+1) (pii)<br/>..."| proc_otosc4pvai
-  proc_fgezikvj6p -->|"smtp: from request fields (forgotPassword) (pii)"| ext_l2biskukaq
-  proc_fgezikvj6p -->|"mongo: from register.body (credential,pii)"| store_x3kis6s6op
-  proc_fgezikvj6p -->|"mongo: from register.body (+3) (credential,pii)<br/>mongo: from request fields (logout) (+3) (credential)"| store_yc7brpyrnt
-  proc_otosc4pvai -->|"in_process"| proc_fgezikvj6p
-  store_x3kis6s6op -->|"mongo: MongoDB: User record (credential,pii)"| proc_f5s7zdyd53
-  store_x3kis6s6op -->|"mongo: MongoDB: User record (credential,pii)"| proc_fgezikvj6p
-  store_yc7brpyrnt -->|"mongo: MongoDB: Token record (credential,pii)"| proc_fgezikvj6p
-  style bnd_4tjp4yui4o stroke-dasharray: 8 4,fill:none
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: createUser.body (credential,pii)<br/>http: deleteUser.params<br/>..."| proc_pynyo2p73x
+  proc_psabszb6gc -->|"⟨TLS? auth:?⟩ smtp: from request fields (forgotPassword) (pii)"| ext_l2biskukaq
+  proc_psabszb6gc -->|"⟨TLS? auth:?⟩ mongo: from createUser.body (+3) (credential,pii)"| store_x3kis6s6op
+  proc_psabszb6gc -->|"⟨TLS? auth:?⟩ mongo<br/>mongo: from request fields (logout) (+3) (credential)"| store_yc7brpyrnt
+  proc_pynyo2p73x -->|"call"| proc_psabszb6gc
+  store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_psabszb6gc
+  store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_u6cwarejdb
+  store_yc7brpyrnt -->|"⟨TLS? auth:?⟩ mongo: MongoDB: Token record (credential)"| proc_psabszb6gc
   style bnd_3bw6z3ysco stroke-dasharray: 8 4,fill:none
+  style bnd_4tjp4yui4o stroke-dasharray: 8 4,fill:none
+  style bnd_wbcaoy3p2d stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])
     lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
   end
   style legend stroke-dasharray: 8 4,fill:none

@@ -11,11 +11,31 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "compose-fastapi"
+        "url": "https://github.com/docker/awesome-compose"
       }
     }
   ],
   "trustZones": [
+    {
+      "id": "bnd:62k6ejkhnu",
+      "name": "Internet",
+      "type": "internet",
+      "risk": {
+        "trustRating": 1
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:62k6ejkhnu-code",
+          "file": "app/main.py",
+          "line": 6
+        }
+      ],
+      "attributes": {
+        "kind": "internet",
+        "origin": "inferred"
+      }
+    },
     {
       "id": "bnd:uvq3irjstn",
       "name": "container: api",
@@ -37,14 +57,6 @@
       }
     },
     {
-      "id": "tz-internet",
-      "name": "Internet",
-      "type": "public-cloud",
-      "risk": {
-        "trustRating": 1
-      }
-    },
-    {
       "id": "tz-unplaced",
       "name": "Deployment (no declared boundary)",
       "type": "private-secured",
@@ -55,16 +67,16 @@
   ],
   "components": [
     {
-      "id": "proc:uas5y76mto",
+      "id": "proc:qfrmhnntgt",
       "name": "api",
       "type": "service",
       "parent": {
-        "component": "proc:y33ha2a6xx"
+        "component": "proc:x2wt4ta5i7"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:uas5y76mto-code",
+          "id": "proc:qfrmhnntgt-code",
           "file": "app/__init__.py",
           "line": 1
         }
@@ -79,23 +91,23 @@
       }
     },
     {
-      "id": "proc:xtbjbe7fra",
+      "id": "proc:ry2yhp7pqf",
       "name": "GET / handler",
       "type": "process",
       "parent": {
-        "component": "proc:uas5y76mto"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:xtbjbe7fra-code",
+          "id": "proc:ry2yhp7pqf-code",
           "file": "app/main.py",
           "line": 6
         }
       ],
       "threats": [
         {
-          "threat": "wk:nmllc234pc",
+          "threat": "wk:2wvfx7hm72",
           "state": "exposed",
           "mitigations": []
         }
@@ -109,7 +121,7 @@
       }
     },
     {
-      "id": "proc:y33ha2a6xx",
+      "id": "proc:x2wt4ta5i7",
       "name": "compose-fastapi",
       "type": "service",
       "parent": {
@@ -118,7 +130,7 @@
       "representations": [
         {
           "representation": "code",
-          "id": "proc:y33ha2a6xx-code",
+          "id": "proc:x2wt4ta5i7-code",
           "file": ".",
           "line": 1
         }
@@ -137,7 +149,7 @@
       "name": "HTTP client",
       "type": "external-entity",
       "parent": {
-        "trustZone": "tz-internet"
+        "trustZone": "bnd:62k6ejkhnu"
       },
       "representations": [
         {
@@ -157,16 +169,17 @@
   ],
   "dataflows": [
     {
-      "id": "flow:f3vxcnv55w",
+      "id": "flow:xk2vowckl4",
       "name": "GET /",
       "source": "ext:sga4qktkap",
-      "destination": "proc:xtbjbe7fra",
+      "destination": "proc:ry2yhp7pqf",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
@@ -178,7 +191,7 @@
   "assets": [],
   "threats": [
     {
-      "id": "wk:nmllc234pc",
+      "id": "wk:2wvfx7hm72",
       "name": "no authentication control detected on GET /",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
@@ -198,7 +211,8 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "app/main.py:6"
+        "evidence": "app/main.py:6",
+        "likelihoodRated": false
       }
     }
   ],

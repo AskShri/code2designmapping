@@ -1,18 +1,19 @@
 %% L0 context - stripe-checkout-sample
 flowchart LR
-  subgraph bnd_fwz6ntc2oh["repository: stripe-checkout-sample"]
-    proc_trj3nqkgc6(["stripe-checkout-sample (+8)"])
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: stripe-checkout-sample"]
+    proc_x2wt4ta5i7(["stripe-checkout-sample (+7)"])
   end
-  ext_miziwfdicw["Unresolved HTTP target"]
   ext_sga4qktkap["HTTP client"]
   ext_slqdx4hifp["Stripe API"]
-  ext_sga4qktkap -->|"http<br/>http: request fields<br/>http: request fields (create_checkout_session)"| proc_trj3nqkgc6
-  proc_trj3nqkgc6 -->|"unknown"| ext_miziwfdicw
-  proc_trj3nqkgc6 -->|"https"| ext_slqdx4hifp
-  style bnd_fwz6ntc2oh stroke-dasharray: 8 4,fill:none
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (GET /checkout-session)<br/>http: request fields (POST /create-checkout-session)<br/>..."| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])
-    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
   end
   style legend stroke-dasharray: 8 4,fill:none

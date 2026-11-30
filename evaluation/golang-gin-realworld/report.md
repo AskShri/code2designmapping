@@ -1,6 +1,34 @@
 # code2design report: golang-gin-realworld
 
-Commit `a41289b2a495`, code2design 0.5.2, IR 0.2.
+Commit `a41289b2a495`, code2design 0.5.2, IR 0.3.
+
+## Threat model status
+
+Black Duck's five steps (scoping, data gathering, system model, attack model, risk analysis; single source, see docs/threat-modeling-alignment.md) and how far this run takes each.
+
+| Step | Done by the tool | Left to the team |
+|---|---|---|
+| 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
+| 2. Data gathering | 7 source files, 0 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 28 processes, 8 data stores, 1 external entities, 1 trust boundaries, 56 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 4. Attack model | 3 threat-agent groups, 2 assets, 19 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
+| 5. Risk analysis | not performed by the tool: 6 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
+
+## Scope
+
+Analyzed `golang-gin-realworld` at depth 2 (L0 context, L1 components, L2 handlers and modules). Include globs: **. Exclude globs: none.
+
+## Inputs (data gathering)
+
+What the model was built from. The logical view comes from source code; the deployment view from descriptors; overrides record human decisions.
+
+| Input | Files | Examples |
+|---|---|---|
+| Source code (logical view) | 7 | articles/models.go, articles/routers.go, common/database.go, hello.go ... |
+| Deployment descriptors (deployment view) | 0 | - |
+| Dependency manifests | 1 | go.mod |
+| Overrides (human decisions) | 0 | - |
+| Source files read, nothing recognized | 10 | articles/doc.go, articles/serializers.go, articles/validators.go, common/nullable.go ... |
 
 ## Coverage
 
@@ -40,42 +68,87 @@ Entry points are where a threat agent first touches the system; exit points are 
 - **third-party dependencies**: 38 declared in go.mod; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
 - **weaknesses**: 7 info (see stride-table.md and findings.sarif)
 
+### Third-party components
+
+Code the team did not write. Roles come from the recognizers; packages with no role are not modelled. Vulnerability status is not looked up (use an SCA tool).
+
+| Package | Declared version | Ecosystem | Manifest | Role in the model |
+|---|---|---|---|---|
+| github.com/bytedance/sonic | - | go | go.mod | - |
+| github.com/bytedance/sonic/loader | - | go | go.mod | - |
+| github.com/cloudwego/base64x | - | go | go.mod | - |
+| github.com/cloudwego/iasm | - | go | go.mod | - |
+| github.com/davecgh/go-spew | - | go | go.mod | - |
+| github.com/gabriel-vasile/mimetype | - | go | go.mod | - |
+| github.com/gin-contrib/sse | - | go | go.mod | - |
+| github.com/gin-gonic/gin | - | go | go.mod | - |
+| github.com/go-playground/locales | - | go | go.mod | - |
+| github.com/go-playground/universal-translator | - | go | go.mod | - |
+| github.com/go-playground/validator/v10 | - | go | go.mod | - |
+| github.com/goccy/go-json | - | go | go.mod | - |
+| github.com/golang-jwt/jwt/v5 | - | go | go.mod | - |
+| github.com/gosimple/slug | - | go | go.mod | - |
+| github.com/gosimple/unidecode | - | go | go.mod | - |
+| github.com/jinzhu/inflection | - | go | go.mod | - |
+| github.com/jinzhu/now | - | go | go.mod | - |
+| github.com/json-iterator/go | - | go | go.mod | - |
+| github.com/klauspost/cpuid/v2 | - | go | go.mod | - |
+| github.com/leodido/go-urn | - | go | go.mod | - |
+| github.com/mattn/go-isatty | - | go | go.mod | - |
+| github.com/mattn/go-sqlite3 | - | go | go.mod | - |
+| github.com/modern-go/concurrent | - | go | go.mod | - |
+| github.com/modern-go/reflect2 | - | go | go.mod | - |
+| github.com/pelletier/go-toml/v2 | - | go | go.mod | - |
+| github.com/pmezard/go-difflib | - | go | go.mod | - |
+| github.com/stretchr/testify | - | go | go.mod | - |
+| github.com/twitchyliquid64/golang-asm | - | go | go.mod | - |
+| github.com/ugorji/go/codec | - | go | go.mod | - |
+| golang.org/x/arch | - | go | go.mod | - |
+| golang.org/x/crypto | - | go | go.mod | - |
+| golang.org/x/net | - | go | go.mod | - |
+| golang.org/x/sys | - | go | go.mod | - |
+| golang.org/x/text | - | go | go.mod | - |
+| google.golang.org/protobuf | - | go | go.mod | - |
+| gopkg.in/yaml.v3 | - | go | go.mod | - |
+| gorm.io/driver/sqlite | - | go | go.mod | data store client (sqlite) |
+| gorm.io/gorm | - | go | go.mod | - |
+
 ### Entry points
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| GET /api/articles/{slug}/comments | unknown | none | SQLite: ArticleModel, SQLite: FavoriteModel |
-| POST /api/users/login | unknown | none | SQLite: UserModel |
-| GET /api/profiles/{username} | unknown | none | SQLite: UserModel |
-| GET /api/articles | unknown | none | SQLite: FavoriteModel |
-| POST /api/users | unknown | none | SQLite: UserModel, SQLite (table unresolved) |
-| POST /api/articles | unknown | users.AuthMiddleware | SQLite: ArticleModel, SQLite: TagModel, SQLite: FavoriteModel, SQLite (table unresolved) |
-| DELETE /api/articles/{slug}/comments/{id} | unknown | users.AuthMiddleware | SQLite: ArticleModel, SQLite: CommentModel |
-| GET /api/ping (infrastructure) | unknown | none | - |
-| DELETE /api/articles/{slug}/favorite | unknown | users.AuthMiddleware | SQLite: ArticleModel, SQLite: FavoriteModel |
-| PUT /api/user | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite (table unresolved) |
-| GET /api/articles/{slug} | unknown | none | SQLite: ArticleModel, SQLite: FavoriteModel |
-| PUT /api/articles/{slug} | unknown | users.AuthMiddleware | SQLite: ArticleModel, SQLite: TagModel, SQLite: FavoriteModel |
-| DELETE /api/profiles/{username}/follow | unknown | users.AuthMiddleware | SQLite: FollowModel, SQLite: UserModel |
-| GET /api/tags | unknown | none | SQLite: TagModel, SQLite: FavoriteModel |
+| GET /api/tags | unknown | none | SQLite: TagModel |
 | POST /api/articles/{slug}/favorite | unknown | users.AuthMiddleware | SQLite: ArticleModel, SQLite: FavoriteModel |
-| POST /api/profiles/{username}/follow | unknown | users.AuthMiddleware | SQLite: FollowModel, SQLite: UserModel |
-| POST /api/articles/{slug}/comments | unknown | users.AuthMiddleware | SQLite: ArticleModel, SQLite: TagModel, SQLite: FavoriteModel, SQLite (table unresolved) |
-| DELETE /api/articles/{slug} | unknown | users.AuthMiddleware | SQLite: ArticleModel |
-| GET /api/articles/feed | unknown | users.AuthMiddleware | SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: FavoriteModel |
+| GET /api/articles | unknown | none | SQLite: UserModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: FavoriteModel |
+| DELETE /api/articles/{slug}/favorite | unknown | users.AuthMiddleware | SQLite: ArticleModel, SQLite: FavoriteModel |
 | GET /api/user | unknown | users.AuthMiddleware | - |
+| POST /api/users/login | unknown | none | SQLite: UserModel |
+| POST /api/profiles/{username}/follow | unknown | users.AuthMiddleware | SQLite: FollowModel, SQLite: UserModel |
+| GET /api/articles/{slug}/comments | unknown | none | SQLite: ArticleModel |
+| GET /api/profiles/{username} | unknown | none | SQLite: UserModel |
+| GET /api/articles/{slug} | unknown | none | SQLite: ArticleModel |
+| PUT /api/user | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite (table unresolved) |
+| DELETE /api/articles/{slug} | unknown | users.AuthMiddleware | SQLite: ArticleModel |
+| POST /api/articles | unknown | users.AuthMiddleware | SQLite: ArticleModel, SQLite: TagModel, SQLite (table unresolved) |
+| DELETE /api/articles/{slug}/comments/{id} | unknown | users.AuthMiddleware | SQLite: ArticleModel, SQLite: CommentModel |
+| POST /api/articles/{slug}/comments | unknown | users.AuthMiddleware | SQLite: ArticleModel, SQLite (table unresolved) |
+| DELETE /api/profiles/{username}/follow | unknown | users.AuthMiddleware | SQLite: FollowModel, SQLite: UserModel |
+| GET /api/ping (infrastructure) | unknown | none | - |
+| POST /api/users | unknown | none | SQLite: UserModel, SQLite (table unresolved) |
+| PUT /api/articles/{slug} | unknown | users.AuthMiddleware | SQLite: ArticleModel, SQLite: TagModel |
+| GET /api/articles/feed | unknown | users.AuthMiddleware | SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: FavoriteModel |
 
 ### Weaknesses
 
 | Severity | CWE | Weakness | Location |
 |---|---|---|---|
-| info | CWE-306 | no authentication control detected on GET /api/articles/{slug}/comments | articles/routers.go:31 |
-| info | CWE-306 | no authentication control detected on GET /api/profiles/{username} | users/routers.go:26 |
-| info | CWE-306 | no authentication control detected on GET /api/articles/{slug} | articles/routers.go:30 |
+| info | CWE-306 | no authentication control detected on GET /api/articles | articles/routers.go:28 |
+| info | CWE-306 | no authentication control detected on POST /api/users/login | users/routers.go:15 |
 | info | CWE-306 | no authentication control detected on GET /api/tags | articles/routers.go:35 |
 | info | CWE-306 | no authentication control detected on POST /api/users | users/routers.go:13 |
-| info | CWE-306 | no authentication control detected on POST /api/users/login | users/routers.go:15 |
-| info | CWE-306 | no authentication control detected on GET /api/articles | articles/routers.go:28 |
+| info | CWE-306 | no authentication control detected on GET /api/profiles/{username} | users/routers.go:26 |
+| info | CWE-306 | no authentication control detected on GET /api/articles/{slug} | articles/routers.go:30 |
+| info | CWE-306 | no authentication control detected on GET /api/articles/{slug}/comments | articles/routers.go:31 |
 
 ### External entities
 
@@ -96,19 +169,29 @@ Entry points are where a threat agent first touches the system; exit points are 
 | SQLite: CommentModel | sqlite | - | unknown | - |
 | SQLite (table unresolved) | sqlite | - | unknown | - |
 
+## Diagrams
+
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd); 20 of 20 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+
 ## Lint
 
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles/{slug} handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/ping handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles handler
+- **warning** `asset-without-control` Anonymous HTTP caller reaches Personal data (PII) with no control that stops it (row trace:juvqrkzocp)
+- **warning** `asset-without-control` Authenticated HTTP caller reaches Personal data (PII) with no control that stops it (row trace:tmmg2jtr3b)
+- **warning** `asset-without-control` Insider with access to repository: golang-gin-realworld reaches Personal data (PII) with no control that stops it (row trace:onha3idmra)
+- **warning** `asset-without-control` Anonymous HTTP caller reaches User credentials with no control that stops it (row trace:qmuqz3mvqz)
+- **warning** `asset-without-control` Authenticated HTTP caller reaches User credentials with no control that stops it (row trace:gkomxoc5gi)
+- **warning** `asset-without-control` Insider with access to repository: golang-gin-realworld reaches User credentials with no control that stops it (row trace:sshoxvypi4)
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/users handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles/{slug}/comments handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles/{slug} handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/tags handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/ping handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/profiles/{username} handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/users/login handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/tags handler
-- **info** `black-hole-or-miracle` process GET /api/user handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process middlewares has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/ping handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /api/user handler has only inputs; a detector may be missing
 - **info** `unknown-link-attributes` SQLite: UserModel -> models: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: CommentModel -> models: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` models -> SQLite: FollowModel: authentication=unknown, encryption=unknown
@@ -130,7 +213,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 
 - repository: golang-gin-realworld (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
 - Anonymous HTTP caller (confidence 0.9): 19 entry points are reachable from outside, 7 of them without a detected authentication control
-- Insider with access to repository: golang-gin-realworld (confidence 0.8): one insider agent per trust boundary, placed inside it
+- Insider with access to repository: golang-gin-realworld (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 8 data store(s), holds 0 secret(s) and processes 2 data asset(s)
 - Authenticated HTTP caller (confidence 0.9): 12 entry points require authentication; a holder of valid credentials is a distinct agent
 
 ## Gaps and questions

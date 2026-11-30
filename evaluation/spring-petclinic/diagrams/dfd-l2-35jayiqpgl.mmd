@@ -1,0 +1,63 @@
+%% L2 - petclinic (samples/petclinic)
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: spring-petclinic"]
+    proc_2lkteat5ed(["src/main/java/org/springframework/samples/petclinic/owner..."])
+    proc_6dqopaqd4p(["GET /owners/{ownerId}/pets/{petId}/visits/new handler"])
+    proc_cn6mpowjht(["VetController"])
+    proc_dn7t7zmyvw(["GET /owners/{ownerId}/pets/{petId}/edit handler"])
+    proc_e26ftxwk46(["POST /owners/{ownerId}/pets/new handler"])
+    proc_hyo6xsksx4(["GET /owners/{ownerId}/pets/new handler"])
+    proc_kfba2lmkw6(["VisitController"])
+    proc_mkspxqoxka(["GET /oups handler"])
+    proc_oqvewco2xc(["PetTypeFormatter"])
+    proc_otepc2ec77(["POST /owners/{ownerId}/pets/{petId}/visits/new handler"])
+    proc_p2il7b5r57(["POST /owners/{ownerId}/pets/{petId}/edit handler"])
+    proc_pdeklze6rc(["GET /vets handler"])
+    proc_pwvh5qjgym(["GET / handler"])
+    proc_soselntetz(["GET /vets.html handler"])
+    proc_tvrjdixkww(["PetController"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_mezdmiqbdo[("SQL database: owners")]
+  store_pk2xklcstq[("SQL database: vets")]
+  store_yykhterqb4[("SQL database: types")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: owners (pii)"| proc_2lkteat5ed
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_6dqopaqd4p
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_dn7t7zmyvw
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: pets (pii)"| proc_e26ftxwk46
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_hyo6xsksx4
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_mkspxqoxka
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: owners (+1) (pii)"| proc_otepc2ec77
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: pets (pii)"| proc_p2il7b5r57
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_pdeklze6rc
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_pwvh5qjgym
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_soselntetz
+  proc_2lkteat5ed -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| store_mezdmiqbdo
+  proc_6dqopaqd4p -->|"call"| proc_kfba2lmkw6
+  proc_dn7t7zmyvw -->|"call"| proc_tvrjdixkww
+  proc_e26ftxwk46 -->|"call"| proc_tvrjdixkww
+  proc_e26ftxwk46 -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| store_mezdmiqbdo
+  proc_hyo6xsksx4 -->|"call"| proc_tvrjdixkww
+  proc_otepc2ec77 -->|"call"| proc_kfba2lmkw6
+  proc_otepc2ec77 -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| store_mezdmiqbdo
+  proc_p2il7b5r57 -->|"call"| proc_tvrjdixkww
+  proc_soselntetz -->|"call"| proc_cn6mpowjht
+  proc_tvrjdixkww -->|"⟨TLS? auth:?⟩ sql: from pets (pii)"| store_mezdmiqbdo
+  store_mezdmiqbdo -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| proc_2lkteat5ed
+  store_mezdmiqbdo -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| proc_kfba2lmkw6
+  store_mezdmiqbdo -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| proc_tvrjdixkww
+  store_pk2xklcstq -->|"⟨TLS? auth:?⟩ sql"| proc_cn6mpowjht
+  store_pk2xklcstq -->|"⟨TLS? auth:?⟩ sql"| proc_pdeklze6rc
+  store_yykhterqb4 -->|"⟨TLS? auth:?⟩ sql"| proc_oqvewco2xc
+  store_yykhterqb4 -->|"⟨TLS? auth:?⟩ sql"| proc_tvrjdixkww
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

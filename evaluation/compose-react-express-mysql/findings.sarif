@@ -7,6 +7,7 @@
         "driver": {
           "name": "code2design",
           "version": "0.5.2",
+          "semanticVersion": "0.5.2",
           "informationUri": "https://github.com/AskShri/code2designmapping",
           "rules": [
             {
@@ -14,6 +15,13 @@
               "name": "PlaintextCredentials",
               "shortDescription": {
                 "text": "Hard-coded or committed credentials"
+              },
+              "fullDescription": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it."
+              },
+              "help": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\nRemediation: Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\nCWE-798: https://cwe.mitre.org/data/definitions/798.html",
+                "markdown": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\n**Remediation.** Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\n[CWE-798](https://cwe.mitre.org/data/definitions/798.html)"
               },
               "helpUri": "https://cwe.mitre.org/data/definitions/798.html",
               "defaultConfiguration": {
@@ -23,38 +31,61 @@
                 "tags": [
                   "security",
                   "CWE-798",
-                  "STRIDE:IE"
+                  "external/cwe/cwe-798",
+                  "STRIDE:SIE"
                 ],
+                "precision": "high",
                 "security-severity": "8.0"
-              }
-            },
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "798",
+                    "index": 0,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            }
+          ],
+          "supportedTaxonomies": [
             {
-              "id": "c2d/unauthenticated_entry_point",
-              "name": "UnauthenticatedEntryPoint",
-              "shortDescription": {
-                "text": "Entry point without a detected authentication control (review)"
-              },
-              "helpUri": "https://cwe.mitre.org/data/definitions/306.html",
-              "defaultConfiguration": {
-                "level": "note"
-              },
-              "properties": {
-                "tags": [
-                  "security",
-                  "CWE-306",
-                  "STRIDE:SE"
-                ],
-                "security-severity": "1.0"
-              }
+              "name": "CWE",
+              "index": 0
             }
           ]
         }
       },
       "originalUriBaseIds": {
         "SRCROOT": {
-          "uri": "file:///"
+          "description": {
+            "text": "Root of the repository checkout"
+          }
         }
       },
+      "taxonomies": [
+        {
+          "name": "CWE",
+          "organization": "MITRE",
+          "informationUri": "https://cwe.mitre.org/",
+          "shortDescription": {
+            "text": "Common Weakness Enumeration"
+          },
+          "taxa": [
+            {
+              "id": "798",
+              "name": "Hard-coded or committed credentials",
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html"
+            }
+          ]
+        }
+      ],
       "results": [
         {
           "ruleId": "c2d/plaintext_credentials",
@@ -67,7 +98,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "compose.yaml",
+                  "uri": "react-express-mysql/compose.yaml",
                   "uriBaseId": "SRCROOT"
                 },
                 "region": {
@@ -78,48 +109,16 @@
             }
           ],
           "partialFingerprints": {
-            "c2dWeaknessId": "wk:ahcgvkrbcl"
+            "primaryLocationLineHash": "d5745482a874c765:1",
+            "c2dWeaknessId/v1": "wk:ahcgvkrbcl"
           },
           "properties": {
             "dfdElements": [
-              "proc:exc3w7cvdm"
-            ],
-            "stride": [
-              "I",
-              "E"
-            ]
-          }
-        },
-        {
-          "ruleId": "c2d/unauthenticated_entry_point",
-          "ruleIndex": 1,
-          "level": "note",
-          "message": {
-            "text": "no authentication control detected on GET / (CWE-306). Applies to: GET /."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "backend/src/server.js",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 22,
-                  "endLine": 27
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "c2dWeaknessId": "wk:lofhzc4mhu"
-          },
-          "properties": {
-            "dfdElements": [
-              "ep:olb7e5a6fp"
+              "proc:x2wt4ta5i7"
             ],
             "stride": [
               "S",
+              "I",
               "E"
             ]
           }
@@ -135,7 +134,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "compose.yaml",
+                  "uri": "react-express-mysql/compose.yaml",
                   "uriBaseId": "SRCROOT"
                 },
                 "region": {
@@ -146,16 +145,27 @@
             }
           ],
           "partialFingerprints": {
-            "c2dWeaknessId": "wk:wxk473ikbk"
+            "primaryLocationLineHash": "4cf3aba37bfe3d08:1",
+            "c2dWeaknessId/v1": "wk:wxk473ikbk"
           },
           "properties": {
             "dfdElements": [
-              "proc:exc3w7cvdm"
+              "proc:x2wt4ta5i7"
             ],
             "stride": [
+              "S",
               "I",
               "E"
             ]
+          }
+        }
+      ],
+      "versionControlProvenance": [
+        {
+          "repositoryUri": "https://github.com/docker/awesome-compose",
+          "revisionId": "30f4b7f6a6c3b0c0ecf4d4efb0de203c48d11562",
+          "mappedTo": {
+            "uriBaseId": "SRCROOT"
           }
         }
       ]

@@ -1,5 +1,5 @@
 {
-  "version": "0.2",
+  "version": "0.3",
   "provenance": {
     "tool_version": "0.5.2",
     "commit": "30f4b7f6a6c3b0c0ecf4d4efb0de203c48d11562",
@@ -23,36 +23,16 @@
       "backend/requirements.txt": "sha256:4e6023bfa6eeb0d3f64f674afab0df9585044bb71d7a9482c30c360732315afd",
       "compose.yaml": "sha256:9243a613ba323bbe1994cb5a1d33a519c94affc261ad0d5d00c8afa0b5559cbe",
       "proxy/Dockerfile": "sha256:7d8d31ec1dc52c04263ebecfc3d0d5b33589e6b280cc33d26e2b7c8a7c60fa8c"
-    }
+    },
+    "path_prefix": "nginx-flask-mysql/",
+    "repository_url": "https://github.com/docker/awesome-compose"
   },
   "processes": [
     {
-      "id": "proc:jh7cg767gk",
-      "identity": [
-        "process",
-        "L0",
-        "compose-nginx-flask-mysql"
-      ],
-      "origin": "observed",
-      "name": "compose-nginx-flask-mysql",
-      "level": 0,
-      "module": ".",
-      "evidence": [
-        {
-          "path": ".",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:8eed707ee0bbf9ad20676103ba6e32e7a6c5d72c0c6478f6f300a11885ce65b1"
-        }
-      ]
-    },
-    {
-      "id": "proc:nmmdbtjh6y",
+      "id": "proc:mkjr3pfrsr",
       "identity": [
         "process",
         "L1",
-        "backend",
         "backend"
       ],
       "origin": "observed",
@@ -68,7 +48,7 @@
           "content_hash": "sha256:de2abade832c8e350a1bdc98cfcdb1e202ac4749c5fc51a4a970d41736b6df5c"
         }
       ],
-      "parent": "proc:jh7cg767gk"
+      "parent": "proc:x2wt4ta5i7"
     },
     {
       "id": "proc:phmdwn56ah",
@@ -90,15 +70,17 @@
           "content_hash": "sha256:de2abade832c8e350a1bdc98cfcdb1e202ac4749c5fc51a4a970d41736b6df5c"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
     },
     {
-      "id": "proc:tpyw7yqypy",
+      "id": "proc:wlu5zcslsh",
       "identity": [
         "process",
         "handler",
         "backend",
-        "GET /"
+        "fn",
+        "backend/hello.py",
+        "listBlog"
       ],
       "origin": "observed",
       "name": "GET / handler",
@@ -113,7 +95,27 @@
           "content_hash": "sha256:9351c6a63b3724c61e21106e5054d9989ac4cf68fa6b3e037acb5d1e57a42b10"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "compose-nginx-flask-mysql",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
     }
   ],
   "entities": [
@@ -193,6 +195,82 @@
   ],
   "boundaries": [
     {
+      "id": "bnd:62k6ejkhnu",
+      "identity": [
+        "boundary",
+        "internet",
+        "inbound"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "1 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
+      "name": "Internet",
+      "kind": "internet",
+      "contains": [
+        "ext:sga4qktkap"
+      ],
+      "evidence": [
+        {
+          "path": "backend/hello.py",
+          "start_line": 36,
+          "end_line": 37,
+          "detector": "py@0.5",
+          "content_hash": "sha256:9351c6a63b3724c61e21106e5054d9989ac4cf68fa6b3e037acb5d1e57a42b10"
+        }
+      ]
+    },
+    {
+      "id": "bnd:c4gzvnzigs",
+      "identity": [
+        "boundary",
+        "network_segment",
+        "backnet"
+      ],
+      "origin": "observed",
+      "name": "network: backnet",
+      "kind": "network_segment",
+      "contains": [
+        "proc:mkjr3pfrsr",
+        "proc:phmdwn56ah",
+        "proc:wlu5zcslsh",
+        "store:ahjjfkyans"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 61,
+          "end_line": 61,
+          "detector": "config@0.5",
+          "content_hash": "sha256:a6b175986d16f2628ee19c316cc564f4faa788c564d3d1b7b265e58ada2ed891"
+        }
+      ]
+    },
+    {
+      "id": "bnd:g7c62il2ut",
+      "identity": [
+        "boundary",
+        "network_segment",
+        "frontnet"
+      ],
+      "origin": "observed",
+      "name": "network: frontnet",
+      "kind": "network_segment",
+      "contains": [
+        "proc:mkjr3pfrsr",
+        "proc:phmdwn56ah",
+        "proc:wlu5zcslsh"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 62,
+          "end_line": 62,
+          "detector": "config@0.5",
+          "content_hash": "sha256:1a61de9deeb5ac50e62031ac0de1ac20c66125d810376cad90769e86adf83f6e"
+        }
+      ]
+    },
+    {
       "id": "bnd:j3ktzp2k6o",
       "identity": [
         "boundary",
@@ -203,9 +281,9 @@
       "name": "container: backend",
       "kind": "container",
       "contains": [
-        "proc:nmmdbtjh6y",
+        "proc:mkjr3pfrsr",
         "proc:phmdwn56ah",
-        "proc:tpyw7yqypy"
+        "proc:wlu5zcslsh"
       ],
       "evidence": [
         {
@@ -238,14 +316,14 @@
           "detector": "config@0.5",
           "content_hash": "sha256:a25e926065ad4ffd672f73437f19748bcccf6cd8dc1a4b2517f7be3710ad9326"
         }
-      ]
+      ],
+      "parent": "bnd:c4gzvnzigs"
     },
     {
-      "id": "bnd:qtc6farbow",
+      "id": "bnd:rfirrtwvda",
       "identity": [
         "boundary",
-        "repository",
-        "compose-nginx-flask-mysql"
+        "repository"
       ],
       "origin": "inferred",
       "confidence": 0.5,
@@ -253,7 +331,7 @@
       "name": "repository: compose-nginx-flask-mysql",
       "kind": "repository",
       "contains": [
-        "proc:jh7cg767gk"
+        "proc:x2wt4ta5i7"
       ],
       "evidence": [
         {
@@ -261,7 +339,7 @@
           "start_line": 1,
           "end_line": 1,
           "detector": "synth@0.5.2",
-          "content_hash": "sha256:8eed707ee0bbf9ad20676103ba6e32e7a6c5d72c0c6478f6f300a11885ce65b1"
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
     }
@@ -284,6 +362,7 @@
       "encryption": "unknown",
       "purpose": "execute",
       "crosses_boundary": [
+        "bnd:g7c62il2ut",
         "bnd:j3ktzp2k6o",
         "bnd:li56z6okmf"
       ],
@@ -299,22 +378,25 @@
       ]
     },
     {
-      "id": "flow:nfeelwxs67",
+      "id": "flow:7rlcxfgxv6",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:tpyw7yqypy",
+        "proc:wlu5zcslsh",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:tpyw7yqypy",
+      "target": "proc:wlu5zcslsh",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "none",
       "encryption": "unknown",
       "purpose": "GET /",
       "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:c4gzvnzigs",
+        "bnd:g7c62il2ut",
         "bnd:j3ktzp2k6o"
       ],
       "controls": [],
@@ -345,6 +427,7 @@
       "encryption": "unknown",
       "purpose": "execute",
       "crosses_boundary": [
+        "bnd:g7c62il2ut",
         "bnd:j3ktzp2k6o",
         "bnd:li56z6okmf"
       ],
@@ -372,6 +455,43 @@
           "content_hash": "sha256:b5717861522b2c983a0dc1acd03676d9a572ce6cd8c6f9415f47ef5eff535c53"
         }
       ]
+    },
+    {
+      "id": "flow:x5di22vj64",
+      "identity": [
+        "flow",
+        "proc:wlu5zcslsh",
+        "proc:phmdwn56ah",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:wlu5zcslsh",
+      "target": "proc:phmdwn56ah",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls DBManager.populate_db",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/hello.py",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:310d7115cd801d33ff44bf05bf119f1fc5e82a2378b5d1c49a3c69e84abde9ac",
+          "symbol": "backend/hello.py::DBManager.populate_db"
+        },
+        {
+          "path": "backend/hello.py",
+          "start_line": 25,
+          "end_line": 25,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:f02f7c9550c52151c1e13059027957e1464ade1056ea4031b7f6361951041d31",
+          "symbol": "backend/hello.py::DBManager.query_titles"
+        }
+      ]
     }
   ],
   "entry_points": [
@@ -385,16 +505,19 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:tpyw7yqypy",
+      "process": "proc:wlu5zcslsh",
       "protocol": "http",
       "method": "GET",
       "path": "/",
       "exposure": "public",
       "controls": [],
       "call_chain": [
-        "proc:tpyw7yqypy"
+        "proc:wlu5zcslsh",
+        "proc:phmdwn56ah"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:ahjjfkyans"
+      ],
       "evidence": [
         {
           "path": "backend/hello.py",
@@ -423,11 +546,12 @@
       "severity": "high",
       "cwe": "CWE-798",
       "stride": [
+        "S",
         "I",
         "E"
       ],
       "applies_to": [
-        "proc:jh7cg767gk"
+        "proc:x2wt4ta5i7"
       ],
       "evidence": [
         {
@@ -520,13 +644,13 @@
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 0 secret(s) and processes 0 data asset(s)",
       "name": "Insider with access to container: backend",
       "access": "insider",
       "location": "bnd:j3ktzp2k6o",
       "entry": [
         "proc:phmdwn56ah",
-        "proc:tpyw7yqypy"
+        "proc:wlu5zcslsh"
       ],
       "passes_controls": [
         "authn",
@@ -540,7 +664,7 @@
       ],
       "goals": [
         "read data stores directly",
-        "exfiltrate secrets"
+        "tamper with the workload's processing"
       ],
       "evidence": [
         {
@@ -550,7 +674,8 @@
           "detector": "config@0.5",
           "content_hash": "sha256:bb85cefe8491144f31476f0f6f1f729dcc935f1fcc95ba7a6f3100d30c28b2b1"
         }
-      ]
+      ],
+      "canonical_class": "authorized_internal"
     },
     {
       "id": "agent:iz42vhqvjp",
@@ -579,7 +704,92 @@
           "detector": "py@0.5",
           "content_hash": "sha256:9351c6a63b3724c61e21106e5054d9989ac4cf68fa6b3e037acb5d1e57a42b10"
         }
-      ]
+      ],
+      "canonical_class": "unauthorized_external"
+    },
+    {
+      "id": "agent:rk5qvmbg5f",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:g7c62il2ut"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 0 secret(s) and processes 0 data asset(s)",
+      "name": "Insider with access to network: frontnet",
+      "access": "insider",
+      "location": "bnd:g7c62il2ut",
+      "entry": [
+        "proc:phmdwn56ah",
+        "proc:wlu5zcslsh"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "read data stores directly",
+        "tamper with the workload's processing"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 62,
+          "end_line": 62,
+          "detector": "config@0.5",
+          "content_hash": "sha256:1a61de9deeb5ac50e62031ac0de1ac20c66125d810376cad90769e86adf83f6e"
+        }
+      ],
+      "canonical_class": "authorized_internal"
+    },
+    {
+      "id": "agent:vti63rtyok",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:c4gzvnzigs"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 0 secret(s) and processes 0 data asset(s)",
+      "name": "Insider with access to network: backnet",
+      "access": "insider",
+      "location": "bnd:c4gzvnzigs",
+      "entry": [
+        "proc:phmdwn56ah",
+        "proc:wlu5zcslsh"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "read data stores directly",
+        "tamper with the workload's processing"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 61,
+          "end_line": 61,
+          "detector": "config@0.5",
+          "content_hash": "sha256:a6b175986d16f2628ee19c316cc564f4faa788c564d3d1b7b265e58ada2ed891"
+        }
+      ],
+      "canonical_class": "authorized_internal"
     }
   ],
   "gaps": [

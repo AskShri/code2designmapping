@@ -1,0 +1,43 @@
+%% L2 - productcatalogservice
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_yy7r6ylpud["container: frontend"]
+    proc_itmllrnkl4(["frontend (+14)"])
+  end
+  subgraph bnd_3nvgex5y4a["container: productcatalogservice"]
+    proc_bd4eson57f(["productcatalogservice (bd4e)"])
+    proc_o3iuqswuye(["productcatalogservice (+3)"])
+    proc_pen6lb4jfc(["catalog_loader"])
+    proc_pqtppnqgpv(["gRPC ProductCatalogService handler"])
+  end
+  subgraph bnd_c76yxdhq2j["container: recommendationservice"]
+    proc_jtr2sudiig(["recommendationservice (+3)"])
+  end
+  subgraph bnd_njyecf7fkf["container: checkoutservice"]
+    proc_bnbkbzdihu(["checkoutservice (+2)"])
+  end
+  ext_5glqr7zsb5["OTLP collector"]
+  ext_wnxd2gtvsa["Google Cloud Profiler"]
+  ext_xwfpv7zyiv["Unresolved grpc target"]
+  store_ctwgzvsuvh[("Postgres")]
+  proc_bd4eson57f -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_bd4eson57f -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_bd4eson57f -->|"⟨plaintext auth:?⟩ grpc"| ext_xwfpv7zyiv
+  proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_pqtppnqgpv
+  proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_pqtppnqgpv
+  proc_jtr2sudiig -->|"⟨plaintext auth:?⟩ grpc"| proc_o3iuqswuye
+  store_ctwgzvsuvh -->|"⟨TLS? auth:?⟩ sql"| proc_pen6lb4jfc
+  style bnd_yy7r6ylpud stroke-dasharray: 8 4,fill:none
+  style bnd_3nvgex5y4a stroke-dasharray: 8 4,fill:none
+  style bnd_c76yxdhq2j stroke-dasharray: 8 4,fill:none
+  style bnd_njyecf7fkf stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_f["dashed arrow: inferred flow"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

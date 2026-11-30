@@ -11,28 +11,28 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "compose-nginx-flask-mongo"
+        "url": "https://github.com/docker/awesome-compose"
       }
     }
   ],
   "trustZones": [
     {
-      "id": "bnd:4wo47tjdtc",
-      "name": "repository: compose-nginx-flask-mongo",
-      "type": "private-secured",
+      "id": "bnd:62k6ejkhnu",
+      "name": "Internet",
+      "type": "internet",
       "risk": {
-        "trustRating": 80
+        "trustRating": 1
       },
       "representations": [
         {
           "representation": "code",
-          "id": "bnd:4wo47tjdtc-code",
-          "file": ".",
-          "line": 1
+          "id": "bnd:62k6ejkhnu-code",
+          "file": "flask/server.py",
+          "line": 11
         }
       ],
       "attributes": {
-        "kind": "repository",
+        "kind": "internet",
         "origin": "inferred"
       }
     },
@@ -57,6 +57,26 @@
       }
     },
     {
+      "id": "bnd:rfirrtwvda",
+      "name": "repository: compose-nginx-flask-mongo",
+      "type": "private-secured",
+      "risk": {
+        "trustRating": 80
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:rfirrtwvda-code",
+          "file": ".",
+          "line": 1
+        }
+      ],
+      "attributes": {
+        "kind": "repository",
+        "origin": "inferred"
+      }
+    },
+    {
       "id": "bnd:x2cs4alpd7",
       "name": "container: mongo",
       "type": "private-secured",
@@ -77,14 +97,6 @@
       }
     },
     {
-      "id": "tz-internet",
-      "name": "Internet",
-      "type": "public-cloud",
-      "risk": {
-        "trustRating": 1
-      }
-    },
-    {
       "id": "tz-unplaced",
       "name": "Deployment (no declared boundary)",
       "type": "private-secured",
@@ -95,11 +107,65 @@
   ],
   "components": [
     {
+      "id": "proc:4svp3k4vwe",
+      "name": "backend",
+      "type": "service",
+      "parent": {
+        "trustZone": "bnd:j3ktzp2k6o"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:4svp3k4vwe-code",
+          "file": "flask/server.py",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:1",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "flask"
+      }
+    },
+    {
+      "id": "proc:6637q4lxnq",
+      "name": "GET / handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:4svp3k4vwe"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:6637q4lxnq-code",
+          "file": "flask/server.py",
+          "line": 11
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:yrj6dve6zu",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "flask/server.py"
+      }
+    },
+    {
       "id": "proc:7zzk7vgnym",
       "name": "flask",
       "type": "process",
       "parent": {
-        "component": "proc:eg2pb3c6by"
+        "component": "proc:4svp3k4vwe"
       },
       "representations": [
         {
@@ -125,64 +191,16 @@
       }
     },
     {
-      "id": "proc:eg2pb3c6by",
-      "name": "backend",
-      "type": "service",
-      "parent": {
-        "trustZone": "bnd:j3ktzp2k6o"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:eg2pb3c6by-code",
-          "file": "flask/server.py",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:1",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "flask"
-      }
-    },
-    {
-      "id": "proc:tpyw7yqypy",
-      "name": "GET / handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:eg2pb3c6by"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:tpyw7yqypy-code",
-          "file": "flask/server.py",
-          "line": 11
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "flask/server.py"
-      }
-    },
-    {
-      "id": "proc:uynesiaffl",
+      "id": "proc:x2wt4ta5i7",
       "name": "compose-nginx-flask-mongo",
       "type": "service",
       "parent": {
-        "trustZone": "bnd:4wo47tjdtc"
+        "trustZone": "bnd:rfirrtwvda"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:uynesiaffl-code",
+          "id": "proc:x2wt4ta5i7-code",
           "file": ".",
           "line": 1
         }
@@ -197,16 +215,16 @@
       }
     },
     {
-      "id": "ext:3nnzcvcul3",
-      "name": "Internal HTTP client",
+      "id": "ext:sga4qktkap",
+      "name": "HTTP client",
       "type": "external-entity",
       "parent": {
-        "trustZone": "tz-internet"
+        "trustZone": "bnd:62k6ejkhnu"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "ext:3nnzcvcul3-code",
+          "id": "ext:sga4qktkap-code",
           "file": "flask/server.py",
           "line": 11
         }
@@ -250,16 +268,17 @@
   ],
   "dataflows": [
     {
-      "id": "flow:7dq5gzijom",
+      "id": "flow:lce4b5ecgu",
       "name": "GET /",
-      "source": "ext:3nnzcvcul3",
-      "destination": "proc:tpyw7yqypy",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:6637q4lxnq",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
@@ -278,6 +297,7 @@
         "protocol:mongo",
         "origin:inferred"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -309,7 +329,33 @@
         "kind:debug_mode_enabled"
       ],
       "attributes": {
-        "evidence": "flask/server.py:21"
+        "evidence": "flask/server.py:21",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:yrj6dve6zu",
+      "name": "no authentication control detected on GET /",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "flask/server.py:11",
+        "likelihoodRated": false
       }
     }
   ],

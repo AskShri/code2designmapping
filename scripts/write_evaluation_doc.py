@@ -18,7 +18,7 @@ gt = [x for x in r if x.get("ground_truth")]
 head = f"""# Evaluation on {len(r)} sample applications
 
 **Date:** {datetime.date.today().isoformat()}
-**Tool:** code2design 0.5.2 (IR 0.2)
+**Tool:** code2design 0.6.0 (IR 0.3)
 **Reproduce:** `python3 scripts/evaluate.py evaluation/samples.json && python3 scripts/write_evaluation_doc.py`
 (the sample repositories are public GitHub repositories, shallow-cloned at the paths in `evaluation/samples.json`; each sample's `report.md` records the commit analyzed).
 
@@ -107,6 +107,22 @@ Per-sample outputs are committed under `evaluation/<sample>/` (model, OTM, SARIF
 
 * **microservices-demo, extra entity "Unresolved grpc target".** The product catalog service dials its tracing collector through a helper that receives the address as a parameter (`mustConnGRPC(ctx, &conn, addr)`), and the Java ad service ships a standalone client. Both are real outbound connections whose target is not knowable from the call site, so the tool reports them as unresolved targets with a gap rather than guessing. The ground truth lists only the application's own services.
 * **flask-microblog, extra store "Postgres (table unresolved)".** `PaginatedAPIMixin.to_collection_dict` runs `db.paginate(query)` on a query passed in by its callers. The access is real; its table depends on the caller, which the tool does not trace across call boundaries. It is shown as a separate store with a gap.
+
+## What changed in v0.6
+
+v0.6 aligns the threat-model outputs with the Black Duck (formerly Synopsys/Cigital) threat modeling approach where it fits a code-derived model (`threat-modeling-alignment.md`), and fixes the findings of a fourth review round (`review-findings.md`, Round 4).
+
+| Area | v0.5 | v0.6 |
+|---|---|---|
+| Traceability matrix | Paths in any direction | Paths follow flow direction from each threat agent to each asset; stores are terminal; a third party enters on the response side |
+| Control status | Present or missing | MISSING, WEAK (only with evidence), UNVERIFIED, PRESENT, INSIDE HOLDER; stable row IDs and path fingerprints |
+| Matrix formats | Markdown | Markdown, JSON and CSV with Black Duck's core columns; attack, impact and likelihood left for the analyst |
+| Analyst input | Element overrides | Also `add_control`, `assess` (marked stale when the path changes) and `mark_out_of_scope` |
+| Diagrams | L0/L1/L2 and sequences | Also a threat-model diagram with T#/A#/C#/Z# keys, nested zones and an Internet zone |
+| Pull requests | Design delta | Also revisit triggers and `diff --fail-on-revisit` |
+| IR | 0.2 | 0.3, closed schema; 0.2 still readable |
+
+Ground-truth scores are unchanged from v0.5. Element IDs changed once, because they are now content-addressed without line numbers or display names.
 
 ## What changed in v0.5, and why
 

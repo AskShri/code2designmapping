@@ -1,69 +1,42 @@
 # Control-path traceability matrix
 
-One row per (threat agent, asset) pair. The path is the route from where the agent starts to an element holding (else processing) the asset that crosses the fewest blocking controls (authentication, authorization) the agent does not already hold. Conditionally registered controls do not count as blocking. Other controls on the path (validation, rate limiting, CSRF, headers) are listed separately because they mitigate but do not stop the agent. Worst first.
+Black Duck's matrix: for each threat agent and asset, follow the flow-of-control path from where the agent starts to an element holding (else processing) the asset, and record whether the controls on that path are missing or weak. One row per agent group and asset, worst first. The path shown crosses the fewest blocking controls (authentication, authorization) that the agent does not already hold. Attack, attack vector, impact, likelihood and mitigation are left to the team; `traceability-matrix.csv` has those columns empty for them to fill.
 
-| Threat agent | Asset | Weakest path | Blocking controls | Other controls | Verdict |
-|---|---|---|---|---|---|
-| Compromised external service | Secret ALLOYDB_SECRET_NAME | Google Gemini API -> POST / handler -> Postgres -> catalog_loader | none | none | NO BLOCKING CONTROL on the weakest path: potential attack path |
-| Insider with access to container: shoppingassistantservice | Secret ALLOYDB_SECRET_NAME | shoppingassistantservice (nbwu) -> Postgres -> catalog_loader | none | none | NO BLOCKING CONTROL on the weakest path: potential attack path |
-| Insider with access to container: productcatalogservice | Secret ALLOYDB_SECRET_NAME | catalog_loader (inside) | none | none | agent starts at the asset holder: no control can apply |
-| Insider with access to container: currencyservice | Secret ALLOYDB_SECRET_NAME | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: currencyservice | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Compromised external service | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: loadgenerator | Secret ALLOYDB_SECRET_NAME | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: loadgenerator | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: shippingservice | Secret ALLOYDB_SECRET_NAME | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: shippingservice | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to repository: microservices-demo | Secret ALLOYDB_SECRET_NAME | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to repository: microservices-demo | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Workload inside the deployment calling HTTP client endpoints | Secret ALLOYDB_SECRET_NAME | no path | - | - | unreachable from this agent over the modelled flows |
-| Workload inside the deployment calling HTTP client endpoints | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: adservice | Secret ALLOYDB_SECRET_NAME | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: adservice | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: checkoutservice | Secret ALLOYDB_SECRET_NAME | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: checkoutservice | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Anonymous HTTP caller | Secret ALLOYDB_SECRET_NAME | no path | - | - | unreachable from this agent over the modelled flows |
-| Anonymous HTTP caller | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: shoppingassistantservice | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: emailservice | Secret ALLOYDB_SECRET_NAME | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: emailservice | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: productcatalogservice | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: cartservice | Secret ALLOYDB_SECRET_NAME | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: cartservice | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Workload inside the deployment calling gRPC client endpoints | Secret ALLOYDB_SECRET_NAME | no path | - | - | unreachable from this agent over the modelled flows |
-| Workload inside the deployment calling gRPC client endpoints | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: frontend | Secret ALLOYDB_SECRET_NAME | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: frontend | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: paymentservice | Secret ALLOYDB_SECRET_NAME | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: paymentservice | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: recommendationservice | Secret ALLOYDB_SECRET_NAME | no path | - | - | unreachable from this agent over the modelled flows |
-| Insider with access to container: recommendationservice | Secret SPANNER_CONNECTION_STRING | no path | - | - | unreachable from this agent over the modelled flows |
+Reach mode `flow`. 17 agent and asset pairs evaluated, shown as 0 rows for 7 agent groups; 7 group and asset pairs have no modelled path. .
+
+Control status: **MISSING** no control on the path stops this agent; **WEAK** a stopping control is on the path but a detected weakness or a conditional registration may let the agent past it; **UNVERIFIED** a stopping control is on the path but a link's authentication or encryption is unknown; **PRESENT** a stopping control is on the path (whether it halts this agent is the team's call); **INSIDE HOLDER** the agent starts where the asset is held.
+
+| Key | Threat agent | Class | Asset | Attack surface | Weakest path | Control status | Blocking | Passed by agent | Mitigating | Weaknesses on path | Explanation |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+
+## Pairs with no modelled path
+
+These agent groups cannot reach these assets over the modelled flows. Absence of a modelled path is not proof of safety.
+
+- T1 Insider with access to container: currencyservice: A1 Secret SPANNER_CONNECTION_STRING
+- T2 Compromised external service: A1 Secret SPANNER_CONNECTION_STRING
+- T3 Insider with access to container: shippingservice: A1 Secret SPANNER_CONNECTION_STRING
+- T4 Workload inside the deployment calling HTTP client endpoints: A1 Secret SPANNER_CONNECTION_STRING
+- T5 Anonymous HTTP caller: A1 Secret SPANNER_CONNECTION_STRING
+- T6 Insider with access to container: shoppingassistantservice: A1 Secret SPANNER_CONNECTION_STRING
+- T7 Insider with access to container: cartservice: A1 Secret SPANNER_CONNECTION_STRING
 
 ## Threat agent profiles
 
-| Agent | Access | Location | Starts at | Holds | Goals | Origin |
-|---|---|---|---|---|---|---|
-| Insider with access to container: currencyservice | insider | container: currencyservice | grpc gRPC CurrencyService handler (+1 routes) | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets | inferred |
-| Compromised external service | third_party | outside all boundaries | OTLP collector, Google Gemini API, Google Cloud APIs, Google Cloud Profiler, Unresolved grpc target | - | return malicious responses; harvest data sent to it | inferred |
-| Insider with access to container: loadgenerator | insider | container: loadgenerator | loadgenerator | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets | inferred |
-| Insider with access to container: shippingservice | insider | container: shippingservice | shippingservice (txxh), grpc gRPC Health handler (+1 routes) (xrau) | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets | inferred |
-| Insider with access to repository: microservices-demo | insider | repository: microservices-demo | kustomize | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets | inferred |
-| Workload inside the deployment calling HTTP client endpoints | insider | outside all boundaries | Internal HTTP client | - | call internal services directly | inferred |
-| Insider with access to container: adservice | insider | container: adservice | gRPC Health handler (a67s), gRPC AdService handler, AdServiceClient | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets | inferred |
-| Insider with access to container: checkoutservice | insider | container: checkoutservice | checkoutservice (3a2t), grpc gRPC CheckoutService handler (+1 routes) | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets | inferred |
-| Anonymous HTTP caller | anonymous | outside all boundaries | HTTP client | - | reach data or functions without authenticating | inferred |
-| Insider with access to container: shoppingassistantservice | insider | container: shoppingassistantservice | shoppingassistantservice (nbwu), POST / handler | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets | inferred |
-| Insider with access to container: emailservice | insider | container: emailservice | grpc gRPC EmailService handler (+1 routes), email_server | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets | inferred |
-| Insider with access to container: productcatalogservice | insider | container: productcatalogservice | productcatalogservice (bd4e), catalog_loader, grpc gRPC Health handler (+1 routes) (q4dl) | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets | inferred |
-| Insider with access to container: cartservice | insider | container: cartservice | gRPC CartService handler, RedisCartStore, GET / handler (myck), gRPC Health handler (qidx) | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets | inferred |
-| Workload inside the deployment calling gRPC client endpoints | insider | outside all boundaries | Internal gRPC client | - | call internal services directly | inferred |
-| Insider with access to container: frontend | insider | container: frontend | GET /assistant handler, POST /cart/checkout handler, POST /cart handler, GET /product/{id} handler, GET /product-meta/{ids} handler (+10) | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets | inferred |
-| Insider with access to container: paymentservice | insider | container: paymentservice | grpc gRPC Health handler (+1 routes) (iw3v) | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets | inferred |
-| Insider with access to container: recommendationservice | insider | container: recommendationservice | client, grpc gRPC Health handler (+1 routes) (jhqd), recommendation_server | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets | inferred |
+Agents with the same access, held controls, goals and origin produce the same rows and are shown as one group.
+
+| Key | Agent | Class | Access | Members (starting location) | Holds | Goals | Motivation | Capability | Origin |
+|---|---|---|---|---|---|---|---|---|---|
+| T1 | Insider with access to container: currencyservice (x4) | authorized_internal | insider | container: currencyservice, container: loadgenerator, repository: microservices-demo, container: paymentservice | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | tamper with the workload's processing | - | - | inferred |
+| T2 | Compromised external service | third_party_dependency | third_party | outside all boundaries | - | return malicious responses; harvest data sent to it | - | - | inferred |
+| T3 | Insider with access to container: shippingservice (x6) | authorized_internal | insider | container: shippingservice, container: adservice, container: checkoutservice, container: emailservice, container: frontend, container: recommendationservice | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | tamper with the workload's processing; abuse its outbound access | - | - | inferred |
+| T4 | Workload inside the deployment calling HTTP client endpoints (x2) | unauthorized_internal | insider | outside all boundaries, outside all boundaries | - | call internal services directly | - | - | inferred |
+| T5 | Anonymous HTTP caller | unauthorized_external | anonymous | outside all boundaries | - | reach data or functions without authenticating | - | - | inferred |
+| T6 | Insider with access to container: shoppingassistantservice (x2) | authorized_internal | insider | container: shoppingassistantservice, container: productcatalogservice | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; tamper with the workload's processing; abuse its outbound access | - | - | inferred |
+| T7 | Insider with access to container: cartservice | authorized_internal | insider | container: cartservice | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets; tamper with the workload's processing | - | - | inferred |
 
 ## Assets
 
-| Asset | Kind | Data classes | Held by | Processed by |
-|---|---|---|---|---|
-| Secret ALLOYDB_SECRET_NAME | credential | secret | catalog_loader | catalog_loader |
-| Secret SPANNER_CONNECTION_STRING | credential | secret | cartservice | cartservice |
+| Key | Asset | Kind | Data classes | Held by | Processed by |
+|---|---|---|---|---|---|
+| A1 | Secret SPANNER_CONNECTION_STRING | credential | secret | cartservice | cartservice |

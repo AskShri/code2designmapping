@@ -1,17 +1,16 @@
-%% L1 - hackathon-starter
+%% L1 component view - hackathon-starter
 flowchart LR
-  subgraph bnd_wsjnfagnyn["repository: hackathon-starter"]
-    proc_3pfwtt2b6n(["hackathon-starter (+91)"])
-    proc_psrnophxn5(["controllers (+5)"])
-    proc_ysryg7dlrl(["models (+1)"])
-    proc_zck3oit7c2(["config (+3)"])
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: hackathon-starter"]
+    proc_jkg2ya3k5r(["config (+3)"])
+    proc_k7jjr4apeq(["controllers (+5)"])
+    proc_qfrmhnntgt(["hackathon-starter (+102)"])
+    proc_vuh7v5mtzn(["models (+1)"])
   end
-  ext_2x56m65xpx["Google Sheets API"]
-  ext_bk3ogn32rp["www.alphavantage.co"]
+  ext_gwedqcokmf["api.tumblr.com"]
   ext_l2biskukaq["SMTP mail relay"]
   ext_miziwfdicw["Unresolved HTTP target"]
   ext_nggth6fowo["Groq API"]
-  ext_nswlxsx7xw["Twilio API"]
   ext_oxze3tquf6["discord.com"]
   ext_pbm532avbp["api.twitch.tv"]
   ext_pja6bq4qbq["graph.microsoft.com"]
@@ -20,58 +19,62 @@ flowchart LR
   ext_sga4qktkap["HTTP client"]
   ext_si4fnyazwf["Facebook identity provider"]
   ext_slqdx4hifp["Stripe API"]
-  ext_summary["other external services (+9)"]
+  ext_summary["other external services (+14)"]
   ext_tq5xvm2pwe["GitHub API"]
   ext_u6x5oiec77["pubchem.ncbi.nlm.nih.gov"]
   ext_uuhu7borqt["api.sandbox.paypal.com"]
+  ext_xni44h6o4c["api.nytimes.com"]
+  ext_ynjx7s3xky["en.wikipedia.org"]
   ext_yydkmj7yh6["Hugging Face Inference API"]
   store_3ufptbo5k3[("MongoDB (collection unresolved)")]
   store_x3kis6s6op[("MongoDB: User")]
-  %% 2 lower-weight edges omitted (edge budget 40)
-  ext_sga4qktkap -->|"http<br/>http: request fields (getGiphy)<br/>http: request fields (getWikipedia)<br/>..."| proc_3pfwtt2b6n
-  proc_3pfwtt2b6n -->|"https"| ext_2x56m65xpx
-  proc_3pfwtt2b6n -->|"https"| ext_bk3ogn32rp
-  proc_3pfwtt2b6n -->|"smtp<br/>smtp: from request fields (postForgot) (pii)<br/>smtp: from request fields (postLogin) (credential,pii)<br/>..."| ext_l2biskukaq
-  proc_3pfwtt2b6n -->|"unknown"| ext_miziwfdicw
-  proc_3pfwtt2b6n -->|"https"| ext_nggth6fowo
-  proc_3pfwtt2b6n -->|"https"| ext_nswlxsx7xw
-  proc_3pfwtt2b6n -->|"https"| ext_q7bc76pjhv
-  proc_3pfwtt2b6n -->|"https: from request fields (postStripe) (credential,pii)"| ext_slqdx4hifp
-  proc_3pfwtt2b6n -->|"https"| ext_summary
-  proc_3pfwtt2b6n -->|"https"| ext_u6x5oiec77
-  proc_3pfwtt2b6n -->|"https"| ext_uuhu7borqt
-  proc_3pfwtt2b6n -->|"in_process"| proc_psrnophxn5
-  proc_3pfwtt2b6n -->|"in_process"| proc_zck3oit7c2
-  proc_3pfwtt2b6n -->|"mongo"| store_3ufptbo5k3
-  proc_3pfwtt2b6n -->|"mongo<br/>mongo: from request fields (postForgot) (pii)<br/>mongo: from request fields (postLogin) (credential,pii)<br/>..."| store_x3kis6s6op
-  proc_psrnophxn5 -->|"https"| ext_2x56m65xpx
-  proc_psrnophxn5 -->|"https"| ext_bk3ogn32rp
-  proc_psrnophxn5 -->|"smtp: from request fields (postContact) (pii)<br/>smtp: from request fields (postSignup) (credential,pii)"| ext_l2biskukaq
-  proc_psrnophxn5 -->|"unknown<br/>unknown: from request fields (postContact) (pii)"| ext_miziwfdicw
-  proc_psrnophxn5 -->|"https"| ext_nggth6fowo
-  proc_psrnophxn5 -->|"https"| ext_pbm532avbp
-  proc_psrnophxn5 -->|"https"| ext_q7bc76pjhv
-  proc_psrnophxn5 -->|"https"| ext_summary
-  proc_psrnophxn5 -.->|"https"| ext_tq5xvm2pwe
-  proc_psrnophxn5 -->|"https"| ext_uuhu7borqt
-  proc_psrnophxn5 -->|"https"| ext_yydkmj7yh6
-  proc_psrnophxn5 -->|"in_process"| proc_zck3oit7c2
-  proc_psrnophxn5 -->|"mongo: from request fields (postSignup) (credential,pii)"| store_x3kis6s6op
-  proc_zck3oit7c2 -->|"smtp: from request fields (postContact) (+4) (credent..."| ext_l2biskukaq
-  proc_zck3oit7c2 -->|"unknown"| ext_miziwfdicw
-  proc_zck3oit7c2 -->|"https"| ext_oxze3tquf6
-  proc_zck3oit7c2 -->|"https"| ext_pja6bq4qbq
-  proc_zck3oit7c2 -->|"http"| ext_qaajlcnhsd
-  proc_zck3oit7c2 -.->|"https"| ext_si4fnyazwf
-  proc_zck3oit7c2 -->|"https"| ext_summary
-  proc_zck3oit7c2 -->|"in_process"| proc_ysryg7dlrl
-  proc_zck3oit7c2 -->|"mongo"| store_x3kis6s6op
-  store_3ufptbo5k3 -->|"mongo"| proc_psrnophxn5
-  store_x3kis6s6op -->|"mongo: MongoDB: User record (credential,pii)"| proc_3pfwtt2b6n
-  style bnd_wsjnfagnyn stroke-dasharray: 8 4,fill:none
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields<br/>http: request fields (getGiphy)<br/>..."| proc_qfrmhnntgt
+  proc_jkg2ya3k5r -->|"⟨TLS auth:?⟩ https"| ext_gwedqcokmf
+  proc_jkg2ya3k5r -->|"⟨TLS? auth:credentials⟩ smtp"| ext_l2biskukaq
+  proc_jkg2ya3k5r -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_jkg2ya3k5r -->|"⟨TLS auth:?⟩ https"| ext_oxze3tquf6
+  proc_jkg2ya3k5r -->|"⟨TLS auth:?⟩ https"| ext_pja6bq4qbq
+  proc_jkg2ya3k5r -->|"⟨plaintext auth:?⟩ http"| ext_qaajlcnhsd
+  proc_jkg2ya3k5r -.->|"⟨TLS auth:credentials⟩ https"| ext_si4fnyazwf
+  proc_jkg2ya3k5r -->|"⟨TLS auth:?⟩ https"| ext_summary
+  proc_jkg2ya3k5r -->|"⟨TLS? auth:?⟩ mongo"| store_x3kis6s6op
+  proc_k7jjr4apeq -->|"⟨TLS? auth:?⟩ smtp: from request fields (postContact) (pii)<br/>smtp: from request fields (postSignup) (pii)"| ext_l2biskukaq
+  proc_k7jjr4apeq -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_k7jjr4apeq -->|"⟨TLS auth:credentials⟩ https"| ext_nggth6fowo
+  proc_k7jjr4apeq -->|"⟨TLS auth:?⟩ https"| ext_pbm532avbp
+  proc_k7jjr4apeq -->|"⟨TLS auth:?⟩ https"| ext_summary
+  proc_k7jjr4apeq -.->|"⟨TLS auth:credentials⟩ https"| ext_tq5xvm2pwe
+  proc_k7jjr4apeq -->|"⟨TLS auth:?⟩ https"| ext_uuhu7borqt
+  proc_k7jjr4apeq -->|"⟨TLS auth:?⟩ https"| ext_ynjx7s3xky
+  proc_k7jjr4apeq -->|"⟨TLS auth:credentials⟩ https"| ext_yydkmj7yh6
+  proc_k7jjr4apeq -->|"call"| proc_jkg2ya3k5r
+  proc_qfrmhnntgt -->|"⟨TLS auth:?⟩ https"| ext_gwedqcokmf
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ smtp<br/>smtp: from request fields (postForgot) (pii)<br/>smtp: from request fields (postLogin) (pii)"| ext_l2biskukaq
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_qfrmhnntgt -->|"⟨TLS auth:credentials⟩ https"| ext_nggth6fowo
+  proc_qfrmhnntgt -->|"⟨TLS auth:credentials⟩ https"| ext_q7bc76pjhv
+  proc_qfrmhnntgt -->|"⟨TLS auth:credentials⟩ https: from request fields (postStripe) (financial,pii)"| ext_slqdx4hifp
+  proc_qfrmhnntgt -->|"⟨TLS auth:?⟩ https"| ext_summary
+  proc_qfrmhnntgt -->|"⟨TLS auth:?⟩ https"| ext_u6x5oiec77
+  proc_qfrmhnntgt -->|"⟨TLS auth:?⟩ https"| ext_uuhu7borqt
+  proc_qfrmhnntgt -->|"⟨TLS auth:?⟩ https"| ext_xni44h6o4c
+  proc_qfrmhnntgt -->|"call"| proc_jkg2ya3k5r
+  proc_qfrmhnntgt -->|"call"| proc_k7jjr4apeq
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ mongo"| store_3ufptbo5k3
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ mongo<br/>mongo: from request fields (postForgot) (pii)<br/>mongo: from request fields (postLogin) (credential,pii)<br/>..."| store_x3kis6s6op
+  store_3ufptbo5k3 -->|"⟨TLS? auth:?⟩ mongo"| proc_k7jjr4apeq
+  store_3ufptbo5k3 -->|"⟨TLS? auth:?⟩ mongo"| proc_qfrmhnntgt
+  store_3ufptbo5k3 -->|"⟨TLS? auth:?⟩ mongo"| proc_vuh7v5mtzn
+  store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_jkg2ya3k5r
+  store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_qfrmhnntgt
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])
     lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_f["dashed arrow: inferred flow"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
   end
   style legend stroke-dasharray: 8 4,fill:none

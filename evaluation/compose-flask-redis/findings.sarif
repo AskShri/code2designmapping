@@ -7,6 +7,7 @@
         "driver": {
           "name": "code2design",
           "version": "0.5.2",
+          "semanticVersion": "0.5.2",
           "informationUri": "https://github.com/AskShri/code2designmapping",
           "rules": [
             {
@@ -14,6 +15,13 @@
               "name": "DebugModeEnabled",
               "shortDescription": {
                 "text": "Debug mode enabled on the application server"
+              },
+              "fullDescription": {
+                "text": "The application server runs in debug mode, which can expose stack traces, configuration and an interactive console."
+              },
+              "help": {
+                "text": "The application server runs in debug mode, which can expose stack traces, configuration and an interactive console.\n\nRemediation: Disable debug mode outside development and drive it from configuration that defaults to off.\n\nCWE-489: https://cwe.mitre.org/data/definitions/489.html",
+                "markdown": "The application server runs in debug mode, which can expose stack traces, configuration and an interactive console.\n\n**Remediation.** Disable debug mode outside development and drive it from configuration that defaults to off.\n\n[CWE-489](https://cwe.mitre.org/data/definitions/489.html)"
               },
               "helpUri": "https://cwe.mitre.org/data/definitions/489.html",
               "defaultConfiguration": {
@@ -23,73 +31,62 @@
                 "tags": [
                   "security",
                   "CWE-489",
+                  "external/cwe/cwe-489",
                   "STRIDE:IE"
                 ],
+                "precision": "high",
                 "security-severity": "5.0"
-              }
-            },
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "489",
+                    "index": 0,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            }
+          ],
+          "supportedTaxonomies": [
             {
-              "id": "c2d/unauthenticated_entry_point",
-              "name": "UnauthenticatedEntryPoint",
-              "shortDescription": {
-                "text": "Entry point without a detected authentication control (review)"
-              },
-              "helpUri": "https://cwe.mitre.org/data/definitions/306.html",
-              "defaultConfiguration": {
-                "level": "note"
-              },
-              "properties": {
-                "tags": [
-                  "security",
-                  "CWE-306",
-                  "STRIDE:SE"
-                ],
-                "security-severity": "1.0"
-              }
+              "name": "CWE",
+              "index": 0
             }
           ]
         }
       },
       "originalUriBaseIds": {
         "SRCROOT": {
-          "uri": "file:///"
+          "description": {
+            "text": "Root of the repository checkout"
+          }
         }
       },
-      "results": [
+      "taxonomies": [
         {
-          "ruleId": "c2d/unauthenticated_entry_point",
-          "ruleIndex": 1,
-          "level": "note",
-          "message": {
-            "text": "no authentication control detected on GET / (CWE-306). Applies to: GET /."
+          "name": "CWE",
+          "organization": "MITRE",
+          "informationUri": "https://cwe.mitre.org/",
+          "shortDescription": {
+            "text": "Common Weakness Enumeration"
           },
-          "locations": [
+          "taxa": [
             {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "app.py",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 7,
-                  "endLine": 8
-                }
-              }
+              "id": "489",
+              "name": "Debug mode enabled on the application server",
+              "helpUri": "https://cwe.mitre.org/data/definitions/489.html"
             }
-          ],
-          "partialFingerprints": {
-            "c2dWeaknessId": "wk:brjex7mmr2"
-          },
-          "properties": {
-            "dfdElements": [
-              "ep:ihu4cujw3c"
-            ],
-            "stride": [
-              "S",
-              "E"
-            ]
-          }
-        },
+          ]
+        }
+      ],
+      "results": [
         {
           "ruleId": "c2d/debug_mode_enabled",
           "ruleIndex": 0,
@@ -101,7 +98,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "app.py",
+                  "uri": "flask-redis/app.py",
                   "uriBaseId": "SRCROOT"
                 },
                 "region": {
@@ -112,16 +109,26 @@
             }
           ],
           "partialFingerprints": {
-            "c2dWeaknessId": "wk:zetf6lwwmt"
+            "primaryLocationLineHash": "f1f0c65e32953e45:1",
+            "c2dWeaknessId/v1": "wk:zetf6lwwmt"
           },
           "properties": {
             "dfdElements": [
-              "proc:i2fxwodvr3"
+              "proc:qfrmhnntgt"
             ],
             "stride": [
               "I",
               "E"
             ]
+          }
+        }
+      ],
+      "versionControlProvenance": [
+        {
+          "repositoryUri": "https://github.com/docker/awesome-compose",
+          "revisionId": "30f4b7f6a6c3b0c0ecf4d4efb0de203c48d11562",
+          "mappedTo": {
+            "uriBaseId": "SRCROOT"
           }
         }
       ]

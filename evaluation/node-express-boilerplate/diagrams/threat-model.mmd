@@ -1,0 +1,60 @@
+%% Threat model - node-express-boilerplate
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_wbcaoy3p2d["network: node-network"]
+    subgraph bnd_3bw6z3ysco["container: mongodb"]
+      store_x3kis6s6op[("MongoDB: User · A1 PII, A2 Credential")]
+      store_yc7brpyrnt[("MongoDB: Token · A2 Credential")]
+    end
+    subgraph bnd_4tjp4yui4o["container: node-app"]
+      proc_psabszb6gc(["services (+4)"])
+      proc_pynyo2p73x(["routes (+13)"])
+      proc_u6cwarejdb(["config (+1)"])
+    end
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  ext_l2biskukaq["SMTP mail relay"]
+  agent_T1>"T1 Compromised external service - third party dependency"]
+  style agent_T1 stroke-dasharray: 5 5
+  agent_T2>"T2 Anonymous HTTP caller - unauthorized external"]
+  style agent_T2 stroke-dasharray: 5 5
+  agent_T3>"T3 Insider with access to container: node-app (x2) - authorized internal"]
+  style agent_T3 stroke-dasharray: 5 5
+  agent_T4>"T4 Authenticated HTTP caller - authorized external"]
+  style agent_T4 stroke-dasharray: 5 5
+  controls_key["Blocking controls: C1 auth (authn, 5 entry points), C2 auth (authn, 1 entry points)"]
+  style controls_key fill:none,stroke-dasharray: 3 3
+  ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨C2 authn⟩ ⟨TLS? auth:none⟩ http<br/>http: createUser.body (credential,pii)<br/>http: deleteUser.params<br/>..."| proc_pynyo2p73x
+  proc_psabszb6gc -->|"⟨TLS? auth:?⟩ smtp: from request fields (forgotPassword) (pii)"| ext_l2biskukaq
+  proc_psabszb6gc -->|"⟨TLS? auth:?⟩ mongo: from createUser.body (+3) (credential,pii)"| store_x3kis6s6op
+  proc_psabszb6gc -->|"⟨TLS? auth:?⟩ mongo<br/>mongo: from request fields (logout) (+3) (credential)"| store_yc7brpyrnt
+  proc_pynyo2p73x -->|"call"| proc_psabszb6gc
+  store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_psabszb6gc
+  store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_u6cwarejdb
+  store_yc7brpyrnt -->|"⟨TLS? auth:?⟩ mongo: MongoDB: Token record (credential)"| proc_psabszb6gc
+  agent_T1 -.->|"missing control: A1"| ext_l2biskukaq
+  agent_T2 -.->|"missing control: A1,A2"| ext_sga4qktkap
+  agent_T3 -.->|"missing control: A1,A2"| proc_psabszb6gc
+  agent_T3 -.->|"missing control: A1,A2"| proc_pynyo2p73x
+  agent_T3 -.->|"missing control: A1,A2"| proc_u6cwarejdb
+  agent_T4 -.->|"missing control: A1,A2"| ext_sga4qktkap
+  linkStyle 8,9,10,11,12,13 stroke-width:4px
+  style bnd_3bw6z3ysco stroke-dasharray: 8 4,fill:none
+  style bnd_4tjp4yui4o stroke-dasharray: 8 4,fill:none
+  style bnd_wbcaoy3p2d stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_k["thick line: see its label"]
+    lg_n["(+N): N elements collapsed into this one"]
+    lg_a>"Threat agent group (dashed: inferred)"]
+    lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]
+    lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

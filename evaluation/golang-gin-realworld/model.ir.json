@@ -1,5 +1,5 @@
 {
-  "version": "0.2",
+  "version": "0.3",
   "provenance": {
     "tool_version": "0.5.2",
     "commit": "a41289b2a4951e7cc09066f86742a27f85121c9b",
@@ -26,77 +26,60 @@
       "users/middlewares.go": "sha256:55340ac92796c52d12ebb45bf8cdde1050aba7488fcf7ac3d322d57f2fd897b4",
       "users/models.go": "sha256:8f048e71d637bef249c1a74ca88b6de94a4acb69513512654be910be448b1455",
       "users/routers.go": "sha256:449def8fc97b66fab8113e1bc684b88d1c0c3627a3bee0982e0a131deabd391d"
-    }
+    },
+    "path_prefix": "",
+    "repository_url": "https://github.com/gothinkster/golang-gin-realworld-example-app"
   },
   "processes": [
     {
-      "id": "proc:25wupg7vzc",
+      "id": "proc:2n7bz4zgns",
       "identity": [
         "process",
         "handler",
-        "golang-gin-realworld",
-        "PUT /api/articles/{slug}"
+        ".",
+        "fn",
+        "articles/routers.go",
+        "ArticleDelete"
       ],
       "origin": "observed",
-      "name": "PUT /api/articles/{slug} handler",
+      "name": "DELETE /api/articles/{slug} handler",
       "level": 2,
       "module": "articles/routers.go",
       "evidence": [
         {
           "path": "articles/routers.go",
-          "start_line": 18,
-          "end_line": 18,
+          "start_line": 20,
+          "end_line": 20,
           "detector": "go@0.5",
-          "content_hash": "sha256:2f7a4b719729658200578748ec776f9bcfdb2b7aee9714f8790a5722393ce835"
+          "content_hash": "sha256:b875abda790116e8c91115021dada9332c5592ceb16f9053e16d441dfafa1f68"
         }
       ],
-      "parent": "proc:2xkv2bej2e"
+      "parent": "proc:vymxnij242"
     },
     {
-      "id": "proc:2kk6rjmjyy",
+      "id": "proc:2yqtn6nv32",
       "identity": [
         "process",
         "handler",
-        "golang-gin-realworld",
-        "PUT /api/user"
+        ".",
+        "fn",
+        "users/routers.go",
+        "UsersLogin"
       ],
       "origin": "observed",
-      "name": "PUT /api/user handler",
+      "name": "POST /api/users/login handler",
       "level": 2,
       "module": "users/routers.go",
       "evidence": [
         {
           "path": "users/routers.go",
-          "start_line": 21,
-          "end_line": 21,
+          "start_line": 15,
+          "end_line": 15,
           "detector": "go@0.5",
-          "content_hash": "sha256:fdf0bf80cf84f6290a37d73216ac941e8b8215cbf1b8f04cb68c4daf643466f8"
+          "content_hash": "sha256:8e8ca98ea517fa373cc539a06c52c32383f03377ee3d04839a5e3104ab82c34a"
         }
       ],
-      "parent": "proc:rfrkaynqwq"
-    },
-    {
-      "id": "proc:2xkv2bej2e",
-      "identity": [
-        "process",
-        "L1",
-        "articles",
-        "articles"
-      ],
-      "origin": "observed",
-      "name": "articles",
-      "level": 1,
-      "module": "articles",
-      "evidence": [
-        {
-          "path": "articles/doc.go",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
-        }
-      ],
-      "parent": "proc:ughkqgqdbf"
+      "parent": "proc:6wikaq5r2c"
     },
     {
       "id": "proc:3dfhhpmn7b",
@@ -118,199 +101,89 @@
           "content_hash": "sha256:8c4c84501343a08885b94596322c180ca8fae8794dc5d7316113e45f31bac410"
         }
       ],
-      "parent": "proc:rfrkaynqwq"
+      "parent": "proc:6wikaq5r2c"
     },
     {
-      "id": "proc:5fibf2izty",
+      "id": "proc:6wikaq5r2c",
+      "identity": [
+        "process",
+        "L1",
+        "users"
+      ],
+      "origin": "observed",
+      "name": "users",
+      "level": 1,
+      "module": "users",
+      "evidence": [
+        {
+          "path": "users/doc.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:7okzlwdscp",
       "identity": [
         "process",
         "handler",
-        "golang-gin-realworld",
-        "GET /api/articles/{slug}"
+        ".",
+        "fn",
+        "articles/routers.go",
+        "ArticleFavorite"
       ],
       "origin": "observed",
-      "name": "GET /api/articles/{slug} handler",
+      "name": "POST /api/articles/{slug}/favorite handler",
       "level": 2,
       "module": "articles/routers.go",
       "evidence": [
         {
           "path": "articles/routers.go",
-          "start_line": 30,
-          "end_line": 30,
+          "start_line": 21,
+          "end_line": 21,
           "detector": "go@0.5",
-          "content_hash": "sha256:d485faba62323c2e6a9c3a96518372e81e255531f738a9daef94ad7781c720eb"
+          "content_hash": "sha256:228f7ee6ae7db7e9f975378b449e39ca03bca854a370fe5390a07240e98b1115"
         }
       ],
-      "parent": "proc:2xkv2bej2e"
+      "parent": "proc:vymxnij242"
     },
     {
-      "id": "proc:7erakdlmvd",
+      "id": "proc:a5ceoym3ks",
       "identity": [
         "process",
         "handler",
-        "golang-gin-realworld",
-        "POST /api/profiles/{username}/follow"
+        ".",
+        "fn",
+        "users/routers.go",
+        "ProfileRetrieve"
       ],
       "origin": "observed",
-      "name": "POST /api/profiles/{username}/follow handler",
+      "name": "GET /api/profiles/{username} handler",
       "level": 2,
       "module": "users/routers.go",
       "evidence": [
         {
           "path": "users/routers.go",
-          "start_line": 30,
-          "end_line": 30,
+          "start_line": 26,
+          "end_line": 26,
           "detector": "go@0.5",
-          "content_hash": "sha256:04a23781ec4aca313ecd75c46ceb25552b40807478559c38e29672765a4d9558"
+          "content_hash": "sha256:f08372886c3b9ca804828f833cd38c78f2710b3916ae5d5d829a1aab189046f7"
         }
       ],
-      "parent": "proc:rfrkaynqwq"
+      "parent": "proc:6wikaq5r2c"
     },
     {
-      "id": "proc:7uangyiib4",
+      "id": "proc:aqvuumy7eu",
       "identity": [
         "process",
         "handler",
-        "golang-gin-realworld",
-        "POST /api/articles/{slug}/comments"
-      ],
-      "origin": "observed",
-      "name": "POST /api/articles/{slug}/comments handler",
-      "level": 2,
-      "module": "articles/routers.go",
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 23,
-          "end_line": 23,
-          "detector": "go@0.5",
-          "content_hash": "sha256:be74e1f8049b4fa729307b788749561ea202e4289381db4579009e7f5d5876d1"
-        }
-      ],
-      "parent": "proc:2xkv2bej2e"
-    },
-    {
-      "id": "proc:adau6mcjkh",
-      "identity": [
-        "process",
-        "handler",
-        "golang-gin-realworld",
-        "GET /api/tags"
-      ],
-      "origin": "observed",
-      "name": "GET /api/tags handler",
-      "level": 2,
-      "module": "articles/routers.go",
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 35,
-          "end_line": 35,
-          "detector": "go@0.5",
-          "content_hash": "sha256:33edbbc4bf6f3f07b8acbb5a2274309a15d7570dfd4adb2a15ed518993a15214"
-        }
-      ],
-      "parent": "proc:2xkv2bej2e"
-    },
-    {
-      "id": "proc:asas7uqabc",
-      "identity": [
-        "process",
-        "handler",
-        "golang-gin-realworld",
-        "DELETE /api/articles/{slug}/comments/{id}"
-      ],
-      "origin": "observed",
-      "name": "DELETE /api/articles/{slug}/comments/{id} handler",
-      "level": 2,
-      "module": "articles/routers.go",
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 24,
-          "end_line": 24,
-          "detector": "go@0.5",
-          "content_hash": "sha256:af50c09d7150088956e473677134f97058fe936d83f6382af0eed3356f4b7ca7"
-        }
-      ],
-      "parent": "proc:2xkv2bej2e"
-    },
-    {
-      "id": "proc:aypqrlhjxw",
-      "identity": [
-        "process",
-        "handler",
-        "golang-gin-realworld",
-        "POST /api/users"
-      ],
-      "origin": "observed",
-      "name": "POST /api/users handler",
-      "level": 2,
-      "module": "users/routers.go",
-      "evidence": [
-        {
-          "path": "users/routers.go",
-          "start_line": 13,
-          "end_line": 13,
-          "detector": "go@0.5",
-          "content_hash": "sha256:1c4fca9d6bae59266d53fe48c7eefadda5da596b71f2367d0fa9e067e4a07f13"
-        }
-      ],
-      "parent": "proc:rfrkaynqwq"
-    },
-    {
-      "id": "proc:bk4dy4rjts",
-      "identity": [
-        "process",
-        "handler",
-        "golang-gin-realworld",
-        "DELETE /api/articles/{slug}/favorite"
-      ],
-      "origin": "observed",
-      "name": "DELETE /api/articles/{slug}/favorite handler",
-      "level": 2,
-      "module": "articles/routers.go",
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 22,
-          "end_line": 22,
-          "detector": "go@0.5",
-          "content_hash": "sha256:c03c961e5681314879d514f6619902d3fd65cc53f9877f1c5de34612bd96f14d"
-        }
-      ],
-      "parent": "proc:2xkv2bej2e"
-    },
-    {
-      "id": "proc:bm46nln6rq",
-      "identity": [
-        "process",
-        "handler",
-        "golang-gin-realworld",
-        "GET /api/user"
-      ],
-      "origin": "observed",
-      "name": "GET /api/user handler",
-      "level": 2,
-      "module": "users/routers.go",
-      "evidence": [
-        {
-          "path": "users/routers.go",
-          "start_line": 19,
-          "end_line": 19,
-          "detector": "go@0.5",
-          "content_hash": "sha256:95ee8c5f949680f4ea3ae77216244b90d94c1cc1ac1d15620e741f3991983b3e"
-        }
-      ],
-      "parent": "proc:rfrkaynqwq"
-    },
-    {
-      "id": "proc:cpbe6hrtwt",
-      "identity": [
-        "process",
-        "handler",
-        "golang-gin-realworld",
-        "GET /api/articles"
+        ".",
+        "fn",
+        "articles/routers.go",
+        "ArticleList"
       ],
       "origin": "observed",
       "name": "GET /api/articles handler",
@@ -325,76 +198,82 @@
           "content_hash": "sha256:af2279c53d99f5d1ebe8c87f30d05525ea34e51233be064a30cfde81235864a0"
         }
       ],
-      "parent": "proc:2xkv2bej2e"
+      "parent": "proc:vymxnij242"
     },
     {
-      "id": "proc:didw4s4eis",
+      "id": "proc:aybiz3atpu",
       "identity": [
         "process",
         "handler",
-        "golang-gin-realworld",
-        "GET /api/articles/{slug}/comments"
+        ".",
+        "fn",
+        "articles/routers.go",
+        "TagList"
       ],
       "origin": "observed",
-      "name": "GET /api/articles/{slug}/comments handler",
+      "name": "GET /api/tags handler",
       "level": 2,
       "module": "articles/routers.go",
       "evidence": [
         {
           "path": "articles/routers.go",
-          "start_line": 31,
-          "end_line": 31,
+          "start_line": 35,
+          "end_line": 35,
           "detector": "go@0.5",
-          "content_hash": "sha256:59a503cc63ddc269362304e5b9d29c8bff817063f4cee07de491df6b3e5bb5eb"
+          "content_hash": "sha256:33edbbc4bf6f3f07b8acbb5a2274309a15d7570dfd4adb2a15ed518993a15214"
         }
       ],
-      "parent": "proc:2xkv2bej2e"
+      "parent": "proc:vymxnij242"
     },
     {
-      "id": "proc:ea27boao5a",
-      "identity": [
-        "process",
-        "L1",
-        "common",
-        "common"
-      ],
-      "origin": "observed",
-      "name": "common",
-      "level": 1,
-      "module": "common",
-      "evidence": [
-        {
-          "path": "common/database.go",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:4acf02e60bc3b223de7ffdf48babacb31a05d2109018540e6df7a43846a8cd19"
-        }
-      ],
-      "parent": "proc:ughkqgqdbf"
-    },
-    {
-      "id": "proc:g4bpx6hkiz",
+      "id": "proc:bpwpapi4pi",
       "identity": [
         "process",
         "handler",
-        "golang-gin-realworld",
-        "DELETE /api/profiles/{username}/follow"
+        ".",
+        "fn",
+        "users/routers.go",
+        "UserUpdate"
       ],
       "origin": "observed",
-      "name": "DELETE /api/profiles/{username}/follow handler",
+      "name": "PUT /api/user handler",
       "level": 2,
       "module": "users/routers.go",
       "evidence": [
         {
           "path": "users/routers.go",
-          "start_line": 31,
-          "end_line": 31,
+          "start_line": 21,
+          "end_line": 21,
           "detector": "go@0.5",
-          "content_hash": "sha256:eb7e7119001c2b47d1f3ef71fc68f428908d6d76b2391ae67df134317987f98d"
+          "content_hash": "sha256:fdf0bf80cf84f6290a37d73216ac941e8b8215cbf1b8f04cb68c4daf643466f8"
         }
       ],
-      "parent": "proc:rfrkaynqwq"
+      "parent": "proc:6wikaq5r2c"
+    },
+    {
+      "id": "proc:chksrepeu6",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "articles/routers.go",
+        "ArticleFeed"
+      ],
+      "origin": "observed",
+      "name": "GET /api/articles/feed handler",
+      "level": 2,
+      "module": "articles/routers.go",
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6e0a7d6dbc1dc138e624cec115eb4f046ab135088ba2a716adeb13c5e18f75f4"
+        }
+      ],
+      "parent": "proc:vymxnij242"
     },
     {
       "id": "proc:hmg6lls77t",
@@ -416,30 +295,29 @@
           "content_hash": "sha256:8c4c84501343a08885b94596322c180ca8fae8794dc5d7316113e45f31bac410"
         }
       ],
-      "parent": "proc:rfrkaynqwq"
+      "parent": "proc:6wikaq5r2c"
     },
     {
-      "id": "proc:ishmbv7w5w",
+      "id": "proc:ixvpyymfs6",
       "identity": [
         "process",
-        "handler",
-        "golang-gin-realworld",
-        "POST /api/users/login"
+        "L1",
+        "common"
       ],
       "origin": "observed",
-      "name": "POST /api/users/login handler",
-      "level": 2,
-      "module": "users/routers.go",
+      "name": "common",
+      "level": 1,
+      "module": "common",
       "evidence": [
         {
-          "path": "users/routers.go",
-          "start_line": 15,
-          "end_line": 15,
-          "detector": "go@0.5",
-          "content_hash": "sha256:8e8ca98ea517fa373cc539a06c52c32383f03377ee3d04839a5e3104ab82c34a"
+          "path": "common/database.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:4acf02e60bc3b223de7ffdf48babacb31a05d2109018540e6df7a43846a8cd19"
         }
       ],
-      "parent": "proc:rfrkaynqwq"
+      "parent": "proc:x2wt4ta5i7"
     },
     {
       "id": "proc:k4l4axmopg",
@@ -461,38 +339,114 @@
           "content_hash": "sha256:ace58d29999e71e366c8c985ce71cbe9bf37f19a6eb96221e2f167f0772234d7"
         }
       ],
-      "parent": "proc:2xkv2bej2e"
+      "parent": "proc:vymxnij242"
     },
     {
-      "id": "proc:qkk3jietyv",
+      "id": "proc:m6x4lthgvl",
       "identity": [
         "process",
         "handler",
-        "golang-gin-realworld",
-        "DELETE /api/articles/{slug}"
+        ".",
+        "fn",
+        "users/routers.go",
+        "ProfileFollow"
       ],
       "origin": "observed",
-      "name": "DELETE /api/articles/{slug} handler",
+      "name": "POST /api/profiles/{username}/follow handler",
+      "level": 2,
+      "module": "users/routers.go",
+      "evidence": [
+        {
+          "path": "users/routers.go",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "go@0.5",
+          "content_hash": "sha256:04a23781ec4aca313ecd75c46ceb25552b40807478559c38e29672765a4d9558"
+        }
+      ],
+      "parent": "proc:6wikaq5r2c"
+    },
+    {
+      "id": "proc:p4bb3jb5ao",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "users/routers.go",
+        "ProfileUnfollow"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/profiles/{username}/follow handler",
+      "level": 2,
+      "module": "users/routers.go",
+      "evidence": [
+        {
+          "path": "users/routers.go",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "go@0.5",
+          "content_hash": "sha256:eb7e7119001c2b47d1f3ef71fc68f428908d6d76b2391ae67df134317987f98d"
+        }
+      ],
+      "parent": "proc:6wikaq5r2c"
+    },
+    {
+      "id": "proc:pyrzek7qq2",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "articles/routers.go",
+        "ArticleRetrieve"
+      ],
+      "origin": "observed",
+      "name": "GET /api/articles/{slug} handler",
       "level": 2,
       "module": "articles/routers.go",
       "evidence": [
         {
           "path": "articles/routers.go",
-          "start_line": 20,
-          "end_line": 20,
+          "start_line": 30,
+          "end_line": 30,
           "detector": "go@0.5",
-          "content_hash": "sha256:b875abda790116e8c91115021dada9332c5592ceb16f9053e16d441dfafa1f68"
+          "content_hash": "sha256:d485faba62323c2e6a9c3a96518372e81e255531f738a9daef94ad7781c720eb"
         }
       ],
-      "parent": "proc:2xkv2bej2e"
+      "parent": "proc:vymxnij242"
     },
     {
-      "id": "proc:qzumjsce4w",
+      "id": "proc:qc662swgew",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "articles/routers.go",
+        "ArticleUpdate"
+      ],
+      "origin": "observed",
+      "name": "PUT /api/articles/{slug} handler",
+      "level": 2,
+      "module": "articles/routers.go",
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "go@0.5",
+          "content_hash": "sha256:2f7a4b719729658200578748ec776f9bcfdb2b7aee9714f8790a5722393ce835"
+        }
+      ],
+      "parent": "proc:vymxnij242"
+    },
+    {
+      "id": "proc:qfrmhnntgt",
       "identity": [
         "process",
         "L1",
-        ".",
-        "golang-gin-realworld"
+        "."
       ],
       "origin": "observed",
       "name": "golang-gin-realworld",
@@ -507,60 +461,163 @@
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
-      "parent": "proc:ughkqgqdbf"
+      "parent": "proc:x2wt4ta5i7"
     },
     {
-      "id": "proc:rfrkaynqwq",
+      "id": "proc:r7tpluynwy",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "articles/routers.go",
+        "ArticleCommentList"
+      ],
+      "origin": "observed",
+      "name": "GET /api/articles/{slug}/comments handler",
+      "level": 2,
+      "module": "articles/routers.go",
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "go@0.5",
+          "content_hash": "sha256:59a503cc63ddc269362304e5b9d29c8bff817063f4cee07de491df6b3e5bb5eb"
+        }
+      ],
+      "parent": "proc:vymxnij242"
+    },
+    {
+      "id": "proc:spszvh56vd",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "users/routers.go",
+        "UsersRegistration"
+      ],
+      "origin": "observed",
+      "name": "POST /api/users handler",
+      "level": 2,
+      "module": "users/routers.go",
+      "evidence": [
+        {
+          "path": "users/routers.go",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "go@0.5",
+          "content_hash": "sha256:1c4fca9d6bae59266d53fe48c7eefadda5da596b71f2367d0fa9e067e4a07f13"
+        }
+      ],
+      "parent": "proc:6wikaq5r2c"
+    },
+    {
+      "id": "proc:tmlsbua5tq",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "articles/routers.go",
+        "ArticleCommentCreate"
+      ],
+      "origin": "observed",
+      "name": "POST /api/articles/{slug}/comments handler",
+      "level": 2,
+      "module": "articles/routers.go",
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 23,
+          "end_line": 23,
+          "detector": "go@0.5",
+          "content_hash": "sha256:be74e1f8049b4fa729307b788749561ea202e4289381db4579009e7f5d5876d1"
+        }
+      ],
+      "parent": "proc:vymxnij242"
+    },
+    {
+      "id": "proc:u6xqwdmq6v",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "articles/routers.go",
+        "ArticleCreate"
+      ],
+      "origin": "observed",
+      "name": "POST /api/articles handler",
+      "level": 2,
+      "module": "articles/routers.go",
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 16,
+          "end_line": 16,
+          "detector": "go@0.5",
+          "content_hash": "sha256:69dcb571cec3b7080d06eabcb0259ae3e10b798e7e8982e225b88a59a15bf406"
+        }
+      ],
+      "parent": "proc:vymxnij242"
+    },
+    {
+      "id": "proc:uioeajjzir",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "articles/routers.go",
+        "ArticleUnfavorite"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/articles/{slug}/favorite handler",
+      "level": 2,
+      "module": "articles/routers.go",
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "go@0.5",
+          "content_hash": "sha256:c03c961e5681314879d514f6619902d3fd65cc53f9877f1c5de34612bd96f14d"
+        }
+      ],
+      "parent": "proc:vymxnij242"
+    },
+    {
+      "id": "proc:vymxnij242",
       "identity": [
         "process",
         "L1",
-        "users",
-        "users"
+        "articles"
       ],
       "origin": "observed",
-      "name": "users",
+      "name": "articles",
       "level": 1,
-      "module": "users",
+      "module": "articles",
       "evidence": [
         {
-          "path": "users/doc.go",
+          "path": "articles/doc.go",
           "start_line": 1,
           "end_line": 1,
           "detector": "synth@0.5.2",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
-      "parent": "proc:ughkqgqdbf"
+      "parent": "proc:x2wt4ta5i7"
     },
     {
-      "id": "proc:somsvcjk2r",
+      "id": "proc:w5fnnsuwg2",
       "identity": [
         "process",
         "handler",
-        "golang-gin-realworld",
-        "GET /api/profiles/{username}"
-      ],
-      "origin": "observed",
-      "name": "GET /api/profiles/{username} handler",
-      "level": 2,
-      "module": "users/routers.go",
-      "evidence": [
-        {
-          "path": "users/routers.go",
-          "start_line": 26,
-          "end_line": 26,
-          "detector": "go@0.5",
-          "content_hash": "sha256:f08372886c3b9ca804828f833cd38c78f2710b3916ae5d5d829a1aab189046f7"
-        }
-      ],
-      "parent": "proc:rfrkaynqwq"
-    },
-    {
-      "id": "proc:tf6wqdimc7",
-      "identity": [
-        "process",
-        "handler",
-        "golang-gin-realworld",
+        ".",
+        "inline",
+        "hello.go",
         "GET /api/ping"
       ],
       "origin": "observed",
@@ -576,14 +633,38 @@
           "content_hash": "sha256:729c34e16d86b17ee7bebec351056c0f8a9ec16d698dba459061af0277070b7c"
         }
       ],
-      "parent": "proc:qzumjsce4w"
+      "parent": "proc:qfrmhnntgt"
     },
     {
-      "id": "proc:ughkqgqdbf",
+      "id": "proc:wig4jlxtku",
       "identity": [
         "process",
-        "L0",
-        "golang-gin-realworld"
+        "handler",
+        ".",
+        "fn",
+        "articles/routers.go",
+        "ArticleCommentDelete"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/articles/{slug}/comments/{id} handler",
+      "level": 2,
+      "module": "articles/routers.go",
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 24,
+          "end_line": 24,
+          "detector": "go@0.5",
+          "content_hash": "sha256:af50c09d7150088956e473677134f97058fe936d83f6382af0eed3356f4b7ca7"
+        }
+      ],
+      "parent": "proc:vymxnij242"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
       ],
       "origin": "observed",
       "name": "golang-gin-realworld",
@@ -600,73 +681,29 @@
       ]
     },
     {
-      "id": "proc:xqfxxji2g3",
+      "id": "proc:yz7v7j3spq",
       "identity": [
         "process",
         "handler",
-        "golang-gin-realworld",
-        "POST /api/articles"
+        ".",
+        "fn",
+        "users/routers.go",
+        "UserRetrieve"
       ],
       "origin": "observed",
-      "name": "POST /api/articles handler",
+      "name": "GET /api/user handler",
       "level": 2,
-      "module": "articles/routers.go",
+      "module": "users/routers.go",
       "evidence": [
         {
-          "path": "articles/routers.go",
-          "start_line": 16,
-          "end_line": 16,
+          "path": "users/routers.go",
+          "start_line": 19,
+          "end_line": 19,
           "detector": "go@0.5",
-          "content_hash": "sha256:69dcb571cec3b7080d06eabcb0259ae3e10b798e7e8982e225b88a59a15bf406"
+          "content_hash": "sha256:95ee8c5f949680f4ea3ae77216244b90d94c1cc1ac1d15620e741f3991983b3e"
         }
       ],
-      "parent": "proc:2xkv2bej2e"
-    },
-    {
-      "id": "proc:xuhzgdlylu",
-      "identity": [
-        "process",
-        "handler",
-        "golang-gin-realworld",
-        "GET /api/articles/feed"
-      ],
-      "origin": "observed",
-      "name": "GET /api/articles/feed handler",
-      "level": 2,
-      "module": "articles/routers.go",
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 15,
-          "end_line": 15,
-          "detector": "go@0.5",
-          "content_hash": "sha256:6e0a7d6dbc1dc138e624cec115eb4f046ab135088ba2a716adeb13c5e18f75f4"
-        }
-      ],
-      "parent": "proc:2xkv2bej2e"
-    },
-    {
-      "id": "proc:zzkjfem2rk",
-      "identity": [
-        "process",
-        "handler",
-        "golang-gin-realworld",
-        "POST /api/articles/{slug}/favorite"
-      ],
-      "origin": "observed",
-      "name": "POST /api/articles/{slug}/favorite handler",
-      "level": 2,
-      "module": "articles/routers.go",
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 21,
-          "end_line": 21,
-          "detector": "go@0.5",
-          "content_hash": "sha256:228f7ee6ae7db7e9f975378b449e39ca03bca854a370fe5390a07240e98b1115"
-        }
-      ],
-      "parent": "proc:2xkv2bej2e"
+      "parent": "proc:6wikaq5r2c"
     }
   ],
   "entities": [
@@ -683,24 +720,24 @@
       "evidence": [
         {
           "path": "articles/routers.go",
-          "start_line": 31,
-          "end_line": 31,
+          "start_line": 35,
+          "end_line": 35,
           "detector": "go@0.5",
-          "content_hash": "sha256:59a503cc63ddc269362304e5b9d29c8bff817063f4cee07de491df6b3e5bb5eb"
+          "content_hash": "sha256:33edbbc4bf6f3f07b8acbb5a2274309a15d7570dfd4adb2a15ed518993a15214"
         },
         {
-          "path": "users/routers.go",
-          "start_line": 15,
-          "end_line": 15,
+          "path": "articles/routers.go",
+          "start_line": 21,
+          "end_line": 21,
           "detector": "go@0.5",
-          "content_hash": "sha256:8e8ca98ea517fa373cc539a06c52c32383f03377ee3d04839a5e3104ab82c34a"
+          "content_hash": "sha256:228f7ee6ae7db7e9f975378b449e39ca03bca854a370fe5390a07240e98b1115"
         },
         {
-          "path": "users/routers.go",
-          "start_line": 26,
-          "end_line": 26,
+          "path": "articles/routers.go",
+          "start_line": 28,
+          "end_line": 28,
           "detector": "go@0.5",
-          "content_hash": "sha256:f08372886c3b9ca804828f833cd38c78f2710b3916ae5d5d829a1aab189046f7"
+          "content_hash": "sha256:af2279c53d99f5d1ebe8c87f30d05525ea34e51233be064a30cfde81235864a0"
         }
       ]
     }
@@ -1084,11 +1121,10 @@
   ],
   "boundaries": [
     {
-      "id": "bnd:5hcgh6kyzs",
+      "id": "bnd:rfirrtwvda",
       "identity": [
         "boundary",
-        "repository",
-        "golang-gin-realworld"
+        "repository"
       ],
       "origin": "inferred",
       "confidence": 0.5,
@@ -1096,34 +1132,34 @@
       "name": "repository: golang-gin-realworld",
       "kind": "repository",
       "contains": [
-        "proc:25wupg7vzc",
-        "proc:2kk6rjmjyy",
-        "proc:2xkv2bej2e",
+        "proc:2n7bz4zgns",
+        "proc:2yqtn6nv32",
         "proc:3dfhhpmn7b",
-        "proc:5fibf2izty",
-        "proc:7erakdlmvd",
-        "proc:7uangyiib4",
-        "proc:adau6mcjkh",
-        "proc:asas7uqabc",
-        "proc:aypqrlhjxw",
-        "proc:bk4dy4rjts",
-        "proc:bm46nln6rq",
-        "proc:cpbe6hrtwt",
-        "proc:didw4s4eis",
-        "proc:ea27boao5a",
-        "proc:g4bpx6hkiz",
+        "proc:6wikaq5r2c",
+        "proc:7okzlwdscp",
+        "proc:a5ceoym3ks",
+        "proc:aqvuumy7eu",
+        "proc:aybiz3atpu",
+        "proc:bpwpapi4pi",
+        "proc:chksrepeu6",
         "proc:hmg6lls77t",
-        "proc:ishmbv7w5w",
+        "proc:ixvpyymfs6",
         "proc:k4l4axmopg",
-        "proc:qkk3jietyv",
-        "proc:qzumjsce4w",
-        "proc:rfrkaynqwq",
-        "proc:somsvcjk2r",
-        "proc:tf6wqdimc7",
-        "proc:ughkqgqdbf",
-        "proc:xqfxxji2g3",
-        "proc:xuhzgdlylu",
-        "proc:zzkjfem2rk"
+        "proc:m6x4lthgvl",
+        "proc:p4bb3jb5ao",
+        "proc:pyrzek7qq2",
+        "proc:qc662swgew",
+        "proc:qfrmhnntgt",
+        "proc:r7tpluynwy",
+        "proc:spszvh56vd",
+        "proc:tmlsbua5tq",
+        "proc:u6xqwdmq6v",
+        "proc:uioeajjzir",
+        "proc:vymxnij242",
+        "proc:w5fnnsuwg2",
+        "proc:wig4jlxtku",
+        "proc:x2wt4ta5i7",
+        "proc:yz7v7j3spq"
       ],
       "evidence": [
         {
@@ -1131,49 +1167,12 @@
           "start_line": 1,
           "end_line": 1,
           "detector": "synth@0.5.2",
-          "content_hash": "sha256:5ab8f198786f81a1a515d5eddba881b511d787b6226984d9882add31072bfffe"
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
     }
   ],
   "flows": [
-    {
-      "id": "flow:2pxljta2a2",
-      "identity": [
-        "flow",
-        "proc:7erakdlmvd",
-        "proc:3dfhhpmn7b",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:7erakdlmvd",
-      "target": "proc:3dfhhpmn7b",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls FindOneUser",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "users/models.go",
-          "start_line": 83,
-          "end_line": 83,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:0a24bb6b958a7c4c764ed2badf7ba5d5e97c570863fa8103c6633cea80445a12",
-          "symbol": "users/models.go::FindOneUser"
-        },
-        {
-          "path": "users/models.go",
-          "start_line": 102,
-          "end_line": 102,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:8dc7c472bcb577c2778af72d34b29fbf9d09e8b0022828e22662c1fbc0875256",
-          "symbol": "users/models.go::UserModel.following"
-        }
-      ]
-    },
     {
       "id": "flow:3dbviuw7yr",
       "identity": [
@@ -1191,7 +1190,7 @@
       "encryption": "unknown",
       "purpose": "First",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
@@ -1212,390 +1211,15 @@
       }
     },
     {
-      "id": "flow:3yledu5xag",
+      "id": "flow:3fxdyfalue",
       "identity": [
         "flow",
-        "store:rie7k6es2q",
-        "proc:k4l4axmopg",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "store:rie7k6es2q",
-      "target": "proc:k4l4axmopg",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "First",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "articles/models.go",
-          "start_line": 161,
-          "end_line": 161,
-          "detector": "go@0.5",
-          "content_hash": "sha256:186a41b915f9379792949e2aec718ef1f775e83e90dbb227a1d23ef1dd7e677e"
-        }
-      ]
-    },
-    {
-      "id": "flow:4s3xaxnmt4",
-      "identity": [
-        "flow",
-        "proc:ishmbv7w5w",
-        "proc:hmg6lls77t",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:ishmbv7w5w",
-      "target": "proc:hmg6lls77t",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls UpdateContextUserModel",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "users/middlewares.go",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:49217a932f193420bfd7a9ce06a705073c9c5f3102e490bc05d4eb76d7d9929a",
-          "symbol": "users/middlewares.go::UpdateContextUserModel"
-        }
-      ]
-    },
-    {
-      "id": "flow:5iiw4wzcfu",
-      "identity": [
-        "flow",
-        "proc:somsvcjk2r",
-        "proc:3dfhhpmn7b",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:somsvcjk2r",
-      "target": "proc:3dfhhpmn7b",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls FindOneUser",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "users/models.go",
-          "start_line": 83,
-          "end_line": 83,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:0a24bb6b958a7c4c764ed2badf7ba5d5e97c570863fa8103c6633cea80445a12",
-          "symbol": "users/models.go::FindOneUser"
-        }
-      ]
-    },
-    {
-      "id": "flow:65o57eofms",
-      "identity": [
-        "flow",
-        "proc:3dfhhpmn7b",
-        "store:bsregusle5",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "proc:3dfhhpmn7b",
-      "target": "store:bsregusle5",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "Delete",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "users/models.go",
-          "start_line": 105,
-          "end_line": 105,
-          "detector": "go@0.5",
-          "content_hash": "sha256:84391972311d2db385c7c265c3714b937d71eba33732b96874abfdbca3b7193b"
-        },
-        {
-          "path": "users/models.go",
-          "start_line": 130,
-          "end_line": 130,
-          "detector": "go@0.5",
-          "content_hash": "sha256:4f1ef2270fd85e81dfadd21906fb4e357f4295dae2187c69b391179f874cd7bf"
-        }
-      ]
-    },
-    {
-      "id": "flow:6jmzwyzvkm",
-      "identity": [
-        "flow",
-        "proc:xuhzgdlylu",
+        "proc:7okzlwdscp",
         "proc:k4l4axmopg",
         "in_process"
       ],
       "origin": "observed",
-      "source": "proc:xuhzgdlylu",
-      "target": "proc:k4l4axmopg",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls ArticleUserModel.GetArticleFeed",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "articles/models.go",
-          "start_line": 252,
-          "end_line": 252,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:9ee1b3d5ecccf424b8fd913682c534b4b26271beaed33e40e6557d8573fc16d4",
-          "symbol": "articles/models.go::ArticleUserModel.GetArticleFeed"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 113,
-          "end_line": 113,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:cc77d63a39bd41d94dba0e5ba654ee2974e357c0b744c4ef2fd9631a88134b56",
-          "symbol": "articles/models.go::BatchGetFavoriteStatus"
-        }
-      ]
-    },
-    {
-      "id": "flow:6vkioldi6u",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:qkk3jietyv",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:qkk3jietyv",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "DELETE /api/articles/{slug}",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 20,
-          "end_line": 20,
-          "detector": "go@0.5",
-          "content_hash": "sha256:b875abda790116e8c91115021dada9332c5592ceb16f9053e16d441dfafa1f68"
-        }
-      ]
-    },
-    {
-      "id": "flow:73aub4aykq",
-      "identity": [
-        "flow",
-        "proc:k4l4axmopg",
-        "store:jnxnsdv5hq",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "proc:k4l4axmopg",
-      "target": "store:jnxnsdv5hq",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "Create",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "articles/models.go",
-          "start_line": 361,
-          "end_line": 361,
-          "detector": "go@0.5",
-          "content_hash": "sha256:17ef6b72fd76b9e4e93ddebd2e1a429c549fd5f66344bb1e91c8f0ac0a6a6ee1"
-        }
-      ]
-    },
-    {
-      "id": "flow:76cejzz72k",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:xuhzgdlylu",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:xuhzgdlylu",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "GET /api/articles/feed",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 15,
-          "end_line": 15,
-          "detector": "go@0.5",
-          "content_hash": "sha256:6e0a7d6dbc1dc138e624cec115eb4f046ab135088ba2a716adeb13c5e18f75f4"
-        }
-      ]
-    },
-    {
-      "id": "flow:afehn5qx62",
-      "identity": [
-        "flow",
-        "proc:adau6mcjkh",
-        "proc:k4l4axmopg",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:adau6mcjkh",
-      "target": "proc:k4l4axmopg",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls BatchGetFavoriteStatus",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "articles/models.go",
-          "start_line": 171,
-          "end_line": 171,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:9a70609ca005dfaa37eb2c232ce9fb6a034a35b0407fa73a10650347af40369b",
-          "symbol": "articles/models.go::getAllTags"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 113,
-          "end_line": 113,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:cc77d63a39bd41d94dba0e5ba654ee2974e357c0b744c4ef2fd9631a88134b56",
-          "symbol": "articles/models.go::BatchGetFavoriteStatus"
-        }
-      ]
-    },
-    {
-      "id": "flow:biqqgccnr7",
-      "identity": [
-        "flow",
-        "store:cck43qyjgx",
-        "proc:hmg6lls77t",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "store:cck43qyjgx",
-      "target": "proc:hmg6lls77t",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "First",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "users/middlewares.go",
-          "start_line": 34,
-          "end_line": 34,
-          "detector": "go@0.5",
-          "content_hash": "sha256:f4caccbc40ef1bb37b8d2e6a2b113d4cd473f2898be0bf37bcc6d08a40a90f9d"
-        }
-      ],
-      "payload": {
-        "name": "SQLite: UserModel record",
-        "data_classes": [
-          "credential",
-          "pii"
-        ]
-      }
-    },
-    {
-      "id": "flow:cq2p5pep6x",
-      "identity": [
-        "flow",
-        "proc:didw4s4eis",
-        "proc:k4l4axmopg",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:didw4s4eis",
-      "target": "proc:k4l4axmopg",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls ArticleModel.getComments",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "articles/models.go",
-          "start_line": 165,
-          "end_line": 165,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:947217b06bd01f0253381c90e53e172823d977d55e1da259adcbfde5613daa64",
-          "symbol": "articles/models.go::ArticleModel.getComments"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 151,
-          "end_line": 151,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:f5b629c0baeaa47b9cb4d1dc2672e604d1669967972b23febc52c77c000c4060",
-          "symbol": "articles/models.go::FindOneArticle"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 113,
-          "end_line": 113,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:cc77d63a39bd41d94dba0e5ba654ee2974e357c0b744c4ef2fd9631a88134b56",
-          "symbol": "articles/models.go::BatchGetFavoriteStatus"
-        }
-      ]
-    },
-    {
-      "id": "flow:den7gyx7cu",
-      "identity": [
-        "flow",
-        "proc:zzkjfem2rk",
-        "proc:k4l4axmopg",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:zzkjfem2rk",
+      "source": "proc:7okzlwdscp",
       "target": "proc:k4l4axmopg",
       "protocol": "in_process",
       "direction": "request_response",
@@ -1620,6 +1244,238 @@
           "detector": "synth@0.5.2",
           "content_hash": "sha256:f5b629c0baeaa47b9cb4d1dc2672e604d1669967972b23febc52c77c000c4060",
           "symbol": "articles/models.go::FindOneArticle"
+        }
+      ]
+    },
+    {
+      "id": "flow:3wzthpsooy",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:spszvh56vd",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:spszvh56vd",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /api/users",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "users/routers.go",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "go@0.5",
+          "content_hash": "sha256:1c4fca9d6bae59266d53fe48c7eefadda5da596b71f2367d0fa9e067e4a07f13"
+        },
+        {
+          "path": "users/routers.go",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "go@0.5",
+          "content_hash": "sha256:7b4a994fd21c3aee862c5cccf98578967ce36cfc2314c4cb5735aef7ad781d57"
+        }
+      ]
+    },
+    {
+      "id": "flow:3yledu5xag",
+      "identity": [
+        "flow",
+        "store:rie7k6es2q",
+        "proc:k4l4axmopg",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:rie7k6es2q",
+      "target": "proc:k4l4axmopg",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "First",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "articles/models.go",
+          "start_line": 161,
+          "end_line": 161,
+          "detector": "go@0.5",
+          "content_hash": "sha256:186a41b915f9379792949e2aec718ef1f775e83e90dbb227a1d23ef1dd7e677e"
+        }
+      ]
+    },
+    {
+      "id": "flow:4l2nlidllk",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:wig4jlxtku",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:wig4jlxtku",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/articles/{slug}/comments/{id}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 24,
+          "end_line": 24,
+          "detector": "go@0.5",
+          "content_hash": "sha256:af50c09d7150088956e473677134f97058fe936d83f6382af0eed3356f4b7ca7"
+        }
+      ]
+    },
+    {
+      "id": "flow:65o57eofms",
+      "identity": [
+        "flow",
+        "proc:3dfhhpmn7b",
+        "store:bsregusle5",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:3dfhhpmn7b",
+      "target": "store:bsregusle5",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Delete",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "users/models.go",
+          "start_line": 105,
+          "end_line": 105,
+          "detector": "go@0.5",
+          "content_hash": "sha256:84391972311d2db385c7c265c3714b937d71eba33732b96874abfdbca3b7193b"
+        },
+        {
+          "path": "users/models.go",
+          "start_line": 130,
+          "end_line": 130,
+          "detector": "go@0.5",
+          "content_hash": "sha256:4f1ef2270fd85e81dfadd21906fb4e357f4295dae2187c69b391179f874cd7bf"
+        }
+      ]
+    },
+    {
+      "id": "flow:73aub4aykq",
+      "identity": [
+        "flow",
+        "proc:k4l4axmopg",
+        "store:jnxnsdv5hq",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:k4l4axmopg",
+      "target": "store:jnxnsdv5hq",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Create",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "articles/models.go",
+          "start_line": 361,
+          "end_line": 361,
+          "detector": "go@0.5",
+          "content_hash": "sha256:17ef6b72fd76b9e4e93ddebd2e1a429c549fd5f66344bb1e91c8f0ac0a6a6ee1"
+        }
+      ]
+    },
+    {
+      "id": "flow:7krvlhjogl",
+      "identity": [
+        "flow",
+        "proc:uioeajjzir",
+        "proc:k4l4axmopg",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:uioeajjzir",
+      "target": "proc:k4l4axmopg",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleModel.unFavoriteBy",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "articles/models.go",
+          "start_line": 139,
+          "end_line": 139,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:4b78adb93b62f8bd49b0b57a262b2d66d70a0eb02f0989fc9212f6649f8e4f2b",
+          "symbol": "articles/models.go::ArticleModel.unFavoriteBy"
+        },
+        {
+          "path": "articles/models.go",
+          "start_line": 151,
+          "end_line": 151,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:f5b629c0baeaa47b9cb4d1dc2672e604d1669967972b23febc52c77c000c4060",
+          "symbol": "articles/models.go::FindOneArticle"
+        }
+      ]
+    },
+    {
+      "id": "flow:7nblrsys72",
+      "identity": [
+        "flow",
+        "proc:aqvuumy7eu",
+        "proc:k4l4axmopg",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:aqvuumy7eu",
+      "target": "proc:k4l4axmopg",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls BatchGetFavoriteStatus",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "articles/models.go",
+          "start_line": 178,
+          "end_line": 178,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:ada4678fe3ab9f81603c2fae4ed1e512bc6820378b721e781c66b46e175fc9c9",
+          "symbol": "articles/models.go::FindManyArticle"
         },
         {
           "path": "articles/models.go",
@@ -1632,103 +1488,250 @@
       ]
     },
     {
-      "id": "flow:e5tqbenri7",
+      "id": "flow:ayjttzcoaz",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:7uangyiib4",
+        "proc:m6x4lthgvl",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:7uangyiib4",
+      "target": "proc:m6x4lthgvl",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "credentials",
       "encryption": "unknown",
-      "purpose": "POST /api/articles/{slug}/comments",
+      "purpose": "POST /api/profiles/{username}/follow",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [
         "ctl:fvcxxu7lly"
       ],
       "evidence": [
         {
-          "path": "articles/routers.go",
-          "start_line": 23,
-          "end_line": 23,
+          "path": "users/routers.go",
+          "start_line": 30,
+          "end_line": 30,
           "detector": "go@0.5",
-          "content_hash": "sha256:be74e1f8049b4fa729307b788749561ea202e4289381db4579009e7f5d5876d1"
+          "content_hash": "sha256:04a23781ec4aca313ecd75c46ceb25552b40807478559c38e29672765a4d9558"
         }
       ]
     },
     {
-      "id": "flow:eitev4ew25",
+      "id": "flow:bf7gw2heuw",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:5fibf2izty",
+        "proc:bpwpapi4pi",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:5fibf2izty",
+      "target": "proc:bpwpapi4pi",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "PUT /api/user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "evidence": [
+        {
+          "path": "users/routers.go",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "go@0.5",
+          "content_hash": "sha256:fdf0bf80cf84f6290a37d73216ac941e8b8215cbf1b8f04cb68c4daf643466f8"
+        },
+        {
+          "path": "users/routers.go",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "go@0.5",
+          "content_hash": "sha256:f7c6870c5072aef202255e4b1ff47582866c96e2baf16c33689d5261dda0e136"
+        }
+      ]
+    },
+    {
+      "id": "flow:biqqgccnr7",
+      "identity": [
+        "flow",
+        "store:cck43qyjgx",
+        "proc:hmg6lls77t",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:cck43qyjgx",
+      "target": "proc:hmg6lls77t",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "First",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "users/middlewares.go",
+          "start_line": 34,
+          "end_line": 34,
+          "detector": "go@0.5",
+          "content_hash": "sha256:f4caccbc40ef1bb37b8d2e6a2b113d4cd473f2898be0bf37bcc6d08a40a90f9d"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: UserModel record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:bxi6yxrgqe",
+      "identity": [
+        "flow",
+        "proc:p4bb3jb5ao",
+        "proc:3dfhhpmn7b",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:p4bb3jb5ao",
+      "target": "proc:3dfhhpmn7b",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls FindOneUser",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "users/models.go",
+          "start_line": 83,
+          "end_line": 83,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:0a24bb6b958a7c4c764ed2badf7ba5d5e97c570863fa8103c6633cea80445a12",
+          "symbol": "users/models.go::FindOneUser"
+        },
+        {
+          "path": "users/models.go",
+          "start_line": 128,
+          "end_line": 128,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:562a134ae5fbbc349aa36ce07477b81f13693839d3f01a4fbe6d09570212e66d",
+          "symbol": "users/models.go::UserModel.unFollowing"
+        }
+      ]
+    },
+    {
+      "id": "flow:c7ezyp2run",
+      "identity": [
+        "flow",
+        "proc:aybiz3atpu",
+        "proc:k4l4axmopg",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:aybiz3atpu",
+      "target": "proc:k4l4axmopg",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls getAllTags",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "articles/models.go",
+          "start_line": 171,
+          "end_line": 171,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:9a70609ca005dfaa37eb2c232ce9fb6a034a35b0407fa73a10650347af40369b",
+          "symbol": "articles/models.go::getAllTags"
+        }
+      ]
+    },
+    {
+      "id": "flow:cffzewon2v",
+      "identity": [
+        "flow",
+        "proc:2n7bz4zgns",
+        "proc:k4l4axmopg",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:2n7bz4zgns",
+      "target": "proc:k4l4axmopg",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls DeleteArticleModel",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "articles/models.go",
+          "start_line": 382,
+          "end_line": 382,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:0890c5cd88b34ef1747639319f72a386574cf4b53fd48c533a8cd2a0dc1c5305",
+          "symbol": "articles/models.go::DeleteArticleModel"
+        },
+        {
+          "path": "articles/models.go",
+          "start_line": 151,
+          "end_line": 151,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:f5b629c0baeaa47b9cb4d1dc2672e604d1669967972b23febc52c77c000c4060",
+          "symbol": "articles/models.go::FindOneArticle"
+        }
+      ]
+    },
+    {
+      "id": "flow:ehg3z77lws",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:aqvuumy7eu",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:aqvuumy7eu",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "none",
       "encryption": "unknown",
-      "purpose": "GET /api/articles/{slug}",
+      "purpose": "GET /api/articles",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
         {
           "path": "articles/routers.go",
-          "start_line": 30,
-          "end_line": 30,
+          "start_line": 28,
+          "end_line": 28,
           "detector": "go@0.5",
-          "content_hash": "sha256:d485faba62323c2e6a9c3a96518372e81e255531f738a9daef94ad7781c720eb"
-        }
-      ]
-    },
-    {
-      "id": "flow:f5ggy3rijz",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:25wupg7vzc",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:25wupg7vzc",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "PUT /api/articles/{slug}",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 18,
-          "end_line": 18,
-          "detector": "go@0.5",
-          "content_hash": "sha256:2f7a4b719729658200578748ec776f9bcfdb2b7aee9714f8790a5722393ce835"
+          "content_hash": "sha256:af2279c53d99f5d1ebe8c87f30d05525ea34e51233be064a30cfde81235864a0"
         },
         {
           "path": "articles/routers.go",
-          "start_line": 19,
-          "end_line": 19,
+          "start_line": 29,
+          "end_line": 29,
           "detector": "go@0.5",
-          "content_hash": "sha256:180919dc6d7cdf2eabd5903a1ca6e7414cbf07a022009d4dceaf7d013cdd0565"
+          "content_hash": "sha256:a05e11642bc10d1638656827dda17e4e3314def25acb6f525e7ba880a896aefa"
         }
       ]
     },
@@ -1749,7 +1752,7 @@
       "encryption": "unknown",
       "purpose": "Find",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
@@ -1800,7 +1803,7 @@
       "encryption": "unknown",
       "purpose": "Save",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
@@ -1814,47 +1817,15 @@
       ]
     },
     {
-      "id": "flow:gwxuuulftf",
+      "id": "flow:gilnlf43l5",
       "identity": [
         "flow",
-        "ext:sga4qktkap",
-        "proc:g4bpx6hkiz",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:g4bpx6hkiz",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "DELETE /api/profiles/{username}/follow",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "evidence": [
-        {
-          "path": "users/routers.go",
-          "start_line": 31,
-          "end_line": 31,
-          "detector": "go@0.5",
-          "content_hash": "sha256:eb7e7119001c2b47d1f3ef71fc68f428908d6d76b2391ae67df134317987f98d"
-        }
-      ]
-    },
-    {
-      "id": "flow:homofmy3jx",
-      "identity": [
-        "flow",
-        "proc:ishmbv7w5w",
+        "proc:2yqtn6nv32",
         "proc:3dfhhpmn7b",
         "in_process"
       ],
       "origin": "observed",
-      "source": "proc:ishmbv7w5w",
+      "source": "proc:2yqtn6nv32",
       "target": "proc:3dfhhpmn7b",
       "protocol": "in_process",
       "direction": "request_response",
@@ -1875,66 +1846,21 @@
       ]
     },
     {
-      "id": "flow:ifwpjejsxm",
+      "id": "flow:hagcxk3twe",
       "identity": [
         "flow",
-        "proc:bk4dy4rjts",
+        "proc:u6xqwdmq6v",
         "proc:k4l4axmopg",
         "in_process"
       ],
       "origin": "observed",
-      "source": "proc:bk4dy4rjts",
+      "source": "proc:u6xqwdmq6v",
       "target": "proc:k4l4axmopg",
       "protocol": "in_process",
       "direction": "request_response",
       "authentication": "none",
       "encryption": "none",
-      "purpose": "calls ArticleModel.unFavoriteBy",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "articles/models.go",
-          "start_line": 139,
-          "end_line": 139,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:4b78adb93b62f8bd49b0b57a262b2d66d70a0eb02f0989fc9212f6649f8e4f2b",
-          "symbol": "articles/models.go::ArticleModel.unFavoriteBy"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 151,
-          "end_line": 151,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:f5b629c0baeaa47b9cb4d1dc2672e604d1669967972b23febc52c77c000c4060",
-          "symbol": "articles/models.go::FindOneArticle"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 113,
-          "end_line": 113,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:cc77d63a39bd41d94dba0e5ba654ee2974e357c0b744c4ef2fd9631a88134b56",
-          "symbol": "articles/models.go::BatchGetFavoriteStatus"
-        }
-      ]
-    },
-    {
-      "id": "flow:imtgkqivia",
-      "identity": [
-        "flow",
-        "proc:xqfxxji2g3",
-        "proc:k4l4axmopg",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:xqfxxji2g3",
-      "target": "proc:k4l4axmopg",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls BatchGetFavoriteStatus",
+      "purpose": "calls SaveOne",
       "crosses_boundary": [],
       "controls": [],
       "evidence": [
@@ -1956,14 +1882,6 @@
         },
         {
           "path": "articles/models.go",
-          "start_line": 113,
-          "end_line": 113,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:cc77d63a39bd41d94dba0e5ba654ee2974e357c0b744c4ef2fd9631a88134b56",
-          "symbol": "articles/models.go::BatchGetFavoriteStatus"
-        },
-        {
-          "path": "articles/models.go",
           "start_line": 336,
           "end_line": 336,
           "detector": "synth@0.5.2",
@@ -1973,54 +1891,32 @@
       ]
     },
     {
-      "id": "flow:j3h5fdq5yq",
+      "id": "flow:hjpltw5r45",
       "identity": [
         "flow",
-        "ext:sga4qktkap",
-        "proc:tf6wqdimc7",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:tf6wqdimc7",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "GET /api/ping",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "hello.go",
-          "start_line": 56,
-          "end_line": 56,
-          "detector": "go@0.5",
-          "content_hash": "sha256:729c34e16d86b17ee7bebec351056c0f8a9ec16d698dba459061af0277070b7c"
-        }
-      ]
-    },
-    {
-      "id": "flow:ja7nbfcvhx",
-      "identity": [
-        "flow",
-        "proc:2kk6rjmjyy",
+        "proc:spszvh56vd",
         "proc:3dfhhpmn7b",
         "in_process"
       ],
       "origin": "observed",
-      "source": "proc:2kk6rjmjyy",
+      "source": "proc:spszvh56vd",
       "target": "proc:3dfhhpmn7b",
       "protocol": "in_process",
       "direction": "request_response",
       "authentication": "none",
       "encryption": "none",
-      "purpose": "calls SaveOne",
+      "purpose": "calls FindOneUser",
       "crosses_boundary": [],
       "controls": [],
       "evidence": [
+        {
+          "path": "users/models.go",
+          "start_line": 83,
+          "end_line": 83,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:0a24bb6b958a7c4c764ed2badf7ba5d5e97c570863fa8103c6633cea80445a12",
+          "symbol": "users/models.go::FindOneUser"
+        },
         {
           "path": "users/models.go",
           "start_line": 93,
@@ -2028,6 +1924,72 @@
           "detector": "synth@0.5.2",
           "content_hash": "sha256:26b05fd4cf2fe16e68386f46a5986402bcf9849ac88754a6a35b14d705fa44ed",
           "symbol": "users/models.go::SaveOne"
+        }
+      ]
+    },
+    {
+      "id": "flow:hzmtdu4tfy",
+      "identity": [
+        "flow",
+        "proc:tmlsbua5tq",
+        "proc:k4l4axmopg",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:tmlsbua5tq",
+      "target": "proc:k4l4axmopg",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls FindOneArticle",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "articles/models.go",
+          "start_line": 151,
+          "end_line": 151,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:f5b629c0baeaa47b9cb4d1dc2672e604d1669967972b23febc52c77c000c4060",
+          "symbol": "articles/models.go::FindOneArticle"
+        },
+        {
+          "path": "articles/models.go",
+          "start_line": 145,
+          "end_line": 145,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:26b05fd4cf2fe16e68386f46a5986402bcf9849ac88754a6a35b14d705fa44ed",
+          "symbol": "articles/models.go::SaveOne"
+        }
+      ]
+    },
+    {
+      "id": "flow:iore4gpk7d",
+      "identity": [
+        "flow",
+        "proc:pyrzek7qq2",
+        "proc:k4l4axmopg",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:pyrzek7qq2",
+      "target": "proc:k4l4axmopg",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls FindOneArticle",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "articles/models.go",
+          "start_line": 151,
+          "end_line": 151,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:f5b629c0baeaa47b9cb4d1dc2672e604d1669967972b23febc52c77c000c4060",
+          "symbol": "articles/models.go::FindOneArticle"
         }
       ]
     },
@@ -2048,7 +2010,7 @@
       "encryption": "unknown",
       "purpose": "Delete",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
@@ -2069,108 +2031,98 @@
       ]
     },
     {
-      "id": "flow:jrpnrsfzj6",
+      "id": "flow:js4mr2dp2n",
+      "identity": [
+        "flow",
+        "proc:bpwpapi4pi",
+        "proc:hmg6lls77t",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:bpwpapi4pi",
+      "target": "proc:hmg6lls77t",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UpdateContextUserModel",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "users/middlewares.go",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:49217a932f193420bfd7a9ce06a705073c9c5f3102e490bc05d4eb76d7d9929a",
+          "symbol": "users/middlewares.go::UpdateContextUserModel"
+        }
+      ]
+    },
+    {
+      "id": "flow:jyqllflput",
+      "identity": [
+        "flow",
+        "proc:m6x4lthgvl",
+        "proc:3dfhhpmn7b",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:m6x4lthgvl",
+      "target": "proc:3dfhhpmn7b",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls FindOneUser",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "users/models.go",
+          "start_line": 83,
+          "end_line": 83,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:0a24bb6b958a7c4c764ed2badf7ba5d5e97c570863fa8103c6633cea80445a12",
+          "symbol": "users/models.go::FindOneUser"
+        },
+        {
+          "path": "users/models.go",
+          "start_line": 102,
+          "end_line": 102,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:8dc7c472bcb577c2778af72d34b29fbf9d09e8b0022828e22662c1fbc0875256",
+          "symbol": "users/models.go::UserModel.following"
+        }
+      ]
+    },
+    {
+      "id": "flow:kfg4cjlbj7",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:cpbe6hrtwt",
+        "proc:r7tpluynwy",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:cpbe6hrtwt",
+      "target": "proc:r7tpluynwy",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "none",
       "encryption": "unknown",
-      "purpose": "GET /api/articles",
+      "purpose": "GET /api/articles/{slug}/comments",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
         {
           "path": "articles/routers.go",
-          "start_line": 28,
-          "end_line": 28,
+          "start_line": 31,
+          "end_line": 31,
           "detector": "go@0.5",
-          "content_hash": "sha256:af2279c53d99f5d1ebe8c87f30d05525ea34e51233be064a30cfde81235864a0"
-        },
-        {
-          "path": "articles/routers.go",
-          "start_line": 29,
-          "end_line": 29,
-          "detector": "go@0.5",
-          "content_hash": "sha256:a05e11642bc10d1638656827dda17e4e3314def25acb6f525e7ba880a896aefa"
-        }
-      ]
-    },
-    {
-      "id": "flow:ka7dco672g",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:aypqrlhjxw",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:aypqrlhjxw",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "POST /api/users",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "users/routers.go",
-          "start_line": 13,
-          "end_line": 13,
-          "detector": "go@0.5",
-          "content_hash": "sha256:1c4fca9d6bae59266d53fe48c7eefadda5da596b71f2367d0fa9e067e4a07f13"
-        },
-        {
-          "path": "users/routers.go",
-          "start_line": 14,
-          "end_line": 14,
-          "detector": "go@0.5",
-          "content_hash": "sha256:7b4a994fd21c3aee862c5cccf98578967ce36cfc2314c4cb5735aef7ad781d57"
-        }
-      ]
-    },
-    {
-      "id": "flow:kh4vbinf5k",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:bk4dy4rjts",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:bk4dy4rjts",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "DELETE /api/articles/{slug}/favorite",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 22,
-          "end_line": 22,
-          "detector": "go@0.5",
-          "content_hash": "sha256:c03c961e5681314879d514f6619902d3fd65cc53f9877f1c5de34612bd96f14d"
+          "content_hash": "sha256:59a503cc63ddc269362304e5b9d29c8bff817063f4cee07de491df6b3e5bb5eb"
         }
       ]
     },
@@ -2191,7 +2143,7 @@
       "encryption": "unknown",
       "purpose": "Preload",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
@@ -2205,64 +2157,41 @@
       ]
     },
     {
-      "id": "flow:kxutm3i4m7",
+      "id": "flow:ldqd2jw6rq",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:didw4s4eis",
+        "proc:qc662swgew",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:didw4s4eis",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "GET /api/articles/{slug}/comments",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 31,
-          "end_line": 31,
-          "detector": "go@0.5",
-          "content_hash": "sha256:59a503cc63ddc269362304e5b9d29c8bff817063f4cee07de491df6b3e5bb5eb"
-        }
-      ]
-    },
-    {
-      "id": "flow:kz47a4ltmr",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:7erakdlmvd",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:7erakdlmvd",
+      "target": "proc:qc662swgew",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "credentials",
       "encryption": "unknown",
-      "purpose": "POST /api/profiles/{username}/follow",
+      "purpose": "PUT /api/articles/{slug}",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [
         "ctl:fvcxxu7lly"
       ],
       "evidence": [
         {
-          "path": "users/routers.go",
-          "start_line": 30,
-          "end_line": 30,
+          "path": "articles/routers.go",
+          "start_line": 18,
+          "end_line": 18,
           "detector": "go@0.5",
-          "content_hash": "sha256:04a23781ec4aca313ecd75c46ceb25552b40807478559c38e29672765a4d9558"
+          "content_hash": "sha256:2f7a4b719729658200578748ec776f9bcfdb2b7aee9714f8790a5722393ce835"
+        },
+        {
+          "path": "articles/routers.go",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "go@0.5",
+          "content_hash": "sha256:180919dc6d7cdf2eabd5903a1ca6e7414cbf07a022009d4dceaf7d013cdd0565"
         }
       ]
     },
@@ -2283,7 +2212,7 @@
       "encryption": "unknown",
       "purpose": "Association",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
@@ -2341,7 +2270,7 @@
       "encryption": "unknown",
       "purpose": "Delete",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
@@ -2362,44 +2291,15 @@
       ]
     },
     {
-      "id": "flow:mggsx3ftrb",
+      "id": "flow:lydcuflql5",
       "identity": [
         "flow",
-        "proc:2kk6rjmjyy",
-        "proc:hmg6lls77t",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:2kk6rjmjyy",
-      "target": "proc:hmg6lls77t",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls UpdateContextUserModel",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "users/middlewares.go",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:49217a932f193420bfd7a9ce06a705073c9c5f3102e490bc05d4eb76d7d9929a",
-          "symbol": "users/middlewares.go::UpdateContextUserModel"
-        }
-      ]
-    },
-    {
-      "id": "flow:mmgieidkee",
-      "identity": [
-        "flow",
-        "proc:aypqrlhjxw",
+        "proc:a5ceoym3ks",
         "proc:3dfhhpmn7b",
         "in_process"
       ],
       "origin": "observed",
-      "source": "proc:aypqrlhjxw",
+      "source": "proc:a5ceoym3ks",
       "target": "proc:3dfhhpmn7b",
       "protocol": "in_process",
       "direction": "request_response",
@@ -2416,7 +2316,288 @@
           "detector": "synth@0.5.2",
           "content_hash": "sha256:0a24bb6b958a7c4c764ed2badf7ba5d5e97c570863fa8103c6633cea80445a12",
           "symbol": "users/models.go::FindOneUser"
+        }
+      ]
+    },
+    {
+      "id": "flow:m2jdhtwm5x",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:chksrepeu6",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:chksrepeu6",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "GET /api/articles/feed",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6e0a7d6dbc1dc138e624cec115eb4f046ab135088ba2a716adeb13c5e18f75f4"
+        }
+      ]
+    },
+    {
+      "id": "flow:mnwroc2jei",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:pyrzek7qq2",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:pyrzek7qq2",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api/articles/{slug}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "go@0.5",
+          "content_hash": "sha256:d485faba62323c2e6a9c3a96518372e81e255531f738a9daef94ad7781c720eb"
+        }
+      ]
+    },
+    {
+      "id": "flow:mzxm5hgoqe",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:yz7v7j3spq",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:yz7v7j3spq",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "GET /api/user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "evidence": [
+        {
+          "path": "users/routers.go",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "go@0.5",
+          "content_hash": "sha256:95ee8c5f949680f4ea3ae77216244b90d94c1cc1ac1d15620e741f3991983b3e"
         },
+        {
+          "path": "users/routers.go",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0617b190b6368c37f67b9b390422a20d3509be974bdeff3310698d83c2cb9784"
+        }
+      ]
+    },
+    {
+      "id": "flow:oh4y3izguk",
+      "identity": [
+        "flow",
+        "proc:qc662swgew",
+        "proc:k4l4axmopg",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:qc662swgew",
+      "target": "proc:k4l4axmopg",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleModel.ReplaceTags",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "articles/models.go",
+          "start_line": 314,
+          "end_line": 314,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:f24be39a149f2dd07d7b7a16aec9f41ebbee88abc6eb82e913829547c85d517a",
+          "symbol": "articles/models.go::ArticleModel.ReplaceTags"
+        },
+        {
+          "path": "articles/models.go",
+          "start_line": 376,
+          "end_line": 376,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:fca3ea98990493ba75a759df5db504295b4dfc203844119abcf7fe8ac5fb228f",
+          "symbol": "articles/models.go::ArticleModel.Update"
+        },
+        {
+          "path": "articles/models.go",
+          "start_line": 151,
+          "end_line": 151,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:f5b629c0baeaa47b9cb4d1dc2672e604d1669967972b23febc52c77c000c4060",
+          "symbol": "articles/models.go::FindOneArticle"
+        },
+        {
+          "path": "articles/models.go",
+          "start_line": 299,
+          "end_line": 299,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:d13eba87a3b29a628c5c93912cfa725be188a3f37055f174a4eaef6cf0960b0e",
+          "symbol": "articles/models.go::makeUniqueSlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:p23rdsspk6",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:7okzlwdscp",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:7okzlwdscp",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "POST /api/articles/{slug}/favorite",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "go@0.5",
+          "content_hash": "sha256:228f7ee6ae7db7e9f975378b449e39ca03bca854a370fe5390a07240e98b1115"
+        }
+      ]
+    },
+    {
+      "id": "flow:p26teqhq2o",
+      "identity": [
+        "flow",
+        "proc:r7tpluynwy",
+        "proc:k4l4axmopg",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:r7tpluynwy",
+      "target": "proc:k4l4axmopg",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleModel.getComments",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "articles/models.go",
+          "start_line": 165,
+          "end_line": 165,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:947217b06bd01f0253381c90e53e172823d977d55e1da259adcbfde5613daa64",
+          "symbol": "articles/models.go::ArticleModel.getComments"
+        },
+        {
+          "path": "articles/models.go",
+          "start_line": 151,
+          "end_line": 151,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:f5b629c0baeaa47b9cb4d1dc2672e604d1669967972b23febc52c77c000c4060",
+          "symbol": "articles/models.go::FindOneArticle"
+        }
+      ]
+    },
+    {
+      "id": "flow:pcsrk4fzyg",
+      "identity": [
+        "flow",
+        "proc:chksrepeu6",
+        "proc:k4l4axmopg",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:chksrepeu6",
+      "target": "proc:k4l4axmopg",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleUserModel.GetArticleFeed",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "articles/models.go",
+          "start_line": 252,
+          "end_line": 252,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:9ee1b3d5ecccf424b8fd913682c534b4b26271beaed33e40e6557d8573fc16d4",
+          "symbol": "articles/models.go::ArticleUserModel.GetArticleFeed"
+        },
+        {
+          "path": "articles/models.go",
+          "start_line": 113,
+          "end_line": 113,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:cc77d63a39bd41d94dba0e5ba654ee2974e357c0b744c4ef2fd9631a88134b56",
+          "symbol": "articles/models.go::BatchGetFavoriteStatus"
+        }
+      ]
+    },
+    {
+      "id": "flow:puyngmkmxs",
+      "identity": [
+        "flow",
+        "proc:bpwpapi4pi",
+        "proc:3dfhhpmn7b",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:bpwpapi4pi",
+      "target": "proc:3dfhhpmn7b",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls SaveOne",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
         {
           "path": "users/models.go",
           "start_line": 93,
@@ -2424,144 +2605,6 @@
           "detector": "synth@0.5.2",
           "content_hash": "sha256:26b05fd4cf2fe16e68386f46a5986402bcf9849ac88754a6a35b14d705fa44ed",
           "symbol": "users/models.go::SaveOne"
-        }
-      ]
-    },
-    {
-      "id": "flow:om4uuphvgk",
-      "identity": [
-        "flow",
-        "proc:g4bpx6hkiz",
-        "proc:3dfhhpmn7b",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:g4bpx6hkiz",
-      "target": "proc:3dfhhpmn7b",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls FindOneUser",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "users/models.go",
-          "start_line": 83,
-          "end_line": 83,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:0a24bb6b958a7c4c764ed2badf7ba5d5e97c570863fa8103c6633cea80445a12",
-          "symbol": "users/models.go::FindOneUser"
-        },
-        {
-          "path": "users/models.go",
-          "start_line": 128,
-          "end_line": 128,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:562a134ae5fbbc349aa36ce07477b81f13693839d3f01a4fbe6d09570212e66d",
-          "symbol": "users/models.go::UserModel.unFollowing"
-        }
-      ]
-    },
-    {
-      "id": "flow:pmazle4dlv",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:somsvcjk2r",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:somsvcjk2r",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "GET /api/profiles/{username}",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "users/routers.go",
-          "start_line": 26,
-          "end_line": 26,
-          "detector": "go@0.5",
-          "content_hash": "sha256:f08372886c3b9ca804828f833cd38c78f2710b3916ae5d5d829a1aab189046f7"
-        }
-      ]
-    },
-    {
-      "id": "flow:pqmlybxawb",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:xqfxxji2g3",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:xqfxxji2g3",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "POST /api/articles",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 16,
-          "end_line": 16,
-          "detector": "go@0.5",
-          "content_hash": "sha256:69dcb571cec3b7080d06eabcb0259ae3e10b798e7e8982e225b88a59a15bf406"
-        },
-        {
-          "path": "articles/routers.go",
-          "start_line": 17,
-          "end_line": 17,
-          "detector": "go@0.5",
-          "content_hash": "sha256:85f529a457bef882d4e3f0288fa7249e0374e9307f61187dc9733c593281940f"
-        }
-      ]
-    },
-    {
-      "id": "flow:prhhrwxorn",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:asas7uqabc",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:asas7uqabc",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "DELETE /api/articles/{slug}/comments/{id}",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 24,
-          "end_line": 24,
-          "detector": "go@0.5",
-          "content_hash": "sha256:af50c09d7150088956e473677134f97058fe936d83f6382af0eed3356f4b7ca7"
         }
       ]
     },
@@ -2582,7 +2625,7 @@
       "encryption": "unknown",
       "purpose": "First",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
@@ -2626,7 +2669,7 @@
       "encryption": "unknown",
       "purpose": "Delete",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
@@ -2640,23 +2683,23 @@
       ]
     },
     {
-      "id": "flow:qhnugmhyw6",
+      "id": "flow:r25eyhckic",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:zzkjfem2rk",
+        "proc:u6xqwdmq6v",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:zzkjfem2rk",
+      "target": "proc:u6xqwdmq6v",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "credentials",
       "encryption": "unknown",
-      "purpose": "POST /api/articles/{slug}/favorite",
+      "purpose": "POST /api/articles",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [
         "ctl:fvcxxu7lly"
@@ -2664,23 +2707,94 @@
       "evidence": [
         {
           "path": "articles/routers.go",
-          "start_line": 21,
-          "end_line": 21,
+          "start_line": 16,
+          "end_line": 16,
           "detector": "go@0.5",
-          "content_hash": "sha256:228f7ee6ae7db7e9f975378b449e39ca03bca854a370fe5390a07240e98b1115"
+          "content_hash": "sha256:69dcb571cec3b7080d06eabcb0259ae3e10b798e7e8982e225b88a59a15bf406"
+        },
+        {
+          "path": "articles/routers.go",
+          "start_line": 17,
+          "end_line": 17,
+          "detector": "go@0.5",
+          "content_hash": "sha256:85f529a457bef882d4e3f0288fa7249e0374e9307f61187dc9733c593281940f"
         }
       ]
     },
     {
-      "id": "flow:qmh5fapc3i",
+      "id": "flow:r6pcim6ljd",
       "identity": [
         "flow",
-        "proc:asas7uqabc",
+        "ext:sga4qktkap",
+        "proc:uioeajjzir",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:uioeajjzir",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/articles/{slug}/favorite",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "go@0.5",
+          "content_hash": "sha256:c03c961e5681314879d514f6619902d3fd65cc53f9877f1c5de34612bd96f14d"
+        }
+      ]
+    },
+    {
+      "id": "flow:rdwjwcwraq",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:tmlsbua5tq",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:tmlsbua5tq",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "POST /api/articles/{slug}/comments",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 23,
+          "end_line": 23,
+          "detector": "go@0.5",
+          "content_hash": "sha256:be74e1f8049b4fa729307b788749561ea202e4289381db4579009e7f5d5876d1"
+        }
+      ]
+    },
+    {
+      "id": "flow:rxbregiajk",
+      "identity": [
+        "flow",
+        "proc:wig4jlxtku",
         "proc:k4l4axmopg",
         "in_process"
       ],
       "origin": "observed",
-      "source": "proc:asas7uqabc",
+      "source": "proc:wig4jlxtku",
       "target": "proc:k4l4axmopg",
       "protocol": "in_process",
       "direction": "request_response",
@@ -2717,310 +2831,23 @@
       ]
     },
     {
-      "id": "flow:qsuwyvuvfa",
-      "identity": [
-        "flow",
-        "proc:cpbe6hrtwt",
-        "proc:k4l4axmopg",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:cpbe6hrtwt",
-      "target": "proc:k4l4axmopg",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls BatchGetFavoriteStatus",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "articles/models.go",
-          "start_line": 113,
-          "end_line": 113,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:cc77d63a39bd41d94dba0e5ba654ee2974e357c0b744c4ef2fd9631a88134b56",
-          "symbol": "articles/models.go::BatchGetFavoriteStatus"
-        }
-      ]
-    },
-    {
-      "id": "flow:samove7xh2",
-      "identity": [
-        "flow",
-        "proc:25wupg7vzc",
-        "proc:k4l4axmopg",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:25wupg7vzc",
-      "target": "proc:k4l4axmopg",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls ArticleModel.ReplaceTags",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "articles/models.go",
-          "start_line": 314,
-          "end_line": 314,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:f24be39a149f2dd07d7b7a16aec9f41ebbee88abc6eb82e913829547c85d517a",
-          "symbol": "articles/models.go::ArticleModel.ReplaceTags"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 376,
-          "end_line": 376,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:fca3ea98990493ba75a759df5db504295b4dfc203844119abcf7fe8ac5fb228f",
-          "symbol": "articles/models.go::ArticleModel.Update"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 151,
-          "end_line": 151,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:f5b629c0baeaa47b9cb4d1dc2672e604d1669967972b23febc52c77c000c4060",
-          "symbol": "articles/models.go::FindOneArticle"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 299,
-          "end_line": 299,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:d13eba87a3b29a628c5c93912cfa725be188a3f37055f174a4eaef6cf0960b0e",
-          "symbol": "articles/models.go::makeUniqueSlug"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 336,
-          "end_line": 336,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:2c1dbe1ad73eeefec28f6742b013905a1c6b863c4d8b9f6fdbcd4cd0446f6dda",
-          "symbol": "articles/models.go::buildTagModels"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 113,
-          "end_line": 113,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:cc77d63a39bd41d94dba0e5ba654ee2974e357c0b744c4ef2fd9631a88134b56",
-          "symbol": "articles/models.go::BatchGetFavoriteStatus"
-        }
-      ]
-    },
-    {
-      "id": "flow:sdewytljrt",
-      "identity": [
-        "flow",
-        "proc:7uangyiib4",
-        "proc:k4l4axmopg",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:7uangyiib4",
-      "target": "proc:k4l4axmopg",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls BatchGetFavoriteStatus",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "articles/models.go",
-          "start_line": 151,
-          "end_line": 151,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:f5b629c0baeaa47b9cb4d1dc2672e604d1669967972b23febc52c77c000c4060",
-          "symbol": "articles/models.go::FindOneArticle"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 145,
-          "end_line": 145,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:26b05fd4cf2fe16e68386f46a5986402bcf9849ac88754a6a35b14d705fa44ed",
-          "symbol": "articles/models.go::SaveOne"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 113,
-          "end_line": 113,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:cc77d63a39bd41d94dba0e5ba654ee2974e357c0b744c4ef2fd9631a88134b56",
-          "symbol": "articles/models.go::BatchGetFavoriteStatus"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 336,
-          "end_line": 336,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:2c1dbe1ad73eeefec28f6742b013905a1c6b863c4d8b9f6fdbcd4cd0446f6dda",
-          "symbol": "articles/models.go::buildTagModels"
-        }
-      ]
-    },
-    {
-      "id": "flow:ukmfm7j3tw",
+      "id": "flow:sg5mqwpbn4",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:ishmbv7w5w",
+        "proc:aybiz3atpu",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:ishmbv7w5w",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "POST /api/users/login",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "users/routers.go",
-          "start_line": 15,
-          "end_line": 15,
-          "detector": "go@0.5",
-          "content_hash": "sha256:8e8ca98ea517fa373cc539a06c52c32383f03377ee3d04839a5e3104ab82c34a"
-        }
-      ]
-    },
-    {
-      "id": "flow:uvh74tyqfu",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:2kk6rjmjyy",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:2kk6rjmjyy",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "PUT /api/user",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "evidence": [
-        {
-          "path": "users/routers.go",
-          "start_line": 21,
-          "end_line": 21,
-          "detector": "go@0.5",
-          "content_hash": "sha256:fdf0bf80cf84f6290a37d73216ac941e8b8215cbf1b8f04cb68c4daf643466f8"
-        },
-        {
-          "path": "users/routers.go",
-          "start_line": 22,
-          "end_line": 22,
-          "detector": "go@0.5",
-          "content_hash": "sha256:f7c6870c5072aef202255e4b1ff47582866c96e2baf16c33689d5261dda0e136"
-        }
-      ]
-    },
-    {
-      "id": "flow:uxocpva2j3",
-      "identity": [
-        "flow",
-        "proc:qkk3jietyv",
-        "proc:k4l4axmopg",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:qkk3jietyv",
-      "target": "proc:k4l4axmopg",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls DeleteArticleModel",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "articles/models.go",
-          "start_line": 382,
-          "end_line": 382,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:0890c5cd88b34ef1747639319f72a386574cf4b53fd48c533a8cd2a0dc1c5305",
-          "symbol": "articles/models.go::DeleteArticleModel"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 151,
-          "end_line": 151,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:f5b629c0baeaa47b9cb4d1dc2672e604d1669967972b23febc52c77c000c4060",
-          "symbol": "articles/models.go::FindOneArticle"
-        }
-      ]
-    },
-    {
-      "id": "flow:x467ufiord",
-      "identity": [
-        "flow",
-        "store:oq4q2ydfq6",
-        "proc:k4l4axmopg",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "store:oq4q2ydfq6",
-      "target": "proc:k4l4axmopg",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "Find",
-      "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "articles/models.go",
-          "start_line": 120,
-          "end_line": 120,
-          "detector": "go@0.5",
-          "content_hash": "sha256:0b60ea7b54c06f9a79e063724cda40be4724a52a33dd4beb29df3aca24108b12"
-        }
-      ]
-    },
-    {
-      "id": "flow:y5bvwaswmk",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:adau6mcjkh",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:adau6mcjkh",
+      "target": "proc:aybiz3atpu",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "none",
       "encryption": "unknown",
       "purpose": "GET /api/tags",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
@@ -3041,6 +2868,189 @@
       ]
     },
     {
+      "id": "flow:st6c75m5th",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:w5fnnsuwg2",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:w5fnnsuwg2",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api/ping",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "hello.go",
+          "start_line": 56,
+          "end_line": 56,
+          "detector": "go@0.5",
+          "content_hash": "sha256:729c34e16d86b17ee7bebec351056c0f8a9ec16d698dba459061af0277070b7c"
+        }
+      ]
+    },
+    {
+      "id": "flow:tl2u4kc2rh",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:2n7bz4zgns",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:2n7bz4zgns",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/articles/{slug}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "go@0.5",
+          "content_hash": "sha256:b875abda790116e8c91115021dada9332c5592ceb16f9053e16d441dfafa1f68"
+        }
+      ]
+    },
+    {
+      "id": "flow:u2r6yqiuae",
+      "identity": [
+        "flow",
+        "proc:2yqtn6nv32",
+        "proc:hmg6lls77t",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:2yqtn6nv32",
+      "target": "proc:hmg6lls77t",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UpdateContextUserModel",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "users/middlewares.go",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:49217a932f193420bfd7a9ce06a705073c9c5f3102e490bc05d4eb76d7d9929a",
+          "symbol": "users/middlewares.go::UpdateContextUserModel"
+        }
+      ]
+    },
+    {
+      "id": "flow:v2kj4loh3e",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:a5ceoym3ks",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:a5ceoym3ks",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api/profiles/{username}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "users/routers.go",
+          "start_line": 26,
+          "end_line": 26,
+          "detector": "go@0.5",
+          "content_hash": "sha256:f08372886c3b9ca804828f833cd38c78f2710b3916ae5d5d829a1aab189046f7"
+        }
+      ]
+    },
+    {
+      "id": "flow:wyetybozcj",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:p4bb3jb5ao",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:p4bb3jb5ao",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/profiles/{username}/follow",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "evidence": [
+        {
+          "path": "users/routers.go",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "go@0.5",
+          "content_hash": "sha256:eb7e7119001c2b47d1f3ef71fc68f428908d6d76b2391ae67df134317987f98d"
+        }
+      ]
+    },
+    {
+      "id": "flow:x467ufiord",
+      "identity": [
+        "flow",
+        "store:oq4q2ydfq6",
+        "proc:k4l4axmopg",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:oq4q2ydfq6",
+      "target": "proc:k4l4axmopg",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Find",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "articles/models.go",
+          "start_line": 120,
+          "end_line": 120,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0b60ea7b54c06f9a79e063724cda40be4724a52a33dd4beb29df3aca24108b12"
+        }
+      ]
+    },
+    {
       "id": "flow:ybmea2dxec",
       "identity": [
         "flow",
@@ -3057,7 +3067,7 @@
       "encryption": "unknown",
       "purpose": "Save",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
@@ -3087,7 +3097,7 @@
       "encryption": "unknown",
       "purpose": "Find",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
@@ -3122,141 +3132,25 @@
       ]
     },
     {
-      "id": "flow:yudvv5e75p",
-      "identity": [
-        "flow",
-        "proc:5fibf2izty",
-        "proc:k4l4axmopg",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:5fibf2izty",
-      "target": "proc:k4l4axmopg",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls BatchGetFavoriteStatus",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "articles/models.go",
-          "start_line": 151,
-          "end_line": 151,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:f5b629c0baeaa47b9cb4d1dc2672e604d1669967972b23febc52c77c000c4060",
-          "symbol": "articles/models.go::FindOneArticle"
-        },
-        {
-          "path": "articles/models.go",
-          "start_line": 113,
-          "end_line": 113,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:cc77d63a39bd41d94dba0e5ba654ee2974e357c0b744c4ef2fd9631a88134b56",
-          "symbol": "articles/models.go::BatchGetFavoriteStatus"
-        }
-      ]
-    },
-    {
-      "id": "flow:zihicravxu",
+      "id": "flow:zlxi3wssib",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:bm46nln6rq",
+        "proc:2yqtn6nv32",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:bm46nln6rq",
+      "target": "proc:2yqtn6nv32",
       "protocol": "http",
       "direction": "request_response",
-      "authentication": "credentials",
+      "authentication": "none",
       "encryption": "unknown",
-      "purpose": "GET /api/user",
+      "purpose": "POST /api/users/login",
       "crosses_boundary": [
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "evidence": [
-        {
-          "path": "users/routers.go",
-          "start_line": 19,
-          "end_line": 19,
-          "detector": "go@0.5",
-          "content_hash": "sha256:95ee8c5f949680f4ea3ae77216244b90d94c1cc1ac1d15620e741f3991983b3e"
-        },
-        {
-          "path": "users/routers.go",
-          "start_line": 20,
-          "end_line": 20,
-          "detector": "go@0.5",
-          "content_hash": "sha256:0617b190b6368c37f67b9b390422a20d3509be974bdeff3310698d83c2cb9784"
-        }
-      ]
-    }
-  ],
-  "entry_points": [
-    {
-      "id": "ep:3x7h6w6w6y",
-      "identity": [
-        "entry_point",
-        "http",
-        "GET",
-        "/api/articles/{slug}/comments",
-        "golang-gin-realworld"
-      ],
-      "origin": "observed",
-      "process": "proc:didw4s4eis",
-      "protocol": "http",
-      "method": "GET",
-      "path": "/api/articles/{slug}/comments",
-      "exposure": "unknown",
       "controls": [],
-      "call_chain": [
-        "proc:didw4s4eis",
-        "proc:k4l4axmopg"
-      ],
-      "reaches": [
-        "store:dvzg2wjtrx",
-        "store:oq4q2ydfq6"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 31,
-          "end_line": 31,
-          "detector": "go@0.5",
-          "content_hash": "sha256:59a503cc63ddc269362304e5b9d29c8bff817063f4cee07de491df6b3e5bb5eb"
-        }
-      ]
-    },
-    {
-      "id": "ep:4qtbwu7r5d",
-      "identity": [
-        "entry_point",
-        "http",
-        "POST",
-        "/api/users/login",
-        "golang-gin-realworld"
-      ],
-      "origin": "observed",
-      "process": "proc:ishmbv7w5w",
-      "protocol": "http",
-      "method": "POST",
-      "path": "/api/users/login",
-      "exposure": "unknown",
-      "controls": [],
-      "call_chain": [
-        "proc:ishmbv7w5w",
-        "proc:hmg6lls77t",
-        "proc:3dfhhpmn7b"
-      ],
-      "reaches": [
-        "store:cck43qyjgx"
-      ],
       "evidence": [
         {
           "path": "users/routers.go",
@@ -3266,61 +3160,109 @@
           "content_hash": "sha256:8e8ca98ea517fa373cc539a06c52c32383f03377ee3d04839a5e3104ab82c34a"
         }
       ]
-    },
+    }
+  ],
+  "entry_points": [
     {
-      "id": "ep:aw7aoy7pir",
+      "id": "ep:2jyt2tdcor",
       "identity": [
         "entry_point",
         "http",
         "GET",
-        "/api/profiles/{username}",
-        "golang-gin-realworld"
+        "/api/tags",
+        "."
       ],
       "origin": "observed",
-      "process": "proc:somsvcjk2r",
+      "process": "proc:aybiz3atpu",
       "protocol": "http",
       "method": "GET",
-      "path": "/api/profiles/{username}",
+      "path": "/api/tags",
       "exposure": "unknown",
       "controls": [],
       "call_chain": [
-        "proc:somsvcjk2r",
-        "proc:3dfhhpmn7b"
+        "proc:aybiz3atpu",
+        "proc:k4l4axmopg"
       ],
       "reaches": [
-        "store:cck43qyjgx"
+        "store:jnxnsdv5hq"
       ],
       "evidence": [
         {
-          "path": "users/routers.go",
-          "start_line": 26,
-          "end_line": 26,
+          "path": "articles/routers.go",
+          "start_line": 35,
+          "end_line": 35,
           "detector": "go@0.5",
-          "content_hash": "sha256:f08372886c3b9ca804828f833cd38c78f2710b3916ae5d5d829a1aab189046f7"
+          "content_hash": "sha256:33edbbc4bf6f3f07b8acbb5a2274309a15d7570dfd4adb2a15ed518993a15214"
+        },
+        {
+          "path": "articles/routers.go",
+          "start_line": 36,
+          "end_line": 36,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6b5e29383e12f29709329dbf30d647878c21c628e2791d3c2e2968def324eb1e"
         }
       ]
     },
     {
-      "id": "ep:eaajq5wukw",
+      "id": "ep:2ljdkhb4de",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/articles/{slug}/favorite",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:7okzlwdscp",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/articles/{slug}/favorite",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "call_chain": [
+        "proc:7okzlwdscp",
+        "proc:k4l4axmopg"
+      ],
+      "reaches": [
+        "store:dvzg2wjtrx",
+        "store:oq4q2ydfq6"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "go@0.5",
+          "content_hash": "sha256:228f7ee6ae7db7e9f975378b449e39ca03bca854a370fe5390a07240e98b1115"
+        }
+      ]
+    },
+    {
+      "id": "ep:2xxuejqrbb",
       "identity": [
         "entry_point",
         "http",
         "GET",
         "/api/articles",
-        "golang-gin-realworld"
+        "."
       ],
       "origin": "observed",
-      "process": "proc:cpbe6hrtwt",
+      "process": "proc:aqvuumy7eu",
       "protocol": "http",
       "method": "GET",
       "path": "/api/articles",
       "exposure": "unknown",
       "controls": [],
       "call_chain": [
-        "proc:cpbe6hrtwt",
+        "proc:aqvuumy7eu",
         "proc:k4l4axmopg"
       ],
       "reaches": [
+        "store:cck43qyjgx",
+        "store:iav35ozifz",
+        "store:jnxnsdv5hq",
         "store:oq4q2ydfq6"
       ],
       "evidence": [
@@ -3341,169 +3283,16 @@
       ]
     },
     {
-      "id": "ep:f6a4m74ipc",
-      "identity": [
-        "entry_point",
-        "http",
-        "POST",
-        "/api/users",
-        "golang-gin-realworld"
-      ],
-      "origin": "observed",
-      "process": "proc:aypqrlhjxw",
-      "protocol": "http",
-      "method": "POST",
-      "path": "/api/users",
-      "exposure": "unknown",
-      "controls": [],
-      "call_chain": [
-        "proc:aypqrlhjxw",
-        "proc:3dfhhpmn7b"
-      ],
-      "reaches": [
-        "store:cck43qyjgx",
-        "store:zud464dxbb"
-      ],
-      "evidence": [
-        {
-          "path": "users/routers.go",
-          "start_line": 13,
-          "end_line": 13,
-          "detector": "go@0.5",
-          "content_hash": "sha256:1c4fca9d6bae59266d53fe48c7eefadda5da596b71f2367d0fa9e067e4a07f13"
-        },
-        {
-          "path": "users/routers.go",
-          "start_line": 14,
-          "end_line": 14,
-          "detector": "go@0.5",
-          "content_hash": "sha256:7b4a994fd21c3aee862c5cccf98578967ce36cfc2314c4cb5735aef7ad781d57"
-        }
-      ]
-    },
-    {
-      "id": "ep:fuaw73zy57",
-      "identity": [
-        "entry_point",
-        "http",
-        "POST",
-        "/api/articles",
-        "golang-gin-realworld"
-      ],
-      "origin": "observed",
-      "process": "proc:xqfxxji2g3",
-      "protocol": "http",
-      "method": "POST",
-      "path": "/api/articles",
-      "exposure": "unknown",
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "call_chain": [
-        "proc:xqfxxji2g3",
-        "proc:k4l4axmopg"
-      ],
-      "reaches": [
-        "store:dvzg2wjtrx",
-        "store:jnxnsdv5hq",
-        "store:oq4q2ydfq6",
-        "store:zud464dxbb"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 16,
-          "end_line": 16,
-          "detector": "go@0.5",
-          "content_hash": "sha256:69dcb571cec3b7080d06eabcb0259ae3e10b798e7e8982e225b88a59a15bf406"
-        },
-        {
-          "path": "articles/routers.go",
-          "start_line": 17,
-          "end_line": 17,
-          "detector": "go@0.5",
-          "content_hash": "sha256:85f529a457bef882d4e3f0288fa7249e0374e9307f61187dc9733c593281940f"
-        }
-      ]
-    },
-    {
-      "id": "ep:hua2m5aaqc",
-      "identity": [
-        "entry_point",
-        "http",
-        "DELETE",
-        "/api/articles/{slug}/comments/{id}",
-        "golang-gin-realworld"
-      ],
-      "origin": "observed",
-      "process": "proc:asas7uqabc",
-      "protocol": "http",
-      "method": "DELETE",
-      "path": "/api/articles/{slug}/comments/{id}",
-      "exposure": "unknown",
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "call_chain": [
-        "proc:asas7uqabc",
-        "proc:k4l4axmopg"
-      ],
-      "reaches": [
-        "store:dvzg2wjtrx",
-        "store:rie7k6es2q"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 24,
-          "end_line": 24,
-          "detector": "go@0.5",
-          "content_hash": "sha256:af50c09d7150088956e473677134f97058fe936d83f6382af0eed3356f4b7ca7"
-        }
-      ]
-    },
-    {
-      "id": "ep:jg6ne22q4y",
-      "identity": [
-        "entry_point",
-        "http",
-        "GET",
-        "/api/ping",
-        "golang-gin-realworld"
-      ],
-      "origin": "observed",
-      "process": "proc:tf6wqdimc7",
-      "protocol": "http",
-      "method": "GET",
-      "path": "/api/ping",
-      "exposure": "unknown",
-      "controls": [],
-      "call_chain": [
-        "proc:tf6wqdimc7"
-      ],
-      "reaches": [],
-      "evidence": [
-        {
-          "path": "hello.go",
-          "start_line": 56,
-          "end_line": 56,
-          "detector": "go@0.5",
-          "content_hash": "sha256:729c34e16d86b17ee7bebec351056c0f8a9ec16d698dba459061af0277070b7c"
-        }
-      ],
-      "infrastructure": true
-    },
-    {
-      "id": "ep:ldn6zhpdsg",
+      "id": "ep:4zxnxq37gt",
       "identity": [
         "entry_point",
         "http",
         "DELETE",
         "/api/articles/{slug}/favorite",
-        "golang-gin-realworld"
+        "."
       ],
       "origin": "observed",
-      "process": "proc:bk4dy4rjts",
+      "process": "proc:uioeajjzir",
       "protocol": "http",
       "method": "DELETE",
       "path": "/api/articles/{slug}/favorite",
@@ -3512,7 +3301,7 @@
         "ctl:fvcxxu7lly"
       ],
       "call_chain": [
-        "proc:bk4dy4rjts",
+        "proc:uioeajjzir",
         "proc:k4l4axmopg"
       ],
       "reaches": [
@@ -3530,16 +3319,224 @@
       ]
     },
     {
-      "id": "ep:mztjj75vgr",
+      "id": "ep:5w67ocsdhh",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/user",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:yz7v7j3spq",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/user",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "call_chain": [
+        "proc:yz7v7j3spq"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "users/routers.go",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "go@0.5",
+          "content_hash": "sha256:95ee8c5f949680f4ea3ae77216244b90d94c1cc1ac1d15620e741f3991983b3e"
+        },
+        {
+          "path": "users/routers.go",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0617b190b6368c37f67b9b390422a20d3509be974bdeff3310698d83c2cb9784"
+        }
+      ]
+    },
+    {
+      "id": "ep:al3ovfgwzc",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/users/login",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:2yqtn6nv32",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/users/login",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:2yqtn6nv32",
+        "proc:hmg6lls77t",
+        "proc:3dfhhpmn7b"
+      ],
+      "reaches": [
+        "store:cck43qyjgx"
+      ],
+      "evidence": [
+        {
+          "path": "users/routers.go",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "go@0.5",
+          "content_hash": "sha256:8e8ca98ea517fa373cc539a06c52c32383f03377ee3d04839a5e3104ab82c34a"
+        }
+      ]
+    },
+    {
+      "id": "ep:cyjnoo2him",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/profiles/{username}/follow",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:m6x4lthgvl",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/profiles/{username}/follow",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "call_chain": [
+        "proc:m6x4lthgvl",
+        "proc:3dfhhpmn7b"
+      ],
+      "reaches": [
+        "store:bsregusle5",
+        "store:cck43qyjgx"
+      ],
+      "evidence": [
+        {
+          "path": "users/routers.go",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "go@0.5",
+          "content_hash": "sha256:04a23781ec4aca313ecd75c46ceb25552b40807478559c38e29672765a4d9558"
+        }
+      ]
+    },
+    {
+      "id": "ep:iehjp4muvi",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/articles/{slug}/comments",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:r7tpluynwy",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/articles/{slug}/comments",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:r7tpluynwy",
+        "proc:k4l4axmopg"
+      ],
+      "reaches": [
+        "store:dvzg2wjtrx"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "go@0.5",
+          "content_hash": "sha256:59a503cc63ddc269362304e5b9d29c8bff817063f4cee07de491df6b3e5bb5eb"
+        }
+      ]
+    },
+    {
+      "id": "ep:jn7ylv2ipt",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/profiles/{username}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:a5ceoym3ks",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/profiles/{username}",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:a5ceoym3ks",
+        "proc:3dfhhpmn7b"
+      ],
+      "reaches": [
+        "store:cck43qyjgx"
+      ],
+      "evidence": [
+        {
+          "path": "users/routers.go",
+          "start_line": 26,
+          "end_line": 26,
+          "detector": "go@0.5",
+          "content_hash": "sha256:f08372886c3b9ca804828f833cd38c78f2710b3916ae5d5d829a1aab189046f7"
+        }
+      ]
+    },
+    {
+      "id": "ep:kju3rn7hxf",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/articles/{slug}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:pyrzek7qq2",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/articles/{slug}",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:pyrzek7qq2",
+        "proc:k4l4axmopg"
+      ],
+      "reaches": [
+        "store:dvzg2wjtrx"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "go@0.5",
+          "content_hash": "sha256:d485faba62323c2e6a9c3a96518372e81e255531f738a9daef94ad7781c720eb"
+        }
+      ]
+    },
+    {
+      "id": "ep:pz3ue524ib",
       "identity": [
         "entry_point",
         "http",
         "PUT",
         "/api/user",
-        "golang-gin-realworld"
+        "."
       ],
       "origin": "observed",
-      "process": "proc:2kk6rjmjyy",
+      "process": "proc:bpwpapi4pi",
       "protocol": "http",
       "method": "PUT",
       "path": "/api/user",
@@ -3548,7 +3545,7 @@
         "ctl:fvcxxu7lly"
       ],
       "call_chain": [
-        "proc:2kk6rjmjyy",
+        "proc:bpwpapi4pi",
         "proc:hmg6lls77t",
         "proc:3dfhhpmn7b"
       ],
@@ -3574,94 +3571,167 @@
       ]
     },
     {
-      "id": "ep:namxldnlhp",
+      "id": "ep:r3qvmuiopz",
       "identity": [
         "entry_point",
         "http",
-        "GET",
+        "DELETE",
         "/api/articles/{slug}",
-        "golang-gin-realworld"
+        "."
       ],
       "origin": "observed",
-      "process": "proc:5fibf2izty",
+      "process": "proc:2n7bz4zgns",
       "protocol": "http",
-      "method": "GET",
-      "path": "/api/articles/{slug}",
-      "exposure": "unknown",
-      "controls": [],
-      "call_chain": [
-        "proc:5fibf2izty",
-        "proc:k4l4axmopg"
-      ],
-      "reaches": [
-        "store:dvzg2wjtrx",
-        "store:oq4q2ydfq6"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "go@0.5",
-          "content_hash": "sha256:d485faba62323c2e6a9c3a96518372e81e255531f738a9daef94ad7781c720eb"
-        }
-      ]
-    },
-    {
-      "id": "ep:pebrqmnlxb",
-      "identity": [
-        "entry_point",
-        "http",
-        "PUT",
-        "/api/articles/{slug}",
-        "golang-gin-realworld"
-      ],
-      "origin": "observed",
-      "process": "proc:25wupg7vzc",
-      "protocol": "http",
-      "method": "PUT",
+      "method": "DELETE",
       "path": "/api/articles/{slug}",
       "exposure": "unknown",
       "controls": [
         "ctl:fvcxxu7lly"
       ],
       "call_chain": [
-        "proc:25wupg7vzc",
+        "proc:2n7bz4zgns",
+        "proc:k4l4axmopg"
+      ],
+      "reaches": [
+        "store:dvzg2wjtrx"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "go@0.5",
+          "content_hash": "sha256:b875abda790116e8c91115021dada9332c5592ceb16f9053e16d441dfafa1f68"
+        }
+      ]
+    },
+    {
+      "id": "ep:s45224sx5a",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/articles",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:u6xqwdmq6v",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/articles",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "call_chain": [
+        "proc:u6xqwdmq6v",
         "proc:k4l4axmopg"
       ],
       "reaches": [
         "store:dvzg2wjtrx",
         "store:jnxnsdv5hq",
-        "store:oq4q2ydfq6"
+        "store:zud464dxbb"
       ],
       "evidence": [
         {
           "path": "articles/routers.go",
-          "start_line": 18,
-          "end_line": 18,
+          "start_line": 16,
+          "end_line": 16,
           "detector": "go@0.5",
-          "content_hash": "sha256:2f7a4b719729658200578748ec776f9bcfdb2b7aee9714f8790a5722393ce835"
+          "content_hash": "sha256:69dcb571cec3b7080d06eabcb0259ae3e10b798e7e8982e225b88a59a15bf406"
         },
         {
           "path": "articles/routers.go",
-          "start_line": 19,
-          "end_line": 19,
+          "start_line": 17,
+          "end_line": 17,
           "detector": "go@0.5",
-          "content_hash": "sha256:180919dc6d7cdf2eabd5903a1ca6e7414cbf07a022009d4dceaf7d013cdd0565"
+          "content_hash": "sha256:85f529a457bef882d4e3f0288fa7249e0374e9307f61187dc9733c593281940f"
         }
       ]
     },
     {
-      "id": "ep:q4b2dmdiwu",
+      "id": "ep:t5vjavea6p",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/api/articles/{slug}/comments/{id}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:wig4jlxtku",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/api/articles/{slug}/comments/{id}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "call_chain": [
+        "proc:wig4jlxtku",
+        "proc:k4l4axmopg"
+      ],
+      "reaches": [
+        "store:dvzg2wjtrx",
+        "store:rie7k6es2q"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 24,
+          "end_line": 24,
+          "detector": "go@0.5",
+          "content_hash": "sha256:af50c09d7150088956e473677134f97058fe936d83f6382af0eed3356f4b7ca7"
+        }
+      ]
+    },
+    {
+      "id": "ep:u3uslacypo",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/articles/{slug}/comments",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:tmlsbua5tq",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/articles/{slug}/comments",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "call_chain": [
+        "proc:tmlsbua5tq",
+        "proc:k4l4axmopg"
+      ],
+      "reaches": [
+        "store:dvzg2wjtrx",
+        "store:zud464dxbb"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 23,
+          "end_line": 23,
+          "detector": "go@0.5",
+          "content_hash": "sha256:be74e1f8049b4fa729307b788749561ea202e4289381db4579009e7f5d5876d1"
+        }
+      ]
+    },
+    {
+      "id": "ep:wmwvfjquhj",
       "identity": [
         "entry_point",
         "http",
         "DELETE",
         "/api/profiles/{username}/follow",
-        "golang-gin-realworld"
+        "."
       ],
       "origin": "observed",
-      "process": "proc:g4bpx6hkiz",
+      "process": "proc:p4bb3jb5ao",
       "protocol": "http",
       "method": "DELETE",
       "path": "/api/profiles/{username}/follow",
@@ -3670,7 +3740,7 @@
         "ctl:fvcxxu7lly"
       ],
       "call_chain": [
-        "proc:g4bpx6hkiz",
+        "proc:p4bb3jb5ao",
         "proc:3dfhhpmn7b"
       ],
       "reaches": [
@@ -3688,448 +3758,59 @@
       ]
     },
     {
-      "id": "ep:sh4mb7p5pj",
+      "id": "ep:x36lxbq4in",
       "identity": [
         "entry_point",
         "http",
         "GET",
-        "/api/tags",
-        "golang-gin-realworld"
+        "/api/ping",
+        "."
       ],
       "origin": "observed",
-      "process": "proc:adau6mcjkh",
+      "process": "proc:w5fnnsuwg2",
       "protocol": "http",
       "method": "GET",
-      "path": "/api/tags",
+      "path": "/api/ping",
       "exposure": "unknown",
       "controls": [],
       "call_chain": [
-        "proc:adau6mcjkh",
-        "proc:k4l4axmopg"
-      ],
-      "reaches": [
-        "store:jnxnsdv5hq",
-        "store:oq4q2ydfq6"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 35,
-          "end_line": 35,
-          "detector": "go@0.5",
-          "content_hash": "sha256:33edbbc4bf6f3f07b8acbb5a2274309a15d7570dfd4adb2a15ed518993a15214"
-        },
-        {
-          "path": "articles/routers.go",
-          "start_line": 36,
-          "end_line": 36,
-          "detector": "go@0.5",
-          "content_hash": "sha256:6b5e29383e12f29709329dbf30d647878c21c628e2791d3c2e2968def324eb1e"
-        }
-      ]
-    },
-    {
-      "id": "ep:vt7fmldqnv",
-      "identity": [
-        "entry_point",
-        "http",
-        "POST",
-        "/api/articles/{slug}/favorite",
-        "golang-gin-realworld"
-      ],
-      "origin": "observed",
-      "process": "proc:zzkjfem2rk",
-      "protocol": "http",
-      "method": "POST",
-      "path": "/api/articles/{slug}/favorite",
-      "exposure": "unknown",
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "call_chain": [
-        "proc:zzkjfem2rk",
-        "proc:k4l4axmopg"
-      ],
-      "reaches": [
-        "store:dvzg2wjtrx",
-        "store:oq4q2ydfq6"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 21,
-          "end_line": 21,
-          "detector": "go@0.5",
-          "content_hash": "sha256:228f7ee6ae7db7e9f975378b449e39ca03bca854a370fe5390a07240e98b1115"
-        }
-      ]
-    },
-    {
-      "id": "ep:yaf4qf5q3z",
-      "identity": [
-        "entry_point",
-        "http",
-        "POST",
-        "/api/profiles/{username}/follow",
-        "golang-gin-realworld"
-      ],
-      "origin": "observed",
-      "process": "proc:7erakdlmvd",
-      "protocol": "http",
-      "method": "POST",
-      "path": "/api/profiles/{username}/follow",
-      "exposure": "unknown",
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "call_chain": [
-        "proc:7erakdlmvd",
-        "proc:3dfhhpmn7b"
-      ],
-      "reaches": [
-        "store:bsregusle5",
-        "store:cck43qyjgx"
-      ],
-      "evidence": [
-        {
-          "path": "users/routers.go",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "go@0.5",
-          "content_hash": "sha256:04a23781ec4aca313ecd75c46ceb25552b40807478559c38e29672765a4d9558"
-        }
-      ]
-    },
-    {
-      "id": "ep:ygr6zhg67k",
-      "identity": [
-        "entry_point",
-        "http",
-        "POST",
-        "/api/articles/{slug}/comments",
-        "golang-gin-realworld"
-      ],
-      "origin": "observed",
-      "process": "proc:7uangyiib4",
-      "protocol": "http",
-      "method": "POST",
-      "path": "/api/articles/{slug}/comments",
-      "exposure": "unknown",
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "call_chain": [
-        "proc:7uangyiib4",
-        "proc:k4l4axmopg"
-      ],
-      "reaches": [
-        "store:dvzg2wjtrx",
-        "store:jnxnsdv5hq",
-        "store:oq4q2ydfq6",
-        "store:zud464dxbb"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 23,
-          "end_line": 23,
-          "detector": "go@0.5",
-          "content_hash": "sha256:be74e1f8049b4fa729307b788749561ea202e4289381db4579009e7f5d5876d1"
-        }
-      ]
-    },
-    {
-      "id": "ep:ypqt6sgwru",
-      "identity": [
-        "entry_point",
-        "http",
-        "DELETE",
-        "/api/articles/{slug}",
-        "golang-gin-realworld"
-      ],
-      "origin": "observed",
-      "process": "proc:qkk3jietyv",
-      "protocol": "http",
-      "method": "DELETE",
-      "path": "/api/articles/{slug}",
-      "exposure": "unknown",
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "call_chain": [
-        "proc:qkk3jietyv",
-        "proc:k4l4axmopg"
-      ],
-      "reaches": [
-        "store:dvzg2wjtrx"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 20,
-          "end_line": 20,
-          "detector": "go@0.5",
-          "content_hash": "sha256:b875abda790116e8c91115021dada9332c5592ceb16f9053e16d441dfafa1f68"
-        }
-      ]
-    },
-    {
-      "id": "ep:yt2fhbxo7y",
-      "identity": [
-        "entry_point",
-        "http",
-        "GET",
-        "/api/articles/feed",
-        "golang-gin-realworld"
-      ],
-      "origin": "observed",
-      "process": "proc:xuhzgdlylu",
-      "protocol": "http",
-      "method": "GET",
-      "path": "/api/articles/feed",
-      "exposure": "unknown",
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "call_chain": [
-        "proc:xuhzgdlylu",
-        "proc:k4l4axmopg"
-      ],
-      "reaches": [
-        "store:dvzg2wjtrx",
-        "store:iav35ozifz",
-        "store:oq4q2ydfq6"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 15,
-          "end_line": 15,
-          "detector": "go@0.5",
-          "content_hash": "sha256:6e0a7d6dbc1dc138e624cec115eb4f046ab135088ba2a716adeb13c5e18f75f4"
-        }
-      ]
-    },
-    {
-      "id": "ep:zcfp6fn52t",
-      "identity": [
-        "entry_point",
-        "http",
-        "GET",
-        "/api/user",
-        "golang-gin-realworld"
-      ],
-      "origin": "observed",
-      "process": "proc:bm46nln6rq",
-      "protocol": "http",
-      "method": "GET",
-      "path": "/api/user",
-      "exposure": "unknown",
-      "controls": [
-        "ctl:fvcxxu7lly"
-      ],
-      "call_chain": [
-        "proc:bm46nln6rq"
+        "proc:w5fnnsuwg2"
       ],
       "reaches": [],
       "evidence": [
         {
-          "path": "users/routers.go",
-          "start_line": 19,
-          "end_line": 19,
-          "detector": "go@0.5",
-          "content_hash": "sha256:95ee8c5f949680f4ea3ae77216244b90d94c1cc1ac1d15620e741f3991983b3e"
-        },
-        {
-          "path": "users/routers.go",
-          "start_line": 20,
-          "end_line": 20,
-          "detector": "go@0.5",
-          "content_hash": "sha256:0617b190b6368c37f67b9b390422a20d3509be974bdeff3310698d83c2cb9784"
-        }
-      ]
-    }
-  ],
-  "controls": [
-    {
-      "id": "ctl:fvcxxu7lly",
-      "identity": [
-        "control",
-        "authn",
-        "hello.go",
-        "users.AuthMiddleware"
-      ],
-      "origin": "observed",
-      "kind": "authn",
-      "name": "users.AuthMiddleware",
-      "scope": "router",
-      "applies_to": [
-        "ep:fuaw73zy57",
-        "ep:hua2m5aaqc",
-        "ep:ldn6zhpdsg",
-        "ep:mztjj75vgr",
-        "ep:pebrqmnlxb",
-        "ep:q4b2dmdiwu",
-        "ep:vt7fmldqnv",
-        "ep:yaf4qf5q3z",
-        "ep:ygr6zhg67k",
-        "ep:ypqt6sgwru",
-        "ep:yt2fhbxo7y",
-        "ep:zcfp6fn52t"
-      ],
-      "evidence": [
-        {
           "path": "hello.go",
-          "start_line": 48,
-          "end_line": 48,
+          "start_line": 56,
+          "end_line": 56,
           "detector": "go@0.5",
-          "content_hash": "sha256:4fddf96ed4c52e72ae0e58ba6d40b251470ed6d129df3bf12c66501482ba1738"
+          "content_hash": "sha256:729c34e16d86b17ee7bebec351056c0f8a9ec16d698dba459061af0277070b7c"
         }
-      ]
-    }
-  ],
-  "weaknesses": [
-    {
-      "id": "wk:2bv3akcrym",
-      "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:3x7h6w6w6y"
       ],
-      "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on GET /api/articles/{slug}/comments",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
-      ],
-      "applies_to": [
-        "ep:3x7h6w6w6y"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 31,
-          "end_line": 31,
-          "detector": "go@0.5",
-          "content_hash": "sha256:59a503cc63ddc269362304e5b9d29c8bff817063f4cee07de491df6b3e5bb5eb"
-        }
-      ]
+      "infrastructure": true
     },
     {
-      "id": "wk:c7guvokzn2",
+      "id": "ep:xdkawybe2a",
       "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:aw7aoy7pir"
+        "entry_point",
+        "http",
+        "POST",
+        "/api/users",
+        "."
       ],
       "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on GET /api/profiles/{username}",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
+      "process": "proc:spszvh56vd",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/users",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:spszvh56vd",
+        "proc:3dfhhpmn7b"
       ],
-      "applies_to": [
-        "ep:aw7aoy7pir"
-      ],
-      "evidence": [
-        {
-          "path": "users/routers.go",
-          "start_line": 26,
-          "end_line": 26,
-          "detector": "go@0.5",
-          "content_hash": "sha256:f08372886c3b9ca804828f833cd38c78f2710b3916ae5d5d829a1aab189046f7"
-        }
-      ]
-    },
-    {
-      "id": "wk:mrb3dhrx5l",
-      "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:namxldnlhp"
-      ],
-      "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on GET /api/articles/{slug}",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
-      ],
-      "applies_to": [
-        "ep:namxldnlhp"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "go@0.5",
-          "content_hash": "sha256:d485faba62323c2e6a9c3a96518372e81e255531f738a9daef94ad7781c720eb"
-        }
-      ]
-    },
-    {
-      "id": "wk:nrtlcttim7",
-      "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:sh4mb7p5pj"
-      ],
-      "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on GET /api/tags",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
-      ],
-      "applies_to": [
-        "ep:sh4mb7p5pj"
-      ],
-      "evidence": [
-        {
-          "path": "articles/routers.go",
-          "start_line": 35,
-          "end_line": 35,
-          "detector": "go@0.5",
-          "content_hash": "sha256:33edbbc4bf6f3f07b8acbb5a2274309a15d7570dfd4adb2a15ed518993a15214"
-        },
-        {
-          "path": "articles/routers.go",
-          "start_line": 36,
-          "end_line": 36,
-          "detector": "go@0.5",
-          "content_hash": "sha256:6b5e29383e12f29709329dbf30d647878c21c628e2791d3c2e2968def324eb1e"
-        }
-      ]
-    },
-    {
-      "id": "wk:wd2a32ldwi",
-      "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:f6a4m74ipc"
-      ],
-      "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on POST /api/users",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
-      ],
-      "applies_to": [
-        "ep:f6a4m74ipc"
+      "reaches": [
+        "store:cck43qyjgx",
+        "store:zud464dxbb"
       ],
       "evidence": [
         {
@@ -4149,40 +3830,131 @@
       ]
     },
     {
-      "id": "wk:wdb3k7tcr3",
+      "id": "ep:xhcvewtt77",
       "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:4qtbwu7r5d"
+        "entry_point",
+        "http",
+        "PUT",
+        "/api/articles/{slug}",
+        "."
       ],
       "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on POST /api/users/login",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
+      "process": "proc:qc662swgew",
+      "protocol": "http",
+      "method": "PUT",
+      "path": "/api/articles/{slug}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:fvcxxu7lly"
       ],
-      "applies_to": [
-        "ep:4qtbwu7r5d"
+      "call_chain": [
+        "proc:qc662swgew",
+        "proc:k4l4axmopg"
+      ],
+      "reaches": [
+        "store:dvzg2wjtrx",
+        "store:jnxnsdv5hq"
       ],
       "evidence": [
         {
-          "path": "users/routers.go",
-          "start_line": 15,
-          "end_line": 15,
+          "path": "articles/routers.go",
+          "start_line": 18,
+          "end_line": 18,
           "detector": "go@0.5",
-          "content_hash": "sha256:8e8ca98ea517fa373cc539a06c52c32383f03377ee3d04839a5e3104ab82c34a"
+          "content_hash": "sha256:2f7a4b719729658200578748ec776f9bcfdb2b7aee9714f8790a5722393ce835"
+        },
+        {
+          "path": "articles/routers.go",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "go@0.5",
+          "content_hash": "sha256:180919dc6d7cdf2eabd5903a1ca6e7414cbf07a022009d4dceaf7d013cdd0565"
         }
       ]
     },
     {
-      "id": "wk:zt3frbwsdf",
+      "id": "ep:yuab26ezyk",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/articles/feed",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:chksrepeu6",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/articles/feed",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:fvcxxu7lly"
+      ],
+      "call_chain": [
+        "proc:chksrepeu6",
+        "proc:k4l4axmopg"
+      ],
+      "reaches": [
+        "store:dvzg2wjtrx",
+        "store:iav35ozifz",
+        "store:oq4q2ydfq6"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6e0a7d6dbc1dc138e624cec115eb4f046ab135088ba2a716adeb13c5e18f75f4"
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "ctl:fvcxxu7lly",
+      "identity": [
+        "control",
+        "authn",
+        "hello.go",
+        "users.AuthMiddleware"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "users.AuthMiddleware",
+      "scope": "router",
+      "applies_to": [
+        "ep:2ljdkhb4de",
+        "ep:4zxnxq37gt",
+        "ep:5w67ocsdhh",
+        "ep:cyjnoo2him",
+        "ep:pz3ue524ib",
+        "ep:r3qvmuiopz",
+        "ep:s45224sx5a",
+        "ep:t5vjavea6p",
+        "ep:u3uslacypo",
+        "ep:wmwvfjquhj",
+        "ep:xhcvewtt77",
+        "ep:yuab26ezyk"
+      ],
+      "evidence": [
+        {
+          "path": "hello.go",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "go@0.5",
+          "content_hash": "sha256:4fddf96ed4c52e72ae0e58ba6d40b251470ed6d129df3bf12c66501482ba1738"
+        }
+      ]
+    }
+  ],
+  "weaknesses": [
+    {
+      "id": "wk:3spemiqrx5",
       "identity": [
         "weakness",
         "unauthenticated_entry_point",
-        "ep:eaajq5wukw"
+        "ep:2xxuejqrbb"
       ],
       "origin": "observed",
       "kind": "unauthenticated_entry_point",
@@ -4194,7 +3966,7 @@
         "E"
       ],
       "applies_to": [
-        "ep:eaajq5wukw"
+        "ep:2xxuejqrbb"
       ],
       "evidence": [
         {
@@ -4210,6 +3982,194 @@
           "end_line": 29,
           "detector": "go@0.5",
           "content_hash": "sha256:a05e11642bc10d1638656827dda17e4e3314def25acb6f525e7ba880a896aefa"
+        }
+      ]
+    },
+    {
+      "id": "wk:62jrodvhoj",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:al3ovfgwzc"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /api/users/login",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:al3ovfgwzc"
+      ],
+      "evidence": [
+        {
+          "path": "users/routers.go",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "go@0.5",
+          "content_hash": "sha256:8e8ca98ea517fa373cc539a06c52c32383f03377ee3d04839a5e3104ab82c34a"
+        }
+      ]
+    },
+    {
+      "id": "wk:b3yoy5t43h",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:2jyt2tdcor"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /api/tags",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:2jyt2tdcor"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 35,
+          "end_line": 35,
+          "detector": "go@0.5",
+          "content_hash": "sha256:33edbbc4bf6f3f07b8acbb5a2274309a15d7570dfd4adb2a15ed518993a15214"
+        },
+        {
+          "path": "articles/routers.go",
+          "start_line": 36,
+          "end_line": 36,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6b5e29383e12f29709329dbf30d647878c21c628e2791d3c2e2968def324eb1e"
+        }
+      ]
+    },
+    {
+      "id": "wk:bfyot3tisv",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:xdkawybe2a"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /api/users",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:xdkawybe2a"
+      ],
+      "evidence": [
+        {
+          "path": "users/routers.go",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "go@0.5",
+          "content_hash": "sha256:1c4fca9d6bae59266d53fe48c7eefadda5da596b71f2367d0fa9e067e4a07f13"
+        },
+        {
+          "path": "users/routers.go",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "go@0.5",
+          "content_hash": "sha256:7b4a994fd21c3aee862c5cccf98578967ce36cfc2314c4cb5735aef7ad781d57"
+        }
+      ]
+    },
+    {
+      "id": "wk:cvhivctipg",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:jn7ylv2ipt"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /api/profiles/{username}",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:jn7ylv2ipt"
+      ],
+      "evidence": [
+        {
+          "path": "users/routers.go",
+          "start_line": 26,
+          "end_line": 26,
+          "detector": "go@0.5",
+          "content_hash": "sha256:f08372886c3b9ca804828f833cd38c78f2710b3916ae5d5d829a1aab189046f7"
+        }
+      ]
+    },
+    {
+      "id": "wk:lqz3cusngl",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:kju3rn7hxf"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /api/articles/{slug}",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:kju3rn7hxf"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "go@0.5",
+          "content_hash": "sha256:d485faba62323c2e6a9c3a96518372e81e255531f738a9daef94ad7781c720eb"
+        }
+      ]
+    },
+    {
+      "id": "wk:yltd4hi2mm",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:iehjp4muvi"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /api/articles/{slug}/comments",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:iehjp4muvi"
+      ],
+      "evidence": [
+        {
+          "path": "articles/routers.go",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "go@0.5",
+          "content_hash": "sha256:59a503cc63ddc269362304e5b9d29c8bff817063f4cee07de491df6b3e5bb5eb"
         }
       ]
     }
@@ -4615,50 +4575,51 @@
       "evidence": [
         {
           "path": "articles/routers.go",
-          "start_line": 31,
-          "end_line": 31,
+          "start_line": 35,
+          "end_line": 35,
           "detector": "go@0.5",
-          "content_hash": "sha256:59a503cc63ddc269362304e5b9d29c8bff817063f4cee07de491df6b3e5bb5eb"
+          "content_hash": "sha256:33edbbc4bf6f3f07b8acbb5a2274309a15d7570dfd4adb2a15ed518993a15214"
         }
-      ]
+      ],
+      "canonical_class": "unauthorized_external"
     },
     {
-      "id": "agent:nilpio4ltp",
+      "id": "agent:olrewnbpsd",
       "identity": [
         "agent",
         "insider",
-        "bnd:5hcgh6kyzs"
+        "bnd:rfirrtwvda"
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 8 data store(s), holds 0 secret(s) and processes 2 data asset(s)",
       "name": "Insider with access to repository: golang-gin-realworld",
       "access": "insider",
-      "location": "bnd:5hcgh6kyzs",
+      "location": "bnd:rfirrtwvda",
       "entry": [
-        "proc:25wupg7vzc",
-        "proc:2kk6rjmjyy",
+        "proc:2n7bz4zgns",
+        "proc:2yqtn6nv32",
         "proc:3dfhhpmn7b",
-        "proc:5fibf2izty",
-        "proc:7erakdlmvd",
-        "proc:7uangyiib4",
-        "proc:adau6mcjkh",
-        "proc:asas7uqabc",
-        "proc:aypqrlhjxw",
-        "proc:bk4dy4rjts",
-        "proc:bm46nln6rq",
-        "proc:cpbe6hrtwt",
-        "proc:didw4s4eis",
-        "proc:g4bpx6hkiz",
+        "proc:7okzlwdscp",
+        "proc:a5ceoym3ks",
+        "proc:aqvuumy7eu",
+        "proc:aybiz3atpu",
+        "proc:bpwpapi4pi",
+        "proc:chksrepeu6",
         "proc:hmg6lls77t",
-        "proc:ishmbv7w5w",
         "proc:k4l4axmopg",
-        "proc:qkk3jietyv",
-        "proc:somsvcjk2r",
-        "proc:tf6wqdimc7",
-        "proc:xqfxxji2g3",
-        "proc:xuhzgdlylu",
-        "proc:zzkjfem2rk"
+        "proc:m6x4lthgvl",
+        "proc:p4bb3jb5ao",
+        "proc:pyrzek7qq2",
+        "proc:qc662swgew",
+        "proc:r7tpluynwy",
+        "proc:spszvh56vd",
+        "proc:tmlsbua5tq",
+        "proc:u6xqwdmq6v",
+        "proc:uioeajjzir",
+        "proc:w5fnnsuwg2",
+        "proc:wig4jlxtku",
+        "proc:yz7v7j3spq"
       ],
       "passes_controls": [
         "authn",
@@ -4672,7 +4633,8 @@
       ],
       "goals": [
         "read data stores directly",
-        "exfiltrate secrets"
+        "read sensitive data it processes",
+        "tamper with the workload's processing"
       ],
       "evidence": [
         {
@@ -4680,9 +4642,10 @@
           "start_line": 1,
           "end_line": 1,
           "detector": "synth@0.5.2",
-          "content_hash": "sha256:5ab8f198786f81a1a515d5eddba881b511d787b6226984d9882add31072bfffe"
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
-      ]
+      ],
+      "canonical_class": "authorized_internal"
     },
     {
       "id": "agent:ro6hlangl4",
@@ -4709,12 +4672,13 @@
       "evidence": [
         {
           "path": "articles/routers.go",
-          "start_line": 31,
-          "end_line": 31,
+          "start_line": 35,
+          "end_line": 35,
           "detector": "go@0.5",
-          "content_hash": "sha256:59a503cc63ddc269362304e5b9d29c8bff817063f4cee07de491df6b3e5bb5eb"
+          "content_hash": "sha256:33edbbc4bf6f3f07b8acbb5a2274309a15d7570dfd4adb2a15ed518993a15214"
         }
-      ]
+      ],
+      "canonical_class": "authorized_external"
     }
   ],
   "gaps": [

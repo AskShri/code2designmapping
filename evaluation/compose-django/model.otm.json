@@ -11,13 +11,13 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "compose-django"
+        "url": "https://github.com/docker/awesome-compose"
       }
     }
   ],
   "trustZones": [
     {
-      "id": "bnd:mzds2ckrym",
+      "id": "bnd:rfirrtwvda",
       "name": "repository: compose-django",
       "type": "private-secured",
       "risk": {
@@ -26,7 +26,7 @@
       "representations": [
         {
           "representation": "code",
-          "id": "bnd:mzds2ckrym-code",
+          "id": "bnd:rfirrtwvda-code",
           "file": ".",
           "line": 1
         }
@@ -59,7 +59,7 @@
     {
       "id": "tz-internet",
       "name": "Internet",
-      "type": "public-cloud",
+      "type": "internet",
       "risk": {
         "trustRating": 1
       }
@@ -75,55 +75,7 @@
   ],
   "components": [
     {
-      "id": "proc:3gqfpqczmt",
-      "name": "compose-django",
-      "type": "service",
-      "parent": {
-        "trustZone": "bnd:mzds2ckrym"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:3gqfpqczmt-code",
-          "file": ".",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:0",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "."
-      }
-    },
-    {
-      "id": "proc:ikxst4ohgy",
-      "name": "web",
-      "type": "service",
-      "parent": {
-        "trustZone": "bnd:u5rsisolmh"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:ikxst4ohgy-code",
-          "file": "app/manage.py",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:1",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app"
-      }
-    },
-    {
-      "id": "proc:kj74rkxcr7",
+      "id": "proc:fcpr2amqop",
       "name": "example",
       "type": "service",
       "parent": {
@@ -132,7 +84,7 @@
       "representations": [
         {
           "representation": "code",
-          "id": "proc:kj74rkxcr7-code",
+          "id": "proc:fcpr2amqop-code",
           "file": "app/example/__init__.py",
           "line": 1
         }
@@ -150,6 +102,54 @@
           "asset:wdyjrkas36"
         ],
         "stored": []
+      }
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "name": "compose-django",
+      "type": "service",
+      "parent": {
+        "trustZone": "bnd:rfirrtwvda"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:x2wt4ta5i7-code",
+          "file": ".",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:0",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "."
+      }
+    },
+    {
+      "id": "proc:zu2t74wone",
+      "name": "web",
+      "type": "service",
+      "parent": {
+        "trustZone": "bnd:u5rsisolmh"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:zu2t74wone-code",
+          "file": "app/manage.py",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:1",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app"
       }
     }
   ],

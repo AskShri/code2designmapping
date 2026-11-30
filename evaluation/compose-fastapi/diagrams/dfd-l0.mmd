@@ -1,14 +1,20 @@
 %% L0 context - compose-fastapi
 flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_uvq3irjstn["container: api"]
-    proc_y33ha2a6xx(["compose-fastapi (+1)"])
+    proc_x2wt4ta5i7(["compose-fastapi (+1)"])
   end
-  ext_sga4qktkap["HTTP client"]
-  ext_sga4qktkap -->|"http"| proc_y33ha2a6xx
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_x2wt4ta5i7
   style bnd_uvq3irjstn stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])
-    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
   end
   style legend stroke-dasharray: 8 4,fill:none

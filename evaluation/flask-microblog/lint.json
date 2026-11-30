@@ -1,147 +1,195 @@
 [
   {
     "severity": "warning",
-    "rule": "unauthenticated-crossing",
-    "id": "flow:54br5jzky6",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET|POST /auth/login handler"
+    "rule": "asset-without-control",
+    "id": "asset:jz4nahgsoa",
+    "message": "Anonymous HTTP caller reaches Personal data (PII) with no control that stops it (row trace:juvqrkzocp)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:jz4nahgsoa",
+    "message": "Authenticated HTTP caller reaches Personal data (PII) with no control that stops it (row trace:tmmg2jtr3b)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:jz4nahgsoa",
+    "message": "Compromised external service reaches Personal data (PII) with no control that stops it (row trace:4f7aofhhmu)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:jz4nahgsoa",
+    "message": "Insider with access to container: app reaches Personal data (PII) with no control that stops it (row trace:qaupbvqd5f)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:lfkdrxj2a2",
+    "message": "Anonymous HTTP caller reaches User credentials with no control that stops it (row trace:qmuqz3mvqz)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:lfkdrxj2a2",
+    "message": "Authenticated HTTP caller reaches User credentials with no control that stops it (row trace:gkomxoc5gi)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:lfkdrxj2a2",
+    "message": "Compromised external service reaches User credentials with no control that stops it (row trace:g7ldx56zby)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:lfkdrxj2a2",
+    "message": "Insider with access to container: app reaches User credentials with no control that stops it (row trace:ij2nl2etwo)"
   },
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
-    "id": "flow:a2vensgboy",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET|POST /auth/register handler"
-  },
-  {
-    "severity": "warning",
-    "rule": "unauthenticated-crossing",
-    "id": "flow:dhlcmfpdcz",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET|POST /auth/reset_password_request handler"
-  },
-  {
-    "severity": "warning",
-    "rule": "unauthenticated-crossing",
-    "id": "flow:fncxprlar4",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /api/users handler"
-  },
-  {
-    "severity": "warning",
-    "rule": "unauthenticated-crossing",
-    "id": "flow:wn6sjzpagr",
+    "id": "flow:cl4rjo75pz",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /auth/logout handler"
   },
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
-    "id": "flow:xnokzfdtvu",
+    "id": "flow:dgofqtq5m2",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET|POST /auth/reset_password/{token} handler"
   },
   {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:3btxxcb5r6",
-    "message": "process GET /explore handler has only inputs; a detector may be missing"
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:lyf32srh5e",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /api/users handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:obgtti4m7v",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET|POST /auth/register handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:tavutqrraz",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET|POST /auth/reset_password_request handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:zzvz4cjiq6",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET|POST /auth/login handler"
   },
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:62wc6ym3a2",
-    "message": "process GET /auth/logout handler has only inputs; a detector may be missing"
+    "id": "proc:5oyjfjx77e",
+    "message": "process GET /export_posts handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:65litz2esg",
-    "message": "process POST /api/tokens handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:f5nzwppfqy",
-    "message": "process PUT /api/users/{id} handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:frabbzxoze",
-    "message": "process GET /messages handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:glf662po6z",
-    "message": "process DELETE /api/tokens handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:j4vovdvgdh",
-    "message": "process GET /api/users/{id}/following handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:jbnh3dbgms",
-    "message": "process POST /unfollow/{username} handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:kdqhqecot7",
-    "message": "process GET|POST /auth/login handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:kx2jmqahey",
-    "message": "process GET /api/users/{id} handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:ndd5zp7vcl",
-    "message": "process GET /api/users/{id}/followers handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:partny3sls",
-    "message": "process GET /notifications handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:pftv6kqvgt",
-    "message": "process GET /api/users handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:pqzdmld34n",
-    "message": "process GET|POST /edit_profile handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:s7ck5tklyv",
-    "message": "process GET /user/{username}/popup handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:tpexvbuvoj",
-    "message": "process GET /user/{username} handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:vuu4bwhao5",
+    "id": "proc:5x6wy3uuxe",
     "message": "process POST /follow/{username} handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:xg6qxbykjn",
-    "message": "process GET /export_posts handler has only inputs; a detector may be missing"
+    "id": "proc:6solwwug73",
+    "message": "process GET /api/users/{id}/following handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:bg7wrn7bu7",
+    "message": "process GET /auth/logout handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:bxd3yusk4p",
+    "message": "process DELETE /api/tokens handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:c34pksi7ly",
+    "message": "process GET /messages handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:db7y24oe3z",
+    "message": "process POST /unfollow/{username} handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:dvbigvnigy",
+    "message": "process GET /user/{username} handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:dwuhbuewea",
+    "message": "process PUT /api/users/{id} handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:jgzzzuqhro",
+    "message": "process GET /api/users/{id}/followers handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:jvagkqojm2",
+    "message": "process GET /notifications handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:mkohmx4aey",
+    "message": "process GET /api/users handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:ois5yzzmj6",
+    "message": "process GET /api/users/{id} handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:qdsq7xooum",
+    "message": "process GET /user/{username}/popup handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:rm6dh6g5gw",
+    "message": "process GET /explore handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:tm4qqhiccc",
+    "message": "process GET|POST /edit_profile handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:ycvbfauojg",
+    "message": "process POST /api/tokens handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:zs73t7pxze",
+    "message": "process GET|POST /auth/login handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -152,32 +200,38 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:32msbi33ml",
-    "message": "GET / handler (+1 routes) -> Postgres: Post: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:3ijgxqfux6",
-    "message": "GET|POST /send_message/{recipient} handler -> Postgres: Message: authentication=unknown, encryption=unknown"
+    "id": "flow:3ealgzmq4a",
+    "message": "Postgres: user -> POST /api/users handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:3k6r5ks2ib",
-    "message": "models -> Postgres: Notification: authentication=unknown, encryption=unknown"
+    "message": "models -> Postgres: notification: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:442mw66bxu",
-    "message": "Postgres: Post -> GET /search handler: authentication=unknown, encryption=unknown"
+    "id": "flow:3rrkroyiqo",
+    "message": "Postgres: user -> PUT /api/users/{id} handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:54yyezaxgp",
-    "message": "Postgres: User -> GET /api/users/{id} handler: authentication=unknown, encryption=unknown"
+    "id": "flow:3z7rsffiwm",
+    "message": "Postgres: notification -> GET /notifications handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:4pmkyvnf25",
+    "message": "Postgres: user -> GET|POST /send_message/{recipient} handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:4w72yhjqc3",
+    "message": "Postgres: user -> GET /api/users/{id}/following handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -189,25 +243,25 @@
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:63dbl7ui7m",
-    "message": "Postgres: User -> models: authentication=unknown, encryption=unknown"
+    "message": "Postgres: user -> models: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:6cey47hbwg",
-    "message": "tests -> Postgres: Post: authentication=unknown, encryption=unknown"
+    "message": "tests -> Postgres: post: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:7jdethir64",
-    "message": "Postgres: User -> GET /api/users/{id}/following handler: authentication=unknown, encryption=unknown"
+    "id": "flow:6ci6ufne5r",
+    "message": "Postgres: user -> GET /user/{username} handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:7tqersxmew",
-    "message": "Postgres: User -> POST /api/users handler: authentication=unknown, encryption=unknown"
+    "id": "flow:6lwgfebxyw",
+    "message": "Postgres: user -> GET /user/{username}/popup handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -225,31 +279,19 @@
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:ajo4h5lurb",
-    "message": "Postgres: User -> forms: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:b5jnjonhkd",
-    "message": "Postgres: User -> GET|POST /auth/reset_password_request handler: authentication=unknown, encryption=unknown"
+    "message": "Postgres: user -> forms: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:cbgb6c4bc2",
-    "message": "Postgres: User -> tasks: authentication=unknown, encryption=unknown"
+    "message": "Postgres: user -> tasks: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:ddg74qelpj",
-    "message": "Postgres: User -> GET /api/users/{id}/followers handler: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:eqp7wk5mqi",
-    "message": "Postgres: User -> GET /user/{username} handler: authentication=unknown, encryption=unknown"
+    "id": "flow:egd7jxnadd",
+    "message": "POST /api/users handler -> Postgres: user: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -260,56 +302,68 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:hxpd4cymkl",
-    "message": "Postgres: User -> GET|POST /send_message/{recipient} handler: authentication=unknown, encryption=unknown"
+    "id": "flow:hx5zxr5pps",
+    "message": "Postgres: user -> GET|POST /auth/reset_password_request handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:i2s2ryfmvu",
-    "message": "Postgres: Post -> tasks: authentication=unknown, encryption=unknown"
+    "message": "Postgres: post -> tasks: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:iewdgg2or3",
+    "message": "Postgres: user -> POST /unfollow/{username} handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:jqqjuc4mqm",
-    "message": "Postgres: Task -> tasks: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:ki7hfkjjpx",
-    "message": "Postgres: Notification -> GET /notifications handler: authentication=unknown, encryption=unknown"
+    "message": "Postgres: task -> tasks: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:kmrbq5kjp6",
-    "message": "Postgres: User -> forms: authentication=unknown, encryption=unknown"
+    "message": "Postgres: user -> forms: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:kvxoic4grz",
-    "message": "Postgres: Message -> models: authentication=unknown, encryption=unknown"
+    "message": "Postgres: message -> models: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:lbzcw3eoog",
-    "message": "Postgres: User -> PUT /api/users/{id} handler: authentication=unknown, encryption=unknown"
+    "id": "flow:kxxfsw24jd",
+    "message": "Postgres: post -> GET /search handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:mehhx4qm57",
-    "message": "Postgres: User -> tests: authentication=unknown, encryption=unknown"
+    "message": "Postgres: user -> tests: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:mlpzxvk36q",
-    "message": "tests -> Postgres: User: authentication=unknown, encryption=unknown"
+    "message": "tests -> Postgres: user: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:mtdq2qvxio",
+    "message": "GET / handler (+1 route) -> Postgres: post: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:n46m6enlng",
+    "message": "Postgres: user -> GET /api/users/{id}/followers handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -320,14 +374,14 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:oe6txkwdqz",
-    "message": "Postgres: User -> GET /user/{username}/popup handler: authentication=unknown, encryption=unknown"
+    "id": "flow:ol72b4wz54",
+    "message": "Postgres: user -> POST /follow/{username} handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:osziy2ofd5",
-    "message": "GET|POST /auth/register handler -> Postgres: User: authentication=unknown, encryption=unknown"
+    "id": "flow:p3wl4etmf5",
+    "message": "Postgres: user -> GET|POST /auth/login handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -344,49 +398,37 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:qm75eysprz",
-    "message": "Postgres: User -> POST /unfollow/{username} handler: authentication=unknown, encryption=unknown"
+    "id": "flow:ruzlf6kbua",
+    "message": "GET|POST /send_message/{recipient} handler -> Postgres: message: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:saaf7nykmr",
-    "message": "Postgres: Task -> models: authentication=unknown, encryption=unknown"
+    "message": "Postgres: task -> models: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:sdnm2ac3yj",
-    "message": "Postgres: User -> GET|POST /auth/login handler: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:v2jm5r6btc",
-    "message": "Postgres: User -> POST /follow/{username} handler: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:vkzlbqeh24",
-    "message": "POST /api/users handler -> Postgres: User: authentication=unknown, encryption=unknown"
+    "id": "flow:umv3vetece",
+    "message": "GET|POST /auth/register handler -> Postgres: user: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:wtlz4ytpoq",
-    "message": "Postgres: User -> auth: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:xhops7luhe",
-    "message": "Postgres (table unresolved) -> tasks: authentication=unknown, encryption=unknown"
+    "message": "Postgres: user -> auth: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:xtlp4bnuoy",
-    "message": "models -> Postgres: Task: authentication=unknown, encryption=unknown"
+    "message": "models -> Postgres: task: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:za7fymza7m",
+    "message": "Postgres: user -> GET /api/users/{id} handler: authentication=unknown, encryption=unknown"
   }
 ]

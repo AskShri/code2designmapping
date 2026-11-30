@@ -1,0 +1,50 @@
+%% L2 - config
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: hackathon-starter"]
+    proc_4wftvyfqav(["token-revocation"])
+    proc_k7jjr4apeq(["controllers (+5)"])
+    proc_qfrmhnntgt(["hackathon-starter (+102)"])
+    proc_rreipcwqbx(["passport"])
+    proc_y3k3ai7ev6(["nodemailer"])
+  end
+  ext_5wl6p63exk["Google identity provider"]
+  ext_63wzgostuh["api.linkedin.com"]
+  ext_c3a36622qn["Steam identity provider"]
+  ext_gwedqcokmf["api.tumblr.com"]
+  ext_l2biskukaq["SMTP mail relay"]
+  ext_mf35rsr36h["GitHub identity provider"]
+  ext_miziwfdicw["Unresolved HTTP target"]
+  ext_oxze3tquf6["discord.com"]
+  ext_pja6bq4qbq["graph.microsoft.com"]
+  ext_qaajlcnhsd["api.steampowered.com"]
+  ext_si4fnyazwf["Facebook identity provider"]
+  store_x3kis6s6op[("MongoDB: User")]
+  proc_4wftvyfqav -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_k7jjr4apeq -->|"call"| proc_y3k3ai7ev6
+  proc_qfrmhnntgt -->|"call"| proc_4wftvyfqav
+  proc_qfrmhnntgt -->|"call"| proc_rreipcwqbx
+  proc_qfrmhnntgt -->|"call"| proc_y3k3ai7ev6
+  proc_rreipcwqbx -.->|"⟨TLS auth:credentials⟩ https"| ext_5wl6p63exk
+  proc_rreipcwqbx -->|"⟨TLS auth:?⟩ https"| ext_63wzgostuh
+  proc_rreipcwqbx -.->|"⟨TLS auth:credentials⟩ https"| ext_c3a36622qn
+  proc_rreipcwqbx -->|"⟨TLS auth:?⟩ https"| ext_gwedqcokmf
+  proc_rreipcwqbx -.->|"⟨TLS auth:credentials⟩ https"| ext_mf35rsr36h
+  proc_rreipcwqbx -->|"⟨TLS auth:?⟩ https"| ext_oxze3tquf6
+  proc_rreipcwqbx -->|"⟨TLS auth:?⟩ https"| ext_pja6bq4qbq
+  proc_rreipcwqbx -->|"⟨plaintext auth:?⟩ http"| ext_qaajlcnhsd
+  proc_rreipcwqbx -.->|"⟨TLS auth:credentials⟩ https"| ext_si4fnyazwf
+  proc_rreipcwqbx -->|"⟨TLS? auth:?⟩ mongo"| store_x3kis6s6op
+  proc_y3k3ai7ev6 -->|"⟨TLS? auth:credentials⟩ smtp"| ext_l2biskukaq
+  store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_rreipcwqbx
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_f["dashed arrow: inferred flow"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

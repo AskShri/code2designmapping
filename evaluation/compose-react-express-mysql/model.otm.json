@@ -11,29 +11,49 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "compose-react-express-mysql"
+        "url": "https://github.com/docker/awesome-compose"
       }
     }
   ],
   "trustZones": [
     {
-      "id": "bnd:id4pdgvcsv",
-      "name": "repository: compose-react-express-mysql",
-      "type": "private-secured",
+      "id": "bnd:62k6ejkhnu",
+      "name": "Internet",
+      "type": "internet",
       "risk": {
-        "trustRating": 80
+        "trustRating": 1
       },
       "representations": [
         {
           "representation": "code",
-          "id": "bnd:id4pdgvcsv-code",
-          "file": ".",
-          "line": 1
+          "id": "bnd:62k6ejkhnu-code",
+          "file": "backend/src/server.js",
+          "line": 22
         }
       ],
       "attributes": {
-        "kind": "repository",
+        "kind": "internet",
         "origin": "inferred"
+      }
+    },
+    {
+      "id": "bnd:fnkqwgb4mp",
+      "name": "network: public",
+      "type": "private-secured",
+      "risk": {
+        "trustRating": 60
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:fnkqwgb4mp-code",
+          "file": "compose.yaml",
+          "line": 61
+        }
+      ],
+      "attributes": {
+        "kind": "network_segment",
+        "origin": "observed"
       }
     },
     {
@@ -74,6 +94,49 @@
       "attributes": {
         "kind": "container",
         "origin": "observed"
+      },
+      "parent": {
+        "trustZone": "bnd:pgxplny3dl"
+      }
+    },
+    {
+      "id": "bnd:pgxplny3dl",
+      "name": "network: private",
+      "type": "private-secured",
+      "risk": {
+        "trustRating": 60
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:pgxplny3dl-code",
+          "file": "compose.yaml",
+          "line": 62
+        }
+      ],
+      "attributes": {
+        "kind": "network_segment",
+        "origin": "observed"
+      }
+    },
+    {
+      "id": "bnd:rfirrtwvda",
+      "name": "repository: compose-react-express-mysql",
+      "type": "private-secured",
+      "risk": {
+        "trustRating": 80
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:rfirrtwvda-code",
+          "file": ".",
+          "line": 1
+        }
+      ],
+      "attributes": {
+        "kind": "repository",
+        "origin": "inferred"
       }
     },
     {
@@ -94,15 +157,19 @@
       "attributes": {
         "kind": "container",
         "origin": "observed"
+      },
+      "parent": {
+        "trustZone": "bnd:fnkqwgb4mp"
       }
     },
     {
-      "id": "tz-internet",
-      "name": "Internet",
-      "type": "public-cloud",
+      "id": "tz-unknown",
+      "name": "Placement unknown",
+      "type": "private-secured",
       "risk": {
-        "trustRating": 1
-      }
+        "trustRating": 25
+      },
+      "description": "targets whose host could not be resolved statically"
     },
     {
       "id": "tz-unplaced",
@@ -115,7 +182,7 @@
   ],
   "components": [
     {
-      "id": "proc:4y7we7leqs",
+      "id": "proc:5dsfoqvwny",
       "name": "frontend",
       "type": "service",
       "parent": {
@@ -124,7 +191,7 @@
       "representations": [
         {
           "representation": "code",
-          "id": "proc:4y7we7leqs-code",
+          "id": "proc:5dsfoqvwny-code",
           "file": "frontend/src/App.js",
           "line": 1
         }
@@ -139,11 +206,46 @@
       }
     },
     {
+      "id": "proc:d4oc5yioyz",
+      "name": "GET /healthz handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:mkjr3pfrsr"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:d4oc5yioyz-code",
+          "file": "backend/src/server.js",
+          "line": 29
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:d4oc5yioyz:R",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:twu6bjniwq",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "backend/src/server.js"
+      }
+    },
+    {
       "id": "proc:elzvu7g7ze",
       "name": "healthcheck",
       "type": "process",
       "parent": {
-        "component": "proc:nmmdbtjh6y"
+        "component": "proc:mkjr3pfrsr"
       },
       "representations": [
         {
@@ -163,16 +265,86 @@
       }
     },
     {
-      "id": "proc:exc3w7cvdm",
-      "name": "compose-react-express-mysql",
+      "id": "proc:mkjr3pfrsr",
+      "name": "backend",
       "type": "service",
       "parent": {
-        "trustZone": "bnd:id4pdgvcsv"
+        "trustZone": "bnd:j3ktzp2k6o"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:exc3w7cvdm-code",
+          "id": "proc:mkjr3pfrsr-code",
+          "file": "backend/healthcheck.js",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:1",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "backend"
+      },
+      "assets": {
+        "processed": [
+          "asset:fbadsoul4h"
+        ],
+        "stored": []
+      }
+    },
+    {
+      "id": "proc:n76uwene7g",
+      "name": "GET / handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:mkjr3pfrsr"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:n76uwene7g-code",
+          "file": "backend/src/server.js",
+          "line": 22
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:n76uwene7g:R",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:twu6bjniwq",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "wk:lofhzc4mhu",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "backend/src/server.js"
+      }
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "name": "compose-react-express-mysql",
+      "type": "service",
+      "parent": {
+        "trustZone": "bnd:rfirrtwvda"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:x2wt4ta5i7-code",
           "file": ".",
           "line": 1
         }
@@ -198,95 +370,11 @@
       }
     },
     {
-      "id": "proc:m5tc4o4g36",
-      "name": "GET /healthz handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:nmmdbtjh6y"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:m5tc4o4g36-code",
-          "file": "backend/src/server.js",
-          "line": 29
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "backend/src/server.js"
-      }
-    },
-    {
-      "id": "proc:nmmdbtjh6y",
-      "name": "backend",
-      "type": "service",
-      "parent": {
-        "trustZone": "bnd:j3ktzp2k6o"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:nmmdbtjh6y-code",
-          "file": "backend/healthcheck.js",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:1",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "backend"
-      },
-      "assets": {
-        "processed": [
-          "asset:fbadsoul4h"
-        ],
-        "stored": []
-      }
-    },
-    {
-      "id": "proc:tpyw7yqypy",
-      "name": "GET / handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:nmmdbtjh6y"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:tpyw7yqypy-code",
-          "file": "backend/src/server.js",
-          "line": 22
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:lofhzc4mhu",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "backend/src/server.js"
-      }
-    },
-    {
       "id": "ext:miziwfdicw",
       "name": "Unresolved HTTP target",
       "type": "external-entity",
       "parent": {
-        "trustZone": "tz-internet"
+        "trustZone": "tz-unknown"
       },
       "representations": [
         {
@@ -308,7 +396,7 @@
       "name": "HTTP client",
       "type": "external-entity",
       "parent": {
-        "trustZone": "tz-internet"
+        "trustZone": "bnd:62k6ejkhnu"
       },
       "representations": [
         {
@@ -340,8 +428,8 @@
         {
           "representation": "code",
           "id": "store:hxhbxcitka-code",
-          "file": "compose.yaml",
-          "line": 31
+          "file": "backend/src/server.js",
+          "line": 23
         }
       ],
       "threats": [],
@@ -357,21 +445,22 @@
   ],
   "dataflows": [
     {
-      "id": "flow:63jvjyxtzn",
-      "name": "GET /healthz",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:m5tc4o4g36",
-      "bidirectional": true,
+      "id": "flow:4w5wiigwue",
+      "name": "raw",
+      "source": "store:hxhbxcitka",
+      "destination": "proc:n76uwene7g",
+      "bidirectional": false,
       "assets": [],
       "tags": [
-        "protocol:http",
+        "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
-        "authentication": "none",
+        "authentication": "unknown",
         "encryption": "unknown",
-        "controls": "morgan",
-        "evidence": "backend/src/server.js:29"
+        "controls": "",
+        "evidence": "backend/src/server.js:23"
       }
     },
     {
@@ -385,6 +474,7 @@
         "protocol:unknown",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -393,39 +483,63 @@
       }
     },
     {
-      "id": "flow:nfeelwxs67",
-      "name": "GET /",
+      "id": "flow:dpi3u5nw2q",
+      "name": "GET /healthz",
       "source": "ext:sga4qktkap",
-      "destination": "proc:tpyw7yqypy",
+      "destination": "proc:d4oc5yioyz",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [
+        {
+          "threat": "stride:flow:dpi3u5nw2q:R",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:twu6bjniwq",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "morgan",
+        "evidence": "backend/src/server.js:29"
+      }
+    },
+    {
+      "id": "flow:usselgzyis",
+      "name": "GET /",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:n76uwene7g",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:usselgzyis:R",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:twu6bjniwq",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
         "controls": "morgan",
         "evidence": "backend/src/server.js:22"
-      }
-    },
-    {
-      "id": "flow:vfjepiqbxv",
-      "name": "declared via DATABASE_HOST",
-      "source": "proc:nmmdbtjh6y",
-      "destination": "store:hxhbxcitka",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:sql",
-        "origin:inferred"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "compose.yaml:13"
       }
     }
   ],
@@ -459,6 +573,7 @@
       "name": "MYSQL_ROOT_PASSWORD_FILE set in compose service 'db'",
       "description": "Hard-coded or committed credentials",
       "categories": [
+        "Spoofing",
         "Information Disclosure",
         "Elevation of Privilege"
       ],
@@ -475,7 +590,8 @@
         "kind:plaintext_credentials"
       ],
       "attributes": {
-        "evidence": "compose.yaml:46"
+        "evidence": "compose.yaml:46",
+        "likelihoodRated": false
       }
     },
     {
@@ -499,7 +615,8 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "backend/src/server.js:22"
+        "evidence": "backend/src/server.js:22",
+        "likelihoodRated": false
       }
     },
     {
@@ -507,6 +624,7 @@
       "name": "DATABASE_PASSWORD set in compose service 'backend'",
       "description": "Hard-coded or committed credentials",
       "categories": [
+        "Spoofing",
         "Information Disclosure",
         "Elevation of Privilege"
       ],
@@ -523,7 +641,92 @@
         "kind:plaintext_credentials"
       ],
       "attributes": {
-        "evidence": "compose.yaml:12"
+        "evidence": "compose.yaml:12",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "stride:proc:d4oc5yioyz:R",
+      "name": "Repudiation of GET /healthz handler",
+      "description": "STRIDE category Repudiation on this element, addressed by the controls detected on it",
+      "categories": [
+        "Repudiation"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:n76uwene7g:R",
+      "name": "Repudiation of GET / handler",
+      "description": "STRIDE category Repudiation on this element, addressed by the controls detected on it",
+      "categories": [
+        "Repudiation"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:dpi3u5nw2q:R",
+      "name": "Repudiation of GET /healthz",
+      "description": "STRIDE category Repudiation on this element, addressed by the controls detected on it",
+      "categories": [
+        "Repudiation"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:usselgzyis:R",
+      "name": "Repudiation of GET /",
+      "description": "STRIDE category Repudiation on this element, addressed by the controls detected on it",
+      "categories": [
+        "Repudiation"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
       }
     }
   ],

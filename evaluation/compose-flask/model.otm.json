@@ -11,11 +11,51 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "compose-flask"
+        "url": "https://github.com/docker/awesome-compose"
       }
     }
   ],
   "trustZones": [
+    {
+      "id": "bnd:62k6ejkhnu",
+      "name": "Internet",
+      "type": "internet",
+      "risk": {
+        "trustRating": 1
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:62k6ejkhnu-code",
+          "file": "app/app.py",
+          "line": 4
+        }
+      ],
+      "attributes": {
+        "kind": "internet",
+        "origin": "inferred"
+      }
+    },
+    {
+      "id": "bnd:rfirrtwvda",
+      "name": "repository: compose-flask",
+      "type": "private-secured",
+      "risk": {
+        "trustRating": 80
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:rfirrtwvda-code",
+          "file": ".",
+          "line": 1
+        }
+      ],
+      "attributes": {
+        "kind": "repository",
+        "origin": "inferred"
+      }
+    },
     {
       "id": "bnd:u5rsisolmh",
       "name": "container: web",
@@ -37,34 +77,6 @@
       }
     },
     {
-      "id": "bnd:wip3loyeyx",
-      "name": "repository: compose-flask",
-      "type": "private-secured",
-      "risk": {
-        "trustRating": 80
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "bnd:wip3loyeyx-code",
-          "file": ".",
-          "line": 1
-        }
-      ],
-      "attributes": {
-        "kind": "repository",
-        "origin": "inferred"
-      }
-    },
-    {
-      "id": "tz-internet",
-      "name": "Internet",
-      "type": "public-cloud",
-      "risk": {
-        "trustRating": 1
-      }
-    },
-    {
       "id": "tz-unplaced",
       "name": "Deployment (no declared boundary)",
       "type": "private-secured",
@@ -75,23 +87,23 @@
   ],
   "components": [
     {
-      "id": "proc:bofldjotbk",
+      "id": "proc:hegebthfvh",
       "name": "GET / handler",
       "type": "process",
       "parent": {
-        "component": "proc:ikxst4ohgy"
+        "component": "proc:zu2t74wone"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:bofldjotbk-code",
+          "id": "proc:hegebthfvh-code",
           "file": "app/app.py",
           "line": 4
         }
       ],
       "threats": [
         {
-          "threat": "wk:brjex7mmr2",
+          "threat": "wk:wit7fjzp44",
           "state": "exposed",
           "mitigations": []
         }
@@ -105,40 +117,16 @@
       }
     },
     {
-      "id": "proc:ikxst4ohgy",
-      "name": "web",
-      "type": "service",
-      "parent": {
-        "trustZone": "bnd:u5rsisolmh"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:ikxst4ohgy-code",
-          "file": "app/app.py",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:1",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app"
-      }
-    },
-    {
-      "id": "proc:yg5arsbnzv",
+      "id": "proc:x2wt4ta5i7",
       "name": "compose-flask",
       "type": "service",
       "parent": {
-        "trustZone": "bnd:wip3loyeyx"
+        "trustZone": "bnd:rfirrtwvda"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:yg5arsbnzv-code",
+          "id": "proc:x2wt4ta5i7-code",
           "file": ".",
           "line": 1
         }
@@ -153,11 +141,35 @@
       }
     },
     {
+      "id": "proc:zu2t74wone",
+      "name": "web",
+      "type": "service",
+      "parent": {
+        "trustZone": "bnd:u5rsisolmh"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:zu2t74wone-code",
+          "file": "app/app.py",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:1",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app"
+      }
+    },
+    {
       "id": "ext:sga4qktkap",
       "name": "HTTP client",
       "type": "external-entity",
       "parent": {
-        "trustZone": "tz-internet"
+        "trustZone": "bnd:62k6ejkhnu"
       },
       "representations": [
         {
@@ -177,16 +189,17 @@
   ],
   "dataflows": [
     {
-      "id": "flow:lszkz4zfv7",
+      "id": "flow:vq3eabobdf",
       "name": "GET /",
       "source": "ext:sga4qktkap",
-      "destination": "proc:bofldjotbk",
+      "destination": "proc:hegebthfvh",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
@@ -198,7 +211,7 @@
   "assets": [],
   "threats": [
     {
-      "id": "wk:brjex7mmr2",
+      "id": "wk:wit7fjzp44",
       "name": "no authentication control detected on GET /",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
@@ -218,7 +231,8 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "app/app.py:4"
+        "evidence": "app/app.py:4",
+        "likelihoodRated": false
       }
     }
   ],

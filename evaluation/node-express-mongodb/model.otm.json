@@ -11,13 +11,13 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "node-express-mongodb"
+        "url": "https://github.com/bezkoder/node-express-mongodb"
       }
     }
   ],
   "trustZones": [
     {
-      "id": "bnd:fg4rasskqa",
+      "id": "bnd:rfirrtwvda",
       "name": "repository: node-express-mongodb",
       "type": "private-secured",
       "risk": {
@@ -26,7 +26,7 @@
       "representations": [
         {
           "representation": "code",
-          "id": "bnd:fg4rasskqa-code",
+          "id": "bnd:rfirrtwvda-code",
           "file": ".",
           "line": 1
         }
@@ -39,7 +39,7 @@
     {
       "id": "tz-internet",
       "name": "Internet",
-      "type": "public-cloud",
+      "type": "internet",
       "risk": {
         "trustRating": 1
       }
@@ -55,238 +55,16 @@
   ],
   "components": [
     {
-      "id": "proc:4xme3n37oe",
-      "name": "GET /api/tutorials/published handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:jbsphjhpuh"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:4xme3n37oe-code",
-          "file": "app/routes/turorial.routes.js",
-          "line": 13
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:f2dxrw23zz",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/routes/turorial.routes.js"
-      }
-    },
-    {
-      "id": "proc:6x2n67kyrv",
-      "name": "node-express-mongodb",
-      "type": "service",
-      "parent": {
-        "trustZone": "bnd:fg4rasskqa"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:6x2n67kyrv-code",
-          "file": "package.json",
-          "line": 2
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:0",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "."
-      }
-    },
-    {
-      "id": "proc:7nagzrywro",
-      "name": "GET / handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:wb7f6knya7"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:7nagzrywro-code",
-          "file": "server.js",
-          "line": 33
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:ev7k5cr4gv",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "server.js"
-      }
-    },
-    {
-      "id": "proc:clywgtyerd",
-      "name": "GET /api/tutorials handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:jbsphjhpuh"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:clywgtyerd-code",
-          "file": "app/routes/turorial.routes.js",
-          "line": 10
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:bt6zf54bza",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/routes/turorial.routes.js"
-      }
-    },
-    {
-      "id": "proc:dgbuvoysko",
-      "name": "DELETE /api/tutorials/{id} handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:jbsphjhpuh"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:dgbuvoysko-code",
-          "file": "app/routes/turorial.routes.js",
-          "line": 22
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:44gfzy4ji5",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/routes/turorial.routes.js"
-      }
-    },
-    {
-      "id": "proc:djcftaezls",
-      "name": "config",
-      "type": "service",
-      "parent": {
-        "component": "proc:6x2n67kyrv"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:djcftaezls-code",
-          "file": "app/config/db.config.js",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:1",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/config"
-      }
-    },
-    {
-      "id": "proc:gh6kceac37",
-      "name": "DELETE /api/tutorials handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:jbsphjhpuh"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:gh6kceac37-code",
-          "file": "app/routes/turorial.routes.js",
-          "line": 25
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:eqfvvz3adi",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/routes/turorial.routes.js"
-      }
-    },
-    {
-      "id": "proc:jbsphjhpuh",
-      "name": "routes",
-      "type": "service",
-      "parent": {
-        "component": "proc:6x2n67kyrv"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:jbsphjhpuh-code",
-          "file": "app/routes/turorial.routes.js",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:1",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/routes"
-      }
-    },
-    {
-      "id": "proc:n4uxjgntc3",
+      "id": "proc:2tsgf6rbt6",
       "name": "models",
       "type": "service",
       "parent": {
-        "component": "proc:6x2n67kyrv"
+        "component": "proc:x2wt4ta5i7"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:n4uxjgntc3-code",
+          "id": "proc:2tsgf6rbt6-code",
           "file": "app/models/index.js",
           "line": 1
         }
@@ -301,130 +79,96 @@
       }
     },
     {
-      "id": "proc:rj5zljzevu",
-      "name": "PUT /api/tutorials/{id} handler",
+      "id": "proc:5ow474hlxo",
+      "name": "GET / handler",
       "type": "process",
       "parent": {
-        "component": "proc:jbsphjhpuh"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:rj5zljzevu-code",
-          "file": "app/routes/turorial.routes.js",
-          "line": 19
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:bccslsfclt",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/routes/turorial.routes.js"
-      }
-    },
-    {
-      "id": "proc:sgtu5mrli3",
-      "name": "POST /api/tutorials handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:jbsphjhpuh"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:sgtu5mrli3-code",
-          "file": "app/routes/turorial.routes.js",
-          "line": 7
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:s2tejfxmqr",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/routes/turorial.routes.js"
-      }
-    },
-    {
-      "id": "proc:un4ex5movl",
-      "name": "GET /api/tutorials/{id} handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:jbsphjhpuh"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:un4ex5movl-code",
-          "file": "app/routes/turorial.routes.js",
-          "line": 16
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:mlkvtfnc2i",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/routes/turorial.routes.js"
-      }
-    },
-    {
-      "id": "proc:wb7f6knya7",
-      "name": "node-express-mongodb",
-      "type": "service",
-      "parent": {
-        "component": "proc:6x2n67kyrv"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:wb7f6knya7-code",
+          "id": "proc:5ow474hlxo-code",
           "file": "server.js",
-          "line": 1
+          "line": 33
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:5ow474hlxo:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "wk:2wvfx7hm72",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
       "tags": [
-        "level:1",
+        "level:2",
         "origin:observed"
       ],
       "attributes": {
-        "module": "."
+        "module": "server.js"
       }
     },
     {
-      "id": "proc:wnhygcdf6l",
+      "id": "proc:akz6bfql4r",
+      "name": "DELETE /api/tutorials/{id} handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:vytucns77r"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:akz6bfql4r-code",
+          "file": "app/routes/turorial.routes.js",
+          "line": 22
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:akz6bfql4r:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "wk:sshkb3nvha",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/routes/turorial.routes.js"
+      }
+    },
+    {
+      "id": "proc:bz43446v5u",
       "name": "controllers",
       "type": "service",
       "parent": {
-        "component": "proc:6x2n67kyrv"
+        "component": "proc:x2wt4ta5i7"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:wnhygcdf6l-code",
+          "id": "proc:bz43446v5u-code",
           "file": "app/controllers/tutorial.controller.js",
           "line": 1
         }
@@ -439,6 +183,342 @@
       }
     },
     {
+      "id": "proc:fshg65sphg",
+      "name": "PUT /api/tutorials/{id} handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:vytucns77r"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:fshg65sphg-code",
+          "file": "app/routes/turorial.routes.js",
+          "line": 19
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:fshg65sphg:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "wk:vjrszztnns",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/routes/turorial.routes.js"
+      }
+    },
+    {
+      "id": "proc:j5utt3atoi",
+      "name": "GET /api/tutorials handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:vytucns77r"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:j5utt3atoi-code",
+          "file": "app/routes/turorial.routes.js",
+          "line": 10
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:j5utt3atoi:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "wk:cwwsetoywn",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/routes/turorial.routes.js"
+      }
+    },
+    {
+      "id": "proc:nb4kicbwbu",
+      "name": "GET /api/tutorials/{id} handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:vytucns77r"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:nb4kicbwbu-code",
+          "file": "app/routes/turorial.routes.js",
+          "line": 16
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:nb4kicbwbu:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "wk:rla6fc52xm",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/routes/turorial.routes.js"
+      }
+    },
+    {
+      "id": "proc:nfd3owk45k",
+      "name": "DELETE /api/tutorials handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:vytucns77r"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:nfd3owk45k-code",
+          "file": "app/routes/turorial.routes.js",
+          "line": 25
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:nfd3owk45k:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "wk:hwegf6rlz4",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/routes/turorial.routes.js"
+      }
+    },
+    {
+      "id": "proc:qfrmhnntgt",
+      "name": "node-express-mongodb (component)",
+      "type": "service",
+      "parent": {
+        "component": "proc:x2wt4ta5i7"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:qfrmhnntgt-code",
+          "file": "server.js",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:1",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "."
+      }
+    },
+    {
+      "id": "proc:rqunhuwi3t",
+      "name": "config",
+      "type": "service",
+      "parent": {
+        "component": "proc:x2wt4ta5i7"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:rqunhuwi3t-code",
+          "file": "app/config/db.config.js",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:1",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/config"
+      }
+    },
+    {
+      "id": "proc:sm3jd4davq",
+      "name": "GET /api/tutorials/published handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:vytucns77r"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:sm3jd4davq-code",
+          "file": "app/routes/turorial.routes.js",
+          "line": 13
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:sm3jd4davq:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "wk:kqa3mj7xms",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/routes/turorial.routes.js"
+      }
+    },
+    {
+      "id": "proc:vytucns77r",
+      "name": "routes",
+      "type": "service",
+      "parent": {
+        "component": "proc:x2wt4ta5i7"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:vytucns77r-code",
+          "file": "app/routes/turorial.routes.js",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:1",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/routes"
+      }
+    },
+    {
+      "id": "proc:w44opm4do4",
+      "name": "POST /api/tutorials handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:vytucns77r"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:w44opm4do4-code",
+          "file": "app/routes/turorial.routes.js",
+          "line": 7
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:w44opm4do4:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "wk:bihd2pdxum",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/routes/turorial.routes.js"
+      }
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "name": "node-express-mongodb",
+      "type": "service",
+      "parent": {
+        "trustZone": "bnd:rfirrtwvda"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:x2wt4ta5i7-code",
+          "file": "package.json",
+          "line": 2
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:0",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "."
+      }
+    },
+    {
       "id": "ext:sga4qktkap",
       "name": "HTTP client",
       "type": "external-entity",
@@ -450,7 +530,7 @@
           "representation": "code",
           "id": "ext:sga4qktkap-code",
           "file": "app/routes/turorial.routes.js",
-          "line": 10
+          "line": 19
         }
       ],
       "threats": [],
@@ -492,233 +572,27 @@
   ],
   "dataflows": [
     {
-      "id": "flow:5xjxxs5qhc",
-      "name": "findByIdAndUpdate",
-      "source": "proc:rj5zljzevu",
-      "destination": "store:uujc2npyud",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:mongo",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/controllers/tutorial.controller.js:77"
-      }
-    },
-    {
-      "id": "flow:5xvh2ns63f",
-      "name": "POST /api/tutorials",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:sgtu5mrli3",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed",
-        "data:internal"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "cors",
-        "evidence": "app/routes/turorial.routes.js:7"
-      }
-    },
-    {
-      "id": "flow:6bgcg6qjco",
-      "name": "GET /api/tutorials/published",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:4xme3n37oe",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "cors",
-        "evidence": "app/routes/turorial.routes.js:13"
-      }
-    },
-    {
-      "id": "flow:a2a26674zm",
-      "name": "save",
-      "source": "proc:sgtu5mrli3",
-      "destination": "store:uujc2npyud",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:mongo",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/controllers/tutorial.controller.js:20"
-      }
-    },
-    {
-      "id": "flow:f5w2e3fcj2",
-      "name": "findById",
-      "source": "store:uujc2npyud",
-      "destination": "proc:un4ex5movl",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:mongo",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/controllers/tutorial.controller.js:54"
-      }
-    },
-    {
-      "id": "flow:hj43ry4wxc",
-      "name": "GET /api/tutorials/{id}",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:un4ex5movl",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "cors",
-        "evidence": "app/routes/turorial.routes.js:16"
-      }
-    },
-    {
-      "id": "flow:kmdxvhd2ib",
-      "name": "DELETE /api/tutorials/{id}",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:dgbuvoysko",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "cors",
-        "evidence": "app/routes/turorial.routes.js:22"
-      }
-    },
-    {
-      "id": "flow:mhhqpexzc2",
-      "name": "find",
-      "source": "store:uujc2npyud",
-      "destination": "proc:4xme3n37oe",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:mongo",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/controllers/tutorial.controller.js:133"
-      }
-    },
-    {
-      "id": "flow:pbd6rjehja",
-      "name": "deleteMany",
-      "source": "proc:gh6kceac37",
-      "destination": "store:uujc2npyud",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:mongo",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/controllers/tutorial.controller.js:117"
-      }
-    },
-    {
-      "id": "flow:shjduuywcu",
-      "name": "GET /",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:7nagzrywro",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "cors",
-        "evidence": "server.js:33"
-      }
-    },
-    {
-      "id": "flow:snrnhti6tt",
-      "name": "find",
-      "source": "store:uujc2npyud",
-      "destination": "proc:clywgtyerd",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:mongo",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/controllers/tutorial.controller.js:38"
-      }
-    },
-    {
-      "id": "flow:yglhujg7ed",
-      "name": "GET /api/tutorials",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:clywgtyerd",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed",
-        "data:internal"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "cors",
-        "evidence": "app/routes/turorial.routes.js:10"
-      }
-    },
-    {
-      "id": "flow:yrsbn5yzru",
+      "id": "flow:5vjtcohqkf",
       "name": "DELETE /api/tutorials",
       "source": "ext:sga4qktkap",
-      "destination": "proc:gh6kceac37",
+      "destination": "proc:nfd3owk45k",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:5vjtcohqkf:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        }
       ],
       "attributes": {
         "authentication": "none",
@@ -728,15 +602,323 @@
       }
     },
     {
-      "id": "flow:z2g7d7qjyy",
-      "name": "PUT /api/tutorials/{id}",
+      "id": "flow:d2q7cruvos",
+      "name": "GET /api/tutorials/{id}",
       "source": "ext:sga4qktkap",
-      "destination": "proc:rj5zljzevu",
+      "destination": "proc:nb4kicbwbu",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:d2q7cruvos:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "cors",
+        "evidence": "app/routes/turorial.routes.js:16"
+      }
+    },
+    {
+      "id": "flow:f6zlzfvuwe",
+      "name": "POST /api/tutorials",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:w44opm4do4",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:internal"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:f6zlzfvuwe:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "cors",
+        "evidence": "app/routes/turorial.routes.js:7"
+      }
+    },
+    {
+      "id": "flow:gydku72mfc",
+      "name": "save",
+      "source": "proc:w44opm4do4",
+      "destination": "store:uujc2npyud",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:mongo",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/controllers/tutorial.controller.js:20"
+      }
+    },
+    {
+      "id": "flow:l6otgmlo6a",
+      "name": "GET /api/tutorials",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:j5utt3atoi",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:internal"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:l6otgmlo6a:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "cors",
+        "evidence": "app/routes/turorial.routes.js:10"
+      }
+    },
+    {
+      "id": "flow:m7dtvdjkrt",
+      "name": "GET /api/tutorials/published",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:sm3jd4davq",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:m7dtvdjkrt:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "cors",
+        "evidence": "app/routes/turorial.routes.js:13"
+      }
+    },
+    {
+      "id": "flow:p5tpccf4nl",
+      "name": "GET /",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:5ow474hlxo",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:p5tpccf4nl:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "cors",
+        "evidence": "server.js:33"
+      }
+    },
+    {
+      "id": "flow:qusuwd42lq",
+      "name": "find",
+      "source": "store:uujc2npyud",
+      "destination": "proc:j5utt3atoi",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:mongo",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/controllers/tutorial.controller.js:38"
+      }
+    },
+    {
+      "id": "flow:sfrgt4svk4",
+      "name": "findByIdAndUpdate",
+      "source": "proc:fshg65sphg",
+      "destination": "store:uujc2npyud",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:mongo",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/controllers/tutorial.controller.js:77"
+      }
+    },
+    {
+      "id": "flow:spoym5u4wf",
+      "name": "findById",
+      "source": "store:uujc2npyud",
+      "destination": "proc:nb4kicbwbu",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:mongo",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/controllers/tutorial.controller.js:54"
+      }
+    },
+    {
+      "id": "flow:uyrkvt4qz7",
+      "name": "DELETE /api/tutorials/{id}",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:akz6bfql4r",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:uyrkvt4qz7:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "cors",
+        "evidence": "app/routes/turorial.routes.js:22"
+      }
+    },
+    {
+      "id": "flow:vp2up7xx3f",
+      "name": "find",
+      "source": "store:uujc2npyud",
+      "destination": "proc:sm3jd4davq",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:mongo",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/controllers/tutorial.controller.js:133"
+      }
+    },
+    {
+      "id": "flow:x3namueobb",
+      "name": "deleteMany",
+      "source": "proc:nfd3owk45k",
+      "destination": "store:uujc2npyud",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:mongo",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/controllers/tutorial.controller.js:117"
+      }
+    },
+    {
+      "id": "flow:xdtcw2dfam",
+      "name": "PUT /api/tutorials/{id}",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:fshg65sphg",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:xdtcw2dfam:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wivfkbrhwv",
+              "state": "implemented"
+            }
+          ]
+        }
       ],
       "attributes": {
         "authentication": "none",
@@ -749,103 +931,7 @@
   "assets": [],
   "threats": [
     {
-      "id": "wk:44gfzy4ji5",
-      "name": "no authentication control detected on DELETE /api/tutorials/{id}",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "app/routes/turorial.routes.js:22"
-      }
-    },
-    {
-      "id": "wk:bccslsfclt",
-      "name": "no authentication control detected on PUT /api/tutorials/{id}",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "app/routes/turorial.routes.js:19"
-      }
-    },
-    {
-      "id": "wk:bt6zf54bza",
-      "name": "no authentication control detected on GET /api/tutorials",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "app/routes/turorial.routes.js:10"
-      }
-    },
-    {
-      "id": "wk:eqfvvz3adi",
-      "name": "no authentication control detected on DELETE /api/tutorials",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "app/routes/turorial.routes.js:25"
-      }
-    },
-    {
-      "id": "wk:ev7k5cr4gv",
+      "id": "wk:2wvfx7hm72",
       "name": "no authentication control detected on GET /",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
@@ -865,59 +951,12 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "server.js:33"
+        "evidence": "server.js:33",
+        "likelihoodRated": false
       }
     },
     {
-      "id": "wk:f2dxrw23zz",
-      "name": "no authentication control detected on GET /api/tutorials/published",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "app/routes/turorial.routes.js:13"
-      }
-    },
-    {
-      "id": "wk:mlkvtfnc2i",
-      "name": "no authentication control detected on GET /api/tutorials/{id}",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "app/routes/turorial.routes.js:16"
-      }
-    },
-    {
-      "id": "wk:s2tejfxmqr",
+      "id": "wk:bihd2pdxum",
       "name": "no authentication control detected on POST /api/tutorials",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
@@ -937,7 +976,494 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "app/routes/turorial.routes.js:7"
+        "evidence": "app/routes/turorial.routes.js:7",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:cwwsetoywn",
+      "name": "no authentication control detected on GET /api/tutorials",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/routes/turorial.routes.js:10",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:hwegf6rlz4",
+      "name": "no authentication control detected on DELETE /api/tutorials",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/routes/turorial.routes.js:25",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:kqa3mj7xms",
+      "name": "no authentication control detected on GET /api/tutorials/published",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/routes/turorial.routes.js:13",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:rla6fc52xm",
+      "name": "no authentication control detected on GET /api/tutorials/{id}",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/routes/turorial.routes.js:16",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:sshkb3nvha",
+      "name": "no authentication control detected on DELETE /api/tutorials/{id}",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/routes/turorial.routes.js:22",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:vjrszztnns",
+      "name": "no authentication control detected on PUT /api/tutorials/{id}",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/routes/turorial.routes.js:19",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "stride:proc:5ow474hlxo:I",
+      "name": "Information Disclosure of GET / handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:akz6bfql4r:I",
+      "name": "Information Disclosure of DELETE /api/tutorials/{id} handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:fshg65sphg:I",
+      "name": "Information Disclosure of PUT /api/tutorials/{id} handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:j5utt3atoi:I",
+      "name": "Information Disclosure of GET /api/tutorials handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:nb4kicbwbu:I",
+      "name": "Information Disclosure of GET /api/tutorials/{id} handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:nfd3owk45k:I",
+      "name": "Information Disclosure of DELETE /api/tutorials handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:sm3jd4davq:I",
+      "name": "Information Disclosure of GET /api/tutorials/published handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:w44opm4do4:I",
+      "name": "Information Disclosure of POST /api/tutorials handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:5vjtcohqkf:I",
+      "name": "Information Disclosure of DELETE /api/tutorials",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:d2q7cruvos:I",
+      "name": "Information Disclosure of GET /api/tutorials/{id}",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:f6zlzfvuwe:I",
+      "name": "Information Disclosure of POST /api/tutorials",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:l6otgmlo6a:I",
+      "name": "Information Disclosure of GET /api/tutorials",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:m7dtvdjkrt:I",
+      "name": "Information Disclosure of GET /api/tutorials/published",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:p5tpccf4nl:I",
+      "name": "Information Disclosure of GET /",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:uyrkvt4qz7:I",
+      "name": "Information Disclosure of DELETE /api/tutorials/{id}",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:xdtcw2dfam:I",
+      "name": "Information Disclosure of PUT /api/tutorials/{id}",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
       }
     }
   ],

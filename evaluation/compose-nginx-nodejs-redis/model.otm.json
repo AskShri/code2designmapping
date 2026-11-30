@@ -11,7 +11,7 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "compose-nginx-nodejs-redis"
+        "url": "https://github.com/docker/awesome-compose"
       }
     }
   ],
@@ -37,7 +37,27 @@
       }
     },
     {
-      "id": "bnd:6xdf5flcpf",
+      "id": "bnd:62k6ejkhnu",
+      "name": "Internet",
+      "type": "internet",
+      "risk": {
+        "trustRating": 1
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:62k6ejkhnu-code",
+          "file": "web/server.js",
+          "line": 10
+        }
+      ],
+      "attributes": {
+        "kind": "internet",
+        "origin": "inferred"
+      }
+    },
+    {
+      "id": "bnd:rfirrtwvda",
       "name": "repository: compose-nginx-nodejs-redis",
       "type": "private-secured",
       "risk": {
@@ -46,7 +66,7 @@
       "representations": [
         {
           "representation": "code",
-          "id": "bnd:6xdf5flcpf-code",
+          "id": "bnd:rfirrtwvda-code",
           "file": ".",
           "line": 1
         }
@@ -54,14 +74,6 @@
       "attributes": {
         "kind": "repository",
         "origin": "inferred"
-      }
-    },
-    {
-      "id": "tz-internet",
-      "name": "Internet",
-      "type": "public-cloud",
-      "risk": {
-        "trustRating": 1
       }
     },
     {
@@ -75,23 +87,23 @@
   ],
   "components": [
     {
-      "id": "proc:6wfylqt4ec",
+      "id": "proc:i7xcqr2gmt",
       "name": "GET / handler",
       "type": "process",
       "parent": {
-        "component": "proc:qskhz265vp"
+        "component": "proc:lpwj6k4mjs"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:6wfylqt4ec-code",
+          "id": "proc:i7xcqr2gmt-code",
           "file": "web/server.js",
           "line": 10
         }
       ],
       "threats": [
         {
-          "threat": "wk:mbwzqjavmy",
+          "threat": "wk:brjex7mmr2",
           "state": "exposed",
           "mitigations": []
         }
@@ -105,55 +117,7 @@
       }
     },
     {
-      "id": "proc:euj6gpqmxt",
-      "name": "web",
-      "type": "process",
-      "parent": {
-        "component": "proc:qskhz265vp"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:euj6gpqmxt-code",
-          "file": "web/server.js",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "web/server.js"
-      }
-    },
-    {
-      "id": "proc:idbdo42yk7",
-      "name": "compose-nginx-nodejs-redis",
-      "type": "service",
-      "parent": {
-        "trustZone": "bnd:6xdf5flcpf"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:idbdo42yk7-code",
-          "file": ".",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:0",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "."
-      }
-    },
-    {
-      "id": "proc:qskhz265vp",
+      "id": "proc:lpwj6k4mjs",
       "name": "web1",
       "type": "service",
       "parent": {
@@ -162,7 +126,7 @@
       "representations": [
         {
           "representation": "code",
-          "id": "proc:qskhz265vp-code",
+          "id": "proc:lpwj6k4mjs-code",
           "file": "web/server.js",
           "line": 1
         }
@@ -177,11 +141,35 @@
       }
     },
     {
+      "id": "proc:x2wt4ta5i7",
+      "name": "compose-nginx-nodejs-redis",
+      "type": "service",
+      "parent": {
+        "trustZone": "bnd:rfirrtwvda"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:x2wt4ta5i7-code",
+          "file": ".",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:0",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "."
+      }
+    },
+    {
       "id": "ext:sga4qktkap",
       "name": "HTTP client",
       "type": "external-entity",
       "parent": {
-        "trustZone": "tz-internet"
+        "trustZone": "bnd:62k6ejkhnu"
       },
       "representations": [
         {
@@ -230,27 +218,9 @@
   ],
   "dataflows": [
     {
-      "id": "flow:bjy7tjyigs",
-      "name": "get",
-      "source": "store:uvgsvq5qlm",
-      "destination": "proc:euj6gpqmxt",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:redis",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "web/server.js:11"
-      }
-    },
-    {
-      "id": "flow:l6irbfy6dn",
+      "id": "flow:3ouyczdkik",
       "name": "set",
-      "source": "proc:euj6gpqmxt",
+      "source": "proc:i7xcqr2gmt",
       "destination": "store:uvgsvq5qlm",
       "bidirectional": false,
       "assets": [],
@@ -258,6 +228,7 @@
         "protocol:redis",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -266,16 +237,36 @@
       }
     },
     {
-      "id": "flow:mi4wgfqzkm",
+      "id": "flow:erv7rffvki",
+      "name": "get",
+      "source": "store:uvgsvq5qlm",
+      "destination": "proc:i7xcqr2gmt",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:redis",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "web/server.js:11"
+      }
+    },
+    {
+      "id": "flow:j4gmgvdt3q",
       "name": "GET /",
       "source": "ext:sga4qktkap",
-      "destination": "proc:6wfylqt4ec",
+      "destination": "proc:i7xcqr2gmt",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
@@ -287,7 +278,7 @@
   "assets": [],
   "threats": [
     {
-      "id": "wk:mbwzqjavmy",
+      "id": "wk:brjex7mmr2",
       "name": "no authentication control detected on GET /",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
@@ -307,7 +298,8 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "web/server.js:10"
+        "evidence": "web/server.js:10",
+        "likelihoodRated": false
       }
     }
   ],

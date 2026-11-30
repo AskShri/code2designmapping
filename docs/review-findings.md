@@ -1,4 +1,4 @@
-# Review findings and their resolution (v0.5)
+# Review findings and their resolution (v0.5 to v0.6)
 
 An independent review of the v0.4 prototype (commit `24d7ae3`) ran the tool against the 23 sample repositories and small purpose-built fixtures, under three `PYTHONHASHSEED` values. It reported 40 findings, most confirmed by a reproducing input. This file records each one and what v0.5 did about it. "Test" names the regression test or evaluation check that now covers it.
 
@@ -93,3 +93,19 @@ A second review (eight reviewers by area, findings reproduced on fixtures and ne
 | Schema-valid IRs could crash consumers | fixed (asset and threat-agent fields required) | schema validation |
 
 Still open: Koa routers; Flask-RESTful resources; JavaScript model instances tracked per file rather than per function; compose services that share one build context with different Dockerfiles.
+
+## Round 4 (v0.6.0): 121 findings re-triaged, threat-model alignment
+
+An independent review produced 121 findings across the detectors, the core and the outputs. Each was reproduced against v0.5.2 before fixing; fixes landed by area, each with fixture-based tests in `tests/test_round4_*.py`. In parallel, the threat-model outputs were aligned with the Black Duck approach (`threat-modeling-alignment.md`, tests in `tests/test_blackduck.py`).
+
+| Area | Main fixes |
+|---|---|
+| JavaScript and TypeScript | Same-line middleware order; per-block scope index (a 1,600-route file no longer times out); Koa, Fastify and Next.js gaps |
+| Python | DRF and Flask-RESTful details; class-body ownership; `@action` excluded from class-scope reach |
+| Go | chi, echo and gin middleware scoping; Go 1.22 patterns |
+| JVM and .NET | `[Authorize(Policy)]`, `@PreAuthorize(...)` and similar controls normalised with the policy kept in `detail` |
+| Configuration | Compose networks as nested zones; IaC transport weaknesses attached to their store |
+| Core | Conditionally registered controls never credited as authentication (CWE-306 note instead); signed webhooks skip CWE-306; consumers are internal; WebSocket counted; test files excluded from L1; exposure "unknown" when unresolved |
+| Outputs | Node and edge budgets with an omitted-flows note; legend lists only used notations; manifest and atomic writes; `--force`, `--sarif-review`, `--source-root`; closed schema |
+
+Still open: AWS resource naming; Hapi; the Next.js `middleware.ts` matcher; multi-line GORM chains in gin; `.bind` handlers; Java and C# halves of one Go/Java/C# finding; base-class field merge for Nest, Java and Go; Stripe `construct_event` as webhook verification; render, lint and diff not yet fully on `blocking_controls`; the schema not shipped in the wheel (lint reports it); functional-route `nest()` prefixes; JAX-RS sub-resources; ASP.NET conventional routes.

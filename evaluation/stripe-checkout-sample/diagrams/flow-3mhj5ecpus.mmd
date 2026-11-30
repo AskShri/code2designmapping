@@ -1,0 +1,9 @@
+%% Control flow: POST /webhook
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_fi7ojrftd2 as stripe -webhooks.constructEvent
+  participant proc_ydiyz5vg75 as POST /webhook handler (ydiy)
+  ext_sga4qktkap->>ctl_fi7ojrftd2: POST /webhook (signing)
+  ctl_fi7ojrftd2->>proc_ydiyz5vg75: dispatch
+  proc_ydiyz5vg75-->>ext_sga4qktkap: response

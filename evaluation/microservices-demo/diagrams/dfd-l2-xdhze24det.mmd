@@ -1,0 +1,24 @@
+%% L2 - currencyservice
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_yy7r6ylpud["container: frontend"]
+    proc_itmllrnkl4(["frontend (+14)"])
+  end
+  subgraph bnd_njyecf7fkf["container: checkoutservice"]
+    proc_bnbkbzdihu(["checkoutservice (+2)"])
+  end
+  subgraph bnd_seoeqgkskf["container: currencyservice"]
+    proc_tn4f7qadnr(["gRPC CurrencyService handler"])
+  end
+  proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_tn4f7qadnr
+  proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_tn4f7qadnr
+  style bnd_yy7r6ylpud stroke-dasharray: 8 4,fill:none
+  style bnd_njyecf7fkf stroke-dasharray: 8 4,fill:none
+  style bnd_seoeqgkskf stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,13 @@
+%% Control flow: POST /api/authenticate
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_e7tjrs7i3l as POST /api/authenticate handler
+  participant proc_kv6p662ydx as IdentityTokenClaimService
+  participant store_hbntbeoonr as SQL Server - AspNetUsers
+  ext_sga4qktkap->>proc_e7tjrs7i3l: POST /api/authenticate
+  proc_e7tjrs7i3l->>proc_kv6p662ydx: call
+  proc_e7tjrs7i3l->>store_hbntbeoonr: sql - SQL Server - AspNetUsers record (credential,pii)
+  proc_kv6p662ydx->>store_hbntbeoonr: read
+  store_hbntbeoonr-->>proc_kv6p662ydx: sql - SQL Server - AspNetUsers record (credential,pii)
+  proc_e7tjrs7i3l-->>ext_sga4qktkap: response

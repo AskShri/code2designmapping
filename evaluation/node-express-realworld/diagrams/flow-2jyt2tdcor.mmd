@@ -1,0 +1,14 @@
+%% Control flow: GET /api/tags
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_jsdy26yudp as cors
+  participant proc_skoqwbav6m as GET /api/tags handler
+  participant proc_nmkq3tmhrb as tag.service
+  participant store_th364fo75v as Postgres - Tag
+  ext_sga4qktkap->>ctl_jsdy26yudp: GET /api/tags (cors)
+  ctl_jsdy26yudp->>proc_skoqwbav6m: dispatch
+  proc_skoqwbav6m->>proc_nmkq3tmhrb: call
+  proc_nmkq3tmhrb->>store_th364fo75v: read
+  store_th364fo75v-->>proc_nmkq3tmhrb: sql
+  proc_skoqwbav6m-->>ext_sga4qktkap: response

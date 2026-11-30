@@ -11,13 +11,13 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "golang-gin-realworld"
+        "url": "https://github.com/gothinkster/golang-gin-realworld-example-app"
       }
     }
   ],
   "trustZones": [
     {
-      "id": "bnd:5hcgh6kyzs",
+      "id": "bnd:rfirrtwvda",
       "name": "repository: golang-gin-realworld",
       "type": "private-secured",
       "risk": {
@@ -26,7 +26,7 @@
       "representations": [
         {
           "representation": "code",
-          "id": "bnd:5hcgh6kyzs-code",
+          "id": "bnd:rfirrtwvda-code",
           "file": ".",
           "line": 1
         }
@@ -39,7 +39,7 @@
     {
       "id": "tz-internet",
       "name": "Internet",
-      "type": "public-cloud",
+      "type": "internet",
       "risk": {
         "trustRating": 1
       }
@@ -55,21 +55,32 @@
   ],
   "components": [
     {
-      "id": "proc:25wupg7vzc",
-      "name": "PUT /api/articles/{slug} handler",
+      "id": "proc:2n7bz4zgns",
+      "name": "DELETE /api/articles/{slug} handler",
       "type": "process",
       "parent": {
-        "component": "proc:2xkv2bej2e"
+        "component": "proc:vymxnij242"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:25wupg7vzc-code",
+          "id": "proc:2n7bz4zgns-code",
           "file": "articles/routers.go",
-          "line": 18
+          "line": 20
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:2n7bz4zgns:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
@@ -79,21 +90,27 @@
       }
     },
     {
-      "id": "proc:2kk6rjmjyy",
-      "name": "PUT /api/user handler",
+      "id": "proc:2yqtn6nv32",
+      "name": "POST /api/users/login handler",
       "type": "process",
       "parent": {
-        "component": "proc:rfrkaynqwq"
+        "component": "proc:6wikaq5r2c"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:2kk6rjmjyy-code",
+          "id": "proc:2yqtn6nv32-code",
           "file": "users/routers.go",
-          "line": 21
+          "line": 15
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "wk:62jrodvhoj",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
@@ -103,35 +120,11 @@
       }
     },
     {
-      "id": "proc:2xkv2bej2e",
-      "name": "articles",
-      "type": "service",
-      "parent": {
-        "component": "proc:ughkqgqdbf"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:2xkv2bej2e-code",
-          "file": "articles/doc.go",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:1",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "articles"
-      }
-    },
-    {
       "id": "proc:3dfhhpmn7b",
       "name": "models",
       "type": "process",
       "parent": {
-        "component": "proc:rfrkaynqwq"
+        "component": "proc:6wikaq5r2c"
       },
       "representations": [
         {
@@ -158,287 +151,17 @@
       }
     },
     {
-      "id": "proc:5fibf2izty",
-      "name": "GET /api/articles/{slug} handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:2xkv2bej2e"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:5fibf2izty-code",
-          "file": "articles/routers.go",
-          "line": 30
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:mrb3dhrx5l",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "articles/routers.go"
-      }
-    },
-    {
-      "id": "proc:7erakdlmvd",
-      "name": "POST /api/profiles/{username}/follow handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:rfrkaynqwq"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:7erakdlmvd-code",
-          "file": "users/routers.go",
-          "line": 30
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "users/routers.go"
-      }
-    },
-    {
-      "id": "proc:7uangyiib4",
-      "name": "POST /api/articles/{slug}/comments handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:2xkv2bej2e"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:7uangyiib4-code",
-          "file": "articles/routers.go",
-          "line": 23
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "articles/routers.go"
-      }
-    },
-    {
-      "id": "proc:adau6mcjkh",
-      "name": "GET /api/tags handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:2xkv2bej2e"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:adau6mcjkh-code",
-          "file": "articles/routers.go",
-          "line": 35
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:nrtlcttim7",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "articles/routers.go"
-      }
-    },
-    {
-      "id": "proc:asas7uqabc",
-      "name": "DELETE /api/articles/{slug}/comments/{id} handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:2xkv2bej2e"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:asas7uqabc-code",
-          "file": "articles/routers.go",
-          "line": 24
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "articles/routers.go"
-      }
-    },
-    {
-      "id": "proc:aypqrlhjxw",
-      "name": "POST /api/users handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:rfrkaynqwq"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:aypqrlhjxw-code",
-          "file": "users/routers.go",
-          "line": 13
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:wd2a32ldwi",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "users/routers.go"
-      }
-    },
-    {
-      "id": "proc:bk4dy4rjts",
-      "name": "DELETE /api/articles/{slug}/favorite handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:2xkv2bej2e"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:bk4dy4rjts-code",
-          "file": "articles/routers.go",
-          "line": 22
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "articles/routers.go"
-      }
-    },
-    {
-      "id": "proc:bm46nln6rq",
-      "name": "GET /api/user handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:rfrkaynqwq"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:bm46nln6rq-code",
-          "file": "users/routers.go",
-          "line": 19
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "users/routers.go"
-      }
-    },
-    {
-      "id": "proc:cpbe6hrtwt",
-      "name": "GET /api/articles handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:2xkv2bej2e"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:cpbe6hrtwt-code",
-          "file": "articles/routers.go",
-          "line": 28
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:zt3frbwsdf",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "articles/routers.go"
-      }
-    },
-    {
-      "id": "proc:didw4s4eis",
-      "name": "GET /api/articles/{slug}/comments handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:2xkv2bej2e"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:didw4s4eis-code",
-          "file": "articles/routers.go",
-          "line": 31
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:2bv3akcrym",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "articles/routers.go"
-      }
-    },
-    {
-      "id": "proc:ea27boao5a",
-      "name": "common",
+      "id": "proc:6wikaq5r2c",
+      "name": "users",
       "type": "service",
       "parent": {
-        "component": "proc:ughkqgqdbf"
+        "component": "proc:x2wt4ta5i7"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:ea27boao5a-code",
-          "file": "common/database.go",
+          "id": "proc:6wikaq5r2c-code",
+          "file": "users/doc.go",
           "line": 1
         }
       ],
@@ -448,25 +171,66 @@
         "origin:observed"
       ],
       "attributes": {
-        "module": "common"
+        "module": "users"
       }
     },
     {
-      "id": "proc:g4bpx6hkiz",
-      "name": "DELETE /api/profiles/{username}/follow handler",
+      "id": "proc:7okzlwdscp",
+      "name": "POST /api/articles/{slug}/favorite handler",
       "type": "process",
       "parent": {
-        "component": "proc:rfrkaynqwq"
+        "component": "proc:vymxnij242"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:g4bpx6hkiz-code",
-          "file": "users/routers.go",
-          "line": 31
+          "id": "proc:7okzlwdscp-code",
+          "file": "articles/routers.go",
+          "line": 21
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:7okzlwdscp:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "articles/routers.go"
+      }
+    },
+    {
+      "id": "proc:a5ceoym3ks",
+      "name": "GET /api/profiles/{username} handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:6wikaq5r2c"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:a5ceoym3ks-code",
+          "file": "users/routers.go",
+          "line": 26
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:cvhivctipg",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
@@ -476,11 +240,141 @@
       }
     },
     {
+      "id": "proc:aqvuumy7eu",
+      "name": "GET /api/articles handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:vymxnij242"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:aqvuumy7eu-code",
+          "file": "articles/routers.go",
+          "line": 28
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:3spemiqrx5",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "articles/routers.go"
+      }
+    },
+    {
+      "id": "proc:aybiz3atpu",
+      "name": "GET /api/tags handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:vymxnij242"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:aybiz3atpu-code",
+          "file": "articles/routers.go",
+          "line": 35
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:b3yoy5t43h",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "articles/routers.go"
+      }
+    },
+    {
+      "id": "proc:bpwpapi4pi",
+      "name": "PUT /api/user handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:6wikaq5r2c"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:bpwpapi4pi-code",
+          "file": "users/routers.go",
+          "line": 21
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:bpwpapi4pi:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "users/routers.go"
+      }
+    },
+    {
+      "id": "proc:chksrepeu6",
+      "name": "GET /api/articles/feed handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:vymxnij242"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:chksrepeu6-code",
+          "file": "articles/routers.go",
+          "line": 15
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:chksrepeu6:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "articles/routers.go"
+      }
+    },
+    {
       "id": "proc:hmg6lls77t",
       "name": "middlewares",
       "type": "process",
       "parent": {
-        "component": "proc:rfrkaynqwq"
+        "component": "proc:6wikaq5r2c"
       },
       "representations": [
         {
@@ -507,41 +401,35 @@
       }
     },
     {
-      "id": "proc:ishmbv7w5w",
-      "name": "POST /api/users/login handler",
-      "type": "process",
+      "id": "proc:ixvpyymfs6",
+      "name": "common",
+      "type": "service",
       "parent": {
-        "component": "proc:rfrkaynqwq"
+        "component": "proc:x2wt4ta5i7"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:ishmbv7w5w-code",
-          "file": "users/routers.go",
-          "line": 15
+          "id": "proc:ixvpyymfs6-code",
+          "file": "common/database.go",
+          "line": 1
         }
       ],
-      "threats": [
-        {
-          "threat": "wk:wdb3k7tcr3",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
+      "threats": [],
       "tags": [
-        "level:2",
+        "level:1",
         "origin:observed"
       ],
       "attributes": {
-        "module": "users/routers.go"
+        "module": "common"
       }
     },
     {
       "id": "proc:k4l4axmopg",
-      "name": "models",
+      "name": "models (k4l4)",
       "type": "process",
       "parent": {
-        "component": "proc:2xkv2bej2e"
+        "component": "proc:vymxnij242"
       },
       "representations": [
         {
@@ -568,21 +456,97 @@
       }
     },
     {
-      "id": "proc:qkk3jietyv",
-      "name": "DELETE /api/articles/{slug} handler",
+      "id": "proc:m6x4lthgvl",
+      "name": "POST /api/profiles/{username}/follow handler",
       "type": "process",
       "parent": {
-        "component": "proc:2xkv2bej2e"
+        "component": "proc:6wikaq5r2c"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:qkk3jietyv-code",
-          "file": "articles/routers.go",
-          "line": 20
+          "id": "proc:m6x4lthgvl-code",
+          "file": "users/routers.go",
+          "line": 30
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:m6x4lthgvl:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "users/routers.go"
+      }
+    },
+    {
+      "id": "proc:p4bb3jb5ao",
+      "name": "DELETE /api/profiles/{username}/follow handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:6wikaq5r2c"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:p4bb3jb5ao-code",
+          "file": "users/routers.go",
+          "line": 31
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:p4bb3jb5ao:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "users/routers.go"
+      }
+    },
+    {
+      "id": "proc:pyrzek7qq2",
+      "name": "GET /api/articles/{slug} handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:vymxnij242"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:pyrzek7qq2-code",
+          "file": "articles/routers.go",
+          "line": 30
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:lqz3cusngl",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
@@ -592,16 +556,51 @@
       }
     },
     {
-      "id": "proc:qzumjsce4w",
-      "name": "golang-gin-realworld",
-      "type": "service",
+      "id": "proc:qc662swgew",
+      "name": "PUT /api/articles/{slug} handler",
+      "type": "process",
       "parent": {
-        "component": "proc:ughkqgqdbf"
+        "component": "proc:vymxnij242"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:qzumjsce4w-code",
+          "id": "proc:qc662swgew-code",
+          "file": "articles/routers.go",
+          "line": 18
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:qc662swgew:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "articles/routers.go"
+      }
+    },
+    {
+      "id": "proc:qfrmhnntgt",
+      "name": "golang-gin-realworld (component)",
+      "type": "service",
+      "parent": {
+        "component": "proc:x2wt4ta5i7"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:qfrmhnntgt-code",
           "file": "doc.go",
           "line": 1
         }
@@ -616,47 +615,53 @@
       }
     },
     {
-      "id": "proc:rfrkaynqwq",
-      "name": "users",
-      "type": "service",
-      "parent": {
-        "component": "proc:ughkqgqdbf"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:rfrkaynqwq-code",
-          "file": "users/doc.go",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:1",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "users"
-      }
-    },
-    {
-      "id": "proc:somsvcjk2r",
-      "name": "GET /api/profiles/{username} handler",
+      "id": "proc:r7tpluynwy",
+      "name": "GET /api/articles/{slug}/comments handler",
       "type": "process",
       "parent": {
-        "component": "proc:rfrkaynqwq"
+        "component": "proc:vymxnij242"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:somsvcjk2r-code",
-          "file": "users/routers.go",
-          "line": 26
+          "id": "proc:r7tpluynwy-code",
+          "file": "articles/routers.go",
+          "line": 31
         }
       ],
       "threats": [
         {
-          "threat": "wk:c7guvokzn2",
+          "threat": "wk:yltd4hi2mm",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "articles/routers.go"
+      }
+    },
+    {
+      "id": "proc:spszvh56vd",
+      "name": "POST /api/users handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:6wikaq5r2c"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:spszvh56vd-code",
+          "file": "users/routers.go",
+          "line": 13
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:bfyot3tisv",
           "state": "exposed",
           "mitigations": []
         }
@@ -670,16 +675,145 @@
       }
     },
     {
-      "id": "proc:tf6wqdimc7",
-      "name": "GET /api/ping handler",
+      "id": "proc:tmlsbua5tq",
+      "name": "POST /api/articles/{slug}/comments handler",
       "type": "process",
       "parent": {
-        "component": "proc:qzumjsce4w"
+        "component": "proc:vymxnij242"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:tf6wqdimc7-code",
+          "id": "proc:tmlsbua5tq-code",
+          "file": "articles/routers.go",
+          "line": 23
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:tmlsbua5tq:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "articles/routers.go"
+      }
+    },
+    {
+      "id": "proc:u6xqwdmq6v",
+      "name": "POST /api/articles handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:vymxnij242"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:u6xqwdmq6v-code",
+          "file": "articles/routers.go",
+          "line": 16
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:u6xqwdmq6v:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "articles/routers.go"
+      }
+    },
+    {
+      "id": "proc:uioeajjzir",
+      "name": "DELETE /api/articles/{slug}/favorite handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:vymxnij242"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:uioeajjzir-code",
+          "file": "articles/routers.go",
+          "line": 22
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:uioeajjzir:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "articles/routers.go"
+      }
+    },
+    {
+      "id": "proc:vymxnij242",
+      "name": "articles",
+      "type": "service",
+      "parent": {
+        "component": "proc:x2wt4ta5i7"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:vymxnij242-code",
+          "file": "articles/doc.go",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:1",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "articles"
+      }
+    },
+    {
+      "id": "proc:w5fnnsuwg2",
+      "name": "GET /api/ping handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:qfrmhnntgt"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:w5fnnsuwg2-code",
           "file": "hello.go",
           "line": 56
         }
@@ -694,16 +828,51 @@
       }
     },
     {
-      "id": "proc:ughkqgqdbf",
-      "name": "golang-gin-realworld",
-      "type": "service",
+      "id": "proc:wig4jlxtku",
+      "name": "DELETE /api/articles/{slug}/comments/{id} handler",
+      "type": "process",
       "parent": {
-        "trustZone": "bnd:5hcgh6kyzs"
+        "component": "proc:vymxnij242"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:ughkqgqdbf-code",
+          "id": "proc:wig4jlxtku-code",
+          "file": "articles/routers.go",
+          "line": 24
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:wig4jlxtku:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "articles/routers.go"
+      }
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "name": "golang-gin-realworld",
+      "type": "service",
+      "parent": {
+        "trustZone": "bnd:rfirrtwvda"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:x2wt4ta5i7-code",
           "file": "go.mod",
           "line": 1
         }
@@ -718,75 +887,38 @@
       }
     },
     {
-      "id": "proc:xqfxxji2g3",
-      "name": "POST /api/articles handler",
+      "id": "proc:yz7v7j3spq",
+      "name": "GET /api/user handler",
       "type": "process",
       "parent": {
-        "component": "proc:2xkv2bej2e"
+        "component": "proc:6wikaq5r2c"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:xqfxxji2g3-code",
-          "file": "articles/routers.go",
-          "line": 16
+          "id": "proc:yz7v7j3spq-code",
+          "file": "users/routers.go",
+          "line": 19
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:yz7v7j3spq:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
       ],
       "attributes": {
-        "module": "articles/routers.go"
-      }
-    },
-    {
-      "id": "proc:xuhzgdlylu",
-      "name": "GET /api/articles/feed handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:2xkv2bej2e"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:xuhzgdlylu-code",
-          "file": "articles/routers.go",
-          "line": 15
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "articles/routers.go"
-      }
-    },
-    {
-      "id": "proc:zzkjfem2rk",
-      "name": "POST /api/articles/{slug}/favorite handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:2xkv2bej2e"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:zzkjfem2rk-code",
-          "file": "articles/routers.go",
-          "line": 21
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "articles/routers.go"
+        "module": "users/routers.go"
       }
     },
     {
@@ -801,7 +933,7 @@
           "representation": "code",
           "id": "ext:sga4qktkap-code",
           "file": "articles/routers.go",
-          "line": 31
+          "line": 35
         }
       ],
       "threats": [],
@@ -1051,24 +1183,6 @@
   ],
   "dataflows": [
     {
-      "id": "flow:2pxljta2a2",
-      "name": "calls FindOneUser",
-      "source": "proc:7erakdlmvd",
-      "destination": "proc:3dfhhpmn7b",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:in_process",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "none",
-        "controls": "",
-        "evidence": "users/models.go:83"
-      }
-    },
-    {
       "id": "flow:3dbviuw7yr",
       "name": "First",
       "source": "store:cck43qyjgx",
@@ -1084,11 +1198,50 @@
         "data:credential",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
         "evidence": "users/models.go:86"
+      }
+    },
+    {
+      "id": "flow:3fxdyfalue",
+      "name": "calls ArticleModel.favoriteBy",
+      "source": "proc:7okzlwdscp",
+      "destination": "proc:k4l4axmopg",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:in_process",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "articles/models.go:129"
+      }
+    },
+    {
+      "id": "flow:3wzthpsooy",
+      "name": "POST /api/users",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:spszvh56vd",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "users/routers.go:13"
       }
     },
     {
@@ -1102,6 +1255,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -1110,39 +1264,33 @@
       }
     },
     {
-      "id": "flow:4s3xaxnmt4",
-      "name": "calls UpdateContextUserModel",
-      "source": "proc:ishmbv7w5w",
-      "destination": "proc:hmg6lls77t",
+      "id": "flow:4l2nlidllk",
+      "name": "DELETE /api/articles/{slug}/comments/{id}",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:wig4jlxtku",
       "bidirectional": true,
       "assets": [],
       "tags": [
-        "protocol:in_process",
+        "protocol:http",
         "origin:observed"
       ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "none",
-        "controls": "",
-        "evidence": "users/middlewares.go:30"
-      }
-    },
-    {
-      "id": "flow:5iiw4wzcfu",
-      "name": "calls FindOneUser",
-      "source": "proc:somsvcjk2r",
-      "destination": "proc:3dfhhpmn7b",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:in_process",
-        "origin:observed"
+      "threats": [
+        {
+          "threat": "stride:flow:4l2nlidllk:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
       ],
       "attributes": {
-        "authentication": "none",
-        "encryption": "none",
-        "controls": "",
-        "evidence": "users/models.go:83"
+        "authentication": "credentials",
+        "encryption": "unknown",
+        "controls": "users.AuthMiddleware",
+        "evidence": "articles/routers.go:24"
       }
     },
     {
@@ -1156,47 +1304,12 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
         "evidence": "users/models.go:105"
-      }
-    },
-    {
-      "id": "flow:6jmzwyzvkm",
-      "name": "calls ArticleUserModel.GetArticleFeed",
-      "source": "proc:xuhzgdlylu",
-      "destination": "proc:k4l4axmopg",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:in_process",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "none",
-        "controls": "",
-        "evidence": "articles/models.go:252"
-      }
-    },
-    {
-      "id": "flow:6vkioldi6u",
-      "name": "DELETE /api/articles/{slug}",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:qkk3jietyv",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "credentials",
-        "encryption": "unknown",
-        "controls": "users.AuthMiddleware",
-        "evidence": "articles/routers.go:20"
       }
     },
     {
@@ -1210,6 +1323,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -1218,27 +1332,9 @@
       }
     },
     {
-      "id": "flow:76cejzz72k",
-      "name": "GET /api/articles/feed",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:xuhzgdlylu",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "credentials",
-        "encryption": "unknown",
-        "controls": "users.AuthMiddleware",
-        "evidence": "articles/routers.go:15"
-      }
-    },
-    {
-      "id": "flow:afehn5qx62",
-      "name": "calls BatchGetFavoriteStatus",
-      "source": "proc:adau6mcjkh",
+      "id": "flow:7krvlhjogl",
+      "name": "calls ArticleModel.unFavoriteBy",
+      "source": "proc:uioeajjzir",
       "destination": "proc:k4l4axmopg",
       "bidirectional": true,
       "assets": [],
@@ -1246,11 +1342,91 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
         "controls": "",
-        "evidence": "articles/models.go:171"
+        "evidence": "articles/models.go:139"
+      }
+    },
+    {
+      "id": "flow:7nblrsys72",
+      "name": "calls BatchGetFavoriteStatus",
+      "source": "proc:aqvuumy7eu",
+      "destination": "proc:k4l4axmopg",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:in_process",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "articles/models.go:178"
+      }
+    },
+    {
+      "id": "flow:ayjttzcoaz",
+      "name": "POST /api/profiles/{username}/follow",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:m6x4lthgvl",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:ayjttzcoaz:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "unknown",
+        "controls": "users.AuthMiddleware",
+        "evidence": "users/routers.go:30"
+      }
+    },
+    {
+      "id": "flow:bf7gw2heuw",
+      "name": "PUT /api/user",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:bpwpapi4pi",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:bf7gw2heuw:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "unknown",
+        "controls": "users.AuthMiddleware",
+        "evidence": "users/routers.go:21"
       }
     },
     {
@@ -1269,6 +1445,7 @@
         "data:credential",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -1277,9 +1454,28 @@
       }
     },
     {
-      "id": "flow:cq2p5pep6x",
-      "name": "calls ArticleModel.getComments",
-      "source": "proc:didw4s4eis",
+      "id": "flow:bxi6yxrgqe",
+      "name": "calls FindOneUser",
+      "source": "proc:p4bb3jb5ao",
+      "destination": "proc:3dfhhpmn7b",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:in_process",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "users/models.go:83"
+      }
+    },
+    {
+      "id": "flow:c7ezyp2run",
+      "name": "calls getAllTags",
+      "source": "proc:aybiz3atpu",
       "destination": "proc:k4l4axmopg",
       "bidirectional": true,
       "assets": [],
@@ -1287,17 +1483,18 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
         "controls": "",
-        "evidence": "articles/models.go:165"
+        "evidence": "articles/models.go:171"
       }
     },
     {
-      "id": "flow:den7gyx7cu",
-      "name": "calls ArticleModel.favoriteBy",
-      "source": "proc:zzkjfem2rk",
+      "id": "flow:cffzewon2v",
+      "name": "calls DeleteArticleModel",
+      "source": "proc:2n7bz4zgns",
       "destination": "proc:k4l4axmopg",
       "bidirectional": true,
       "assets": [],
@@ -1305,65 +1502,31 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
         "controls": "",
-        "evidence": "articles/models.go:129"
+        "evidence": "articles/models.go:382"
       }
     },
     {
-      "id": "flow:e5tqbenri7",
-      "name": "POST /api/articles/{slug}/comments",
+      "id": "flow:ehg3z77lws",
+      "name": "GET /api/articles",
       "source": "ext:sga4qktkap",
-      "destination": "proc:7uangyiib4",
+      "destination": "proc:aqvuumy7eu",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
-      "attributes": {
-        "authentication": "credentials",
-        "encryption": "unknown",
-        "controls": "users.AuthMiddleware",
-        "evidence": "articles/routers.go:23"
-      }
-    },
-    {
-      "id": "flow:eitev4ew25",
-      "name": "GET /api/articles/{slug}",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:5fibf2izty",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "articles/routers.go:30"
-      }
-    },
-    {
-      "id": "flow:f5ggy3rijz",
-      "name": "PUT /api/articles/{slug}",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:25wupg7vzc",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "credentials",
-        "encryption": "unknown",
-        "controls": "users.AuthMiddleware",
-        "evidence": "articles/routers.go:18"
+        "evidence": "articles/routers.go:28"
       }
     },
     {
@@ -1377,6 +1540,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -1395,6 +1559,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -1403,27 +1568,9 @@
       }
     },
     {
-      "id": "flow:gwxuuulftf",
-      "name": "DELETE /api/profiles/{username}/follow",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:g4bpx6hkiz",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "credentials",
-        "encryption": "unknown",
-        "controls": "users.AuthMiddleware",
-        "evidence": "users/routers.go:31"
-      }
-    },
-    {
-      "id": "flow:homofmy3jx",
+      "id": "flow:gilnlf43l5",
       "name": "calls FindOneUser",
-      "source": "proc:ishmbv7w5w",
+      "source": "proc:2yqtn6nv32",
       "destination": "proc:3dfhhpmn7b",
       "bidirectional": true,
       "assets": [],
@@ -1431,6 +1578,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -1439,9 +1587,9 @@
       }
     },
     {
-      "id": "flow:ifwpjejsxm",
-      "name": "calls ArticleModel.unFavoriteBy",
-      "source": "proc:bk4dy4rjts",
+      "id": "flow:hagcxk3twe",
+      "name": "calls SaveOne",
+      "source": "proc:u6xqwdmq6v",
       "destination": "proc:k4l4axmopg",
       "bidirectional": true,
       "assets": [],
@@ -1449,24 +1597,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "none",
-        "controls": "",
-        "evidence": "articles/models.go:139"
-      }
-    },
-    {
-      "id": "flow:imtgkqivia",
-      "name": "calls BatchGetFavoriteStatus",
-      "source": "proc:xqfxxji2g3",
-      "destination": "proc:k4l4axmopg",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:in_process",
-        "origin:observed"
-      ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -1475,27 +1606,9 @@
       }
     },
     {
-      "id": "flow:j3h5fdq5yq",
-      "name": "GET /api/ping",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:tf6wqdimc7",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "hello.go:56"
-      }
-    },
-    {
-      "id": "flow:ja7nbfcvhx",
-      "name": "calls SaveOne",
-      "source": "proc:2kk6rjmjyy",
+      "id": "flow:hjpltw5r45",
+      "name": "calls FindOneUser",
+      "source": "proc:spszvh56vd",
       "destination": "proc:3dfhhpmn7b",
       "bidirectional": true,
       "assets": [],
@@ -1503,11 +1616,50 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
         "controls": "",
-        "evidence": "users/models.go:93"
+        "evidence": "users/models.go:83"
+      }
+    },
+    {
+      "id": "flow:hzmtdu4tfy",
+      "name": "calls FindOneArticle",
+      "source": "proc:tmlsbua5tq",
+      "destination": "proc:k4l4axmopg",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:in_process",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "articles/models.go:151"
+      }
+    },
+    {
+      "id": "flow:iore4gpk7d",
+      "name": "calls FindOneArticle",
+      "source": "proc:pyrzek7qq2",
+      "destination": "proc:k4l4axmopg",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:in_process",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "articles/models.go:151"
       }
     },
     {
@@ -1521,6 +1673,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -1529,57 +1682,60 @@
       }
     },
     {
-      "id": "flow:jrpnrsfzj6",
-      "name": "GET /api/articles",
+      "id": "flow:js4mr2dp2n",
+      "name": "calls UpdateContextUserModel",
+      "source": "proc:bpwpapi4pi",
+      "destination": "proc:hmg6lls77t",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:in_process",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "users/middlewares.go:30"
+      }
+    },
+    {
+      "id": "flow:jyqllflput",
+      "name": "calls FindOneUser",
+      "source": "proc:m6x4lthgvl",
+      "destination": "proc:3dfhhpmn7b",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:in_process",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "users/models.go:83"
+      }
+    },
+    {
+      "id": "flow:kfg4cjlbj7",
+      "name": "GET /api/articles/{slug}/comments",
       "source": "ext:sga4qktkap",
-      "destination": "proc:cpbe6hrtwt",
+      "destination": "proc:r7tpluynwy",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "articles/routers.go:28"
-      }
-    },
-    {
-      "id": "flow:ka7dco672g",
-      "name": "POST /api/users",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:aypqrlhjxw",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "users/routers.go:13"
-      }
-    },
-    {
-      "id": "flow:kh4vbinf5k",
-      "name": "DELETE /api/articles/{slug}/favorite",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:bk4dy4rjts",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "credentials",
-        "encryption": "unknown",
-        "controls": "users.AuthMiddleware",
-        "evidence": "articles/routers.go:22"
+        "evidence": "articles/routers.go:31"
       }
     },
     {
@@ -1593,6 +1749,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -1601,39 +1758,33 @@
       }
     },
     {
-      "id": "flow:kxutm3i4m7",
-      "name": "GET /api/articles/{slug}/comments",
+      "id": "flow:ldqd2jw6rq",
+      "name": "PUT /api/articles/{slug}",
       "source": "ext:sga4qktkap",
-      "destination": "proc:didw4s4eis",
+      "destination": "proc:qc662swgew",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "articles/routers.go:31"
-      }
-    },
-    {
-      "id": "flow:kz47a4ltmr",
-      "name": "POST /api/profiles/{username}/follow",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:7erakdlmvd",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
+      "threats": [
+        {
+          "threat": "stride:flow:ldqd2jw6rq:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
       ],
       "attributes": {
         "authentication": "credentials",
         "encryption": "unknown",
         "controls": "users.AuthMiddleware",
-        "evidence": "users/routers.go:30"
+        "evidence": "articles/routers.go:18"
       }
     },
     {
@@ -1647,6 +1798,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -1665,6 +1817,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -1673,27 +1826,9 @@
       }
     },
     {
-      "id": "flow:mggsx3ftrb",
-      "name": "calls UpdateContextUserModel",
-      "source": "proc:2kk6rjmjyy",
-      "destination": "proc:hmg6lls77t",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:in_process",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "none",
-        "controls": "",
-        "evidence": "users/middlewares.go:30"
-      }
-    },
-    {
-      "id": "flow:mmgieidkee",
+      "id": "flow:lydcuflql5",
       "name": "calls FindOneUser",
-      "source": "proc:aypqrlhjxw",
+      "source": "proc:a5ceoym3ks",
       "destination": "proc:3dfhhpmn7b",
       "bidirectional": true,
       "assets": [],
@@ -1701,6 +1836,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -1709,9 +1845,175 @@
       }
     },
     {
-      "id": "flow:om4uuphvgk",
-      "name": "calls FindOneUser",
-      "source": "proc:g4bpx6hkiz",
+      "id": "flow:m2jdhtwm5x",
+      "name": "GET /api/articles/feed",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:chksrepeu6",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:m2jdhtwm5x:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "unknown",
+        "controls": "users.AuthMiddleware",
+        "evidence": "articles/routers.go:15"
+      }
+    },
+    {
+      "id": "flow:mnwroc2jei",
+      "name": "GET /api/articles/{slug}",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:pyrzek7qq2",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "articles/routers.go:30"
+      }
+    },
+    {
+      "id": "flow:mzxm5hgoqe",
+      "name": "GET /api/user",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:yz7v7j3spq",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:mzxm5hgoqe:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "unknown",
+        "controls": "users.AuthMiddleware",
+        "evidence": "users/routers.go:19"
+      }
+    },
+    {
+      "id": "flow:oh4y3izguk",
+      "name": "calls ArticleModel.ReplaceTags",
+      "source": "proc:qc662swgew",
+      "destination": "proc:k4l4axmopg",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:in_process",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "articles/models.go:314"
+      }
+    },
+    {
+      "id": "flow:p23rdsspk6",
+      "name": "POST /api/articles/{slug}/favorite",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:7okzlwdscp",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:p23rdsspk6:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "unknown",
+        "controls": "users.AuthMiddleware",
+        "evidence": "articles/routers.go:21"
+      }
+    },
+    {
+      "id": "flow:p26teqhq2o",
+      "name": "calls ArticleModel.getComments",
+      "source": "proc:r7tpluynwy",
+      "destination": "proc:k4l4axmopg",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:in_process",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "articles/models.go:165"
+      }
+    },
+    {
+      "id": "flow:pcsrk4fzyg",
+      "name": "calls ArticleUserModel.GetArticleFeed",
+      "source": "proc:chksrepeu6",
+      "destination": "proc:k4l4axmopg",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:in_process",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "articles/models.go:252"
+      }
+    },
+    {
+      "id": "flow:puyngmkmxs",
+      "name": "calls SaveOne",
+      "source": "proc:bpwpapi4pi",
       "destination": "proc:3dfhhpmn7b",
       "bidirectional": true,
       "assets": [],
@@ -1719,65 +2021,12 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
         "controls": "",
-        "evidence": "users/models.go:83"
-      }
-    },
-    {
-      "id": "flow:pmazle4dlv",
-      "name": "GET /api/profiles/{username}",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:somsvcjk2r",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "users/routers.go:26"
-      }
-    },
-    {
-      "id": "flow:pqmlybxawb",
-      "name": "POST /api/articles",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:xqfxxji2g3",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "credentials",
-        "encryption": "unknown",
-        "controls": "users.AuthMiddleware",
-        "evidence": "articles/routers.go:16"
-      }
-    },
-    {
-      "id": "flow:prhhrwxorn",
-      "name": "DELETE /api/articles/{slug}/comments/{id}",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:asas7uqabc",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "credentials",
-        "encryption": "unknown",
-        "controls": "users.AuthMiddleware",
-        "evidence": "articles/routers.go:24"
+        "evidence": "users/models.go:93"
       }
     },
     {
@@ -1796,6 +2045,7 @@
         "data:credential",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -1814,6 +2064,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -1822,27 +2073,99 @@
       }
     },
     {
-      "id": "flow:qhnugmhyw6",
-      "name": "POST /api/articles/{slug}/favorite",
+      "id": "flow:r25eyhckic",
+      "name": "POST /api/articles",
       "source": "ext:sga4qktkap",
-      "destination": "proc:zzkjfem2rk",
+      "destination": "proc:u6xqwdmq6v",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [
+        {
+          "threat": "stride:flow:r25eyhckic:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "attributes": {
         "authentication": "credentials",
         "encryption": "unknown",
         "controls": "users.AuthMiddleware",
-        "evidence": "articles/routers.go:21"
+        "evidence": "articles/routers.go:16"
       }
     },
     {
-      "id": "flow:qmh5fapc3i",
+      "id": "flow:r6pcim6ljd",
+      "name": "DELETE /api/articles/{slug}/favorite",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:uioeajjzir",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:r6pcim6ljd:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "unknown",
+        "controls": "users.AuthMiddleware",
+        "evidence": "articles/routers.go:22"
+      }
+    },
+    {
+      "id": "flow:rdwjwcwraq",
+      "name": "POST /api/articles/{slug}/comments",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:tmlsbua5tq",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:rdwjwcwraq:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "unknown",
+        "controls": "users.AuthMiddleware",
+        "evidence": "articles/routers.go:23"
+      }
+    },
+    {
+      "id": "flow:rxbregiajk",
       "name": "calls DeleteCommentModel",
-      "source": "proc:asas7uqabc",
+      "source": "proc:wig4jlxtku",
       "destination": "proc:k4l4axmopg",
       "bidirectional": true,
       "assets": [],
@@ -1850,6 +2173,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -1858,111 +2182,139 @@
       }
     },
     {
-      "id": "flow:qsuwyvuvfa",
-      "name": "calls BatchGetFavoriteStatus",
-      "source": "proc:cpbe6hrtwt",
-      "destination": "proc:k4l4axmopg",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:in_process",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "none",
-        "controls": "",
-        "evidence": "articles/models.go:113"
-      }
-    },
-    {
-      "id": "flow:samove7xh2",
-      "name": "calls ArticleModel.ReplaceTags",
-      "source": "proc:25wupg7vzc",
-      "destination": "proc:k4l4axmopg",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:in_process",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "none",
-        "controls": "",
-        "evidence": "articles/models.go:314"
-      }
-    },
-    {
-      "id": "flow:sdewytljrt",
-      "name": "calls BatchGetFavoriteStatus",
-      "source": "proc:7uangyiib4",
-      "destination": "proc:k4l4axmopg",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:in_process",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "none",
-        "controls": "",
-        "evidence": "articles/models.go:151"
-      }
-    },
-    {
-      "id": "flow:ukmfm7j3tw",
-      "name": "POST /api/users/login",
+      "id": "flow:sg5mqwpbn4",
+      "name": "GET /api/tags",
       "source": "ext:sga4qktkap",
-      "destination": "proc:ishmbv7w5w",
+      "destination": "proc:aybiz3atpu",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "users/routers.go:15"
+        "evidence": "articles/routers.go:35"
       }
     },
     {
-      "id": "flow:uvh74tyqfu",
-      "name": "PUT /api/user",
+      "id": "flow:st6c75m5th",
+      "name": "GET /api/ping",
       "source": "ext:sga4qktkap",
-      "destination": "proc:2kk6rjmjyy",
+      "destination": "proc:w5fnnsuwg2",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "hello.go:56"
+      }
+    },
+    {
+      "id": "flow:tl2u4kc2rh",
+      "name": "DELETE /api/articles/{slug}",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:2n7bz4zgns",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:tl2u4kc2rh:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
       ],
       "attributes": {
         "authentication": "credentials",
         "encryption": "unknown",
         "controls": "users.AuthMiddleware",
-        "evidence": "users/routers.go:21"
+        "evidence": "articles/routers.go:20"
       }
     },
     {
-      "id": "flow:uxocpva2j3",
-      "name": "calls DeleteArticleModel",
-      "source": "proc:qkk3jietyv",
-      "destination": "proc:k4l4axmopg",
+      "id": "flow:u2r6yqiuae",
+      "name": "calls UpdateContextUserModel",
+      "source": "proc:2yqtn6nv32",
+      "destination": "proc:hmg6lls77t",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
         "controls": "",
-        "evidence": "articles/models.go:382"
+        "evidence": "users/middlewares.go:30"
+      }
+    },
+    {
+      "id": "flow:v2kj4loh3e",
+      "name": "GET /api/profiles/{username}",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:a5ceoym3ks",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "users/routers.go:26"
+      }
+    },
+    {
+      "id": "flow:wyetybozcj",
+      "name": "DELETE /api/profiles/{username}/follow",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:p4bb3jb5ao",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:wyetybozcj:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fvcxxu7lly",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "unknown",
+        "controls": "users.AuthMiddleware",
+        "evidence": "users/routers.go:31"
       }
     },
     {
@@ -1976,29 +2328,12 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
         "evidence": "articles/models.go:120"
-      }
-    },
-    {
-      "id": "flow:y5bvwaswmk",
-      "name": "GET /api/tags",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:adau6mcjkh",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "articles/routers.go:35"
       }
     },
     {
@@ -2012,6 +2347,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -2030,6 +2366,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -2038,39 +2375,22 @@
       }
     },
     {
-      "id": "flow:yudvv5e75p",
-      "name": "calls BatchGetFavoriteStatus",
-      "source": "proc:5fibf2izty",
-      "destination": "proc:k4l4axmopg",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:in_process",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "none",
-        "controls": "",
-        "evidence": "articles/models.go:151"
-      }
-    },
-    {
-      "id": "flow:zihicravxu",
-      "name": "GET /api/user",
+      "id": "flow:zlxi3wssib",
+      "name": "POST /api/users/login",
       "source": "ext:sga4qktkap",
-      "destination": "proc:bm46nln6rq",
+      "destination": "proc:2yqtn6nv32",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
-        "authentication": "credentials",
+        "authentication": "none",
         "encryption": "unknown",
-        "controls": "users.AuthMiddleware",
-        "evidence": "users/routers.go:19"
+        "controls": "",
+        "evidence": "users/routers.go:15"
       }
     }
   ],
@@ -2122,151 +2442,7 @@
   ],
   "threats": [
     {
-      "id": "wk:2bv3akcrym",
-      "name": "no authentication control detected on GET /api/articles/{slug}/comments",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "articles/routers.go:31"
-      }
-    },
-    {
-      "id": "wk:c7guvokzn2",
-      "name": "no authentication control detected on GET /api/profiles/{username}",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "users/routers.go:26"
-      }
-    },
-    {
-      "id": "wk:mrb3dhrx5l",
-      "name": "no authentication control detected on GET /api/articles/{slug}",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "articles/routers.go:30"
-      }
-    },
-    {
-      "id": "wk:nrtlcttim7",
-      "name": "no authentication control detected on GET /api/tags",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "articles/routers.go:35"
-      }
-    },
-    {
-      "id": "wk:wd2a32ldwi",
-      "name": "no authentication control detected on POST /api/users",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "users/routers.go:13"
-      }
-    },
-    {
-      "id": "wk:wdb3k7tcr3",
-      "name": "no authentication control detected on POST /api/users/login",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "users/routers.go:15"
-      }
-    },
-    {
-      "id": "wk:zt3frbwsdf",
+      "id": "wk:3spemiqrx5",
       "name": "no authentication control detected on GET /api/articles",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
@@ -2286,7 +2462,662 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "articles/routers.go:28"
+        "evidence": "articles/routers.go:28",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:62jrodvhoj",
+      "name": "no authentication control detected on POST /api/users/login",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "users/routers.go:15",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:b3yoy5t43h",
+      "name": "no authentication control detected on GET /api/tags",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "articles/routers.go:35",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:bfyot3tisv",
+      "name": "no authentication control detected on POST /api/users",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "users/routers.go:13",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:cvhivctipg",
+      "name": "no authentication control detected on GET /api/profiles/{username}",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "users/routers.go:26",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:lqz3cusngl",
+      "name": "no authentication control detected on GET /api/articles/{slug}",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "articles/routers.go:30",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:yltd4hi2mm",
+      "name": "no authentication control detected on GET /api/articles/{slug}/comments",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "articles/routers.go:31",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "stride:proc:2n7bz4zgns:S",
+      "name": "Spoofing of DELETE /api/articles/{slug} handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:7okzlwdscp:S",
+      "name": "Spoofing of POST /api/articles/{slug}/favorite handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:bpwpapi4pi:S",
+      "name": "Spoofing of PUT /api/user handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:chksrepeu6:S",
+      "name": "Spoofing of GET /api/articles/feed handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:m6x4lthgvl:S",
+      "name": "Spoofing of POST /api/profiles/{username}/follow handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:p4bb3jb5ao:S",
+      "name": "Spoofing of DELETE /api/profiles/{username}/follow handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:qc662swgew:S",
+      "name": "Spoofing of PUT /api/articles/{slug} handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:tmlsbua5tq:S",
+      "name": "Spoofing of POST /api/articles/{slug}/comments handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:u6xqwdmq6v:S",
+      "name": "Spoofing of POST /api/articles handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:uioeajjzir:S",
+      "name": "Spoofing of DELETE /api/articles/{slug}/favorite handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:wig4jlxtku:S",
+      "name": "Spoofing of DELETE /api/articles/{slug}/comments/{id} handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:yz7v7j3spq:S",
+      "name": "Spoofing of GET /api/user handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:4l2nlidllk:S",
+      "name": "Spoofing of DELETE /api/articles/{slug}/comments/{id}",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:ayjttzcoaz:S",
+      "name": "Spoofing of POST /api/profiles/{username}/follow",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:bf7gw2heuw:S",
+      "name": "Spoofing of PUT /api/user",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:ldqd2jw6rq:S",
+      "name": "Spoofing of PUT /api/articles/{slug}",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:m2jdhtwm5x:S",
+      "name": "Spoofing of GET /api/articles/feed",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:mzxm5hgoqe:S",
+      "name": "Spoofing of GET /api/user",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:p23rdsspk6:S",
+      "name": "Spoofing of POST /api/articles/{slug}/favorite",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:r25eyhckic:S",
+      "name": "Spoofing of POST /api/articles",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:r6pcim6ljd:S",
+      "name": "Spoofing of DELETE /api/articles/{slug}/favorite",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:rdwjwcwraq:S",
+      "name": "Spoofing of POST /api/articles/{slug}/comments",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:tl2u4kc2rh:S",
+      "name": "Spoofing of DELETE /api/articles/{slug}",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:wyetybozcj:S",
+      "name": "Spoofing of DELETE /api/profiles/{username}/follow",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
       }
     }
   ],

@@ -1,0 +1,36 @@
+%% L2 - cartservice
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_yy7r6ylpud["container: frontend"]
+    proc_itmllrnkl4(["frontend (+14)"])
+  end
+  subgraph bnd_frkw6dgzr7["container: cartservice"]
+    proc_4rfsccm7ae(["GET / handler (4rfs)"])
+    proc_b4poq4vddj(["RedisCartStore"])
+    proc_hx452ovfub(["gRPC CartService handler"])
+  end
+  subgraph bnd_njyecf7fkf["container: checkoutservice"]
+    proc_bnbkbzdihu(["checkoutservice (+2)"])
+  end
+  subgraph bnd_csk6vn7y5l["container: redis-cart"]
+    store_uvgsvq5qlm[("Redis")]
+  end
+  ext_3nnzcvcul3["Internal HTTP client"]
+  ext_3nnzcvcul3 -->|"⟨TLS? auth:none⟩ http"| proc_4rfsccm7ae
+  proc_b4poq4vddj -->|"⟨TLS? auth:?⟩ redis"| store_uvgsvq5qlm
+  proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_hx452ovfub
+  proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_hx452ovfub
+  store_uvgsvq5qlm -->|"⟨TLS? auth:?⟩ redis"| proc_b4poq4vddj
+  style bnd_yy7r6ylpud stroke-dasharray: 8 4,fill:none
+  style bnd_frkw6dgzr7 stroke-dasharray: 8 4,fill:none
+  style bnd_njyecf7fkf stroke-dasharray: 8 4,fill:none
+  style bnd_csk6vn7y5l stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,22 @@
+%% Control flow: POST /api/articles/{slug}/favorite
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_fvcxxu7lly as users.AuthMiddleware
+  participant proc_7okzlwdscp as POST /api/articles/{slug}/favorite handler
+  participant proc_k4l4axmopg as models (k4l4)
+  participant store_oq4q2ydfq6 as SQLite - FavoriteModel
+  participant store_dvzg2wjtrx as SQLite - ArticleModel
+  ext_sga4qktkap->>ctl_fvcxxu7lly: POST /api/articles/{slug}/favorite (authn)
+  opt authn fails
+    ctl_fvcxxu7lly-->>ext_sga4qktkap: rejected
+  end
+  ctl_fvcxxu7lly->>proc_7okzlwdscp: dispatch
+  proc_7okzlwdscp->>proc_k4l4axmopg: call
+  proc_k4l4axmopg->>store_oq4q2ydfq6: read
+  store_oq4q2ydfq6-->>proc_k4l4axmopg: sql
+  proc_k4l4axmopg->>store_oq4q2ydfq6: sql
+  proc_k4l4axmopg->>store_dvzg2wjtrx: read
+  store_dvzg2wjtrx-->>proc_k4l4axmopg: sql
+  proc_k4l4axmopg->>store_dvzg2wjtrx: sql
+  proc_7okzlwdscp-->>ext_sga4qktkap: response

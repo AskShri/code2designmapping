@@ -4,10 +4,10 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 
 | Element | Type | STRIDE | Data classes | Boundary crossings | Existing controls / applies to | Notes |
 |---|---|---|---|---|---|---|
-| HTTP client -> GET / handler | Data flow | T I D | - | container: web | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET / handler | Data flow | T I D | - | Internet, container: web | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client | External entity | S R | - | - | - | inbound caller: verify authentication on every entry point |
 | GET / handler | Process | S T R I D E | - | - | none | entry point |
-| no authentication control detected on GET / | Weakness (info) | S E | - | - | ep:ihu4cujw3c | CWE-306 Entry point without a detected authentication control (review) at app/app.py:4 |
+| no authentication control detected on GET / | Weakness (info) | S E | - | - | ep:bvfubx2g5n | CWE-306 Entry point without a detected authentication control (review) at app/app.py:4 |
 
 ## Data assets
 

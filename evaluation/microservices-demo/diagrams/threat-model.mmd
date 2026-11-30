@@ -1,0 +1,119 @@
+%% Threat model - microservices-demo
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_3nvgex5y4a["container: productcatalogservice"]
+    proc_o3iuqswuye(["productcatalogservice (+3)"])
+  end
+  subgraph bnd_c76yxdhq2j["container: recommendationservice"]
+    proc_jtr2sudiig(["recommendationservice (+3)"])
+  end
+  subgraph bnd_fpjzao3hbx["container: shippingservice"]
+    proc_oncwdvr7g3(["shippingservice (+2)"])
+  end
+  subgraph bnd_7n55q7x47r["container: shoppingassistantservice"]
+    proc_akjpgqrrcj(["shoppingassistantservice (+2)"])
+  end
+  subgraph bnd_blo2xu3bom["container: paymentservice"]
+    proc_t4o55ayhsh(["paymentservice (+1)"])
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  subgraph bnd_csk6vn7y5l["container: redis-cart"]
+    store_uvgsvq5qlm[("Redis")]
+  end
+  subgraph bnd_k2ytjpuxdg["container: loadgenerator"]
+    proc_3l6lb7a7pw(["loadgenerator"])
+  end
+  ext_3nnzcvcul3["Internal HTTP client"]
+  ext_5glqr7zsb5["OTLP collector"]
+  ext_summary["other external services (+3)"]
+  ext_wnxd2gtvsa["Google Cloud Profiler"]
+  ext_xwfpv7zyiv["Unresolved grpc target"]
+  proc_73fxopenv6(["emailservice .. frontend (itml) (+2)"])
+  proc_n7vfsdvttg(["adservice .. cartservice (+2)"])
+  proc_ybzq2fpcmp(["checkoutservice (bnbk) .. currencyservice (+2)"])
+  store_ctwgzvsuvh[("Postgres")]
+  agent_T1>"T1 Insider with access to container: currencyservice (x4) - authorized internal"]
+  style agent_T1 stroke-dasharray: 5 5
+  agent_T2>"T2 Compromised external service - third party dependency"]
+  style agent_T2 stroke-dasharray: 5 5
+  agent_T3>"T3 Insider with access to container: shippingservice (x6) - authorized internal"]
+  style agent_T3 stroke-dasharray: 5 5
+  agent_T4>"T4 Workload inside the deployment calling HTTP client endpoints (x2) - unauthorized int..."]
+  style agent_T4 stroke-dasharray: 5 5
+  agent_T5>"T5 Anonymous HTTP caller - unauthorized external"]
+  style agent_T5 stroke-dasharray: 5 5
+  agent_T6>"T6 Insider with access to container: shoppingassistantservice (x2) - authorized internal"]
+  style agent_T6 stroke-dasharray: 5 5
+  agent_T7>"T7 Insider with access to container: cartservice - authorized internal"]
+  style agent_T7 stroke-dasharray: 5 5
+  ext_3nnzcvcul3 -->|"⟨TLS? auth:none⟩ http"| proc_n7vfsdvttg
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_73fxopenv6
+  proc_3l6lb7a7pw -.->|"⟨TLS? auth:?⟩ unknown"| proc_73fxopenv6
+  proc_73fxopenv6 -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_73fxopenv6 -->|"⟨TLS? auth:?⟩ unknown"| ext_summary
+  proc_73fxopenv6 -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_73fxopenv6 -->|"⟨plaintext auth:?⟩ http"| proc_akjpgqrrcj
+  proc_73fxopenv6 -->|"⟨plaintext auth:?⟩ grpc"| proc_jtr2sudiig
+  proc_73fxopenv6 -->|"⟨plaintext auth:?⟩ grpc"| proc_n7vfsdvttg
+  proc_73fxopenv6 -->|"⟨plaintext auth:?⟩ grpc"| proc_o3iuqswuye
+  proc_73fxopenv6 -->|"⟨plaintext auth:?⟩ grpc"| proc_oncwdvr7g3
+  proc_73fxopenv6 -->|"⟨plaintext auth:?⟩ grpc"| proc_ybzq2fpcmp
+  proc_akjpgqrrcj -->|"⟨TLS auth:?⟩ https"| ext_summary
+  proc_jtr2sudiig -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_jtr2sudiig -->|"⟨plaintext auth:?⟩ grpc"| ext_xwfpv7zyiv
+  proc_jtr2sudiig -->|"⟨plaintext auth:?⟩ grpc"| proc_o3iuqswuye
+  proc_n7vfsdvttg -->|"⟨plaintext auth:?⟩ grpc"| ext_xwfpv7zyiv
+  proc_n7vfsdvttg -->|"⟨TLS? auth:?⟩ redis"| store_uvgsvq5qlm
+  proc_o3iuqswuye -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_o3iuqswuye -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_o3iuqswuye -->|"⟨plaintext auth:?⟩ grpc"| ext_xwfpv7zyiv
+  proc_oncwdvr7g3 -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_ybzq2fpcmp -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_ybzq2fpcmp -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_ybzq2fpcmp -->|"⟨plaintext auth:?⟩ grpc"| proc_73fxopenv6
+  proc_ybzq2fpcmp -->|"⟨plaintext auth:?⟩ grpc"| proc_n7vfsdvttg
+  proc_ybzq2fpcmp -->|"⟨plaintext auth:?⟩ grpc"| proc_o3iuqswuye
+  proc_ybzq2fpcmp -->|"⟨plaintext auth:?⟩ grpc"| proc_oncwdvr7g3
+  proc_ybzq2fpcmp -->|"⟨plaintext auth:?⟩ grpc"| proc_t4o55ayhsh
+  store_ctwgzvsuvh -->|"⟨TLS? auth:?⟩ sql"| proc_akjpgqrrcj
+  store_ctwgzvsuvh -->|"⟨TLS? auth:?⟩ sql"| proc_o3iuqswuye
+  store_uvgsvq5qlm -->|"⟨TLS? auth:?⟩ redis"| proc_n7vfsdvttg
+  agent_T1 -.->|"starts here"| proc_3l6lb7a7pw
+  agent_T1 -.->|"starts here"| proc_t4o55ayhsh
+  agent_T1 -.->|"starts here"| proc_ybzq2fpcmp
+  agent_T2 -.->|"starts here"| ext_5glqr7zsb5
+  agent_T2 -.->|"starts here"| ext_wnxd2gtvsa
+  agent_T2 -.->|"starts here"| ext_xwfpv7zyiv
+  agent_T3 -.->|"starts here"| proc_73fxopenv6
+  agent_T3 -.->|"starts here"| proc_jtr2sudiig
+  agent_T3 -.->|"starts here"| proc_n7vfsdvttg
+  agent_T3 -.->|"starts here"| proc_oncwdvr7g3
+  agent_T3 -.->|"starts here"| proc_ybzq2fpcmp
+  agent_T4 -.->|"starts here"| ext_3nnzcvcul3
+  agent_T5 -.->|"starts here"| ext_sga4qktkap
+  agent_T6 -.->|"starts here"| proc_akjpgqrrcj
+  agent_T6 -.->|"starts here"| proc_o3iuqswuye
+  agent_T7 -.->|"starts here"| proc_n7vfsdvttg
+  style bnd_3nvgex5y4a stroke-dasharray: 8 4,fill:none
+  style bnd_c76yxdhq2j stroke-dasharray: 8 4,fill:none
+  style bnd_fpjzao3hbx stroke-dasharray: 8 4,fill:none
+  style bnd_7n55q7x47r stroke-dasharray: 8 4,fill:none
+  style bnd_blo2xu3bom stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  style bnd_csk6vn7y5l stroke-dasharray: 8 4,fill:none
+  style bnd_k2ytjpuxdg stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_f["dashed arrow: inferred flow"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+    lg_a>"Threat agent group (dashed: inferred)"]
+    lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]
+    lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

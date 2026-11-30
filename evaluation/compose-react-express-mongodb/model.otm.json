@@ -11,29 +11,49 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "compose-react-express-mongodb"
+        "url": "https://github.com/docker/awesome-compose"
       }
     }
   ],
   "trustZones": [
     {
-      "id": "bnd:4gv2hvqsrv",
-      "name": "repository: compose-react-express-mongodb",
+      "id": "bnd:3s4lno5qy2",
+      "name": "network: express-mongo",
       "type": "private-secured",
       "risk": {
-        "trustRating": 80
+        "trustRating": 60
       },
       "representations": [
         {
           "representation": "code",
-          "id": "bnd:4gv2hvqsrv-code",
-          "file": ".",
-          "line": 1
+          "id": "bnd:3s4lno5qy2-code",
+          "file": "compose.yaml",
+          "line": 44
         }
       ],
       "attributes": {
-        "kind": "repository",
-        "origin": "inferred"
+        "kind": "network_segment",
+        "origin": "observed"
+      }
+    },
+    {
+      "id": "bnd:ax5tiof2vt",
+      "name": "network: react-express",
+      "type": "private-secured",
+      "risk": {
+        "trustRating": 60
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:ax5tiof2vt-code",
+          "file": "compose.yaml",
+          "line": 43
+        }
+      ],
+      "attributes": {
+        "kind": "network_segment",
+        "origin": "observed"
       }
     },
     {
@@ -57,6 +77,26 @@
       }
     },
     {
+      "id": "bnd:rfirrtwvda",
+      "name": "repository: compose-react-express-mongodb",
+      "type": "private-secured",
+      "risk": {
+        "trustRating": 80
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:rfirrtwvda-code",
+          "file": ".",
+          "line": 1
+        }
+      ],
+      "attributes": {
+        "kind": "repository",
+        "origin": "inferred"
+      }
+    },
+    {
       "id": "bnd:x2cs4alpd7",
       "name": "container: mongo",
       "type": "private-secured",
@@ -74,6 +114,9 @@
       "attributes": {
         "kind": "container",
         "origin": "observed"
+      },
+      "parent": {
+        "trustZone": "bnd:3s4lno5qy2"
       }
     },
     {
@@ -94,12 +137,15 @@
       "attributes": {
         "kind": "container",
         "origin": "observed"
+      },
+      "parent": {
+        "trustZone": "bnd:ax5tiof2vt"
       }
     },
     {
       "id": "tz-internet",
       "name": "Internet",
-      "type": "public-cloud",
+      "type": "internet",
       "risk": {
         "trustRating": 1
       }
@@ -115,31 +161,7 @@
   ],
   "components": [
     {
-      "id": "proc:2ndyzz7uze",
-      "name": "compose-react-express-mongodb",
-      "type": "service",
-      "parent": {
-        "trustZone": "bnd:4gv2hvqsrv"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:2ndyzz7uze-code",
-          "file": ".",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:0",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "."
-      }
-    },
-    {
-      "id": "proc:4y7we7leqs",
+      "id": "proc:5dsfoqvwny",
       "name": "frontend",
       "type": "service",
       "parent": {
@@ -148,7 +170,7 @@
       "representations": [
         {
           "representation": "code",
-          "id": "proc:4y7we7leqs-code",
+          "id": "proc:5dsfoqvwny-code",
           "file": "frontend/src/App.js",
           "line": 1
         }
@@ -163,21 +185,32 @@
       }
     },
     {
-      "id": "proc:6r3kiujsoj",
+      "id": "proc:mdagwomma5",
       "name": "POST /api/todos handler",
       "type": "process",
       "parent": {
-        "component": "proc:nmmdbtjh6y"
+        "component": "proc:mkjr3pfrsr"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:6r3kiujsoj-code",
+          "id": "proc:mdagwomma5-code",
           "file": "backend/routes/index.js",
           "line": 9
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:mdagwomma5:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:zutqx6musk",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
@@ -187,7 +220,7 @@
       }
     },
     {
-      "id": "proc:nmmdbtjh6y",
+      "id": "proc:mkjr3pfrsr",
       "name": "backend",
       "type": "service",
       "parent": {
@@ -196,7 +229,7 @@
       "representations": [
         {
           "representation": "code",
-          "id": "proc:nmmdbtjh6y-code",
+          "id": "proc:mkjr3pfrsr-code",
           "file": "backend/config/config.js",
           "line": 1
         }
@@ -217,21 +250,32 @@
       }
     },
     {
-      "id": "proc:tnoms7eleo",
+      "id": "proc:oxq3gdxrzi",
       "name": "GET /api handler",
       "type": "process",
       "parent": {
-        "component": "proc:nmmdbtjh6y"
+        "component": "proc:mkjr3pfrsr"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:tnoms7eleo-code",
+          "id": "proc:oxq3gdxrzi-code",
           "file": "backend/routes/index.js",
           "line": 24
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:oxq3gdxrzi:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:zutqx6musk",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
@@ -241,11 +285,35 @@
       }
     },
     {
+      "id": "proc:x2wt4ta5i7",
+      "name": "compose-react-express-mongodb",
+      "type": "service",
+      "parent": {
+        "trustZone": "bnd:rfirrtwvda"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:x2wt4ta5i7-code",
+          "file": ".",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:0",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "."
+      }
+    },
+    {
       "id": "ext:3nnzcvcul3",
       "name": "Internal HTTP client",
       "type": "external-entity",
       "parent": {
-        "trustZone": "tz-internet"
+        "trustZone": "tz-unplaced"
       },
       "representations": [
         {
@@ -294,27 +362,9 @@
   ],
   "dataflows": [
     {
-      "id": "flow:iqctqdevaa",
-      "name": "find",
-      "source": "store:lsfwjprw56",
-      "destination": "proc:tnoms7eleo",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:mongo",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "backend/routes/index.js:25"
-      }
-    },
-    {
-      "id": "flow:n7hxw2wycv",
+      "id": "flow:h5ntn6vfz7",
       "name": "save",
-      "source": "proc:6r3kiujsoj",
+      "source": "proc:mdagwomma5",
       "destination": "store:lsfwjprw56",
       "bidirectional": false,
       "assets": [],
@@ -322,6 +372,7 @@
         "protocol:mongo",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -330,10 +381,10 @@
       }
     },
     {
-      "id": "flow:vr75gqtqgz",
+      "id": "flow:unpp67pdys",
       "name": "POST /api/todos",
       "source": "ext:3nnzcvcul3",
-      "destination": "proc:6r3kiujsoj",
+      "destination": "proc:mdagwomma5",
       "bidirectional": true,
       "assets": [],
       "tags": [
@@ -341,11 +392,42 @@
         "origin:observed",
         "data:internal"
       ],
+      "threats": [
+        {
+          "threat": "stride:flow:unpp67pdys:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:zutqx6musk",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
         "controls": "cors",
         "evidence": "backend/routes/index.js:9"
+      }
+    },
+    {
+      "id": "flow:xvwzf6526w",
+      "name": "find",
+      "source": "store:lsfwjprw56",
+      "destination": "proc:oxq3gdxrzi",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:mongo",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "backend/routes/index.js:25"
       }
     }
   ],
@@ -371,7 +453,71 @@
         "kind:permissive_cors"
       ],
       "attributes": {
-        "evidence": "backend/server.js:18"
+        "evidence": "backend/server.js:18",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "stride:proc:mdagwomma5:I",
+      "name": "Information Disclosure of POST /api/todos handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:oxq3gdxrzi:I",
+      "name": "Information Disclosure of GET /api handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:unpp67pdys:I",
+      "name": "Information Disclosure of POST /api/todos",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
       }
     }
   ],

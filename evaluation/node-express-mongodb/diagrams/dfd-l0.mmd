@@ -1,17 +1,21 @@
 %% L0 context - node-express-mongodb
 flowchart LR
-  subgraph bnd_fg4rasskqa["repository: node-express-mongodb"]
-    proc_6x2n67kyrv(["node-express-mongodb (+5)"])
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: node-express-mongodb"]
+    proc_x2wt4ta5i7(["node-express-mongodb (+5)"])
   end
   ext_sga4qktkap["HTTP client"]
   store_uujc2npyud[("MongoDB: tutorial")]
-  ext_sga4qktkap -->|"http<br/>http: request fields (create)<br/>http: request fields (findAll)"| proc_6x2n67kyrv
-  proc_6x2n67kyrv -->|"mongo"| store_uujc2npyud
-  store_uujc2npyud -->|"mongo"| proc_6x2n67kyrv
-  style bnd_fg4rasskqa stroke-dasharray: 8 4,fill:none
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (create)<br/>http: request fields (findAll)"| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ mongo"| store_uujc2npyud
+  store_uujc2npyud -->|"⟨TLS? auth:?⟩ mongo"| proc_x2wt4ta5i7
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])
     lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
   end
   style legend stroke-dasharray: 8 4,fill:none

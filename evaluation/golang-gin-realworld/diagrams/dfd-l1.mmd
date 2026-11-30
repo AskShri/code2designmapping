@@ -1,8 +1,9 @@
-%% L1 - golang-gin-realworld
+%% L1 component view - golang-gin-realworld
 flowchart LR
-  subgraph bnd_5hcgh6kyzs["repository: golang-gin-realworld"]
-    proc_2xkv2bej2e(["articles (+13)"])
-    proc_rfrkaynqwq(["users (+9)"])
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: golang-gin-realworld"]
+    proc_6wikaq5r2c(["users (+9)"])
+    proc_vymxnij242(["articles (+13)"])
   end
   ext_sga4qktkap["HTTP client"]
   store_bsregusle5[("SQLite: FollowModel")]
@@ -13,27 +14,30 @@ flowchart LR
   store_oq4q2ydfq6[("SQLite: FavoriteModel")]
   store_rie7k6es2q[("SQLite: CommentModel")]
   store_zud464dxbb[("SQLite (table unresolved)")]
-  ext_sga4qktkap -->|"http"| proc_2xkv2bej2e
-  ext_sga4qktkap -->|"http"| proc_rfrkaynqwq
-  proc_2xkv2bej2e -->|"sql"| store_dvzg2wjtrx
-  proc_2xkv2bej2e -->|"sql"| store_jnxnsdv5hq
-  proc_2xkv2bej2e -->|"sql"| store_oq4q2ydfq6
-  proc_2xkv2bej2e -->|"sql"| store_rie7k6es2q
-  proc_2xkv2bej2e -->|"sql"| store_zud464dxbb
-  proc_rfrkaynqwq -->|"sql"| store_bsregusle5
-  proc_rfrkaynqwq -->|"sql"| store_zud464dxbb
-  store_bsregusle5 -->|"sql"| proc_rfrkaynqwq
-  store_cck43qyjgx -->|"sql: SQLite: UserModel record (credential,pii)"| proc_2xkv2bej2e
-  store_cck43qyjgx -->|"sql: SQLite: UserModel record (credential,pii)"| proc_rfrkaynqwq
-  store_dvzg2wjtrx -->|"sql"| proc_2xkv2bej2e
-  store_iav35ozifz -->|"sql"| proc_2xkv2bej2e
-  store_jnxnsdv5hq -->|"sql"| proc_2xkv2bej2e
-  store_oq4q2ydfq6 -->|"sql"| proc_2xkv2bej2e
-  store_rie7k6es2q -->|"sql"| proc_2xkv2bej2e
-  style bnd_5hcgh6kyzs stroke-dasharray: 8 4,fill:none
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_6wikaq5r2c
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_vymxnij242
+  proc_6wikaq5r2c -->|"⟨TLS? auth:?⟩ sql"| store_bsregusle5
+  proc_6wikaq5r2c -->|"⟨TLS? auth:?⟩ sql"| store_zud464dxbb
+  proc_vymxnij242 -->|"⟨TLS? auth:?⟩ sql"| store_dvzg2wjtrx
+  proc_vymxnij242 -->|"⟨TLS? auth:?⟩ sql"| store_jnxnsdv5hq
+  proc_vymxnij242 -->|"⟨TLS? auth:?⟩ sql"| store_oq4q2ydfq6
+  proc_vymxnij242 -->|"⟨TLS? auth:?⟩ sql"| store_rie7k6es2q
+  proc_vymxnij242 -->|"⟨TLS? auth:?⟩ sql"| store_zud464dxbb
+  store_bsregusle5 -->|"⟨TLS? auth:?⟩ sql"| proc_6wikaq5r2c
+  store_cck43qyjgx -->|"⟨TLS? auth:?⟩ sql: SQLite: UserModel record (credential,pii)"| proc_6wikaq5r2c
+  store_cck43qyjgx -->|"⟨TLS? auth:?⟩ sql: SQLite: UserModel record (credential,pii)"| proc_vymxnij242
+  store_dvzg2wjtrx -->|"⟨TLS? auth:?⟩ sql"| proc_vymxnij242
+  store_iav35ozifz -->|"⟨TLS? auth:?⟩ sql"| proc_vymxnij242
+  store_jnxnsdv5hq -->|"⟨TLS? auth:?⟩ sql"| proc_vymxnij242
+  store_oq4q2ydfq6 -->|"⟨TLS? auth:?⟩ sql"| proc_vymxnij242
+  store_rie7k6es2q -->|"⟨TLS? auth:?⟩ sql"| proc_vymxnij242
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])
     lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
   end
   style legend stroke-dasharray: 8 4,fill:none

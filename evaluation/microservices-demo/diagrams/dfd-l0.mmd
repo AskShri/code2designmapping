@@ -1,7 +1,11 @@
 %% L0 context - microservices-demo
 flowchart LR
-  subgraph bnd_57uwq6gika["repository: microservices-demo"]
-    proc_lnqlxugis3(["microservices-demo (+13)"])
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: microservices-demo"]
+    proc_x2wt4ta5i7(["microservices-demo (+13)"])
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
   end
   subgraph bnd_csk6vn7y5l["container: redis-cart"]
     store_uvgsvq5qlm[("Redis")]
@@ -9,26 +13,32 @@ flowchart LR
   ext_3nnzcvcul3["Internal HTTP client"]
   ext_5glqr7zsb5["OTLP collector"]
   ext_e2lwbbcouh["Google Gemini API"]
-  ext_sga4qktkap["HTTP client"]
+  ext_nrwrq4kokz["Service at $PACKAGING_SERVICE_URL"]
   ext_vpmyo25x2y["Google Cloud APIs"]
   ext_wnxd2gtvsa["Google Cloud Profiler"]
   ext_xwfpv7zyiv["Unresolved grpc target"]
   store_ctwgzvsuvh[("Postgres")]
-  ext_3nnzcvcul3 -->|"http"| proc_lnqlxugis3
-  ext_sga4qktkap -->|"http"| proc_lnqlxugis3
-  proc_lnqlxugis3 -.->|"https"| ext_5glqr7zsb5
-  proc_lnqlxugis3 -->|"https"| ext_e2lwbbcouh
-  proc_lnqlxugis3 -->|"https"| ext_vpmyo25x2y
-  proc_lnqlxugis3 -.->|"https"| ext_wnxd2gtvsa
-  proc_lnqlxugis3 -->|"grpc"| ext_xwfpv7zyiv
-  proc_lnqlxugis3 -->|"redis"| store_uvgsvq5qlm
-  store_ctwgzvsuvh -->|"sql"| proc_lnqlxugis3
-  store_uvgsvq5qlm -->|"redis"| proc_lnqlxugis3
-  style bnd_57uwq6gika stroke-dasharray: 8 4,fill:none
+  ext_3nnzcvcul3 -->|"⟨TLS? auth:none⟩ http"| proc_x2wt4ta5i7
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_e2lwbbcouh
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ unknown"| ext_nrwrq4kokz
+  proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_vpmyo25x2y
+  proc_x2wt4ta5i7 -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_x2wt4ta5i7 -->|"⟨plaintext auth:?⟩ grpc"| ext_xwfpv7zyiv
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ redis"| store_uvgsvq5qlm
+  store_ctwgzvsuvh -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_uvgsvq5qlm -->|"⟨TLS? auth:?⟩ redis"| proc_x2wt4ta5i7
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
   style bnd_csk6vn7y5l stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])
     lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_f["dashed arrow: inferred flow"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
   end
   style legend stroke-dasharray: 8 4,fill:none

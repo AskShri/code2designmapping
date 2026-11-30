@@ -1,0 +1,33 @@
+%% L2 - ApplicationCore
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_lr4tcacvvd["container: eshopwebmvc"]
+    proc_ry42e3kdkg(["eshopwebmvc (+44)"])
+  end
+  subgraph bnd_rfirrtwvda["repository: eshoponweb"]
+    proc_ihhrsmf3f7(["OrderService"])
+    proc_nk7e7fsrjt(["BasketService"])
+  end
+  subgraph bnd_agjyyz7jmo["container: sqlserver"]
+    store_4sxghcjkne[("SQL Server: Basket")]
+    store_ghai53qfrs[("SQL Server: CatalogItem")]
+    store_yhr5uxtyjy[("SQL Server: Order")]
+  end
+  proc_ihhrsmf3f7 -->|"⟨TLS? auth:?⟩ sql: SQL Server: Order record (pii)"| store_yhr5uxtyjy
+  proc_nk7e7fsrjt -->|"⟨TLS? auth:?⟩ sql"| store_4sxghcjkne
+  proc_ry42e3kdkg -->|"call"| proc_ihhrsmf3f7
+  proc_ry42e3kdkg -->|"call"| proc_nk7e7fsrjt
+  store_4sxghcjkne -->|"⟨TLS? auth:?⟩ sql"| proc_ihhrsmf3f7
+  store_4sxghcjkne -->|"⟨TLS? auth:?⟩ sql"| proc_nk7e7fsrjt
+  store_ghai53qfrs -->|"⟨TLS? auth:?⟩ sql: SQL Server: CatalogItem record (financial)"| proc_ihhrsmf3f7
+  style bnd_lr4tcacvvd stroke-dasharray: 8 4,fill:none
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  style bnd_agjyyz7jmo stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

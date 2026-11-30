@@ -7,6 +7,7 @@
         "driver": {
           "name": "code2design",
           "version": "0.5.2",
+          "semanticVersion": "0.5.2",
           "informationUri": "https://github.com/AskShri/code2designmapping",
           "rules": [
             {
@@ -14,6 +15,13 @@
               "name": "PermissiveCors",
               "shortDescription": {
                 "text": "Permissive cross-origin policy"
+              },
+              "fullDescription": {
+                "text": "The cross-origin policy allows any origin, possibly with credentials, so any web page can call the API from a victim's browser."
+              },
+              "help": {
+                "text": "The cross-origin policy allows any origin, possibly with credentials, so any web page can call the API from a victim's browser.\n\nRemediation: Restrict allowed origins to a known list and never combine a wildcard origin with credentials.\n\nCWE-942: https://cwe.mitre.org/data/definitions/942.html",
+                "markdown": "The cross-origin policy allows any origin, possibly with credentials, so any web page can call the API from a victim's browser.\n\n**Remediation.** Restrict allowed origins to a known list and never combine a wildcard origin with credentials.\n\n[CWE-942](https://cwe.mitre.org/data/definitions/942.html)"
               },
               "helpUri": "https://cwe.mitre.org/data/definitions/942.html",
               "defaultConfiguration": {
@@ -23,16 +31,40 @@
                 "tags": [
                   "security",
                   "CWE-942",
+                  "external/cwe/cwe-942",
                   "STRIDE:I"
                 ],
+                "precision": "medium",
                 "security-severity": "5.0"
-              }
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "942",
+                    "index": 1,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
             },
             {
               "id": "c2d/plaintext_credentials",
               "name": "PlaintextCredentials",
               "shortDescription": {
                 "text": "Hard-coded or committed credentials"
+              },
+              "fullDescription": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it."
+              },
+              "help": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\nRemediation: Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\nCWE-798: https://cwe.mitre.org/data/definitions/798.html",
+                "markdown": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\n**Remediation.** Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\n[CWE-798](https://cwe.mitre.org/data/definitions/798.html)"
               },
               "helpUri": "https://cwe.mitre.org/data/definitions/798.html",
               "defaultConfiguration": {
@@ -42,73 +74,67 @@
                 "tags": [
                   "security",
                   "CWE-798",
-                  "STRIDE:IE"
+                  "external/cwe/cwe-798",
+                  "STRIDE:SIE"
                 ],
+                "precision": "high",
                 "security-severity": "8.0"
-              }
-            },
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "798",
+                    "index": 0,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            }
+          ],
+          "supportedTaxonomies": [
             {
-              "id": "c2d/unauthenticated_entry_point",
-              "name": "UnauthenticatedEntryPoint",
-              "shortDescription": {
-                "text": "Entry point without a detected authentication control (review)"
-              },
-              "helpUri": "https://cwe.mitre.org/data/definitions/306.html",
-              "defaultConfiguration": {
-                "level": "note"
-              },
-              "properties": {
-                "tags": [
-                  "security",
-                  "CWE-306",
-                  "STRIDE:SE"
-                ],
-                "security-severity": "1.0"
-              }
+              "name": "CWE",
+              "index": 0
             }
           ]
         }
       },
       "originalUriBaseIds": {
         "SRCROOT": {
-          "uri": "file:///"
+          "description": {
+            "text": "Root of the repository checkout"
+          }
         }
       },
-      "results": [
+      "taxonomies": [
         {
-          "ruleId": "c2d/unauthenticated_entry_point",
-          "ruleIndex": 2,
-          "level": "note",
-          "message": {
-            "text": "no authentication control detected on POST /v1/auth/refresh-tokens (CWE-306). Applies to: POST /v1/auth/refresh-tokens."
+          "name": "CWE",
+          "organization": "MITRE",
+          "informationUri": "https://cwe.mitre.org/",
+          "shortDescription": {
+            "text": "Common Weakness Enumeration"
           },
-          "locations": [
+          "taxa": [
             {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "src/routes/v1/auth.route.js",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 12,
-                  "endLine": 12
-                }
-              }
+              "id": "798",
+              "name": "Hard-coded or committed credentials",
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html"
+            },
+            {
+              "id": "942",
+              "name": "Permissive cross-origin policy",
+              "helpUri": "https://cwe.mitre.org/data/definitions/942.html"
             }
-          ],
-          "partialFingerprints": {
-            "c2dWeaknessId": "wk:332ko6rgtt"
-          },
-          "properties": {
-            "dfdElements": [
-              "ep:y5abvcoacq"
-            ],
-            "stride": [
-              "S",
-              "E"
-            ]
-          }
-        },
+          ]
+        }
+      ],
+      "results": [
         {
           "ruleId": "c2d/permissive_cors",
           "ruleIndex": 0,
@@ -131,116 +157,15 @@
             }
           ],
           "partialFingerprints": {
-            "c2dWeaknessId": "wk:c3upixif7u"
+            "primaryLocationLineHash": "1804f7a08aa967dc:1",
+            "c2dWeaknessId/v1": "wk:c3upixif7u"
           },
           "properties": {
             "dfdElements": [
-              "proc:onpehfcldi"
+              "proc:qfrmhnntgt"
             ],
             "stride": [
               "I"
-            ]
-          }
-        },
-        {
-          "ruleId": "c2d/unauthenticated_entry_point",
-          "ruleIndex": 2,
-          "level": "note",
-          "message": {
-            "text": "no authentication control detected on POST /v1/auth/register (CWE-306). Applies to: POST /v1/auth/register."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "src/routes/v1/auth.route.js",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 9,
-                  "endLine": 9
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "c2dWeaknessId": "wk:g3dkvncg7e"
-          },
-          "properties": {
-            "dfdElements": [
-              "ep:ccmuulecyb"
-            ],
-            "stride": [
-              "S",
-              "E"
-            ]
-          }
-        },
-        {
-          "ruleId": "c2d/unauthenticated_entry_point",
-          "ruleIndex": 2,
-          "level": "note",
-          "message": {
-            "text": "no authentication control detected on POST /v1/auth/logout (CWE-306). Applies to: POST /v1/auth/logout."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "src/routes/v1/auth.route.js",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 11,
-                  "endLine": 11
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "c2dWeaknessId": "wk:kuu7kondw5"
-          },
-          "properties": {
-            "dfdElements": [
-              "ep:lrpmcwkwic"
-            ],
-            "stride": [
-              "S",
-              "E"
-            ]
-          }
-        },
-        {
-          "ruleId": "c2d/unauthenticated_entry_point",
-          "ruleIndex": 2,
-          "level": "note",
-          "message": {
-            "text": "no authentication control detected on POST /v1/auth/forgot-password (CWE-306). Applies to: POST /v1/auth/forgot-password."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "src/routes/v1/auth.route.js",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 13,
-                  "endLine": 13
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "c2dWeaknessId": "wk:md4ycl7sti"
-          },
-          "properties": {
-            "dfdElements": [
-              "ep:jg7eprgebp"
-            ],
-            "stride": [
-              "S",
-              "E"
             ]
           }
         },
@@ -266,118 +191,27 @@
             }
           ],
           "partialFingerprints": {
-            "c2dWeaknessId": "wk:njbaap3rlq"
+            "primaryLocationLineHash": "5401376dc3e23e48:1",
+            "c2dWeaknessId/v1": "wk:njbaap3rlq"
           },
           "properties": {
             "dfdElements": [
-              "proc:f5s7zdyd53"
+              "proc:u6cwarejdb"
             ],
             "stride": [
+              "S",
               "I",
               "E"
             ]
           }
-        },
+        }
+      ],
+      "versionControlProvenance": [
         {
-          "ruleId": "c2d/unauthenticated_entry_point",
-          "ruleIndex": 2,
-          "level": "note",
-          "message": {
-            "text": "no authentication control detected on POST /v1/auth/verify-email (CWE-306). Applies to: POST /v1/auth/verify-email."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "src/routes/v1/auth.route.js",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 16,
-                  "endLine": 16
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "c2dWeaknessId": "wk:qntermo6po"
-          },
-          "properties": {
-            "dfdElements": [
-              "ep:ffepfpupvw"
-            ],
-            "stride": [
-              "S",
-              "E"
-            ]
-          }
-        },
-        {
-          "ruleId": "c2d/unauthenticated_entry_point",
-          "ruleIndex": 2,
-          "level": "note",
-          "message": {
-            "text": "no authentication control detected on POST /v1/auth/login (CWE-306). Applies to: POST /v1/auth/login."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "src/routes/v1/auth.route.js",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 10,
-                  "endLine": 10
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "c2dWeaknessId": "wk:sngvwl6dcl"
-          },
-          "properties": {
-            "dfdElements": [
-              "ep:q5pzai2jjc"
-            ],
-            "stride": [
-              "S",
-              "E"
-            ]
-          }
-        },
-        {
-          "ruleId": "c2d/unauthenticated_entry_point",
-          "ruleIndex": 2,
-          "level": "note",
-          "message": {
-            "text": "no authentication control detected on POST /v1/auth/reset-password (CWE-306). Applies to: POST /v1/auth/reset-password."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "src/routes/v1/auth.route.js",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 14,
-                  "endLine": 14
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "c2dWeaknessId": "wk:wfabwcpbon"
-          },
-          "properties": {
-            "dfdElements": [
-              "ep:b42kjwm45b"
-            ],
-            "stride": [
-              "S",
-              "E"
-            ]
+          "repositoryUri": "https://github.com/hagopj13/node-express-boilerplate",
+          "revisionId": "179ae84efec61b14206d0305d941daed6c6d07f9",
+          "mappedTo": {
+            "uriBaseId": "SRCROOT"
           }
         }
       ]

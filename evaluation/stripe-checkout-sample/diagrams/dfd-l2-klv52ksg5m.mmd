@@ -1,0 +1,22 @@
+%% L2 - dotnet
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: stripe-checkout-sample"]
+    proc_e2pm5wyjok(["POST /create-checkout-session handler (e2pm)"])
+    proc_gub5kpyefq(["POST /webhook handler (gub5)"])
+    proc_nkkmsfsi7y(["GET /config handler (nkkm)"])
+    proc_vfer66tdtl(["GET /checkout-session handler (vfer)"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_e2pm5wyjok
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_gub5kpyefq
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_nkkmsfsi7y
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_vfer66tdtl
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

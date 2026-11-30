@@ -2,6 +2,12 @@
 sequenceDiagram
   autonumber
   actor ext_sga4qktkap as HTTP client
-  participant proc_tpyw7yqypy as GET / handler
-  ext_sga4qktkap->>proc_tpyw7yqypy: GET /
-  proc_tpyw7yqypy-->>ext_sga4qktkap: response
+  participant proc_wlu5zcslsh as GET / handler
+  participant proc_phmdwn56ah as hello
+  participant store_ahjjfkyans as MySQL - blog
+  ext_sga4qktkap->>proc_wlu5zcslsh: GET /
+  proc_wlu5zcslsh->>proc_phmdwn56ah: call
+  proc_phmdwn56ah->>store_ahjjfkyans: sql
+  proc_phmdwn56ah->>store_ahjjfkyans: read
+  store_ahjjfkyans-->>proc_phmdwn56ah: sql
+  proc_wlu5zcslsh-->>ext_sga4qktkap: response

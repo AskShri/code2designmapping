@@ -1,5 +1,5 @@
 {
-  "version": "0.2",
+  "version": "0.3",
   "provenance": {
     "tool_version": "0.5.2",
     "commit": "30f4b7f6a6c3b0c0ecf4d4efb0de203c48d11562",
@@ -22,16 +22,17 @@
       "app/main.py": "sha256:395ddf6d587af652c461faf2b95ad9d826463d9fa6ae2a787133ef7aaf8d742d",
       "compose.yaml": "sha256:5ae758b99292899ad396ec1f193f2da700bbd36af1b10cca8bf899b5459324c0",
       "requirements.txt": "sha256:e9af2913de609d1de45b2fbab270c5a77281543c4dab6d1dd182f221fd04f683"
-    }
+    },
+    "path_prefix": "fastapi/",
+    "repository_url": "https://github.com/docker/awesome-compose"
   },
   "processes": [
     {
-      "id": "proc:uas5y76mto",
+      "id": "proc:qfrmhnntgt",
       "identity": [
         "process",
         "L1",
-        ".",
-        "api"
+        "."
       ],
       "origin": "observed",
       "name": "api",
@@ -46,15 +47,17 @@
           "content_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         }
       ],
-      "parent": "proc:y33ha2a6xx"
+      "parent": "proc:x2wt4ta5i7"
     },
     {
-      "id": "proc:xtbjbe7fra",
+      "id": "proc:ry2yhp7pqf",
       "identity": [
         "process",
         "handler",
-        "api",
-        "GET /"
+        ".",
+        "fn",
+        "app/main.py",
+        "hello_world"
       ],
       "origin": "observed",
       "name": "GET / handler",
@@ -69,14 +72,13 @@
           "content_hash": "sha256:1dbbc85584f54b1a0f0822fe7b1afc99fa63c6cca2b7d3ba96553f3186a6d51e"
         }
       ],
-      "parent": "proc:uas5y76mto"
+      "parent": "proc:qfrmhnntgt"
     },
     {
-      "id": "proc:y33ha2a6xx",
+      "id": "proc:x2wt4ta5i7",
       "identity": [
         "process",
-        "L0",
-        "compose-fastapi"
+        "L0"
       ],
       "origin": "observed",
       "name": "compose-fastapi",
@@ -88,7 +90,7 @@
           "start_line": 1,
           "end_line": 1,
           "detector": "synth@0.5.2",
-          "content_hash": "sha256:f8ffcce630da3a58dbab0bc6c8a2c9f7c65f04ef941df80c669533cf9847bdde"
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
     }
@@ -118,6 +120,31 @@
   "stores": [],
   "boundaries": [
     {
+      "id": "bnd:62k6ejkhnu",
+      "identity": [
+        "boundary",
+        "internet",
+        "inbound"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "1 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
+      "name": "Internet",
+      "kind": "internet",
+      "contains": [
+        "ext:sga4qktkap"
+      ],
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 6,
+          "end_line": 7,
+          "detector": "py@0.5",
+          "content_hash": "sha256:1dbbc85584f54b1a0f0822fe7b1afc99fa63c6cca2b7d3ba96553f3186a6d51e"
+        }
+      ]
+    },
+    {
       "id": "bnd:uvq3irjstn",
       "identity": [
         "boundary",
@@ -128,9 +155,9 @@
       "name": "container: api",
       "kind": "container",
       "contains": [
-        "proc:uas5y76mto",
-        "proc:xtbjbe7fra",
-        "proc:y33ha2a6xx"
+        "proc:qfrmhnntgt",
+        "proc:ry2yhp7pqf",
+        "proc:x2wt4ta5i7"
       ],
       "evidence": [
         {
@@ -145,22 +172,23 @@
   ],
   "flows": [
     {
-      "id": "flow:f3vxcnv55w",
+      "id": "flow:xk2vowckl4",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:xtbjbe7fra",
+        "proc:ry2yhp7pqf",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:xtbjbe7fra",
+      "target": "proc:ry2yhp7pqf",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "none",
       "encryption": "unknown",
       "purpose": "GET /",
       "crosses_boundary": [
+        "bnd:62k6ejkhnu",
         "bnd:uvq3irjstn"
       ],
       "controls": [],
@@ -177,23 +205,23 @@
   ],
   "entry_points": [
     {
-      "id": "ep:xduqfwu3cx",
+      "id": "ep:jig5kz4ss7",
       "identity": [
         "entry_point",
         "http",
         "GET",
         "/",
-        "api"
+        "."
       ],
       "origin": "observed",
-      "process": "proc:xtbjbe7fra",
+      "process": "proc:ry2yhp7pqf",
       "protocol": "http",
       "method": "GET",
       "path": "/",
       "exposure": "public",
       "controls": [],
       "call_chain": [
-        "proc:xtbjbe7fra"
+        "proc:ry2yhp7pqf"
       ],
       "reaches": [],
       "evidence": [
@@ -210,11 +238,11 @@
   "controls": [],
   "weaknesses": [
     {
-      "id": "wk:nmllc234pc",
+      "id": "wk:2wvfx7hm72",
       "identity": [
         "weakness",
         "unauthenticated_entry_point",
-        "ep:xduqfwu3cx"
+        "ep:jig5kz4ss7"
       ],
       "origin": "observed",
       "kind": "unauthenticated_entry_point",
@@ -226,7 +254,7 @@
         "E"
       ],
       "applies_to": [
-        "ep:xduqfwu3cx"
+        "ep:jig5kz4ss7"
       ],
       "evidence": [
         {
@@ -269,7 +297,8 @@
           "detector": "py@0.5",
           "content_hash": "sha256:1dbbc85584f54b1a0f0822fe7b1afc99fa63c6cca2b7d3ba96553f3186a6d51e"
         }
-      ]
+      ],
+      "canonical_class": "unauthorized_external"
     },
     {
       "id": "agent:owfpatbt35",
@@ -279,13 +308,13 @@
         "bnd:uvq3irjstn"
       ],
       "origin": "inferred",
-      "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it",
+      "confidence": 0.5,
+      "rationale": "one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic",
       "name": "Insider with access to container: api",
       "access": "insider",
       "location": "bnd:uvq3irjstn",
       "entry": [
-        "proc:xtbjbe7fra"
+        "proc:ry2yhp7pqf"
       ],
       "passes_controls": [
         "authn",
@@ -298,8 +327,7 @@
         "audit_log"
       ],
       "goals": [
-        "read data stores directly",
-        "exfiltrate secrets"
+        "tamper with the workload's processing"
       ],
       "evidence": [
         {
@@ -309,7 +337,8 @@
           "detector": "config@0.5",
           "content_hash": "sha256:d212c3feb6897bfce4c7b5654f64124e9d1f1e6bb14127122bbe0e578f0a2c6e"
         }
-      ]
+      ],
+      "canonical_class": "authorized_internal"
     }
   ],
   "gaps": [

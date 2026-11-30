@@ -1,6 +1,34 @@
 # code2design report: eshoponweb
 
-Commit `4da8212117e8`, code2design 0.5.2, IR 0.2.
+Commit `4da8212117e8`, code2design 0.5.2, IR 0.3.
+
+## Threat model status
+
+Black Duck's five steps (scoping, data gathering, system model, attack model, risk analysis; single source, see docs/threat-modeling-alignment.md) and how far this run takes each.
+
+| Step | Done by the tool | Left to the team |
+|---|---|---|
+| 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
+| 2. Data gathering | 50 source files, 4 deployment descriptors and 0 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 75 processes, 8 data stores, 2 external entities, 5 trust boundaries, 135 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 4. Attack model | 6 threat-agent groups, 9 assets, 50 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
+| 5. Risk analysis | not performed by the tool: 15 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
+
+## Scope
+
+Analyzed `eshoponweb` at depth 2 (L0 context, L1 components, L2 handlers and modules). Include globs: **. Exclude globs: none.
+
+## Inputs (data gathering)
+
+What the model was built from. The logical view comes from source code; the deployment view from descriptors; overrides record human decisions.
+
+| Input | Files | Examples |
+|---|---|---|
+| Source code (logical view) | 50 | src/ApplicationCore/Constants/AuthorizationConstants.cs, src/ApplicationCore/Entities/BasketAggregate/Basket.cs, src/ApplicationCore/Entities/BasketAggregate/BasketItem.cs, src/ApplicationCore/Entities/CatalogBrand.cs ... |
+| Deployment descriptors (deployment view) | 4 | docker-compose.override.yml, docker-compose.yml, src/PublicApi/Dockerfile, src/Web/Dockerfile |
+| Dependency manifests | 0 | - |
+| Overrides (human decisions) | 0 | - |
+| Source files read, nothing recognized | 149 | src/ApplicationCore/CatalogSettings.cs, src/ApplicationCore/Entities/BaseEntity.cs, src/ApplicationCore/Entities/BuyerAggregate/Buyer.cs, src/ApplicationCore/Entities/BuyerAggregate/PaymentMethod.cs ... |
 
 ## Coverage
 
@@ -11,87 +39,88 @@ Commit `4da8212117e8`, code2design 0.5.2, IR 0.2.
 
 Detectors: config@0.5, csharp@0.5, synth@0.5.2
 
-Facts: app 2, boundary_hint 7, config_value 4, control 21, entry_point 50, listener 2, outbound_call 6, router 23, schema 7, store_access 53, weakness 3
+Facts: app 2, boundary_hint 7, call_edge 2, config_value 4, control 21, entry_point 51, listener 2, outbound_call 6, router 24, schema 8, store_access 113, weakness 3
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 67 |
+| processes | 75 |
 | entities | 2 |
-| stores | 7 |
-| boundaries | 3 |
-| flows | 95 |
-| entry_points | 49 |
-| controls | 9 |
-| weaknesses | 21 |
-| schemas | 7 |
-| assets | 6 |
-| threat_agents | 5 |
-| gaps | 13 |
+| stores | 8 |
+| boundaries | 5 |
+| flows | 135 |
+| entry_points | 50 |
+| controls | 10 |
+| weaknesses | 20 |
+| schemas | 8 |
+| assets | 9 |
+| threat_agents | 6 |
+| gaps | 15 |
 
 ## Attack surface
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 49 entry points, 18 without a detected authentication control (0 of them published outside the deployment)
+- **http**: 50 entry points, 17 without a detected authentication control (17 of them published outside the deployment)
 - **listeners**: src/PublicApi/Program.cs port ? (TLS), src/Web/Program.cs port ? (TLS)
 - **exit points carrying sensitive data**: none detected
-- **weaknesses**: 3 high, 18 info (see stride-table.md and findings.sarif)
+- **weaknesses**: 3 high, 17 info (see stride-table.md and findings.sarif)
 
 ### Entry points
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| GET /api/catalog-brands | unknown | none | SQL Server: CatalogBrand |
-| POST /Manage/Disable2fa | unknown | [Authorize], [ValidateAntiForgeryToken] | - |
-| POST /Manage/RemoveLogin | unknown | [Authorize], [ValidateAntiForgeryToken] | - |
-| POST /Account/Logout | unknown | none | - |
-| GET /Manage/ResetAuthenticatorWarning | unknown | [Authorize] | - |
-| POST /Manage/ChangePassword | unknown | [Authorize], [ValidateAntiForgeryToken] | - |
-| GET /Manage/MyAccount | unknown | [Authorize] | - |
-| DELETE /api/catalog-items/{catalogItemId} | unknown | [Authorize] | SQL Server: CatalogItem |
-| POST /Account/Login | unknown | none | - |
-| POST /Manage/ResetAuthenticator | unknown | [Authorize], [ValidateAntiForgeryToken] | - |
-| GET /Order/MyOrders | unknown | [Authorize] | - |
-| GET /Order/Detail/{orderId} | unknown | [Authorize] | - |
-| GET /Manage/ExternalLogins | unknown | [Authorize] | - |
-| GET /Basket/Checkout | unknown | [Authorize] | SQL Server: Basket, SQL Server: CatalogItem |
-| GET /Account/ConfirmEmail | unknown | none | - |
-| GET /Error | unknown | none | - |
-| POST /Manage/MyAccount | unknown | [Authorize], [ValidateAntiForgeryToken] | - |
-| GET /Basket | unknown | none | SQL Server: Basket, SQL Server: CatalogItem |
-| GET /Account/Logout | unknown | none | - |
-| GET /Manage/LinkLoginCallback | unknown | [Authorize] | - |
-| GET /Basket/Success | unknown | [Authorize] | - |
-| GET /Manage/ChangePassword | unknown | [Authorize] | - |
-| GET /api/catalog-items | unknown | none | SQL Server: CatalogItem |
-| GET /Account/Register | unknown | none | - |
-| GET / | unknown | none | SQL Server: CatalogType, SQL Server: CatalogItem, SQL Server: CatalogBrand |
-| POST /api/catalog-items | unknown | [Authorize] | SQL Server: CatalogItem |
-| POST /Admin/EditCatalogItem | unknown | [Authorize] | - |
-| GET /Manage/SetPassword | unknown | [Authorize] | - |
-| GET /Admin/EditCatalogItem | unknown | [Authorize] | - |
-| GET /Manage/Disable2faWarning | unknown | [Authorize] | - |
-| GET /Manage/TwoFactorAuthentication | unknown | [Authorize] | - |
-| POST /Manage/GenerateRecoveryCodes | unknown | [Authorize], [ValidateAntiForgeryToken] | - |
-| POST /Manage/LinkLogin | unknown | [Authorize], [ValidateAntiForgeryToken] | - |
-| POST /Basket | unknown | none | SQL Server: Basket, SQL Server: CatalogItem |
-| POST /Manage/EnableAuthenticator | unknown | [Authorize], [ValidateAntiForgeryToken] | - |
-| GET /Manage/EnableAuthenticator | unknown | [Authorize] | - |
-| POST /Manage/SetPassword | unknown | [Authorize], [ValidateAntiForgeryToken] | - |
-| GET /Manage/ShowRecoveryCodes | unknown | [Authorize] | - |
-| GET /Manage/GenerateRecoveryCodesWarning | unknown | [Authorize] | - |
-| POST /User/Logout | unknown | none | - |
-| GET /User | unknown | none | - |
-| POST /Manage/SendVerificationEmail | unknown | [Authorize], [ValidateAntiForgeryToken] | - |
-| GET /api/catalog-items/{catalogItemId} | unknown | none | SQL Server: CatalogItem |
-| GET /api/catalog-types | unknown | none | SQL Server: CatalogType |
-| PUT /api/catalog-items | unknown | [Authorize] | SQL Server: CatalogItem |
-| POST /Account/Register | unknown | none | - |
-| GET /Privacy | unknown | none | - |
-| GET /Account/Login | unknown | none | - |
-| POST /Basket/Checkout | unknown | [Authorize] | SQL Server: Basket, SQL Server: CatalogItem, SQL Server: Order |
+| POST /api/authenticate | public | none | SQL Server: AspNetUsers |
+| GET /Order/MyOrders | public | Authorize | SQL Server: Order |
+| GET /Order/Detail/{orderId} | public | Authorize | SQL Server: Order |
+| GET /Account/ConfirmEmail | public | none | SQL Server: AspNetUsers |
+| GET /Manage/TwoFactorAuthentication | public | Authorize | SQL Server: AspNetUsers |
+| PUT /api/catalog-items | public | Authorize | SQL Server: CatalogItem |
+| DELETE /api/catalog-items/{catalogItemId} | public | Authorize | SQL Server: CatalogItem |
+| POST /Manage/SetPassword | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
+| GET / | public | none | SQL Server: CatalogType, SQL Server: CatalogItem, SQL Server: CatalogBrand |
+| GET /Manage/SetPassword | public | Authorize | SQL Server: AspNetUsers |
+| GET /Basket | public | none | SQL Server: Basket, SQL Server: CatalogItem |
+| POST /Account/Logout | public | none | - |
+| POST /User/Logout | public | Authorize | - |
+| GET /Manage/ExternalLogins | public | Authorize | SQL Server: AspNetUsers |
+| POST /Admin/EditCatalogItem | public | Authorize | SQL Server: CatalogItem |
+| GET /api/catalog-brands | public | none | SQL Server: CatalogBrand |
+| GET /User | public | Authorize | SQL Server: AspNetUsers |
+| GET /Basket/Success | public | Authorize | - |
+| POST /Account/Login | public | none | SQL Server: Basket, SQL Server: AspNetUsers |
+| GET /Manage/ResetAuthenticatorWarning | public | Authorize | - |
+| GET /Manage/MyAccount | public | Authorize | SQL Server: AspNetUsers |
+| POST /api/catalog-items | public | Authorize | SQL Server: CatalogItem |
+| GET /Error | public | none | - |
+| POST /Manage/EnableAuthenticator | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
+| GET /Account/Register | public | none | - |
+| POST /Manage/LinkLogin | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
+| POST /Account/Register | public | none | SQL Server: AspNetUsers |
+| GET /Manage/ChangePassword | public | Authorize | SQL Server: AspNetUsers |
+| POST /Basket/Checkout | public | Authorize | SQL Server: Basket, SQL Server: CatalogItem, SQL Server: Order |
+| GET /api/catalog-items/{catalogItemId} | public | none | SQL Server: CatalogItem |
+| GET /Manage/LinkLoginCallback | public | Authorize | SQL Server: AspNetUsers |
+| POST /Manage/ChangePassword | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
+| GET /Manage/EnableAuthenticator | public | Authorize | SQL Server: AspNetUsers |
+| POST /Manage/SendVerificationEmail | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
+| POST /Manage/Disable2fa | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
+| POST /Manage/GenerateRecoveryCodes | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
+| GET /Account/Login | public | none | - |
+| POST /Manage/RemoveLogin | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
+| GET /api/catalog-types | public | none | SQL Server: CatalogType |
+| GET /Basket/Checkout | public | Authorize | SQL Server: Basket, SQL Server: CatalogItem |
+| GET /Account/Logout | public | none | - |
+| GET /Privacy | public | none | - |
+| POST /Basket | public | none | SQL Server: Basket, SQL Server: CatalogItem |
+| GET /Admin/EditCatalogItem | public | Authorize | - |
+| POST /Manage/MyAccount | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
+| GET /api/catalog-items | public | none | SQL Server: CatalogItem |
+| GET /Manage/GenerateRecoveryCodesWarning | public | Authorize | SQL Server: AspNetUsers |
+| GET /Manage/ShowRecoveryCodes | public | Authorize | - |
+| GET /Manage/Disable2faWarning | public | Authorize | SQL Server: AspNetUsers |
+| POST /Manage/ResetAuthenticator | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
 
 ### Weaknesses
 
@@ -100,24 +129,23 @@ Entry points are where a threat agent first touches the system; exit points are 
 | high | CWE-798 | hard-coded DEFAULT_PASSWORD | src/ApplicationCore/Constants/AuthorizationConstants.cs:8 |
 | high | CWE-798 | SA_PASSWORD set in compose service 'sqlserver' | docker-compose.yml:23 |
 | high | CWE-798 | hard-coded JWT_SECRET_KEY | src/ApplicationCore/Constants/AuthorizationConstants.cs:11 |
-| info | CWE-306 | no authentication control detected on GET /User | src/Web/Controllers/UserController.cs:35 |
-| info | CWE-306 | no authentication control detected on GET /api/catalog-items/{catalogItemId} | src/PublicApi/CatalogItemEndpoints/CatalogItemGetByIdEndpoint.cs:25 |
-| info | CWE-306 | no authentication control detected on GET /Privacy | src/Web/Pages/Privacy.cshtml.cs:7 |
-| info | CWE-306 | no authentication control detected on GET /api/catalog-items | src/PublicApi/CatalogItemEndpoints/CatalogItemListPagedEndpoint.cs:31 |
 | info | CWE-306 | no authentication control detected on POST /Basket | src/Web/Pages/Basket/Index.cshtml.cs:33 |
-| info | CWE-306 | no authentication control detected on GET /api/catalog-types | src/PublicApi/CatalogTypeEndpoints/CatalogTypeListEndpoint.cs:27 |
+| info | CWE-306 | no authentication control detected on POST /api/authenticate | src/PublicApi/AuthEndpoints/AuthenticateEndpoint.cs:29 |
 | info | CWE-306 | no authentication control detected on GET /Account/Logout | src/Web/Areas/Identity/Pages/Account/Logout.cshtml.cs:27 |
-| info | CWE-306 | no authentication control detected on GET /Basket | src/Web/Pages/Basket/Index.cshtml.cs:28 |
-| info | CWE-306 | no authentication control detected on GET /Error | src/Web/Pages/Error.cshtml.cs:14 |
-| info | CWE-306 | no authentication control detected on GET / | src/Web/Pages/Index.cshtml.cs:18 |
-| info | CWE-306 | no authentication control detected on GET /Account/Register | src/Web/Areas/Identity/Pages/Account/Register.cshtml.cs:61 |
-| info | CWE-306 | no authentication control detected on POST /Account/Login | src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs:68 |
-| info | CWE-306 | no authentication control detected on POST /User/Logout | src/Web/Controllers/UserController.cs:41 |
-| info | CWE-306 | no authentication control detected on GET /Account/ConfirmEmail | src/Web/Areas/Identity/Pages/Account/ConfirmEmail.cshtml.cs:23 |
-| info | CWE-306 | no authentication control detected on GET /api/catalog-brands | src/PublicApi/CatalogBrandEndpoints/CatalogBrandListEndpoint.cs:27 |
-| info | CWE-306 | no authentication control detected on POST /Account/Logout | src/Web/Areas/Identity/Pages/Account/Logout.cshtml.cs:31 |
 | info | CWE-306 | no authentication control detected on POST /Account/Register | src/Web/Areas/Identity/Pages/Account/Register.cshtml.cs:66 |
+| info | CWE-306 | no authentication control detected on POST /Account/Login | src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs:68 |
+| info | CWE-306 | no authentication control detected on GET / | src/Web/Pages/Index.cshtml.cs:18 |
+| info | CWE-306 | no authentication control detected on GET /api/catalog-types | src/PublicApi/CatalogTypeEndpoints/CatalogTypeListEndpoint.cs:27 |
+| info | CWE-306 | no authentication control detected on GET /Error | src/Web/Pages/Error.cshtml.cs:14 |
+| info | CWE-306 | no authentication control detected on GET /api/catalog-items/{catalogItemId} | src/PublicApi/CatalogItemEndpoints/CatalogItemGetByIdEndpoint.cs:25 |
+| info | CWE-306 | no authentication control detected on POST /Account/Logout | src/Web/Areas/Identity/Pages/Account/Logout.cshtml.cs:31 |
+| info | CWE-306 | no authentication control detected on GET /Basket | src/Web/Pages/Basket/Index.cshtml.cs:28 |
+| info | CWE-306 | no authentication control detected on GET /Privacy | src/Web/Pages/Privacy.cshtml.cs:7 |
 | info | CWE-306 | no authentication control detected on GET /Account/Login | src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs:51 |
+| info | CWE-306 | no authentication control detected on GET /Account/ConfirmEmail | src/Web/Areas/Identity/Pages/Account/ConfirmEmail.cshtml.cs:23 |
+| info | CWE-306 | no authentication control detected on GET /Account/Register | src/Web/Areas/Identity/Pages/Account/Register.cshtml.cs:61 |
+| info | CWE-306 | no authentication control detected on GET /api/catalog-items | src/PublicApi/CatalogItemEndpoints/CatalogItemListPagedEndpoint.cs:31 |
+| info | CWE-306 | no authentication control detected on GET /api/catalog-brands | src/PublicApi/CatalogBrandEndpoints/CatalogBrandListEndpoint.cs:27 |
 
 ### External entities
 
@@ -134,102 +162,111 @@ Entry points are where a threat agent first touches the system; exit points are 
 | SQL Server: BasketItem | mssql | financial | unknown | container: sqlserver |
 | SQL Server: CatalogType | mssql | - | unknown | container: sqlserver |
 | SQL Server: CatalogItem | mssql | financial | unknown | container: sqlserver |
+| SQL Server: AspNetUsers | mssql | credential, pii | unknown | container: sqlserver |
 | SQL Server: CatalogBrand | mssql | - | unknown | container: sqlserver |
 | SQL Server: Order | mssql | pii | unknown | container: sqlserver |
 | SQL Server: OrderItem | mssql | financial | unknown | container: sqlserver |
 
+## Diagrams
+
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd); 40 of 50 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+
+Entry points with no sequence diagram (10): DELETE /api/catalog-items/{catalogItemId}, GET /Admin/EditCatalogItem, GET /Basket/Success, GET /Manage/ResetAuthenticatorWarning, GET /Manage/ShowRecoveryCodes, GET /Order/MyOrders, GET /User, POST /User/Logout, POST /api/catalog-items, PUT /api/catalog-items
+
 ## Lint
 
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Error handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Account/Login handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /User/Logout handler
+- **warning** `asset-without-control` Anonymous HTTP caller reaches Personal data (PII) with no control that stops it (row trace:juvqrkzocp)
+- **warning** `asset-without-control` Authenticated HTTP caller reaches Personal data (PII) with no control that stops it (row trace:tmmg2jtr3b)
+- **warning** `asset-without-control` Insider with access to container: eshoppublicapi reaches Personal data (PII) with no control that stops it (row trace:cucatmirom)
+- **warning** `asset-without-control` Insider with access to container: eshopwebmvc reaches Personal data (PII) with no control that stops it (row trace:dbousb23v4)
+- **warning** `asset-without-control` Insider with access to repository: eshoponweb reaches Personal data (PII) with no control that stops it (row trace:onha3idmra)
+- **warning** `asset-without-control` Anonymous HTTP caller reaches User credentials with no control that stops it (row trace:qmuqz3mvqz)
+- **warning** `asset-without-control` Authenticated HTTP caller reaches User credentials with no control that stops it (row trace:gkomxoc5gi)
+- **warning** `asset-without-control` Insider with access to container: eshoppublicapi reaches User credentials with no control that stops it (row trace:7shytax2fq)
+- **warning** `asset-without-control` Insider with access to container: eshopwebmvc reaches User credentials with no control that stops it (row trace:dgempxmmvf)
+- **warning** `asset-without-control` Insider with access to repository: eshoponweb reaches User credentials with no control that stops it (row trace:sshoxvypi4)
+- **warning** `asset-without-control` Anonymous HTTP caller reaches Financial data with no control that stops it (row trace:plvmiwcd4f)
+- **warning** `asset-without-control` Authenticated HTTP caller reaches Financial data with no control that stops it (row trace:4cuhiwckps)
+- **warning** `asset-without-control` Insider with access to container: eshoppublicapi reaches Financial data with no control that stops it (row trace:ngz6yikkze)
+- **warning** `asset-without-control` Insider with access to container: eshopwebmvc reaches Financial data with no control that stops it (row trace:2abxmen5z4)
+- **warning** `asset-without-control` Insider with access to repository: eshoponweb reaches Financial data with no control that stops it (row trace:dk55l73vdc)
+- **warning** `isolated-node` store SQL Server: BasketItem has no flows
+- **warning** `isolated-node` store SQL Server: OrderItem has no flows
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Basket handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/catalog-brands handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Account/ConfirmEmail handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/catalog-types handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Account/Register handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /Account/Register handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Account/Logout handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/authenticate handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /Account/Logout handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Error handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /Basket handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Privacy handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/catalog-items handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/catalog-items/{catalogItemId} handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Account/Logout handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Basket handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /Account/Login handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/catalog-brands handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /User handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/catalog-types handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /Basket handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET / handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Privacy handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /Account/Register handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /Account/Logout handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Account/ConfirmEmail handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Account/Login handler
 - **warning** `weakness-plaintext-credentials` CWE-798 hard-coded DEFAULT_PASSWORD (src/ApplicationCore/Constants/AuthorizationConstants.cs:8)
 - **warning** `weakness-plaintext-credentials` CWE-798 SA_PASSWORD set in compose service 'sqlserver' (docker-compose.yml:23)
 - **warning** `weakness-plaintext-credentials` CWE-798 hard-coded JWT_SECRET_KEY (src/ApplicationCore/Constants/AuthorizationConstants.cs:11)
-- **info** `black-hole-or-miracle` process POST /Manage/ResetAuthenticator handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET|POST /Manage/SetPassword handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /Privacy handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /Manage/Disable2fa handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /Manage/LinkLogin handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /User/Logout handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /Admin/EditCatalogItem handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /Basket/Success handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /Manage/Disable2faWarning handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /Account/Register handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /Manage/ResetAuthenticatorWarning handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CatalogBrandListEndpoint has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET|POST /Manage/MyAccount handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /Account/ConfirmEmail handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /Account/Logout handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET|POST /Manage/SetPassword handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CatalogItemGetByIdEndpoint has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /Manage/ExternalLogins handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET|POST /Manage/ChangePassword handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /Manage/TwoFactorAuthentication handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /Manage/SendVerificationEmail handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /Account/Login handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Manage/GenerateRecoveryCodesWarning handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /Error handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /Manage/ExternalLogins handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process IdentityTokenClaimService has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /Basket/Success handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET|POST /Manage/MyAccount handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /Admin/EditCatalogItem handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /Privacy handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GetMyOrdersHandler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET|POST /Manage/EnableAuthenticator handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /Manage/GenerateRecoveryCodes handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process POST /User/Logout handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /Manage/Disable2faWarning handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CustomAuthStateProvider has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CatalogItemListPagedEndpoint has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process POST /Manage/LinkLogin handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GetOrderDetailsHandler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /Manage/RemoveLogin handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /Order/Detail/{orderId} handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /Account/Logout handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /Error handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /Account/Login handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /Admin/EditCatalogItem handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /Account/Logout handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET|POST /Manage/ChangePassword handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CatalogLookupDataService has only outputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /Account/Login handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /Manage/TwoFactorAuthentication handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process POST /Account/Logout handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Account/Register handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /Manage/ResetAuthenticatorWarning handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process HttpService has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CatalogViewModelService has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /User handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /Order/MyOrders handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /Manage/LinkLoginCallback handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CatalogTypeListEndpoint has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Manage/ShowRecoveryCodes handler has only inputs; a detector may be missing
 - **info** `unknown-link-attributes` SQL Server: CatalogType -> CatalogContextSeed: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL Server: AspNetUsers -> GET /Manage/ExternalLogins handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /Account/Login handler -> SQL Server: AspNetUsers: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL Server: Basket -> BasketViewModelService: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` CustomAuthStateProvider -> Unresolved HTTP target: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL Server: CatalogItem -> UpdateCatalogItemEndpoint: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL Server: AspNetUsers -> POST /Manage/RemoveLogin handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL Server: CatalogType -> CatalogTypeListEndpoint: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL Server: CatalogBrand -> CatalogBrandListEndpoint: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` ManageController -> SQL Server: AspNetUsers: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL Server: Order -> GetMyOrdersHandler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` HttpService -> Unresolved HTTP target: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL Server: CatalogItem -> CatalogItemViewModelService: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL Server: CatalogBrand -> CatalogContextSeed: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL Server: Basket -> BasketService: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL Server: CatalogItem -> CreateCatalogItemEndpoint: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` CatalogContextSeed -> SQL Server: CatalogBrand: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL Server: CatalogType -> CatalogViewModelService: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL Server: CatalogBrand -> CatalogViewModelService: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` OrderService -> SQL Server: Order: authentication=unknown, encryption=unknown
-- ... 19 more
+- **info** `unknown-link-attributes` POST /api/authenticate handler -> SQL Server: AspNetUsers: authentication=unknown, encryption=unknown
+- ... 54 more
 
 ## Inferred elements (dashed in diagrams)
 
+- Internet (confidence 0.8): 50 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone
 - repository: eshoponweb (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
+- Insider with access to container: eshopwebmvc (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 6 data store(s), holds 2 secret(s) and processes 3 data asset(s)
 - Compromised external service (confidence 0.7): each of the 1 outbound dependencies is a potentially hostile responder
-- Anonymous HTTP caller (confidence 0.9): 49 entry points are reachable from outside, 18 of them without a detected authentication control
-- Insider with access to repository: eshoponweb (confidence 0.8): one insider agent per trust boundary, placed inside it
-- Authenticated HTTP caller (confidence 0.9): 31 entry points require authentication; a holder of valid credentials is a distinct agent
-- Insider with access to container: eshoppublicapi (confidence 0.8): one insider agent per trust boundary, placed inside it
+- Anonymous HTTP caller (confidence 0.9): 50 entry points are reachable from outside, 17 of them without a detected authentication control
+- Insider with access to repository: eshoponweb (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 6 data store(s), holds 2 secret(s) and processes 3 data asset(s)
+- Authenticated HTTP caller (confidence 0.9): 33 entry points require authentication; a holder of valid credentials is a distinct agent
+- Insider with access to container: eshoppublicapi (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 4 data store(s), holds 0 secret(s) and processes 3 data asset(s)
 
 ## Gaps and questions
 
@@ -237,6 +274,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 - `unresolved` src/Infrastructure/Data/CatalogContext.cs:20: SQL Server: BasketItem is declared but no code access to it was detected (unsupported language, dynamic client, or a missing recognizer)
 - `unresolved` src/Infrastructure/Data/CatalogContext.cs:19: SQL Server: OrderItem is declared but no code access to it was detected (unsupported language, dynamic client, or a missing recognizer)
 - `unknown_attribute` src/Infrastructure/Data/CatalogContextSeed.cs:32: Question: what is the authentication and encryption of the link to SQL Server: CatalogType?
+- `unknown_attribute` src/Web/Controllers/ManageController.cs:236: Question: what is the authentication and encryption of the link to SQL Server: AspNetUsers?
 - `unknown_attribute` src/Web/Services/BasketViewModelService.cs:31: Question: what is the authentication and encryption of the link to SQL Server: Basket?
 - `unknown_attribute` src/BlazorAdmin/CustomAuthStateProvider.cs:57: Question: what is the authentication and encryption of the link to Unresolved HTTP target?
 - `unknown_attribute` src/PublicApi/CatalogItemEndpoints/UpdateCatalogItemEndpoint.cs:41: Question: what is the authentication and encryption of the link to SQL Server: CatalogItem?
@@ -244,5 +282,6 @@ Entry points are where a threat agent first touches the system; exit points are 
 - `unknown_attribute` src/Web/Features/MyOrders/GetMyOrdersHandler.cs:22: Question: what is the authentication and encryption of the link to SQL Server: Order?
 - `unknown_attribute` src/Infrastructure/Data/CatalogContext.cs:20: Question: is SQL Server: BasketItem encrypted at rest? It holds financial.
 - `unknown_attribute` src/Infrastructure/Data/CatalogContext.cs:15: Question: is SQL Server: CatalogItem encrypted at rest? It holds financial.
+- `unknown_attribute` src/Infrastructure/Identity/AppIdentityDbContext.cs:7: Question: is SQL Server: AspNetUsers encrypted at rest? It holds credential, pii.
 - `unknown_attribute` src/Infrastructure/Data/CatalogContext.cs:18: Question: is SQL Server: Order encrypted at rest? It holds pii.
 - `unknown_attribute` src/Infrastructure/Data/CatalogContext.cs:19: Question: is SQL Server: OrderItem encrypted at rest? It holds financial.

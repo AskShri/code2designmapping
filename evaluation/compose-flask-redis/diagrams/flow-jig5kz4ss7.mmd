@@ -1,0 +1,11 @@
+%% Control flow: GET /
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_6ajr7jpurs as GET / handler
+  participant store_uvgsvq5qlm as Redis
+  ext_sga4qktkap->>proc_6ajr7jpurs: GET /
+  proc_6ajr7jpurs->>store_uvgsvq5qlm: redis
+  proc_6ajr7jpurs->>store_uvgsvq5qlm: read
+  store_uvgsvq5qlm-->>proc_6ajr7jpurs: redis
+  proc_6ajr7jpurs-->>ext_sga4qktkap: response

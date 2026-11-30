@@ -1,0 +1,10 @@
+%% Control flow: GET /vets
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_pdeklze6rc as GET /vets handler
+  participant store_pk2xklcstq as SQL database - vets
+  ext_sga4qktkap->>proc_pdeklze6rc: GET /vets
+  proc_pdeklze6rc->>store_pk2xklcstq: read
+  store_pk2xklcstq-->>proc_pdeklze6rc: sql
+  proc_pdeklze6rc-->>ext_sga4qktkap: response

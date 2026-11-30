@@ -7,68 +7,25 @@
         "driver": {
           "name": "code2design",
           "version": "0.5.2",
+          "semanticVersion": "0.5.2",
           "informationUri": "https://github.com/AskShri/code2designmapping",
-          "rules": [
-            {
-              "id": "c2d/unauthenticated_entry_point",
-              "name": "UnauthenticatedEntryPoint",
-              "shortDescription": {
-                "text": "Entry point without a detected authentication control (review)"
-              },
-              "helpUri": "https://cwe.mitre.org/data/definitions/306.html",
-              "defaultConfiguration": {
-                "level": "note"
-              },
-              "properties": {
-                "tags": [
-                  "security",
-                  "CWE-306",
-                  "STRIDE:SE"
-                ],
-                "security-severity": "1.0"
-              }
-            }
-          ]
+          "rules": []
         }
       },
       "originalUriBaseIds": {
         "SRCROOT": {
-          "uri": "file:///"
+          "description": {
+            "text": "Root of the repository checkout"
+          }
         }
       },
-      "results": [
+      "results": [],
+      "versionControlProvenance": [
         {
-          "ruleId": "c2d/unauthenticated_entry_point",
-          "ruleIndex": 0,
-          "level": "note",
-          "message": {
-            "text": "no authentication control detected on GET / (CWE-306). Applies to: GET /."
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "web/server.js",
-                  "uriBaseId": "SRCROOT"
-                },
-                "region": {
-                  "startLine": 10,
-                  "endLine": 20
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "c2dWeaknessId": "wk:mbwzqjavmy"
-          },
-          "properties": {
-            "dfdElements": [
-              "ep:6sxzmgwcz6"
-            ],
-            "stride": [
-              "S",
-              "E"
-            ]
+          "repositoryUri": "https://github.com/docker/awesome-compose",
+          "revisionId": "30f4b7f6a6c3b0c0ecf4d4efb0de203c48d11562",
+          "mappedTo": {
+            "uriBaseId": "SRCROOT"
           }
         }
       ]

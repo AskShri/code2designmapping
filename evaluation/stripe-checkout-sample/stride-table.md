@@ -5,70 +5,87 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | Element | Type | STRIDE | Data classes | Boundary crossings | Existing controls / applies to | Notes |
 |---|---|---|---|---|---|---|
 | debug=True on the application server | Weakness (medium) | I E | - | - | python (zyjt) | CWE-489 Debug mode enabled on the application server at server/python/server.py:119 |
-| HTTP client -> ANY /webhook handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
-| HTTP client -> POST /api/create-checkout-session handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
-| HTTP client -> GET /config handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
-| HTTP client -> ANY /config handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
-| HTTP client -> ANY / handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
-| Success -> Unresolved HTTP target | Data flow | T I D | - | repository: stripe-checkout-sample | none | authentication=unknown, encryption=unknown: question for the team |
-| HTTP client -> POST /create-checkout-session handler | Data flow | T I D | internal | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
-| HTTP client -> GET /api/checkout-session handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> POST /webhook handler (gub5) | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> POST /webhook handler (ydiy) | Data flow | T I D | internal | repository: stripe-checkout-sample | stripe:webhooks.constructEvent | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> POST /api/webhook handler | Data flow | T I D | - | repository: stripe-checkout-sample | stripe:webhooks.constructEvent | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> POST /create-checkout-session handler (bxf4) | Data flow | T I D | internal | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> POST /create-checkout-session handler (iu66) | Data flow | T I D | internal | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> ANY /create-checkout-session handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
-| HTTP client -> POST /api/webhook handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET /api/checkout-session handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET /config handler (nkkm) | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> ANY /webhook handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /api/config handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
-| HTTP client -> GET / handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
-| HTTP client -> GET /checkout-session handler | Data flow | T I D | internal | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
-| success -> Unresolved HTTP target | Data flow | T I D | - | repository: stripe-checkout-sample | none | authentication=unknown, encryption=unknown: question for the team |
-| HTTP client -> POST /webhook handler | Data flow | T I D | internal | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| GET /api/checkout-session handler -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none | authentication=unknown, encryption=tls: question for the team |
+| HTTP client -> GET / handler (dbwr) | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> ANY /config handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET /checkout-session handler (vfer) | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET / handler (qpzg) | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> POST /create-checkout-session handler (e2pm) | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET /config handler (g7oc) | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> ANY /checkout-session handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
-| Unresolved HTTP target | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
+| HTTP client -> GET /checkout-session handler (szei) | Data flow | T I D | internal | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> POST /webhook handler (fgwf) | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| POST /api/create-checkout-session handler -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none | authentication=unknown, encryption=tls: question for the team |
+| HTTP client -> GET /config handler (oqg3) | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> POST /api/create-checkout-session handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET /checkout-session handler (pjea) | Data flow | T I D | internal | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| GET /api/config handler -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none | authentication=unknown, encryption=tls: question for the team |
+| HTTP client -> ANY / handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client | External entity | S R | - | - | - | inbound caller: verify authentication on every entry point |
 | Stripe API | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
-| GET /config handler -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
-| GET /checkout-session handler -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
-| POST /create-checkout-session handler -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
-| POST /webhook handler -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
+| GET /checkout-session handler (szei) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
+| GET /config handler (g7oc) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
+| GET /config handler (oqg3) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
+| GET /checkout-session handler (pjea) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
+| POST /create-checkout-session handler (bxf4) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
+| POST /create-checkout-session handler (iu66) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
+| POST /webhook handler (fgwf) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
 | python (zyjt) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
-| GET /checkout-session handler | Process | S T R I D E | - | - | none | entry point |
-| ANY / handler | Process | S T R I D E | - | - | none | entry point |
-| ANY /create-checkout-session handler | Process | S T R I D E | - | - | none | entry point |
 | ANY /config handler | Process | S T R I D E | - | - | none | entry point |
+| ANY / handler | Process | S T R I D E | - | - | none | entry point |
+| POST /api/webhook handler | Process | S T R I D E | - | - | stripe:webhooks.constructEvent | entry point |
 | POST /create-checkout-session handler | Process | S T R I D E | - | - | none | entry point |
-| GET /config handler | Process | S T R I D E | - | - | none | entry point |
-| POST /api/webhook handler | Process | S T R I D E | - | - | none | entry point |
-| Success | Process | S T R I D E | - | - | n/a (internal) |  |
 | GET / handler | Process | S T R I D E | - | - | none | entry point |
-| GET /api/config handler | Process | S T R I D E | - | - | none | entry point |
-| POST /api/create-checkout-session handler | Process | S T R I D E | - | - | none | entry point |
-| success | Process | S T R I D E | - | - | n/a (internal) |  |
-| ANY /webhook handler | Process | S T R I D E | - | - | none | entry point |
-| ANY /checkout-session handler | Process | S T R I D E | - | - | none | entry point |
-| GET /api/checkout-session handler | Process | S T R I D E | - | - | none | entry point |
+| POST /create-checkout-session handler | Process | S T R I D E | - | - | none | entry point |
 | POST /webhook handler | Process | S T R I D E | - | - | none | entry point |
+| GET /config handler | Process | S T R I D E | - | - | none | entry point |
+| POST /api/create-checkout-session handler | Process | S T R I D E | - | - | none | entry point |
+| POST /webhook handler | Process | S T R I D E | - | - | none | entry point |
+| POST /create-checkout-session handler | Process | S T R I D E | - | - | none | entry point |
+| GET /api/config handler | Process | S T R I D E | - | - | none | entry point |
+| GET /config handler | Process | S T R I D E | - | - | none | entry point |
+| ANY /webhook handler | Process | S T R I D E | - | - | none | entry point |
+| ANY /create-checkout-session handler | Process | S T R I D E | - | - | none | entry point |
+| GET /config handler | Process | S T R I D E | - | - | none | entry point |
+| GET /checkout-session handler | Process | S T R I D E | - | - | none | entry point |
+| GET / handler | Process | S T R I D E | - | - | none | entry point |
+| GET /checkout-session handler | Process | S T R I D E | - | - | none | entry point |
+| GET /api/checkout-session handler | Process | S T R I D E | - | - | none | entry point |
+| GET /checkout-session handler | Process | S T R I D E | - | - | none | entry point |
+| POST /webhook handler | Process | S T R I D E | - | - | stripe:webhooks.constructEvent | entry point |
+| ANY /checkout-session handler | Process | S T R I D E | - | - | none | entry point |
 | python | Process | S T R I D E | - | - | n/a (internal) |  |
-| no authentication control detected on POST /create-checkout-session | Weakness (info) | S E | - | - | ep:2qpvx7mzf4 | CWE-306 Entry point without a detected authentication control (review) at server/python/server.py:58 |
-| no authentication control detected on POST /create-checkout-session | Weakness (info) | S E | - | - | ep:5rzlb7yz4i | CWE-306 Entry point without a detected authentication control (review) at server/node/server.js:60 |
-| no authentication control detected on POST /webhook | Weakness (info) | S E | - | - | ep:hzzyxcbamr | CWE-306 Entry point without a detected authentication control (review) at server/python/server.py:88 |
-| no authentication control detected on GET /config | Weakness (info) | S E | - | - | ep:wvzd2padch | CWE-306 Entry point without a detected authentication control (review) at server/python/server.py:41 |
-| no authentication control detected on GET / | Weakness (info) | S E | - | - | ep:bbk22lbk2b | CWE-306 Entry point without a detected authentication control (review) at server/node/server.js:38 |
-| no authentication control detected on GET /checkout-session | Weakness (info) | S E | - | - | ep:irrtw4xj3x | CWE-306 Entry point without a detected authentication control (review) at server/node/server.js:54 |
-| no authentication control detected on ANY /checkout-session | Weakness (info) | S E | - | - | ep:s4haugkxfl | CWE-306 Entry point without a detected authentication control (review) at server/go/server.go:44 |
-| no authentication control detected on GET /checkout-session | Weakness (info) | S E | - | - | ep:qkbefz5ogv | CWE-306 Entry point without a detected authentication control (review) at server/python/server.py:51 |
-| no authentication control detected on POST /webhook | Weakness (info) | S E | - | - | ep:wrsx7evara | CWE-306 Entry point without a detected authentication control (review) at server/node/server.js:89 |
-| no authentication control detected on ANY / | Weakness (info) | S E | - | - | ep:qwm3k5h7ze | CWE-306 Entry point without a detected authentication control (review) at server/go/server.go:42 |
-| no authentication control detected on GET /checkout-session | Weakness (info) | S E | - | - | ep:rtgzeo3ghj | CWE-306 Entry point without a detected authentication control (review) at server/dotnet/Program.cs:61 |
-| no authentication control detected on GET / | Weakness (info) | S E | - | - | ep:xv3r6ysawx | CWE-306 Entry point without a detected authentication control (review) at server/python/server.py:36 |
-| no authentication control detected on POST /webhook | Weakness (info) | S E | - | - | ep:xfvcok5qfo | CWE-306 Entry point without a detected authentication control (review) at server/dotnet/Program.cs:90 |
-| no authentication control detected on POST /api/webhook | Weakness (info) | S E | - | - | ep:l6cstcfzhl | CWE-306 Entry point without a detected authentication control (review) at server/nextjs/app/api/webhook/route.ts:5 |
-| no authentication control detected on GET /config | Weakness (info) | S E | - | - | ep:4oobveqi2u | CWE-306 Entry point without a detected authentication control (review) at server/node/server.js:43 |
-| no authentication control detected on GET /api/checkout-session | Weakness (info) | S E | - | - | ep:52dxkcgccp | CWE-306 Entry point without a detected authentication control (review) at server/nextjs/app/api/checkout-session/route.ts:4 |
-| no authentication control detected on ANY /create-checkout-session | Weakness (info) | S E | - | - | ep:2t2seq4rhy | CWE-306 Entry point without a detected authentication control (review) at server/go/server.go:45 |
-| no authentication control detected on GET /config | Weakness (info) | S E | - | - | ep:4uwpdplqm2 | CWE-306 Entry point without a detected authentication control (review) at server/dotnet/Program.cs:48 |
-| no authentication control detected on POST /api/create-checkout-session | Weakness (info) | S E | - | - | ep:6ge3v6hc7t | CWE-306 Entry point without a detected authentication control (review) at server/nextjs/app/api/create-checkout-session/route.ts:4 |
-| no authentication control detected on GET /api/config | Weakness (info) | S E | - | - | ep:2b4tl2eqlm | CWE-306 Entry point without a detected authentication control (review) at server/nextjs/app/api/config/route.ts:4 |
-| no authentication control detected on POST /create-checkout-session | Weakness (info) | S E | - | - | ep:hbiriyj4dn | CWE-306 Entry point without a detected authentication control (review) at server/dotnet/Program.cs:68 |
-| no authentication control detected on ANY /config | Weakness (info) | S E | - | - | ep:fp4upbmx3t | CWE-306 Entry point without a detected authentication control (review) at server/go/server.go:43 |
-| no authentication control detected on ANY /webhook | Weakness (info) | S E | - | - | ep:7nwykl3h2f | CWE-306 Entry point without a detected authentication control (review) at server/go/server.go:46 |
+| no authentication control detected on GET /config | Weakness (info) | S E | - | - | ep:rskbp3zbes | CWE-306 Entry point without a detected authentication control (review) at server/node/server.js:43 |
+| no authentication control detected on POST /api/create-checkout-session | Weakness (info) | S E | - | - | ep:p6omsrzpbp | CWE-306 Entry point without a detected authentication control (review) at server/nextjs/app/api/create-checkout-session/route.ts:4 |
+| no authentication control detected on POST /webhook | Weakness (info) | S E | - | - | ep:if5vje5h4z | CWE-306 Entry point without a detected authentication control (review) at server/dotnet/Program.cs:90 |
+| no authentication control detected on ANY /create-checkout-session | Weakness (info) | S E | - | - | ep:tlqeysmcfk | CWE-306 Entry point without a detected authentication control (review) at server/go/server.go:45 |
+| no authentication control detected on GET /api/checkout-session | Weakness (info) | S E | - | - | ep:cpr2yj3x3s | CWE-306 Entry point without a detected authentication control (review) at server/nextjs/app/api/checkout-session/route.ts:4 |
+| no authentication control detected on ANY /webhook | Weakness (info) | S E | - | - | ep:dxyetfoabt | CWE-306 Entry point without a detected authentication control (review) at server/go/server.go:46 |
+| no authentication control detected on ANY /config | Weakness (info) | S E | - | - | ep:aqjk35whno | CWE-306 Entry point without a detected authentication control (review) at server/go/server.go:43 |
+| no authentication control detected on GET / | Weakness (info) | S E | - | - | ep:rydj6jalfz | CWE-306 Entry point without a detected authentication control (review) at server/python/server.py:36 |
+| no authentication control detected on POST /webhook | Weakness (info) | S E | - | - | ep:rswuiq4bnm | CWE-306 Entry point without a detected authentication control (review) at server/python/server.py:88 |
+| no authentication control detected on GET /checkout-session | Weakness (info) | S E | - | - | ep:plqa33ti57 | CWE-306 Entry point without a detected authentication control (review) at server/python/server.py:51 |
+| no authentication control detected on ANY / | Weakness (info) | S E | - | - | ep:ydlqdlkqj7 | CWE-306 Entry point without a detected authentication control (review) at server/go/server.go:42 |
+| no authentication control detected on GET / | Weakness (info) | S E | - | - | ep:wvsmsshjyn | CWE-306 Entry point without a detected authentication control (review) at server/node/server.js:38 |
+| no authentication control detected on GET /api/config | Weakness (info) | S E | - | - | ep:ul3aqeiunc | CWE-306 Entry point without a detected authentication control (review) at server/nextjs/app/api/config/route.ts:4 |
+| no authentication control detected on POST /create-checkout-session | Weakness (info) | S E | - | - | ep:gqe3rf6hoz | CWE-306 Entry point without a detected authentication control (review) at server/python/server.py:58 |
+| no authentication control detected on GET /config | Weakness (info) | S E | - | - | ep:byahbzfpnb | CWE-306 Entry point without a detected authentication control (review) at server/python/server.py:41 |
+| no authentication control detected on GET /config | Weakness (info) | S E | - | - | ep:q3ae777ts2 | CWE-306 Entry point without a detected authentication control (review) at server/dotnet/Program.cs:48 |
+| no authentication control detected on ANY /checkout-session | Weakness (info) | S E | - | - | ep:w2ygplwzp6 | CWE-306 Entry point without a detected authentication control (review) at server/go/server.go:44 |
+| no authentication control detected on GET /checkout-session | Weakness (info) | S E | - | - | ep:5uhbv34sld | CWE-306 Entry point without a detected authentication control (review) at server/node/server.js:54 |
+| no authentication control detected on POST /create-checkout-session | Weakness (info) | S E | - | - | ep:xh76z2btlf | CWE-306 Entry point without a detected authentication control (review) at server/dotnet/Program.cs:68 |
+| no authentication control detected on POST /create-checkout-session | Weakness (info) | S E | - | - | ep:r5r7grgcxy | CWE-306 Entry point without a detected authentication control (review) at server/node/server.js:60 |
+| no authentication control detected on GET /checkout-session | Weakness (info) | S E | - | - | ep:yu53j56luf | CWE-306 Entry point without a detected authentication control (review) at server/dotnet/Program.cs:61 |
 
 ## Data assets
 

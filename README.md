@@ -13,7 +13,7 @@ The transformation is built around three properties:
 
 Start with [docs/design.md](docs/design.md). [docs/research.md](docs/research.md) surveys existing tools and papers (Code2DFD, CodeBoarding, GitDiagram, Threagile, pytm, OTM, Apiiro, AppMap and others). The IR is specified in [schema/dfd-ir.schema.json](schema/dfd-ir.schema.json); [docs/facts.md](docs/facts.md) describes the fact vocabulary and routing model; [docs/standards.md](docs/standards.md) lists the standards the outputs follow (DFD notation, STRIDE, CWE, OTM 0.2.0, SARIF 2.1.0). [examples/orders-service](examples/orders-service) walks one small service from source to diagrams.
 
-## Prototype (v0.5)
+## Prototype (v0.6)
 
 `code2design/` is a working implementation: tree-sitter parsing, a class-aware function-level call graph, and detectors for Express/Fastify, NestJS, Flask, FastAPI, Django, Go (net/http including Go 1.22 patterns, gin, gorilla, chi, gRPC), Spring MVC and Security, ASP.NET Core (controllers, minimal APIs, Razor Pages, gRPC), ORMs resolved to tables (SQLAlchemy, SQLModel, Django, mongoose, Prisma, TypeORM, Spring Data, GORM, EF Core), docker compose, Kubernetes, Dockerfiles and Terraform.
 
@@ -23,7 +23,7 @@ code2design analyze path/to/repo --out .code2design          # reads path/to/rep
 code2design diff base/model.ir.json head/model.ir.json        # design delta for a pull request
 code2design verify .code2design/model.ir.json --repo path/to/repo
 code2design export .code2design/model.ir.json --format sarif --source-root path/to/repo  # or otm
-python -m pytest                                              # 34 tests: frameworks, determinism, ID stability, standards, overrides
+python -m pytest                                              # 255 tests: frameworks, determinism, ID stability, standards, overrides, threat-model alignment
 python scripts/evaluate.py evaluation/samples.json            # 23-sample evaluation (expects the clones listed there)
 ```
 

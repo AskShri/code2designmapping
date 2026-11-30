@@ -1,5 +1,5 @@
 {
-  "version": "0.2",
+  "version": "0.3",
   "provenance": {
     "tool_version": "0.5.2",
     "commit": "30f4b7f6a6c3b0c0ecf4d4efb0de203c48d11562",
@@ -23,60 +23,17 @@
       "app/example/urls.py": "sha256:5254dbabbf77910c69a0a3188badfbfd6649071e7f6857937bfef57740f47bfa",
       "app/requirements.txt": "sha256:26e106e3d98915b3d8720db71ecea8e133b66d589d6cf1e5e74346d6e3141f1b",
       "compose.yaml": "sha256:3547174ce70a2504c883a81034d720ffc5045ea7ee1f18f60abf1a8ffa2a2b42"
-    }
+    },
+    "path_prefix": "django/",
+    "repository_url": "https://github.com/docker/awesome-compose"
   },
   "processes": [
     {
-      "id": "proc:3gqfpqczmt",
-      "identity": [
-        "process",
-        "L0",
-        "compose-django"
-      ],
-      "origin": "observed",
-      "name": "compose-django",
-      "level": 0,
-      "module": ".",
-      "evidence": [
-        {
-          "path": ".",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:b24edb52a43af64dcef5ae280d3c635dae772f8024087df340c47c63a81d048a"
-        }
-      ]
-    },
-    {
-      "id": "proc:ikxst4ohgy",
+      "id": "proc:fcpr2amqop",
       "identity": [
         "process",
         "L1",
-        "app",
-        "web"
-      ],
-      "origin": "observed",
-      "name": "web",
-      "level": 1,
-      "module": "app",
-      "evidence": [
-        {
-          "path": "app/manage.py",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:76ef2f289986e89e0d7b3370a0a13cb37b395b6d047b76858e6c310cbc49c458"
-        }
-      ],
-      "parent": "proc:3gqfpqczmt"
-    },
-    {
-      "id": "proc:kj74rkxcr7",
-      "identity": [
-        "process",
-        "L1",
-        "app/example",
-        "example"
+        "app/example"
       ],
       "origin": "observed",
       "name": "example",
@@ -91,18 +48,59 @@
           "content_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         }
       ],
-      "parent": "proc:3gqfpqczmt"
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "compose-django",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    },
+    {
+      "id": "proc:zu2t74wone",
+      "identity": [
+        "process",
+        "L1",
+        "app"
+      ],
+      "origin": "observed",
+      "name": "web",
+      "level": 1,
+      "module": "app",
+      "evidence": [
+        {
+          "path": "app/manage.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:76ef2f289986e89e0d7b3370a0a13cb37b395b6d047b76858e6c310cbc49c458"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
     }
   ],
   "entities": [],
   "stores": [],
   "boundaries": [
     {
-      "id": "bnd:mzds2ckrym",
+      "id": "bnd:rfirrtwvda",
       "identity": [
         "boundary",
-        "repository",
-        "compose-django"
+        "repository"
       ],
       "origin": "inferred",
       "confidence": 0.5,
@@ -110,7 +108,7 @@
       "name": "repository: compose-django",
       "kind": "repository",
       "contains": [
-        "proc:3gqfpqczmt"
+        "proc:x2wt4ta5i7"
       ],
       "evidence": [
         {
@@ -118,7 +116,7 @@
           "start_line": 1,
           "end_line": 1,
           "detector": "synth@0.5.2",
-          "content_hash": "sha256:b24edb52a43af64dcef5ae280d3c635dae772f8024087df340c47c63a81d048a"
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
     },
@@ -133,8 +131,8 @@
       "name": "container: web",
       "kind": "container",
       "contains": [
-        "proc:ikxst4ohgy",
-        "proc:kj74rkxcr7"
+        "proc:fcpr2amqop",
+        "proc:zu2t74wone"
       ],
       "evidence": [
         {
@@ -167,10 +165,10 @@
         "secret"
       ],
       "held_by": [
-        "proc:kj74rkxcr7"
+        "proc:fcpr2amqop"
       ],
       "processed_by": [
-        "proc:kj74rkxcr7"
+        "proc:fcpr2amqop"
       ],
       "evidence": [
         {
@@ -193,13 +191,13 @@
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 0 data store(s), holds 1 secret(s) and processes 0 data asset(s)",
       "name": "Insider with access to container: web",
       "access": "insider",
       "location": "bnd:u5rsisolmh",
       "entry": [
-        "proc:ikxst4ohgy",
-        "proc:kj74rkxcr7"
+        "proc:fcpr2amqop",
+        "proc:zu2t74wone"
       ],
       "passes_controls": [
         "authn",
@@ -212,8 +210,8 @@
         "audit_log"
       ],
       "goals": [
-        "read data stores directly",
-        "exfiltrate secrets"
+        "exfiltrate secrets",
+        "tamper with the workload's processing"
       ],
       "evidence": [
         {
@@ -223,7 +221,8 @@
           "detector": "config@0.5",
           "content_hash": "sha256:b6c89748ac042d122e362548aef0dd4dea7e3b69db7d5b850b1e9dc833fdd119"
         }
-      ]
+      ],
+      "canonical_class": "authorized_internal"
     }
   ],
   "gaps": []

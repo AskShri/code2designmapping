@@ -26,8 +26,8 @@ code2design verify examples/orders-service/output/model.ir.json --repo examples/
 | processes | 9 | L0 root; L1 `orders` and `payments`; L2 one process per handler function plus the `service` and `stripe` modules |
 | entities | 2 | The inbound HTTP client; Stripe (renamed by the override, `code_name` kept) |
 | stores | 2 | `Postgres: orders` (pii, financial; encryption at rest declared), `Redis: order:*` (pii, financial) |
-| boundaries | 3 | One per compose service |
-| flows | 11 | Inbound requests, handler-to-module calls, reads and writes with direction, the Stripe call |
+| boundaries | 4 | The Internet zone and one per compose service |
+| flows | 10 | Inbound requests, handler-to-module calls, reads and writes with direction, the Stripe call |
 | entry_points | 2 | Full paths with `{id}` parameters, `exposure: public`, controls in execution order, `call_chain`, `reaches` |
 | controls | 3 | `requireJwt`, `rateLimit`, `CreateOrderRequest.parse` |
 | schemas | 3 | The request body, its `items` element, and the `orders` row; fields carry data classes |

@@ -1,6 +1,34 @@
 # code2design report: compose-flask
 
-Commit `30f4b7f6a6c3`, code2design 0.5.2, IR 0.2.
+Commit `30f4b7f6a6c3`, code2design 0.5.2, IR 0.3.
+
+## Threat model status
+
+Black Duck's five steps (scoping, data gathering, system model, attack model, risk analysis; single source, see docs/threat-modeling-alignment.md) and how far this run takes each.
+
+| Step | Done by the tool | Left to the team |
+|---|---|---|
+| 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
+| 2. Data gathering | 1 source files, 2 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 3 processes, 0 data stores, 1 external entities, 3 trust boundaries, 1 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 4. Attack model | 2 threat-agent groups, 0 assets, 1 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
+| 5. Risk analysis | not performed by the tool: 0 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
+
+## Scope
+
+Analyzed `compose-flask` at depth 2 (L0 context, L1 components, L2 handlers and modules). Include globs: **. Exclude globs: none.
+
+## Inputs (data gathering)
+
+What the model was built from. The logical view comes from source code; the deployment view from descriptors; overrides record human decisions.
+
+| Input | Files | Examples |
+|---|---|---|
+| Source code (logical view) | 1 | app/app.py |
+| Deployment descriptors (deployment view) | 2 | app/Dockerfile, compose.yaml |
+| Dependency manifests | 1 | app/requirements.txt |
+| Overrides (human decisions) | 0 | - |
+| Source files read, nothing recognized | 0 | - |
 
 ## Coverage
 
@@ -20,7 +48,7 @@ Facts: app 1, boundary_hint 2, dependencies 1, entry_point 1, listener 1, router
 | processes | 3 |
 | entities | 1 |
 | stores | 0 |
-| boundaries | 2 |
+| boundaries | 3 |
 | flows | 1 |
 | entry_points | 1 |
 | controls | 0 |
@@ -39,6 +67,14 @@ Entry points are where a threat agent first touches the system; exit points are 
 - **exit points carrying sensitive data**: none detected
 - **third-party dependencies**: 1 declared in app/requirements.txt; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
 - **weaknesses**: 1 info (see stride-table.md and findings.sarif)
+
+### Third-party components
+
+Code the team did not write. Roles come from the recognizers; packages with no role are not modelled. Vulnerability status is not looked up (use an SCA tool).
+
+| Package | Declared version | Ecosystem | Manifest | Role in the model |
+|---|---|---|---|---|
+| flask | - | pypi | app/requirements.txt | - |
 
 ### Entry points
 
@@ -63,6 +99,10 @@ Entry points are where a threat agent first touches the system; exit points are 
 | Store | Technology | Data classes | Encryption at rest | Boundary |
 |---|---|---|---|---|
 
+## Diagrams
+
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd); 1 of 1 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+
 ## Lint
 
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET / handler
@@ -70,8 +110,9 @@ Entry points are where a threat agent first touches the system; exit points are 
 
 ## Inferred elements (dashed in diagrams)
 
+- Internet (confidence 0.8): 1 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone
 - repository: compose-flask (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
-- Insider with access to container: web (confidence 0.8): one insider agent per trust boundary, placed inside it
+- Insider with access to container: web (confidence 0.5): one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic
 - Anonymous HTTP caller (confidence 0.9): 1 entry points are reachable from outside, 1 of them without a detected authentication control
 
 ## Gaps and questions

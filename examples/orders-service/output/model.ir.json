@@ -1,13 +1,13 @@
 {
-  "version": "0.2",
+  "version": "0.3",
   "provenance": {
-    "tool_version": "0.5.2",
+    "tool_version": "0.6.0",
     "commit": "24d7ae35ccecc0bde64c1abbe95a71387e100d8b",
     "generated_from": "orders-service",
     "detectors": [
       "config@0.5",
       "js@0.5",
-      "synth@0.5.2"
+      "synth@0.6.0"
     ],
     "scope": {
       "include": [
@@ -28,31 +28,54 @@
       "src/orders/service.ts": "sha256:06f84b8c7cfdbcb62462d1764d5ac32e8635ffec9508dc8aad86ea5fb2548b36",
       "src/payments/stripe.ts": "sha256:e82de69cd5bec164a28d7c6ea388838e07d7a79d56f2f314a7f6040804e45378"
     },
+    "path_prefix": "examples/orders-service/app/",
+    "repository_url": "https://github.com/AskShri/code2designmapping",
     "overrides_file": ".code2design/overrides.yaml"
   },
   "processes": [
     {
-      "id": "proc:bujr7az4bf",
+      "id": "proc:6y4pd5lqqk",
       "identity": [
         "process",
         "L1",
-        "src/infra",
-        "infra"
+        "src/payments"
       ],
       "origin": "observed",
-      "name": "infra",
+      "name": "payments",
       "level": 1,
-      "module": "src/infra",
+      "module": "src/payments",
       "evidence": [
         {
-          "path": "src/infra/auth.ts",
+          "path": "src/payments/stripe.ts",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:8a52fb1f4927eef8a929d902293f1d606281c2dbc4454448dd9e3aa5bac57e15"
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:e1e927ab6836b2ed724edd0c498bc025f61ca8b2f27be58f4511021624bafb72"
         }
       ],
-      "parent": "proc:qkkhpbuy47"
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:ddn47q4b57",
+      "identity": [
+        "process",
+        "L1",
+        "src/orders"
+      ],
+      "origin": "observed",
+      "name": "orders",
+      "level": 1,
+      "module": "src/orders",
+      "evidence": [
+        {
+          "path": "src/orders/routes.ts",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:34db5ae6a60631dd902ab4705ad4d37adaf678bcdf81192d3aba9d0340dcf1e3"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
     },
     {
       "id": "proc:dzwfe2zjxf",
@@ -70,64 +93,42 @@
           "path": "src/payments/stripe.ts",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.5.2",
+          "detector": "synth@0.6.0",
           "content_hash": "sha256:e1e927ab6836b2ed724edd0c498bc025f61ca8b2f27be58f4511021624bafb72"
         }
       ],
-      "parent": "proc:e2i3iwzq2d"
+      "parent": "proc:6y4pd5lqqk"
     },
     {
-      "id": "proc:e2i3iwzq2d",
+      "id": "proc:itlotfh7xb",
       "identity": [
         "process",
         "L1",
-        "src/payments",
-        "payments"
+        "src/infra"
       ],
       "origin": "observed",
-      "name": "payments",
+      "name": "infra",
       "level": 1,
-      "module": "src/payments",
+      "module": "src/infra",
       "evidence": [
         {
-          "path": "src/payments/stripe.ts",
+          "path": "src/infra/auth.ts",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:e1e927ab6836b2ed724edd0c498bc025f61ca8b2f27be58f4511021624bafb72"
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:8a52fb1f4927eef8a929d902293f1d606281c2dbc4454448dd9e3aa5bac57e15"
         }
       ],
-      "parent": "proc:qkkhpbuy47"
+      "parent": "proc:x2wt4ta5i7"
     },
     {
-      "id": "proc:okfd4mheog",
-      "identity": [
-        "process",
-        "L1",
-        "src/orders",
-        "orders"
-      ],
-      "origin": "observed",
-      "name": "orders",
-      "level": 1,
-      "module": "src/orders",
-      "evidence": [
-        {
-          "path": "src/orders/routes.ts",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:34db5ae6a60631dd902ab4705ad4d37adaf678bcdf81192d3aba9d0340dcf1e3"
-        }
-      ],
-      "parent": "proc:qkkhpbuy47"
-    },
-    {
-      "id": "proc:qggsk7p5dd",
+      "id": "proc:p4dhdpyzfj",
       "identity": [
         "process",
         "handler",
-        "api",
+        ".",
+        "inline",
+        "src/orders/routes.ts",
         "POST /orders"
       ],
       "origin": "observed",
@@ -143,36 +144,14 @@
           "content_hash": "sha256:a0d9c02c595fbb2d498c47828f4997c9d601b0e353899e54eb3452f0ee6d1d7e"
         }
       ],
-      "parent": "proc:okfd4mheog"
+      "parent": "proc:ddn47q4b57"
     },
     {
-      "id": "proc:qkkhpbuy47",
-      "identity": [
-        "process",
-        "L0",
-        "orders-service"
-      ],
-      "origin": "observed",
-      "name": "orders-service",
-      "level": 0,
-      "module": ".",
-      "evidence": [
-        {
-          "path": "package.json",
-          "start_line": 2,
-          "end_line": 2,
-          "detector": "config@0.5",
-          "content_hash": "sha256:d3cb22ecb7e22d5fa71259769319a54a98c35a0c9968dcca42470acecb0bc06b"
-        }
-      ]
-    },
-    {
-      "id": "proc:uas5y76mto",
+      "id": "proc:qfrmhnntgt",
       "identity": [
         "process",
         "L1",
-        ".",
-        "api"
+        "."
       ],
       "origin": "observed",
       "name": "api",
@@ -183,11 +162,36 @@
           "path": "src/index.ts",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.5.2",
+          "detector": "synth@0.6.0",
           "content_hash": "sha256:c7f355c68a917a777056e780cc5f5e6e50b376af5d66e20ee18dc834e99f608d"
         }
       ],
-      "parent": "proc:qkkhpbuy47"
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:rmkkl7ablx",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "inline",
+        "src/orders/routes.ts",
+        "GET /orders/{id}"
+      ],
+      "origin": "observed",
+      "name": "GET /orders/{id} handler",
+      "level": 2,
+      "module": "src/orders/routes.ts",
+      "evidence": [
+        {
+          "path": "src/orders/routes.ts",
+          "start_line": 20,
+          "end_line": 24,
+          "detector": "js@0.5",
+          "content_hash": "sha256:0f17f4a7380b276307ee6f67a48767b47f96bfdce32a3b0178022784fb370b89"
+        }
+      ],
+      "parent": "proc:ddn47q4b57"
     },
     {
       "id": "proc:vorpqjcpo4",
@@ -205,34 +209,31 @@
           "path": "src/orders/service.ts",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.5.2",
+          "detector": "synth@0.6.0",
           "content_hash": "sha256:bbfe059be2e3cc771a6f56ba404be118ed33443cc2b2112e9b58d2217a5e518a"
         }
       ],
-      "parent": "proc:okfd4mheog"
+      "parent": "proc:ddn47q4b57"
     },
     {
-      "id": "proc:wsslgxtmcv",
+      "id": "proc:x2wt4ta5i7",
       "identity": [
         "process",
-        "handler",
-        "api",
-        "GET /orders/{id}"
+        "L0"
       ],
       "origin": "observed",
-      "name": "GET /orders/{id} handler",
-      "level": 2,
-      "module": "src/orders/routes.ts",
+      "name": "orders-service",
+      "level": 0,
+      "module": ".",
       "evidence": [
         {
-          "path": "src/orders/routes.ts",
-          "start_line": 20,
-          "end_line": 24,
-          "detector": "js@0.5",
-          "content_hash": "sha256:0f17f4a7380b276307ee6f67a48767b47f96bfdce32a3b0178022784fb370b89"
+          "path": "package.json",
+          "start_line": 2,
+          "end_line": 2,
+          "detector": "config@0.5",
+          "content_hash": "sha256:d3cb22ecb7e22d5fa71259769319a54a98c35a0c9968dcca42470acecb0bc06b"
         }
-      ],
-      "parent": "proc:okfd4mheog"
+      ]
     }
   ],
   "entities": [
@@ -287,7 +288,7 @@
           "path": ".code2design/overrides.yaml",
           "start_line": 12,
           "end_line": 12,
-          "detector": "overrides@0.5",
+          "detector": "overrides@0.6",
           "content_hash": "sha256:31945e46042a49306eafb2e3017e314bb6d4cb89fc2c3b161e071752c82bf4fa"
         }
       ],
@@ -337,7 +338,7 @@
           "path": ".code2design/overrides.yaml",
           "start_line": 4,
           "end_line": 4,
-          "detector": "overrides@0.5",
+          "detector": "overrides@0.6",
           "content_hash": "sha256:e510f55c2b0774d9d2380ddadca1963d7757a0b0e14a1cb75911429afba2c7bb"
         }
       ]
@@ -384,6 +385,31 @@
     }
   ],
   "boundaries": [
+    {
+      "id": "bnd:62k6ejkhnu",
+      "identity": [
+        "boundary",
+        "internet",
+        "inbound"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "2 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
+      "name": "Internet",
+      "kind": "internet",
+      "contains": [
+        "ext:sga4qktkap"
+      ],
+      "evidence": [
+        {
+          "path": "src/orders/routes.ts",
+          "start_line": 14,
+          "end_line": 18,
+          "detector": "js@0.5",
+          "content_hash": "sha256:a0d9c02c595fbb2d498c47828f4997c9d601b0e353899e54eb3452f0ee6d1d7e"
+        }
+      ]
+    },
     {
       "id": "bnd:li56z6okmf",
       "identity": [
@@ -441,15 +467,15 @@
       "name": "container: api",
       "kind": "container",
       "contains": [
-        "proc:bujr7az4bf",
+        "proc:6y4pd5lqqk",
+        "proc:ddn47q4b57",
         "proc:dzwfe2zjxf",
-        "proc:e2i3iwzq2d",
-        "proc:okfd4mheog",
-        "proc:qggsk7p5dd",
-        "proc:qkkhpbuy47",
-        "proc:uas5y76mto",
+        "proc:itlotfh7xb",
+        "proc:p4dhdpyzfj",
+        "proc:qfrmhnntgt",
+        "proc:rmkkl7ablx",
         "proc:vorpqjcpo4",
-        "proc:wsslgxtmcv"
+        "proc:x2wt4ta5i7"
       ],
       "evidence": [
         {
@@ -502,6 +528,49 @@
       }
     },
     {
+      "id": "flow:37hkybjygn",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:p4dhdpyzfj",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:p4dhdpyzfj",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "POST /orders",
+      "payload": {
+        "schema_ref": "sch:tv6v5i2cvm",
+        "name": "CreateOrderRequest (+1)",
+        "data_classes": [
+          "financial",
+          "pii"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:uvq3irjstn"
+      ],
+      "controls": [
+        "ctl:xcuk7lvgwy",
+        "ctl:yghv377ofm",
+        "ctl:b4txwgxope"
+      ],
+      "evidence": [
+        {
+          "path": "src/orders/routes.ts",
+          "start_line": 14,
+          "end_line": 18,
+          "detector": "js@0.5",
+          "content_hash": "sha256:a0d9c02c595fbb2d498c47828f4997c9d601b0e353899e54eb3452f0ee6d1d7e"
+        }
+      ]
+    },
+    {
       "id": "flow:7e4ugfcz74",
       "identity": [
         "flow",
@@ -533,72 +602,9 @@
       "payload": {
         "name": "from CreateOrderRequest",
         "data_classes": [
-          "financial",
-          "pii"
+          "financial"
         ]
       }
-    },
-    {
-      "id": "flow:bj3nzymxcw",
-      "identity": [
-        "flow",
-        "proc:wsslgxtmcv",
-        "proc:vorpqjcpo4",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:wsslgxtmcv",
-      "target": "proc:vorpqjcpo4",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls getOrder",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "src/orders/service.ts",
-          "start_line": 21,
-          "end_line": 21,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:29f2e0810eb483e728e3a1140ce312bca04f8e1837bcfa6a51fc444c38e2b3ce",
-          "symbol": "src/orders/service.ts::getOrder"
-        }
-      ]
-    },
-    {
-      "id": "flow:dzgqdi42xp",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:wsslgxtmcv",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:wsslgxtmcv",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "token",
-      "encryption": "unknown",
-      "purpose": "GET /orders/{id}",
-      "crosses_boundary": [
-        "bnd:uvq3irjstn"
-      ],
-      "controls": [
-        "ctl:xcuk7lvgwy",
-        "ctl:yghv377ofm"
-      ],
-      "evidence": [
-        {
-          "path": "src/orders/routes.ts",
-          "start_line": 20,
-          "end_line": 24,
-          "detector": "js@0.5",
-          "content_hash": "sha256:0f17f4a7380b276307ee6f67a48767b47f96bfdce32a3b0178022784fb370b89"
-        }
-      ]
     },
     {
       "id": "flow:hyzu2sii7k",
@@ -623,7 +629,7 @@
           "path": "src/payments/stripe.ts",
           "start_line": 5,
           "end_line": 5,
-          "detector": "synth@0.5.2",
+          "detector": "synth@0.6.0",
           "content_hash": "sha256:b0611038cf69ecbc3ec5ea25d3cea6193f8e4049e5b2752a5c72a64f5f9dec0a",
           "symbol": "src/payments/stripe.ts::chargeCard"
         }
@@ -668,15 +674,15 @@
       }
     },
     {
-      "id": "flow:mlld57wy4q",
+      "id": "flow:of6r4bkt7z",
       "identity": [
         "flow",
-        "proc:qggsk7p5dd",
+        "proc:p4dhdpyzfj",
         "proc:vorpqjcpo4",
         "in_process"
       ],
       "origin": "observed",
-      "source": "proc:qggsk7p5dd",
+      "source": "proc:p4dhdpyzfj",
       "target": "proc:vorpqjcpo4",
       "protocol": "in_process",
       "direction": "request_response",
@@ -690,7 +696,7 @@
           "path": "src/orders/service.ts",
           "start_line": 5,
           "end_line": 5,
-          "detector": "synth@0.5.2",
+          "detector": "synth@0.6.0",
           "content_hash": "sha256:1abc8043809bd7f0c49fa45a487dcb81ae0833940bafa93c46bda8663bbeb8b6",
           "symbol": "src/orders/service.ts::createOrder"
         }
@@ -735,6 +741,35 @@
       }
     },
     {
+      "id": "flow:qakjdpjev5",
+      "identity": [
+        "flow",
+        "proc:rmkkl7ablx",
+        "proc:vorpqjcpo4",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:rmkkl7ablx",
+      "target": "proc:vorpqjcpo4",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls getOrder",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/orders/service.ts",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:29f2e0810eb483e728e3a1140ce312bca04f8e1837bcfa6a51fc444c38e2b3ce",
+          "symbol": "src/orders/service.ts::getOrder"
+        }
+      ]
+    },
+    {
       "id": "flow:sko3a6mnph",
       "identity": [
         "flow",
@@ -773,89 +808,52 @@
       }
     },
     {
-      "id": "flow:xrzzeyrwfa",
+      "id": "flow:y4xwgo3oxq",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:qggsk7p5dd",
+        "proc:rmkkl7ablx",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:qggsk7p5dd",
+      "target": "proc:rmkkl7ablx",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "token",
       "encryption": "unknown",
-      "purpose": "POST /orders",
-      "payload": {
-        "schema_ref": "sch:tv6v5i2cvm",
-        "name": "CreateOrderRequest (+1)",
-        "data_classes": [
-          "financial",
-          "pii"
-        ]
-      },
+      "purpose": "GET /orders/{id}",
       "crosses_boundary": [
+        "bnd:62k6ejkhnu",
         "bnd:uvq3irjstn"
       ],
       "controls": [
         "ctl:xcuk7lvgwy",
-        "ctl:yghv377ofm",
-        "ctl:b4txwgxope"
+        "ctl:yghv377ofm"
       ],
       "evidence": [
         {
           "path": "src/orders/routes.ts",
-          "start_line": 14,
-          "end_line": 18,
+          "start_line": 20,
+          "end_line": 24,
           "detector": "js@0.5",
-          "content_hash": "sha256:a0d9c02c595fbb2d498c47828f4997c9d601b0e353899e54eb3452f0ee6d1d7e"
-        }
-      ]
-    },
-    {
-      "id": "flow:zpecuxfs7i",
-      "identity": [
-        "flow",
-        "proc:qggsk7p5dd",
-        "proc:dzwfe2zjxf",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:qggsk7p5dd",
-      "target": "proc:dzwfe2zjxf",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls chargeCard",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "src/payments/stripe.ts",
-          "start_line": 5,
-          "end_line": 5,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:b0611038cf69ecbc3ec5ea25d3cea6193f8e4049e5b2752a5c72a64f5f9dec0a",
-          "symbol": "src/payments/stripe.ts::chargeCard"
+          "content_hash": "sha256:0f17f4a7380b276307ee6f67a48767b47f96bfdce32a3b0178022784fb370b89"
         }
       ]
     }
   ],
   "entry_points": [
     {
-      "id": "ep:f23xhsgama",
+      "id": "ep:nkl2hckg2l",
       "identity": [
         "entry_point",
         "http",
         "GET",
         "/orders/{id}",
-        "api"
+        "."
       ],
       "origin": "observed",
-      "process": "proc:wsslgxtmcv",
+      "process": "proc:rmkkl7ablx",
       "protocol": "http",
       "method": "GET",
       "path": "/orders/{id}",
@@ -865,7 +863,7 @@
         "ctl:yghv377ofm"
       ],
       "call_chain": [
-        "proc:wsslgxtmcv",
+        "proc:rmkkl7ablx",
         "proc:vorpqjcpo4"
       ],
       "reaches": [
@@ -883,16 +881,16 @@
       ]
     },
     {
-      "id": "ep:i3qjv43uqt",
+      "id": "ep:opc4gqvkgo",
       "identity": [
         "entry_point",
         "http",
         "POST",
         "/orders",
-        "api"
+        "."
       ],
       "origin": "observed",
-      "process": "proc:qggsk7p5dd",
+      "process": "proc:p4dhdpyzfj",
       "protocol": "http",
       "method": "POST",
       "path": "/orders",
@@ -903,7 +901,7 @@
         "ctl:b4txwgxope"
       ],
       "call_chain": [
-        "proc:qggsk7p5dd",
+        "proc:p4dhdpyzfj",
         "proc:vorpqjcpo4",
         "proc:dzwfe2zjxf"
       ],
@@ -937,7 +935,7 @@
       "name": "CreateOrderRequest.parse",
       "scope": "handler",
       "applies_to": [
-        "ep:i3qjv43uqt"
+        "ep:opc4gqvkgo"
       ],
       "evidence": [
         {
@@ -962,8 +960,8 @@
       "name": "requireJwt",
       "scope": "router",
       "applies_to": [
-        "ep:f23xhsgama",
-        "ep:i3qjv43uqt"
+        "ep:nkl2hckg2l",
+        "ep:opc4gqvkgo"
       ],
       "evidence": [
         {
@@ -988,8 +986,8 @@
       "name": "rateLimit",
       "scope": "router",
       "applies_to": [
-        "ep:f23xhsgama",
-        "ep:i3qjv43uqt"
+        "ep:nkl2hckg2l",
+        "ep:opc4gqvkgo"
       ],
       "evidence": [
         {
@@ -1171,8 +1169,7 @@
         "store:ligqz7jge4"
       ],
       "processed_by": [
-        "proc:dzwfe2zjxf",
-        "proc:qggsk7p5dd",
+        "proc:p4dhdpyzfj",
         "proc:vorpqjcpo4"
       ],
       "evidence": [
@@ -1211,7 +1208,7 @@
       ],
       "processed_by": [
         "proc:dzwfe2zjxf",
-        "proc:qggsk7p5dd",
+        "proc:p4dhdpyzfj",
         "proc:vorpqjcpo4"
       ],
       "evidence": [
@@ -1261,7 +1258,8 @@
           "detector": "js@0.5",
           "content_hash": "sha256:bb4b958d4b59860e65fa9e3d3f696b2bfbf25a9c5a4ecc170117fa69c7f26ca6"
         }
-      ]
+      ],
+      "canonical_class": "third_party_dependency"
     },
     {
       "id": "agent:iz42vhqvjp",
@@ -1290,7 +1288,8 @@
           "detector": "js@0.5",
           "content_hash": "sha256:0f17f4a7380b276307ee6f67a48767b47f96bfdce32a3b0178022784fb370b89"
         }
-      ]
+      ],
+      "canonical_class": "unauthorized_external"
     },
     {
       "id": "agent:owfpatbt35",
@@ -1301,15 +1300,15 @@
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 2 data store(s), holds 1 secret(s) and processes 2 data asset(s)",
       "name": "Insider with access to container: api",
       "access": "insider",
       "location": "bnd:uvq3irjstn",
       "entry": [
         "proc:dzwfe2zjxf",
-        "proc:qggsk7p5dd",
-        "proc:vorpqjcpo4",
-        "proc:wsslgxtmcv"
+        "proc:p4dhdpyzfj",
+        "proc:rmkkl7ablx",
+        "proc:vorpqjcpo4"
       ],
       "passes_controls": [
         "authn",
@@ -1323,7 +1322,10 @@
       ],
       "goals": [
         "read data stores directly",
-        "exfiltrate secrets"
+        "exfiltrate secrets",
+        "read sensitive data it processes",
+        "tamper with the workload's processing",
+        "abuse its outbound access"
       ],
       "evidence": [
         {
@@ -1333,7 +1335,8 @@
           "detector": "config@0.5",
           "content_hash": "sha256:d212c3feb6897bfce4c7b5654f64124e9d1f1e6bb14127122bbe0e578f0a2c6e"
         }
-      ]
+      ],
+      "canonical_class": "authorized_internal"
     },
     {
       "id": "agent:p3ujnftqe3",
@@ -1346,7 +1349,7 @@
       "name": "Rogue merchant operator",
       "access": "insider",
       "entry": [
-        "proc:qggsk7p5dd"
+        "proc:p4dhdpyzfj"
       ],
       "passes_controls": [
         "authn",
@@ -1360,7 +1363,7 @@
           "path": ".code2design/overrides.yaml",
           "start_line": 16,
           "end_line": 16,
-          "detector": "overrides@0.5",
+          "detector": "overrides@0.6",
           "content_hash": "sha256:fcab30841fafaf3def40812a5772f3869a0b2a2d45e6d4edf4539509e0884bda"
         }
       ]
@@ -1395,7 +1398,8 @@
           "detector": "js@0.5",
           "content_hash": "sha256:0f17f4a7380b276307ee6f67a48767b47f96bfdce32a3b0178022784fb370b89"
         }
-      ]
+      ],
+      "canonical_class": "authorized_external"
     }
   ],
   "gaps": [
@@ -1425,6 +1429,7 @@
     {
       "kind": "override_target_missing",
       "path": ".code2design/overrides.yaml",
+      "line": 4,
       "detail": "set_attribute override targets 'service -> Postgres: orders' which does not exist in the model"
     }
   ]

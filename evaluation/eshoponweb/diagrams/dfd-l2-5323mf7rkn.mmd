@@ -1,0 +1,43 @@
+%% L2 - Infrastructure
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_lr4tcacvvd["container: eshopwebmvc"]
+    proc_ry42e3kdkg(["eshopwebmvc (+44)"])
+  end
+  subgraph bnd_wewlnfj6py["container: eshoppublicapi"]
+    proc_us7c35x5j6(["eshoppublicapi (+15)"])
+  end
+  subgraph bnd_rfirrtwvda["repository: eshoponweb"]
+    proc_kv6p662ydx(["IdentityTokenClaimService"])
+    proc_qmad7n5535(["CatalogContextSeed"])
+    proc_ulkxssl7ys(["AppIdentityDbContextSeed"])
+  end
+  subgraph bnd_agjyyz7jmo["container: sqlserver"]
+    store_fwdgr4gezx[("SQL Server: CatalogType")]
+    store_ghai53qfrs[("SQL Server: CatalogItem")]
+    store_hbntbeoonr[("SQL Server: AspNetUsers")]
+    store_s7pw5swiz2[("SQL Server: CatalogBrand")]
+  end
+  proc_qmad7n5535 -->|"⟨TLS? auth:?⟩ sql"| store_fwdgr4gezx
+  proc_qmad7n5535 -->|"⟨TLS? auth:?⟩ sql: SQL Server: CatalogItem record (financial)"| store_ghai53qfrs
+  proc_qmad7n5535 -->|"⟨TLS? auth:?⟩ sql"| store_s7pw5swiz2
+  proc_ry42e3kdkg -->|"call"| proc_kv6p662ydx
+  proc_ulkxssl7ys -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| store_hbntbeoonr
+  proc_us7c35x5j6 -->|"call"| proc_kv6p662ydx
+  store_fwdgr4gezx -->|"⟨TLS? auth:?⟩ sql"| proc_qmad7n5535
+  store_ghai53qfrs -->|"⟨TLS? auth:?⟩ sql: SQL Server: CatalogItem record (financial)"| proc_qmad7n5535
+  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_kv6p662ydx
+  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_ulkxssl7ys
+  store_s7pw5swiz2 -->|"⟨TLS? auth:?⟩ sql"| proc_qmad7n5535
+  style bnd_lr4tcacvvd stroke-dasharray: 8 4,fill:none
+  style bnd_wewlnfj6py stroke-dasharray: 8 4,fill:none
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  style bnd_agjyyz7jmo stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

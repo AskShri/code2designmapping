@@ -1,0 +1,22 @@
+%% Control flow: DELETE /api/articles/{slug}/favorite
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_rf7yoqwjdl as AuthMiddleware
+  participant proc_5xp3ydrnbb as DELETE /api/articles/{slug}/favorite handler
+  participant proc_7vcvcbilz6 as article.service
+  participant store_ta2srbelhd as MySQL - article
+  participant store_mftq653qte as MySQL - user
+  ext_sga4qktkap->>ctl_rf7yoqwjdl: DELETE /api/articles/{slug}/favorite (authn)
+  opt authn fails
+    ctl_rf7yoqwjdl-->>ext_sga4qktkap: rejected
+  end
+  ctl_rf7yoqwjdl->>proc_5xp3ydrnbb: dispatch
+  proc_5xp3ydrnbb->>proc_7vcvcbilz6: call
+  proc_7vcvcbilz6->>store_ta2srbelhd: read
+  store_ta2srbelhd-->>proc_7vcvcbilz6: sql
+  proc_7vcvcbilz6->>store_mftq653qte: read
+  store_mftq653qte-->>proc_7vcvcbilz6: sql - MySQL - user record (credential,pii)
+  proc_7vcvcbilz6->>store_ta2srbelhd: sql
+  proc_7vcvcbilz6->>store_mftq653qte: sql - MySQL - user record (credential,pii)
+  proc_5xp3ydrnbb-->>ext_sga4qktkap: response

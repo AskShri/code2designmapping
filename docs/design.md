@@ -1,6 +1,6 @@
 # code2design: Design Document
 
-**Status:** v0.5. Design plus a working prototype (`code2design/`) evaluated on 23 sample applications with ground-truth precision/recall on ten (`evaluation.md`). Section 3.4 states what is implemented; `review-findings.md` records the independent review of v0.4 and its resolution.
+**Status:** v0.6. Design plus a working prototype (`code2design/`) evaluated on 23 sample applications with ground-truth precision/recall on ten (`evaluation.md`). Section 3.4 states what is implemented; `review-findings.md` records four review rounds and their resolution; `threat-modeling-alignment.md` maps the outputs to the Black Duck approach.
 **Scope:** A tool that takes a repository snapshot or a pull request and produces a design view of the system: a leveled data flow diagram (DFD), per-entry-point control flows, and a machine-readable element inventory suitable for threat modeling.
 
 ---
@@ -111,7 +111,7 @@ IDs survive refactors that move files only when the identity tuple is unchanged;
 
 ---
 
-## 3.4 What the prototype implements (v0.5)
+## 3.4 What the prototype implements (v0.6)
 
 | Stage | Implemented | Not yet |
 |---|---|---|

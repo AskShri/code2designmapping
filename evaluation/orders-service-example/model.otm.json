@@ -11,11 +11,31 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "orders-service-example"
+        "url": "https://github.com/AskShri/code2designmapping"
       }
     }
   ],
   "trustZones": [
+    {
+      "id": "bnd:62k6ejkhnu",
+      "name": "Internet",
+      "type": "internet",
+      "risk": {
+        "trustRating": 1
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:62k6ejkhnu-code",
+          "file": "src/orders/routes.ts",
+          "line": 14
+        }
+      ],
+      "attributes": {
+        "kind": "internet",
+        "origin": "inferred"
+      }
+    },
     {
       "id": "bnd:li56z6okmf",
       "name": "container: db",
@@ -77,14 +97,6 @@
       }
     },
     {
-      "id": "tz-internet",
-      "name": "Internet",
-      "type": "public-cloud",
-      "risk": {
-        "trustRating": 1
-      }
-    },
-    {
       "id": "tz-unplaced",
       "name": "Deployment (no declared boundary)",
       "type": "private-secured",
@@ -95,17 +107,17 @@
   ],
   "components": [
     {
-      "id": "proc:bujr7az4bf",
-      "name": "infra",
+      "id": "proc:6y4pd5lqqk",
+      "name": "payments",
       "type": "service",
       "parent": {
-        "component": "proc:ol3rnr6ov3"
+        "component": "proc:x2wt4ta5i7"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:bujr7az4bf-code",
-          "file": "src/infra/auth.ts",
+          "id": "proc:6y4pd5lqqk-code",
+          "file": "src/payments/stripe.ts",
           "line": 1
         }
       ],
@@ -115,7 +127,31 @@
         "origin:observed"
       ],
       "attributes": {
-        "module": "src/infra"
+        "module": "src/payments"
+      }
+    },
+    {
+      "id": "proc:ddn47q4b57",
+      "name": "orders",
+      "type": "service",
+      "parent": {
+        "component": "proc:x2wt4ta5i7"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:ddn47q4b57-code",
+          "file": "src/orders/routes.ts",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:1",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/orders"
       }
     },
     {
@@ -123,7 +159,7 @@
       "name": "stripe",
       "type": "process",
       "parent": {
-        "component": "proc:e2i3iwzq2d"
+        "component": "proc:6y4pd5lqqk"
       },
       "representations": [
         {
@@ -144,24 +180,23 @@
       "assets": {
         "processed": [
           "asset:3jy2pc5xds",
-          "asset:jz4nahgsoa",
           "asset:q5ifntstez"
         ],
         "stored": []
       }
     },
     {
-      "id": "proc:e2i3iwzq2d",
-      "name": "payments",
+      "id": "proc:itlotfh7xb",
+      "name": "infra",
       "type": "service",
       "parent": {
-        "component": "proc:ol3rnr6ov3"
+        "component": "proc:x2wt4ta5i7"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:e2i3iwzq2d-code",
-          "file": "src/payments/stripe.ts",
+          "id": "proc:itlotfh7xb-code",
+          "file": "src/infra/auth.ts",
           "line": 1
         }
       ],
@@ -171,73 +206,56 @@
         "origin:observed"
       ],
       "attributes": {
-        "module": "src/payments"
+        "module": "src/infra"
       }
     },
     {
-      "id": "proc:okfd4mheog",
-      "name": "orders",
-      "type": "service",
-      "parent": {
-        "component": "proc:ol3rnr6ov3"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:okfd4mheog-code",
-          "file": "src/orders/routes.ts",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:1",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "src/orders"
-      }
-    },
-    {
-      "id": "proc:ol3rnr6ov3",
-      "name": "orders-service-example",
-      "type": "service",
-      "parent": {
-        "trustZone": "bnd:uvq3irjstn"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:ol3rnr6ov3-code",
-          "file": "package.json",
-          "line": 2
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:0",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "."
-      }
-    },
-    {
-      "id": "proc:qggsk7p5dd",
+      "id": "proc:p4dhdpyzfj",
       "name": "POST /orders handler",
       "type": "process",
       "parent": {
-        "component": "proc:okfd4mheog"
+        "component": "proc:ddn47q4b57"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:qggsk7p5dd-code",
+          "id": "proc:p4dhdpyzfj-code",
           "file": "src/orders/routes.ts",
           "line": 14
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:p4dhdpyzfj:D",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:yghv377ofm",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:proc:p4dhdpyzfj:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:xcuk7lvgwy",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:proc:p4dhdpyzfj:T",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:b4txwgxope",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
@@ -254,16 +272,16 @@
       }
     },
     {
-      "id": "proc:uas5y76mto",
+      "id": "proc:qfrmhnntgt",
       "name": "api",
       "type": "service",
       "parent": {
-        "component": "proc:ol3rnr6ov3"
+        "component": "proc:x2wt4ta5i7"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:uas5y76mto-code",
+          "id": "proc:qfrmhnntgt-code",
           "file": "src/index.ts",
           "line": 1
         }
@@ -278,11 +296,56 @@
       }
     },
     {
+      "id": "proc:rmkkl7ablx",
+      "name": "GET /orders/{id} handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:ddn47q4b57"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:rmkkl7ablx-code",
+          "file": "src/orders/routes.ts",
+          "line": 20
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:rmkkl7ablx:D",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:yghv377ofm",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:proc:rmkkl7ablx:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:xcuk7lvgwy",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/orders/routes.ts"
+      }
+    },
+    {
       "id": "proc:vorpqjcpo4",
       "name": "service",
       "type": "process",
       "parent": {
-        "component": "proc:okfd4mheog"
+        "component": "proc:ddn47q4b57"
       },
       "representations": [
         {
@@ -309,27 +372,27 @@
       }
     },
     {
-      "id": "proc:wsslgxtmcv",
-      "name": "GET /orders/{id} handler",
-      "type": "process",
+      "id": "proc:x2wt4ta5i7",
+      "name": "orders-service-example",
+      "type": "service",
       "parent": {
-        "component": "proc:okfd4mheog"
+        "trustZone": "bnd:uvq3irjstn"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:wsslgxtmcv-code",
-          "file": "src/orders/routes.ts",
-          "line": 20
+          "id": "proc:x2wt4ta5i7-code",
+          "file": "package.json",
+          "line": 2
         }
       ],
       "threats": [],
       "tags": [
-        "level:2",
+        "level:0",
         "origin:observed"
       ],
       "attributes": {
-        "module": "src/orders/routes.ts"
+        "module": "."
       }
     },
     {
@@ -337,7 +400,7 @@
       "name": "HTTP client",
       "type": "external-entity",
       "parent": {
-        "trustZone": "tz-internet"
+        "trustZone": "bnd:62k6ejkhnu"
       },
       "representations": [
         {
@@ -359,7 +422,7 @@
       "name": "Stripe Payments API",
       "type": "external-entity",
       "parent": {
-        "trustZone": "tz-internet"
+        "trustZone": "bnd:62k6ejkhnu"
       },
       "representations": [
         {
@@ -464,11 +527,67 @@
         "data:financial",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
         "evidence": "src/orders/service.ts:17"
+      }
+    },
+    {
+      "id": "flow:37hkybjygn",
+      "name": "POST /orders",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:p4dhdpyzfj",
+      "bidirectional": true,
+      "assets": [
+        "asset:jz4nahgsoa",
+        "asset:q5ifntstez"
+      ],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:financial",
+        "data:pii"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:37hkybjygn:D",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:yghv377ofm",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:flow:37hkybjygn:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:xcuk7lvgwy",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:flow:37hkybjygn:T",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:b4txwgxope",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "token",
+        "encryption": "unknown",
+        "controls": "requireJwt, rateLimit, CreateOrderRequest.parse",
+        "evidence": "src/orders/routes.ts:14"
       }
     },
     {
@@ -478,56 +597,19 @@
       "destination": "ext:slqdx4hifp",
       "bidirectional": true,
       "assets": [
-        "asset:jz4nahgsoa",
         "asset:q5ifntstez"
       ],
       "tags": [
         "protocol:https",
         "origin:observed",
-        "data:financial",
-        "data:pii"
+        "data:financial"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "credentials",
         "encryption": "tls",
         "controls": "",
         "evidence": "src/payments/stripe.ts:6"
-      }
-    },
-    {
-      "id": "flow:bj3nzymxcw",
-      "name": "calls getOrder",
-      "source": "proc:wsslgxtmcv",
-      "destination": "proc:vorpqjcpo4",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:in_process",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "none",
-        "controls": "",
-        "evidence": "src/orders/service.ts:21"
-      }
-    },
-    {
-      "id": "flow:dzgqdi42xp",
-      "name": "GET /orders/{id}",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:wsslgxtmcv",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "token",
-        "encryption": "unknown",
-        "controls": "requireJwt, rateLimit",
-        "evidence": "src/orders/routes.ts:20"
       }
     },
     {
@@ -541,6 +623,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -564,6 +647,7 @@
         "data:financial",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -572,9 +656,9 @@
       }
     },
     {
-      "id": "flow:mlld57wy4q",
+      "id": "flow:of6r4bkt7z",
       "name": "calls createOrder",
-      "source": "proc:qggsk7p5dd",
+      "source": "proc:p4dhdpyzfj",
       "destination": "proc:vorpqjcpo4",
       "bidirectional": true,
       "assets": [],
@@ -582,6 +666,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -605,11 +690,31 @@
         "data:financial",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
         "evidence": "src/orders/service.ts:13"
+      }
+    },
+    {
+      "id": "flow:qakjdpjev5",
+      "name": "calls getOrder",
+      "source": "proc:rmkkl7ablx",
+      "destination": "proc:vorpqjcpo4",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:in_process",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "src/orders/service.ts:21"
       }
     },
     {
@@ -628,6 +733,7 @@
         "data:financial",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -636,44 +742,43 @@
       }
     },
     {
-      "id": "flow:xrzzeyrwfa",
-      "name": "POST /orders",
+      "id": "flow:y4xwgo3oxq",
+      "name": "GET /orders/{id}",
       "source": "ext:sga4qktkap",
-      "destination": "proc:qggsk7p5dd",
+      "destination": "proc:rmkkl7ablx",
       "bidirectional": true,
-      "assets": [
-        "asset:jz4nahgsoa",
-        "asset:q5ifntstez"
-      ],
+      "assets": [],
       "tags": [
         "protocol:http",
-        "origin:observed",
-        "data:financial",
-        "data:pii"
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:y4xwgo3oxq:D",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:yghv377ofm",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:flow:y4xwgo3oxq:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:xcuk7lvgwy",
+              "state": "implemented"
+            }
+          ]
+        }
       ],
       "attributes": {
         "authentication": "token",
         "encryption": "unknown",
-        "controls": "requireJwt, rateLimit, CreateOrderRequest.parse",
-        "evidence": "src/orders/routes.ts:14"
-      }
-    },
-    {
-      "id": "flow:zpecuxfs7i",
-      "name": "calls chargeCard",
-      "source": "proc:qggsk7p5dd",
-      "destination": "proc:dzwfe2zjxf",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:in_process",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "none",
-        "controls": "",
-        "evidence": "src/payments/stripe.ts:5"
+        "controls": "requireJwt, rateLimit",
+        "evidence": "src/orders/routes.ts:20"
       }
     }
   ],
@@ -745,7 +850,218 @@
       }
     }
   ],
-  "threats": [],
+  "threats": [
+    {
+      "id": "stride:proc:p4dhdpyzfj:D",
+      "name": "Denial of Service of POST /orders handler",
+      "description": "STRIDE category Denial of Service on this element, addressed by the controls detected on it",
+      "categories": [
+        "Denial of Service"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:p4dhdpyzfj:S",
+      "name": "Spoofing of POST /orders handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:p4dhdpyzfj:T",
+      "name": "Tampering of POST /orders handler",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:rmkkl7ablx:D",
+      "name": "Denial of Service of GET /orders/{id} handler",
+      "description": "STRIDE category Denial of Service on this element, addressed by the controls detected on it",
+      "categories": [
+        "Denial of Service"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:rmkkl7ablx:S",
+      "name": "Spoofing of GET /orders/{id} handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:37hkybjygn:D",
+      "name": "Denial of Service of POST /orders",
+      "description": "STRIDE category Denial of Service on this element, addressed by the controls detected on it",
+      "categories": [
+        "Denial of Service"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:37hkybjygn:S",
+      "name": "Spoofing of POST /orders",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:37hkybjygn:T",
+      "name": "Tampering of POST /orders",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:y4xwgo3oxq:D",
+      "name": "Denial of Service of GET /orders/{id}",
+      "description": "STRIDE category Denial of Service on this element, addressed by the controls detected on it",
+      "categories": [
+        "Denial of Service"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:y4xwgo3oxq:S",
+      "name": "Spoofing of GET /orders/{id}",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    }
+  ],
   "mitigations": [
     {
       "id": "ctl:b4txwgxope",

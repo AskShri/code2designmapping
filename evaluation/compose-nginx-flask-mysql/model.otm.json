@@ -11,11 +11,71 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "compose-nginx-flask-mysql"
+        "url": "https://github.com/docker/awesome-compose"
       }
     }
   ],
   "trustZones": [
+    {
+      "id": "bnd:62k6ejkhnu",
+      "name": "Internet",
+      "type": "internet",
+      "risk": {
+        "trustRating": 1
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:62k6ejkhnu-code",
+          "file": "backend/hello.py",
+          "line": 36
+        }
+      ],
+      "attributes": {
+        "kind": "internet",
+        "origin": "inferred"
+      }
+    },
+    {
+      "id": "bnd:c4gzvnzigs",
+      "name": "network: backnet",
+      "type": "private-secured",
+      "risk": {
+        "trustRating": 60
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:c4gzvnzigs-code",
+          "file": "compose.yaml",
+          "line": 61
+        }
+      ],
+      "attributes": {
+        "kind": "network_segment",
+        "origin": "observed"
+      }
+    },
+    {
+      "id": "bnd:g7c62il2ut",
+      "name": "network: frontnet",
+      "type": "private-secured",
+      "risk": {
+        "trustRating": 60
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:g7c62il2ut-code",
+          "file": "compose.yaml",
+          "line": 62
+        }
+      ],
+      "attributes": {
+        "kind": "network_segment",
+        "origin": "observed"
+      }
+    },
     {
       "id": "bnd:j3ktzp2k6o",
       "name": "container: backend",
@@ -54,10 +114,13 @@
       "attributes": {
         "kind": "container",
         "origin": "observed"
+      },
+      "parent": {
+        "trustZone": "bnd:c4gzvnzigs"
       }
     },
     {
-      "id": "bnd:qtc6farbow",
+      "id": "bnd:rfirrtwvda",
       "name": "repository: compose-nginx-flask-mysql",
       "type": "private-secured",
       "risk": {
@@ -66,7 +129,7 @@
       "representations": [
         {
           "representation": "code",
-          "id": "bnd:qtc6farbow-code",
+          "id": "bnd:rfirrtwvda-code",
           "file": ".",
           "line": 1
         }
@@ -74,14 +137,6 @@
       "attributes": {
         "kind": "repository",
         "origin": "inferred"
-      }
-    },
-    {
-      "id": "tz-internet",
-      "name": "Internet",
-      "type": "public-cloud",
-      "risk": {
-        "trustRating": 1
       }
     },
     {
@@ -95,46 +150,16 @@
   ],
   "components": [
     {
-      "id": "proc:jh7cg767gk",
-      "name": "compose-nginx-flask-mysql",
-      "type": "service",
-      "parent": {
-        "trustZone": "bnd:qtc6farbow"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:jh7cg767gk-code",
-          "file": ".",
-          "line": 1
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:ahcgvkrbcl",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:0",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "."
-      }
-    },
-    {
-      "id": "proc:nmmdbtjh6y",
+      "id": "proc:mkjr3pfrsr",
       "name": "backend",
       "type": "service",
       "parent": {
-        "trustZone": "bnd:j3ktzp2k6o"
+        "trustZone": "bnd:g7c62il2ut"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:nmmdbtjh6y-code",
+          "id": "proc:mkjr3pfrsr-code",
           "file": "backend/hello.py",
           "line": 1
         }
@@ -153,7 +178,7 @@
       "name": "hello",
       "type": "process",
       "parent": {
-        "component": "proc:nmmdbtjh6y"
+        "component": "proc:mkjr3pfrsr"
       },
       "representations": [
         {
@@ -173,16 +198,16 @@
       }
     },
     {
-      "id": "proc:tpyw7yqypy",
+      "id": "proc:wlu5zcslsh",
       "name": "GET / handler",
       "type": "process",
       "parent": {
-        "component": "proc:nmmdbtjh6y"
+        "component": "proc:mkjr3pfrsr"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:tpyw7yqypy-code",
+          "id": "proc:wlu5zcslsh-code",
           "file": "backend/hello.py",
           "line": 36
         }
@@ -203,11 +228,41 @@
       }
     },
     {
+      "id": "proc:x2wt4ta5i7",
+      "name": "compose-nginx-flask-mysql",
+      "type": "service",
+      "parent": {
+        "trustZone": "bnd:rfirrtwvda"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:x2wt4ta5i7-code",
+          "file": ".",
+          "line": 1
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:ahcgvkrbcl",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:0",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "."
+      }
+    },
+    {
       "id": "ext:sga4qktkap",
       "name": "HTTP client",
       "type": "external-entity",
       "parent": {
-        "trustZone": "tz-internet"
+        "trustZone": "bnd:62k6ejkhnu"
       },
       "representations": [
         {
@@ -266,6 +321,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -274,16 +330,17 @@
       }
     },
     {
-      "id": "flow:nfeelwxs67",
+      "id": "flow:7rlcxfgxv6",
       "name": "GET /",
       "source": "ext:sga4qktkap",
-      "destination": "proc:tpyw7yqypy",
+      "destination": "proc:wlu5zcslsh",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
@@ -302,11 +359,31 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
         "evidence": "backend/hello.py:20"
+      }
+    },
+    {
+      "id": "flow:x5di22vj64",
+      "name": "calls DBManager.populate_db",
+      "source": "proc:wlu5zcslsh",
+      "destination": "proc:phmdwn56ah",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:in_process",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "backend/hello.py:19"
       }
     }
   ],
@@ -317,6 +394,7 @@
       "name": "MYSQL_ROOT_PASSWORD_FILE set in compose service 'db'",
       "description": "Hard-coded or committed credentials",
       "categories": [
+        "Spoofing",
         "Information Disclosure",
         "Elevation of Privilege"
       ],
@@ -333,7 +411,8 @@
         "kind:plaintext_credentials"
       ],
       "attributes": {
-        "evidence": "compose.yaml:22"
+        "evidence": "compose.yaml:22",
+        "likelihoodRated": false
       }
     },
     {
@@ -357,7 +436,8 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "backend/hello.py:36"
+        "evidence": "backend/hello.py:36",
+        "likelihoodRated": false
       }
     }
   ],

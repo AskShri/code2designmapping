@@ -1,46 +1,50 @@
-%% L1 - flask-microblog
+%% L1 component view - flask-microblog
 flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_ycbot7mf4h["container: app"]
-    proc_3ic6ctnlx6(["auth (+6)"])
-    proc_5f4hgke67p(["app (+30)"])
+    proc_ksolnyteft(["auth (+6)"])
+    proc_qfrmhnntgt(["app (+30)"])
   end
   ext_77pfc4anjp["api.cognitive.microsofttranslator.com"]
   ext_l2biskukaq["SMTP mail relay"]
   ext_sga4qktkap["HTTP client"]
-  store_5tztetcxc7[("Postgres: Task")]
+  store_5tztetcxc7[("Postgres: task")]
   store_ctwgzvsuvh[("Postgres (table unresolved)")]
-  store_ec5chz4iwz[("Postgres: Post")]
+  store_ec5chz4iwz[("Postgres: post")]
   store_fngxh5bbyu[("Redis: rq:*")]
   store_i7jsjm575z[("Elasticsearch")]
-  store_kuwedioo2t[("Postgres: Notification")]
-  store_tvae56uepz[("Postgres: User")]
-  store_ywqpbbusfu[("Postgres: Message")]
-  ext_sga4qktkap -->|"http<br/>http: RegistrationForm (credential,pii)<br/>http: ResetPasswordForm (credential)<br/>..."| proc_3ic6ctnlx6
-  ext_sga4qktkap -->|"http<br/>http: EditProfileForm (pii)<br/>http: EmptyForm<br/>..."| proc_5f4hgke67p
-  proc_3ic6ctnlx6 -->|"in_process"| proc_5f4hgke67p
-  proc_3ic6ctnlx6 -->|"sql: from RegistrationForm (credential,pii)"| store_tvae56uepz
-  proc_5f4hgke67p -->|"https"| ext_77pfc4anjp
-  proc_5f4hgke67p -->|"smtp<br/>smtp: from ResetPasswordRequestForm (pii)"| ext_l2biskukaq
-  proc_5f4hgke67p -->|"sql"| store_5tztetcxc7
-  proc_5f4hgke67p -->|"sql"| store_ctwgzvsuvh
-  proc_5f4hgke67p -->|"sql"| store_ec5chz4iwz
-  proc_5f4hgke67p -->|"redis"| store_fngxh5bbyu
-  proc_5f4hgke67p -->|"https"| store_i7jsjm575z
-  proc_5f4hgke67p -->|"sql"| store_kuwedioo2t
-  proc_5f4hgke67p -->|"sql: Postgres: User record (credential,pii)"| store_tvae56uepz
-  proc_5f4hgke67p -->|"sql"| store_ywqpbbusfu
-  store_5tztetcxc7 -->|"sql"| proc_5f4hgke67p
-  store_ctwgzvsuvh -->|"sql"| proc_5f4hgke67p
-  store_ec5chz4iwz -->|"sql"| proc_5f4hgke67p
-  store_i7jsjm575z -->|"https"| proc_5f4hgke67p
-  store_kuwedioo2t -->|"sql"| proc_5f4hgke67p
-  store_tvae56uepz -->|"sql: Postgres: User record (credential,pii)"| proc_3ic6ctnlx6
-  store_tvae56uepz -->|"sql: Postgres: User record (credential,pii)"| proc_5f4hgke67p
-  store_ywqpbbusfu -->|"sql"| proc_5f4hgke67p
+  store_kuwedioo2t[("Postgres: notification")]
+  store_tvae56uepz[("Postgres: user")]
+  store_ywqpbbusfu[("Postgres: message")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: RegistrationForm (credential,pii)<br/>http: ResetPasswordForm (credential)<br/>..."| proc_ksolnyteft
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: EditProfileForm (pii)<br/>http: EmptyForm<br/>..."| proc_qfrmhnntgt
+  proc_ksolnyteft -->|"call"| proc_qfrmhnntgt
+  proc_ksolnyteft -->|"⟨TLS? auth:?⟩ sql: from RegistrationForm (credential,pii)"| store_tvae56uepz
+  proc_qfrmhnntgt -->|"⟨TLS auth:?⟩ https"| ext_77pfc4anjp
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ smtp<br/>smtp: from ResetPasswordRequestForm (pii)"| ext_l2biskukaq
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_5tztetcxc7
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_ctwgzvsuvh
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_ec5chz4iwz
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ redis"| store_fngxh5bbyu
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ https"| store_i7jsjm575z
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_kuwedioo2t
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| store_tvae56uepz
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_ywqpbbusfu
+  store_5tztetcxc7 -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
+  store_ctwgzvsuvh -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
+  store_ec5chz4iwz -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
+  store_i7jsjm575z -->|"⟨TLS? auth:?⟩ https"| proc_qfrmhnntgt
+  store_kuwedioo2t -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_ksolnyteft
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_qfrmhnntgt
+  store_ywqpbbusfu -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
   style bnd_ycbot7mf4h stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])
     lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
   end
   style legend stroke-dasharray: 8 4,fill:none

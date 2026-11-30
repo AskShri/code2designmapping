@@ -1,39 +1,111 @@
 [
   {
     "severity": "warning",
-    "rule": "unauthenticated-crossing",
-    "id": "flow:24ncpwxxuz",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /api/v1/users/signup handler"
+    "rule": "asset-without-control",
+    "id": "asset:dhuc3u3dau",
+    "message": "Anonymous HTTP caller reaches Functions guarded by get_current_active_superuser in backend with no control that stops it (row trace:myztijz2ae)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:dhuc3u3dau",
+    "message": "Authenticated HTTP caller reaches Functions guarded by get_current_active_superuser in backend with no control that stops it (row trace:dsdga6eh6f)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:erqwkmdfbm",
+    "message": "Insider with access to container: playwright reaches Secret FIRST_SUPERUSER_PASSWORD with no control that stops it (row trace:yew3asydi4)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:jz4nahgsoa",
+    "message": "Anonymous HTTP caller reaches Personal data (PII) with no control that stops it (row trace:juvqrkzocp)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:jz4nahgsoa",
+    "message": "Authenticated HTTP caller reaches Personal data (PII) with no control that stops it (row trace:tmmg2jtr3b)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:jz4nahgsoa",
+    "message": "Insider with access to container: backend reaches Personal data (PII) with no control that stops it (row trace:m3o5t5i3or)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:lfkdrxj2a2",
+    "message": "Anonymous HTTP caller reaches User credentials with no control that stops it (row trace:qmuqz3mvqz)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:lfkdrxj2a2",
+    "message": "Authenticated HTTP caller reaches User credentials with no control that stops it (row trace:gkomxoc5gi)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:lfkdrxj2a2",
+    "message": "Insider with access to container: backend reaches User credentials with no control that stops it (row trace:wegyo5itrw)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:n5dy22ioah",
+    "message": "Insider with access to container: playwright reaches Secret SENTRY_DSN with no control that stops it (row trace:mc6jr7653p)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:nmrovxfrbo",
+    "message": "Insider with access to container: playwright reaches Secret SMTP_PASSWORD with no control that stops it (row trace:k5je2cp2qh)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:wdyjrkas36",
+    "message": "Insider with access to container: playwright reaches Secret SECRET_KEY with no control that stops it (row trace:vn7tit7shj)"
   },
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
-    "id": "flow:5z6svpow62",
+    "id": "flow:4jfly77xzr",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /api/v1/private/users handler"
   },
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
-    "id": "flow:d3mwvmqkl5",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /api/v1/reset-password handler"
+    "id": "flow:lgm7v4lbya",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api/v1/utils/health-check handler"
   },
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
-    "id": "flow:mzgx6zmd2d",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /api/v1/password-recovery/{email} handler"
-  },
-  {
-    "severity": "warning",
-    "rule": "unauthenticated-crossing",
-    "id": "flow:voc5pf6nfa",
+    "id": "flow:mzqzjbpk6n",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /api/v1/login/access-token handler"
   },
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
-    "id": "flow:zwna2vuz3i",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api/v1/utils/health-check handler"
+    "id": "flow:tlupci6sqm",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /api/v1/users/signup handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:urixnagoqg",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /api/v1/reset-password handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:ytm6n4xjjk",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /api/v1/password-recovery/{email} handler"
   },
   {
     "severity": "warning",
@@ -62,7 +134,7 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:lges2qcizj",
+    "id": "proc:gnrrn5hsfl",
     "message": "process GET /api/v1/utils/health-check handler has only inputs; a detector may be missing"
   },
   {
@@ -80,20 +152,8 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:2lsina6wjo",
-    "message": "PUT /api/v1/items/{id} handler -> Postgres: item: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:4ttoug4m3y",
-    "message": "Postgres: user -> GET /api/v1/users/{user_id} handler: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:7iftbzhlfx",
-    "message": "PATCH /api/v1/users/me handler -> Postgres: user: authentication=unknown, encryption=unknown"
+    "id": "flow:7khxbiokg2",
+    "message": "PATCH /api/v1/users/me/password handler -> Postgres: user: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -104,74 +164,68 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:ccrin36jin",
-    "message": "Postgres: user -> PATCH /api/v1/users/{user_id} handler: authentication=unknown, encryption=unknown"
+    "id": "flow:a72yzueqjj",
+    "message": "Postgres: user -> GET /api/v1/users/{user_id} handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:dl7wiccko5",
+    "id": "flow:bqppszs4vv",
     "message": "Postgres: item -> GET /api/v1/items/{id} handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:ee5kowermg",
-    "message": "DELETE /api/v1/users/me handler -> Postgres: user: authentication=unknown, encryption=unknown"
+    "id": "flow:em6lmfmaxe",
+    "message": "POST /api/v1/private/users handler -> Postgres: user: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:eyh757lxb2",
+    "id": "flow:ezso7kn25y",
+    "message": "Postgres: user -> PATCH /api/v1/users/{user_id} handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:hwjbqogynu",
     "message": "Postgres: item -> GET /api/v1/items handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:fs6doa27t5",
-    "message": "Postgres: user -> DELETE /api/v1/users/{user_id} handler: authentication=unknown, encryption=unknown"
+    "id": "flow:juhecxhoi4",
+    "message": "DELETE /api/v1/items/{id} handler -> Postgres: item: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:gqturi5sem",
-    "message": "DELETE /api/v1/users/{user_id} handler -> Postgres: item: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:j6hkklfy2m",
-    "message": "DELETE /api/v1/users/{user_id} handler -> Postgres: user: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:jjdmgxh45i",
+    "id": "flow:lvaxhomaff",
     "message": "Postgres: item -> DELETE /api/v1/items/{id} handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:mkmlewl4vy",
-    "message": "PATCH /api/v1/users/me/password handler -> Postgres: user: authentication=unknown, encryption=unknown"
+    "id": "flow:o5e2f6bnm3",
+    "message": "playwright -> backend: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:oxy7jwgp57",
+    "message": "POST /api/v1/items handler -> Postgres: item: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:pqvsgtpyjt",
+    "message": "DELETE /api/v1/users/{user_id} handler -> Postgres: user: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:qj7otxfx6h",
     "message": "Postgres: user -> crud: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:qndq4zbmqm",
-    "message": "Postgres: user -> GET /api/v1/users handler: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:qrrlvbkgan",
-    "message": "POST /api/v1/items handler -> Postgres: item: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -188,14 +242,32 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:wrkud5itfv",
-    "message": "POST /api/v1/private/users handler -> Postgres: user: authentication=unknown, encryption=unknown"
+    "id": "flow:tnhijej57i",
+    "message": "PUT /api/v1/items/{id} handler -> Postgres: item: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:wybxi67y3p",
-    "message": "DELETE /api/v1/items/{id} handler -> Postgres: item: authentication=unknown, encryption=unknown"
+    "id": "flow:vinkkjykqm",
+    "message": "Postgres: user -> GET /api/v1/users handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:vrorpt6qee",
+    "message": "Postgres: user -> DELETE /api/v1/users/{user_id} handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:vwhxb6hfpx",
+    "message": "DELETE /api/v1/users/{user_id} handler -> Postgres: item: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:wo7nmhr6zk",
+    "message": "Postgres: item -> PUT /api/v1/items/{id} handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -206,13 +278,19 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:zcjmhrvjp2",
-    "message": "Postgres: item -> PUT /api/v1/items/{id} handler: authentication=unknown, encryption=unknown"
+    "id": "flow:yrfqxszrus",
+    "message": "PATCH /api/v1/users/me handler -> Postgres: user: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:zszhvptfco",
     "message": "crud -> Postgres: user: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:zudq5vvkzn",
+    "message": "DELETE /api/v1/users/me handler -> Postgres: user: authentication=unknown, encryption=unknown"
   }
 ]

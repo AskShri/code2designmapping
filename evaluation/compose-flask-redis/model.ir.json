@@ -1,5 +1,5 @@
 {
-  "version": "0.2",
+  "version": "0.3",
   "provenance": {
     "tool_version": "0.5.2",
     "commit": "30f4b7f6a6c3b0c0ecf4d4efb0de203c48d11562",
@@ -22,37 +22,20 @@
       "app.py": "sha256:9c4073df84bb12a1f48bbf76a9f00e21d1ecfb6a3f2e03a2a5e3b18aadd6f4be",
       "compose.yaml": "sha256:e74ce3a1493a0be8f7483acabe0c6902b045db48d2d174b267f2bad0083aa288",
       "requirements.txt": "sha256:824df5f93c5972458475b034860dea893fab1df99efb15fc44a59a664161001e"
-    }
+    },
+    "path_prefix": "flask-redis/",
+    "repository_url": "https://github.com/docker/awesome-compose"
   },
   "processes": [
     {
-      "id": "proc:2avwsfwhz3",
-      "identity": [
-        "process",
-        "L0",
-        "compose-flask-redis"
-      ],
-      "origin": "observed",
-      "name": "compose-flask-redis",
-      "level": 0,
-      "module": ".",
-      "evidence": [
-        {
-          "path": ".",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:1b420f2bb1ec42fcc13ea204a08b08a83d9a382fa2cfa08302c3ac7b46386cd5"
-        }
-      ]
-    },
-    {
-      "id": "proc:bofldjotbk",
+      "id": "proc:6ajr7jpurs",
       "identity": [
         "process",
         "handler",
-        "web",
-        "GET /"
+        ".",
+        "fn",
+        "app.py",
+        "hello"
       ],
       "origin": "observed",
       "name": "GET / handler",
@@ -67,15 +50,14 @@
           "content_hash": "sha256:f9fe549604af4306b1f5fe2d75acfa0bc9a1f372c2011c7e3e71bed9516d1a94"
         }
       ],
-      "parent": "proc:i2fxwodvr3"
+      "parent": "proc:qfrmhnntgt"
     },
     {
-      "id": "proc:i2fxwodvr3",
+      "id": "proc:qfrmhnntgt",
       "identity": [
         "process",
         "L1",
-        ".",
-        "web"
+        "."
       ],
       "origin": "observed",
       "name": "web",
@@ -90,7 +72,27 @@
           "content_hash": "sha256:9f925aab96267e07ca503b9da858ca38ccdc5b69bf7a1545bf166b7cf3ebd2c5"
         }
       ],
-      "parent": "proc:2avwsfwhz3"
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "compose-flask-redis",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
     }
   ],
   "entities": [
@@ -148,6 +150,31 @@
   ],
   "boundaries": [
     {
+      "id": "bnd:62k6ejkhnu",
+      "identity": [
+        "boundary",
+        "internet",
+        "inbound"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "1 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
+      "name": "Internet",
+      "kind": "internet",
+      "contains": [
+        "ext:sga4qktkap"
+      ],
+      "evidence": [
+        {
+          "path": "app.py",
+          "start_line": 7,
+          "end_line": 8,
+          "detector": "py@0.5",
+          "content_hash": "sha256:f9fe549604af4306b1f5fe2d75acfa0bc9a1f372c2011c7e3e71bed9516d1a94"
+        }
+      ]
+    },
+    {
       "id": "bnd:u5rsisolmh",
       "identity": [
         "boundary",
@@ -158,9 +185,9 @@
       "name": "container: web",
       "kind": "container",
       "contains": [
-        "proc:2avwsfwhz3",
-        "proc:bofldjotbk",
-        "proc:i2fxwodvr3"
+        "proc:6ajr7jpurs",
+        "proc:qfrmhnntgt",
+        "proc:x2wt4ta5i7"
       ],
       "evidence": [
         {
@@ -175,45 +202,15 @@
   ],
   "flows": [
     {
-      "id": "flow:2n2u3yr2u6",
+      "id": "flow:5p2cmt2m4m",
       "identity": [
         "flow",
-        "store:uvgsvq5qlm",
-        "proc:bofldjotbk",
-        "redis"
-      ],
-      "origin": "observed",
-      "source": "store:uvgsvq5qlm",
-      "target": "proc:bofldjotbk",
-      "protocol": "redis",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "get",
-      "crosses_boundary": [
-        "bnd:u5rsisolmh"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "app.py",
-          "start_line": 10,
-          "end_line": 10,
-          "detector": "py@0.5",
-          "content_hash": "sha256:9a3a8c5b3b13b93bf1a4c70298ab6a1563b744ba78c8ba067033a20c00871803"
-        }
-      ]
-    },
-    {
-      "id": "flow:ifvodaa46v",
-      "identity": [
-        "flow",
-        "proc:bofldjotbk",
+        "proc:6ajr7jpurs",
         "store:uvgsvq5qlm",
         "redis"
       ],
       "origin": "observed",
-      "source": "proc:bofldjotbk",
+      "source": "proc:6ajr7jpurs",
       "target": "store:uvgsvq5qlm",
       "protocol": "redis",
       "direction": "one_way",
@@ -235,22 +232,23 @@
       ]
     },
     {
-      "id": "flow:lszkz4zfv7",
+      "id": "flow:lgzwkja6nd",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:bofldjotbk",
+        "proc:6ajr7jpurs",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:bofldjotbk",
+      "target": "proc:6ajr7jpurs",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "none",
       "encryption": "unknown",
       "purpose": "GET /",
       "crosses_boundary": [
+        "bnd:62k6ejkhnu",
         "bnd:u5rsisolmh"
       ],
       "controls": [],
@@ -263,27 +261,57 @@
           "content_hash": "sha256:f9fe549604af4306b1f5fe2d75acfa0bc9a1f372c2011c7e3e71bed9516d1a94"
         }
       ]
+    },
+    {
+      "id": "flow:wjiv2isgub",
+      "identity": [
+        "flow",
+        "store:uvgsvq5qlm",
+        "proc:6ajr7jpurs",
+        "redis"
+      ],
+      "origin": "observed",
+      "source": "store:uvgsvq5qlm",
+      "target": "proc:6ajr7jpurs",
+      "protocol": "redis",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "get",
+      "crosses_boundary": [
+        "bnd:u5rsisolmh"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app.py",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "py@0.5",
+          "content_hash": "sha256:9a3a8c5b3b13b93bf1a4c70298ab6a1563b744ba78c8ba067033a20c00871803"
+        }
+      ]
     }
   ],
   "entry_points": [
     {
-      "id": "ep:ihu4cujw3c",
+      "id": "ep:jig5kz4ss7",
       "identity": [
         "entry_point",
         "http",
         "GET",
         "/",
-        "web"
+        "."
       ],
       "origin": "observed",
-      "process": "proc:bofldjotbk",
+      "process": "proc:6ajr7jpurs",
       "protocol": "http",
       "method": "GET",
       "path": "/",
       "exposure": "public",
       "controls": [],
       "call_chain": [
-        "proc:bofldjotbk"
+        "proc:6ajr7jpurs"
       ],
       "reaches": [
         "store:uvgsvq5qlm"
@@ -302,11 +330,11 @@
   "controls": [],
   "weaknesses": [
     {
-      "id": "wk:brjex7mmr2",
+      "id": "wk:2wvfx7hm72",
       "identity": [
         "weakness",
         "unauthenticated_entry_point",
-        "ep:ihu4cujw3c"
+        "ep:jig5kz4ss7"
       ],
       "origin": "observed",
       "kind": "unauthenticated_entry_point",
@@ -318,7 +346,7 @@
         "E"
       ],
       "applies_to": [
-        "ep:ihu4cujw3c"
+        "ep:jig5kz4ss7"
       ],
       "evidence": [
         {
@@ -349,7 +377,7 @@
         "E"
       ],
       "applies_to": [
-        "proc:i2fxwodvr3"
+        "proc:qfrmhnntgt"
       ],
       "evidence": [
         {
@@ -374,12 +402,12 @@
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 0 secret(s) and processes 0 data asset(s)",
       "name": "Insider with access to container: web",
       "access": "insider",
       "location": "bnd:u5rsisolmh",
       "entry": [
-        "proc:bofldjotbk"
+        "proc:6ajr7jpurs"
       ],
       "passes_controls": [
         "authn",
@@ -393,7 +421,7 @@
       ],
       "goals": [
         "read data stores directly",
-        "exfiltrate secrets"
+        "tamper with the workload's processing"
       ],
       "evidence": [
         {
@@ -403,7 +431,8 @@
           "detector": "config@0.5",
           "content_hash": "sha256:b6c89748ac042d122e362548aef0dd4dea7e3b69db7d5b850b1e9dc833fdd119"
         }
-      ]
+      ],
+      "canonical_class": "authorized_internal"
     },
     {
       "id": "agent:iz42vhqvjp",
@@ -432,7 +461,8 @@
           "detector": "py@0.5",
           "content_hash": "sha256:f9fe549604af4306b1f5fe2d75acfa0bc9a1f372c2011c7e3e71bed9516d1a94"
         }
-      ]
+      ],
+      "canonical_class": "unauthorized_external"
     }
   ],
   "gaps": [
@@ -444,7 +474,7 @@
     {
       "kind": "unknown_attribute",
       "path": "app.py",
-      "line": 10,
+      "line": 9,
       "detail": "Question: what is the authentication and encryption of the link to Redis?"
     }
   ]

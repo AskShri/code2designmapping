@@ -1,27 +1,31 @@
-%% L1 - node-express-realworld
+%% L1 component view - node-express-realworld
 flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_ycbot7mf4h["container: app"]
-    proc_5f4hgke67p(["app (+1)"])
-    proc_v57rhrngcg(["routes (+23)"])
+    proc_223spq6jdw(["routes (+23)"])
+    proc_qfrmhnntgt(["app (+1)"])
   end
   ext_sga4qktkap["HTTP client"]
   store_rkhg3lsuir[("Postgres: Comment")]
   store_th364fo75v[("Postgres: Tag")]
   store_tvae56uepz[("Postgres: User")]
   store_yhtoa6pgwu[("Postgres: Article")]
-  ext_sga4qktkap -->|"http"| proc_5f4hgke67p
-  ext_sga4qktkap -->|"http<br/>http: request fields"| proc_v57rhrngcg
-  proc_v57rhrngcg -->|"sql"| store_rkhg3lsuir
-  proc_v57rhrngcg -->|"sql: Postgres: User record (credential,pii)"| store_tvae56uepz
-  proc_v57rhrngcg -->|"sql"| store_yhtoa6pgwu
-  store_rkhg3lsuir -->|"sql"| proc_v57rhrngcg
-  store_th364fo75v -->|"sql"| proc_v57rhrngcg
-  store_tvae56uepz -->|"sql: Postgres: User record (credential,pii)"| proc_v57rhrngcg
-  store_yhtoa6pgwu -->|"sql"| proc_v57rhrngcg
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (GET /api/articles/feed)<br/>http: request fields (POST /api/articles)<br/>..."| proc_223spq6jdw
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_qfrmhnntgt
+  proc_223spq6jdw -->|"⟨TLS? auth:?⟩ sql"| store_rkhg3lsuir
+  proc_223spq6jdw -->|"⟨TLS? auth:?⟩ sql: Postgres: User record (credential,pii)"| store_tvae56uepz
+  proc_223spq6jdw -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
+  store_rkhg3lsuir -->|"⟨TLS? auth:?⟩ sql"| proc_223spq6jdw
+  store_th364fo75v -->|"⟨TLS? auth:?⟩ sql"| proc_223spq6jdw
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: User record (credential,pii)"| proc_223spq6jdw
+  store_yhtoa6pgwu -->|"⟨TLS? auth:?⟩ sql"| proc_223spq6jdw
   style bnd_ycbot7mf4h stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])
     lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
   end
   style legend stroke-dasharray: 8 4,fill:none

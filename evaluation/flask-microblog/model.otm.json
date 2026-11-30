@@ -11,7 +11,7 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "flask-microblog"
+        "url": "https://github.com/miguelgrinberg/microblog"
       }
     }
   ],
@@ -39,7 +39,7 @@
     {
       "id": "tz-internet",
       "name": "Internet",
-      "type": "public-cloud",
+      "type": "internet",
       "risk": {
         "trustRating": 1
       }
@@ -55,75 +55,44 @@
   ],
   "components": [
     {
-      "id": "proc:3any4qmbna",
-      "name": "POST /translate handler",
+      "id": "proc:2yz7pc46sn",
+      "name": "GET|POST /auth/reset_password/{token} handler",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:ksolnyteft"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:3any4qmbna-code",
-          "file": "app/main/routes.py",
-          "line": 156
+          "id": "proc:2yz7pc46sn-code",
+          "file": "app/auth/routes.py",
+          "line": 72
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "wk:5alyxy4rdy",
+          "state": "exposed",
+          "mitigations": []
+        },
+        {
+          "threat": "wk:udicoa2ori",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
       ],
       "attributes": {
-        "module": "app/main/routes.py"
-      }
-    },
-    {
-      "id": "proc:3btxxcb5r6",
-      "name": "GET /explore handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:5f4hgke67p"
+        "module": "app/auth/routes.py"
       },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:3btxxcb5r6-code",
-          "file": "app/main/routes.py",
-          "line": 54
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/main/routes.py"
-      }
-    },
-    {
-      "id": "proc:3ic6ctnlx6",
-      "name": "auth",
-      "type": "service",
-      "parent": {
-        "component": "proc:kunndnkw5q"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:3ic6ctnlx6-code",
-          "file": "app/auth/__init__.py",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:1",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/auth"
+      "assets": {
+        "processed": [
+          "asset:lfkdrxj2a2"
+        ],
+        "stored": []
       }
     },
     {
@@ -131,7 +100,7 @@
       "name": "search",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
@@ -151,30 +120,30 @@
       }
     },
     {
-      "id": "proc:5a4eh3dnlg",
-      "name": "GET|POST /auth/reset_password_request handler",
+      "id": "proc:5oyjfjx77e",
+      "name": "GET /export_posts handler",
       "type": "process",
       "parent": {
-        "component": "proc:3ic6ctnlx6"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:5a4eh3dnlg-code",
-          "file": "app/auth/routes.py",
-          "line": 55
+          "id": "proc:5oyjfjx77e-code",
+          "file": "app/main/routes.py",
+          "line": 219
         }
       ],
       "threats": [
         {
-          "threat": "wk:2wp2mtqjyo",
+          "threat": "stride:proc:5oyjfjx77e:S",
           "state": "exposed",
-          "mitigations": []
-        },
-        {
-          "threat": "wk:2xytnmrfrr",
-          "state": "exposed",
-          "mitigations": []
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
         }
       ],
       "tags": [
@@ -182,7 +151,42 @@
         "origin:observed"
       ],
       "attributes": {
-        "module": "app/auth/routes.py"
+        "module": "app/main/routes.py"
+      }
+    },
+    {
+      "id": "proc:5x6wy3uuxe",
+      "name": "POST /follow/{username} handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:qfrmhnntgt"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:5x6wy3uuxe-code",
+          "file": "app/main/routes.py",
+          "line": 114
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:5x6wy3uuxe:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/main/routes.py"
       },
       "assets": {
         "processed": [
@@ -193,54 +197,65 @@
       }
     },
     {
-      "id": "proc:5f4hgke67p",
-      "name": "app",
-      "type": "service",
+      "id": "proc:6solwwug73",
+      "name": "GET /api/users/{id}/following handler",
+      "type": "process",
       "parent": {
-        "component": "proc:kunndnkw5q"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:5f4hgke67p-code",
-          "file": "app/__init__.py",
-          "line": 1
+          "id": "proc:6solwwug73-code",
+          "file": "app/api/users.py",
+          "line": 35
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:6solwwug73:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:f3sntuc3yq",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
-        "level:1",
+        "level:2",
         "origin:observed"
       ],
       "attributes": {
-        "module": "."
+        "module": "app/api/users.py"
       },
       "assets": {
         "processed": [
-          "asset:bjwnry7wuo",
-          "asset:wdyjrkas36"
+          "asset:jz4nahgsoa",
+          "asset:lfkdrxj2a2"
         ],
         "stored": []
       }
     },
     {
-      "id": "proc:62wc6ym3a2",
+      "id": "proc:bg7wrn7bu7",
       "name": "GET /auth/logout handler",
       "type": "process",
       "parent": {
-        "component": "proc:3ic6ctnlx6"
+        "component": "proc:ksolnyteft"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:62wc6ym3a2-code",
+          "id": "proc:bg7wrn7bu7-code",
           "file": "app/auth/routes.py",
           "line": 33
         }
       ],
       "threats": [
         {
-          "threat": "wk:72qhhs2te2",
+          "threat": "wk:n4a55jw2m6",
           "state": "exposed",
           "mitigations": []
         }
@@ -254,21 +269,67 @@
       }
     },
     {
-      "id": "proc:65litz2esg",
-      "name": "POST /api/tokens handler",
+      "id": "proc:bnjvg3dj37",
+      "name": "GET / handler (+1 route)",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:65litz2esg-code",
-          "file": "app/api/tokens.py",
-          "line": 6
+          "id": "proc:bnjvg3dj37-code",
+          "file": "app/main/routes.py",
+          "line": 25
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:bnjvg3dj37:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/main/routes.py"
+      }
+    },
+    {
+      "id": "proc:bxd3yusk4p",
+      "name": "DELETE /api/tokens handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:qfrmhnntgt"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:bxd3yusk4p-code",
+          "file": "app/api/tokens.py",
+          "line": 14
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:bxd3yusk4p:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:zd4p4dv3gh",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
@@ -278,27 +339,38 @@
       }
     },
     {
-      "id": "proc:aoat7oyufl",
-      "name": "errors",
-      "type": "service",
+      "id": "proc:c34pksi7ly",
+      "name": "GET /messages handler",
+      "type": "process",
       "parent": {
-        "component": "proc:kunndnkw5q"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:aoat7oyufl-code",
-          "file": "app/errors/__init__.py",
-          "line": 1
+          "id": "proc:c34pksi7ly-code",
+          "file": "app/main/routes.py",
+          "line": 199
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:c34pksi7ly:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
-        "level:1",
+        "level:2",
         "origin:observed"
       ],
       "attributes": {
-        "module": "app/errors"
+        "module": "app/main/routes.py"
       }
     },
     {
@@ -306,7 +378,7 @@
       "name": "translate",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
@@ -326,11 +398,48 @@
       }
     },
     {
+      "id": "proc:cogucf756o",
+      "name": "POST /api/users handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:qfrmhnntgt"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:cogucf756o-code",
+          "file": "app/api/users.py",
+          "line": 45
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:bfyot3tisv",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/api/users.py"
+      },
+      "assets": {
+        "processed": [
+          "asset:jz4nahgsoa",
+          "asset:lfkdrxj2a2"
+        ],
+        "stored": []
+      }
+    },
+    {
       "id": "proc:cwad7bxdcw",
       "name": "tasks",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
@@ -361,7 +470,7 @@
       "name": "forms",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
@@ -388,21 +497,116 @@
       }
     },
     {
-      "id": "proc:f5nzwppfqy",
-      "name": "PUT /api/users/{id} handler",
+      "id": "proc:db7y24oe3z",
+      "name": "POST /unfollow/{username} handler",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:f5nzwppfqy-code",
+          "id": "proc:db7y24oe3z-code",
+          "file": "app/main/routes.py",
+          "line": 135
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:db7y24oe3z:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/main/routes.py"
+      },
+      "assets": {
+        "processed": [
+          "asset:jz4nahgsoa",
+          "asset:lfkdrxj2a2"
+        ],
+        "stored": []
+      }
+    },
+    {
+      "id": "proc:dvbigvnigy",
+      "name": "GET /user/{username} handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:qfrmhnntgt"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:dvbigvnigy-code",
+          "file": "app/main/routes.py",
+          "line": 71
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:dvbigvnigy:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/main/routes.py"
+      },
+      "assets": {
+        "processed": [
+          "asset:jz4nahgsoa",
+          "asset:lfkdrxj2a2"
+        ],
+        "stored": []
+      }
+    },
+    {
+      "id": "proc:dwuhbuewea",
+      "name": "PUT /api/users/{id} handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:qfrmhnntgt"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:dwuhbuewea-code",
           "file": "app/api/users.py",
           "line": 64
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:dwuhbuewea:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:f3sntuc3yq",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
@@ -423,7 +627,7 @@
       "name": "models",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
@@ -450,96 +654,11 @@
       }
     },
     {
-      "id": "proc:frabbzxoze",
-      "name": "GET /messages handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:5f4hgke67p"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:frabbzxoze-code",
-          "file": "app/main/routes.py",
-          "line": 199
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/main/routes.py"
-      }
-    },
-    {
-      "id": "proc:geju56vlnf",
-      "name": "POST /api/users handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:5f4hgke67p"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:geju56vlnf-code",
-          "file": "app/api/users.py",
-          "line": 45
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:dzh2guffql",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/api/users.py"
-      },
-      "assets": {
-        "processed": [
-          "asset:jz4nahgsoa",
-          "asset:lfkdrxj2a2"
-        ],
-        "stored": []
-      }
-    },
-    {
-      "id": "proc:glf662po6z",
-      "name": "DELETE /api/tokens handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:5f4hgke67p"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:glf662po6z-code",
-          "file": "app/api/tokens.py",
-          "line": 14
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/api/tokens.py"
-      }
-    },
-    {
       "id": "proc:hde24aij6h",
       "name": "auth",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
@@ -566,21 +685,56 @@
       }
     },
     {
-      "id": "proc:hilllquw3w",
-      "name": "GET /search handler",
-      "type": "process",
+      "id": "proc:hexzf6yts2",
+      "name": "errors",
+      "type": "service",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:x2wt4ta5i7"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:hilllquw3w-code",
-          "file": "app/main/routes.py",
-          "line": 165
+          "id": "proc:hexzf6yts2-code",
+          "file": "app/errors/__init__.py",
+          "line": 1
         }
       ],
       "threats": [],
+      "tags": [
+        "level:1",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/errors"
+      }
+    },
+    {
+      "id": "proc:i4s3kjxmch",
+      "name": "POST /translate handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:qfrmhnntgt"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:i4s3kjxmch-code",
+          "file": "app/main/routes.py",
+          "line": 156
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:i4s3kjxmch:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
@@ -591,10 +745,10 @@
     },
     {
       "id": "proc:ibuknxentd",
-      "name": "forms",
+      "name": "forms (ibuk)",
       "type": "process",
       "parent": {
-        "component": "proc:3ic6ctnlx6"
+        "component": "proc:ksolnyteft"
       },
       "representations": [
         {
@@ -621,65 +775,38 @@
       }
     },
     {
-      "id": "proc:j4vovdvgdh",
-      "name": "GET /api/users/{id}/following handler",
+      "id": "proc:ijdoeejues",
+      "name": "GET /search handler",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:j4vovdvgdh-code",
-          "file": "app/api/users.py",
-          "line": 35
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/api/users.py"
-      },
-      "assets": {
-        "processed": [
-          "asset:jz4nahgsoa",
-          "asset:lfkdrxj2a2"
-        ],
-        "stored": []
-      }
-    },
-    {
-      "id": "proc:jbnh3dbgms",
-      "name": "POST /unfollow/{username} handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:5f4hgke67p"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:jbnh3dbgms-code",
+          "id": "proc:ijdoeejues-code",
           "file": "app/main/routes.py",
-          "line": 135
+          "line": 165
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:ijdoeejues:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
       ],
       "attributes": {
         "module": "app/main/routes.py"
-      },
-      "assets": {
-        "processed": [
-          "asset:jz4nahgsoa",
-          "asset:lfkdrxj2a2"
-        ],
-        "stored": []
       }
     },
     {
@@ -687,7 +814,7 @@
       "name": "tests",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
@@ -714,28 +841,105 @@
       }
     },
     {
-      "id": "proc:kdqhqecot7",
-      "name": "GET|POST /auth/login handler",
+      "id": "proc:jgzzzuqhro",
+      "name": "GET /api/users/{id}/followers handler",
       "type": "process",
       "parent": {
-        "component": "proc:3ic6ctnlx6"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:kdqhqecot7-code",
-          "file": "app/auth/routes.py",
-          "line": 14
+          "id": "proc:jgzzzuqhro-code",
+          "file": "app/api/users.py",
+          "line": 25
         }
       ],
       "threats": [
         {
-          "threat": "wk:6o6iyjmidh",
+          "threat": "stride:proc:jgzzzuqhro:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:f3sntuc3yq",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/api/users.py"
+      },
+      "assets": {
+        "processed": [
+          "asset:jz4nahgsoa",
+          "asset:lfkdrxj2a2"
+        ],
+        "stored": []
+      }
+    },
+    {
+      "id": "proc:jvagkqojm2",
+      "name": "GET /notifications handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:qfrmhnntgt"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:jvagkqojm2-code",
+          "file": "app/main/routes.py",
+          "line": 230
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:jvagkqojm2:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/main/routes.py"
+      }
+    },
+    {
+      "id": "proc:jvxeg2zft2",
+      "name": "GET|POST /auth/register handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:ksolnyteft"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:jvxeg2zft2-code",
+          "file": "app/auth/routes.py",
+          "line": 39
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:xwevqjtkzp",
           "state": "exposed",
           "mitigations": []
         },
         {
-          "threat": "wk:dbytvvub5h",
+          "threat": "wk:yrqsbh6gog",
           "state": "exposed",
           "mitigations": []
         }
@@ -756,45 +960,56 @@
       }
     },
     {
-      "id": "proc:kunndnkw5q",
-      "name": "flask-microblog",
+      "id": "proc:ksolnyteft",
+      "name": "auth (ksol)",
       "type": "service",
       "parent": {
-        "trustZone": "bnd:ycbot7mf4h"
+        "component": "proc:x2wt4ta5i7"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:kunndnkw5q-code",
-          "file": ".",
+          "id": "proc:ksolnyteft-code",
+          "file": "app/auth/__init__.py",
           "line": 1
         }
       ],
       "threats": [],
       "tags": [
-        "level:0",
+        "level:1",
         "origin:observed"
       ],
       "attributes": {
-        "module": "."
+        "module": "app/auth"
       }
     },
     {
-      "id": "proc:kwkwe332ps",
+      "id": "proc:mg2h7ghua6",
       "name": "GET|POST /send_message/{recipient} handler",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:kwkwe332ps-code",
+          "id": "proc:mg2h7ghua6-code",
           "file": "app/main/routes.py",
           "line": 181
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:mg2h7ghua6:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
@@ -811,73 +1026,46 @@
       }
     },
     {
-      "id": "proc:kx2jmqahey",
-      "name": "GET /api/users/{id} handler",
+      "id": "proc:mkohmx4aey",
+      "name": "GET /api/users handler",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:kx2jmqahey-code",
+          "id": "proc:mkohmx4aey-code",
           "file": "app/api/users.py",
-          "line": 10
+          "line": 16
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:mkohmx4aey:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:f3sntuc3yq",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
       ],
       "attributes": {
         "module": "app/api/users.py"
-      },
-      "assets": {
-        "processed": [
-          "asset:jz4nahgsoa",
-          "asset:lfkdrxj2a2"
-        ],
-        "stored": []
-      }
-    },
-    {
-      "id": "proc:ndd5zp7vcl",
-      "name": "GET /api/users/{id}/followers handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:5f4hgke67p"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:ndd5zp7vcl-code",
-          "file": "app/api/users.py",
-          "line": 25
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/api/users.py"
-      },
-      "assets": {
-        "processed": [
-          "asset:jz4nahgsoa",
-          "asset:lfkdrxj2a2"
-        ],
-        "stored": []
       }
     },
     {
       "id": "proc:ntszm5v2bs",
-      "name": "app",
+      "name": "app (component)",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
@@ -897,69 +1085,74 @@
       }
     },
     {
-      "id": "proc:partny3sls",
-      "name": "GET /notifications handler",
+      "id": "proc:ois5yzzmj6",
+      "name": "GET /api/users/{id} handler",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:partny3sls-code",
-          "file": "app/main/routes.py",
-          "line": 230
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/main/routes.py"
-      }
-    },
-    {
-      "id": "proc:pftv6kqvgt",
-      "name": "GET /api/users handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:5f4hgke67p"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:pftv6kqvgt-code",
+          "id": "proc:ois5yzzmj6-code",
           "file": "app/api/users.py",
-          "line": 16
+          "line": 10
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:ois5yzzmj6:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:f3sntuc3yq",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
       ],
       "attributes": {
         "module": "app/api/users.py"
+      },
+      "assets": {
+        "processed": [
+          "asset:jz4nahgsoa",
+          "asset:lfkdrxj2a2"
+        ],
+        "stored": []
       }
     },
     {
-      "id": "proc:pqzdmld34n",
-      "name": "GET|POST /edit_profile handler",
+      "id": "proc:qdsq7xooum",
+      "name": "GET /user/{username}/popup handler",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:pqzdmld34n-code",
+          "id": "proc:qdsq7xooum-code",
           "file": "app/main/routes.py",
-          "line": 97
+          "line": 89
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "stride:proc:qdsq7xooum:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
@@ -969,33 +1162,41 @@
       },
       "assets": {
         "processed": [
-          "asset:jz4nahgsoa"
+          "asset:jz4nahgsoa",
+          "asset:lfkdrxj2a2"
         ],
         "stored": []
       }
     },
     {
-      "id": "proc:qvq3aucaup",
-      "name": "GET / handler (+1 routes)",
-      "type": "process",
+      "id": "proc:qfrmhnntgt",
+      "name": "app",
+      "type": "service",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:x2wt4ta5i7"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:qvq3aucaup-code",
-          "file": "app/main/routes.py",
-          "line": 25
+          "id": "proc:qfrmhnntgt-code",
+          "file": "app/__init__.py",
+          "line": 1
         }
       ],
       "threats": [],
       "tags": [
-        "level:2",
+        "level:1",
         "origin:observed"
       ],
       "attributes": {
-        "module": "app/main/routes.py"
+        "module": "."
+      },
+      "assets": {
+        "processed": [
+          "asset:bjwnry7wuo",
+          "asset:wdyjrkas36"
+        ],
+        "stored": []
       }
     },
     {
@@ -1003,7 +1204,7 @@
       "name": "email",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
@@ -1029,162 +1230,104 @@
       }
     },
     {
-      "id": "proc:s7ck5tklyv",
-      "name": "GET /user/{username}/popup handler",
+      "id": "proc:rm6dh6g5gw",
+      "name": "GET /explore handler",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:s7ck5tklyv-code",
+          "id": "proc:rm6dh6g5gw-code",
           "file": "app/main/routes.py",
-          "line": 89
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/main/routes.py"
-      },
-      "assets": {
-        "processed": [
-          "asset:jz4nahgsoa",
-          "asset:lfkdrxj2a2"
-        ],
-        "stored": []
-      }
-    },
-    {
-      "id": "proc:tmddzeuxim",
-      "name": "GET|POST /auth/reset_password/{token} handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:3ic6ctnlx6"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:tmddzeuxim-code",
-          "file": "app/auth/routes.py",
-          "line": 72
+          "line": 54
         }
       ],
       "threats": [
         {
-          "threat": "wk:kvoiinx2nd",
+          "threat": "stride:proc:rm6dh6g5gw:S",
           "state": "exposed",
-          "mitigations": []
-        },
-        {
-          "threat": "wk:zyukjxjonf",
-          "state": "exposed",
-          "mitigations": []
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
         }
       ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/auth/routes.py"
-      },
-      "assets": {
-        "processed": [
-          "asset:lfkdrxj2a2"
-        ],
-        "stored": []
-      }
-    },
-    {
-      "id": "proc:tpexvbuvoj",
-      "name": "GET /user/{username} handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:5f4hgke67p"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:tpexvbuvoj-code",
-          "file": "app/main/routes.py",
-          "line": 71
-        }
-      ],
-      "threats": [],
       "tags": [
         "level:2",
         "origin:observed"
       ],
       "attributes": {
         "module": "app/main/routes.py"
-      },
-      "assets": {
-        "processed": [
-          "asset:jz4nahgsoa",
-          "asset:lfkdrxj2a2"
-        ],
-        "stored": []
       }
     },
     {
-      "id": "proc:vuu4bwhao5",
-      "name": "POST /follow/{username} handler",
+      "id": "proc:tm4qqhiccc",
+      "name": "GET|POST /edit_profile handler",
       "type": "process",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "component": "proc:qfrmhnntgt"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:vuu4bwhao5-code",
+          "id": "proc:tm4qqhiccc-code",
           "file": "app/main/routes.py",
-          "line": 114
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "app/main/routes.py"
-      },
-      "assets": {
-        "processed": [
-          "asset:jz4nahgsoa",
-          "asset:lfkdrxj2a2"
-        ],
-        "stored": []
-      }
-    },
-    {
-      "id": "proc:wttfugz7do",
-      "name": "GET|POST /auth/register handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:3ic6ctnlx6"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:wttfugz7do-code",
-          "file": "app/auth/routes.py",
-          "line": 39
+          "line": 97
         }
       ],
       "threats": [
         {
-          "threat": "wk:7huj5ep54q",
+          "threat": "stride:proc:tm4qqhiccc:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/main/routes.py"
+      },
+      "assets": {
+        "processed": [
+          "asset:jz4nahgsoa"
+        ],
+        "stored": []
+      }
+    },
+    {
+      "id": "proc:uosqbg3j7w",
+      "name": "GET|POST /auth/reset_password_request handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:ksolnyteft"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:uosqbg3j7w-code",
+          "file": "app/auth/routes.py",
+          "line": 55
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:lpdxz5tidv",
           "state": "exposed",
           "mitigations": []
         },
         {
-          "threat": "wk:pbwbqvwyxq",
+          "threat": "wk:menuomao6e",
           "state": "exposed",
           "mitigations": []
         }
@@ -1205,27 +1348,104 @@
       }
     },
     {
-      "id": "proc:xg6qxbykjn",
-      "name": "GET /export_posts handler",
-      "type": "process",
+      "id": "proc:x2wt4ta5i7",
+      "name": "flask-microblog",
+      "type": "service",
       "parent": {
-        "component": "proc:5f4hgke67p"
+        "trustZone": "bnd:ycbot7mf4h"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:xg6qxbykjn-code",
-          "file": "app/main/routes.py",
-          "line": 219
+          "id": "proc:x2wt4ta5i7-code",
+          "file": ".",
+          "line": 1
         }
       ],
       "threats": [],
+      "tags": [
+        "level:0",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "."
+      }
+    },
+    {
+      "id": "proc:ycvbfauojg",
+      "name": "POST /api/tokens handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:qfrmhnntgt"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:ycvbfauojg-code",
+          "file": "app/api/tokens.py",
+          "line": 6
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:ycvbfauojg:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:hfgogxgpwt",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "tags": [
         "level:2",
         "origin:observed"
       ],
       "attributes": {
-        "module": "app/main/routes.py"
+        "module": "app/api/tokens.py"
+      }
+    },
+    {
+      "id": "proc:zs73t7pxze",
+      "name": "GET|POST /auth/login handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:ksolnyteft"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:zs73t7pxze-code",
+          "file": "app/auth/routes.py",
+          "line": 14
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:n75icjmsen",
+          "state": "exposed",
+          "mitigations": []
+        },
+        {
+          "threat": "wk:rc7ekm35tp",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/auth/routes.py"
+      },
+      "assets": {
+        "processed": [
+          "asset:jz4nahgsoa",
+          "asset:lfkdrxj2a2"
+        ],
+        "stored": []
       }
     },
     {
@@ -1286,7 +1506,7 @@
           "representation": "code",
           "id": "ext:sga4qktkap-code",
           "file": "app/auth/routes.py",
-          "line": 72
+          "line": 14
         }
       ],
       "threats": [],
@@ -1298,7 +1518,7 @@
     },
     {
       "id": "store:5tztetcxc7",
-      "name": "Postgres: Task",
+      "name": "Postgres: task",
       "type": "datastore",
       "parent": {
         "trustZone": "tz-unplaced"
@@ -1356,7 +1576,7 @@
     },
     {
       "id": "store:ec5chz4iwz",
-      "name": "Postgres: Post",
+      "name": "Postgres: post",
       "type": "datastore",
       "parent": {
         "trustZone": "tz-unplaced"
@@ -1443,7 +1663,7 @@
     },
     {
       "id": "store:kuwedioo2t",
-      "name": "Postgres: Notification",
+      "name": "Postgres: notification",
       "type": "datastore",
       "parent": {
         "trustZone": "tz-unplaced"
@@ -1472,7 +1692,7 @@
     },
     {
       "id": "store:tvae56uepz",
-      "name": "Postgres: User",
+      "name": "Postgres: user",
       "type": "datastore",
       "parent": {
         "trustZone": "tz-unplaced"
@@ -1506,7 +1726,7 @@
     },
     {
       "id": "store:ywqpbbusfu",
-      "name": "Postgres: Message",
+      "name": "Postgres: message",
       "type": "datastore",
       "parent": {
         "trustZone": "tz-unplaced"
@@ -1536,6 +1756,37 @@
   ],
   "dataflows": [
     {
+      "id": "flow:2ehsxvfn7a",
+      "name": "GET /notifications",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:jvagkqojm2",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:internal"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:2ehsxvfn7a:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "session_id",
+        "encryption": "unknown",
+        "controls": "login_required",
+        "evidence": "app/main/routes.py:230"
+      }
+    },
+    {
       "id": "flow:2qoztg67te",
       "name": "init_app",
       "source": "proc:ntszm5v2bs",
@@ -1546,6 +1797,7 @@
         "protocol:smtp",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -1554,39 +1806,46 @@
       }
     },
     {
-      "id": "flow:32msbi33ml",
-      "name": "add",
-      "source": "proc:qvq3aucaup",
-      "destination": "store:ec5chz4iwz",
-      "bidirectional": false,
+      "id": "flow:33ngp42p6b",
+      "name": "calls send_email",
+      "source": "proc:uosqbg3j7w",
+      "destination": "proc:qymwtsmjpp",
+      "bidirectional": true,
       "assets": [],
       "tags": [
-        "protocol:sql",
+        "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
+        "authentication": "none",
+        "encryption": "none",
         "controls": "",
-        "evidence": "app/main/routes.py:37"
+        "evidence": "app/email.py:12"
       }
     },
     {
-      "id": "flow:3ijgxqfux6",
-      "name": "add",
-      "source": "proc:kwkwe332ps",
-      "destination": "store:ywqpbbusfu",
+      "id": "flow:3ealgzmq4a",
+      "name": "scalar",
+      "source": "store:tvae56uepz",
+      "destination": "proc:cogucf756o",
       "bidirectional": false,
-      "assets": [],
+      "assets": [
+        "asset:jz4nahgsoa",
+        "asset:lfkdrxj2a2"
+      ],
       "tags": [
         "protocol:sql",
-        "origin:observed"
+        "origin:observed",
+        "data:credential",
+        "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "app/main/routes.py:189"
+        "evidence": "app/api/users.py:50"
       }
     },
     {
@@ -1600,6 +1859,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -1608,70 +1868,83 @@
       }
     },
     {
-      "id": "flow:442mw66bxu",
-      "name": "search",
-      "source": "store:ec5chz4iwz",
-      "destination": "proc:hilllquw3w",
+      "id": "flow:3rrkroyiqo",
+      "name": "get_or_404",
+      "source": "store:tvae56uepz",
+      "destination": "proc:dwuhbuewea",
+      "bidirectional": false,
+      "assets": [
+        "asset:jz4nahgsoa",
+        "asset:lfkdrxj2a2"
+      ],
+      "tags": [
+        "protocol:sql",
+        "origin:observed",
+        "data:credential",
+        "data:pii"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/api/users.py:69"
+      }
+    },
+    {
+      "id": "flow:3z7rsffiwm",
+      "name": "scalars",
+      "source": "store:kuwedioo2t",
+      "destination": "proc:jvagkqojm2",
       "bidirectional": false,
       "assets": [],
       "tags": [
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "app/main/routes.py:171"
+        "evidence": "app/main/routes.py:236"
       }
     },
     {
-      "id": "flow:53kdyikcmq",
-      "name": "GET /api/users/{id}/following",
+      "id": "flow:4i5v5uenme",
+      "name": "GET /export_posts",
       "source": "ext:sga4qktkap",
-      "destination": "proc:j4vovdvgdh",
+      "destination": "proc:5oyjfjx77e",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
-        "origin:observed",
-        "data:internal"
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:4i5v5uenme:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
       ],
       "attributes": {
-        "authentication": "token",
+        "authentication": "session_id",
         "encryption": "unknown",
-        "controls": "token_auth.login_required",
-        "evidence": "app/api/users.py:35"
+        "controls": "login_required",
+        "evidence": "app/main/routes.py:219"
       }
     },
     {
-      "id": "flow:54br5jzky6",
-      "name": "GET /auth/login",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:kdqhqecot7",
-      "bidirectional": true,
-      "assets": [
-        "asset:jz4nahgsoa",
-        "asset:lfkdrxj2a2"
-      ],
-      "tags": [
-        "protocol:http",
-        "origin:observed",
-        "data:credential",
-        "data:pii"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/auth/routes.py:14"
-      }
-    },
-    {
-      "id": "flow:54yyezaxgp",
-      "name": "get_or_404",
+      "id": "flow:4pmkyvnf25",
+      "name": "first_or_404",
       "source": "store:tvae56uepz",
-      "destination": "proc:kx2jmqahey",
+      "destination": "proc:mg2h7ghua6",
       "bidirectional": false,
       "assets": [
         "asset:jz4nahgsoa",
@@ -1683,11 +1956,66 @@
         "data:credential",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "app/api/users.py:13"
+        "evidence": "app/main/routes.py:184"
+      }
+    },
+    {
+      "id": "flow:4w72yhjqc3",
+      "name": "get_or_404",
+      "source": "store:tvae56uepz",
+      "destination": "proc:6solwwug73",
+      "bidirectional": false,
+      "assets": [
+        "asset:jz4nahgsoa",
+        "asset:lfkdrxj2a2"
+      ],
+      "tags": [
+        "protocol:sql",
+        "origin:observed",
+        "data:credential",
+        "data:pii"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/api/users.py:38"
+      }
+    },
+    {
+      "id": "flow:54nqajdchv",
+      "name": "DELETE /api/tokens",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:bxd3yusk4p",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:54nqajdchv:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:zd4p4dv3gh",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "token",
+        "encryption": "unknown",
+        "controls": "token_auth.login_required",
+        "evidence": "app/api/tokens.py:14"
       }
     },
     {
@@ -1701,6 +2029,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -1722,6 +2051,7 @@
         "origin:observed",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -1745,30 +2075,12 @@
         "data:credential",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
         "evidence": "app/models.py:154"
-      }
-    },
-    {
-      "id": "flow:63pjclijwu",
-      "name": "GET /user/{username}/popup",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:s7ck5tklyv",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed",
-        "data:internal"
-      ],
-      "attributes": {
-        "authentication": "session_id",
-        "encryption": "unknown",
-        "controls": "login_required",
-        "evidence": "app/main/routes.py:89"
       }
     },
     {
@@ -1782,6 +2094,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -1790,22 +2103,70 @@
       }
     },
     {
-      "id": "flow:6z5l6fgjio",
-      "name": "POST /follow/{username}",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:vuu4bwhao5",
+      "id": "flow:6ci6ufne5r",
+      "name": "first_or_404",
+      "source": "store:tvae56uepz",
+      "destination": "proc:dvbigvnigy",
+      "bidirectional": false,
+      "assets": [
+        "asset:jz4nahgsoa",
+        "asset:lfkdrxj2a2"
+      ],
+      "tags": [
+        "protocol:sql",
+        "origin:observed",
+        "data:credential",
+        "data:pii"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/main/routes.py:74"
+      }
+    },
+    {
+      "id": "flow:6lwgfebxyw",
+      "name": "first_or_404",
+      "source": "store:tvae56uepz",
+      "destination": "proc:qdsq7xooum",
+      "bidirectional": false,
+      "assets": [
+        "asset:jz4nahgsoa",
+        "asset:lfkdrxj2a2"
+      ],
+      "tags": [
+        "protocol:sql",
+        "origin:observed",
+        "data:credential",
+        "data:pii"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/main/routes.py:92"
+      }
+    },
+    {
+      "id": "flow:7bm74a7qpe",
+      "name": "calls User.verify_reset_password_token",
+      "source": "proc:2yz7pc46sn",
+      "destination": "proc:f7djmphacc",
       "bidirectional": true,
       "assets": [],
       "tags": [
-        "protocol:http",
-        "origin:observed",
-        "data:internal"
+        "protocol:in_process",
+        "origin:observed"
       ],
+      "threats": [],
       "attributes": {
-        "authentication": "session_id",
-        "encryption": "unknown",
-        "controls": "login_required",
-        "evidence": "app/main/routes.py:114"
+        "authentication": "none",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "app/models.py:187"
       }
     },
     {
@@ -1819,57 +2180,12 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
         "controls": "",
         "evidence": "app/tasks.py:1"
-      }
-    },
-    {
-      "id": "flow:7jdethir64",
-      "name": "get_or_404",
-      "source": "store:tvae56uepz",
-      "destination": "proc:j4vovdvgdh",
-      "bidirectional": false,
-      "assets": [
-        "asset:jz4nahgsoa",
-        "asset:lfkdrxj2a2"
-      ],
-      "tags": [
-        "protocol:sql",
-        "origin:observed",
-        "data:credential",
-        "data:pii"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/api/users.py:38"
-      }
-    },
-    {
-      "id": "flow:7tqersxmew",
-      "name": "scalar",
-      "source": "store:tvae56uepz",
-      "destination": "proc:geju56vlnf",
-      "bidirectional": false,
-      "assets": [
-        "asset:jz4nahgsoa",
-        "asset:lfkdrxj2a2"
-      ],
-      "tags": [
-        "protocol:sql",
-        "origin:observed",
-        "data:credential",
-        "data:pii"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/api/users.py:50"
       }
     },
     {
@@ -1883,90 +2199,12 @@
         "protocol:redis",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
         "evidence": "app/models.py:210"
-      }
-    },
-    {
-      "id": "flow:a2vensgboy",
-      "name": "GET /auth/register",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:wttfugz7do",
-      "bidirectional": true,
-      "assets": [
-        "asset:jz4nahgsoa",
-        "asset:lfkdrxj2a2"
-      ],
-      "tags": [
-        "protocol:http",
-        "origin:observed",
-        "data:credential",
-        "data:pii"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/auth/routes.py:39"
-      }
-    },
-    {
-      "id": "flow:abzekklwsm",
-      "name": "GET /explore",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:3btxxcb5r6",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed",
-        "data:internal"
-      ],
-      "attributes": {
-        "authentication": "session_id",
-        "encryption": "unknown",
-        "controls": "login_required",
-        "evidence": "app/main/routes.py:54"
-      }
-    },
-    {
-      "id": "flow:ad2ewexg57",
-      "name": "calls send_email",
-      "source": "proc:5a4eh3dnlg",
-      "destination": "proc:qymwtsmjpp",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:in_process",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "none",
-        "controls": "",
-        "evidence": "app/email.py:12"
-      }
-    },
-    {
-      "id": "flow:afn5wy532h",
-      "name": "GET /search",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:hilllquw3w",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed",
-        "data:internal"
-      ],
-      "attributes": {
-        "authentication": "session_id",
-        "encryption": "unknown",
-        "controls": "login_required",
-        "evidence": "app/main/routes.py:165"
       }
     },
     {
@@ -1980,6 +2218,7 @@
         "protocol:https",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "tls",
@@ -2003,6 +2242,7 @@
         "data:credential",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -2011,26 +2251,22 @@
       }
     },
     {
-      "id": "flow:b5jnjonhkd",
-      "name": "scalar",
-      "source": "store:tvae56uepz",
-      "destination": "proc:5a4eh3dnlg",
-      "bidirectional": false,
-      "assets": [
-        "asset:jz4nahgsoa",
-        "asset:lfkdrxj2a2"
-      ],
+      "id": "flow:as5r3wyspq",
+      "name": "calls SearchableMixin.search",
+      "source": "proc:ijdoeejues",
+      "destination": "proc:f7djmphacc",
+      "bidirectional": true,
+      "assets": [],
       "tags": [
-        "protocol:sql",
-        "origin:observed",
-        "data:credential",
-        "data:pii"
+        "protocol:in_process",
+        "origin:observed"
       ],
+      "threats": [],
       "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
+        "authentication": "none",
+        "encryption": "none",
         "controls": "",
-        "evidence": "app/auth/routes.py:61"
+        "evidence": "app/models.py:21"
       }
     },
     {
@@ -2049,6 +2285,7 @@
         "data:credential",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -2057,10 +2294,10 @@
       }
     },
     {
-      "id": "flow:cgxmhpbivu",
-      "name": "GET /messages",
+      "id": "flow:cijkyss5el",
+      "name": "GET /api/users/{id}/followers",
       "source": "ext:sga4qktkap",
-      "destination": "proc:frabbzxoze",
+      "destination": "proc:jgzzzuqhro",
       "bidirectional": true,
       "assets": [],
       "tags": [
@@ -2068,62 +2305,71 @@
         "origin:observed",
         "data:internal"
       ],
+      "threats": [
+        {
+          "threat": "stride:flow:cijkyss5el:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:f3sntuc3yq",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "attributes": {
-        "authentication": "session_id",
+        "authentication": "token",
         "encryption": "unknown",
-        "controls": "login_required",
-        "evidence": "app/main/routes.py:199"
+        "controls": "token_auth.login_required",
+        "evidence": "app/api/users.py:25"
       }
     },
     {
-      "id": "flow:ddg74qelpj",
-      "name": "get_or_404",
-      "source": "store:tvae56uepz",
-      "destination": "proc:ndd5zp7vcl",
-      "bidirectional": false,
-      "assets": [
-        "asset:jz4nahgsoa",
-        "asset:lfkdrxj2a2"
-      ],
-      "tags": [
-        "protocol:sql",
-        "origin:observed",
-        "data:credential",
-        "data:pii"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/api/users.py:28"
-      }
-    },
-    {
-      "id": "flow:dhlcmfpdcz",
-      "name": "GET /auth/reset_password_request",
+      "id": "flow:cl4rjo75pz",
+      "name": "GET /auth/logout",
       "source": "ext:sga4qktkap",
-      "destination": "proc:5a4eh3dnlg",
+      "destination": "proc:bg7wrn7bu7",
       "bidirectional": true,
-      "assets": [
-        "asset:jz4nahgsoa"
-      ],
+      "assets": [],
       "tags": [
         "protocol:http",
-        "origin:observed",
-        "data:pii"
+        "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "app/auth/routes.py:55"
+        "evidence": "app/auth/routes.py:33"
       }
     },
     {
-      "id": "flow:dioqzk75ui",
-      "name": "GET /notifications",
+      "id": "flow:dgofqtq5m2",
+      "name": "GET /auth/reset_password/{token}",
       "source": "ext:sga4qktkap",
-      "destination": "proc:partny3sls",
+      "destination": "proc:2yz7pc46sn",
+      "bidirectional": true,
+      "assets": [
+        "asset:lfkdrxj2a2"
+      ],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:credential"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/auth/routes.py:72"
+      }
+    },
+    {
+      "id": "flow:djzveyb52r",
+      "name": "POST /follow/{username}",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:5x6wy3uuxe",
       "bidirectional": true,
       "assets": [],
       "tags": [
@@ -2131,11 +2377,23 @@
         "origin:observed",
         "data:internal"
       ],
+      "threats": [
+        {
+          "threat": "stride:flow:djzveyb52r:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "attributes": {
         "authentication": "session_id",
         "encryption": "unknown",
         "controls": "login_required",
-        "evidence": "app/main/routes.py:230"
+        "evidence": "app/main/routes.py:114"
       }
     },
     {
@@ -2149,6 +2407,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -2167,6 +2426,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -2175,10 +2435,102 @@
       }
     },
     {
-      "id": "flow:eqp7wk5mqi",
-      "name": "first_or_404",
-      "source": "store:tvae56uepz",
-      "destination": "proc:tpexvbuvoj",
+      "id": "flow:dtkp4bj5ul",
+      "name": "POST /unfollow/{username}",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:db7y24oe3z",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:internal"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:dtkp4bj5ul:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "session_id",
+        "encryption": "unknown",
+        "controls": "login_required",
+        "evidence": "app/main/routes.py:135"
+      }
+    },
+    {
+      "id": "flow:duqnfzvyz4",
+      "name": "GET /messages",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:c34pksi7ly",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:internal"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:duqnfzvyz4:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "session_id",
+        "encryption": "unknown",
+        "controls": "login_required",
+        "evidence": "app/main/routes.py:199"
+      }
+    },
+    {
+      "id": "flow:ec2dd2gulp",
+      "name": "PUT /api/users/{id}",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:dwuhbuewea",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:ec2dd2gulp:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:f3sntuc3yq",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "token",
+        "encryption": "unknown",
+        "controls": "token_auth.login_required",
+        "evidence": "app/api/users.py:64"
+      }
+    },
+    {
+      "id": "flow:egd7jxnadd",
+      "name": "add",
+      "source": "proc:cogucf756o",
+      "destination": "store:tvae56uepz",
       "bidirectional": false,
       "assets": [
         "asset:jz4nahgsoa",
@@ -2190,11 +2542,43 @@
         "data:credential",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "app/main/routes.py:74"
+        "evidence": "app/api/users.py:58"
+      }
+    },
+    {
+      "id": "flow:f4rqxzeks6",
+      "name": "GET /api/users",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:mkohmx4aey",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:internal"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:f4rqxzeks6:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:f3sntuc3yq",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "token",
+        "encryption": "unknown",
+        "controls": "token_auth.login_required",
+        "evidence": "app/api/users.py:16"
       }
     },
     {
@@ -2208,29 +2592,12 @@
         "protocol:https",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
         "evidence": "app/search.py:22"
-      }
-    },
-    {
-      "id": "flow:fncxprlar4",
-      "name": "POST /api/users",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:geju56vlnf",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/api/users.py:45"
       }
     },
     {
@@ -2244,48 +2611,12 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
         "controls": "",
         "evidence": "app/tasks.py:1"
-      }
-    },
-    {
-      "id": "flow:gdhtldjtmm",
-      "name": "POST /unfollow/{username}",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:jbnh3dbgms",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed",
-        "data:internal"
-      ],
-      "attributes": {
-        "authentication": "session_id",
-        "encryption": "unknown",
-        "controls": "login_required",
-        "evidence": "app/main/routes.py:135"
-      }
-    },
-    {
-      "id": "flow:gkeo7u27jp",
-      "name": "GET /export_posts",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:xg6qxbykjn",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "session_id",
-        "encryption": "unknown",
-        "controls": "login_required",
-        "evidence": "app/main/routes.py:219"
       }
     },
     {
@@ -2299,6 +2630,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -2307,10 +2639,71 @@
       }
     },
     {
-      "id": "flow:hxpd4cymkl",
-      "name": "first_or_404",
+      "id": "flow:h4ljr6d5de",
+      "name": "GET /explore",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:rm6dh6g5gw",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:internal"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:h4ljr6d5de:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "session_id",
+        "encryption": "unknown",
+        "controls": "login_required",
+        "evidence": "app/main/routes.py:54"
+      }
+    },
+    {
+      "id": "flow:hfpzk6tovp",
+      "name": "GET /api/users/{id}",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:ois5yzzmj6",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:hfpzk6tovp:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:f3sntuc3yq",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "token",
+        "encryption": "unknown",
+        "controls": "token_auth.login_required",
+        "evidence": "app/api/users.py:10"
+      }
+    },
+    {
+      "id": "flow:hx5zxr5pps",
+      "name": "scalar",
       "source": "store:tvae56uepz",
-      "destination": "proc:kwkwe332ps",
+      "destination": "proc:uosqbg3j7w",
       "bidirectional": false,
       "assets": [
         "asset:jz4nahgsoa",
@@ -2322,11 +2715,12 @@
         "data:credential",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "app/main/routes.py:184"
+        "evidence": "app/auth/routes.py:61"
       }
     },
     {
@@ -2340,11 +2734,55 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
         "evidence": "app/tasks.py:36"
+      }
+    },
+    {
+      "id": "flow:iewdgg2or3",
+      "name": "scalar",
+      "source": "store:tvae56uepz",
+      "destination": "proc:db7y24oe3z",
+      "bidirectional": false,
+      "assets": [
+        "asset:jz4nahgsoa",
+        "asset:lfkdrxj2a2"
+      ],
+      "tags": [
+        "protocol:sql",
+        "origin:observed",
+        "data:credential",
+        "data:pii"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/main/routes.py:140"
+      }
+    },
+    {
+      "id": "flow:jljhlblinb",
+      "name": "calls translate",
+      "source": "proc:i4s3kjxmch",
+      "destination": "proc:c7g5birsli",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:in_process",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "app/translate.py:6"
       }
     },
     {
@@ -2358,29 +2796,12 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
         "evidence": "app/tasks.py:20"
-      }
-    },
-    {
-      "id": "flow:ki7hfkjjpx",
-      "name": "scalars",
-      "source": "store:kuwedioo2t",
-      "destination": "proc:partny3sls",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:sql",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/main/routes.py:236"
       }
     },
     {
@@ -2399,6 +2820,7 @@
         "data:credential",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -2417,6 +2839,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -2425,62 +2848,72 @@
       }
     },
     {
-      "id": "flow:kypi7tlsox",
-      "name": "POST /api/tokens",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:65litz2esg",
-      "bidirectional": true,
+      "id": "flow:kxxfsw24jd",
+      "name": "search",
+      "source": "store:ec5chz4iwz",
+      "destination": "proc:ijdoeejues",
+      "bidirectional": false,
       "assets": [],
       "tags": [
-        "protocol:http",
+        "protocol:sql",
         "origin:observed"
       ],
-      "attributes": {
-        "authentication": "session_id",
-        "encryption": "unknown",
-        "controls": "basic_auth.login_required",
-        "evidence": "app/api/tokens.py:6"
-      }
-    },
-    {
-      "id": "flow:lbzcw3eoog",
-      "name": "get_or_404",
-      "source": "store:tvae56uepz",
-      "destination": "proc:f5nzwppfqy",
-      "bidirectional": false,
-      "assets": [
-        "asset:jz4nahgsoa",
-        "asset:lfkdrxj2a2"
-      ],
-      "tags": [
-        "protocol:sql",
-        "origin:observed",
-        "data:credential",
-        "data:pii"
-      ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "app/api/users.py:69"
+        "evidence": "app/main/routes.py:171"
       }
     },
     {
-      "id": "flow:lxsqznu5u3",
-      "name": "POST /translate",
+      "id": "flow:lyf32srh5e",
+      "name": "POST /api/users",
       "source": "ext:sga4qktkap",
-      "destination": "proc:3any4qmbna",
+      "destination": "proc:cogucf756o",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/api/users.py:45"
+      }
+    },
+    {
+      "id": "flow:mbqjwkfv4q",
+      "name": "GET /send_message/{recipient}",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:mg2h7ghua6",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:internal"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:mbqjwkfv4q:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
       ],
       "attributes": {
         "authentication": "session_id",
         "encryption": "unknown",
         "controls": "login_required",
-        "evidence": "app/main/routes.py:156"
+        "evidence": "app/main/routes.py:181"
       }
     },
     {
@@ -2499,6 +2932,7 @@
         "data:credential",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -2522,11 +2956,31 @@
         "data:credential",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
         "evidence": "tests.py:42"
+      }
+    },
+    {
+      "id": "flow:mtdq2qvxio",
+      "name": "add",
+      "source": "proc:bnjvg3dj37",
+      "destination": "store:ec5chz4iwz",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/main/routes.py:37"
       }
     },
     {
@@ -2540,11 +2994,36 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
         "controls": "",
         "evidence": "app/search.py:19"
+      }
+    },
+    {
+      "id": "flow:n46m6enlng",
+      "name": "get_or_404",
+      "source": "store:tvae56uepz",
+      "destination": "proc:jgzzzuqhro",
+      "bidirectional": false,
+      "assets": [
+        "asset:jz4nahgsoa",
+        "asset:lfkdrxj2a2"
+      ],
+      "tags": [
+        "protocol:sql",
+        "origin:observed",
+        "data:credential",
+        "data:pii"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/api/users.py:28"
       }
     },
     {
@@ -2558,6 +3037,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -2566,8 +3046,39 @@
       }
     },
     {
+      "id": "flow:nhqvigw6dr",
+      "name": "GET /api/users/{id}/following",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:6solwwug73",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:internal"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:nhqvigw6dr:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:f3sntuc3yq",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "token",
+        "encryption": "unknown",
+        "controls": "token_auth.login_required",
+        "evidence": "app/api/users.py:35"
+      }
+    },
+    {
       "id": "flow:nny2ea65eh",
-      "name": "count",
+      "name": "scalar",
       "source": "store:ctwgzvsuvh",
       "destination": "proc:f7djmphacc",
       "bidirectional": false,
@@ -2576,6 +3087,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -2594,6 +3106,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -2602,33 +3115,34 @@
       }
     },
     {
-      "id": "flow:oe6txkwdqz",
-      "name": "first_or_404",
-      "source": "store:tvae56uepz",
-      "destination": "proc:s7ck5tklyv",
-      "bidirectional": false,
+      "id": "flow:obgtti4m7v",
+      "name": "GET /auth/register",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:jvxeg2zft2",
+      "bidirectional": true,
       "assets": [
         "asset:jz4nahgsoa",
         "asset:lfkdrxj2a2"
       ],
       "tags": [
-        "protocol:sql",
+        "protocol:http",
         "origin:observed",
         "data:credential",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
-        "authentication": "unknown",
+        "authentication": "none",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "app/main/routes.py:92"
+        "evidence": "app/auth/routes.py:39"
       }
     },
     {
-      "id": "flow:osziy2ofd5",
-      "name": "add",
-      "source": "proc:wttfugz7do",
-      "destination": "store:tvae56uepz",
+      "id": "flow:ol72b4wz54",
+      "name": "scalar",
+      "source": "store:tvae56uepz",
+      "destination": "proc:5x6wy3uuxe",
       "bidirectional": false,
       "assets": [
         "asset:jz4nahgsoa",
@@ -2640,11 +3154,97 @@
         "data:credential",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "app/auth/routes.py:47"
+        "evidence": "app/main/routes.py:119"
+      }
+    },
+    {
+      "id": "flow:onr666yzey",
+      "name": "POST /api/tokens",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:ycvbfauojg",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:onr666yzey:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:hfgogxgpwt",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "session_id",
+        "encryption": "unknown",
+        "controls": "basic_auth.login_required",
+        "evidence": "app/api/tokens.py:6"
+      }
+    },
+    {
+      "id": "flow:orkbtbrxid",
+      "name": "GET /",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:bnjvg3dj37",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:internal"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:orkbtbrxid:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "session_id",
+        "encryption": "unknown",
+        "controls": "login_required",
+        "evidence": "app/main/routes.py:26"
+      }
+    },
+    {
+      "id": "flow:p3wl4etmf5",
+      "name": "scalar",
+      "source": "store:tvae56uepz",
+      "destination": "proc:zs73t7pxze",
+      "bidirectional": false,
+      "assets": [
+        "asset:jz4nahgsoa",
+        "asset:lfkdrxj2a2"
+      ],
+      "tags": [
+        "protocol:sql",
+        "origin:observed",
+        "data:credential",
+        "data:pii"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/auth/routes.py:20"
       }
     },
     {
@@ -2658,6 +3258,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -2676,6 +3277,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -2694,34 +3296,12 @@
         "protocol:https",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
         "evidence": "app/search.py:10"
-      }
-    },
-    {
-      "id": "flow:qm75eysprz",
-      "name": "scalar",
-      "source": "store:tvae56uepz",
-      "destination": "proc:jbnh3dbgms",
-      "bidirectional": false,
-      "assets": [
-        "asset:jz4nahgsoa",
-        "asset:lfkdrxj2a2"
-      ],
-      "tags": [
-        "protocol:sql",
-        "origin:observed",
-        "data:credential",
-        "data:pii"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/main/routes.py:140"
       }
     },
     {
@@ -2735,6 +3315,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -2743,21 +3324,83 @@
       }
     },
     {
-      "id": "flow:qxrvsb6xy5",
-      "name": "calls User.verify_reset_password_token",
-      "source": "proc:tmddzeuxim",
-      "destination": "proc:f7djmphacc",
+      "id": "flow:qr2bvoajrw",
+      "name": "POST /translate",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:i4s3kjxmch",
       "bidirectional": true,
       "assets": [],
       "tags": [
-        "protocol:in_process",
+        "protocol:http",
         "origin:observed"
       ],
+      "threats": [
+        {
+          "threat": "stride:flow:qr2bvoajrw:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "attributes": {
-        "authentication": "none",
-        "encryption": "none",
+        "authentication": "session_id",
+        "encryption": "unknown",
+        "controls": "login_required",
+        "evidence": "app/main/routes.py:156"
+      }
+    },
+    {
+      "id": "flow:rircwz6rx5",
+      "name": "GET /search",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:ijdoeejues",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:internal"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:rircwz6rx5:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "session_id",
+        "encryption": "unknown",
+        "controls": "login_required",
+        "evidence": "app/main/routes.py:165"
+      }
+    },
+    {
+      "id": "flow:ruzlf6kbua",
+      "name": "add",
+      "source": "proc:mg2h7ghua6",
+      "destination": "store:ywqpbbusfu",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
         "controls": "",
-        "evidence": "app/models.py:187"
+        "evidence": "app/main/routes.py:189"
       }
     },
     {
@@ -2771,52 +3414,12 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
         "evidence": "app/models.py:219"
-      }
-    },
-    {
-      "id": "flow:sdnm2ac3yj",
-      "name": "scalar",
-      "source": "store:tvae56uepz",
-      "destination": "proc:kdqhqecot7",
-      "bidirectional": false,
-      "assets": [
-        "asset:jz4nahgsoa",
-        "asset:lfkdrxj2a2"
-      ],
-      "tags": [
-        "protocol:sql",
-        "origin:observed",
-        "data:credential",
-        "data:pii"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/auth/routes.py:20"
-      }
-    },
-    {
-      "id": "flow:skegqa2t47",
-      "name": "PUT /api/users/{id}",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:f5nzwppfqy",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "token",
-        "encryption": "unknown",
-        "controls": "token_auth.login_required",
-        "evidence": "app/api/users.py:64"
       }
     },
     {
@@ -2830,6 +3433,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -2838,10 +3442,10 @@
       }
     },
     {
-      "id": "flow:u454f66gvs",
-      "name": "GET /edit_profile",
+      "id": "flow:tavutqrraz",
+      "name": "GET /auth/reset_password_request",
       "source": "ext:sga4qktkap",
-      "destination": "proc:pqzdmld34n",
+      "destination": "proc:uosqbg3j7w",
       "bidirectional": true,
       "assets": [
         "asset:jz4nahgsoa"
@@ -2851,67 +3455,36 @@
         "origin:observed",
         "data:pii"
       ],
-      "attributes": {
-        "authentication": "session_id",
-        "encryption": "unknown",
-        "controls": "login_required",
-        "evidence": "app/main/routes.py:97"
-      }
-    },
-    {
-      "id": "flow:u5q3pzklvo",
-      "name": "GET /user/{username}",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:tpexvbuvoj",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed",
-        "data:internal"
-      ],
-      "attributes": {
-        "authentication": "session_id",
-        "encryption": "unknown",
-        "controls": "login_required",
-        "evidence": "app/main/routes.py:71"
-      }
-    },
-    {
-      "id": "flow:ua3cj4fdtf",
-      "name": "GET /api/users/{id}/followers",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:ndd5zp7vcl",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed",
-        "data:internal"
-      ],
-      "attributes": {
-        "authentication": "token",
-        "encryption": "unknown",
-        "controls": "token_auth.login_required",
-        "evidence": "app/api/users.py:25"
-      }
-    },
-    {
-      "id": "flow:ubkwfdo5dl",
-      "name": "calls query_index",
-      "source": "proc:hilllquw3w",
-      "destination": "proc:3kmmg3ss4c",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:in_process",
-        "origin:observed"
-      ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
-        "encryption": "none",
+        "encryption": "unknown",
         "controls": "",
-        "evidence": "app/search.py:19"
+        "evidence": "app/auth/routes.py:55"
+      }
+    },
+    {
+      "id": "flow:umv3vetece",
+      "name": "add",
+      "source": "proc:jvxeg2zft2",
+      "destination": "store:tvae56uepz",
+      "bidirectional": false,
+      "assets": [
+        "asset:jz4nahgsoa",
+        "asset:lfkdrxj2a2"
+      ],
+      "tags": [
+        "protocol:sql",
+        "origin:observed",
+        "data:credential",
+        "data:pii"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/auth/routes.py:47"
       }
     },
     {
@@ -2925,6 +3498,7 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
@@ -2933,105 +3507,34 @@
       }
     },
     {
-      "id": "flow:usck4o3k33",
-      "name": "GET /",
+      "id": "flow:vfdc3ciidm",
+      "name": "GET /user/{username}/popup",
       "source": "ext:sga4qktkap",
-      "destination": "proc:qvq3aucaup",
+      "destination": "proc:qdsq7xooum",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed",
         "data:internal"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:vfdc3ciidm:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
       ],
       "attributes": {
         "authentication": "session_id",
         "encryption": "unknown",
         "controls": "login_required",
-        "evidence": "app/main/routes.py:25"
-      }
-    },
-    {
-      "id": "flow:v2jm5r6btc",
-      "name": "scalar",
-      "source": "store:tvae56uepz",
-      "destination": "proc:vuu4bwhao5",
-      "bidirectional": false,
-      "assets": [
-        "asset:jz4nahgsoa",
-        "asset:lfkdrxj2a2"
-      ],
-      "tags": [
-        "protocol:sql",
-        "origin:observed",
-        "data:credential",
-        "data:pii"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/main/routes.py:119"
-      }
-    },
-    {
-      "id": "flow:vdvczrzsap",
-      "name": "GET /api/users",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:pftv6kqvgt",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed",
-        "data:internal"
-      ],
-      "attributes": {
-        "authentication": "token",
-        "encryption": "unknown",
-        "controls": "token_auth.login_required",
-        "evidence": "app/api/users.py:16"
-      }
-    },
-    {
-      "id": "flow:vkzlbqeh24",
-      "name": "add",
-      "source": "proc:geju56vlnf",
-      "destination": "store:tvae56uepz",
-      "bidirectional": false,
-      "assets": [
-        "asset:jz4nahgsoa",
-        "asset:lfkdrxj2a2"
-      ],
-      "tags": [
-        "protocol:sql",
-        "origin:observed",
-        "data:credential",
-        "data:pii"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/api/users.py:58"
-      }
-    },
-    {
-      "id": "flow:wn6sjzpagr",
-      "name": "GET /auth/logout",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:62wc6ym3a2",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/auth/routes.py:33"
+        "evidence": "app/main/routes.py:89"
       }
     },
     {
@@ -3050,6 +3553,7 @@
         "data:credential",
         "data:pii"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -3058,10 +3562,10 @@
       }
     },
     {
-      "id": "flow:xfcxtnjhkd",
-      "name": "GET /send_message/{recipient}",
+      "id": "flow:x35oxy7nr2",
+      "name": "GET /user/{username}",
       "source": "ext:sga4qktkap",
-      "destination": "proc:kwkwe332ps",
+      "destination": "proc:dvbigvnigy",
       "bidirectional": true,
       "assets": [],
       "tags": [
@@ -3069,50 +3573,23 @@
         "origin:observed",
         "data:internal"
       ],
+      "threats": [
+        {
+          "threat": "stride:flow:x35oxy7nr2:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
       "attributes": {
         "authentication": "session_id",
         "encryption": "unknown",
         "controls": "login_required",
-        "evidence": "app/main/routes.py:181"
-      }
-    },
-    {
-      "id": "flow:xhops7luhe",
-      "name": "count",
-      "source": "store:ctwgzvsuvh",
-      "destination": "proc:cwad7bxdcw",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:sql",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/tasks.py:34"
-      }
-    },
-    {
-      "id": "flow:xnokzfdtvu",
-      "name": "GET /auth/reset_password/{token}",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:tmddzeuxim",
-      "bidirectional": true,
-      "assets": [
-        "asset:lfkdrxj2a2"
-      ],
-      "tags": [
-        "protocol:http",
-        "origin:observed",
-        "data:credential"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "app/auth/routes.py:72"
+        "evidence": "app/main/routes.py:71"
       }
     },
     {
@@ -3126,6 +3603,7 @@
         "protocol:sql",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "unknown",
         "encryption": "unknown",
@@ -3134,63 +3612,9 @@
       }
     },
     {
-      "id": "flow:yfaaqokv7l",
-      "name": "calls translate",
-      "source": "proc:3any4qmbna",
-      "destination": "proc:c7g5birsli",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:in_process",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "none",
-        "controls": "",
-        "evidence": "app/translate.py:6"
-      }
-    },
-    {
-      "id": "flow:z3iveuuhb4",
-      "name": "GET /api/users/{id}",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:kx2jmqahey",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "token",
-        "encryption": "unknown",
-        "controls": "token_auth.login_required",
-        "evidence": "app/api/users.py:10"
-      }
-    },
-    {
-      "id": "flow:zrw3px6duq",
-      "name": "DELETE /api/tokens",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:glf662po6z",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "token",
-        "encryption": "unknown",
-        "controls": "token_auth.login_required",
-        "evidence": "app/api/tokens.py:14"
-      }
-    },
-    {
-      "id": "flow:ztwzvxjkvt",
-      "name": "calls SearchableMixin.search",
-      "source": "proc:hilllquw3w",
+      "id": "flow:yl4xpqmrj3",
+      "name": "calls User.followers_count",
+      "source": "proc:cogucf756o",
       "destination": "proc:f7djmphacc",
       "bidirectional": true,
       "assets": [],
@@ -3198,11 +3622,93 @@
         "protocol:in_process",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "none",
         "controls": "",
-        "evidence": "app/models.py:21"
+        "evidence": "app/models.py:156"
+      }
+    },
+    {
+      "id": "flow:z6uinxalcf",
+      "name": "GET /edit_profile",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:tm4qqhiccc",
+      "bidirectional": true,
+      "assets": [
+        "asset:jz4nahgsoa"
+      ],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:pii"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:z6uinxalcf:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:n4zbgxlbfz",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "session_id",
+        "encryption": "unknown",
+        "controls": "login_required",
+        "evidence": "app/main/routes.py:97"
+      }
+    },
+    {
+      "id": "flow:za7fymza7m",
+      "name": "get_or_404",
+      "source": "store:tvae56uepz",
+      "destination": "proc:ois5yzzmj6",
+      "bidirectional": false,
+      "assets": [
+        "asset:jz4nahgsoa",
+        "asset:lfkdrxj2a2"
+      ],
+      "tags": [
+        "protocol:sql",
+        "origin:observed",
+        "data:credential",
+        "data:pii"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/api/users.py:13"
+      }
+    },
+    {
+      "id": "flow:zzvz4cjiq6",
+      "name": "GET /auth/login",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:zs73t7pxze",
+      "bidirectional": true,
+      "assets": [
+        "asset:jz4nahgsoa",
+        "asset:lfkdrxj2a2"
+      ],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:credential",
+        "data:pii"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/auth/routes.py:14"
       }
     }
   ],
@@ -3264,8 +3770,8 @@
         {
           "representation": "code",
           "id": "asset:lfkdrxj2a2-code",
-          "file": "app/models.py",
-          "line": 98
+          "file": "app/auth/forms.py",
+          "line": 44
         }
       ],
       "attributes": {
@@ -3298,223 +3804,7 @@
   ],
   "threats": [
     {
-      "id": "wk:2wp2mtqjyo",
-      "name": "no authentication control detected on GET /auth/reset_password_request",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "app/auth/routes.py:55"
-      }
-    },
-    {
-      "id": "wk:2xytnmrfrr",
-      "name": "no authentication control detected on POST /auth/reset_password_request",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "app/auth/routes.py:55"
-      }
-    },
-    {
-      "id": "wk:6o6iyjmidh",
-      "name": "no authentication control detected on POST /auth/login",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "app/auth/routes.py:14"
-      }
-    },
-    {
-      "id": "wk:72qhhs2te2",
-      "name": "no authentication control detected on GET /auth/logout",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "app/auth/routes.py:33"
-      }
-    },
-    {
-      "id": "wk:7huj5ep54q",
-      "name": "no authentication control detected on POST /auth/register",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "app/auth/routes.py:39"
-      }
-    },
-    {
-      "id": "wk:dbytvvub5h",
-      "name": "no authentication control detected on GET /auth/login",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "app/auth/routes.py:14"
-      }
-    },
-    {
-      "id": "wk:dzh2guffql",
-      "name": "no authentication control detected on POST /api/users",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "app/api/users.py:45"
-      }
-    },
-    {
-      "id": "wk:kvoiinx2nd",
-      "name": "no authentication control detected on POST /auth/reset_password/{token}",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "app/auth/routes.py:72"
-      }
-    },
-    {
-      "id": "wk:pbwbqvwyxq",
-      "name": "no authentication control detected on GET /auth/register",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "app/auth/routes.py:39"
-      }
-    },
-    {
-      "id": "wk:zyukjxjonf",
+      "id": "wk:5alyxy4rdy",
       "name": "no authentication control detected on GET /auth/reset_password/{token}",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
@@ -3534,7 +3824,1073 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "app/auth/routes.py:72"
+        "evidence": "app/auth/routes.py:72",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:bfyot3tisv",
+      "name": "no authentication control detected on POST /api/users",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/api/users.py:45",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:lpdxz5tidv",
+      "name": "no authentication control detected on GET /auth/reset_password_request",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/auth/routes.py:55",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:menuomao6e",
+      "name": "no authentication control detected on POST /auth/reset_password_request",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/auth/routes.py:55",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:n4a55jw2m6",
+      "name": "no authentication control detected on GET /auth/logout",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/auth/routes.py:33",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:n75icjmsen",
+      "name": "no authentication control detected on POST /auth/login",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/auth/routes.py:14",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:rc7ekm35tp",
+      "name": "no authentication control detected on GET /auth/login",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/auth/routes.py:14",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:udicoa2ori",
+      "name": "no authentication control detected on POST /auth/reset_password/{token}",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/auth/routes.py:72",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:xwevqjtkzp",
+      "name": "no authentication control detected on POST /auth/register",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/auth/routes.py:39",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:yrqsbh6gog",
+      "name": "no authentication control detected on GET /auth/register",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/auth/routes.py:39",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "stride:proc:5oyjfjx77e:S",
+      "name": "Spoofing of GET /export_posts handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:5x6wy3uuxe:S",
+      "name": "Spoofing of POST /follow/{username} handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:6solwwug73:S",
+      "name": "Spoofing of GET /api/users/{id}/following handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:bnjvg3dj37:S",
+      "name": "Spoofing of GET / handler (+1 route)",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:bxd3yusk4p:S",
+      "name": "Spoofing of DELETE /api/tokens handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:c34pksi7ly:S",
+      "name": "Spoofing of GET /messages handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:db7y24oe3z:S",
+      "name": "Spoofing of POST /unfollow/{username} handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:dvbigvnigy:S",
+      "name": "Spoofing of GET /user/{username} handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:dwuhbuewea:S",
+      "name": "Spoofing of PUT /api/users/{id} handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:i4s3kjxmch:S",
+      "name": "Spoofing of POST /translate handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:ijdoeejues:S",
+      "name": "Spoofing of GET /search handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:jgzzzuqhro:S",
+      "name": "Spoofing of GET /api/users/{id}/followers handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:jvagkqojm2:S",
+      "name": "Spoofing of GET /notifications handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:mg2h7ghua6:S",
+      "name": "Spoofing of GET|POST /send_message/{recipient} handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:mkohmx4aey:S",
+      "name": "Spoofing of GET /api/users handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:ois5yzzmj6:S",
+      "name": "Spoofing of GET /api/users/{id} handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:qdsq7xooum:S",
+      "name": "Spoofing of GET /user/{username}/popup handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:rm6dh6g5gw:S",
+      "name": "Spoofing of GET /explore handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:tm4qqhiccc:S",
+      "name": "Spoofing of GET|POST /edit_profile handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:ycvbfauojg:S",
+      "name": "Spoofing of POST /api/tokens handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:2ehsxvfn7a:S",
+      "name": "Spoofing of GET /notifications",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:4i5v5uenme:S",
+      "name": "Spoofing of GET /export_posts",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:54nqajdchv:S",
+      "name": "Spoofing of DELETE /api/tokens",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:cijkyss5el:S",
+      "name": "Spoofing of GET /api/users/{id}/followers",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:djzveyb52r:S",
+      "name": "Spoofing of POST /follow/{username}",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:dtkp4bj5ul:S",
+      "name": "Spoofing of POST /unfollow/{username}",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:duqnfzvyz4:S",
+      "name": "Spoofing of GET /messages",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:ec2dd2gulp:S",
+      "name": "Spoofing of PUT /api/users/{id}",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:f4rqxzeks6:S",
+      "name": "Spoofing of GET /api/users",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:h4ljr6d5de:S",
+      "name": "Spoofing of GET /explore",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:hfpzk6tovp:S",
+      "name": "Spoofing of GET /api/users/{id}",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:mbqjwkfv4q:S",
+      "name": "Spoofing of GET /send_message/{recipient}",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:nhqvigw6dr:S",
+      "name": "Spoofing of GET /api/users/{id}/following",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:onr666yzey:S",
+      "name": "Spoofing of POST /api/tokens",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:orkbtbrxid:S",
+      "name": "Spoofing of GET /",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:qr2bvoajrw:S",
+      "name": "Spoofing of POST /translate",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:rircwz6rx5:S",
+      "name": "Spoofing of GET /search",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:vfdc3ciidm:S",
+      "name": "Spoofing of GET /user/{username}/popup",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:x35oxy7nr2:S",
+      "name": "Spoofing of GET /user/{username}",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:z6uinxalcf:S",
+      "name": "Spoofing of GET /edit_profile",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
       }
     }
   ],

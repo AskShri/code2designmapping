@@ -1,5 +1,5 @@
 {
-  "version": "0.2",
+  "version": "0.3",
   "provenance": {
     "tool_version": "0.5.2",
     "commit": "aabb90126964a164e02aff39e7c385bb0598236d",
@@ -33,6 +33,7 @@
       "backend/app/crud.py": "sha256:f69d79e858ee22cee7792494b0df0370afaed20439ed16bbf6f70767926254d1",
       "backend/app/main.py": "sha256:e8b28b639d86c76dcf60348185c91125a789951ff085a5289d9f5add0854dfda",
       "backend/app/models.py": "sha256:4696396c84832a50ca9d60337c2b6ba24e961f2ee5b5e660d8081fb929ebf459",
+      "backend/app/utils.py": "sha256:61fbc8476b1c1247b80e2220d28f89e33370434e2eb172f325ed0a6643e433b3",
       "backend/pyproject.toml": "sha256:a4fdc75ae9c47e77dd70c3460a4a3a83545def601650786df386976b49da892e",
       "compose.deploy.yml": "sha256:88392e99b4c78548df9281ea002f208faf0bd4c03e6ead002ebd3c0d17ac4779",
       "compose.override.yml": "sha256:eee327dadb2e34d2e338bb623a676ecf476bc3d7f2d896b6ac24c7ef4ce05b79",
@@ -51,154 +52,95 @@
       "frontend/src/routes/signup.tsx": "sha256:109bfd36b9ca4b242e48cfdb5e92504e501d7f0e6e4f6271d202e145aca25aa5",
       "package.json": "sha256:163147bc5eb115551352912b69fd5aff968c5a8792d8edaf53f870e45392e618",
       "packages/react-email/package.json": "sha256:1ba4995b6efd0b64e70290722f28609a22c42fc9c0762db6302b9d4836bdbe61"
-    }
+    },
+    "path_prefix": "",
+    "repository_url": "https://github.com/fastapi/full-stack-fastapi-template"
   },
   "processes": [
     {
-      "id": "proc:3ufcibndhy",
+      "id": "proc:27wlq2v7jo",
       "identity": [
         "process",
         "handler",
         "backend",
-        "POST /api/v1/password-recovery/{email}"
+        "fn",
+        "backend/app/api/routes/items.py",
+        "read_item"
       ],
       "origin": "observed",
-      "name": "POST /api/v1/password-recovery/{email} handler",
-      "level": 2,
-      "module": "backend/app/api/routes/login.py",
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/login.py",
-          "start_line": 53,
-          "end_line": 54,
-          "detector": "py@0.5",
-          "content_hash": "sha256:a28ca8488270bc1e22ff9b87ef651199cdcc4ba23d50ec4253c87971d68da120"
-        }
-      ],
-      "parent": "proc:nmmdbtjh6y"
-    },
-    {
-      "id": "proc:4y7we7leqs",
-      "identity": [
-        "process",
-        "L1",
-        "frontend",
-        "frontend"
-      ],
-      "origin": "observed",
-      "name": "frontend",
-      "level": 1,
-      "module": "frontend",
-      "evidence": [
-        {
-          "path": "frontend/openapi-ts.config.ts",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:3ec895826f54caf1103bf3501fb88f6f63a7913831111e5f4bcdeaeee15eadfc"
-        }
-      ],
-      "parent": "proc:phcojwwzyn"
-    },
-    {
-      "id": "proc:65puxryp3r",
-      "identity": [
-        "process",
-        "handler",
-        "backend",
-        "PATCH /api/v1/users/me"
-      ],
-      "origin": "observed",
-      "name": "PATCH /api/v1/users/me handler",
-      "level": 2,
-      "module": "backend/app/api/routes/users.py",
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 81,
-          "end_line": 82,
-          "detector": "py@0.5",
-          "content_hash": "sha256:63189132423b00a2a340665e4e9277845ac3487cddb7b8ed337054e07befc9bf"
-        }
-      ],
-      "parent": "proc:nmmdbtjh6y"
-    },
-    {
-      "id": "proc:7txtrj4dec",
-      "identity": [
-        "process",
-        "handler",
-        "backend",
-        "DELETE /api/v1/users/me"
-      ],
-      "origin": "observed",
-      "name": "DELETE /api/v1/users/me handler",
-      "level": 2,
-      "module": "backend/app/api/routes/users.py",
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 132,
-          "end_line": 133,
-          "detector": "py@0.5",
-          "content_hash": "sha256:7217ef38c6c647b4b61507a670f9d3493ac1795a3898be91f87603bd59ee9a8b"
-        }
-      ],
-      "parent": "proc:nmmdbtjh6y"
-    },
-    {
-      "id": "proc:awp3fm5mfw",
-      "identity": [
-        "process",
-        "handler",
-        "backend",
-        "POST /api/v1/items"
-      ],
-      "origin": "observed",
-      "name": "POST /api/v1/items handler",
+      "name": "GET /api/v1/items/{id} handler",
       "level": 2,
       "module": "backend/app/api/routes/items.py",
       "evidence": [
         {
           "path": "backend/app/api/routes/items.py",
-          "start_line": 61,
-          "end_line": 62,
+          "start_line": 48,
+          "end_line": 49,
           "detector": "py@0.5",
-          "content_hash": "sha256:c40174764cc101e84e024acf18b99752579813ec9a6d2d99571a3abfbca53b3b"
+          "content_hash": "sha256:fd069c6fd79b9e25ba78058d30baf4017005b9fc2f47ac63d74f9e61483b2a88"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
     },
     {
-      "id": "proc:brxcpeer5h",
+      "id": "proc:4d5uhznewf",
       "identity": [
         "process",
         "handler",
         "backend",
-        "POST /api/v1/private/users"
+        "fn",
+        "backend/app/api/routes/items.py",
+        "read_items"
       ],
       "origin": "observed",
-      "name": "POST /api/v1/private/users handler",
+      "name": "GET /api/v1/items handler",
       "level": 2,
-      "module": "backend/app/api/routes/private.py",
+      "module": "backend/app/api/routes/items.py",
       "evidence": [
         {
-          "path": "backend/app/api/routes/private.py",
-          "start_line": 23,
-          "end_line": 24,
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 13,
+          "end_line": 14,
           "detector": "py@0.5",
-          "content_hash": "sha256:015316de02b9843cf29a4fd2436c67496f4fecd51510c027f1808e827ae3e49c"
+          "content_hash": "sha256:b455b2b444fa5be69d0abd74d71b2a3cd563ef1e21381baf091b29b5e0b234fd"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
     },
     {
-      "id": "proc:glq3za7d27",
+      "id": "proc:4uwtgj7sov",
       "identity": [
         "process",
         "handler",
         "backend",
-        "POST /api/v1/utils/test-email"
+        "fn",
+        "backend/app/api/routes/users.py",
+        "update_user"
+      ],
+      "origin": "observed",
+      "name": "PATCH /api/v1/users/{user_id} handler",
+      "level": 2,
+      "module": "backend/app/api/routes/users.py",
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 182,
+          "end_line": 187,
+          "detector": "py@0.5",
+          "content_hash": "sha256:fe3e55cbcea5bc1c4cd0b8c2bf933a0219449bf2b41090630747a0f9e416dc67"
+        }
+      ],
+      "parent": "proc:mkjr3pfrsr"
+    },
+    {
+      "id": "proc:545lm2fp34",
+      "identity": [
+        "process",
+        "handler",
+        "backend",
+        "fn",
+        "backend/app/api/routes/utils.py",
+        "test_email"
       ],
       "origin": "observed",
       "name": "POST /api/v1/utils/test-email handler",
@@ -213,15 +155,164 @@
           "content_hash": "sha256:9e8461f33b905fddb135edcda3543e6339a0311246c4be8a751632804928dd3d"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
     },
     {
-      "id": "proc:hjj64lxp23",
+      "id": "proc:5dsfoqvwny",
+      "identity": [
+        "process",
+        "L1",
+        "frontend"
+      ],
+      "origin": "observed",
+      "name": "playwright",
+      "level": 1,
+      "module": "frontend",
+      "evidence": [
+        {
+          "path": "frontend/openapi-ts.config.ts",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:3ec895826f54caf1103bf3501fb88f6f63a7913831111e5f4bcdeaeee15eadfc"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:6nowu3xhcz",
       "identity": [
         "process",
         "handler",
         "backend",
-        "POST /api/v1/login/access-token"
+        "fn",
+        "backend/app/api/routes/items.py",
+        "delete_item"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/v1/items/{id} handler",
+      "level": 2,
+      "module": "backend/app/api/routes/items.py",
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 99,
+          "end_line": 100,
+          "detector": "py@0.5",
+          "content_hash": "sha256:f93e559df19369d0611cf7b9dc43567d1f8a466cc59b1c4edc3e3a12800380fb"
+        }
+      ],
+      "parent": "proc:mkjr3pfrsr"
+    },
+    {
+      "id": "proc:74dwy7nsmd",
+      "identity": [
+        "process",
+        "handler",
+        "backend",
+        "fn",
+        "backend/app/api/routes/users.py",
+        "delete_user_me"
+      ],
+      "origin": "observed",
+      "name": "DELETE /api/v1/users/me handler",
+      "level": 2,
+      "module": "backend/app/api/routes/users.py",
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 132,
+          "end_line": 133,
+          "detector": "py@0.5",
+          "content_hash": "sha256:7217ef38c6c647b4b61507a670f9d3493ac1795a3898be91f87603bd59ee9a8b"
+        }
+      ],
+      "parent": "proc:mkjr3pfrsr"
+    },
+    {
+      "id": "proc:euc2roh3lr",
+      "identity": [
+        "process",
+        "handler",
+        "backend",
+        "fn",
+        "backend/app/api/routes/users.py",
+        "register_user"
+      ],
+      "origin": "observed",
+      "name": "POST /api/v1/users/signup handler",
+      "level": 2,
+      "module": "backend/app/api/routes/users.py",
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 146,
+          "end_line": 147,
+          "detector": "py@0.5",
+          "content_hash": "sha256:336815c83c504c3e7c05989b97cf57750ec9c45d1a7ee9ed98017df692cecc93"
+        }
+      ],
+      "parent": "proc:mkjr3pfrsr"
+    },
+    {
+      "id": "proc:gnrrn5hsfl",
+      "identity": [
+        "process",
+        "handler",
+        "backend",
+        "fn",
+        "backend/app/api/routes/utils.py",
+        "health_check"
+      ],
+      "origin": "observed",
+      "name": "GET /api/v1/utils/health-check handler",
+      "level": 2,
+      "module": "backend/app/api/routes/utils.py",
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/utils.py",
+          "start_line": 29,
+          "end_line": 30,
+          "detector": "py@0.5",
+          "content_hash": "sha256:cd819565a0047fda5cf1183d830b769d4cee9e5ce99cee272afe743cb9311faa"
+        }
+      ],
+      "parent": "proc:mkjr3pfrsr"
+    },
+    {
+      "id": "proc:kqzq6nwecx",
+      "identity": [
+        "process",
+        "handler",
+        "backend",
+        "fn",
+        "backend/app/api/routes/users.py",
+        "read_users"
+      ],
+      "origin": "observed",
+      "name": "GET /api/v1/users handler",
+      "level": 2,
+      "module": "backend/app/api/routes/users.py",
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 32,
+          "end_line": 37,
+          "detector": "py@0.5",
+          "content_hash": "sha256:7dd562f2cf0f72eb0d8c643b5c0105010d7fd3a35c501529cf931e5df12f0834"
+        }
+      ],
+      "parent": "proc:mkjr3pfrsr"
+    },
+    {
+      "id": "proc:kz3zufltpc",
+      "identity": [
+        "process",
+        "handler",
+        "backend",
+        "fn",
+        "backend/app/api/routes/login.py",
+        "login_access_token"
       ],
       "origin": "observed",
       "name": "POST /api/v1/login/access-token handler",
@@ -236,106 +327,38 @@
           "content_hash": "sha256:ea694e4921e73b92ac37eaa06a88ab9bb358281d7c907921c77661bcbc82e411"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
     },
     {
-      "id": "proc:huclt4sjqf",
+      "id": "proc:l4frgfqkrw",
       "identity": [
         "process",
         "handler",
         "backend",
-        "POST /api/v1/users"
+        "fn",
+        "backend/app/api/routes/users.py",
+        "update_user_me"
       ],
       "origin": "observed",
-      "name": "POST /api/v1/users handler",
+      "name": "PATCH /api/v1/users/me handler",
       "level": 2,
       "module": "backend/app/api/routes/users.py",
       "evidence": [
         {
           "path": "backend/app/api/routes/users.py",
-          "start_line": 54,
-          "end_line": 57,
+          "start_line": 81,
+          "end_line": 82,
           "detector": "py@0.5",
-          "content_hash": "sha256:f3e56dc19a6a3c839440bcb056d3b2091bf29ad0bcd18f102cafe7487ed7ac48"
+          "content_hash": "sha256:63189132423b00a2a340665e4e9277845ac3487cddb7b8ed337054e07befc9bf"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
     },
     {
-      "id": "proc:i2dswxf36e",
-      "identity": [
-        "process",
-        "handler",
-        "backend",
-        "DELETE /api/v1/users/{user_id}"
-      ],
-      "origin": "observed",
-      "name": "DELETE /api/v1/users/{user_id} handler",
-      "level": 2,
-      "module": "backend/app/api/routes/users.py",
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 214,
-          "end_line": 215,
-          "detector": "py@0.5",
-          "content_hash": "sha256:4b34515613c1b612223e2b133d45c031ce543b60e68cd18c7d4d49ac5b3c279d"
-        }
-      ],
-      "parent": "proc:nmmdbtjh6y"
-    },
-    {
-      "id": "proc:in3rs4wg2g",
-      "identity": [
-        "process",
-        "handler",
-        "backend",
-        "GET /api/v1/users/{user_id}"
-      ],
-      "origin": "observed",
-      "name": "GET /api/v1/users/{user_id} handler",
-      "level": 2,
-      "module": "backend/app/api/routes/users.py",
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 162,
-          "end_line": 163,
-          "detector": "py@0.5",
-          "content_hash": "sha256:3a9c4fad9c7669839b0fb996ce9be65527ac60e628ecad2cd73a0a3d53259cac"
-        }
-      ],
-      "parent": "proc:nmmdbtjh6y"
-    },
-    {
-      "id": "proc:iwtpiezg52",
-      "identity": [
-        "process",
-        "handler",
-        "backend",
-        "PATCH /api/v1/users/me/password"
-      ],
-      "origin": "observed",
-      "name": "PATCH /api/v1/users/me/password handler",
-      "level": 2,
-      "module": "backend/app/api/routes/users.py",
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 103,
-          "end_line": 104,
-          "detector": "py@0.5",
-          "content_hash": "sha256:8e08c2b2855ede506f12193d73f43992ff62d59815dae8d5acca0f6d5ca725fc"
-        }
-      ],
-      "parent": "proc:nmmdbtjh6y"
-    },
-    {
-      "id": "proc:iyfhysgzrh",
+      "id": "proc:mbfft2rclk",
       "identity": [
         "process",
         "L1",
-        "packages",
         "packages"
       ],
       "origin": "observed",
@@ -351,99 +374,7 @@
           "content_hash": "sha256:6ae391da76d9da4f4753cfc3ee643586530b832974671ff48434ed904920ebe3"
         }
       ],
-      "parent": "proc:phcojwwzyn"
-    },
-    {
-      "id": "proc:jk6eiv3ld4",
-      "identity": [
-        "process",
-        "handler",
-        "backend",
-        "POST /api/v1/password-recovery-html-content/{email}"
-      ],
-      "origin": "observed",
-      "name": "POST /api/v1/password-recovery-html-content/{email} handler",
-      "level": 2,
-      "module": "backend/app/api/routes/login.py",
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/login.py",
-          "start_line": 100,
-          "end_line": 105,
-          "detector": "py@0.5",
-          "content_hash": "sha256:2d64634c836d81a423b6ef5d2c9c104d4ea17c1314c0d043e4cb2ae427a67c48"
-        }
-      ],
-      "parent": "proc:nmmdbtjh6y"
-    },
-    {
-      "id": "proc:klxpul7r3p",
-      "identity": [
-        "process",
-        "handler",
-        "backend",
-        "GET /api/v1/items/{id}"
-      ],
-      "origin": "observed",
-      "name": "GET /api/v1/items/{id} handler",
-      "level": 2,
-      "module": "backend/app/api/routes/items.py",
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 48,
-          "end_line": 49,
-          "detector": "py@0.5",
-          "content_hash": "sha256:fd069c6fd79b9e25ba78058d30baf4017005b9fc2f47ac63d74f9e61483b2a88"
-        }
-      ],
-      "parent": "proc:nmmdbtjh6y"
-    },
-    {
-      "id": "proc:l4kz75vvqt",
-      "identity": [
-        "process",
-        "handler",
-        "backend",
-        "POST /api/v1/reset-password"
-      ],
-      "origin": "observed",
-      "name": "POST /api/v1/reset-password handler",
-      "level": 2,
-      "module": "backend/app/api/routes/login.py",
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/login.py",
-          "start_line": 77,
-          "end_line": 78,
-          "detector": "py@0.5",
-          "content_hash": "sha256:954148ac92de58c893707b4b0663f40573012fe4f33bb8985334f754860951fd"
-        }
-      ],
-      "parent": "proc:nmmdbtjh6y"
-    },
-    {
-      "id": "proc:lges2qcizj",
-      "identity": [
-        "process",
-        "handler",
-        "backend",
-        "GET /api/v1/utils/health-check"
-      ],
-      "origin": "observed",
-      "name": "GET /api/v1/utils/health-check handler",
-      "level": 2,
-      "module": "backend/app/api/routes/utils.py",
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/utils.py",
-          "start_line": 29,
-          "end_line": 30,
-          "detector": "py@0.5",
-          "content_hash": "sha256:cd819565a0047fda5cf1183d830b769d4cee9e5ce99cee272afe743cb9311faa"
-        }
-      ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:x2wt4ta5i7"
     },
     {
       "id": "proc:mji73ecoay",
@@ -465,14 +396,13 @@
           "content_hash": "sha256:6d69f2ac09017b8a49d050ab336e953b8fa02ae08c24396916ea7ea42418e627"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
     },
     {
-      "id": "proc:nmmdbtjh6y",
+      "id": "proc:mkjr3pfrsr",
       "identity": [
         "process",
         "L1",
-        "backend",
         "backend"
       ],
       "origin": "observed",
@@ -488,36 +418,42 @@
           "content_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         }
       ],
-      "parent": "proc:phcojwwzyn"
+      "parent": "proc:x2wt4ta5i7"
     },
     {
-      "id": "proc:phcojwwzyn",
-      "identity": [
-        "process",
-        "L0",
-        "fastapi-full-stack"
-      ],
-      "origin": "observed",
-      "name": "fastapi-full-stack",
-      "level": 0,
-      "module": ".",
-      "evidence": [
-        {
-          "path": "package.json",
-          "start_line": 2,
-          "end_line": 2,
-          "detector": "config@0.5",
-          "content_hash": "sha256:c944882c65dfca83f2f3d02e37145667c4e434871496a9646462aee79a28fadb"
-        }
-      ]
-    },
-    {
-      "id": "proc:qo5ceqj6i5",
+      "id": "proc:nm54brdwyw",
       "identity": [
         "process",
         "handler",
         "backend",
-        "POST /api/v1/login/test-token"
+        "fn",
+        "backend/app/api/routes/users.py",
+        "update_password_me"
+      ],
+      "origin": "observed",
+      "name": "PATCH /api/v1/users/me/password handler",
+      "level": 2,
+      "module": "backend/app/api/routes/users.py",
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 103,
+          "end_line": 104,
+          "detector": "py@0.5",
+          "content_hash": "sha256:8e08c2b2855ede506f12193d73f43992ff62d59815dae8d5acca0f6d5ca725fc"
+        }
+      ],
+      "parent": "proc:mkjr3pfrsr"
+    },
+    {
+      "id": "proc:o3bfrhhwmi",
+      "identity": [
+        "process",
+        "handler",
+        "backend",
+        "fn",
+        "backend/app/api/routes/login.py",
+        "test_token"
       ],
       "origin": "observed",
       "name": "POST /api/v1/login/test-token handler",
@@ -532,53 +468,32 @@
           "content_hash": "sha256:653a0a733e5654223a218a3cf012918b53354d4c17f25d62bfdde23588296730"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
     },
     {
-      "id": "proc:qtaga45eam",
+      "id": "proc:qnk3ibk57c",
       "identity": [
         "process",
         "handler",
         "backend",
-        "GET /api/v1/users"
+        "fn",
+        "backend/app/api/routes/users.py",
+        "create_user"
       ],
       "origin": "observed",
-      "name": "GET /api/v1/users handler",
+      "name": "POST /api/v1/users handler",
       "level": 2,
       "module": "backend/app/api/routes/users.py",
       "evidence": [
         {
           "path": "backend/app/api/routes/users.py",
-          "start_line": 32,
-          "end_line": 37,
+          "start_line": 54,
+          "end_line": 57,
           "detector": "py@0.5",
-          "content_hash": "sha256:7dd562f2cf0f72eb0d8c643b5c0105010d7fd3a35c501529cf931e5df12f0834"
+          "content_hash": "sha256:f3e56dc19a6a3c839440bcb056d3b2091bf29ad0bcd18f102cafe7487ed7ac48"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
-    },
-    {
-      "id": "proc:ra35ds4pqd",
-      "identity": [
-        "process",
-        "L1",
-        "hooks",
-        "hooks"
-      ],
-      "origin": "observed",
-      "name": "hooks",
-      "level": 1,
-      "module": "hooks",
-      "evidence": [
-        {
-          "path": "hooks/post_gen_project.py",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:6d69f2ac09017b8a49d050ab336e953b8fa02ae08c24396916ea7ea42418e627"
-        }
-      ],
-      "parent": "proc:phcojwwzyn"
+      "parent": "proc:mkjr3pfrsr"
     },
     {
       "id": "proc:rrqf6e5oau",
@@ -600,30 +515,82 @@
           "content_hash": "sha256:7df6e53a537d4b4fb76462991e26d90a9a37d525ee282692ac3d93ef6be450ef"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
     },
     {
-      "id": "proc:ssqnq624zo",
+      "id": "proc:rzxjy3vdf3",
       "identity": [
         "process",
         "handler",
         "backend",
-        "POST /api/v1/users/signup"
+        "fn",
+        "backend/app/api/routes/items.py",
+        "create_item"
       ],
       "origin": "observed",
-      "name": "POST /api/v1/users/signup handler",
+      "name": "POST /api/v1/items handler",
+      "level": 2,
+      "module": "backend/app/api/routes/items.py",
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 61,
+          "end_line": 62,
+          "detector": "py@0.5",
+          "content_hash": "sha256:c40174764cc101e84e024acf18b99752579813ec9a6d2d99571a3abfbca53b3b"
+        }
+      ],
+      "parent": "proc:mkjr3pfrsr"
+    },
+    {
+      "id": "proc:skn33hvzo5",
+      "identity": [
+        "process",
+        "handler",
+        "backend",
+        "fn",
+        "backend/app/api/routes/private.py",
+        "create_user"
+      ],
+      "origin": "observed",
+      "name": "POST /api/v1/private/users handler",
+      "level": 2,
+      "module": "backend/app/api/routes/private.py",
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/private.py",
+          "start_line": 23,
+          "end_line": 24,
+          "detector": "py@0.5",
+          "content_hash": "sha256:015316de02b9843cf29a4fd2436c67496f4fecd51510c027f1808e827ae3e49c"
+        }
+      ],
+      "parent": "proc:mkjr3pfrsr"
+    },
+    {
+      "id": "proc:spd7gmvpqs",
+      "identity": [
+        "process",
+        "handler",
+        "backend",
+        "fn",
+        "backend/app/api/routes/users.py",
+        "read_user_by_id"
+      ],
+      "origin": "observed",
+      "name": "GET /api/v1/users/{user_id} handler",
       "level": 2,
       "module": "backend/app/api/routes/users.py",
       "evidence": [
         {
           "path": "backend/app/api/routes/users.py",
-          "start_line": 146,
-          "end_line": 147,
+          "start_line": 162,
+          "end_line": 163,
           "detector": "py@0.5",
-          "content_hash": "sha256:336815c83c504c3e7c05989b97cf57750ec9c45d1a7ee9ed98017df692cecc93"
+          "content_hash": "sha256:3a9c4fad9c7669839b0fb996ce9be65527ac60e628ecad2cd73a0a3d53259cac"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
     },
     {
       "id": "proc:t3qiqsmzm3",
@@ -645,37 +612,63 @@
           "content_hash": "sha256:8b76fbd04977ff1374e576968aa39b50c9624e0167d31c40d0e604e697d4216e"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
     },
     {
-      "id": "proc:woidodah2j",
+      "id": "proc:t6xmtvvbt5",
       "identity": [
         "process",
         "handler",
         "backend",
-        "DELETE /api/v1/items/{id}"
+        "fn",
+        "backend/app/api/routes/login.py",
+        "recover_password"
       ],
       "origin": "observed",
-      "name": "DELETE /api/v1/items/{id} handler",
+      "name": "POST /api/v1/password-recovery/{email} handler",
+      "level": 2,
+      "module": "backend/app/api/routes/login.py",
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/login.py",
+          "start_line": 53,
+          "end_line": 54,
+          "detector": "py@0.5",
+          "content_hash": "sha256:a28ca8488270bc1e22ff9b87ef651199cdcc4ba23d50ec4253c87971d68da120"
+        }
+      ],
+      "parent": "proc:mkjr3pfrsr"
+    },
+    {
+      "id": "proc:ts34joskgz",
+      "identity": [
+        "process",
+        "handler",
+        "backend",
+        "fn",
+        "backend/app/api/routes/items.py",
+        "update_item"
+      ],
+      "origin": "observed",
+      "name": "PUT /api/v1/items/{id} handler",
       "level": 2,
       "module": "backend/app/api/routes/items.py",
       "evidence": [
         {
           "path": "backend/app/api/routes/items.py",
-          "start_line": 99,
-          "end_line": 100,
+          "start_line": 75,
+          "end_line": 76,
           "detector": "py@0.5",
-          "content_hash": "sha256:f93e559df19369d0611cf7b9dc43567d1f8a466cc59b1c4edc3e3a12800380fb"
+          "content_hash": "sha256:b38b8ff24185484dc9b3673ac94ce12c821a1bb327ab89d48f6346294835bfb4"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
     },
     {
-      "id": "proc:xhvrd6rsjz",
+      "id": "proc:uih5ishvrj",
       "identity": [
         "process",
         "L1",
-        "scripts",
         "scripts"
       ],
       "origin": "observed",
@@ -691,53 +684,149 @@
           "content_hash": "sha256:256aff64caab113f2196bfc9007feab17b8d492db9cae366d2992e1a09410252"
         }
       ],
-      "parent": "proc:phcojwwzyn"
+      "parent": "proc:x2wt4ta5i7"
     },
     {
-      "id": "proc:xldz7rtssg",
+      "id": "proc:v5qj3tv3es",
       "identity": [
         "process",
         "handler",
         "backend",
-        "PATCH /api/v1/users/{user_id}"
+        "fn",
+        "backend/app/api/routes/users.py",
+        "delete_user"
       ],
       "origin": "observed",
-      "name": "PATCH /api/v1/users/{user_id} handler",
+      "name": "DELETE /api/v1/users/{user_id} handler",
       "level": 2,
       "module": "backend/app/api/routes/users.py",
       "evidence": [
         {
           "path": "backend/app/api/routes/users.py",
-          "start_line": 182,
-          "end_line": 187,
+          "start_line": 214,
+          "end_line": 215,
           "detector": "py@0.5",
-          "content_hash": "sha256:fe3e55cbcea5bc1c4cd0b8c2bf933a0219449bf2b41090630747a0f9e416dc67"
+          "content_hash": "sha256:4b34515613c1b612223e2b133d45c031ce543b60e68cd18c7d4d49ac5b3c279d"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
     },
     {
-      "id": "proc:xr7lxktrph",
+      "id": "proc:vhjdwk6dr5",
       "identity": [
         "process",
         "handler",
         "backend",
-        "GET /api/v1/items"
+        "fn",
+        "backend/app/api/routes/users.py",
+        "read_user_me"
       ],
       "origin": "observed",
-      "name": "GET /api/v1/items handler",
+      "name": "GET /api/v1/users/me handler",
       "level": 2,
-      "module": "backend/app/api/routes/items.py",
+      "module": "backend/app/api/routes/users.py",
       "evidence": [
         {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 13,
-          "end_line": 14,
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 124,
+          "end_line": 125,
           "detector": "py@0.5",
-          "content_hash": "sha256:b455b2b444fa5be69d0abd74d71b2a3cd563ef1e21381baf091b29b5e0b234fd"
+          "content_hash": "sha256:112bd3f4abd30f90bc4d9d4ffd8af86f9c8ecab8b6fabc41c1a50ea8657e05f2"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
+    },
+    {
+      "id": "proc:wfxbs275is",
+      "identity": [
+        "process",
+        "L1",
+        "hooks"
+      ],
+      "origin": "observed",
+      "name": "hooks",
+      "level": 1,
+      "module": "hooks",
+      "evidence": [
+        {
+          "path": "hooks/post_gen_project.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:6d69f2ac09017b8a49d050ab336e953b8fa02ae08c24396916ea7ea42418e627"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "fastapi-full-stack",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": "package.json",
+          "start_line": 2,
+          "end_line": 2,
+          "detector": "config@0.5",
+          "content_hash": "sha256:c944882c65dfca83f2f3d02e37145667c4e434871496a9646462aee79a28fadb"
+        }
+      ]
+    },
+    {
+      "id": "proc:xiuemsrsh2",
+      "identity": [
+        "process",
+        "handler",
+        "backend",
+        "fn",
+        "backend/app/api/routes/login.py",
+        "recover_password_html_content"
+      ],
+      "origin": "observed",
+      "name": "POST /api/v1/password-recovery-html-content/{email} handler",
+      "level": 2,
+      "module": "backend/app/api/routes/login.py",
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/login.py",
+          "start_line": 100,
+          "end_line": 105,
+          "detector": "py@0.5",
+          "content_hash": "sha256:2d64634c836d81a423b6ef5d2c9c104d4ea17c1314c0d043e4cb2ae427a67c48"
+        }
+      ],
+      "parent": "proc:mkjr3pfrsr"
+    },
+    {
+      "id": "proc:xjevllwsgc",
+      "identity": [
+        "process",
+        "handler",
+        "backend",
+        "fn",
+        "backend/app/api/routes/login.py",
+        "reset_password"
+      ],
+      "origin": "observed",
+      "name": "POST /api/v1/reset-password handler",
+      "level": 2,
+      "module": "backend/app/api/routes/login.py",
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/login.py",
+          "start_line": 77,
+          "end_line": 78,
+          "detector": "py@0.5",
+          "content_hash": "sha256:954148ac92de58c893707b4b0663f40573012fe4f33bb8985334f754860951fd"
+        }
+      ],
+      "parent": "proc:mkjr3pfrsr"
     },
     {
       "id": "proc:y2oca677vj",
@@ -759,53 +848,7 @@
           "content_hash": "sha256:ce2d48e84c0b565234a52388d72afdb104093cfb8aa880d3b47e03f3aaa2009a"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
-    },
-    {
-      "id": "proc:y6fun7klba",
-      "identity": [
-        "process",
-        "handler",
-        "backend",
-        "GET /api/v1/users/me"
-      ],
-      "origin": "observed",
-      "name": "GET /api/v1/users/me handler",
-      "level": 2,
-      "module": "backend/app/api/routes/users.py",
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 124,
-          "end_line": 125,
-          "detector": "py@0.5",
-          "content_hash": "sha256:112bd3f4abd30f90bc4d9d4ffd8af86f9c8ecab8b6fabc41c1a50ea8657e05f2"
-        }
-      ],
-      "parent": "proc:nmmdbtjh6y"
-    },
-    {
-      "id": "proc:zeiy7nrq77",
-      "identity": [
-        "process",
-        "handler",
-        "backend",
-        "PUT /api/v1/items/{id}"
-      ],
-      "origin": "observed",
-      "name": "PUT /api/v1/items/{id} handler",
-      "level": 2,
-      "module": "backend/app/api/routes/items.py",
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 75,
-          "end_line": 76,
-          "detector": "py@0.5",
-          "content_hash": "sha256:b38b8ff24185484dc9b3673ac94ce12c821a1bb327ab89d48f6346294835bfb4"
-        }
-      ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
     }
   ],
   "entities": [
@@ -936,7 +979,8 @@
       "technology": "postgres",
       "logical_name": "user",
       "data_classes": [
-        "credential"
+        "credential",
+        "pii"
       ],
       "encryption_at_rest": "unknown",
       "evidence": [
@@ -987,6 +1031,81 @@
   ],
   "boundaries": [
     {
+      "id": "bnd:62k6ejkhnu",
+      "identity": [
+        "boundary",
+        "internet",
+        "inbound"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "23 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
+      "name": "Internet",
+      "kind": "internet",
+      "contains": [
+        "ext:sga4qktkap"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 13,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:b455b2b444fa5be69d0abd74d71b2a3cd563ef1e21381baf091b29b5e0b234fd"
+        }
+      ]
+    },
+    {
+      "id": "bnd:j3ktzp2k6o",
+      "identity": [
+        "boundary",
+        "container",
+        "backend"
+      ],
+      "origin": "observed",
+      "name": "container: backend",
+      "kind": "container",
+      "contains": [
+        "proc:27wlq2v7jo",
+        "proc:4d5uhznewf",
+        "proc:4uwtgj7sov",
+        "proc:545lm2fp34",
+        "proc:6nowu3xhcz",
+        "proc:74dwy7nsmd",
+        "proc:euc2roh3lr",
+        "proc:gnrrn5hsfl",
+        "proc:kqzq6nwecx",
+        "proc:kz3zufltpc",
+        "proc:l4frgfqkrw",
+        "proc:mji73ecoay",
+        "proc:mkjr3pfrsr",
+        "proc:nm54brdwyw",
+        "proc:o3bfrhhwmi",
+        "proc:qnk3ibk57c",
+        "proc:rrqf6e5oau",
+        "proc:rzxjy3vdf3",
+        "proc:skn33hvzo5",
+        "proc:spd7gmvpqs",
+        "proc:t3qiqsmzm3",
+        "proc:t6xmtvvbt5",
+        "proc:ts34joskgz",
+        "proc:v5qj3tv3es",
+        "proc:vhjdwk6dr5",
+        "proc:xiuemsrsh2",
+        "proc:xjevllwsgc",
+        "proc:y2oca677vj"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yml",
+          "start_line": 49,
+          "end_line": 49,
+          "detector": "config@0.5",
+          "content_hash": "sha256:bb85cefe8491144f31476f0f6f1f729dcc935f1fcc95ba7a6f3100d30c28b2b1"
+        }
+      ]
+    },
+    {
       "id": "bnd:li56z6okmf",
       "identity": [
         "boundary",
@@ -1011,11 +1130,10 @@
       ]
     },
     {
-      "id": "bnd:ufdlxvnxtg",
+      "id": "bnd:rfirrtwvda",
       "identity": [
         "boundary",
-        "repository",
-        "fastapi-full-stack"
+        "repository"
       ],
       "origin": "inferred",
       "confidence": 0.5,
@@ -1023,39 +1141,10 @@
       "name": "repository: fastapi-full-stack",
       "kind": "repository",
       "contains": [
-        "proc:3ufcibndhy",
-        "proc:4y7we7leqs",
-        "proc:65puxryp3r",
-        "proc:7txtrj4dec",
-        "proc:awp3fm5mfw",
-        "proc:brxcpeer5h",
-        "proc:glq3za7d27",
-        "proc:hjj64lxp23",
-        "proc:huclt4sjqf",
-        "proc:i2dswxf36e",
-        "proc:in3rs4wg2g",
-        "proc:iwtpiezg52",
-        "proc:iyfhysgzrh",
-        "proc:jk6eiv3ld4",
-        "proc:klxpul7r3p",
-        "proc:l4kz75vvqt",
-        "proc:lges2qcizj",
-        "proc:mji73ecoay",
-        "proc:nmmdbtjh6y",
-        "proc:phcojwwzyn",
-        "proc:qo5ceqj6i5",
-        "proc:qtaga45eam",
-        "proc:ra35ds4pqd",
-        "proc:rrqf6e5oau",
-        "proc:ssqnq624zo",
-        "proc:t3qiqsmzm3",
-        "proc:woidodah2j",
-        "proc:xhvrd6rsjz",
-        "proc:xldz7rtssg",
-        "proc:xr7lxktrph",
-        "proc:y2oca677vj",
-        "proc:y6fun7klba",
-        "proc:zeiy7nrq77"
+        "proc:mbfft2rclk",
+        "proc:uih5ishvrj",
+        "proc:wfxbs275is",
+        "proc:x2wt4ta5i7"
       ],
       "evidence": [
         {
@@ -1063,63 +1152,46 @@
           "start_line": 1,
           "end_line": 1,
           "detector": "synth@0.5.2",
-          "content_hash": "sha256:5d9ec7c1b937aae0ec10f0476615248148b9334f609ba54dca0ef6b82ce5ddb1"
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    },
+    {
+      "id": "bnd:u3vw7t5il3",
+      "identity": [
+        "boundary",
+        "container",
+        "playwright"
+      ],
+      "origin": "observed",
+      "name": "container: playwright",
+      "kind": "container",
+      "contains": [
+        "proc:5dsfoqvwny"
+      ],
+      "evidence": [
+        {
+          "path": "compose.override.yml",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "config@0.5",
+          "content_hash": "sha256:dd8f09d0ecabe12ed71531dfd4eb588420cdaadbd27650d0c81f609fa24f77c6"
         }
       ]
     }
   ],
   "flows": [
     {
-      "id": "flow:24ncpwxxuz",
+      "id": "flow:23wrzbrj5r",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:ssqnq624zo",
+        "proc:v5qj3tv3es",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:ssqnq624zo",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "POST /api/v1/users/signup",
-      "payload": {
-        "schema_ref": "sch:r2zw7cimrc",
-        "name": "UserCreate (+2)",
-        "data_classes": [
-          "credential",
-          "pii"
-        ]
-      },
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 146,
-          "end_line": 147,
-          "detector": "py@0.5",
-          "content_hash": "sha256:336815c83c504c3e7c05989b97cf57750ec9c45d1a7ee9ed98017df692cecc93"
-        }
-      ]
-    },
-    {
-      "id": "flow:2fipegwsfu",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:i2dswxf36e",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:i2dswxf36e",
+      "target": "proc:v5qj3tv3es",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "credentials",
@@ -1133,12 +1205,13 @@
         ]
       },
       "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
       ],
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:qptcdv3fwl",
-        "ctl:mhbyrmguzs"
+        "ctl:v5dje7h5a4",
+        "ctl:a2ypnsrbud"
       ],
       "evidence": [
         {
@@ -1151,112 +1224,56 @@
       ]
     },
     {
-      "id": "flow:2lsina6wjo",
+      "id": "flow:2hcziz7ofp",
       "identity": [
         "flow",
-        "proc:zeiy7nrq77",
-        "store:qxjued45lx",
-        "sql"
+        "ext:sga4qktkap",
+        "proc:74dwy7nsmd",
+        "http"
       ],
       "origin": "observed",
-      "source": "proc:zeiy7nrq77",
-      "target": "store:qxjued45lx",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "add",
-      "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 93,
-          "end_line": 93,
-          "detector": "py@0.5",
-          "content_hash": "sha256:1ffb9b7d5dede50dff30c0b4e13b3eb7d57d672c49194fec60d1375d23943d25"
-        }
-      ]
-    },
-    {
-      "id": "flow:4sbecne44h",
-      "identity": [
-        "flow",
-        "proc:i2dswxf36e",
-        "proc:y2oca677vj",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:i2dswxf36e",
-      "target": "proc:y2oca677vj",
-      "protocol": "in_process",
+      "source": "ext:sga4qktkap",
+      "target": "proc:74dwy7nsmd",
+      "protocol": "http",
       "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_current_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/deps.py",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
-          "symbol": "backend/app/api/deps.py::get_current_user"
-        }
-      ]
-    },
-    {
-      "id": "flow:4ttoug4m3y",
-      "identity": [
-        "flow",
-        "store:tvae56uepz",
-        "proc:in3rs4wg2g",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "store:tvae56uepz",
-      "target": "proc:in3rs4wg2g",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
+      "authentication": "credentials",
       "encryption": "unknown",
-      "purpose": "get",
+      "purpose": "DELETE /api/v1/users/me",
+      "payload": {
+        "schema_ref": "sch:jmiwytnzub",
+        "name": "Message",
+        "data_classes": [
+          "internal"
+        ]
+      },
       "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
       ],
-      "controls": [],
+      "controls": [
+        "ctl:wd5aciiryx",
+        "ctl:a2ypnsrbud"
+      ],
       "evidence": [
         {
           "path": "backend/app/api/routes/users.py",
-          "start_line": 169,
-          "end_line": 169,
+          "start_line": 132,
+          "end_line": 133,
           "detector": "py@0.5",
-          "content_hash": "sha256:bc32b5b1a64fb67ec2d7432aeb779a1e97eee52ace1f7926134f86593b322743"
+          "content_hash": "sha256:7217ef38c6c647b4b61507a670f9d3493ac1795a3898be91f87603bd59ee9a8b"
         }
-      ],
-      "payload": {
-        "name": "Postgres: user record",
-        "data_classes": [
-          "credential"
-        ]
-      }
+      ]
     },
     {
-      "id": "flow:5nh5tpg44g",
+      "id": "flow:3bscsporqu",
       "identity": [
         "flow",
-        "proc:in3rs4wg2g",
+        "proc:6nowu3xhcz",
         "proc:y2oca677vj",
         "in_process"
       ],
       "origin": "observed",
-      "source": "proc:in3rs4wg2g",
+      "source": "proc:6nowu3xhcz",
       "target": "proc:y2oca677vj",
       "protocol": "in_process",
       "direction": "request_response",
@@ -1277,96 +1294,45 @@
       ]
     },
     {
-      "id": "flow:5niuv2qlrj",
+      "id": "flow:3qd6d7xyh7",
       "identity": [
         "flow",
-        "ext:sga4qktkap",
-        "proc:awp3fm5mfw",
-        "http"
+        "proc:ts34joskgz",
+        "proc:y2oca677vj",
+        "in_process"
       ],
       "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:awp3fm5mfw",
-      "protocol": "http",
+      "source": "proc:ts34joskgz",
+      "target": "proc:y2oca677vj",
+      "protocol": "in_process",
       "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "POST /api/v1/items",
-      "payload": {
-        "schema_ref": "sch:6uwf4xun6b",
-        "name": "ItemPublic",
-        "data_classes": [
-          "internal"
-        ]
-      },
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx",
-        "ctl:7iwajdwngb"
-      ],
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_current_user",
+      "crosses_boundary": [],
+      "controls": [],
       "evidence": [
         {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 61,
-          "end_line": 62,
-          "detector": "py@0.5",
-          "content_hash": "sha256:c40174764cc101e84e024acf18b99752579813ec9a6d2d99571a3abfbca53b3b"
+          "path": "backend/app/api/deps.py",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
+          "symbol": "backend/app/api/deps.py::get_current_user"
         }
       ]
     },
     {
-      "id": "flow:5ulv6h5fst",
+      "id": "flow:4jfly77xzr",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:zeiy7nrq77",
+        "proc:skn33hvzo5",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:zeiy7nrq77",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "PUT /api/v1/items/{id}",
-      "payload": {
-        "schema_ref": "sch:6uwf4xun6b",
-        "name": "ItemPublic (+1)",
-        "data_classes": [
-          "internal"
-        ]
-      },
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx",
-        "ctl:7iwajdwngb"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 75,
-          "end_line": 76,
-          "detector": "py@0.5",
-          "content_hash": "sha256:b38b8ff24185484dc9b3673ac94ce12c821a1bb327ab89d48f6346294835bfb4"
-        }
-      ]
-    },
-    {
-      "id": "flow:5z6svpow62",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:brxcpeer5h",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:brxcpeer5h",
+      "target": "proc:skn33hvzo5",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "none",
@@ -1381,7 +1347,8 @@
         ]
       },
       "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
       ],
       "controls": [
         "ctl:wd5aciiryx"
@@ -1397,55 +1364,15 @@
       ]
     },
     {
-      "id": "flow:6e4f6jq5jc",
+      "id": "flow:6paxs4qhp6",
       "identity": [
         "flow",
-        "ext:sga4qktkap",
-        "proc:in3rs4wg2g",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:in3rs4wg2g",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "GET /api/v1/users/{user_id}",
-      "payload": {
-        "schema_ref": "sch:k7mpafbwse",
-        "name": "UserPublic",
-        "data_classes": [
-          "internal"
-        ]
-      },
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx",
-        "ctl:mhbyrmguzs"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 162,
-          "end_line": 163,
-          "detector": "py@0.5",
-          "content_hash": "sha256:3a9c4fad9c7669839b0fb996ce9be65527ac60e628ecad2cd73a0a3d53259cac"
-        }
-      ]
-    },
-    {
-      "id": "flow:6utqlxowaw",
-      "identity": [
-        "flow",
-        "proc:7txtrj4dec",
+        "proc:4d5uhznewf",
         "proc:y2oca677vj",
         "in_process"
       ],
       "origin": "observed",
-      "source": "proc:7txtrj4dec",
+      "source": "proc:4d5uhznewf",
       "target": "proc:y2oca677vj",
       "protocol": "in_process",
       "direction": "request_response",
@@ -1466,15 +1393,85 @@
       ]
     },
     {
-      "id": "flow:7iftbzhlfx",
+      "id": "flow:7alc3zs5us",
       "identity": [
         "flow",
-        "proc:65puxryp3r",
+        "ext:sga4qktkap",
+        "proc:l4frgfqkrw",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:l4frgfqkrw",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "PATCH /api/v1/users/me",
+      "payload": {
+        "schema_ref": "sch:k7mpafbwse",
+        "name": "UserPublic (+1)",
+        "data_classes": [
+          "pii"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
+      ],
+      "controls": [
+        "ctl:wd5aciiryx",
+        "ctl:a2ypnsrbud"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 81,
+          "end_line": 82,
+          "detector": "py@0.5",
+          "content_hash": "sha256:63189132423b00a2a340665e4e9277845ac3487cddb7b8ed337054e07befc9bf"
+        }
+      ]
+    },
+    {
+      "id": "flow:7b4czubpxx",
+      "identity": [
+        "flow",
+        "proc:kz3zufltpc",
+        "proc:t3qiqsmzm3",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:kz3zufltpc",
+      "target": "proc:t3qiqsmzm3",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls authenticate",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/crud.py",
+          "start_line": 45,
+          "end_line": 45,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:3601c5fed5ec4002e8198d2ea8daa5a44302dd5df308ce6fdc8e85593758d203",
+          "symbol": "backend/app/crud.py::authenticate"
+        }
+      ]
+    },
+    {
+      "id": "flow:7khxbiokg2",
+      "identity": [
+        "flow",
+        "proc:nm54brdwyw",
         "store:tvae56uepz",
         "sql"
       ],
       "origin": "observed",
-      "source": "proc:65puxryp3r",
+      "source": "proc:nm54brdwyw",
       "target": "store:tvae56uepz",
       "protocol": "sql",
       "direction": "one_way",
@@ -1482,23 +1479,23 @@
       "encryption": "unknown",
       "purpose": "add",
       "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
       ],
       "controls": [],
       "evidence": [
         {
           "path": "backend/app/api/routes/users.py",
-          "start_line": 97,
-          "end_line": 97,
+          "start_line": 119,
+          "end_line": 119,
           "detector": "py@0.5",
           "content_hash": "sha256:3f2da12f144043c9219b01cad9644828b934523ae2ed968d79927084c08ac94b"
         }
       ],
       "payload": {
-        "name": "from UserPublic",
+        "name": "from Message",
         "data_classes": [
-          "pii"
+          "credential"
         ]
       }
     },
@@ -1519,8 +1516,8 @@
       "encryption": "unknown",
       "purpose": "exec",
       "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
       ],
       "controls": [],
       "evidence": [
@@ -1535,66 +1532,123 @@
       "payload": {
         "name": "Postgres: user record",
         "data_classes": [
-          "credential"
+          "credential",
+          "pii"
         ]
       }
     },
     {
-      "id": "flow:7wvvvtgsp3",
+      "id": "flow:a5v4vjkhs6",
       "identity": [
         "flow",
-        "ext:sga4qktkap",
-        "proc:y6fun7klba",
-        "http"
+        "proc:545lm2fp34",
+        "proc:y2oca677vj",
+        "in_process"
       ],
       "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:y6fun7klba",
-      "protocol": "http",
+      "source": "proc:545lm2fp34",
+      "target": "proc:y2oca677vj",
+      "protocol": "in_process",
       "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "GET /api/v1/users/me",
-      "payload": {
-        "schema_ref": "sch:k7mpafbwse",
-        "name": "UserPublic",
-        "data_classes": [
-          "internal"
-        ]
-      },
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx",
-        "ctl:mhbyrmguzs"
-      ],
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_current_user",
+      "crosses_boundary": [],
+      "controls": [],
       "evidence": [
         {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 124,
-          "end_line": 125,
-          "detector": "py@0.5",
-          "content_hash": "sha256:112bd3f4abd30f90bc4d9d4ffd8af86f9c8ecab8b6fabc41c1a50ea8657e05f2"
+          "path": "backend/app/api/deps.py",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
+          "symbol": "backend/app/api/deps.py::get_current_user"
         }
       ]
     },
     {
-      "id": "flow:an6svdrvri",
+      "id": "flow:a72yzueqjj",
+      "identity": [
+        "flow",
+        "store:tvae56uepz",
+        "proc:spd7gmvpqs",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:tvae56uepz",
+      "target": "proc:spd7gmvpqs",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "get",
+      "crosses_boundary": [
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 169,
+          "end_line": 169,
+          "detector": "py@0.5",
+          "content_hash": "sha256:bc32b5b1a64fb67ec2d7432aeb779a1e97eee52ace1f7926134f86593b322743"
+        }
+      ],
+      "payload": {
+        "name": "Postgres: user record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:aedqrgn2yl",
+      "identity": [
+        "flow",
+        "proc:t6xmtvvbt5",
+        "proc:t3qiqsmzm3",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:t6xmtvvbt5",
+      "target": "proc:t3qiqsmzm3",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_user_by_email",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/crud.py",
+          "start_line": 34,
+          "end_line": 34,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:4ee607b47c69a7953b9e3b19cb24672436f2865e40113007c7ff5b723ec03b2b",
+          "symbol": "backend/app/crud.py::get_user_by_email"
+        }
+      ]
+    },
+    {
+      "id": "flow:b3opaxbs3u",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:7txtrj4dec",
+        "proc:545lm2fp34",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:7txtrj4dec",
+      "target": "proc:545lm2fp34",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "credentials",
       "encryption": "unknown",
-      "purpose": "DELETE /api/v1/users/me",
+      "purpose": "POST /api/v1/utils/test-email",
       "payload": {
         "schema_ref": "sch:jmiwytnzub",
         "name": "Message",
@@ -1603,58 +1657,152 @@
         ]
       },
       "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
       ],
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:mhbyrmguzs"
+        "ctl:dws5y4pzh6"
       ],
       "evidence": [
         {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 132,
-          "end_line": 133,
+          "path": "backend/app/api/routes/utils.py",
+          "start_line": 11,
+          "end_line": 16,
           "detector": "py@0.5",
-          "content_hash": "sha256:7217ef38c6c647b4b61507a670f9d3493ac1795a3898be91f87603bd59ee9a8b"
+          "content_hash": "sha256:9e8461f33b905fddb135edcda3543e6339a0311246c4be8a751632804928dd3d"
         }
       ]
     },
     {
-      "id": "flow:ccrin36jin",
+      "id": "flow:b5kd4awdwy",
       "identity": [
         "flow",
-        "store:tvae56uepz",
-        "proc:xldz7rtssg",
+        "proc:kqzq6nwecx",
+        "proc:y2oca677vj",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:kqzq6nwecx",
+      "target": "proc:y2oca677vj",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_current_user",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/deps.py",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
+          "symbol": "backend/app/api/deps.py::get_current_user"
+        }
+      ]
+    },
+    {
+      "id": "flow:bikka27mok",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:6nowu3xhcz",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:6nowu3xhcz",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "DELETE /api/v1/items/{id}",
+      "payload": {
+        "schema_ref": "sch:jmiwytnzub",
+        "name": "Message",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
+      ],
+      "controls": [
+        "ctl:wd5aciiryx",
+        "ctl:vfl3unjyef"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 99,
+          "end_line": 100,
+          "detector": "py@0.5",
+          "content_hash": "sha256:f93e559df19369d0611cf7b9dc43567d1f8a466cc59b1c4edc3e3a12800380fb"
+        }
+      ]
+    },
+    {
+      "id": "flow:bqppszs4vv",
+      "identity": [
+        "flow",
+        "store:qxjued45lx",
+        "proc:27wlq2v7jo",
         "sql"
       ],
       "origin": "observed",
-      "source": "store:tvae56uepz",
-      "target": "proc:xldz7rtssg",
+      "source": "store:qxjued45lx",
+      "target": "proc:27wlq2v7jo",
       "protocol": "sql",
       "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
       "purpose": "get",
       "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
       ],
       "controls": [],
       "evidence": [
         {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 197,
-          "end_line": 197,
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 53,
+          "end_line": 53,
           "detector": "py@0.5",
-          "content_hash": "sha256:22af5fde344f326504fd5965ca69c384b91773ef0c4d4813003f39e0fb6f1077"
+          "content_hash": "sha256:76cc8195e178c1e774ab940d729a1e6302484b20f47aa9b401efa995ae26e362"
         }
+      ]
+    },
+    {
+      "id": "flow:bu44voqi5x",
+      "identity": [
+        "flow",
+        "proc:4uwtgj7sov",
+        "proc:y2oca677vj",
+        "in_process"
       ],
-      "payload": {
-        "name": "Postgres: user record",
-        "data_classes": [
-          "credential"
-        ]
-      }
+      "origin": "observed",
+      "source": "proc:4uwtgj7sov",
+      "target": "proc:y2oca677vj",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_current_user",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/deps.py",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
+          "symbol": "backend/app/api/deps.py::get_current_user"
+        }
+      ]
     },
     {
       "id": "flow:cjwv42npgv",
@@ -1685,31 +1833,31 @@
       ]
     },
     {
-      "id": "flow:cvden4vh6g",
+      "id": "flow:cvj7ahvr5g",
       "identity": [
         "flow",
-        "proc:hjj64lxp23",
+        "proc:qnk3ibk57c",
         "proc:t3qiqsmzm3",
         "in_process"
       ],
       "origin": "observed",
-      "source": "proc:hjj64lxp23",
+      "source": "proc:qnk3ibk57c",
       "target": "proc:t3qiqsmzm3",
       "protocol": "in_process",
       "direction": "request_response",
       "authentication": "none",
       "encryption": "none",
-      "purpose": "calls authenticate",
+      "purpose": "calls create_user",
       "crosses_boundary": [],
       "controls": [],
       "evidence": [
         {
           "path": "backend/app/crud.py",
-          "start_line": 45,
-          "end_line": 45,
+          "start_line": 10,
+          "end_line": 10,
           "detector": "synth@0.5.2",
-          "content_hash": "sha256:3601c5fed5ec4002e8198d2ea8daa5a44302dd5df308ce6fdc8e85593758d203",
-          "symbol": "backend/app/crud.py::authenticate"
+          "content_hash": "sha256:b6af99ac3e48913a73c14819c908c83b2d3b890bb7bf34e25772218fa9d663b6",
+          "symbol": "backend/app/crud.py::create_user"
         },
         {
           "path": "backend/app/crud.py",
@@ -1722,21 +1870,237 @@
       ]
     },
     {
-      "id": "flow:cxy5mqzp7i",
+      "id": "flow:d4nskbaag6",
+      "identity": [
+        "flow",
+        "proc:27wlq2v7jo",
+        "proc:y2oca677vj",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:27wlq2v7jo",
+      "target": "proc:y2oca677vj",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_current_user",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/deps.py",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
+          "symbol": "backend/app/api/deps.py::get_current_user"
+        }
+      ]
+    },
+    {
+      "id": "flow:du274eyc6d",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:65puxryp3r",
+        "proc:o3bfrhhwmi",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:65puxryp3r",
+      "target": "proc:o3bfrhhwmi",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "credentials",
       "encryption": "unknown",
-      "purpose": "PATCH /api/v1/users/me",
+      "purpose": "POST /api/v1/login/test-token",
+      "payload": {
+        "schema_ref": "sch:k7mpafbwse",
+        "name": "UserPublic",
+        "data_classes": [
+          "pii"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
+      ],
+      "controls": [
+        "ctl:wd5aciiryx",
+        "ctl:s5zkrfvs2d"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/login.py",
+          "start_line": 45,
+          "end_line": 46,
+          "detector": "py@0.5",
+          "content_hash": "sha256:653a0a733e5654223a218a3cf012918b53354d4c17f25d62bfdde23588296730"
+        }
+      ]
+    },
+    {
+      "id": "flow:em6lmfmaxe",
+      "identity": [
+        "flow",
+        "proc:skn33hvzo5",
+        "store:tvae56uepz",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:skn33hvzo5",
+      "target": "store:tvae56uepz",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "add",
+      "crosses_boundary": [
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/private.py",
+          "start_line": 35,
+          "end_line": 35,
+          "detector": "py@0.5",
+          "content_hash": "sha256:3c25bb4745c3ea9dc5f2353f3e405c5787ba9cf59d5f2edb0ca1bb74b7822414"
+        }
+      ],
+      "payload": {
+        "name": "from PrivateUserCreate",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:etrggxmaoi",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:nm54brdwyw",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:nm54brdwyw",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "PATCH /api/v1/users/me/password",
+      "payload": {
+        "schema_ref": "sch:jmiwytnzub",
+        "name": "Message (+1)",
+        "data_classes": [
+          "credential"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
+      ],
+      "controls": [
+        "ctl:wd5aciiryx",
+        "ctl:a2ypnsrbud"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 103,
+          "end_line": 104,
+          "detector": "py@0.5",
+          "content_hash": "sha256:8e08c2b2855ede506f12193d73f43992ff62d59815dae8d5acca0f6d5ca725fc"
+        }
+      ]
+    },
+    {
+      "id": "flow:ezso7kn25y",
+      "identity": [
+        "flow",
+        "store:tvae56uepz",
+        "proc:4uwtgj7sov",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:tvae56uepz",
+      "target": "proc:4uwtgj7sov",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "get",
+      "crosses_boundary": [
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 197,
+          "end_line": 197,
+          "detector": "py@0.5",
+          "content_hash": "sha256:22af5fde344f326504fd5965ca69c384b91773ef0c4d4813003f39e0fb6f1077"
+        }
+      ],
+      "payload": {
+        "name": "Postgres: user record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:gapr5zojji",
+      "identity": [
+        "flow",
+        "proc:74dwy7nsmd",
+        "proc:y2oca677vj",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:74dwy7nsmd",
+      "target": "proc:y2oca677vj",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_current_user",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/deps.py",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
+          "symbol": "backend/app/api/deps.py::get_current_user"
+        }
+      ]
+    },
+    {
+      "id": "flow:helmlrorwt",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:kqzq6nwecx",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:kqzq6nwecx",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "GET /api/v1/users",
       "payload": {
         "schema_ref": "sch:k7mpafbwse",
         "name": "UserPublic (+1)",
@@ -1745,276 +2109,108 @@
         ]
       },
       "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
       ],
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:mhbyrmguzs"
+        "ctl:v5dje7h5a4"
       ],
       "evidence": [
         {
           "path": "backend/app/api/routes/users.py",
-          "start_line": 81,
-          "end_line": 82,
+          "start_line": 32,
+          "end_line": 37,
           "detector": "py@0.5",
-          "content_hash": "sha256:63189132423b00a2a340665e4e9277845ac3487cddb7b8ed337054e07befc9bf"
+          "content_hash": "sha256:7dd562f2cf0f72eb0d8c643b5c0105010d7fd3a35c501529cf931e5df12f0834"
         }
       ]
     },
     {
-      "id": "flow:d3mwvmqkl5",
+      "id": "flow:hilzh7z5ff",
       "identity": [
         "flow",
-        "ext:sga4qktkap",
-        "proc:l4kz75vvqt",
-        "http"
+        "proc:v5qj3tv3es",
+        "proc:y2oca677vj",
+        "in_process"
       ],
       "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:l4kz75vvqt",
-      "protocol": "http",
+      "source": "proc:v5qj3tv3es",
+      "target": "proc:y2oca677vj",
+      "protocol": "in_process",
       "direction": "request_response",
       "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "POST /api/v1/reset-password",
-      "payload": {
-        "schema_ref": "sch:jmiwytnzub",
-        "name": "Message (+2)",
-        "data_classes": [
-          "credential",
-          "pii"
-        ]
-      },
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx"
-      ],
+      "encryption": "none",
+      "purpose": "calls get_current_user",
+      "crosses_boundary": [],
+      "controls": [],
       "evidence": [
         {
-          "path": "backend/app/api/routes/login.py",
-          "start_line": 77,
-          "end_line": 78,
-          "detector": "py@0.5",
-          "content_hash": "sha256:954148ac92de58c893707b4b0663f40573012fe4f33bb8985334f754860951fd"
+          "path": "backend/app/api/deps.py",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
+          "symbol": "backend/app/api/deps.py::get_current_user"
         }
       ]
     },
     {
-      "id": "flow:dl7wiccko5",
+      "id": "flow:hqkhti67or",
+      "identity": [
+        "flow",
+        "proc:euc2roh3lr",
+        "proc:t3qiqsmzm3",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:euc2roh3lr",
+      "target": "proc:t3qiqsmzm3",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls create_user",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/crud.py",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:b6af99ac3e48913a73c14819c908c83b2d3b890bb7bf34e25772218fa9d663b6",
+          "symbol": "backend/app/crud.py::create_user"
+        },
+        {
+          "path": "backend/app/crud.py",
+          "start_line": 34,
+          "end_line": 34,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:4ee607b47c69a7953b9e3b19cb24672436f2865e40113007c7ff5b723ec03b2b",
+          "symbol": "backend/app/crud.py::get_user_by_email"
+        }
+      ]
+    },
+    {
+      "id": "flow:hwjbqogynu",
       "identity": [
         "flow",
         "store:qxjued45lx",
-        "proc:klxpul7r3p",
+        "proc:4d5uhznewf",
         "sql"
       ],
       "origin": "observed",
       "source": "store:qxjued45lx",
-      "target": "proc:klxpul7r3p",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "get",
-      "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 53,
-          "end_line": 53,
-          "detector": "py@0.5",
-          "content_hash": "sha256:76cc8195e178c1e774ab940d729a1e6302484b20f47aa9b401efa995ae26e362"
-        }
-      ]
-    },
-    {
-      "id": "flow:e4jls2qyk5",
-      "identity": [
-        "flow",
-        "proc:huclt4sjqf",
-        "proc:y2oca677vj",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:huclt4sjqf",
-      "target": "proc:y2oca677vj",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_current_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/deps.py",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
-          "symbol": "backend/app/api/deps.py::get_current_user"
-        }
-      ]
-    },
-    {
-      "id": "flow:ee5kowermg",
-      "identity": [
-        "flow",
-        "proc:7txtrj4dec",
-        "store:tvae56uepz",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "proc:7txtrj4dec",
-      "target": "store:tvae56uepz",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "delete",
-      "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 141,
-          "end_line": 141,
-          "detector": "py@0.5",
-          "content_hash": "sha256:e92cfd8f6e6cc397848ddde91c9e8e1790e149b0bc933bee0acfe4bffb3f5837"
-        }
-      ],
-      "payload": {
-        "name": "Postgres: user record",
-        "data_classes": [
-          "credential"
-        ]
-      }
-    },
-    {
-      "id": "flow:emrycrb75z",
-      "identity": [
-        "flow",
-        "proc:glq3za7d27",
-        "proc:y2oca677vj",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:glq3za7d27",
-      "target": "proc:y2oca677vj",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_current_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/deps.py",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
-          "symbol": "backend/app/api/deps.py::get_current_user"
-        }
-      ]
-    },
-    {
-      "id": "flow:enhfuyuhpd",
-      "identity": [
-        "flow",
-        "proc:xr7lxktrph",
-        "proc:y2oca677vj",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:xr7lxktrph",
-      "target": "proc:y2oca677vj",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_current_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/deps.py",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
-          "symbol": "backend/app/api/deps.py::get_current_user"
-        }
-      ]
-    },
-    {
-      "id": "flow:eu7m67q4mr",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:woidodah2j",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:woidodah2j",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "DELETE /api/v1/items/{id}",
-      "payload": {
-        "schema_ref": "sch:jmiwytnzub",
-        "name": "Message",
-        "data_classes": [
-          "internal"
-        ]
-      },
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx",
-        "ctl:7iwajdwngb"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 99,
-          "end_line": 100,
-          "detector": "py@0.5",
-          "content_hash": "sha256:f93e559df19369d0611cf7b9dc43567d1f8a466cc59b1c4edc3e3a12800380fb"
-        }
-      ]
-    },
-    {
-      "id": "flow:eyh757lxb2",
-      "identity": [
-        "flow",
-        "store:qxjued45lx",
-        "proc:xr7lxktrph",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "store:qxjued45lx",
-      "target": "proc:xr7lxktrph",
+      "target": "proc:4d5uhznewf",
       "protocol": "sql",
       "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
       "purpose": "exec",
       "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
       ],
       "controls": [],
       "evidence": [
@@ -2049,199 +2245,344 @@
       ]
     },
     {
-      "id": "flow:fs6doa27t5",
+      "id": "flow:j3av5xrimq",
       "identity": [
         "flow",
-        "store:tvae56uepz",
-        "proc:i2dswxf36e",
+        "proc:o3bfrhhwmi",
+        "proc:y2oca677vj",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:o3bfrhhwmi",
+      "target": "proc:y2oca677vj",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_current_user",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/deps.py",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
+          "symbol": "backend/app/api/deps.py::get_current_user"
+        }
+      ]
+    },
+    {
+      "id": "flow:jebswuhpbz",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:ts34joskgz",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:ts34joskgz",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "PUT /api/v1/items/{id}",
+      "payload": {
+        "schema_ref": "sch:6uwf4xun6b",
+        "name": "ItemPublic (+1)",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
+      ],
+      "controls": [
+        "ctl:wd5aciiryx",
+        "ctl:vfl3unjyef"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 75,
+          "end_line": 76,
+          "detector": "py@0.5",
+          "content_hash": "sha256:b38b8ff24185484dc9b3673ac94ce12c821a1bb327ab89d48f6346294835bfb4"
+        }
+      ]
+    },
+    {
+      "id": "flow:jl3p7suduu",
+      "identity": [
+        "flow",
+        "proc:xiuemsrsh2",
+        "proc:y2oca677vj",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:xiuemsrsh2",
+      "target": "proc:y2oca677vj",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_current_user",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/deps.py",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
+          "symbol": "backend/app/api/deps.py::get_current_user"
+        }
+      ]
+    },
+    {
+      "id": "flow:juhecxhoi4",
+      "identity": [
+        "flow",
+        "proc:6nowu3xhcz",
+        "store:qxjued45lx",
         "sql"
       ],
       "origin": "observed",
-      "source": "store:tvae56uepz",
-      "target": "proc:i2dswxf36e",
+      "source": "proc:6nowu3xhcz",
+      "target": "store:qxjued45lx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "delete",
+      "crosses_boundary": [
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 111,
+          "end_line": 111,
+          "detector": "py@0.5",
+          "content_hash": "sha256:21f9659f534f02c69be3d5c68782208bacf232830600084c9cbfbdae6c1b127a"
+        }
+      ]
+    },
+    {
+      "id": "flow:kslidrj6ge",
+      "identity": [
+        "flow",
+        "proc:xjevllwsgc",
+        "proc:t3qiqsmzm3",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:xjevllwsgc",
+      "target": "proc:t3qiqsmzm3",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_user_by_email",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/crud.py",
+          "start_line": 34,
+          "end_line": 34,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:4ee607b47c69a7953b9e3b19cb24672436f2865e40113007c7ff5b723ec03b2b",
+          "symbol": "backend/app/crud.py::get_user_by_email"
+        },
+        {
+          "path": "backend/app/crud.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:d5aec0b1be6cbc2ef52804708a6e1f50d5fb4fbec2fc105142f65cd4dadea1bf",
+          "symbol": "backend/app/crud.py::update_user"
+        }
+      ]
+    },
+    {
+      "id": "flow:kuyf2xbtfe",
+      "identity": [
+        "flow",
+        "proc:spd7gmvpqs",
+        "proc:y2oca677vj",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:spd7gmvpqs",
+      "target": "proc:y2oca677vj",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_current_user",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/deps.py",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
+          "symbol": "backend/app/api/deps.py::get_current_user"
+        }
+      ]
+    },
+    {
+      "id": "flow:l2atiyavhu",
+      "identity": [
+        "flow",
+        "proc:qnk3ibk57c",
+        "proc:y2oca677vj",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:qnk3ibk57c",
+      "target": "proc:y2oca677vj",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_current_user",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/deps.py",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
+          "symbol": "backend/app/api/deps.py::get_current_user"
+        }
+      ]
+    },
+    {
+      "id": "flow:lgm7v4lbya",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:gnrrn5hsfl",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:gnrrn5hsfl",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api/v1/utils/health-check",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
+      ],
+      "controls": [
+        "ctl:wd5aciiryx"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/utils.py",
+          "start_line": 29,
+          "end_line": 30,
+          "detector": "py@0.5",
+          "content_hash": "sha256:cd819565a0047fda5cf1183d830b769d4cee9e5ce99cee272afe743cb9311faa"
+        }
+      ]
+    },
+    {
+      "id": "flow:lvaxhomaff",
+      "identity": [
+        "flow",
+        "store:qxjued45lx",
+        "proc:6nowu3xhcz",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:qxjued45lx",
+      "target": "proc:6nowu3xhcz",
       "protocol": "sql",
       "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
       "purpose": "get",
       "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
       ],
       "controls": [],
       "evidence": [
         {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 221,
-          "end_line": 221,
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 106,
+          "end_line": 106,
           "detector": "py@0.5",
-          "content_hash": "sha256:bc32b5b1a64fb67ec2d7432aeb779a1e97eee52ace1f7926134f86593b322743"
+          "content_hash": "sha256:76cc8195e178c1e774ab940d729a1e6302484b20f47aa9b401efa995ae26e362"
         }
+      ]
+    },
+    {
+      "id": "flow:mzqzjbpk6n",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:kz3zufltpc",
+        "http"
       ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:kz3zufltpc",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /api/v1/login/access-token",
       "payload": {
-        "name": "Postgres: user record",
+        "schema_ref": "sch:wk6h4dbmt2",
+        "name": "Token",
         "data_classes": [
           "credential"
         ]
-      }
-    },
-    {
-      "id": "flow:g4347ebkvm",
-      "identity": [
-        "flow",
-        "proc:woidodah2j",
-        "proc:y2oca677vj",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:woidodah2j",
-      "target": "proc:y2oca677vj",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_current_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/deps.py",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
-          "symbol": "backend/app/api/deps.py::get_current_user"
-        }
-      ]
-    },
-    {
-      "id": "flow:gglqrpdkvs",
-      "identity": [
-        "flow",
-        "proc:qo5ceqj6i5",
-        "proc:y2oca677vj",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:qo5ceqj6i5",
-      "target": "proc:y2oca677vj",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_current_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/deps.py",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
-          "symbol": "backend/app/api/deps.py::get_current_user"
-        }
-      ]
-    },
-    {
-      "id": "flow:gqturi5sem",
-      "identity": [
-        "flow",
-        "proc:i2dswxf36e",
-        "store:qxjued45lx",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "proc:i2dswxf36e",
-      "target": "store:qxjued45lx",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "exec",
+      },
       "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
       ],
-      "controls": [],
+      "controls": [
+        "ctl:wd5aciiryx"
+      ],
       "evidence": [
         {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 229,
-          "end_line": 229,
+          "path": "backend/app/api/routes/login.py",
+          "start_line": 23,
+          "end_line": 24,
           "detector": "py@0.5",
-          "content_hash": "sha256:d351fc9c4eca28f86a8ed2c05a0b29e3d27b144bcc884855b241b3be5101e8ea"
+          "content_hash": "sha256:ea694e4921e73b92ac37eaa06a88ab9bb358281d7c907921c77661bcbc82e411"
         }
       ]
     },
     {
-      "id": "flow:hwsmxerkhq",
+      "id": "flow:nguk3wjsuv",
       "identity": [
         "flow",
-        "proc:iwtpiezg52",
-        "proc:y2oca677vj",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:iwtpiezg52",
-      "target": "proc:y2oca677vj",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_current_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/deps.py",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
-          "symbol": "backend/app/api/deps.py::get_current_user"
-        }
-      ]
-    },
-    {
-      "id": "flow:iz56squlz5",
-      "identity": [
-        "flow",
-        "proc:y6fun7klba",
-        "proc:y2oca677vj",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:y6fun7klba",
-      "target": "proc:y2oca677vj",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_current_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/deps.py",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
-          "symbol": "backend/app/api/deps.py::get_current_user"
-        }
-      ]
-    },
-    {
-      "id": "flow:j4lspqoaf4",
-      "identity": [
-        "flow",
-        "proc:65puxryp3r",
+        "proc:xiuemsrsh2",
         "proc:t3qiqsmzm3",
         "in_process"
       ],
       "origin": "observed",
-      "source": "proc:65puxryp3r",
+      "source": "proc:xiuemsrsh2",
       "target": "proc:t3qiqsmzm3",
       "protocol": "in_process",
       "direction": "request_response",
@@ -2262,15 +2603,15 @@
       ]
     },
     {
-      "id": "flow:j5w5grprdi",
+      "id": "flow:nvpprxxdig",
       "identity": [
         "flow",
-        "proc:xldz7rtssg",
+        "proc:nm54brdwyw",
         "proc:y2oca677vj",
         "in_process"
       ],
       "origin": "observed",
-      "source": "proc:xldz7rtssg",
+      "source": "proc:nm54brdwyw",
       "target": "proc:y2oca677vj",
       "protocol": "in_process",
       "direction": "request_response",
@@ -2291,15 +2632,219 @@
       ]
     },
     {
-      "id": "flow:j6hkklfy2m",
+      "id": "flow:o5e2f6bnm3",
       "identity": [
         "flow",
-        "proc:i2dswxf36e",
+        "proc:5dsfoqvwny",
+        "proc:mkjr3pfrsr",
+        "unknown"
+      ],
+      "origin": "inferred",
+      "confidence": 0.7,
+      "rationale": "PLAYWRIGHT_BASE_URL of service 'playwright' names host 'backend' in compose.override.yml; no call site was resolved in code",
+      "source": "proc:5dsfoqvwny",
+      "target": "proc:mkjr3pfrsr",
+      "protocol": "unknown",
+      "direction": "unknown",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "declared via PLAYWRIGHT_BASE_URL",
+      "crosses_boundary": [
+        "bnd:j3ktzp2k6o",
+        "bnd:u3vw7t5il3"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "compose.override.yml",
+          "start_line": 90,
+          "end_line": 90,
+          "detector": "config@0.5",
+          "content_hash": "sha256:e4ccfb3e9843cd9499e54a1e8a23f1abcc11ae2d6a065084e6c4213f3ae19b8b"
+        }
+      ]
+    },
+    {
+      "id": "flow:o65hrfdsr2",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:27wlq2v7jo",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:27wlq2v7jo",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "GET /api/v1/items/{id}",
+      "payload": {
+        "schema_ref": "sch:6uwf4xun6b",
+        "name": "ItemPublic",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
+      ],
+      "controls": [
+        "ctl:wd5aciiryx",
+        "ctl:vfl3unjyef"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 48,
+          "end_line": 49,
+          "detector": "py@0.5",
+          "content_hash": "sha256:fd069c6fd79b9e25ba78058d30baf4017005b9fc2f47ac63d74f9e61483b2a88"
+        }
+      ]
+    },
+    {
+      "id": "flow:oeq2z74yvu",
+      "identity": [
+        "flow",
+        "proc:l4frgfqkrw",
+        "proc:t3qiqsmzm3",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:l4frgfqkrw",
+      "target": "proc:t3qiqsmzm3",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_user_by_email",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/crud.py",
+          "start_line": 34,
+          "end_line": 34,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:4ee607b47c69a7953b9e3b19cb24672436f2865e40113007c7ff5b723ec03b2b",
+          "symbol": "backend/app/crud.py::get_user_by_email"
+        }
+      ]
+    },
+    {
+      "id": "flow:oxy7jwgp57",
+      "identity": [
+        "flow",
+        "proc:rzxjy3vdf3",
+        "store:qxjued45lx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:rzxjy3vdf3",
+      "target": "store:qxjued45lx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "add",
+      "crosses_boundary": [
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 69,
+          "end_line": 69,
+          "detector": "py@0.5",
+          "content_hash": "sha256:1ffb9b7d5dede50dff30c0b4e13b3eb7d57d672c49194fec60d1375d23943d25"
+        }
+      ]
+    },
+    {
+      "id": "flow:p5ybm6zzfj",
+      "identity": [
+        "flow",
+        "proc:rzxjy3vdf3",
+        "proc:y2oca677vj",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:rzxjy3vdf3",
+      "target": "proc:y2oca677vj",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_current_user",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/deps.py",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
+          "symbol": "backend/app/api/deps.py::get_current_user"
+        }
+      ]
+    },
+    {
+      "id": "flow:pmcqu4kglp",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:spd7gmvpqs",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:spd7gmvpqs",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "GET /api/v1/users/{user_id}",
+      "payload": {
+        "schema_ref": "sch:k7mpafbwse",
+        "name": "UserPublic",
+        "data_classes": [
+          "pii"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
+      ],
+      "controls": [
+        "ctl:wd5aciiryx",
+        "ctl:a2ypnsrbud"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 162,
+          "end_line": 163,
+          "detector": "py@0.5",
+          "content_hash": "sha256:3a9c4fad9c7669839b0fb996ce9be65527ac60e628ecad2cd73a0a3d53259cac"
+        }
+      ]
+    },
+    {
+      "id": "flow:pqvsgtpyjt",
+      "identity": [
+        "flow",
+        "proc:v5qj3tv3es",
         "store:tvae56uepz",
         "sql"
       ],
       "origin": "observed",
-      "source": "proc:i2dswxf36e",
+      "source": "proc:v5qj3tv3es",
       "target": "store:tvae56uepz",
       "protocol": "sql",
       "direction": "one_way",
@@ -2307,8 +2852,8 @@
       "encryption": "unknown",
       "purpose": "delete",
       "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
       ],
       "controls": [],
       "evidence": [
@@ -2323,308 +2868,22 @@
       "payload": {
         "name": "Postgres: user record",
         "data_classes": [
-          "credential"
-        ]
-      }
-    },
-    {
-      "id": "flow:jjdmgxh45i",
-      "identity": [
-        "flow",
-        "store:qxjued45lx",
-        "proc:woidodah2j",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "store:qxjued45lx",
-      "target": "proc:woidodah2j",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "get",
-      "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 106,
-          "end_line": 106,
-          "detector": "py@0.5",
-          "content_hash": "sha256:76cc8195e178c1e774ab940d729a1e6302484b20f47aa9b401efa995ae26e362"
-        }
-      ]
-    },
-    {
-      "id": "flow:jw2n5x6x5f",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:qo5ceqj6i5",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:qo5ceqj6i5",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "POST /api/v1/login/test-token",
-      "payload": {
-        "schema_ref": "sch:k7mpafbwse",
-        "name": "UserPublic",
-        "data_classes": [
-          "internal"
-        ]
-      },
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx",
-        "ctl:pvxpcvruad"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/login.py",
-          "start_line": 45,
-          "end_line": 46,
-          "detector": "py@0.5",
-          "content_hash": "sha256:653a0a733e5654223a218a3cf012918b53354d4c17f25d62bfdde23588296730"
-        }
-      ]
-    },
-    {
-      "id": "flow:jxfdvqzpyj",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:jk6eiv3ld4",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:jk6eiv3ld4",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "POST /api/v1/password-recovery-html-content/{email}",
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx",
-        "ctl:l3lhcuwqwv"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/login.py",
-          "start_line": 100,
-          "end_line": 105,
-          "detector": "py@0.5",
-          "content_hash": "sha256:2d64634c836d81a423b6ef5d2c9c104d4ea17c1314c0d043e4cb2ae427a67c48"
-        }
-      ]
-    },
-    {
-      "id": "flow:kruz2a44ry",
-      "identity": [
-        "flow",
-        "proc:jk6eiv3ld4",
-        "proc:y2oca677vj",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:jk6eiv3ld4",
-      "target": "proc:y2oca677vj",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_current_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/deps.py",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
-          "symbol": "backend/app/api/deps.py::get_current_user"
-        }
-      ]
-    },
-    {
-      "id": "flow:m42mpjokzk",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:xldz7rtssg",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:xldz7rtssg",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "PATCH /api/v1/users/{user_id}",
-      "payload": {
-        "schema_ref": "sch:k7mpafbwse",
-        "name": "UserPublic (+1)",
-        "data_classes": [
           "credential",
           "pii"
         ]
-      },
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx",
-        "ctl:qptcdv3fwl"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 182,
-          "end_line": 187,
-          "detector": "py@0.5",
-          "content_hash": "sha256:fe3e55cbcea5bc1c4cd0b8c2bf933a0219449bf2b41090630747a0f9e416dc67"
-        }
-      ]
-    },
-    {
-      "id": "flow:mkmlewl4vy",
-      "identity": [
-        "flow",
-        "proc:iwtpiezg52",
-        "store:tvae56uepz",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "proc:iwtpiezg52",
-      "target": "store:tvae56uepz",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "add",
-      "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 119,
-          "end_line": 119,
-          "detector": "py@0.5",
-          "content_hash": "sha256:3f2da12f144043c9219b01cad9644828b934523ae2ed968d79927084c08ac94b"
-        }
-      ],
-      "payload": {
-        "name": "from Message",
-        "data_classes": [
-          "credential"
-        ]
       }
     },
     {
-      "id": "flow:mzgx6zmd2d",
+      "id": "flow:pshk2mdbhi",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:3ufcibndhy",
+        "proc:4d5uhznewf",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:3ufcibndhy",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "POST /api/v1/password-recovery/{email}",
-      "payload": {
-        "schema_ref": "sch:jmiwytnzub",
-        "name": "Message",
-        "data_classes": [
-          "internal"
-        ]
-      },
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/login.py",
-          "start_line": 53,
-          "end_line": 54,
-          "detector": "py@0.5",
-          "content_hash": "sha256:a28ca8488270bc1e22ff9b87ef651199cdcc4ba23d50ec4253c87971d68da120"
-        }
-      ]
-    },
-    {
-      "id": "flow:n7mgmycsug",
-      "identity": [
-        "flow",
-        "proc:ssqnq624zo",
-        "proc:t3qiqsmzm3",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:ssqnq624zo",
-      "target": "proc:t3qiqsmzm3",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls create_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/crud.py",
-          "start_line": 10,
-          "end_line": 10,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:b6af99ac3e48913a73c14819c908c83b2d3b890bb7bf34e25772218fa9d663b6",
-          "symbol": "backend/app/crud.py::create_user"
-        },
-        {
-          "path": "backend/app/crud.py",
-          "start_line": 34,
-          "end_line": 34,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:4ee607b47c69a7953b9e3b19cb24672436f2865e40113007c7ff5b723ec03b2b",
-          "symbol": "backend/app/crud.py::get_user_by_email"
-        }
-      ]
-    },
-    {
-      "id": "flow:nwewcuymkg",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:xr7lxktrph",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:xr7lxktrph",
+      "target": "proc:4d5uhznewf",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "credentials",
@@ -2638,11 +2897,12 @@
         ]
       },
       "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
       ],
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:7iwajdwngb"
+        "ctl:vfl3unjyef"
       ],
       "evidence": [
         {
@@ -2651,86 +2911,6 @@
           "end_line": 14,
           "detector": "py@0.5",
           "content_hash": "sha256:b455b2b444fa5be69d0abd74d71b2a3cd563ef1e21381baf091b29b5e0b234fd"
-        }
-      ]
-    },
-    {
-      "id": "flow:oau7kpqnxm",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:glq3za7d27",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:glq3za7d27",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "POST /api/v1/utils/test-email",
-      "payload": {
-        "schema_ref": "sch:jmiwytnzub",
-        "name": "Message",
-        "data_classes": [
-          "internal"
-        ]
-      },
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx",
-        "ctl:yjtluncq5r"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/utils.py",
-          "start_line": 11,
-          "end_line": 16,
-          "detector": "py@0.5",
-          "content_hash": "sha256:9e8461f33b905fddb135edcda3543e6339a0311246c4be8a751632804928dd3d"
-        }
-      ]
-    },
-    {
-      "id": "flow:opotn7x7fg",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:qtaga45eam",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:qtaga45eam",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "GET /api/v1/users",
-      "payload": {
-        "schema_ref": "sch:k7mpafbwse",
-        "name": "UserPublic (+1)",
-        "data_classes": [
-          "internal"
-        ]
-      },
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx",
-        "ctl:qptcdv3fwl"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 32,
-          "end_line": 37,
-          "detector": "py@0.5",
-          "content_hash": "sha256:7dd562f2cf0f72eb0d8c643b5c0105010d7fd3a35c501529cf931e5df12f0834"
         }
       ]
     },
@@ -2751,8 +2931,8 @@
       "encryption": "unknown",
       "purpose": "exec",
       "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
       ],
       "controls": [],
       "evidence": [
@@ -2767,29 +2947,312 @@
       "payload": {
         "name": "Postgres: user record",
         "data_classes": [
-          "credential"
+          "credential",
+          "pii"
         ]
       }
     },
     {
-      "id": "flow:qndq4zbmqm",
+      "id": "flow:r6q2zrifvw",
+      "identity": [
+        "flow",
+        "proc:t3qiqsmzm3",
+        "store:qxjued45lx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:t3qiqsmzm3",
+      "target": "store:qxjued45lx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "add",
+      "crosses_boundary": [
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/crud.py",
+          "start_line": 65,
+          "end_line": 65,
+          "detector": "py@0.5",
+          "content_hash": "sha256:fdbe02f9cf3dce8b159e11ee4f493b1b39924b4f501b41eeda9836fb03101db6"
+        }
+      ]
+    },
+    {
+      "id": "flow:sazfuv7o4z",
       "identity": [
         "flow",
         "store:tvae56uepz",
-        "proc:qtaga45eam",
+        "proc:y2oca677vj",
         "sql"
       ],
       "origin": "observed",
       "source": "store:tvae56uepz",
-      "target": "proc:qtaga45eam",
+      "target": "proc:y2oca677vj",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "get",
+      "crosses_boundary": [
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/deps.py",
+          "start_line": 41,
+          "end_line": 41,
+          "detector": "py@0.5",
+          "content_hash": "sha256:12e1ca5b457c3e708238d0cd793d398ae3c1c4b644a4fb820be2de4801018d64"
+        }
+      ],
+      "payload": {
+        "name": "Postgres: user record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:tianypvtdb",
+      "identity": [
+        "flow",
+        "proc:vhjdwk6dr5",
+        "proc:y2oca677vj",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:vhjdwk6dr5",
+      "target": "proc:y2oca677vj",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_current_user",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/deps.py",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
+          "symbol": "backend/app/api/deps.py::get_current_user"
+        }
+      ]
+    },
+    {
+      "id": "flow:tlupci6sqm",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:euc2roh3lr",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:euc2roh3lr",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /api/v1/users/signup",
+      "payload": {
+        "schema_ref": "sch:r2zw7cimrc",
+        "name": "UserCreate (+2)",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
+      ],
+      "controls": [
+        "ctl:wd5aciiryx"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 146,
+          "end_line": 147,
+          "detector": "py@0.5",
+          "content_hash": "sha256:336815c83c504c3e7c05989b97cf57750ec9c45d1a7ee9ed98017df692cecc93"
+        }
+      ]
+    },
+    {
+      "id": "flow:tnhijej57i",
+      "identity": [
+        "flow",
+        "proc:ts34joskgz",
+        "store:qxjued45lx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:ts34joskgz",
+      "target": "store:qxjued45lx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "add",
+      "crosses_boundary": [
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 93,
+          "end_line": 93,
+          "detector": "py@0.5",
+          "content_hash": "sha256:1ffb9b7d5dede50dff30c0b4e13b3eb7d57d672c49194fec60d1375d23943d25"
+        }
+      ]
+    },
+    {
+      "id": "flow:uhbhotpbwb",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:4uwtgj7sov",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:4uwtgj7sov",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "PATCH /api/v1/users/{user_id}",
+      "payload": {
+        "schema_ref": "sch:k7mpafbwse",
+        "name": "UserPublic (+1)",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
+      ],
+      "controls": [
+        "ctl:wd5aciiryx",
+        "ctl:v5dje7h5a4"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 182,
+          "end_line": 187,
+          "detector": "py@0.5",
+          "content_hash": "sha256:fe3e55cbcea5bc1c4cd0b8c2bf933a0219449bf2b41090630747a0f9e416dc67"
+        }
+      ]
+    },
+    {
+      "id": "flow:urixnagoqg",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:xjevllwsgc",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:xjevllwsgc",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /api/v1/reset-password",
+      "payload": {
+        "schema_ref": "sch:jmiwytnzub",
+        "name": "Message (+2)",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
+      ],
+      "controls": [
+        "ctl:wd5aciiryx"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/login.py",
+          "start_line": 77,
+          "end_line": 78,
+          "detector": "py@0.5",
+          "content_hash": "sha256:954148ac92de58c893707b4b0663f40573012fe4f33bb8985334f754860951fd"
+        }
+      ]
+    },
+    {
+      "id": "flow:v6jbrpfb6r",
+      "identity": [
+        "flow",
+        "proc:l4frgfqkrw",
+        "proc:y2oca677vj",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:l4frgfqkrw",
+      "target": "proc:y2oca677vj",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls get_current_user",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/deps.py",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
+          "symbol": "backend/app/api/deps.py::get_current_user"
+        }
+      ]
+    },
+    {
+      "id": "flow:vinkkjykqm",
+      "identity": [
+        "flow",
+        "store:tvae56uepz",
+        "proc:kqzq6nwecx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:tvae56uepz",
+      "target": "proc:kqzq6nwecx",
       "protocol": "sql",
       "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
       "purpose": "exec",
       "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
       ],
       "controls": [],
       "evidence": [
@@ -2811,244 +3274,132 @@
       "payload": {
         "name": "Postgres: user record",
         "data_classes": [
-          "credential"
+          "credential",
+          "pii"
         ]
       }
     },
     {
-      "id": "flow:qrrlvbkgan",
-      "identity": [
-        "flow",
-        "proc:awp3fm5mfw",
-        "store:qxjued45lx",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "proc:awp3fm5mfw",
-      "target": "store:qxjued45lx",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "add",
-      "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 69,
-          "end_line": 69,
-          "detector": "py@0.5",
-          "content_hash": "sha256:1ffb9b7d5dede50dff30c0b4e13b3eb7d57d672c49194fec60d1375d23943d25"
-        }
-      ]
-    },
-    {
-      "id": "flow:r6q2zrifvw",
-      "identity": [
-        "flow",
-        "proc:t3qiqsmzm3",
-        "store:qxjued45lx",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "proc:t3qiqsmzm3",
-      "target": "store:qxjued45lx",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "add",
-      "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/crud.py",
-          "start_line": 65,
-          "end_line": 65,
-          "detector": "py@0.5",
-          "content_hash": "sha256:fdbe02f9cf3dce8b159e11ee4f493b1b39924b4f501b41eeda9836fb03101db6"
-        }
-      ]
-    },
-    {
-      "id": "flow:rvmn7o73ui",
-      "identity": [
-        "flow",
-        "proc:65puxryp3r",
-        "proc:y2oca677vj",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:65puxryp3r",
-      "target": "proc:y2oca677vj",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_current_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/deps.py",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
-          "symbol": "backend/app/api/deps.py::get_current_user"
-        }
-      ]
-    },
-    {
-      "id": "flow:safshg456k",
-      "identity": [
-        "flow",
-        "proc:awp3fm5mfw",
-        "proc:y2oca677vj",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:awp3fm5mfw",
-      "target": "proc:y2oca677vj",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_current_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/deps.py",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
-          "symbol": "backend/app/api/deps.py::get_current_user"
-        }
-      ]
-    },
-    {
-      "id": "flow:sazfuv7o4z",
+      "id": "flow:vrorpt6qee",
       "identity": [
         "flow",
         "store:tvae56uepz",
-        "proc:y2oca677vj",
+        "proc:v5qj3tv3es",
         "sql"
       ],
       "origin": "observed",
       "source": "store:tvae56uepz",
-      "target": "proc:y2oca677vj",
+      "target": "proc:v5qj3tv3es",
       "protocol": "sql",
       "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
       "purpose": "get",
       "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
       ],
       "controls": [],
       "evidence": [
         {
-          "path": "backend/app/api/deps.py",
-          "start_line": 41,
-          "end_line": 41,
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 221,
+          "end_line": 221,
           "detector": "py@0.5",
-          "content_hash": "sha256:12e1ca5b457c3e708238d0cd793d398ae3c1c4b644a4fb820be2de4801018d64"
+          "content_hash": "sha256:bc32b5b1a64fb67ec2d7432aeb779a1e97eee52ace1f7926134f86593b322743"
         }
       ],
       "payload": {
         "name": "Postgres: user record",
         "data_classes": [
-          "credential"
+          "credential",
+          "pii"
         ]
       }
     },
     {
-      "id": "flow:tmn7lpr765",
-      "identity": [
-        "flow",
-        "proc:huclt4sjqf",
-        "proc:t3qiqsmzm3",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:huclt4sjqf",
-      "target": "proc:t3qiqsmzm3",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls create_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/crud.py",
-          "start_line": 10,
-          "end_line": 10,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:b6af99ac3e48913a73c14819c908c83b2d3b890bb7bf34e25772218fa9d663b6",
-          "symbol": "backend/app/crud.py::create_user"
-        },
-        {
-          "path": "backend/app/crud.py",
-          "start_line": 34,
-          "end_line": 34,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:4ee607b47c69a7953b9e3b19cb24672436f2865e40113007c7ff5b723ec03b2b",
-          "symbol": "backend/app/crud.py::get_user_by_email"
-        }
-      ]
-    },
-    {
-      "id": "flow:vjkems6khw",
-      "identity": [
-        "flow",
-        "proc:3ufcibndhy",
-        "proc:t3qiqsmzm3",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:3ufcibndhy",
-      "target": "proc:t3qiqsmzm3",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_user_by_email",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/crud.py",
-          "start_line": 34,
-          "end_line": 34,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:4ee607b47c69a7953b9e3b19cb24672436f2865e40113007c7ff5b723ec03b2b",
-          "symbol": "backend/app/crud.py::get_user_by_email"
-        }
-      ]
-    },
-    {
-      "id": "flow:vmajym34az",
+      "id": "flow:vvtbecxoss",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:huclt4sjqf",
+        "proc:rzxjy3vdf3",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:huclt4sjqf",
+      "target": "proc:rzxjy3vdf3",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "POST /api/v1/items",
+      "payload": {
+        "schema_ref": "sch:vonfcwa4oj",
+        "name": "ItemCreate (+1)",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
+      ],
+      "controls": [
+        "ctl:wd5aciiryx",
+        "ctl:vfl3unjyef"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 61,
+          "end_line": 62,
+          "detector": "py@0.5",
+          "content_hash": "sha256:c40174764cc101e84e024acf18b99752579813ec9a6d2d99571a3abfbca53b3b"
+        }
+      ]
+    },
+    {
+      "id": "flow:vwhxb6hfpx",
+      "identity": [
+        "flow",
+        "proc:v5qj3tv3es",
+        "store:qxjued45lx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:v5qj3tv3es",
+      "target": "store:qxjued45lx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "exec",
+      "crosses_boundary": [
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 229,
+          "end_line": 229,
+          "detector": "py@0.5",
+          "content_hash": "sha256:d351fc9c4eca28f86a8ed2c05a0b29e3d27b144bcc884855b241b3be5101e8ea"
+        }
+      ]
+    },
+    {
+      "id": "flow:wjqer2m5pw",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:qnk3ibk57c",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:qnk3ibk57c",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "credentials",
@@ -3058,15 +3409,17 @@
         "schema_ref": "sch:r2zw7cimrc",
         "name": "UserCreate (+1)",
         "data_classes": [
-          "credential"
+          "credential",
+          "pii"
         ]
       },
       "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
       ],
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:qptcdv3fwl"
+        "ctl:v5dje7h5a4"
       ],
       "evidence": [
         {
@@ -3079,245 +3432,67 @@
       ]
     },
     {
-      "id": "flow:voc5pf6nfa",
+      "id": "flow:wo7nmhr6zk",
       "identity": [
         "flow",
-        "ext:sga4qktkap",
-        "proc:hjj64lxp23",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:hjj64lxp23",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "POST /api/v1/login/access-token",
-      "payload": {
-        "schema_ref": "sch:wk6h4dbmt2",
-        "name": "Token",
-        "data_classes": [
-          "credential"
-        ]
-      },
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/login.py",
-          "start_line": 23,
-          "end_line": 24,
-          "detector": "py@0.5",
-          "content_hash": "sha256:ea694e4921e73b92ac37eaa06a88ab9bb358281d7c907921c77661bcbc82e411"
-        }
-      ]
-    },
-    {
-      "id": "flow:vtb4s3jlx4",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:iwtpiezg52",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:iwtpiezg52",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "PATCH /api/v1/users/me/password",
-      "payload": {
-        "schema_ref": "sch:jmiwytnzub",
-        "name": "Message (+1)",
-        "data_classes": [
-          "credential"
-        ]
-      },
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx",
-        "ctl:mhbyrmguzs"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/users.py",
-          "start_line": 103,
-          "end_line": 104,
-          "detector": "py@0.5",
-          "content_hash": "sha256:8e08c2b2855ede506f12193d73f43992ff62d59815dae8d5acca0f6d5ca725fc"
-        }
-      ]
-    },
-    {
-      "id": "flow:wfoagrdul2",
-      "identity": [
-        "flow",
-        "proc:klxpul7r3p",
-        "proc:y2oca677vj",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:klxpul7r3p",
-      "target": "proc:y2oca677vj",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_current_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/deps.py",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
-          "symbol": "backend/app/api/deps.py::get_current_user"
-        }
-      ]
-    },
-    {
-      "id": "flow:wrkud5itfv",
-      "identity": [
-        "flow",
-        "proc:brxcpeer5h",
-        "store:tvae56uepz",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "proc:brxcpeer5h",
-      "target": "store:tvae56uepz",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "add",
-      "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/private.py",
-          "start_line": 35,
-          "end_line": 35,
-          "detector": "py@0.5",
-          "content_hash": "sha256:3c25bb4745c3ea9dc5f2353f3e405c5787ba9cf59d5f2edb0ca1bb74b7822414"
-        }
-      ],
-      "payload": {
-        "name": "from PrivateUserCreate",
-        "data_classes": [
-          "credential",
-          "pii"
-        ]
-      }
-    },
-    {
-      "id": "flow:wybxi67y3p",
-      "identity": [
-        "flow",
-        "proc:woidodah2j",
         "store:qxjued45lx",
+        "proc:ts34joskgz",
         "sql"
       ],
       "origin": "observed",
-      "source": "proc:woidodah2j",
-      "target": "store:qxjued45lx",
+      "source": "store:qxjued45lx",
+      "target": "proc:ts34joskgz",
       "protocol": "sql",
       "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
-      "purpose": "delete",
+      "purpose": "get",
       "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
       ],
       "controls": [],
       "evidence": [
         {
           "path": "backend/app/api/routes/items.py",
-          "start_line": 111,
-          "end_line": 111,
+          "start_line": 86,
+          "end_line": 86,
           "detector": "py@0.5",
-          "content_hash": "sha256:21f9659f534f02c69be3d5c68782208bacf232830600084c9cbfbdae6c1b127a"
+          "content_hash": "sha256:76cc8195e178c1e774ab940d729a1e6302484b20f47aa9b401efa995ae26e362"
         }
       ]
     },
     {
-      "id": "flow:wypf37mjmr",
+      "id": "flow:wrnt2ymigc",
       "identity": [
         "flow",
-        "proc:zeiy7nrq77",
-        "proc:y2oca677vj",
-        "in_process"
+        "ext:sga4qktkap",
+        "proc:xiuemsrsh2",
+        "http"
       ],
       "origin": "observed",
-      "source": "proc:zeiy7nrq77",
-      "target": "proc:y2oca677vj",
-      "protocol": "in_process",
+      "source": "ext:sga4qktkap",
+      "target": "proc:xiuemsrsh2",
+      "protocol": "http",
       "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_current_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/deps.py",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
-          "symbol": "backend/app/api/deps.py::get_current_user"
-        }
-      ]
-    },
-    {
-      "id": "flow:xbmaerqyjc",
-      "identity": [
-        "flow",
-        "proc:l4kz75vvqt",
-        "proc:t3qiqsmzm3",
-        "in_process"
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "POST /api/v1/password-recovery-html-content/{email}",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
       ],
-      "origin": "observed",
-      "source": "proc:l4kz75vvqt",
-      "target": "proc:t3qiqsmzm3",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_user_by_email",
-      "crosses_boundary": [],
-      "controls": [],
+      "controls": [
+        "ctl:wd5aciiryx",
+        "ctl:uwluamfal6"
+      ],
       "evidence": [
         {
-          "path": "backend/app/crud.py",
-          "start_line": 34,
-          "end_line": 34,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:4ee607b47c69a7953b9e3b19cb24672436f2865e40113007c7ff5b723ec03b2b",
-          "symbol": "backend/app/crud.py::get_user_by_email"
-        },
-        {
-          "path": "backend/app/crud.py",
-          "start_line": 20,
-          "end_line": 20,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:d5aec0b1be6cbc2ef52804708a6e1f50d5fb4fbec2fc105142f65cd4dadea1bf",
-          "symbol": "backend/app/crud.py::update_user"
+          "path": "backend/app/api/routes/login.py",
+          "start_line": 100,
+          "end_line": 105,
+          "detector": "py@0.5",
+          "content_hash": "sha256:2d64634c836d81a423b6ef5d2c9c104d4ea17c1314c0d043e4cb2ae427a67c48"
         }
       ]
     },
@@ -3338,7 +3513,7 @@
       "encryption": "tls",
       "purpose": "init",
       "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
+        "bnd:j3ktzp2k6o"
       ],
       "controls": [],
       "evidence": [
@@ -3352,15 +3527,15 @@
       ]
     },
     {
-      "id": "flow:xz7vrmythy",
+      "id": "flow:xmpmrpb4bh",
       "identity": [
         "flow",
-        "proc:xldz7rtssg",
+        "proc:4uwtgj7sov",
         "proc:t3qiqsmzm3",
         "in_process"
       ],
       "origin": "observed",
-      "source": "proc:xldz7rtssg",
+      "source": "proc:4uwtgj7sov",
       "target": "proc:t3qiqsmzm3",
       "protocol": "in_process",
       "direction": "request_response",
@@ -3389,131 +3564,120 @@
       ]
     },
     {
-      "id": "flow:ykufdi2r2a",
+      "id": "flow:yrfqxszrus",
       "identity": [
         "flow",
-        "proc:qtaga45eam",
-        "proc:y2oca677vj",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:qtaga45eam",
-      "target": "proc:y2oca677vj",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_current_user",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/api/deps.py",
-          "start_line": 30,
-          "end_line": 30,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:393f735d0371a093f84a12d3b3e7d290ea52507ab5bf49dc6b65adde61b2a084",
-          "symbol": "backend/app/api/deps.py::get_current_user"
-        }
-      ]
-    },
-    {
-      "id": "flow:z2b3wrqror",
-      "identity": [
-        "flow",
-        "proc:jk6eiv3ld4",
-        "proc:t3qiqsmzm3",
-        "in_process"
-      ],
-      "origin": "observed",
-      "source": "proc:jk6eiv3ld4",
-      "target": "proc:t3qiqsmzm3",
-      "protocol": "in_process",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "none",
-      "purpose": "calls get_user_by_email",
-      "crosses_boundary": [],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "backend/app/crud.py",
-          "start_line": 34,
-          "end_line": 34,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:4ee607b47c69a7953b9e3b19cb24672436f2865e40113007c7ff5b723ec03b2b",
-          "symbol": "backend/app/crud.py::get_user_by_email"
-        }
-      ]
-    },
-    {
-      "id": "flow:zcjmhrvjp2",
-      "identity": [
-        "flow",
-        "store:qxjued45lx",
-        "proc:zeiy7nrq77",
+        "proc:l4frgfqkrw",
+        "store:tvae56uepz",
         "sql"
       ],
       "origin": "observed",
-      "source": "store:qxjued45lx",
-      "target": "proc:zeiy7nrq77",
+      "source": "proc:l4frgfqkrw",
+      "target": "store:tvae56uepz",
       "protocol": "sql",
       "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
-      "purpose": "get",
+      "purpose": "add",
       "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
       ],
       "controls": [],
       "evidence": [
         {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 86,
-          "end_line": 86,
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 97,
+          "end_line": 97,
           "detector": "py@0.5",
-          "content_hash": "sha256:76cc8195e178c1e774ab940d729a1e6302484b20f47aa9b401efa995ae26e362"
+          "content_hash": "sha256:3f2da12f144043c9219b01cad9644828b934523ae2ed968d79927084c08ac94b"
         }
-      ]
+      ],
+      "payload": {
+        "name": "from UserPublic",
+        "data_classes": [
+          "pii"
+        ]
+      }
     },
     {
-      "id": "flow:zswew3fdel",
+      "id": "flow:ytm6n4xjjk",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:klxpul7r3p",
+        "proc:t6xmtvvbt5",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:klxpul7r3p",
+      "target": "proc:t6xmtvvbt5",
       "protocol": "http",
       "direction": "request_response",
-      "authentication": "credentials",
+      "authentication": "none",
       "encryption": "unknown",
-      "purpose": "GET /api/v1/items/{id}",
+      "purpose": "POST /api/v1/password-recovery/{email}",
       "payload": {
-        "schema_ref": "sch:6uwf4xun6b",
-        "name": "ItemPublic",
+        "schema_ref": "sch:jmiwytnzub",
+        "name": "Message",
         "data_classes": [
           "internal"
         ]
       },
       "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
       ],
       "controls": [
-        "ctl:wd5aciiryx",
-        "ctl:7iwajdwngb"
+        "ctl:wd5aciiryx"
       ],
       "evidence": [
         {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 48,
-          "end_line": 49,
+          "path": "backend/app/api/routes/login.py",
+          "start_line": 53,
+          "end_line": 54,
           "detector": "py@0.5",
-          "content_hash": "sha256:fd069c6fd79b9e25ba78058d30baf4017005b9fc2f47ac63d74f9e61483b2a88"
+          "content_hash": "sha256:a28ca8488270bc1e22ff9b87ef651199cdcc4ba23d50ec4253c87971d68da120"
+        }
+      ]
+    },
+    {
+      "id": "flow:yxyryldii5",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:vhjdwk6dr5",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:vhjdwk6dr5",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "GET /api/v1/users/me",
+      "payload": {
+        "schema_ref": "sch:k7mpafbwse",
+        "name": "UserPublic",
+        "data_classes": [
+          "pii"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
+      ],
+      "controls": [
+        "ctl:wd5aciiryx",
+        "ctl:a2ypnsrbud"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 124,
+          "end_line": 125,
+          "detector": "py@0.5",
+          "content_hash": "sha256:112bd3f4abd30f90bc4d9d4ffd8af86f9c8ecab8b6fabc41c1a50ea8657e05f2"
         }
       ]
     },
@@ -3534,8 +3698,8 @@
       "encryption": "unknown",
       "purpose": "add",
       "crosses_boundary": [
-        "bnd:li56z6okmf",
-        "bnd:ufdlxvnxtg"
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
       ],
       "controls": [],
       "evidence": [
@@ -3562,44 +3726,49 @@
         }
       ],
       "payload": {
-        "name": "from Message (+3)",
+        "name": "from Message",
+        "data_classes": [
+          "credential"
+        ]
+      }
+    },
+    {
+      "id": "flow:zudq5vvkzn",
+      "identity": [
+        "flow",
+        "proc:74dwy7nsmd",
+        "store:tvae56uepz",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:74dwy7nsmd",
+      "target": "store:tvae56uepz",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "delete",
+      "crosses_boundary": [
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/users.py",
+          "start_line": 141,
+          "end_line": 141,
+          "detector": "py@0.5",
+          "content_hash": "sha256:e92cfd8f6e6cc397848ddde91c9e8e1790e149b0bc933bee0acfe4bffb3f5837"
+        }
+      ],
+      "payload": {
+        "name": "Postgres: user record",
         "data_classes": [
           "credential",
           "pii"
         ]
       }
-    },
-    {
-      "id": "flow:zwna2vuz3i",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:lges2qcizj",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:lges2qcizj",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "GET /api/v1/utils/health-check",
-      "crosses_boundary": [
-        "bnd:ufdlxvnxtg"
-      ],
-      "controls": [
-        "ctl:wd5aciiryx"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/utils.py",
-          "start_line": 29,
-          "end_line": 30,
-          "detector": "py@0.5",
-          "content_hash": "sha256:cd819565a0047fda5cf1183d830b769d4cee9e5ce99cee272afe743cb9311faa"
-        }
-      ]
     }
   ],
   "entry_points": [
@@ -3613,7 +3782,7 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:lges2qcizj",
+      "process": "proc:gnrrn5hsfl",
       "protocol": "http",
       "method": "GET",
       "path": "/api/v1/utils/health-check",
@@ -3622,7 +3791,7 @@
         "ctl:wd5aciiryx"
       ],
       "call_chain": [
-        "proc:lges2qcizj"
+        "proc:gnrrn5hsfl"
       ],
       "reaches": [],
       "evidence": [
@@ -3646,17 +3815,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:glq3za7d27",
+      "process": "proc:545lm2fp34",
       "protocol": "http",
       "method": "POST",
       "path": "/api/v1/utils/test-email",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:yjtluncq5r"
+        "ctl:dws5y4pzh6"
       ],
       "call_chain": [
-        "proc:glq3za7d27",
+        "proc:545lm2fp34",
         "proc:y2oca677vj"
       ],
       "reaches": [
@@ -3682,17 +3851,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:zeiy7nrq77",
+      "process": "proc:ts34joskgz",
       "protocol": "http",
       "method": "PUT",
       "path": "/api/v1/items/{id}",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:7iwajdwngb"
+        "ctl:vfl3unjyef"
       ],
       "call_chain": [
-        "proc:zeiy7nrq77",
+        "proc:ts34joskgz",
         "proc:y2oca677vj"
       ],
       "reaches": [
@@ -3719,17 +3888,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:woidodah2j",
+      "process": "proc:6nowu3xhcz",
       "protocol": "http",
       "method": "DELETE",
       "path": "/api/v1/items/{id}",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:7iwajdwngb"
+        "ctl:vfl3unjyef"
       ],
       "call_chain": [
-        "proc:woidodah2j",
+        "proc:6nowu3xhcz",
         "proc:y2oca677vj"
       ],
       "reaches": [
@@ -3756,17 +3925,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:qo5ceqj6i5",
+      "process": "proc:o3bfrhhwmi",
       "protocol": "http",
       "method": "POST",
       "path": "/api/v1/login/test-token",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:pvxpcvruad"
+        "ctl:s5zkrfvs2d"
       ],
       "call_chain": [
-        "proc:qo5ceqj6i5",
+        "proc:o3bfrhhwmi",
         "proc:y2oca677vj"
       ],
       "reaches": [
@@ -3792,17 +3961,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:in3rs4wg2g",
+      "process": "proc:spd7gmvpqs",
       "protocol": "http",
       "method": "GET",
       "path": "/api/v1/users/{user_id}",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:mhbyrmguzs"
+        "ctl:a2ypnsrbud"
       ],
       "call_chain": [
-        "proc:in3rs4wg2g",
+        "proc:spd7gmvpqs",
         "proc:y2oca677vj"
       ],
       "reaches": [
@@ -3828,17 +3997,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:klxpul7r3p",
+      "process": "proc:27wlq2v7jo",
       "protocol": "http",
       "method": "GET",
       "path": "/api/v1/items/{id}",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:7iwajdwngb"
+        "ctl:vfl3unjyef"
       ],
       "call_chain": [
-        "proc:klxpul7r3p",
+        "proc:27wlq2v7jo",
         "proc:y2oca677vj"
       ],
       "reaches": [
@@ -3865,17 +4034,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:xr7lxktrph",
+      "process": "proc:4d5uhznewf",
       "protocol": "http",
       "method": "GET",
       "path": "/api/v1/items",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:7iwajdwngb"
+        "ctl:vfl3unjyef"
       ],
       "call_chain": [
-        "proc:xr7lxktrph",
+        "proc:4d5uhznewf",
         "proc:y2oca677vj"
       ],
       "reaches": [
@@ -3902,17 +4071,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:7txtrj4dec",
+      "process": "proc:74dwy7nsmd",
       "protocol": "http",
       "method": "DELETE",
       "path": "/api/v1/users/me",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:mhbyrmguzs"
+        "ctl:a2ypnsrbud"
       ],
       "call_chain": [
-        "proc:7txtrj4dec",
+        "proc:74dwy7nsmd",
         "proc:y2oca677vj"
       ],
       "reaches": [
@@ -3938,7 +4107,7 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:brxcpeer5h",
+      "process": "proc:skn33hvzo5",
       "protocol": "http",
       "method": "POST",
       "path": "/api/v1/private/users",
@@ -3947,7 +4116,7 @@
         "ctl:wd5aciiryx"
       ],
       "call_chain": [
-        "proc:brxcpeer5h"
+        "proc:skn33hvzo5"
       ],
       "reaches": [
         "store:tvae56uepz"
@@ -3972,17 +4141,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:y6fun7klba",
+      "process": "proc:vhjdwk6dr5",
       "protocol": "http",
       "method": "GET",
       "path": "/api/v1/users/me",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:mhbyrmguzs"
+        "ctl:a2ypnsrbud"
       ],
       "call_chain": [
-        "proc:y6fun7klba",
+        "proc:vhjdwk6dr5",
         "proc:y2oca677vj"
       ],
       "reaches": [
@@ -4008,17 +4177,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:qtaga45eam",
+      "process": "proc:kqzq6nwecx",
       "protocol": "http",
       "method": "GET",
       "path": "/api/v1/users",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:qptcdv3fwl"
+        "ctl:v5dje7h5a4"
       ],
       "call_chain": [
-        "proc:qtaga45eam",
+        "proc:kqzq6nwecx",
         "proc:y2oca677vj"
       ],
       "reaches": [
@@ -4044,17 +4213,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:awp3fm5mfw",
+      "process": "proc:rzxjy3vdf3",
       "protocol": "http",
       "method": "POST",
       "path": "/api/v1/items",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:7iwajdwngb"
+        "ctl:vfl3unjyef"
       ],
       "call_chain": [
-        "proc:awp3fm5mfw",
+        "proc:rzxjy3vdf3",
         "proc:y2oca677vj"
       ],
       "reaches": [
@@ -4081,18 +4250,18 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:i2dswxf36e",
+      "process": "proc:v5qj3tv3es",
       "protocol": "http",
       "method": "DELETE",
       "path": "/api/v1/users/{user_id}",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:qptcdv3fwl",
-        "ctl:mhbyrmguzs"
+        "ctl:v5dje7h5a4",
+        "ctl:a2ypnsrbud"
       ],
       "call_chain": [
-        "proc:i2dswxf36e",
+        "proc:v5qj3tv3es",
         "proc:y2oca677vj"
       ],
       "reaches": [
@@ -4119,17 +4288,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:xldz7rtssg",
+      "process": "proc:4uwtgj7sov",
       "protocol": "http",
       "method": "PATCH",
       "path": "/api/v1/users/{user_id}",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:qptcdv3fwl"
+        "ctl:v5dje7h5a4"
       ],
       "call_chain": [
-        "proc:xldz7rtssg",
+        "proc:4uwtgj7sov",
         "proc:t3qiqsmzm3",
         "proc:y2oca677vj"
       ],
@@ -4156,17 +4325,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:iwtpiezg52",
+      "process": "proc:nm54brdwyw",
       "protocol": "http",
       "method": "PATCH",
       "path": "/api/v1/users/me/password",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:mhbyrmguzs"
+        "ctl:a2ypnsrbud"
       ],
       "call_chain": [
-        "proc:iwtpiezg52",
+        "proc:nm54brdwyw",
         "proc:y2oca677vj"
       ],
       "reaches": [
@@ -4192,7 +4361,7 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:ssqnq624zo",
+      "process": "proc:euc2roh3lr",
       "protocol": "http",
       "method": "POST",
       "path": "/api/v1/users/signup",
@@ -4201,7 +4370,7 @@
         "ctl:wd5aciiryx"
       ],
       "call_chain": [
-        "proc:ssqnq624zo",
+        "proc:euc2roh3lr",
         "proc:t3qiqsmzm3"
       ],
       "reaches": [
@@ -4227,7 +4396,7 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:l4kz75vvqt",
+      "process": "proc:xjevllwsgc",
       "protocol": "http",
       "method": "POST",
       "path": "/api/v1/reset-password",
@@ -4236,7 +4405,7 @@
         "ctl:wd5aciiryx"
       ],
       "call_chain": [
-        "proc:l4kz75vvqt",
+        "proc:xjevllwsgc",
         "proc:t3qiqsmzm3"
       ],
       "reaches": [
@@ -4262,17 +4431,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:jk6eiv3ld4",
+      "process": "proc:xiuemsrsh2",
       "protocol": "http",
       "method": "POST",
       "path": "/api/v1/password-recovery-html-content/{email}",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:l3lhcuwqwv"
+        "ctl:uwluamfal6"
       ],
       "call_chain": [
-        "proc:jk6eiv3ld4",
+        "proc:xiuemsrsh2",
         "proc:t3qiqsmzm3",
         "proc:y2oca677vj"
       ],
@@ -4299,17 +4468,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:65puxryp3r",
+      "process": "proc:l4frgfqkrw",
       "protocol": "http",
       "method": "PATCH",
       "path": "/api/v1/users/me",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:mhbyrmguzs"
+        "ctl:a2ypnsrbud"
       ],
       "call_chain": [
-        "proc:65puxryp3r",
+        "proc:l4frgfqkrw",
         "proc:y2oca677vj",
         "proc:t3qiqsmzm3"
       ],
@@ -4336,17 +4505,17 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:huclt4sjqf",
+      "process": "proc:qnk3ibk57c",
       "protocol": "http",
       "method": "POST",
       "path": "/api/v1/users",
       "exposure": "public",
       "controls": [
         "ctl:wd5aciiryx",
-        "ctl:qptcdv3fwl"
+        "ctl:v5dje7h5a4"
       ],
       "call_chain": [
-        "proc:huclt4sjqf",
+        "proc:qnk3ibk57c",
         "proc:t3qiqsmzm3",
         "proc:y2oca677vj"
       ],
@@ -4373,7 +4542,7 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:hjj64lxp23",
+      "process": "proc:kz3zufltpc",
       "protocol": "http",
       "method": "POST",
       "path": "/api/v1/login/access-token",
@@ -4382,7 +4551,7 @@
         "ctl:wd5aciiryx"
       ],
       "call_chain": [
-        "proc:hjj64lxp23",
+        "proc:kz3zufltpc",
         "proc:t3qiqsmzm3"
       ],
       "reaches": [
@@ -4408,7 +4577,7 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:3ufcibndhy",
+      "process": "proc:t6xmtvvbt5",
       "protocol": "http",
       "method": "POST",
       "path": "/api/v1/password-recovery/{email}",
@@ -4417,7 +4586,7 @@
         "ctl:wd5aciiryx"
       ],
       "call_chain": [
-        "proc:3ufcibndhy",
+        "proc:t6xmtvvbt5",
         "proc:t3qiqsmzm3"
       ],
       "reaches": [
@@ -4436,98 +4605,16 @@
   ],
   "controls": [
     {
-      "id": "ctl:7iwajdwngb",
-      "identity": [
-        "control",
-        "authn",
-        "backend/app/api/routes/items.py",
-        "Depends(get_current_user)"
-      ],
-      "origin": "observed",
-      "kind": "authn",
-      "name": "Depends(get_current_user)",
-      "scope": "handler",
-      "applies_to": [
-        "ep:4vhwj4kh6h",
-        "ep:5krobf52d6",
-        "ep:6fdth4cx6w",
-        "ep:6jspjmlphd",
-        "ep:mv7wg4ps7o"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 14,
-          "end_line": 14,
-          "detector": "py@0.5",
-          "content_hash": "sha256:195de0677583140ea90c87215fa11df0a8bdaf0b383dde1f5c57dd013ef406a0"
-        },
-        {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 49,
-          "end_line": 49,
-          "detector": "py@0.5",
-          "content_hash": "sha256:11c45b8b72bd4823a96c189f740b5f53be840472f042d5db885c85e40aff01d4"
-        },
-        {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 62,
-          "end_line": 62,
-          "detector": "py@0.5",
-          "content_hash": "sha256:facd096f373efaf430b6c559f72d58062d82be88b346e8b35ec64b80aa25149c"
-        },
-        {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 76,
-          "end_line": 76,
-          "detector": "py@0.5",
-          "content_hash": "sha256:a1d545495aff7086efbc18b1ca98bb0563e7d51be9240435ef084c99cff32964"
-        },
-        {
-          "path": "backend/app/api/routes/items.py",
-          "start_line": 100,
-          "end_line": 100,
-          "detector": "py@0.5",
-          "content_hash": "sha256:7615fe3a6480ed7e6421a45fc69cf248599831766f1c34036fd4d6abf9fcaac8"
-        }
-      ]
-    },
-    {
-      "id": "ctl:l3lhcuwqwv",
-      "identity": [
-        "control",
-        "authz",
-        "backend/app/api/routes/login.py",
-        "Depends(get_current_active_superuser)"
-      ],
-      "origin": "observed",
-      "kind": "authz",
-      "name": "Depends(get_current_active_superuser)",
-      "scope": "route",
-      "applies_to": [
-        "ep:unv4bjvdid"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/login.py",
-          "start_line": 100,
-          "end_line": 100,
-          "detector": "py@0.5",
-          "content_hash": "sha256:a718bf8095edf6ca75afecd2f846d9f7b2d5268a887f5f2f1498951d708e018b"
-        }
-      ]
-    },
-    {
-      "id": "ctl:mhbyrmguzs",
+      "id": "ctl:a2ypnsrbud",
       "identity": [
         "control",
         "authn",
         "backend/app/api/routes/users.py",
-        "Depends(get_current_user)"
+        "get_current_user"
       ],
       "origin": "observed",
       "kind": "authn",
-      "name": "Depends(get_current_user)",
+      "name": "get_current_user",
       "scope": "handler",
       "applies_to": [
         "ep:64ye7k2sy6",
@@ -4580,19 +4667,46 @@
           "detector": "py@0.5",
           "content_hash": "sha256:966b4a915a9d8fd6c277dd0a1a1554daf217b6bb273ebca5e943ef442b39b999"
         }
-      ]
+      ],
+      "syntax": "Depends(get_current_user)"
     },
     {
-      "id": "ctl:pvxpcvruad",
+      "id": "ctl:dws5y4pzh6",
+      "identity": [
+        "control",
+        "authz",
+        "backend/app/api/routes/utils.py",
+        "get_current_active_superuser"
+      ],
+      "origin": "observed",
+      "kind": "authz",
+      "name": "get_current_active_superuser",
+      "scope": "route",
+      "applies_to": [
+        "ep:2kez6lklmn"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/utils.py",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "py@0.5",
+          "content_hash": "sha256:a718bf8095edf6ca75afecd2f846d9f7b2d5268a887f5f2f1498951d708e018b"
+        }
+      ],
+      "syntax": "Depends(get_current_active_superuser)"
+    },
+    {
+      "id": "ctl:s5zkrfvs2d",
       "identity": [
         "control",
         "authn",
         "backend/app/api/routes/login.py",
-        "Depends(get_current_user)"
+        "get_current_user"
       ],
       "origin": "observed",
       "kind": "authn",
-      "name": "Depends(get_current_user)",
+      "name": "get_current_user",
       "scope": "handler",
       "applies_to": [
         "ep:5nefyiqzyl"
@@ -4605,19 +4719,46 @@
           "detector": "py@0.5",
           "content_hash": "sha256:cdb06a1f4f95e7924780b1a4395b6c002ac53567f5111a0880e17f69ad972593"
         }
-      ]
+      ],
+      "syntax": "Depends(get_current_user)"
     },
     {
-      "id": "ctl:qptcdv3fwl",
+      "id": "ctl:uwluamfal6",
+      "identity": [
+        "control",
+        "authz",
+        "backend/app/api/routes/login.py",
+        "get_current_active_superuser"
+      ],
+      "origin": "observed",
+      "kind": "authz",
+      "name": "get_current_active_superuser",
+      "scope": "route",
+      "applies_to": [
+        "ep:unv4bjvdid"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/login.py",
+          "start_line": 100,
+          "end_line": 100,
+          "detector": "py@0.5",
+          "content_hash": "sha256:a718bf8095edf6ca75afecd2f846d9f7b2d5268a887f5f2f1498951d708e018b"
+        }
+      ],
+      "syntax": "Depends(get_current_active_superuser)"
+    },
+    {
+      "id": "ctl:v5dje7h5a4",
       "identity": [
         "control",
         "authz",
         "backend/app/api/routes/users.py",
-        "Depends(get_current_active_superuser)"
+        "get_current_active_superuser"
       ],
       "origin": "observed",
       "kind": "authz",
-      "name": "Depends(get_current_active_superuser)",
+      "name": "get_current_active_superuser",
       "scope": "route",
       "applies_to": [
         "ep:kxkovuyqxz",
@@ -4654,7 +4795,66 @@
           "detector": "py@0.5",
           "content_hash": "sha256:ea0a6655099cbd2ac550336f2bf769ff4e85d107a7290dc0d40d6e6f52537f3d"
         }
-      ]
+      ],
+      "syntax": "Depends(get_current_active_superuser)"
+    },
+    {
+      "id": "ctl:vfl3unjyef",
+      "identity": [
+        "control",
+        "authn",
+        "backend/app/api/routes/items.py",
+        "get_current_user"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "get_current_user",
+      "scope": "handler",
+      "applies_to": [
+        "ep:4vhwj4kh6h",
+        "ep:5krobf52d6",
+        "ep:6fdth4cx6w",
+        "ep:6jspjmlphd",
+        "ep:mv7wg4ps7o"
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "py@0.5",
+          "content_hash": "sha256:195de0677583140ea90c87215fa11df0a8bdaf0b383dde1f5c57dd013ef406a0"
+        },
+        {
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 49,
+          "end_line": 49,
+          "detector": "py@0.5",
+          "content_hash": "sha256:11c45b8b72bd4823a96c189f740b5f53be840472f042d5db885c85e40aff01d4"
+        },
+        {
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 62,
+          "end_line": 62,
+          "detector": "py@0.5",
+          "content_hash": "sha256:facd096f373efaf430b6c559f72d58062d82be88b346e8b35ec64b80aa25149c"
+        },
+        {
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 76,
+          "end_line": 76,
+          "detector": "py@0.5",
+          "content_hash": "sha256:a1d545495aff7086efbc18b1ca98bb0563e7d51be9240435ef084c99cff32964"
+        },
+        {
+          "path": "backend/app/api/routes/items.py",
+          "start_line": 100,
+          "end_line": 100,
+          "detector": "py@0.5",
+          "content_hash": "sha256:7615fe3a6480ed7e6421a45fc69cf248599831766f1c34036fd4d6abf9fcaac8"
+        }
+      ],
+      "syntax": "Depends(get_current_user)"
     },
     {
       "id": "ctl:wd5aciiryx",
@@ -4700,31 +4900,6 @@
           "end_line": 27,
           "detector": "py@0.5",
           "content_hash": "sha256:66b967263a8b8fb192678176af1a89dc6b9f0dd0a8bf50e052e40a80535a17f1"
-        }
-      ]
-    },
-    {
-      "id": "ctl:yjtluncq5r",
-      "identity": [
-        "control",
-        "authz",
-        "backend/app/api/routes/utils.py",
-        "Depends(get_current_active_superuser)"
-      ],
-      "origin": "observed",
-      "kind": "authz",
-      "name": "Depends(get_current_active_superuser)",
-      "scope": "route",
-      "applies_to": [
-        "ep:2kez6lklmn"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/api/routes/utils.py",
-          "start_line": 11,
-          "end_line": 11,
-          "detector": "py@0.5",
-          "content_hash": "sha256:a718bf8095edf6ca75afecd2f846d9f7b2d5268a887f5f2f1498951d708e018b"
         }
       ]
     }
@@ -4774,11 +4949,12 @@
       "severity": "high",
       "cwe": "CWE-798",
       "stride": [
+        "S",
         "I",
         "E"
       ],
       "applies_to": [
-        "proc:phcojwwzyn"
+        "proc:x2wt4ta5i7"
       ],
       "evidence": [
         {
@@ -4863,11 +5039,12 @@
       "severity": "high",
       "cwe": "CWE-798",
       "stride": [
+        "S",
         "I",
         "E"
       ],
       "applies_to": [
-        "proc:phcojwwzyn"
+        "proc:x2wt4ta5i7"
       ],
       "evidence": [
         {
@@ -4923,11 +5100,12 @@
       "severity": "high",
       "cwe": "CWE-798",
       "stride": [
+        "S",
         "I",
         "E"
       ],
       "applies_to": [
-        "proc:nmmdbtjh6y"
+        "proc:mkjr3pfrsr"
       ],
       "evidence": [
         {
@@ -4954,11 +5132,12 @@
       "severity": "high",
       "cwe": "CWE-798",
       "stride": [
+        "S",
         "I",
         "E"
       ],
       "applies_to": [
-        "proc:phcojwwzyn"
+        "proc:x2wt4ta5i7"
       ],
       "evidence": [
         {
@@ -5083,6 +5262,16 @@
       "origin": "observed",
       "name": "ItemPublic",
       "fields": [
+        {
+          "name": "title",
+          "type": "str",
+          "data_class": "internal"
+        },
+        {
+          "name": "description",
+          "type": "str | None",
+          "data_class": "internal"
+        },
         {
           "name": "id",
           "type": "uuid.UUID",
@@ -5217,6 +5406,16 @@
       "origin": "observed",
       "name": "item",
       "fields": [
+        {
+          "name": "title",
+          "type": "str",
+          "data_class": "internal"
+        },
+        {
+          "name": "description",
+          "type": "str | None",
+          "data_class": "internal"
+        },
         {
           "name": "id",
           "type": "uuid.UUID",
@@ -5361,6 +5560,26 @@
       "origin": "observed",
       "name": "UserPublic",
       "fields": [
+        {
+          "name": "email",
+          "type": "EmailStr",
+          "data_class": "pii"
+        },
+        {
+          "name": "is_active",
+          "type": "bool",
+          "data_class": "internal"
+        },
+        {
+          "name": "is_superuser",
+          "type": "bool",
+          "data_class": "internal"
+        },
+        {
+          "name": "full_name",
+          "type": "str | None",
+          "data_class": "pii"
+        },
         {
           "name": "id",
           "type": "uuid.UUID",
@@ -5526,6 +5745,26 @@
       "origin": "observed",
       "name": "UserCreate",
       "fields": [
+        {
+          "name": "email",
+          "type": "EmailStr",
+          "data_class": "pii"
+        },
+        {
+          "name": "is_active",
+          "type": "bool",
+          "data_class": "internal"
+        },
+        {
+          "name": "is_superuser",
+          "type": "bool",
+          "data_class": "internal"
+        },
+        {
+          "name": "full_name",
+          "type": "str | None",
+          "data_class": "pii"
+        },
         {
           "name": "password",
           "type": "str",
@@ -5772,6 +6011,26 @@
       "name": "user",
       "fields": [
         {
+          "name": "email",
+          "type": "EmailStr",
+          "data_class": "pii"
+        },
+        {
+          "name": "is_active",
+          "type": "bool",
+          "data_class": "internal"
+        },
+        {
+          "name": "is_superuser",
+          "type": "bool",
+          "data_class": "internal"
+        },
+        {
+          "name": "full_name",
+          "type": "str | None",
+          "data_class": "pii"
+        },
+        {
           "name": "id",
           "type": "uuid.UUID",
           "data_class": "internal"
@@ -5943,6 +6202,37 @@
           "end_line": 42,
           "detector": "py@0.5",
           "content_hash": "sha256:b8141461ad073e73ce4c94fd625c57f821609c18f564625ccaccf877fee3174d"
+        }
+      ]
+    },
+    {
+      "id": "sch:vonfcwa4oj",
+      "identity": [
+        "schema",
+        "backend/app/models.py",
+        "ItemCreate"
+      ],
+      "origin": "observed",
+      "name": "ItemCreate",
+      "fields": [
+        {
+          "name": "title",
+          "type": "str",
+          "data_class": "internal"
+        },
+        {
+          "name": "description",
+          "type": "str | None",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "backend/app/models.py",
+          "start_line": 76,
+          "end_line": 77,
+          "detector": "py@0.5",
+          "content_hash": "sha256:28fd2fe0fb29bbce9fbfef857e1a36f28c615745a3b77f94b1b3ce0a2eb7ec23"
         }
       ]
     },
@@ -6140,31 +6430,42 @@
   ],
   "assets": [
     {
-      "id": "asset:6xy4ajsf3o",
+      "id": "asset:dhuc3u3dau",
       "identity": [
         "asset",
-        "credential",
-        "EMAIL_RESET_TOKEN_EXPIRE_HOURS"
+        "privileged_function",
+        "backend",
+        "get_current_active_superuser"
       ],
       "origin": "observed",
-      "name": "Secret EMAIL_RESET_TOKEN_EXPIRE_HOURS",
-      "kind": "credential",
+      "name": "Functions guarded by get_current_active_superuser in backend",
+      "kind": "privileged_function",
       "data_classes": [
-        "secret"
+        "internal"
       ],
       "held_by": [
-        "proc:nmmdbtjh6y"
+        "proc:4uwtgj7sov",
+        "proc:545lm2fp34",
+        "proc:kqzq6nwecx",
+        "proc:qnk3ibk57c",
+        "proc:v5qj3tv3es",
+        "proc:xiuemsrsh2"
       ],
       "processed_by": [
-        "proc:nmmdbtjh6y"
+        "proc:4uwtgj7sov",
+        "proc:545lm2fp34",
+        "proc:kqzq6nwecx",
+        "proc:qnk3ibk57c",
+        "proc:v5qj3tv3es",
+        "proc:xiuemsrsh2"
       ],
       "evidence": [
         {
-          "path": "backend/app/core/config.py",
-          "start_line": 15,
-          "end_line": 15,
+          "path": "backend/app/api/routes/utils.py",
+          "start_line": 11,
+          "end_line": 11,
           "detector": "py@0.5",
-          "content_hash": "sha256:fb71991c3f83d3cc60990977661cbd8d3584dcad228d82afdab1df9aa3a488b0"
+          "content_hash": "sha256:a718bf8095edf6ca75afecd2f846d9f7b2d5268a887f5f2f1498951d708e018b"
         }
       ]
     },
@@ -6182,39 +6483,10 @@
         "secret"
       ],
       "held_by": [
-        "proc:nmmdbtjh6y"
+        "proc:mkjr3pfrsr"
       ],
       "processed_by": [
-        "proc:nmmdbtjh6y"
-      ],
-      "evidence": [
-        {
-          "path": "backend/app/core/config.py",
-          "start_line": 15,
-          "end_line": 15,
-          "detector": "py@0.5",
-          "content_hash": "sha256:fb71991c3f83d3cc60990977661cbd8d3584dcad228d82afdab1df9aa3a488b0"
-        }
-      ]
-    },
-    {
-      "id": "asset:j6pqxeclkz",
-      "identity": [
-        "asset",
-        "credential",
-        "ACCESS_TOKEN_EXPIRE_MINUTES"
-      ],
-      "origin": "observed",
-      "name": "Secret ACCESS_TOKEN_EXPIRE_MINUTES",
-      "kind": "credential",
-      "data_classes": [
-        "secret"
-      ],
-      "held_by": [
-        "proc:nmmdbtjh6y"
-      ],
-      "processed_by": [
-        "proc:nmmdbtjh6y"
+        "proc:mkjr3pfrsr"
       ],
       "evidence": [
         {
@@ -6239,14 +6511,25 @@
       "data_classes": [
         "pii"
       ],
-      "held_by": [],
+      "held_by": [
+        "store:tvae56uepz"
+      ],
       "processed_by": [
-        "proc:65puxryp3r",
-        "proc:brxcpeer5h",
-        "proc:l4kz75vvqt",
-        "proc:ssqnq624zo",
+        "proc:4uwtgj7sov",
+        "proc:74dwy7nsmd",
+        "proc:euc2roh3lr",
+        "proc:kqzq6nwecx",
+        "proc:l4frgfqkrw",
+        "proc:o3bfrhhwmi",
+        "proc:qnk3ibk57c",
+        "proc:rrqf6e5oau",
+        "proc:skn33hvzo5",
+        "proc:spd7gmvpqs",
         "proc:t3qiqsmzm3",
-        "proc:xldz7rtssg"
+        "proc:v5qj3tv3es",
+        "proc:vhjdwk6dr5",
+        "proc:xjevllwsgc",
+        "proc:y2oca677vj"
       ],
       "evidence": [
         {
@@ -6289,19 +6572,19 @@
         "store:tvae56uepz"
       ],
       "processed_by": [
-        "proc:7txtrj4dec",
-        "proc:brxcpeer5h",
-        "proc:hjj64lxp23",
-        "proc:huclt4sjqf",
-        "proc:i2dswxf36e",
-        "proc:in3rs4wg2g",
-        "proc:iwtpiezg52",
-        "proc:l4kz75vvqt",
-        "proc:qtaga45eam",
+        "proc:4uwtgj7sov",
+        "proc:74dwy7nsmd",
+        "proc:euc2roh3lr",
+        "proc:kqzq6nwecx",
+        "proc:kz3zufltpc",
+        "proc:nm54brdwyw",
+        "proc:qnk3ibk57c",
         "proc:rrqf6e5oau",
-        "proc:ssqnq624zo",
+        "proc:skn33hvzo5",
+        "proc:spd7gmvpqs",
         "proc:t3qiqsmzm3",
-        "proc:xldz7rtssg",
+        "proc:v5qj3tv3es",
+        "proc:xjevllwsgc",
         "proc:y2oca677vj"
       ],
       "evidence": [
@@ -6342,10 +6625,10 @@
         "secret"
       ],
       "held_by": [
-        "proc:nmmdbtjh6y"
+        "proc:mkjr3pfrsr"
       ],
       "processed_by": [
-        "proc:nmmdbtjh6y"
+        "proc:mkjr3pfrsr"
       ],
       "evidence": [
         {
@@ -6371,10 +6654,10 @@
         "secret"
       ],
       "held_by": [
-        "proc:nmmdbtjh6y"
+        "proc:mkjr3pfrsr"
       ],
       "processed_by": [
-        "proc:nmmdbtjh6y"
+        "proc:mkjr3pfrsr"
       ],
       "evidence": [
         {
@@ -6400,10 +6683,10 @@
         "secret"
       ],
       "held_by": [
-        "proc:nmmdbtjh6y"
+        "proc:mkjr3pfrsr"
       ],
       "processed_by": [
-        "proc:nmmdbtjh6y"
+        "proc:mkjr3pfrsr"
       ],
       "evidence": [
         {
@@ -6445,47 +6728,48 @@
           "detector": "py@0.5",
           "content_hash": "sha256:d700f06ea85e3f377c750369ac68db3535331fdda6acb2e8d0d2f3915f8eacc1"
         }
-      ]
+      ],
+      "canonical_class": "third_party_dependency"
     },
     {
-      "id": "agent:6vhdqdbxr6",
+      "id": "agent:3znsii7bbp",
       "identity": [
         "agent",
         "insider",
-        "bnd:ufdlxvnxtg"
+        "bnd:j3ktzp2k6o"
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it",
-      "name": "Insider with access to repository: fastapi-full-stack",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 2 data store(s), holds 4 secret(s) and processes 2 data asset(s)",
+      "name": "Insider with access to container: backend",
       "access": "insider",
-      "location": "bnd:ufdlxvnxtg",
+      "location": "bnd:j3ktzp2k6o",
       "entry": [
-        "proc:3ufcibndhy",
-        "proc:65puxryp3r",
-        "proc:7txtrj4dec",
-        "proc:awp3fm5mfw",
-        "proc:brxcpeer5h",
-        "proc:glq3za7d27",
-        "proc:hjj64lxp23",
-        "proc:huclt4sjqf",
-        "proc:i2dswxf36e",
-        "proc:in3rs4wg2g",
-        "proc:iwtpiezg52",
-        "proc:jk6eiv3ld4",
-        "proc:klxpul7r3p",
-        "proc:l4kz75vvqt",
-        "proc:lges2qcizj",
+        "proc:27wlq2v7jo",
+        "proc:4d5uhznewf",
+        "proc:4uwtgj7sov",
+        "proc:545lm2fp34",
+        "proc:6nowu3xhcz",
+        "proc:74dwy7nsmd",
+        "proc:euc2roh3lr",
+        "proc:gnrrn5hsfl",
+        "proc:kqzq6nwecx",
+        "proc:kz3zufltpc",
+        "proc:l4frgfqkrw",
         "proc:mji73ecoay",
-        "proc:qo5ceqj6i5",
-        "proc:qtaga45eam",
+        "proc:nm54brdwyw",
+        "proc:o3bfrhhwmi",
+        "proc:qnk3ibk57c",
         "proc:rrqf6e5oau",
-        "proc:ssqnq624zo",
+        "proc:rzxjy3vdf3",
+        "proc:skn33hvzo5",
+        "proc:spd7gmvpqs",
         "proc:t3qiqsmzm3",
-        "proc:woidodah2j",
-        "proc:xldz7rtssg",
-        "proc:xr7lxktrph",
-        "proc:y2oca677vj"
+        "proc:t6xmtvvbt5",
+        "proc:ts34joskgz",
+        "proc:v5qj3tv3es",
+        "proc:vhjdwk6dr5",
+        "proc:xiuemsrsh2"
       ],
       "passes_controls": [
         "authn",
@@ -6499,17 +6783,21 @@
       ],
       "goals": [
         "read data stores directly",
-        "exfiltrate secrets"
+        "exfiltrate secrets",
+        "read sensitive data it processes",
+        "tamper with the workload's processing",
+        "abuse its outbound access"
       ],
       "evidence": [
         {
-          "path": ".",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:5d9ec7c1b937aae0ec10f0476615248148b9334f609ba54dca0ef6b82ce5ddb1"
+          "path": "compose.yml",
+          "start_line": 49,
+          "end_line": 49,
+          "detector": "config@0.5",
+          "content_hash": "sha256:bb85cefe8491144f31476f0f6f1f729dcc935f1fcc95ba7a6f3100d30c28b2b1"
         }
-      ]
+      ],
+      "canonical_class": "authorized_internal"
     },
     {
       "id": "agent:iz42vhqvjp",
@@ -6538,7 +6826,50 @@
           "detector": "py@0.5",
           "content_hash": "sha256:cd819565a0047fda5cf1183d830b769d4cee9e5ce99cee272afe743cb9311faa"
         }
-      ]
+      ],
+      "canonical_class": "unauthorized_external"
+    },
+    {
+      "id": "agent:olrewnbpsd",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:rfirrtwvda"
+      ],
+      "origin": "inferred",
+      "confidence": 0.5,
+      "rationale": "one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic",
+      "name": "Insider with access to repository: fastapi-full-stack",
+      "access": "insider",
+      "location": "bnd:rfirrtwvda",
+      "entry": [
+        "proc:mbfft2rclk",
+        "proc:uih5ishvrj",
+        "proc:wfxbs275is"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "tamper with the workload's processing"
+      ],
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ],
+      "canonical_class": "authorized_internal"
     },
     {
       "id": "agent:ro6hlangl4",
@@ -6570,7 +6901,48 @@
           "detector": "py@0.5",
           "content_hash": "sha256:cd819565a0047fda5cf1183d830b769d4cee9e5ce99cee272afe743cb9311faa"
         }
-      ]
+      ],
+      "canonical_class": "authorized_external"
+    },
+    {
+      "id": "agent:wzmj3ilig6",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:u3vw7t5il3"
+      ],
+      "origin": "inferred",
+      "confidence": 0.5,
+      "rationale": "one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic",
+      "name": "Insider with access to container: playwright",
+      "access": "insider",
+      "location": "bnd:u3vw7t5il3",
+      "entry": [
+        "proc:5dsfoqvwny"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "tamper with the workload's processing"
+      ],
+      "evidence": [
+        {
+          "path": "compose.override.yml",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "config@0.5",
+          "content_hash": "sha256:dd8f09d0ecabe12ed71531dfd4eb588420cdaadbd27650d0c81f609fa24f77c6"
+        }
+      ],
+      "canonical_class": "authorized_internal"
     }
   ],
   "gaps": [
@@ -6581,15 +6953,15 @@
     },
     {
       "kind": "unknown_attribute",
-      "path": "backend/app/api/routes/items.py",
-      "line": 93,
-      "detail": "Question: what is the authentication and encryption of the link to Postgres: item?"
+      "path": "backend/app/api/routes/users.py",
+      "line": 119,
+      "detail": "Question: what is the authentication and encryption of the link to Postgres: user?"
     },
     {
       "kind": "unknown_attribute",
-      "path": "backend/app/api/routes/users.py",
-      "line": 169,
-      "detail": "Question: what is the authentication and encryption of the link to Postgres: user?"
+      "path": "backend/app/api/routes/items.py",
+      "line": 53,
+      "detail": "Question: what is the authentication and encryption of the link to Postgres: item?"
     },
     {
       "kind": "unknown_attribute",
@@ -6601,7 +6973,7 @@
       "kind": "unknown_attribute",
       "path": "backend/app/models.py",
       "line": 51,
-      "detail": "Question: is Postgres: user encrypted at rest? It holds credential."
+      "detail": "Question: is Postgres: user encrypted at rest? It holds credential, pii."
     }
   ]
 }

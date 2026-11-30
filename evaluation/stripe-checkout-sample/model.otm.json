@@ -11,13 +11,13 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "stripe-checkout-sample"
+        "url": "https://github.com/stripe-samples/checkout-one-time-payments"
       }
     }
   ],
   "trustZones": [
     {
-      "id": "bnd:fwz6ntc2oh",
+      "id": "bnd:rfirrtwvda",
       "name": "repository: stripe-checkout-sample",
       "type": "private-secured",
       "risk": {
@@ -26,7 +26,7 @@
       "representations": [
         {
           "representation": "code",
-          "id": "bnd:fwz6ntc2oh-code",
+          "id": "bnd:rfirrtwvda-code",
           "file": ".",
           "line": 1
         }
@@ -39,7 +39,7 @@
     {
       "id": "tz-internet",
       "name": "Internet",
-      "type": "public-cloud",
+      "type": "internet",
       "risk": {
         "trustRating": 1
       }
@@ -55,57 +55,17 @@
   ],
   "components": [
     {
-      "id": "proc:22shyhimaf",
-      "name": "GET /checkout-session handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:soybbcbxpt"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:22shyhimaf-code",
-          "file": "server/node/server.js",
-          "line": 54
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:chlggxiuvv",
-          "state": "exposed",
-          "mitigations": []
-        },
-        {
-          "threat": "wk:deunnlzqxu",
-          "state": "exposed",
-          "mitigations": []
-        },
-        {
-          "threat": "wk:mbgdpjkuii",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "server/node/server.js"
-      }
-    },
-    {
-      "id": "proc:5yfmwkcmbn",
-      "name": "sample",
+      "id": "proc:3yoob36mel",
+      "name": "python",
       "type": "service",
       "parent": {
-        "component": "proc:trj3nqkgc6"
+        "component": "proc:x2wt4ta5i7"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:5yfmwkcmbn-code",
-          "file": "server/java/src/main/java/com/stripe/sample/Server.java",
+          "id": "proc:3yoob36mel-code",
+          "file": "server/python/server.py",
           "line": 1
         }
       ],
@@ -115,111 +75,27 @@
         "origin:observed"
       ],
       "attributes": {
-        "module": "server/java/src/main/java/com/stripe/sample"
+        "module": "server/python"
       }
     },
     {
-      "id": "proc:6z5hg6t3h4",
-      "name": "client",
-      "type": "service",
-      "parent": {
-        "component": "proc:trj3nqkgc6"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:6z5hg6t3h4-code",
-          "file": "client/html/index.js",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:1",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "client"
-      }
-    },
-    {
-      "id": "proc:bhwsteoax7",
-      "name": "ANY / handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:g7k75kgupi"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:bhwsteoax7-code",
-          "file": "server/go/server.go",
-          "line": 42
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:hvhzhlr3g2",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "server/go/server.go"
-      }
-    },
-    {
-      "id": "proc:bzmqthfhjz",
-      "name": "ANY /create-checkout-session handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:g7k75kgupi"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:bzmqthfhjz-code",
-          "file": "server/go/server.go",
-          "line": 45
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:sdezol3nhw",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "server/go/server.go"
-      }
-    },
-    {
-      "id": "proc:g7hngw7crr",
+      "id": "proc:6mb2qgc5qf",
       "name": "ANY /config handler",
       "type": "process",
       "parent": {
-        "component": "proc:g7k75kgupi"
+        "component": "proc:6peg6ns2yh"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:g7hngw7crr-code",
+          "id": "proc:6mb2qgc5qf-code",
           "file": "server/go/server.go",
           "line": 43
         }
       ],
       "threats": [
         {
-          "threat": "wk:z3fs2iiwps",
+          "threat": "wk:btq7i5uokw",
           "state": "exposed",
           "mitigations": []
         }
@@ -233,16 +109,16 @@
       }
     },
     {
-      "id": "proc:g7k75kgupi",
+      "id": "proc:6peg6ns2yh",
       "name": "go",
       "type": "service",
       "parent": {
-        "component": "proc:trj3nqkgc6"
+        "component": "proc:x2wt4ta5i7"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:g7k75kgupi-code",
+          "id": "proc:6peg6ns2yh-code",
           "file": "server/go/server.go",
           "line": 1
         }
@@ -264,33 +140,23 @@
       }
     },
     {
-      "id": "proc:k37fgafluo",
-      "name": "POST /create-checkout-session handler",
+      "id": "proc:7hcnhd7jsk",
+      "name": "ANY / handler",
       "type": "process",
       "parent": {
-        "component": "proc:soybbcbxpt"
+        "component": "proc:6peg6ns2yh"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:k37fgafluo-code",
-          "file": "server/node/server.js",
-          "line": 60
+          "id": "proc:7hcnhd7jsk-code",
+          "file": "server/go/server.go",
+          "line": 42
         }
       ],
       "threats": [
         {
-          "threat": "wk:27oxm4yixs",
-          "state": "exposed",
-          "mitigations": []
-        },
-        {
-          "threat": "wk:4eppmwhymp",
-          "state": "exposed",
-          "mitigations": []
-        },
-        {
-          "threat": "wk:x3qus46jyy",
+          "threat": "wk:id5lcbz5q6",
           "state": "exposed",
           "mitigations": []
         }
@@ -300,69 +166,34 @@
         "origin:observed"
       ],
       "attributes": {
-        "module": "server/node/server.js"
+        "module": "server/go/server.go"
       }
     },
     {
-      "id": "proc:ljqehrmdee",
-      "name": "GET /config handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:soybbcbxpt"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:ljqehrmdee-code",
-          "file": "server/node/server.js",
-          "line": 43
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:5bspdy6xu3",
-          "state": "exposed",
-          "mitigations": []
-        },
-        {
-          "threat": "wk:q2vaug4dwx",
-          "state": "exposed",
-          "mitigations": []
-        },
-        {
-          "threat": "wk:usekut2yqi",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "server/node/server.js"
-      }
-    },
-    {
-      "id": "proc:mcfudxklrr",
+      "id": "proc:arqpozp6hp",
       "name": "POST /api/webhook handler",
       "type": "process",
       "parent": {
-        "component": "proc:s4f3bsibne"
+        "component": "proc:xh5puafmw6"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:mcfudxklrr-code",
+          "id": "proc:arqpozp6hp-code",
           "file": "server/nextjs/app/api/webhook/route.ts",
           "line": 5
         }
       ],
       "threats": [
         {
-          "threat": "wk:pq7244ztdp",
+          "threat": "stride:proc:arqpozp6hp:T",
           "state": "exposed",
-          "mitigations": []
+          "mitigations": [
+            {
+              "mitigation": "ctl:kqdayefmbj",
+              "state": "implemented"
+            }
+          ]
         }
       ],
       "tags": [
@@ -374,83 +205,23 @@
       }
     },
     {
-      "id": "proc:mo57kcgmo7",
-      "name": "dotnet",
-      "type": "service",
-      "parent": {
-        "component": "proc:trj3nqkgc6"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:mo57kcgmo7-code",
-          "file": "server/dotnet/Configuration/StripeOptions.cs",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:1",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "server/dotnet"
-      },
-      "assets": {
-        "processed": [
-          "asset:3jy2pc5xds",
-          "asset:e4t45rlogx"
-        ],
-        "stored": []
-      }
-    },
-    {
-      "id": "proc:nrgzproyie",
-      "name": "Success",
+      "id": "proc:bxf4mq562d",
+      "name": "POST /create-checkout-session handler",
       "type": "process",
       "parent": {
-        "component": "proc:6z5hg6t3h4"
+        "component": "proc:du3yifa2g3"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:nrgzproyie-code",
-          "file": "client/react-cra/src/components/Success.jsx",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "client/react-cra/src/components/Success.jsx"
-      }
-    },
-    {
-      "id": "proc:o7z5jjiyu5",
-      "name": "GET / handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:soybbcbxpt"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:o7z5jjiyu5-code",
+          "id": "proc:bxf4mq562d-code",
           "file": "server/node/server.js",
-          "line": 38
+          "line": 60
         }
       ],
       "threats": [
         {
-          "threat": "wk:a6wfzg4ci3",
-          "state": "exposed",
-          "mitigations": []
-        },
-        {
-          "threat": "wk:mqhpyfqibg",
+          "threat": "wk:wr7r5abcq5",
           "state": "exposed",
           "mitigations": []
         }
@@ -464,155 +235,46 @@
       }
     },
     {
-      "id": "proc:qdwmk566xy",
-      "name": "GET /api/config handler",
+      "id": "proc:dbwrlzgeuk",
+      "name": "GET / handler",
       "type": "process",
       "parent": {
-        "component": "proc:s4f3bsibne"
+        "component": "proc:3yoob36mel"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:qdwmk566xy-code",
-          "file": "server/nextjs/app/api/config/route.ts",
-          "line": 4
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:x2z4fqgphx",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "server/nextjs/app/api/config/route.ts"
-      }
-    },
-    {
-      "id": "proc:rqbztumcx5",
-      "name": "POST /api/create-checkout-session handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:s4f3bsibne"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:rqbztumcx5-code",
-          "file": "server/nextjs/app/api/create-checkout-session/route.ts",
-          "line": 4
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:wi42235o7i",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "server/nextjs/app/api/create-checkout-session/route.ts"
-      }
-    },
-    {
-      "id": "proc:rslnhmt56l",
-      "name": "success",
-      "type": "process",
-      "parent": {
-        "component": "proc:6z5hg6t3h4"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:rslnhmt56l-code",
-          "file": "client/html/success.js",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "client/html/success.js"
-      }
-    },
-    {
-      "id": "proc:s4f3bsibne",
-      "name": "nextjs",
-      "type": "service",
-      "parent": {
-        "component": "proc:trj3nqkgc6"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:s4f3bsibne-code",
-          "file": "server/nextjs/app/api/checkout-session/route.ts",
-          "line": 1
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:1",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "server/nextjs"
-      },
-      "assets": {
-        "processed": [
-          "asset:3jy2pc5xds",
-          "asset:e4t45rlogx"
-        ],
-        "stored": []
-      }
-    },
-    {
-      "id": "proc:sl2bkzstjr",
-      "name": "python",
-      "type": "service",
-      "parent": {
-        "component": "proc:trj3nqkgc6"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:sl2bkzstjr-code",
+          "id": "proc:dbwrlzgeuk-code",
           "file": "server/python/server.py",
-          "line": 1
+          "line": 36
         }
       ],
-      "threats": [],
+      "threats": [
+        {
+          "threat": "wk:ehiuf45f7a",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
       "tags": [
-        "level:1",
+        "level:2",
         "origin:observed"
       ],
       "attributes": {
-        "module": "server/python"
+        "module": "server/python/server.py"
       }
     },
     {
-      "id": "proc:soybbcbxpt",
+      "id": "proc:du3yifa2g3",
       "name": "node",
       "type": "service",
       "parent": {
-        "component": "proc:trj3nqkgc6"
+        "component": "proc:x2wt4ta5i7"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:soybbcbxpt-code",
+          "id": "proc:du3yifa2g3-code",
           "file": "server/node/server.js",
           "line": 1
         }
@@ -634,16 +296,575 @@
       }
     },
     {
-      "id": "proc:trj3nqkgc6",
-      "name": "stripe-checkout-sample",
-      "type": "service",
+      "id": "proc:e2pm5wyjok",
+      "name": "POST /create-checkout-session handler (e2pm)",
+      "type": "process",
       "parent": {
-        "trustZone": "bnd:fwz6ntc2oh"
+        "component": "proc:klv52ksg5m"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:trj3nqkgc6-code",
+          "id": "proc:e2pm5wyjok-code",
+          "file": "server/dotnet/Program.cs",
+          "line": 68
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:wp5tomfwpe",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/dotnet/Program.cs"
+      }
+    },
+    {
+      "id": "proc:fgwfwe57ka",
+      "name": "POST /webhook handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:3yoob36mel"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:fgwfwe57ka-code",
+          "file": "server/python/server.py",
+          "line": 88
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:ekv5k43hf7",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/python/server.py"
+      }
+    },
+    {
+      "id": "proc:g7oc36eami",
+      "name": "GET /config handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:du3yifa2g3"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:g7oc36eami-code",
+          "file": "server/node/server.js",
+          "line": 43
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:27qkgjcdtd",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/node/server.js"
+      }
+    },
+    {
+      "id": "proc:go4xjp5gsf",
+      "name": "POST /api/create-checkout-session handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:xh5puafmw6"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:go4xjp5gsf-code",
+          "file": "server/nextjs/app/api/create-checkout-session/route.ts",
+          "line": 4
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:3i2sxvt5tf",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/nextjs/app/api/create-checkout-session/route.ts"
+      }
+    },
+    {
+      "id": "proc:gub5kpyefq",
+      "name": "POST /webhook handler (gub5)",
+      "type": "process",
+      "parent": {
+        "component": "proc:klv52ksg5m"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:gub5kpyefq-code",
+          "file": "server/dotnet/Program.cs",
+          "line": 90
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:5aepkli33p",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/dotnet/Program.cs"
+      }
+    },
+    {
+      "id": "proc:iu66ozukmx",
+      "name": "POST /create-checkout-session handler (iu66)",
+      "type": "process",
+      "parent": {
+        "component": "proc:3yoob36mel"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:iu66ozukmx-code",
+          "file": "server/python/server.py",
+          "line": 58
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:qavymskkhl",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/python/server.py"
+      }
+    },
+    {
+      "id": "proc:klv52ksg5m",
+      "name": "dotnet",
+      "type": "service",
+      "parent": {
+        "component": "proc:x2wt4ta5i7"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:klv52ksg5m-code",
+          "file": "server/dotnet/Configuration/StripeOptions.cs",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:1",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/dotnet"
+      },
+      "assets": {
+        "processed": [
+          "asset:3jy2pc5xds",
+          "asset:e4t45rlogx"
+        ],
+        "stored": []
+      }
+    },
+    {
+      "id": "proc:lgzibcnabk",
+      "name": "GET /api/config handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:xh5puafmw6"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:lgzibcnabk-code",
+          "file": "server/nextjs/app/api/config/route.ts",
+          "line": 4
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:miq2sd56iw",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/nextjs/app/api/config/route.ts"
+      }
+    },
+    {
+      "id": "proc:nkkmsfsi7y",
+      "name": "GET /config handler (nkkm)",
+      "type": "process",
+      "parent": {
+        "component": "proc:klv52ksg5m"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:nkkmsfsi7y-code",
+          "file": "server/dotnet/Program.cs",
+          "line": 48
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:u5jnstvtyq",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/dotnet/Program.cs"
+      }
+    },
+    {
+      "id": "proc:nvu2ichc5z",
+      "name": "ANY /webhook handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:6peg6ns2yh"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:nvu2ichc5z-code",
+          "file": "server/go/server.go",
+          "line": 46
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:bq72yswuxr",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/go/server.go"
+      }
+    },
+    {
+      "id": "proc:okc6hv3zob",
+      "name": "ANY /create-checkout-session handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:6peg6ns2yh"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:okc6hv3zob-code",
+          "file": "server/go/server.go",
+          "line": 45
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:6nwlkpkzsu",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/go/server.go"
+      }
+    },
+    {
+      "id": "proc:oqg3pgw3vs",
+      "name": "GET /config handler (oqg3)",
+      "type": "process",
+      "parent": {
+        "component": "proc:3yoob36mel"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:oqg3pgw3vs-code",
+          "file": "server/python/server.py",
+          "line": 41
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:t7ctnnaico",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/python/server.py"
+      }
+    },
+    {
+      "id": "proc:pjeazsfwkt",
+      "name": "GET /checkout-session handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:du3yifa2g3"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:pjeazsfwkt-code",
+          "file": "server/node/server.js",
+          "line": 54
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:uuf2m7i6vf",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/node/server.js"
+      }
+    },
+    {
+      "id": "proc:qpzgjt6rbz",
+      "name": "GET / handler (qpzg)",
+      "type": "process",
+      "parent": {
+        "component": "proc:du3yifa2g3"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:qpzgjt6rbz-code",
+          "file": "server/node/server.js",
+          "line": 38
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:lqqgy3d724",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/node/server.js"
+      }
+    },
+    {
+      "id": "proc:ruyvywexj5",
+      "name": "sample",
+      "type": "service",
+      "parent": {
+        "component": "proc:x2wt4ta5i7"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:ruyvywexj5-code",
+          "file": "server/java/src/main/java/com/stripe/sample/Server.java",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:1",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/java/src/main/java/com/stripe/sample"
+      }
+    },
+    {
+      "id": "proc:szei6oke3f",
+      "name": "GET /checkout-session handler (szei)",
+      "type": "process",
+      "parent": {
+        "component": "proc:3yoob36mel"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:szei6oke3f-code",
+          "file": "server/python/server.py",
+          "line": 51
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:i7tvmcu45h",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/python/server.py"
+      }
+    },
+    {
+      "id": "proc:t4lumdvltw",
+      "name": "client",
+      "type": "service",
+      "parent": {
+        "component": "proc:x2wt4ta5i7"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:t4lumdvltw-code",
+          "file": "client/html/index.js",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:1",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "client"
+      }
+    },
+    {
+      "id": "proc:uqcs42w5zf",
+      "name": "GET /api/checkout-session handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:xh5puafmw6"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:uqcs42w5zf-code",
+          "file": "server/nextjs/app/api/checkout-session/route.ts",
+          "line": 4
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:alrx2efzy3",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/nextjs/app/api/checkout-session/route.ts"
+      }
+    },
+    {
+      "id": "proc:vfer66tdtl",
+      "name": "GET /checkout-session handler (vfer)",
+      "type": "process",
+      "parent": {
+        "component": "proc:klv52ksg5m"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:vfer66tdtl-code",
+          "file": "server/dotnet/Program.cs",
+          "line": 61
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:xks5z5dd3g",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/dotnet/Program.cs"
+      }
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "name": "stripe-checkout-sample",
+      "type": "service",
+      "parent": {
+        "trustZone": "bnd:rfirrtwvda"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:x2wt4ta5i7-code",
           "file": ".",
           "line": 1
         }
@@ -658,47 +879,17 @@
       }
     },
     {
-      "id": "proc:vnpbfsymp7",
-      "name": "ANY /webhook handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:g7k75kgupi"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:vnpbfsymp7-code",
-          "file": "server/go/server.go",
-          "line": 46
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:zinltdhs5l",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "server/go/server.go"
-      }
-    },
-    {
-      "id": "proc:wltqvzvbr2",
-      "name": "php",
+      "id": "proc:xh5puafmw6",
+      "name": "nextjs",
       "type": "service",
       "parent": {
-        "component": "proc:trj3nqkgc6"
+        "component": "proc:x2wt4ta5i7"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:wltqvzvbr2-code",
-          "file": "server/php/public/script.js",
+          "id": "proc:xh5puafmw6-code",
+          "file": "server/nextjs/app/api/checkout-session/route.ts",
           "line": 1
         }
       ],
@@ -708,99 +899,41 @@
         "origin:observed"
       ],
       "attributes": {
-        "module": "server/php"
+        "module": "server/nextjs"
+      },
+      "assets": {
+        "processed": [
+          "asset:3jy2pc5xds",
+          "asset:e4t45rlogx"
+        ],
+        "stored": []
       }
     },
     {
-      "id": "proc:yjaegvvtka",
-      "name": "ANY /checkout-session handler",
+      "id": "proc:ydiyz5vg75",
+      "name": "POST /webhook handler (ydiy)",
       "type": "process",
       "parent": {
-        "component": "proc:g7k75kgupi"
+        "component": "proc:du3yifa2g3"
       },
       "representations": [
         {
           "representation": "code",
-          "id": "proc:yjaegvvtka-code",
-          "file": "server/go/server.go",
-          "line": 44
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:deuiqntccg",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "server/go/server.go"
-      }
-    },
-    {
-      "id": "proc:z46jn422q7",
-      "name": "GET /api/checkout-session handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:s4f3bsibne"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:z46jn422q7-code",
-          "file": "server/nextjs/app/api/checkout-session/route.ts",
-          "line": 4
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:qnvrell7hr",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "server/nextjs/app/api/checkout-session/route.ts"
-      }
-    },
-    {
-      "id": "proc:zp4dqjile6",
-      "name": "POST /webhook handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:soybbcbxpt"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:zp4dqjile6-code",
+          "id": "proc:ydiyz5vg75-code",
           "file": "server/node/server.js",
           "line": 89
         }
       ],
       "threats": [
         {
-          "threat": "wk:57l2zoczyl",
+          "threat": "stride:proc:ydiyz5vg75:T",
           "state": "exposed",
-          "mitigations": []
-        },
-        {
-          "threat": "wk:e6jbtd7gqr",
-          "state": "exposed",
-          "mitigations": []
-        },
-        {
-          "threat": "wk:nb5izsnvvx",
-          "state": "exposed",
-          "mitigations": []
+          "mitigations": [
+            {
+              "mitigation": "ctl:fi7ojrftd2",
+              "state": "implemented"
+            }
+          ]
         }
       ],
       "tags": [
@@ -812,11 +945,41 @@
       }
     },
     {
-      "id": "proc:zyjthuvdu6",
-      "name": "python",
+      "id": "proc:zqlc5cxzy7",
+      "name": "ANY /checkout-session handler",
       "type": "process",
       "parent": {
-        "component": "proc:sl2bkzstjr"
+        "component": "proc:6peg6ns2yh"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:zqlc5cxzy7-code",
+          "file": "server/go/server.go",
+          "line": 44
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:u5qso2fayu",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "server/go/server.go"
+      }
+    },
+    {
+      "id": "proc:zyjthuvdu6",
+      "name": "python (component)",
+      "type": "process",
+      "parent": {
+        "component": "proc:3yoob36mel"
       },
       "representations": [
         {
@@ -849,28 +1012,6 @@
       }
     },
     {
-      "id": "ext:miziwfdicw",
-      "name": "Unresolved HTTP target",
-      "type": "external-entity",
-      "parent": {
-        "trustZone": "tz-internet"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "ext:miziwfdicw-code",
-          "file": "client/html/success.js",
-          "line": 5
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "kind:system",
-        "direction:outbound"
-      ],
-      "attributes": {}
-    },
-    {
       "id": "ext:sga4qktkap",
       "name": "HTTP client",
       "type": "external-entity",
@@ -881,8 +1022,8 @@
         {
           "representation": "code",
           "id": "ext:sga4qktkap-code",
-          "file": "server/nextjs/app/api/config/route.ts",
-          "line": 4
+          "file": "server/node/server.js",
+          "line": 89
         }
       ],
       "threats": [],
@@ -903,8 +1044,8 @@
         {
           "representation": "code",
           "id": "ext:slqdx4hifp-code",
-          "file": "server/node/server.js",
-          "line": 44
+          "file": "server/nextjs/app/api/checkout-session/route.ts",
+          "line": 15
         }
       ],
       "threats": [],
@@ -919,154 +1060,29 @@
   ],
   "dataflows": [
     {
-      "id": "flow:2xr4tb7vfe",
-      "name": "Price.retrieve",
-      "source": "proc:ljqehrmdee",
-      "destination": "ext:slqdx4hifp",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:https",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "credentials",
-        "encryption": "tls",
-        "controls": "",
-        "evidence": "server/node/server.js:44"
-      }
-    },
-    {
-      "id": "flow:5av2f76ntj",
-      "name": "ANY /webhook",
+      "id": "flow:2q2ajdsjq5",
+      "name": "POST /webhook",
       "source": "ext:sga4qktkap",
-      "destination": "proc:vnpbfsymp7",
+      "destination": "proc:gub5kpyefq",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "server/go/server.go:46"
+        "evidence": "server/dotnet/Program.cs:90"
       }
     },
     {
-      "id": "flow:65vm2wpkby",
-      "name": "POST /api/create-checkout-session",
+      "id": "flow:3222eeonnb",
+      "name": "POST /webhook",
       "source": "ext:sga4qktkap",
-      "destination": "proc:rqbztumcx5",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "server/nextjs/app/api/create-checkout-session/route.ts:4"
-      }
-    },
-    {
-      "id": "flow:bk5phqjdxf",
-      "name": "GET /config",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:ljqehrmdee",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "server/node/server.js:43"
-      }
-    },
-    {
-      "id": "flow:c5ftzhnwn4",
-      "name": "ANY /config",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:g7hngw7crr",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "server/go/server.go:43"
-      }
-    },
-    {
-      "id": "flow:clx7y6nor5",
-      "name": "checkout.Session.retrieve",
-      "source": "proc:22shyhimaf",
-      "destination": "ext:slqdx4hifp",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:https",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "credentials",
-        "encryption": "tls",
-        "controls": "",
-        "evidence": "server/node/server.js:56"
-      }
-    },
-    {
-      "id": "flow:e2icbtekcz",
-      "name": "ANY /",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:bhwsteoax7",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "server/go/server.go:42"
-      }
-    },
-    {
-      "id": "flow:fzycy7fdiu",
-      "name": "request",
-      "source": "proc:nrgzproyie",
-      "destination": "ext:miziwfdicw",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:unknown",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "client/react-cra/src/components/Success.jsx:12"
-      }
-    },
-    {
-      "id": "flow:kogdt5bjlp",
-      "name": "POST /create-checkout-session",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:k37fgafluo",
+      "destination": "proc:ydiyz5vg75",
       "bidirectional": true,
       "assets": [],
       "tags": [
@@ -1074,6 +1090,107 @@
         "origin:observed",
         "data:internal"
       ],
+      "threats": [
+        {
+          "threat": "stride:flow:3222eeonnb:T",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:fi7ojrftd2",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "stripe:webhooks.constructEvent",
+        "evidence": "server/node/server.js:89"
+      }
+    },
+    {
+      "id": "flow:43272wdq34",
+      "name": "POST /api/webhook",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:arqpozp6hp",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:43272wdq34:T",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:kqdayefmbj",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "stripe:webhooks.constructEvent",
+        "evidence": "server/nextjs/app/api/webhook/route.ts:5"
+      }
+    },
+    {
+      "id": "flow:5k4rp63ys3",
+      "name": "POST /create-checkout-session",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:bxf4mq562d",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:internal"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "server/node/server.js:60"
+      }
+    },
+    {
+      "id": "flow:7cvrf3ejre",
+      "name": "checkout.Session.retrieve",
+      "source": "proc:szei6oke3f",
+      "destination": "ext:slqdx4hifp",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "server/python/server.py:54"
+      }
+    },
+    {
+      "id": "flow:7ufyfvsdlg",
+      "name": "POST /create-checkout-session",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:iu66ozukmx",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed",
+        "data:internal"
+      ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
@@ -1082,70 +1199,17 @@
       }
     },
     {
-      "id": "flow:m7p2eii2nn",
-      "name": "checkout.Session.create",
-      "source": "proc:k37fgafluo",
-      "destination": "ext:slqdx4hifp",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:https",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "credentials",
-        "encryption": "tls",
-        "controls": "",
-        "evidence": "server/node/server.js:72"
-      }
-    },
-    {
-      "id": "flow:n6exiwh2nh",
-      "name": "GET /api/checkout-session",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:z46jn422q7",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "server/nextjs/app/api/checkout-session/route.ts:4"
-      }
-    },
-    {
-      "id": "flow:or6keh7eu5",
-      "name": "Webhook.construct_event",
-      "source": "proc:zp4dqjile6",
-      "destination": "ext:slqdx4hifp",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:https",
-        "origin:observed"
-      ],
-      "attributes": {
-        "authentication": "credentials",
-        "encryption": "tls",
-        "controls": "",
-        "evidence": "server/node/server.js:99"
-      }
-    },
-    {
-      "id": "flow:osdsx6n7k3",
+      "id": "flow:a2wmeh5u4n",
       "name": "ANY /create-checkout-session",
       "source": "ext:sga4qktkap",
-      "destination": "proc:bzmqthfhjz",
+      "destination": "proc:okc6hv3zob",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
@@ -1154,34 +1218,93 @@
       }
     },
     {
-      "id": "flow:pe7q2dracq",
-      "name": "POST /api/webhook",
+      "id": "flow:a6fcjpa4g7",
+      "name": "GET /api/checkout-session",
       "source": "ext:sga4qktkap",
-      "destination": "proc:mcfudxklrr",
+      "destination": "proc:uqcs42w5zf",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "server/nextjs/app/api/webhook/route.ts:5"
+        "evidence": "server/nextjs/app/api/checkout-session/route.ts:4"
       }
     },
     {
-      "id": "flow:puxdgwcq5t",
-      "name": "GET /api/config",
+      "id": "flow:aji5r7ap3d",
+      "name": "GET /config",
       "source": "ext:sga4qktkap",
-      "destination": "proc:qdwmk566xy",
+      "destination": "proc:nkkmsfsi7y",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "server/dotnet/Program.cs:48"
+      }
+    },
+    {
+      "id": "flow:bbbbuyz2y4",
+      "name": "ANY /webhook",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:nvu2ichc5z",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "server/go/server.go:46"
+      }
+    },
+    {
+      "id": "flow:bmj5kosam7",
+      "name": "prices.retrieve",
+      "source": "proc:g7oc36eami",
+      "destination": "ext:slqdx4hifp",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "server/node/server.js:44"
+      }
+    },
+    {
+      "id": "flow:bn2gh5ntrg",
+      "name": "GET /api/config",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:lgzibcnabk",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
@@ -1190,16 +1313,131 @@
       }
     },
     {
-      "id": "flow:s7zpy4fwn7",
+      "id": "flow:cvajklmwrx",
+      "name": "checkout.sessions.retrieve",
+      "source": "proc:uqcs42w5zf",
+      "destination": "ext:slqdx4hifp",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "server/nextjs/app/api/checkout-session/route.ts:15"
+      }
+    },
+    {
+      "id": "flow:d7qrquubu7",
+      "name": "Price.retrieve",
+      "source": "proc:oqg3pgw3vs",
+      "destination": "ext:slqdx4hifp",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "server/python/server.py:43"
+      }
+    },
+    {
+      "id": "flow:dk4c7xxz63",
       "name": "GET /",
       "source": "ext:sga4qktkap",
-      "destination": "proc:o7z5jjiyu5",
+      "destination": "proc:dbwrlzgeuk",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "server/python/server.py:36"
+      }
+    },
+    {
+      "id": "flow:es7sr4halh",
+      "name": "ANY /config",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:6mb2qgc5qf",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "server/go/server.go:43"
+      }
+    },
+    {
+      "id": "flow:f3cjggh7ok",
+      "name": "checkout.sessions.retrieve",
+      "source": "proc:pjeazsfwkt",
+      "destination": "ext:slqdx4hifp",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "server/node/server.js:56"
+      }
+    },
+    {
+      "id": "flow:hyphxdogye",
+      "name": "GET /checkout-session",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:vfer66tdtl",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "server/dotnet/Program.cs:61"
+      }
+    },
+    {
+      "id": "flow:i4ix6bim7m",
+      "name": "GET /",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:qpzgjt6rbz",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
@@ -1208,10 +1446,86 @@
       }
     },
     {
-      "id": "flow:tc7cnverys",
+      "id": "flow:idzquz5i7v",
+      "name": "checkout.sessions.create",
+      "source": "proc:bxf4mq562d",
+      "destination": "ext:slqdx4hifp",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "server/node/server.js:72"
+      }
+    },
+    {
+      "id": "flow:ikj2iasi5k",
+      "name": "POST /create-checkout-session",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:e2pm5wyjok",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "server/dotnet/Program.cs:68"
+      }
+    },
+    {
+      "id": "flow:irlyyry5ye",
+      "name": "GET /config",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:g7oc36eami",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "server/node/server.js:43"
+      }
+    },
+    {
+      "id": "flow:k4ujvuj2pb",
+      "name": "ANY /checkout-session",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:zqlc5cxzy7",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "server/go/server.go:44"
+      }
+    },
+    {
+      "id": "flow:lgurs5osya",
       "name": "GET /checkout-session",
       "source": "ext:sga4qktkap",
-      "destination": "proc:22shyhimaf",
+      "destination": "proc:szei6oke3f",
       "bidirectional": true,
       "assets": [],
       "tags": [
@@ -1219,29 +1533,126 @@
         "origin:observed",
         "data:internal"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "server/node/server.js:54"
+        "evidence": "server/python/server.py:51"
       }
     },
     {
-      "id": "flow:tq6kxmjyhh",
-      "name": "request",
-      "source": "proc:rslnhmt56l",
-      "destination": "ext:miziwfdicw",
+      "id": "flow:lqvwn4lhqi",
+      "name": "POST /webhook",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:fgwfwe57ka",
       "bidirectional": true,
       "assets": [],
       "tags": [
-        "protocol:unknown",
+        "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
-        "authentication": "unknown",
+        "authentication": "none",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "client/html/success.js:5"
+        "evidence": "server/python/server.py:88"
+      }
+    },
+    {
+      "id": "flow:qhexl7kbgt",
+      "name": "checkout.Session.create",
+      "source": "proc:iu66ozukmx",
+      "destination": "ext:slqdx4hifp",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "server/python/server.py:74"
+      }
+    },
+    {
+      "id": "flow:res6sj5oqz",
+      "name": "checkout.sessions.create",
+      "source": "proc:go4xjp5gsf",
+      "destination": "ext:slqdx4hifp",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "server/nextjs/app/api/create-checkout-session/route.ts:11"
+      }
+    },
+    {
+      "id": "flow:senmdiolvt",
+      "name": "Webhook.construct_event",
+      "source": "proc:fgwfwe57ka",
+      "destination": "ext:slqdx4hifp",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "server/python/server.py:99"
+      }
+    },
+    {
+      "id": "flow:sl24mznpvw",
+      "name": "GET /config",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:oqg3pgw3vs",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "server/python/server.py:41"
+      }
+    },
+    {
+      "id": "flow:tufsbjdd7f",
+      "name": "POST /api/create-checkout-session",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:go4xjp5gsf",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "server/nextjs/app/api/create-checkout-session/route.ts:4"
       }
     },
     {
@@ -1255,6 +1666,7 @@
         "protocol:https",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "credentials",
         "encryption": "tls",
@@ -1263,10 +1675,10 @@
       }
     },
     {
-      "id": "flow:wkcndc2npj",
-      "name": "POST /webhook",
+      "id": "flow:ycc436pztl",
+      "name": "GET /checkout-session",
       "source": "ext:sga4qktkap",
-      "destination": "proc:zp4dqjile6",
+      "destination": "proc:pjeazsfwkt",
       "bidirectional": true,
       "assets": [],
       "tags": [
@@ -1274,29 +1686,50 @@
         "origin:observed",
         "data:internal"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "server/python/server.py:88"
+        "evidence": "server/node/server.js:54"
       }
     },
     {
-      "id": "flow:x2p46aducw",
-      "name": "ANY /checkout-session",
+      "id": "flow:z42fvjwbxx",
+      "name": "prices.retrieve",
+      "source": "proc:lgzibcnabk",
+      "destination": "ext:slqdx4hifp",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "server/nextjs/app/api/config/route.ts:6"
+      }
+    },
+    {
+      "id": "flow:ztf6rdcisa",
+      "name": "ANY /",
       "source": "ext:sga4qktkap",
-      "destination": "proc:yjaegvvtka",
+      "destination": "proc:7hcnhd7jsk",
       "bidirectional": true,
       "assets": [],
       "tags": [
         "protocol:http",
         "origin:observed"
       ],
+      "threats": [],
       "attributes": {
         "authentication": "none",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "server/go/server.go:44"
+        "evidence": "server/go/server.go:42"
       }
     }
   ],
@@ -1348,8 +1781,8 @@
   ],
   "threats": [
     {
-      "id": "wk:27oxm4yixs",
-      "name": "no authentication control detected on POST /create-checkout-session",
+      "id": "wk:27qkgjcdtd",
+      "name": "no authentication control detected on GET /config",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
         "Spoofing",
@@ -1368,12 +1801,13 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "server/python/server.py:58"
+        "evidence": "server/node/server.js:43",
+        "likelihoodRated": false
       }
     },
     {
-      "id": "wk:4eppmwhymp",
-      "name": "no authentication control detected on POST /create-checkout-session",
+      "id": "wk:3i2sxvt5tf",
+      "name": "no authentication control detected on POST /api/create-checkout-session",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
         "Spoofing",
@@ -1392,7 +1826,8 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "server/node/server.js:60"
+        "evidence": "server/nextjs/app/api/create-checkout-session/route.ts:4",
+        "likelihoodRated": false
       }
     },
     {
@@ -1416,11 +1851,12 @@
         "kind:debug_mode_enabled"
       ],
       "attributes": {
-        "evidence": "server/python/server.py:119"
+        "evidence": "server/python/server.py:119",
+        "likelihoodRated": false
       }
     },
     {
-      "id": "wk:57l2zoczyl",
+      "id": "wk:5aepkli33p",
       "name": "no authentication control detected on POST /webhook",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
@@ -1440,323 +1876,12 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "server/python/server.py:88"
+        "evidence": "server/dotnet/Program.cs:90",
+        "likelihoodRated": false
       }
     },
     {
-      "id": "wk:5bspdy6xu3",
-      "name": "no authentication control detected on GET /config",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/python/server.py:41"
-      }
-    },
-    {
-      "id": "wk:a6wfzg4ci3",
-      "name": "no authentication control detected on GET /",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/node/server.js:38"
-      }
-    },
-    {
-      "id": "wk:chlggxiuvv",
-      "name": "no authentication control detected on GET /checkout-session",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/node/server.js:54"
-      }
-    },
-    {
-      "id": "wk:deuiqntccg",
-      "name": "no authentication control detected on ANY /checkout-session",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/go/server.go:44"
-      }
-    },
-    {
-      "id": "wk:deunnlzqxu",
-      "name": "no authentication control detected on GET /checkout-session",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/python/server.py:51"
-      }
-    },
-    {
-      "id": "wk:e6jbtd7gqr",
-      "name": "no authentication control detected on POST /webhook",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/node/server.js:89"
-      }
-    },
-    {
-      "id": "wk:hvhzhlr3g2",
-      "name": "no authentication control detected on ANY /",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/go/server.go:42"
-      }
-    },
-    {
-      "id": "wk:mbgdpjkuii",
-      "name": "no authentication control detected on GET /checkout-session",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/dotnet/Program.cs:61"
-      }
-    },
-    {
-      "id": "wk:mqhpyfqibg",
-      "name": "no authentication control detected on GET /",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/python/server.py:36"
-      }
-    },
-    {
-      "id": "wk:nb5izsnvvx",
-      "name": "no authentication control detected on POST /webhook",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/dotnet/Program.cs:90"
-      }
-    },
-    {
-      "id": "wk:pq7244ztdp",
-      "name": "no authentication control detected on POST /api/webhook",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/nextjs/app/api/webhook/route.ts:5"
-      }
-    },
-    {
-      "id": "wk:q2vaug4dwx",
-      "name": "no authentication control detected on GET /config",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/node/server.js:43"
-      }
-    },
-    {
-      "id": "wk:qnvrell7hr",
-      "name": "no authentication control detected on GET /api/checkout-session",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/nextjs/app/api/checkout-session/route.ts:4"
-      }
-    },
-    {
-      "id": "wk:sdezol3nhw",
+      "id": "wk:6nwlkpkzsu",
       "name": "no authentication control detected on ANY /create-checkout-session",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
@@ -1776,12 +1901,13 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "server/go/server.go:45"
+        "evidence": "server/go/server.go:45",
+        "likelihoodRated": false
       }
     },
     {
-      "id": "wk:usekut2yqi",
-      "name": "no authentication control detected on GET /config",
+      "id": "wk:alrx2efzy3",
+      "name": "no authentication control detected on GET /api/checkout-session",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
         "Spoofing",
@@ -1800,107 +1926,12 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "server/dotnet/Program.cs:48"
+        "evidence": "server/nextjs/app/api/checkout-session/route.ts:4",
+        "likelihoodRated": false
       }
     },
     {
-      "id": "wk:wi42235o7i",
-      "name": "no authentication control detected on POST /api/create-checkout-session",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/nextjs/app/api/create-checkout-session/route.ts:4"
-      }
-    },
-    {
-      "id": "wk:x2z4fqgphx",
-      "name": "no authentication control detected on GET /api/config",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/nextjs/app/api/config/route.ts:4"
-      }
-    },
-    {
-      "id": "wk:x3qus46jyy",
-      "name": "no authentication control detected on POST /create-checkout-session",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/dotnet/Program.cs:68"
-      }
-    },
-    {
-      "id": "wk:z3fs2iiwps",
-      "name": "no authentication control detected on ANY /config",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "server/go/server.go:43"
-      }
-    },
-    {
-      "id": "wk:zinltdhs5l",
+      "id": "wk:bq72yswuxr",
       "name": "no authentication control detected on ANY /webhook",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
@@ -1920,9 +1951,490 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "server/go/server.go:46"
+        "evidence": "server/go/server.go:46",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:btq7i5uokw",
+      "name": "no authentication control detected on ANY /config",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "server/go/server.go:43",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:ehiuf45f7a",
+      "name": "no authentication control detected on GET /",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "server/python/server.py:36",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:ekv5k43hf7",
+      "name": "no authentication control detected on POST /webhook",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "server/python/server.py:88",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:i7tvmcu45h",
+      "name": "no authentication control detected on GET /checkout-session",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "server/python/server.py:51",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:id5lcbz5q6",
+      "name": "no authentication control detected on ANY /",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "server/go/server.go:42",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:lqqgy3d724",
+      "name": "no authentication control detected on GET /",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "server/node/server.js:38",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:miq2sd56iw",
+      "name": "no authentication control detected on GET /api/config",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "server/nextjs/app/api/config/route.ts:4",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:qavymskkhl",
+      "name": "no authentication control detected on POST /create-checkout-session",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "server/python/server.py:58",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:t7ctnnaico",
+      "name": "no authentication control detected on GET /config",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "server/python/server.py:41",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:u5jnstvtyq",
+      "name": "no authentication control detected on GET /config",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "server/dotnet/Program.cs:48",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:u5qso2fayu",
+      "name": "no authentication control detected on ANY /checkout-session",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "server/go/server.go:44",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:uuf2m7i6vf",
+      "name": "no authentication control detected on GET /checkout-session",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "server/node/server.js:54",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:wp5tomfwpe",
+      "name": "no authentication control detected on POST /create-checkout-session",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "server/dotnet/Program.cs:68",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:wr7r5abcq5",
+      "name": "no authentication control detected on POST /create-checkout-session",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "server/node/server.js:60",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:xks5z5dd3g",
+      "name": "no authentication control detected on GET /checkout-session",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "server/dotnet/Program.cs:61",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "stride:proc:arqpozp6hp:T",
+      "name": "Tampering of POST /api/webhook handler",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:ydiyz5vg75:T",
+      "name": "Tampering of POST /webhook handler",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:3222eeonnb:T",
+      "name": "Tampering of POST /webhook",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:43272wdq34:T",
+      "name": "Tampering of POST /api/webhook",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
       }
     }
   ],
-  "mitigations": []
+  "mitigations": [
+    {
+      "id": "ctl:fi7ojrftd2",
+      "name": "stripe:webhooks.constructEvent",
+      "description": "signing control, scope handler",
+      "riskReduction": 50,
+      "attributes": {
+        "kind": "signing",
+        "evidence": "server/node/server.js:99"
+      }
+    },
+    {
+      "id": "ctl:kqdayefmbj",
+      "name": "stripe:webhooks.constructEvent",
+      "description": "signing control, scope handler",
+      "riskReduction": 50,
+      "attributes": {
+        "kind": "signing",
+        "evidence": "server/nextjs/app/api/webhook/route.ts:13"
+      }
+    }
+  ]
 }

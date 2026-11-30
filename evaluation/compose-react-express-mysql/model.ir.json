@@ -1,5 +1,5 @@
 {
-  "version": "0.2",
+  "version": "0.3",
   "provenance": {
     "tool_version": "0.5.2",
     "commit": "30f4b7f6a6c3b0c0ecf4d4efb0de203c48d11562",
@@ -28,15 +28,16 @@
       "frontend/Dockerfile": "sha256:1cdf25c13aaf0c0b7c7d29a770db6e0619626e871ea412fcde082cbd921b072c",
       "frontend/package.json": "sha256:bd09fe50e640dab279e9f874b17c93ae68d8d3112b86d855f0adda91988fbc48",
       "frontend/src/setupProxy.js": "sha256:f8aad7d8e431e5884466cfe28780e79f68aba6f6fb0196eefbe2bf943a75a7de"
-    }
+    },
+    "path_prefix": "react-express-mysql/",
+    "repository_url": "https://github.com/docker/awesome-compose"
   },
   "processes": [
     {
-      "id": "proc:4y7we7leqs",
+      "id": "proc:5dsfoqvwny",
       "identity": [
         "process",
         "L1",
-        "frontend",
         "frontend"
       ],
       "origin": "observed",
@@ -52,7 +53,32 @@
           "content_hash": "sha256:195c97e22ca18e0c760abab7baed962741405ae3b6cf9a587c8402a32f9511ff"
         }
       ],
-      "parent": "proc:exc3w7cvdm"
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:d4oc5yioyz",
+      "identity": [
+        "process",
+        "handler",
+        "backend",
+        "inline",
+        "backend/src/server.js",
+        "GET /healthz"
+      ],
+      "origin": "observed",
+      "name": "GET /healthz handler",
+      "level": 2,
+      "module": "backend/src/server.js",
+      "evidence": [
+        {
+          "path": "backend/src/server.js",
+          "start_line": 29,
+          "end_line": 34,
+          "detector": "js@0.5",
+          "content_hash": "sha256:ee2c512350b88bd4a7e649c9321772a56d80366fe357b2011e8d00be3061266f"
+        }
+      ],
+      "parent": "proc:mkjr3pfrsr"
     },
     {
       "id": "proc:elzvu7g7ze",
@@ -74,58 +100,13 @@
           "content_hash": "sha256:f84b276480283baa4678b61582e5995cb80093d12f421a04d806686fb6d9b44a"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
     },
     {
-      "id": "proc:exc3w7cvdm",
-      "identity": [
-        "process",
-        "L0",
-        "compose-react-express-mysql"
-      ],
-      "origin": "observed",
-      "name": "compose-react-express-mysql",
-      "level": 0,
-      "module": ".",
-      "evidence": [
-        {
-          "path": ".",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:45c83d540469bbf353f7fd1d4d9eb5c3e235b7b5c22bb21b1189bb720af480db"
-        }
-      ]
-    },
-    {
-      "id": "proc:m5tc4o4g36",
-      "identity": [
-        "process",
-        "handler",
-        "backend",
-        "GET /healthz"
-      ],
-      "origin": "observed",
-      "name": "GET /healthz handler",
-      "level": 2,
-      "module": "backend/src/server.js",
-      "evidence": [
-        {
-          "path": "backend/src/server.js",
-          "start_line": 29,
-          "end_line": 34,
-          "detector": "js@0.5",
-          "content_hash": "sha256:ee2c512350b88bd4a7e649c9321772a56d80366fe357b2011e8d00be3061266f"
-        }
-      ],
-      "parent": "proc:nmmdbtjh6y"
-    },
-    {
-      "id": "proc:nmmdbtjh6y",
+      "id": "proc:mkjr3pfrsr",
       "identity": [
         "process",
         "L1",
-        "backend",
         "backend"
       ],
       "origin": "observed",
@@ -141,14 +122,16 @@
           "content_hash": "sha256:f84b276480283baa4678b61582e5995cb80093d12f421a04d806686fb6d9b44a"
         }
       ],
-      "parent": "proc:exc3w7cvdm"
+      "parent": "proc:x2wt4ta5i7"
     },
     {
-      "id": "proc:tpyw7yqypy",
+      "id": "proc:n76uwene7g",
       "identity": [
         "process",
         "handler",
         "backend",
+        "inline",
+        "backend/src/server.js",
         "GET /"
       ],
       "origin": "observed",
@@ -164,7 +147,27 @@
           "content_hash": "sha256:fe058d5bef186d5429f4f02fdd438e48c3e515bbf2a493ba5bfdac4a57ee7609"
         }
       ],
-      "parent": "proc:nmmdbtjh6y"
+      "parent": "proc:mkjr3pfrsr"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "compose-react-express-mysql",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
     }
   ],
   "entities": [
@@ -232,39 +235,72 @@
       "encryption_at_rest": "unknown",
       "evidence": [
         {
+          "path": "backend/src/server.js",
+          "start_line": 23,
+          "end_line": 23,
+          "detector": "js@0.5",
+          "content_hash": "sha256:e1d168db938ba894d9fff9d2e4f5914966eba929c7e8aa2e88baa856cd39fc9c"
+        },
+        {
           "path": "compose.yaml",
           "start_line": 31,
           "end_line": 31,
           "detector": "config@0.5",
           "content_hash": "sha256:a25e926065ad4ffd672f73437f19748bcccf6cd8dc1a4b2517f7be3710ad9326"
         }
-      ],
-      "description": "declared as 'db' in compose.yaml"
+      ]
     }
   ],
   "boundaries": [
     {
-      "id": "bnd:id4pdgvcsv",
+      "id": "bnd:62k6ejkhnu",
       "identity": [
         "boundary",
-        "repository",
-        "compose-react-express-mysql"
+        "internet",
+        "inbound"
       ],
       "origin": "inferred",
-      "confidence": 0.5,
-      "rationale": "no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary",
-      "name": "repository: compose-react-express-mysql",
-      "kind": "repository",
+      "confidence": 0.8,
+      "rationale": "2 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
+      "name": "Internet",
+      "kind": "internet",
       "contains": [
-        "proc:exc3w7cvdm"
+        "ext:sga4qktkap"
       ],
       "evidence": [
         {
-          "path": ".",
-          "start_line": 1,
-          "end_line": 1,
-          "detector": "synth@0.5.2",
-          "content_hash": "sha256:45c83d540469bbf353f7fd1d4d9eb5c3e235b7b5c22bb21b1189bb720af480db"
+          "path": "backend/src/server.js",
+          "start_line": 22,
+          "end_line": 27,
+          "detector": "js@0.5",
+          "content_hash": "sha256:fe058d5bef186d5429f4f02fdd438e48c3e515bbf2a493ba5bfdac4a57ee7609"
+        }
+      ]
+    },
+    {
+      "id": "bnd:fnkqwgb4mp",
+      "identity": [
+        "boundary",
+        "network_segment",
+        "public"
+      ],
+      "origin": "observed",
+      "name": "network: public",
+      "kind": "network_segment",
+      "contains": [
+        "proc:5dsfoqvwny",
+        "proc:d4oc5yioyz",
+        "proc:elzvu7g7ze",
+        "proc:mkjr3pfrsr",
+        "proc:n76uwene7g"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 61,
+          "end_line": 61,
+          "detector": "config@0.5",
+          "content_hash": "sha256:14cdb3d1d32867a688d1c3a88abc220313edac319798b81da505205105403552"
         }
       ]
     },
@@ -279,10 +315,10 @@
       "name": "container: backend",
       "kind": "container",
       "contains": [
+        "proc:d4oc5yioyz",
         "proc:elzvu7g7ze",
-        "proc:m5tc4o4g36",
-        "proc:nmmdbtjh6y",
-        "proc:tpyw7yqypy"
+        "proc:mkjr3pfrsr",
+        "proc:n76uwene7g"
       ],
       "evidence": [
         {
@@ -315,6 +351,58 @@
           "detector": "config@0.5",
           "content_hash": "sha256:a25e926065ad4ffd672f73437f19748bcccf6cd8dc1a4b2517f7be3710ad9326"
         }
+      ],
+      "parent": "bnd:pgxplny3dl"
+    },
+    {
+      "id": "bnd:pgxplny3dl",
+      "identity": [
+        "boundary",
+        "network_segment",
+        "private"
+      ],
+      "origin": "observed",
+      "name": "network: private",
+      "kind": "network_segment",
+      "contains": [
+        "proc:d4oc5yioyz",
+        "proc:elzvu7g7ze",
+        "proc:mkjr3pfrsr",
+        "proc:n76uwene7g",
+        "store:hxhbxcitka"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 62,
+          "end_line": 62,
+          "detector": "config@0.5",
+          "content_hash": "sha256:b4af3860bb39d6d0240b7a68ac8d1bf38d1db7325348cb4b9f407c288812e4d6"
+        }
+      ]
+    },
+    {
+      "id": "bnd:rfirrtwvda",
+      "identity": [
+        "boundary",
+        "repository"
+      ],
+      "origin": "inferred",
+      "confidence": 0.5,
+      "rationale": "no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary",
+      "name": "repository: compose-react-express-mysql",
+      "kind": "repository",
+      "contains": [
+        "proc:x2wt4ta5i7"
+      ],
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.5.2",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
       ]
     },
     {
@@ -328,7 +416,7 @@
       "name": "container: frontend",
       "kind": "container",
       "contains": [
-        "proc:4y7we7leqs"
+        "proc:5dsfoqvwny"
       ],
       "evidence": [
         {
@@ -338,39 +426,40 @@
           "detector": "config@0.5",
           "content_hash": "sha256:309013386ee2a32ade8ee1c05705e164a36fb3622edaa57f3a0ea8e7d8c19628"
         }
-      ]
+      ],
+      "parent": "bnd:fnkqwgb4mp"
     }
   ],
   "flows": [
     {
-      "id": "flow:63jvjyxtzn",
+      "id": "flow:4w5wiigwue",
       "identity": [
         "flow",
-        "ext:sga4qktkap",
-        "proc:m5tc4o4g36",
-        "http"
+        "store:hxhbxcitka",
+        "proc:n76uwene7g",
+        "sql"
       ],
       "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:m5tc4o4g36",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
+      "source": "store:hxhbxcitka",
+      "target": "proc:n76uwene7g",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
       "encryption": "unknown",
-      "purpose": "GET /healthz",
+      "purpose": "raw",
       "crosses_boundary": [
-        "bnd:j3ktzp2k6o"
+        "bnd:fnkqwgb4mp",
+        "bnd:j3ktzp2k6o",
+        "bnd:li56z6okmf"
       ],
-      "controls": [
-        "ctl:twu6bjniwq"
-      ],
+      "controls": [],
       "evidence": [
         {
           "path": "backend/src/server.js",
-          "start_line": 29,
-          "end_line": 34,
+          "start_line": 23,
+          "end_line": 23,
           "detector": "js@0.5",
-          "content_hash": "sha256:ee2c512350b88bd4a7e649c9321772a56d80366fe357b2011e8d00be3061266f"
+          "content_hash": "sha256:e1d168db938ba894d9fff9d2e4f5914966eba929c7e8aa2e88baa856cd39fc9c"
         }
       ]
     },
@@ -391,7 +480,9 @@
       "encryption": "unknown",
       "purpose": "request",
       "crosses_boundary": [
-        "bnd:j3ktzp2k6o"
+        "bnd:fnkqwgb4mp",
+        "bnd:j3ktzp2k6o",
+        "bnd:pgxplny3dl"
       ],
       "controls": [],
       "evidence": [
@@ -405,23 +496,61 @@
       ]
     },
     {
-      "id": "flow:nfeelwxs67",
+      "id": "flow:dpi3u5nw2q",
       "identity": [
         "flow",
         "ext:sga4qktkap",
-        "proc:tpyw7yqypy",
+        "proc:d4oc5yioyz",
         "http"
       ],
       "origin": "observed",
       "source": "ext:sga4qktkap",
-      "target": "proc:tpyw7yqypy",
+      "target": "proc:d4oc5yioyz",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /healthz",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:fnkqwgb4mp",
+        "bnd:j3ktzp2k6o",
+        "bnd:pgxplny3dl"
+      ],
+      "controls": [
+        "ctl:twu6bjniwq"
+      ],
+      "evidence": [
+        {
+          "path": "backend/src/server.js",
+          "start_line": 29,
+          "end_line": 34,
+          "detector": "js@0.5",
+          "content_hash": "sha256:ee2c512350b88bd4a7e649c9321772a56d80366fe357b2011e8d00be3061266f"
+        }
+      ]
+    },
+    {
+      "id": "flow:usselgzyis",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:n76uwene7g",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:n76uwene7g",
       "protocol": "http",
       "direction": "request_response",
       "authentication": "none",
       "encryption": "unknown",
       "purpose": "GET /",
       "crosses_boundary": [
-        "bnd:j3ktzp2k6o"
+        "bnd:62k6ejkhnu",
+        "bnd:fnkqwgb4mp",
+        "bnd:j3ktzp2k6o",
+        "bnd:pgxplny3dl"
       ],
       "controls": [
         "ctl:twu6bjniwq"
@@ -433,39 +562,6 @@
           "end_line": 27,
           "detector": "js@0.5",
           "content_hash": "sha256:fe058d5bef186d5429f4f02fdd438e48c3e515bbf2a493ba5bfdac4a57ee7609"
-        }
-      ]
-    },
-    {
-      "id": "flow:vfjepiqbxv",
-      "identity": [
-        "flow",
-        "proc:nmmdbtjh6y",
-        "store:hxhbxcitka",
-        "sql"
-      ],
-      "origin": "inferred",
-      "confidence": 0.7,
-      "rationale": "DATABASE_HOST of service 'backend' names host 'db' in compose.yaml; no call site was resolved in code",
-      "source": "proc:nmmdbtjh6y",
-      "target": "store:hxhbxcitka",
-      "protocol": "sql",
-      "direction": "unknown",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "declared via DATABASE_HOST",
-      "crosses_boundary": [
-        "bnd:j3ktzp2k6o",
-        "bnd:li56z6okmf"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "compose.yaml",
-          "start_line": 13,
-          "end_line": 13,
-          "detector": "config@0.5",
-          "content_hash": "sha256:52323e535e44a8eeed422f5d998d85d2fd37746be16dd686a103b0003dd93a34"
         }
       ]
     }
@@ -481,7 +577,7 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:m5tc4o4g36",
+      "process": "proc:d4oc5yioyz",
       "protocol": "http",
       "method": "GET",
       "path": "/healthz",
@@ -490,7 +586,7 @@
         "ctl:twu6bjniwq"
       ],
       "call_chain": [
-        "proc:m5tc4o4g36"
+        "proc:d4oc5yioyz"
       ],
       "reaches": [],
       "evidence": [
@@ -514,7 +610,7 @@
         "backend"
       ],
       "origin": "observed",
-      "process": "proc:tpyw7yqypy",
+      "process": "proc:n76uwene7g",
       "protocol": "http",
       "method": "GET",
       "path": "/",
@@ -523,9 +619,11 @@
         "ctl:twu6bjniwq"
       ],
       "call_chain": [
-        "proc:tpyw7yqypy"
+        "proc:n76uwene7g"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:hxhbxcitka"
+      ],
       "evidence": [
         {
           "path": "backend/src/server.js",
@@ -581,11 +679,12 @@
       "severity": "high",
       "cwe": "CWE-798",
       "stride": [
+        "S",
         "I",
         "E"
       ],
       "applies_to": [
-        "proc:exc3w7cvdm"
+        "proc:x2wt4ta5i7"
       ],
       "evidence": [
         {
@@ -641,11 +740,12 @@
       "severity": "high",
       "cwe": "CWE-798",
       "stride": [
+        "S",
         "I",
         "E"
       ],
       "applies_to": [
-        "proc:exc3w7cvdm"
+        "proc:x2wt4ta5i7"
       ],
       "evidence": [
         {
@@ -674,10 +774,10 @@
         "secret"
       ],
       "held_by": [
-        "proc:nmmdbtjh6y"
+        "proc:mkjr3pfrsr"
       ],
       "processed_by": [
-        "proc:nmmdbtjh6y"
+        "proc:mkjr3pfrsr"
       ],
       "evidence": [
         {
@@ -719,7 +819,8 @@
           "detector": "js@0.5",
           "content_hash": "sha256:1ffa788bbeac0236b00b6ae4a9a13a63f76d492dfb15aa9f64c10ea0f7b05e36"
         }
-      ]
+      ],
+      "canonical_class": "third_party_dependency"
     },
     {
       "id": "agent:3znsii7bbp",
@@ -730,14 +831,14 @@
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 1 secret(s) and processes 0 data asset(s)",
       "name": "Insider with access to container: backend",
       "access": "insider",
       "location": "bnd:j3ktzp2k6o",
       "entry": [
+        "proc:d4oc5yioyz",
         "proc:elzvu7g7ze",
-        "proc:m5tc4o4g36",
-        "proc:tpyw7yqypy"
+        "proc:n76uwene7g"
       ],
       "passes_controls": [
         "authn",
@@ -751,7 +852,9 @@
       ],
       "goals": [
         "read data stores directly",
-        "exfiltrate secrets"
+        "exfiltrate secrets",
+        "tamper with the workload's processing",
+        "abuse its outbound access"
       ],
       "evidence": [
         {
@@ -761,7 +864,53 @@
           "detector": "config@0.5",
           "content_hash": "sha256:bb85cefe8491144f31476f0f6f1f729dcc935f1fcc95ba7a6f3100d30c28b2b1"
         }
-      ]
+      ],
+      "canonical_class": "authorized_internal"
+    },
+    {
+      "id": "agent:chvs34uyis",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:pgxplny3dl"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 1 secret(s) and processes 0 data asset(s)",
+      "name": "Insider with access to network: private",
+      "access": "insider",
+      "location": "bnd:pgxplny3dl",
+      "entry": [
+        "proc:d4oc5yioyz",
+        "proc:elzvu7g7ze",
+        "proc:n76uwene7g"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "read data stores directly",
+        "exfiltrate secrets",
+        "tamper with the workload's processing",
+        "abuse its outbound access"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 62,
+          "end_line": 62,
+          "detector": "config@0.5",
+          "content_hash": "sha256:b4af3860bb39d6d0240b7a68ac8d1bf38d1db7325348cb4b9f407c288812e4d6"
+        }
+      ],
+      "canonical_class": "authorized_internal"
     },
     {
       "id": "agent:iz42vhqvjp",
@@ -790,23 +939,26 @@
           "detector": "js@0.5",
           "content_hash": "sha256:ee2c512350b88bd4a7e649c9321772a56d80366fe357b2011e8d00be3061266f"
         }
-      ]
+      ],
+      "canonical_class": "unauthorized_external"
     },
     {
-      "id": "agent:vjr2437xzg",
+      "id": "agent:l56lsjru6i",
       "identity": [
         "agent",
         "insider",
-        "bnd:yy7r6ylpud"
+        "bnd:fnkqwgb4mp"
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it",
-      "name": "Insider with access to container: frontend",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 1 secret(s) and processes 0 data asset(s)",
+      "name": "Insider with access to network: public",
       "access": "insider",
-      "location": "bnd:yy7r6ylpud",
+      "location": "bnd:fnkqwgb4mp",
       "entry": [
-        "proc:4y7we7leqs"
+        "proc:d4oc5yioyz",
+        "proc:elzvu7g7ze",
+        "proc:n76uwene7g"
       ],
       "passes_controls": [
         "authn",
@@ -820,7 +972,49 @@
       ],
       "goals": [
         "read data stores directly",
-        "exfiltrate secrets"
+        "exfiltrate secrets",
+        "tamper with the workload's processing",
+        "abuse its outbound access"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 61,
+          "end_line": 61,
+          "detector": "config@0.5",
+          "content_hash": "sha256:14cdb3d1d32867a688d1c3a88abc220313edac319798b81da505205105403552"
+        }
+      ],
+      "canonical_class": "authorized_internal"
+    },
+    {
+      "id": "agent:vjr2437xzg",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:yy7r6ylpud"
+      ],
+      "origin": "inferred",
+      "confidence": 0.5,
+      "rationale": "one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic",
+      "name": "Insider with access to container: frontend",
+      "access": "insider",
+      "location": "bnd:yy7r6ylpud",
+      "entry": [
+        "proc:5dsfoqvwny"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "tamper with the workload's processing"
       ],
       "evidence": [
         {
@@ -830,7 +1024,8 @@
           "detector": "config@0.5",
           "content_hash": "sha256:309013386ee2a32ade8ee1c05705e164a36fb3622edaa57f3a0ea8e7d8c19628"
         }
-      ]
+      ],
+      "canonical_class": "authorized_internal"
     }
   ],
   "gaps": [
@@ -847,15 +1042,15 @@
     },
     {
       "kind": "unknown_attribute",
-      "path": "backend/healthcheck.js",
-      "line": 10,
-      "detail": "Question: what is the authentication and encryption of the link to Unresolved HTTP target?"
+      "path": "backend/src/server.js",
+      "line": 23,
+      "detail": "Question: what is the authentication and encryption of the link to MySQL?"
     },
     {
       "kind": "unknown_attribute",
-      "path": "compose.yaml",
-      "line": 13,
-      "detail": "Question: what is the authentication and encryption of the link to MySQL?"
+      "path": "backend/healthcheck.js",
+      "line": 10,
+      "detail": "Question: what is the authentication and encryption of the link to Unresolved HTTP target?"
     }
   ]
 }

@@ -1,0 +1,10 @@
+%% Control flow: GET /auth/login
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_zs73t7pxze as GET/POST /auth/login handler
+  participant store_tvae56uepz as Postgres - user
+  ext_sga4qktkap->>proc_zs73t7pxze: GET /auth/login
+  proc_zs73t7pxze->>store_tvae56uepz: read
+  store_tvae56uepz-->>proc_zs73t7pxze: sql - Postgres - user record (credential,pii)
+  proc_zs73t7pxze-->>ext_sga4qktkap: response

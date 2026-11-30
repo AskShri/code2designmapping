@@ -1,0 +1,19 @@
+%% L2 - payments
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_uvq3irjstn["container: api"]
+    proc_ddn47q4b57(["orders (+3)"])
+    proc_dzwfe2zjxf(["stripe"])
+  end
+  ext_slqdx4hifp["Stripe Payments API"]
+  proc_ddn47q4b57 -->|"call"| proc_dzwfe2zjxf
+  proc_dzwfe2zjxf -->|"⟨TLS auth:credentials⟩ https: from CreateOrderRequest (financial)"| ext_slqdx4hifp
+  style bnd_uvq3irjstn stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

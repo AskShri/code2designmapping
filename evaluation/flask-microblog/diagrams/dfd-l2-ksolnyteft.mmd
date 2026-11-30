@@ -1,0 +1,36 @@
+%% L2 - auth
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_ycbot7mf4h["container: app"]
+    proc_2yz7pc46sn(["GET/POST /auth/reset_password/{token} handler"])
+    proc_bg7wrn7bu7(["GET /auth/logout handler"])
+    proc_ibuknxentd(["forms (ibuk)"])
+    proc_jvxeg2zft2(["GET/POST /auth/register handler"])
+    proc_qfrmhnntgt(["app (+30)"])
+    proc_uosqbg3j7w(["GET/POST /auth/reset_password_request handler"])
+    proc_zs73t7pxze(["GET/POST /auth/login handler"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_tvae56uepz[("Postgres: user")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: ResetPasswordForm (credential)"| proc_2yz7pc46sn
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_bg7wrn7bu7
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: RegistrationForm (credential,pii)"| proc_jvxeg2zft2
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: ResetPasswordRequestForm (pii)"| proc_uosqbg3j7w
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (login) (+1) (credential,pii)"| proc_zs73t7pxze
+  proc_2yz7pc46sn -->|"call"| proc_qfrmhnntgt
+  proc_ibuknxentd -->|"call"| proc_qfrmhnntgt
+  proc_jvxeg2zft2 -->|"⟨TLS? auth:?⟩ sql: from RegistrationForm (credential,pii)"| store_tvae56uepz
+  proc_uosqbg3j7w -->|"call"| proc_qfrmhnntgt
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_ibuknxentd
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_uosqbg3j7w
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_zs73t7pxze
+  style bnd_ycbot7mf4h stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,20 @@
+%% L2 - BlazorAdmin
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: eshoponweb"]
+    proc_oelyvev3kd(["CustomAuthStateProvider"])
+    proc_ul5mpfv5b6(["CatalogLookupDataService"])
+    proc_wujdvvaiom(["HttpService"])
+  end
+  ext_miziwfdicw["Unresolved HTTP target"]
+  proc_oelyvev3kd -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_ul5mpfv5b6 -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_wujdvvaiom -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

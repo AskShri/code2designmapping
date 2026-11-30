@@ -1,25 +1,29 @@
-%% L1 - stripe-checkout-sample
+%% L1 component view - stripe-checkout-sample
 flowchart LR
-  subgraph bnd_fwz6ntc2oh["repository: stripe-checkout-sample"]
-    proc_6z5hg6t3h4(["client (+2)"])
-    proc_g7k75kgupi(["go (+5)"])
-    proc_s4f3bsibne(["nextjs (+4)"])
-    proc_sl2bkzstjr(["python (+1)"])
-    proc_soybbcbxpt(["node (+5)"])
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: stripe-checkout-sample"]
+    proc_3yoob36mel(["python (+6)"])
+    proc_6peg6ns2yh(["go (+5)"])
+    proc_du3yifa2g3(["node (+5)"])
+    proc_klv52ksg5m(["dotnet (+4)"])
+    proc_xh5puafmw6(["nextjs (+4)"])
   end
-  ext_miziwfdicw["Unresolved HTTP target"]
   ext_sga4qktkap["HTTP client"]
   ext_slqdx4hifp["Stripe API"]
-  ext_sga4qktkap -->|"http"| proc_g7k75kgupi
-  ext_sga4qktkap -->|"http"| proc_s4f3bsibne
-  ext_sga4qktkap -->|"http<br/>http: request fields<br/>http: request fields (create_checkout_session)"| proc_soybbcbxpt
-  proc_6z5hg6t3h4 -->|"unknown"| ext_miziwfdicw
-  proc_sl2bkzstjr -->|"https"| ext_slqdx4hifp
-  proc_soybbcbxpt -->|"https"| ext_slqdx4hifp
-  style bnd_fwz6ntc2oh stroke-dasharray: 8 4,fill:none
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (create_checkout_session)<br/>http: request fields (get_checkout_session)"| proc_3yoob36mel
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_6peg6ns2yh
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (GET /checkout-session)<br/>http: request fields (POST /create-checkout-session)<br/>..."| proc_du3yifa2g3
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_klv52ksg5m
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_xh5puafmw6
+  proc_3yoob36mel -->|"⟨TLS auth:credentials⟩ https"| ext_slqdx4hifp
+  proc_du3yifa2g3 -->|"⟨TLS auth:credentials⟩ https"| ext_slqdx4hifp
+  proc_xh5puafmw6 -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])
-    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
   end
   style legend stroke-dasharray: 8 4,fill:none

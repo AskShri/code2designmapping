@@ -1,17 +1,24 @@
 %% L0 context - compose-flask-redis
 flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_u5rsisolmh["container: web"]
-    proc_2avwsfwhz3(["compose-flask-redis (+1)"])
+    proc_x2wt4ta5i7(["compose-flask-redis (+1)"])
   end
-  ext_sga4qktkap["HTTP client"]
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
   store_uvgsvq5qlm[("Redis")]
-  ext_sga4qktkap -->|"http"| proc_2avwsfwhz3
-  proc_2avwsfwhz3 -->|"redis"| store_uvgsvq5qlm
-  store_uvgsvq5qlm -->|"redis"| proc_2avwsfwhz3
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ redis"| store_uvgsvq5qlm
+  store_uvgsvq5qlm -->|"⟨TLS? auth:?⟩ redis"| proc_x2wt4ta5i7
   style bnd_u5rsisolmh stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])
     lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
   end
   style legend stroke-dasharray: 8 4,fill:none
