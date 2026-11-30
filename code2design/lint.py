@@ -135,6 +135,8 @@ def lint(ir, matrix_rows=None):
     """[(severity, rule, id, message)], errors first. Schema violations are errors; the other rules
     still run on a schema-invalid IR as far as its shape allows."""
     bad = [("error", "schema", path, msg) for path, msg in schema_errors(ir)]
+    if ir_schema() is None:                       # an install without schema/ must not look like a clean pass
+        bad.append(("info", "schema-unavailable", "-", f"schema file not found at {SCHEMA_PATH}; schema validation skipped"))
     if not bad:
         return _rules(ir, matrix_rows)
     try:

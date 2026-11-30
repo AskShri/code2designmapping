@@ -14,6 +14,15 @@ import re
 from .model import join_path, norm_path
 
 
+
+def _pos(f):
+    """Position within a line: a detector's byte offset (`pos`) or the column of its `order` [line, column]."""
+    if f.get("pos") is not None:
+        return f["pos"]
+    o = f.get("order")
+    return o[1] if isinstance(o, (list, tuple)) and len(o) > 1 else None
+
+
 class Routing:
     def __init__(self, facts, service_of):
         self.service_of = service_of
@@ -50,7 +59,7 @@ class Routing:
             base = join_path(self.global_prefix.get(self.service_of(key[0]), ""), own)
             return base, [(key, before_line, base)], False
         m = ms[0]
-        pbase, pctx, rooted = self._chain((m["file"], m["parent"]), (m["evidence"][0]["start_line"], m.get("pos")), depth + 1, seen | {key})
+        pbase, pctx, rooted = self._chain((m["file"], m["parent"]), (m["evidence"][0]["start_line"], _pos(m)), depth + 1, seen | {key})
         base = join_path(pbase, m["prefix"], own)
         return base, pctx + [(key, before_line, base)], rooted
 
@@ -58,7 +67,7 @@ class Routing:
         """-> (full normalized path, [control facts], rooted) for an entry_point fact."""
         key = (ep.get("router_file") or ep["file"], ep["router"])
         line = ep["evidence"][0]["start_line"]
-        base, ctx, rooted = self._chain(key, (line, ep.get("pos")), 0, frozenset())
+        base, ctx, rooted = self._chain(key, (line, _pos(ep)), 0, frozenset())
         full = norm_path(join_path(base, ep["path"])) if ep["path"] != "*" else "*"
         out = []
         for rkey, (bline, bpos), rbase in ctx:
@@ -66,7 +75,7 @@ class Routing:
                 cline = c["evidence"][0]["start_line"]
                 # registration order: by line, and on one line by the detector's `pos` (byte offset of the argument or
                 # call) when both sides carry it: app.use('/p', router, auth) does not guard the router's routes
-                if c.get("ordered", True) and (cline > bline or (cline == bline and bpos is not None and c.get("pos") is not None and c["pos"] > bpos)):
+                if c.get("ordered", True) and (cline > bline or (cline == bline and bpos is not None and _pos(c) is not None and _pos(c) > bpos)):
                     continue
                 if c.get("path_prefix"):
                     want = norm_path(join_path(rbase, c["path_prefix"]))

@@ -56,6 +56,7 @@ class Tracer:
         self.procs = {p["id"] for p in ir["processes"]}
         self.stores = {s["id"] for s in ir["stores"]}
         self.ents = {e["id"]: e for e in ir["entities"]}
+        self.out_of_scope = set(ir["provenance"].get("scope", {}).get("out_of_scope_elements", []))
         self.eps_of_proc = {}
         for e in sorted(ir["entry_points"], key=lambda e: e["id"]):
             self.eps_of_proc.setdefault(e["process"], []).append(e)
@@ -120,7 +121,7 @@ class Tracer:
                 continue
             best[cur] = (cost, hops)
             for nx, f in sorted(self.neighbours(cur, goals), key=lambda x: (x[0], x[1]["id"])):
-                if nx in path or (nx in self.ents and nx not in goals):
+                if nx in path or (nx in self.ents and nx not in goals) or (nx in self.out_of_scope and nx not in goals):
                     continue
                 c = cost + (1 if self.effective(f, agent) else 0)
                 heapq.heappush(heap, (c, hops + 1, path + (nx,), fl + (f["id"],)))

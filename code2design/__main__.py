@@ -144,6 +144,9 @@ def analyze(args):
     if args.out and not args.force and foreign_outputs(out):
         raise CLIError(f"{out} already holds {', '.join(foreign_outputs(out))} that code2design did not write; pass --force to overwrite them")
     idx, facts, _cg, ir = run(root, name=args.name, include=args.include or None, exclude=args.exclude or None)
+    if args.include and not idx.files:
+        print(f"code2design: --include {' '.join(args.include)} matched no source files", file=sys.stderr)
+        return 2
     prov = ir["provenance"]
     if "path_prefix" not in prov and _git(root, "rev-parse", "--show-prefix") is not None:
         prov["path_prefix"] = _git(root, "rev-parse", "--show-prefix")

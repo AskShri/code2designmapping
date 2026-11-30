@@ -88,7 +88,6 @@ def test_js_ts_0_facts_carry_source_order_within_one_call():
     assert tuple(early[0]["order"]) < tuple(mounts["src/routes/early.js"]["order"])
 
 
-@pytest.mark.xfail(strict=False, reason="needs routing.py to compare the `order` attribute (same-line ties)")
 def test_js_ts_0_trailing_middleware_on_same_line_does_not_guard_router():
     assert routes("express_trailing_mw")["GET /late/list"][1] == []
     assert routes("mount_mw_order")["GET /open/b"][1] == []

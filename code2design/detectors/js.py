@@ -653,12 +653,20 @@ def _scope_decl(sf, name, at):
             return True, None
         if p.type in ("statement_block", "program", "switch_case", "switch_default"):
             best = None
-            for st in p.named_children:
-                if p.type != "program" and st.start_byte > at.start_byte:
+            # per-block index name -> [(statement start, declaration)], built once (one-line bundles have thousands)
+            cache = sf.__dict__.setdefault("_js_block_decls", {})
+            bkey = (p.start_byte, p.end_byte, p.type)
+            if bkey not in cache:
+                ix = {}
+                for st in p.named_children:
+                    for nm, d in _decl_entries(sf, st):
+                        ix.setdefault(nm, []).append((st.start_byte, d))
+                cache[bkey] = ix
+            for st_start, d in cache[bkey].get(name, ()):
+                if p.type != "program" and st_start > at.start_byte:
                     break
-                for nm, d in _decl_entries(sf, st):
-                    if nm == name and (best is None or p.type != "program" or d.start_byte <= at.start_byte):
-                        best = d
+                if best is None or p.type != "program" or d.start_byte <= at.start_byte:
+                    best = d
             if best is not None:
                 v = best.child_by_field_name("value") if best.type == "variable_declarator" else (best if best.type in FUNC_ALL + ("class_declaration", "abstract_class_declaration") else None)
                 return (False, None) if _is_require(v) or _destructured_require(best) else (True, v)     # a require() binding is an import

@@ -2,6 +2,7 @@
 resolution (relative imports, tsconfig path aliases, Python packages, Go import paths, Java/C# types)."""
 import codecs, io, json, os, re, tokenize
 from collections import OrderedDict
+from .model import split_lines
 import tree_sitter, tree_sitter_javascript, tree_sitter_typescript, tree_sitter_python, tree_sitter_go, tree_sitter_java, tree_sitter_c_sharp
 
 LANGS = {
@@ -116,7 +117,7 @@ class SourceFile:
         self.text, self.encoding, clean = _decode(raw, lang)
         self.decode_issue = None if clean else f"undecodable bytes ({self.encoding}); string literals may be garbled"
         self.bytes = raw if self.encoding == "utf-8" else self.text.encode("utf-8")   # tree-sitter offsets index UTF-8
-        self.lines = self.text.splitlines() or [""]
+        self.lines = split_lines(self.text)          # rows exactly as tree-sitter counts them
         self.tree = _parsers[lang].parse(self.bytes)
         self.parse_errors = _error_ranges(self.tree.root_node) if self.tree.root_node.has_error else []
         self.is_test = bool(TEST_RX.search(rel))

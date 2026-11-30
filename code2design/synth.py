@@ -9,6 +9,7 @@ from . import __version__, IR_VERSION
 from .model import (sid, classify_field, sorted_by_id, evidence, span_hash, auth_scheme, blocking_controls, conditional_auth,
                     TECH_PROTOCOL, TECH_LABEL, SQL_TECHS, SENSITIVE_CLASSES, WEAKNESSES, BLOCKING_KINDS)
 from .routing import Routing
+
 from .index import JS_LANGS
 
 DET = f"synth@{__version__}"
@@ -122,6 +123,7 @@ class Synth:
         idx = self.idx
         hints = sorted(self.facts.by_kind("boundary_hint"), key=lambda f: ({"compose": 0, "k8s": 1}.get(f["source"], 2), f["name"], f["id"]))
         by_ctx, self.exposure, self.hint_of = OrderedDict(), {}, {}
+        self.exposure_unresolved = set()
         for f in hints:
             if f["boundary_kind"] != "container" or f.get("holds_store") or f.get("infra"):
                 continue
@@ -138,6 +140,8 @@ class Synth:
             if f["source"] in ("compose", "k8s"):
                 owner = by_ctx[ctx]
                 self.exposure[owner] = self.exposure.get(owner, False) or bool(f.get("exposed"))
+                if f.get("exposure_unresolved"):
+                    self.exposure_unresolved.add(owner)
         strong = {(f.get("context") or ".").rstrip("/") or "." for f in hints if f["source"] in ("compose", "k8s")}
         for ctx in list(by_ctx):   # a Dockerfile nested inside a declared service belongs to that service
             if ctx not in strong and any(ctx.startswith(sc + "/") for sc in strong if sc != "."):
@@ -190,8 +194,12 @@ class Synth:
         root_ev = next((m["evidence"] for m in sorted(self.facts.by_kind("module"), key=lambda m: m["id"]) if m["path"] == "."), [self._ev_synthetic()])
         self.root = self._proc(("process", "L0"), self.name, 0, None, ".", root_ev)     # the model name is display only
         self.l1_of_file, self.l1_ids = {}, OrderedDict()
-        for path in self.idx.files:
+        non_test = [p for p, sf in self.idx.files.items() if not sf.is_test]
+        for path in (non_test or list(self.idx.files)):       # tests are not components, unless there is nothing else
             self.l1_of_file[path] = self._l1_key(path)
+        for path, sf in self.idx.files.items():
+            if path not in self.l1_of_file:
+                self.l1_of_file[path] = self._l1_key(path)
         for path in sorted(self.l1_of_file):
             key = self.l1_of_file[path]
             if key not in self.l1_ids:
@@ -267,7 +275,10 @@ class Synth:
         if len(key) == 3:                      # scoped pseudo-handlers (gRPC service implementations)
             f, scope, cls = key
             if scope == "<class>" and cls:
-                funcs = cg.functions_in(f, cls)
+                lines = idx.files[f].lines
+                funcs = [k for k in cg.functions_in(f, cls)            # per-action methods (@action) are their own routes
+                         if not any("@action" in lines[i - 1] for i in range(max(1, cg.functions[k][0] - 3), cg.functions[k][0] + 1) if i <= len(lines))]
+                funcs = [(f, f"{cls}.<body>")] + funcs
             elif scope == "<package>":
                 d = os.path.dirname(f)
                 lang = idx.files[f].lang
@@ -299,6 +310,7 @@ class Synth:
                     handler_controls.setdefault(k, []).append(c)
         self.handler_proc, self.handler_key, self.ep_of_fact, self.ep_facts = {}, {}, {}, {}
         self.handler_by_key, self.handler_labels = {}, {}
+        self.ep_strategies_pending = {}
         self.listener_tls = {}
         for l in facts.by_kind("listener"):
             svc = self.service_of(l["file"])
@@ -343,8 +355,20 @@ class Synth:
             hctl = handler_controls.get(key, []) if key and len(key) == 2 else []
             ordered = list(ctl_facts) + route_ctls + hctl
             if ep.get("anonymous"):
+                # [AllowAnonymous], AllowAny, @Public: inherited guards no longer apply; a guard on the route itself still does
                 ordered = [c for c in ordered if c["control_kind"] not in BLOCKING_KINDS or c["scope"] == "route"]
-                ordered = [c for c in ordered if c["control_kind"] not in BLOCKING_KINDS]
+            elif ep.get("bypasses"):
+                # a public marker bypasses only the guards that read it (Nest @Public with a global JwtAuthGuard)
+                bypass = set(ep["bypasses"])
+                kept = [c for c in ordered if not (c["control_kind"] in BLOCKING_KINDS and c["name"] in bypass)]
+                if not any(c["control_kind"] == "authn" for c in kept):
+                    kept = [c for c in kept if c["control_kind"] != "authz" or c["scope"] == "route"]
+                ordered = kept
+            if ep.get("strategy_names"):
+                self.ep_strategies_pending[ep["id"]] = set(ep["strategy_names"])
+            for c in ordered:
+                if c.get("strategy"):
+                    self.ep_strategies_pending.setdefault(ep["id"], set()).add(c["strategy"])
             ctls = list(dict.fromkeys(self._control_id(c) for c in ordered))
             ident = ("entry_point", proto, ep["method"], full, svc_key)
             units = decl[(proto, ep["method"], full, svc_key)]
@@ -382,7 +406,9 @@ class Synth:
             svc = self.service_of(f)
             if self.has_descriptors and svc in self.exposure:
                 node["exposure"] = "public" if self.exposure[svc] else "internal"
-            if proto in ("amqp", "kafka", "sqs", "pubsub"):
+            if self.has_descriptors and svc in self.exposure and not self.exposure[svc] and svc in self.exposure_unresolved:
+                node["exposure"] = "unknown"           # a published proxy routes somewhere we could not resolve
+            if proto in ("amqp", "kafka", "sqs", "pubsub", "redis") or ep["method"] in ("CONSUME", "TASK"):
                 node["exposure"] = "internal"
             if infra:
                 node["infrastructure"] = True
@@ -423,7 +449,12 @@ class Synth:
         for kind in ("store_access", "outbound_call", "schema", "weakness"):
             for fct in self.facts.by_kind(kind):
                 if fct.get("file") in self.idx.files and fct.get("operation") not in USAGE_SKIP:
-                    self.owner_of[fct["id"]] = cg.owner(fct["file"], fct["evidence"][0]["start_line"], self.hkeys)
+                    own = cg.owner(fct["file"], fct["evidence"][0]["start_line"], self.hkeys)
+                    if own == (fct["file"], "<module>"):     # class body outside any method (queryset = Model.objects...)
+                        cls = self.idx.classes.class_at(fct["file"], fct["evidence"][0]["start_line"])
+                        if cls:
+                            own = (fct["file"], f"{cls}.<body>")
+                    self.owner_of[fct["id"]] = own
         self.handlers_of_key = {}
         for eid, key in sorted(self.handler_key.items()):
             if key and len(key) == 2:
@@ -431,6 +462,21 @@ class Synth:
                 if all(self.handler_proc[x] != self.handler_proc[eid] for x in lst):
                     lst.append(eid)
         self.reach = {eid: self._reach(key) for eid, key in sorted(self.handler_key.items())}
+        strategies = {}
+        for a in sorted(self.facts.by_kind("auth_strategy"), key=lambda a: a["id"]):
+            if a.get("verify_span") and a["file"] in self.idx.files:
+                k = cg.function_by_span(a["file"], *a["verify_span"])
+                if k:
+                    strategies.setdefault(a["strategy"], []).append(k)
+        for fid, names in sorted(self.ep_strategies_pending.items()):
+            eid = self.ep_of_fact.get(fid)
+            if eid not in self.reach:
+                continue
+            for n in sorted(names):
+                for k in strategies.get(n, []):          # the login strategy's verify callback runs for this route
+                    for r in cg.reach(k):
+                        if r not in self.reach[eid]:
+                            self.reach[eid].append(r)
         self.reach_set = {eid: set(keys) for eid, keys in self.reach.items()}
         for eid, key in self.handler_key.items():     # scoped handlers own every function of their scope
             if key and len(key) == 3:
@@ -1149,7 +1195,8 @@ class Synth:
     def _inbound(self):
         self.inbound_clients = {}
         specs = {"http": ("http-client", "HTTP client"), "grpc": ("grpc-client", "gRPC client"), "amqp": ("queue-producer", "Message producer"), "kafka": ("queue-producer", "Message producer"),
-                 "sqs": ("queue-producer", "Message producer"), "pubsub": ("queue-producer", "Message producer")}
+                 "sqs": ("queue-producer", "Message producer"), "pubsub": ("queue-producer", "Message producer"),
+                 "redis": ("queue-producer", "Message producer"), "websocket": ("websocket-client", "WebSocket client")}
         targeted = {f["target"] for f in self.flows.values() if f["protocol"] != "in_process"}
         for eid in sorted(self.entry_points):
             ep = self.entry_points[eid]
@@ -1289,14 +1336,22 @@ class Synth:
             k = (w["weakness_kind"], w["file"], w["name"])
             ordinal[k] = ordinal.get(k, 0) + 1
             applies = self._process_for_file(w["file"], w["evidence"][0]["start_line"])
-            if w["weakness_kind"] in ("public_data_store", "unencrypted_data_store"):
+            if w["weakness_kind"] == "csrf_disabled" and (w.get("handler_symbol") or w.get("handler_class")):
+                hf = w.get("handler_file") or w["file"]
+                hits = sorted(eid for eid, k in self.handler_key.items() if k and k[0] == hf and (
+                    (len(k) == 2 and (k[1] == w.get("handler_symbol") or (w.get("handler_class") and k[1].startswith(w["handler_class"] + "."))))
+                    or (len(k) == 3 and w.get("handler_class") and k[2] == w["handler_class"])))
+                applies = hits or applies
+            if w["weakness_kind"] in ("public_data_store", "unencrypted_data_store") or (w["weakness_kind"] == "unencrypted_transport" and w["file"].endswith(".tf")):
                 applies = sorted(s["id"] for s in self.stores.values() if any(e["path"] == w["file"] and e["start_line"] == w["evidence"][0]["start_line"] for e in s["evidence"])) or applies
             self._weakness(w["weakness_kind"], (w["file"], w["name"], str(ordinal[k])), w["name"], applies, w["evidence"])
         for eid in sorted(self.entry_points):
             ep = self.entry_points[eid]
-            if ep["protocol"] != "http" or ep.get("infrastructure") or ep["exposure"] == "internal":
+            if ep["protocol"] not in ("http", "websocket") or ep.get("infrastructure") or ep["exposure"] == "internal":
                 continue
             ctls = [self.controls[c] for c in ep["controls"]]
+            if any(c["kind"] == "signing" for c in ctls):
+                continue                               # a webhook whose payload signature is verified
             if not blocking_controls(ctls):
                 cond = conditional_auth(ctls)
                 msg = (f"authentication on {ep['method']} {ep['path']} depends on a conditionally registered control ({', '.join(c['name'] for c in cond)})" if cond
@@ -1411,6 +1466,8 @@ class Synth:
             unsupported.setdefault(why, []).append(rel)
         for why, files in sorted(unsupported.items()):
             self.gaps.append(OrderedDict(kind="unsupported_file", path=files[0], detail=f"{why}: {len(files)} file(s), e.g. {', '.join(files[:3])}"))
+        for pat in getattr(idx, "scope_misses", []):
+            self.gaps.append(OrderedDict(kind="unresolved", detail=f"scope pattern '{pat}' matched no files"))
         for u in sorted(self.facts.by_kind("unresolved"), key=lambda f: f["id"]):
             self.gaps.append(OrderedDict(kind="unresolved", path=u["file"], detail=u["detail"]))
         touched = {f[end] for f in self.flows.values() for end in ("source", "target")}

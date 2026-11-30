@@ -103,7 +103,7 @@ def test_csrf_exempt_is_a_csrf_disabled_weakness():
     assert c["ANY /hook"] == [] and [k for k, _n, _c in c["ANY /form"]] == ["csrf"]
     w = [x for x in ir["weaknesses"] if x["kind"] == "csrf_disabled"]
     assert len(w) == 1 and w[0]["cwe"] == "CWE-352" and w[0]["evidence"][0]["path"] == "hooks/views.py"
-    assert _csrf_weak(ir) == [("CSRF protection disabled on webhook (csrf_exempt)", ("ANY /hook handler",))]
+    assert _csrf_weak(ir) == [("CSRF protection disabled on webhook (csrf_exempt)", ("ANY /hook",))]   # attached to the route it affects
 
 
 def test_csrf_exempt_variants_and_passive_csrf_helpers():
