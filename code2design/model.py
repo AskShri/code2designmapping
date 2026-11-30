@@ -54,6 +54,7 @@ FACT_KINDS = {
     "service_host":  ("host", "file"),
     "declared_link": ("file", "source_service", "target_host"),   # env var in a deployment descriptor naming another service
     "unresolved":    ("file", "detail"),
+    "auth_strategy": ("file", "strategy", "provider"),            # passport.use(...): login strategy name -> identity provider, verify callback span
 }
 
 

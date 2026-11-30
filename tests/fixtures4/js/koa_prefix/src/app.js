@@ -1,0 +1,10 @@
+const Koa = require('koa');
+const Router = require('@koa/router');
+const jwt = require('koa-jwt');
+const userRoutes = require('./routes/users');
+const app = new Koa();
+const api = new Router({ prefix: '/api' });
+api.get('/ping', (ctx) => { ctx.body = 'pong'; });
+api.use('/users', jwt({ secret: process.env.JWT_SECRET }), userRoutes.routes());
+app.use(api.routes()).use(api.allowedMethods());
+app.listen(3000);

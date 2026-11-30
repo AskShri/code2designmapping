@@ -1,0 +1,11 @@
+import express from 'express';
+import { DataSource } from 'typeorm';
+import { Photo } from './entity/Photo';
+const AppDataSource = new DataSource({ type: 'postgres', url: process.env.DATABASE_URL, entities: [Photo] });
+const app = express();
+const photoRepo = AppDataSource.getRepository(Photo);
+app.get('/t/photos', async (req, res) => { res.json(await photoRepo.find()); });
+app.post('/t/photos', async (req, res) => { res.json(await photoRepo.save(req.body)); });
+app.delete('/t/photos/:id', async (req, res) => { await AppDataSource.manager.delete(Photo, req.params.id); res.end(); });
+app.get('/t/photos/:id', async (req, res) => { res.json(await AppDataSource.getRepository(Photo).find({ where: { id: +req.params.id } })); });
+app.listen(3003);
