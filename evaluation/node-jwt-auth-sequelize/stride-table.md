@@ -6,19 +6,25 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 |---|---|---|---|---|---|---|
 | hard-coded secret literal | Weakness (high) | S I E | - | - | config | CWE-798 Hard-coded or committed credentials at app/config/auth.config.js:2 |
 | hard-coded PASSWORD literal | Weakness (high) | S I E | - | - | config | CWE-798 Hard-coded or committed credentials at app/config/db.config.js:4 |
+| MySQL: user_roles | Data store | T R I D | credential, pii | in no boundary | encryption at rest: unknown | holds sensitive data: confirm encryption at rest, access control and retention |
 | MySQL: users | Data store | T R I D | credential, pii | in no boundary | encryption at rest: unknown | holds sensitive data: confirm encryption at rest, access control and retention |
 | HTTP client -> GET /api/test/admin handler | Data flow | T I D | - | repository: node-jwt-auth-sequelize | cors, authJwt.verifyToken, authJwt.isAdmin | authentication=token, encryption=unknown: question for the team |
 | MySQL: roles -> POST /api/auth/signup handler | Data flow | T I D | - | repository: node-jwt-auth-sequelize | none | authentication=unknown, encryption=unknown: question for the team |
 | MySQL: users -> verifySignUp | Data flow | T I D | credential, pii | repository: node-jwt-auth-sequelize | none | authentication=unknown, encryption=unknown: question for the team |
 | POST /api/auth/signup handler -> MySQL: users | Data flow | T I D | credential, pii | repository: node-jwt-auth-sequelize | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /api/auth/signin handler | Data flow | T I D | credential, pii | repository: node-jwt-auth-sequelize | cors | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| POST /api/auth/signup handler -> MySQL: user_roles | Data flow | T I D | credential, pii | repository: node-jwt-auth-sequelize | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /api/test/mod handler | Data flow | T I D | - | repository: node-jwt-auth-sequelize | cors, authJwt.verifyToken, authJwt.isModerator | authentication=token, encryption=unknown: question for the team |
+| MySQL: roles -> POST /api/auth/signin handler | Data flow | T I D | - | repository: node-jwt-auth-sequelize | none | authentication=unknown, encryption=unknown: question for the team |
+| MySQL: user_roles -> authJwt | Data flow | T I D | credential, pii | repository: node-jwt-auth-sequelize | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /api/test/user handler | Data flow | T I D | - | repository: node-jwt-auth-sequelize | cors, authJwt.verifyToken | authentication=token, encryption=unknown: question for the team |
+| MySQL: user_roles -> POST /api/auth/signin handler | Data flow | T I D | credential, pii | repository: node-jwt-auth-sequelize | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET / handler | Data flow | T I D | - | repository: node-jwt-auth-sequelize | cors | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | server -> MySQL: roles | Data flow | T I D | - | repository: node-jwt-auth-sequelize | none | authentication=unknown, encryption=unknown: question for the team |
 | MySQL: users -> POST /api/auth/signin handler | Data flow | T I D | credential, pii | repository: node-jwt-auth-sequelize | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /api/auth/signup handler | Data flow | T I D | credential, pii | repository: node-jwt-auth-sequelize | cors, verifySignUp.checkRolesExisted | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /api/test/all handler | Data flow | T I D | - | repository: node-jwt-auth-sequelize | cors | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| MySQL: roles -> authJwt | Data flow | T I D | - | repository: node-jwt-auth-sequelize | none | authentication=unknown, encryption=unknown: question for the team |
 | MySQL: users -> authJwt | Data flow | T I D | credential, pii | repository: node-jwt-auth-sequelize | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client | External entity | S R | - | - | - | inbound caller: verify authentication on every entry point |
 | MySQL: roles | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
@@ -41,5 +47,5 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 
 | Data class | Processed by | Stored in | Leaves the system via |
 |---|---|---|---|
-| pii | authJwt, POST /api/auth/signup handler, verifySignUp, POST /api/auth/signin handler | MySQL: users | - |
-| credential | authJwt, POST /api/auth/signup handler, verifySignUp, POST /api/auth/signin handler | MySQL: users | - |
+| pii | authJwt, POST /api/auth/signup handler, verifySignUp, POST /api/auth/signin handler | MySQL: user_roles, MySQL: users | - |
+| credential | authJwt, POST /api/auth/signup handler, verifySignUp, POST /api/auth/signin handler | MySQL: user_roles, MySQL: users | - |

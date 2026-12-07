@@ -6,10 +6,10 @@ flowchart LR
   end
   ext_sga4qktkap["HTTP client"]
   ext_slqdx4hifp["Stripe API"]
-  store_mftq653qte[("MySQL: User")]
+  store_mftq653qte[("MySQL: users")]
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_qekei6hslg
   proc_qekei6hslg -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
-  proc_qekei6hslg -->|"⟨TLS? auth:?⟩ sql: MySQL: User record (financial,pii)"| store_mftq653qte
+  proc_qekei6hslg -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (financial,pii)"| store_mftq653qte
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]

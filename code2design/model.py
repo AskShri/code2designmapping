@@ -75,6 +75,7 @@ FACT_KINDS = {
     "control":       ("file", "control_kind", "name", "scope"),   # scope: route | router | service | handler
     "call_edge":     ("file", "line", "target_file", "target_symbol"),
     "store_access":  ("file", "technology", "operation"),         # operation: read | write | unknown | client_init | model_definition | service_definition
+    "store_relation": ("file", "source", "target", "load"),       # ORM mapping: reading `source` also loads `target` (load: eager | cascade_delete)
     "outbound_call": ("file", "protocol", "operation"),
     "schema":        ("file", "name", "fields", "schema_kind"),   # schema_kind: validation | request | model | sql
     "config_value":  ("file", "name", "data_class"),

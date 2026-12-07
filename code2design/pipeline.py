@@ -13,8 +13,39 @@ def analyze(root, name=None, include=None, exclude=None):
     facts = FactStore()
     for det in ALL:
         det(idx, facts)
+    _expand_relations(facts)
     edges = [(f["file"], f["line"], f["target_file"], f["target_symbol"]) for f in facts.by_kind("call_edge")]
     cg = CallGraph(idx, idx.classes, extra_edges=edges)
     idx.callgraph = cg
     ir = Synth(idx, facts, cg, name=name, scope={"include": include, "exclude": exclude}).build()
     return idx, facts, cg, ir
+
+
+def _expand_relations(facts):
+    """A read of a table whose ORM mapping loads related tables eagerly is a read of those tables too; a delete
+    of a row whose mapping cascades is a delete of the related rows."""
+    rels = {"eager": {}, "cascade_delete": {}}
+    for r in facts.by_kind("store_relation"):
+        rel = rels.get(r["load"])
+        if rel is not None and r["target"] not in rel.setdefault(r["source"], []):
+            rel[r["source"]].append(r["target"])
+    if not any(rels.values()):
+        return
+    for a in list(facts.by_kind("store_access")):
+        if a["operation"] == "read" and a.get("method") not in ("createQueryBuilder", "query"):   # a query builder loads no eager relation
+            rel = rels["eager"]
+        elif a["operation"] == "write" and a.get("method") in ("delete", "remove", "destroy"):
+            rel = rels["cascade_delete"]
+        else:
+            continue
+        if a.get("logical_name") not in rel:
+            continue
+        seen, todo = {a["logical_name"]}, [a["logical_name"]]
+        while todo:
+            for t in rel.get(todo.pop(), ()):
+                if t in seen:
+                    continue
+                seen.add(t); todo.append(t)
+                attrs = {k: v for k, v in a.items() if k not in ("id", "kind", "detector", "evidence")}
+                attrs.update(logical_name=t, via="orm_relation")
+                facts.add("store_access", a["detector"], a["evidence"], **attrs)

@@ -1,22 +1,22 @@
 {
- "entry_points": [
-  "POST /api/todos",
-  "GET /api"
- ],
- "infrastructure": [],
- "stores": [
-  "mongodb:todo"
- ],
- "entities": [],
- "edges": [
-  [
-   "POST /api/todos",
-   "mongodb:todo"
+  "entry_points": [
+    "POST /api/todos",
+    "GET /api"
   ],
-  [
-   "GET /api",
-   "mongodb:todo"
-  ]
- ],
- "authenticated": []
+  "infrastructure": [],
+  "stores": [
+    "mongodb:todos"
+  ],
+  "entities": [],
+  "edges": [
+    [
+      "POST /api/todos",
+      "mongodb:todos"
+    ],
+    [
+      "GET /api",
+      "mongodb:todos"
+    ]
+  ],
+  "authenticated": []
 }

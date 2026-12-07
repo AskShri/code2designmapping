@@ -77,6 +77,9 @@ def run(idx, facts):
             facts.add("store_access", DET, _ev(sf, line), file=sf.path, technology=tech, operation="model_definition", logical_name=logical)
             if fields:
                 facts.add("schema", DET, _ev(sf, line, end), file=sf.path, name=logical, fields=fields, schema_kind="model")
+            for r in re.finditer(r"@(?:OneToMany|ManyToOne|OneToOne|ManyToMany)\(\s*(?:\(\s*\w*\s*\)|\w+)\s*=>\s*(\w+)[^@{}]*\{[^{}]*\beager\s*:\s*true", body):
+                if r.group(1) in entities:
+                    facts.add("store_relation", DET, _ev(sf, line + body[:r.start()].count("\n")), file=sf.path, source=logical, target=entities[r.group(1)], load="eager")
     for sf in files:
         _file(idx, sf, facts, tech, entities)
 

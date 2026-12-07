@@ -7,6 +7,7 @@ Coverage statement: literal values only; Helm templates and Terraform modules ar
 import json, os, re
 import yaml
 from ..model import PASSWORD_KEY_RX, PLACEHOLDER_RX, text_evidence
+from .common import prisma_tables
 
 DET = "config@0.5"
 IMAGE_TECH = [("postgres", "postgres"), ("pgvector", "postgres"), ("timescale", "postgres"), ("postgis", "postgres"), ("mysql", "mysql"), ("mariadb", "mysql"), ("percona", "mysql"), ("mongo", "mongodb"),
@@ -120,8 +121,8 @@ def run(idx, facts):
             for m in re.finditer(r"^model\s+(\w+)\s*\{([^}]*)\}", text, re.M):
                 s = text[:m.start()].count("\n") + 1
                 fields = [{"name": f.group(1), "type": f.group(2)} for f in re.finditer(r"^\s*(\w+)\s+(\w+)", m.group(2), re.M) if not f.group(1).startswith("@@")]
-                facts.add("schema", DET, _ev(rel, lines, s, s + m.group(0).count("\n")), file=rel, name=m.group(1), fields=fields, schema_kind="model")
-                facts.add("store_access", DET, _ev(rel, lines, s), file=rel, technology=tech, operation="model_definition", logical_name=m.group(1))
+                facts.add("schema", DET, _ev(rel, lines, s, s + m.group(0).count("\n")), file=rel, name=prisma_tables(idx).get(m.group(1).lower(), m.group(1)), fields=fields, schema_kind="model")
+                facts.add("store_access", DET, _ev(rel, lines, s), file=rel, technology=tech, operation="model_definition", logical_name=prisma_tables(idx).get(m.group(1).lower(), m.group(1)))
         elif fn.startswith(".env") and not fn.endswith((".example", ".sample", ".template", ".dist", ".test", ".defaults")):
             for i, l in enumerate(lines, 1):
                 m = re.match(r"\s*(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.+)$", l)

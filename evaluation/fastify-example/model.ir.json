@@ -1,13 +1,13 @@
 {
   "version": "0.3",
   "provenance": {
-    "tool_version": "0.6.0",
+    "tool_version": "0.7.0",
     "commit": "d87b6586d09d8b083e97f994969e9f0eeec6fcb2",
     "generated_from": "fastify-example",
     "detectors": [
       "config@0.5",
       "js@0.5",
-      "synth@0.6.0"
+      "synth@0.7.0"
     ],
     "scope": {
       "include": [
@@ -24,6 +24,7 @@
       "package.json": "sha256:4710675d29c6a8568bf24b3158732af00c06ef65fafa08ac6658b074aafb5642",
       "plugins/authorization.js": "sha256:5d30178a3ecd269c83766db0e3626a090501bc251a90e42f3d93f71b1bec683f",
       "plugins/elasticsearch.js": "sha256:fe7d1619d0791ad89a4d008dc47f3b00ac84b6d87f7d411386bb490b0636c304",
+      "plugins/rate-limit.js": "sha256:0225e3cad31475b61bbb772a12957f79603e34314725f5ef45817b884bb49114",
       "routes/admin.js": "sha256:991b1ee08a4780213eb1324c9555792960ff5d55a18d9bcccfa95e3cd6d28d34",
       "routes/frontend.js": "sha256:d605cad81b8e1b35f274fdac3745d3d16aa7198a91cd5b5302d37c447dfd6a18",
       "routes/redirect/index.js": "sha256:db7c0ce512178262eb6fbe5a64449a4ab422ccbc7d7ef90fa1a6c5a2e1f29907",
@@ -51,7 +52,7 @@
           "path": "deploy-recipes/cloud-run/index.js",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:0e57256caa2f47795232d41829a73a0bbe72bcd2d55427d830d8b5a73d89ad49"
         }
       ],
@@ -148,7 +149,7 @@
           "path": "routes/admin.js",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:c94eb43eec44fea18230a3b2da76285d07ba582d069b1d30accd122ac136ee86"
         }
       ],
@@ -170,7 +171,7 @@
           "path": "test/helper.js",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:d04561ef3ddc16f6001c15fdd170cb22e3132a1ca7cd42b109039111bfd9736b"
         }
       ],
@@ -217,7 +218,7 @@
           "path": "plugins/authorization.js",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:a17bf66dbe898d5e58f555d18581e9bc39984e3c153b9c7d16e31218ceb35afe"
         }
       ],
@@ -239,7 +240,7 @@
           "path": "plugins/elasticsearch.js",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:f200ad399e1d39b733e2c476028a0e9f8a299cb33ca3d8fb259b76493c9ce94a"
         }
       ],
@@ -269,6 +270,28 @@
         }
       ],
       "parent": "proc:6fjnrtdb25"
+    },
+    {
+      "id": "proc:jfprx272l4",
+      "identity": [
+        "process",
+        "module",
+        "plugins/rate-limit.js"
+      ],
+      "origin": "observed",
+      "name": "rate-limit",
+      "level": 2,
+      "module": "plugins/rate-limit.js",
+      "evidence": [
+        {
+          "path": "plugins/rate-limit.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.7.0",
+          "content_hash": "sha256:81814dd93fd61bca8e0648d6b69a82c4486434c82ae3501bb0d4d028c9968d60"
+        }
+      ],
+      "parent": "proc:afz35ysb66"
     },
     {
       "id": "proc:leincme55b",
@@ -336,7 +359,7 @@
           "path": "ui/main.js",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:fe0931b6f6e7d319d8868e7991430a072df47b62b975a08f8f21ce0ba89a4793"
         }
       ],
@@ -358,7 +381,7 @@
           "path": "app.js",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:3bd04ed8ef1e5a5231af4ba7b92a33ff0ad49d081202b1b0e38c01aa2e4c5653"
         }
       ],
@@ -405,7 +428,7 @@
           "path": "scripts/keys-generator.js",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:8d64a30d9de151b649006a1d9871037ac5649ab6162ea5d7fd77c54fed07b155"
         }
       ],
@@ -427,7 +450,7 @@
           "path": "plugins/authorization.js",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:a17bf66dbe898d5e58f555d18581e9bc39984e3c153b9c7d16e31218ceb35afe"
         }
       ],
@@ -481,16 +504,16 @@
   ],
   "entities": [
     {
-      "id": "ext:miziwfdicw",
+      "id": "ext:cko2m74tnx",
       "identity": [
         "external",
-        "Unresolved HTTP target",
+        "api.github.com",
         "outbound"
       ],
       "origin": "observed",
-      "name": "Unresolved HTTP target",
+      "name": "api.github.com",
       "kind": "system",
-      "sdk_service": "Unresolved HTTP target",
+      "host": "api.github.com",
       "evidence": [
         {
           "path": "plugins/authorization.js",
@@ -538,15 +561,16 @@
   ],
   "stores": [
     {
-      "id": "store:i7jsjm575z",
+      "id": "store:bg4gqs54zs",
       "identity": [
         "store",
         "elasticsearch",
-        ""
+        "fastify-app-shortened-url"
       ],
       "origin": "observed",
-      "name": "Elasticsearch",
+      "name": "Elasticsearch: fastify-app-shortened-url",
       "technology": "elasticsearch",
+      "logical_name": "fastify-app-shortened-url",
       "data_classes": [],
       "encryption_at_rest": "unknown",
       "evidence": [
@@ -565,6 +589,50 @@
           "content_hash": "sha256:18433f1961a05d487dcb2566431330d747c348c99f2bc6be9d431b2393e3baac"
         },
         {
+          "path": "routes/admin.js",
+          "start_line": 119,
+          "end_line": 119,
+          "detector": "js@0.5",
+          "content_hash": "sha256:c0d2d02efb8631391fdbb5c28cfc5f8730332eacebdc43896db3b7cf37ec3ac4"
+        },
+        {
+          "path": "routes/admin.js",
+          "start_line": 183,
+          "end_line": 183,
+          "detector": "js@0.5",
+          "content_hash": "sha256:d8cf5b8f794aaa2d555e5809c6728187d3c95f97e6a7e60bd79a44bc2af4397d"
+        },
+        {
+          "path": "routes/admin.js",
+          "start_line": 218,
+          "end_line": 218,
+          "detector": "js@0.5",
+          "content_hash": "sha256:78ba0bb4a6cf892990571a7618d0e9e16e98be7bd0176cc0c4d2ee63b865ab0c"
+        },
+        {
+          "path": "routes/admin.js",
+          "start_line": 265,
+          "end_line": 265,
+          "detector": "js@0.5",
+          "content_hash": "sha256:57e30959698b1d256eb084eedc14260bbf782058d6f68e7a111ebb0706b4c544"
+        }
+      ]
+    },
+    {
+      "id": "store:edi6t4nc2i",
+      "identity": [
+        "store",
+        "elasticsearch",
+        "fastify-app-rate-limit"
+      ],
+      "origin": "observed",
+      "name": "Elasticsearch: fastify-app-rate-limit",
+      "technology": "elasticsearch",
+      "logical_name": "fastify-app-rate-limit",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
           "path": "plugins/elasticsearch.js",
           "start_line": 125,
           "end_line": 125,
@@ -577,6 +645,20 @@
           "end_line": 127,
           "detector": "js@0.5",
           "content_hash": "sha256:18433f1961a05d487dcb2566431330d747c348c99f2bc6be9d431b2393e3baac"
+        },
+        {
+          "path": "plugins/rate-limit.js",
+          "start_line": 35,
+          "end_line": 35,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2f44864da64193392e9e0abefe62717e0f4cc324b7e0bdb8422cbd7945494ac8"
+        },
+        {
+          "path": "plugins/rate-limit.js",
+          "start_line": 55,
+          "end_line": 55,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2f44864da64193392e9e0abefe62717e0f4cc324b7e0bdb8422cbd7945494ac8"
         }
       ]
     }
@@ -603,6 +685,7 @@
         "proc:afz35ysb66",
         "proc:azaxwoxsua",
         "proc:e4xzfnoqzm",
+        "proc:jfprx272l4",
         "proc:leincme55b",
         "proc:nnntrh7aai",
         "proc:nrvww5wywg",
@@ -618,7 +701,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
@@ -787,39 +870,69 @@
       ]
     },
     {
-      "id": "flow:c2zwsopvww",
+      "id": "flow:6ax7idq35d",
       "identity": [
         "flow",
-        "store:i7jsjm575z",
-        "proc:azaxwoxsua",
+        "proc:555xhhzgo2",
+        "store:bg4gqs54zs",
         "https"
       ],
       "origin": "observed",
-      "source": "store:i7jsjm575z",
-      "target": "proc:azaxwoxsua",
+      "source": "proc:555xhhzgo2",
+      "target": "store:bg4gqs54zs",
       "protocol": "https",
       "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
-      "purpose": "exists",
+      "purpose": "delete",
       "crosses_boundary": [
         "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
         {
-          "path": "plugins/elasticsearch.js",
-          "start_line": 94,
-          "end_line": 94,
+          "path": "routes/admin.js",
+          "start_line": 218,
+          "end_line": 218,
           "detector": "js@0.5",
-          "content_hash": "sha256:31ff294518d4718b4f99422f965d345536a0c4b9ff64009d0cbc202e48870828"
+          "content_hash": "sha256:78ba0bb4a6cf892990571a7618d0e9e16e98be7bd0176cc0c4d2ee63b865ab0c"
+        }
+      ]
+    },
+    {
+      "id": "flow:dli742rmpn",
+      "identity": [
+        "flow",
+        "proc:jfprx272l4",
+        "store:edi6t4nc2i",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:jfprx272l4",
+      "target": "store:edi6t4nc2i",
+      "protocol": "https",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "update",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "plugins/rate-limit.js",
+          "start_line": 35,
+          "end_line": 35,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2f44864da64193392e9e0abefe62717e0f4cc324b7e0bdb8422cbd7945494ac8"
         },
         {
-          "path": "plugins/elasticsearch.js",
-          "start_line": 125,
-          "end_line": 125,
+          "path": "plugins/rate-limit.js",
+          "start_line": 55,
+          "end_line": 55,
           "detector": "js@0.5",
-          "content_hash": "sha256:a6a52f55cceaf11b406a67732f8a115fd8cd979f33ae724f2c866861e34ab74e"
+          "content_hash": "sha256:2f44864da64193392e9e0abefe62717e0f4cc324b7e0bdb8422cbd7945494ac8"
         }
       ]
     },
@@ -884,7 +997,8 @@
         "bnd:rfirrtwvda"
       ],
       "controls": [
-        "ctl:nni7uvoxvh"
+        "ctl:nni7uvoxvh",
+        "ctl:xjzcmiivmu"
       ],
       "evidence": [
         {
@@ -897,32 +1011,151 @@
       ]
     },
     {
-      "id": "flow:lgsednj3vu",
+      "id": "flow:ipfcbo2xjr",
       "identity": [
         "flow",
-        "proc:vi3hks5oxt",
-        "ext:miziwfdicw",
-        "unknown"
+        "proc:e4xzfnoqzm",
+        "store:bg4gqs54zs",
+        "https"
       ],
       "origin": "observed",
-      "source": "proc:vi3hks5oxt",
-      "target": "ext:miziwfdicw",
-      "protocol": "unknown",
-      "direction": "request_response",
+      "source": "proc:e4xzfnoqzm",
+      "target": "store:bg4gqs54zs",
+      "protocol": "https",
+      "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
-      "purpose": "request",
+      "purpose": "update",
       "crosses_boundary": [
         "bnd:rfirrtwvda"
       ],
       "controls": [],
       "evidence": [
         {
-          "path": "plugins/authorization.js",
-          "start_line": 121,
-          "end_line": 121,
+          "path": "routes/admin.js",
+          "start_line": 183,
+          "end_line": 183,
           "detector": "js@0.5",
-          "content_hash": "sha256:db8e3bc6819b710cdfc6ef1048f9cfe55e35562f7f40c55eb5c5e72e94b1a2af"
+          "content_hash": "sha256:d8cf5b8f794aaa2d555e5809c6728187d3c95f97e6a7e60bd79a44bc2af4397d"
+        }
+      ]
+    },
+    {
+      "id": "flow:jgldqenr3u",
+      "identity": [
+        "flow",
+        "proc:azaxwoxsua",
+        "store:bg4gqs54zs",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:azaxwoxsua",
+      "target": "store:bg4gqs54zs",
+      "protocol": "https",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "create",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "plugins/elasticsearch.js",
+          "start_line": 96,
+          "end_line": 96,
+          "detector": "js@0.5",
+          "content_hash": "sha256:18433f1961a05d487dcb2566431330d747c348c99f2bc6be9d431b2393e3baac"
+        }
+      ]
+    },
+    {
+      "id": "flow:kzt6fsi3tu",
+      "identity": [
+        "flow",
+        "store:bg4gqs54zs",
+        "proc:sxziwyooh4",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "store:bg4gqs54zs",
+      "target": "proc:sxziwyooh4",
+      "protocol": "https",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "search",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "routes/redirect/index.js",
+          "start_line": 56,
+          "end_line": 56,
+          "detector": "js@0.5",
+          "content_hash": "sha256:57e30959698b1d256eb084eedc14260bbf782058d6f68e7a111ebb0706b4c544"
+        }
+      ]
+    },
+    {
+      "id": "flow:mxhv57rfog",
+      "identity": [
+        "flow",
+        "proc:azaxwoxsua",
+        "store:edi6t4nc2i",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:azaxwoxsua",
+      "target": "store:edi6t4nc2i",
+      "protocol": "https",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "create",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "plugins/elasticsearch.js",
+          "start_line": 127,
+          "end_line": 127,
+          "detector": "js@0.5",
+          "content_hash": "sha256:18433f1961a05d487dcb2566431330d747c348c99f2bc6be9d431b2393e3baac"
+        }
+      ]
+    },
+    {
+      "id": "flow:ou365mn36g",
+      "identity": [
+        "flow",
+        "proc:7v3pa26vmr",
+        "proc:vi3hks5oxt",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:7v3pa26vmr",
+      "target": "proc:vi3hks5oxt",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls isUserAllowed",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "plugins/authorization.js",
+          "start_line": 120,
+          "end_line": 120,
+          "detector": "synth@0.7.0",
+          "content_hash": "sha256:edf6a6b5431ae40f7ae78a6576a978b51bd0330107ad5f2164fa8d76b87fb360",
+          "symbol": "plugins/authorization.js::isUserAllowed"
         }
       ]
     },
@@ -968,21 +1201,21 @@
       ]
     },
     {
-      "id": "flow:rbfuiawj3o",
+      "id": "flow:rgh6h2pmct",
       "identity": [
         "flow",
+        "store:edi6t4nc2i",
         "proc:azaxwoxsua",
-        "store:i7jsjm575z",
         "https"
       ],
       "origin": "observed",
-      "source": "proc:azaxwoxsua",
-      "target": "store:i7jsjm575z",
+      "source": "store:edi6t4nc2i",
+      "target": "proc:azaxwoxsua",
       "protocol": "https",
       "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
-      "purpose": "create",
+      "purpose": "exists",
       "crosses_boundary": [
         "bnd:rfirrtwvda"
       ],
@@ -990,17 +1223,10 @@
       "evidence": [
         {
           "path": "plugins/elasticsearch.js",
-          "start_line": 96,
-          "end_line": 96,
+          "start_line": 125,
+          "end_line": 125,
           "detector": "js@0.5",
-          "content_hash": "sha256:18433f1961a05d487dcb2566431330d747c348c99f2bc6be9d431b2393e3baac"
-        },
-        {
-          "path": "plugins/elasticsearch.js",
-          "start_line": 127,
-          "end_line": 127,
-          "detector": "js@0.5",
-          "content_hash": "sha256:18433f1961a05d487dcb2566431330d747c348c99f2bc6be9d431b2393e3baac"
+          "content_hash": "sha256:a6a52f55cceaf11b406a67732f8a115fd8cd979f33ae724f2c866861e34ab74e"
         }
       ]
     },
@@ -1046,6 +1272,66 @@
       ]
     },
     {
+      "id": "flow:tc37lcften",
+      "identity": [
+        "flow",
+        "proc:vi3hks5oxt",
+        "ext:cko2m74tnx",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:vi3hks5oxt",
+      "target": "ext:cko2m74tnx",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "tls",
+      "purpose": "request",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "plugins/authorization.js",
+          "start_line": 121,
+          "end_line": 121,
+          "detector": "js@0.5",
+          "content_hash": "sha256:db8e3bc6819b710cdfc6ef1048f9cfe55e35562f7f40c55eb5c5e72e94b1a2af"
+        }
+      ]
+    },
+    {
+      "id": "flow:twi2wkz6uj",
+      "identity": [
+        "flow",
+        "store:bg4gqs54zs",
+        "proc:azaxwoxsua",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "store:bg4gqs54zs",
+      "target": "proc:azaxwoxsua",
+      "protocol": "https",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "exists",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "plugins/elasticsearch.js",
+          "start_line": 94,
+          "end_line": 94,
+          "detector": "js@0.5",
+          "content_hash": "sha256:31ff294518d4718b4f99422f965d345536a0c4b9ff64009d0cbc202e48870828"
+        }
+      ]
+    },
+    {
       "id": "flow:ugbh5ae6sa",
       "identity": [
         "flow",
@@ -1065,7 +1351,8 @@
         "bnd:rfirrtwvda"
       ],
       "controls": [
-        "ctl:nni7uvoxvh"
+        "ctl:nni7uvoxvh",
+        "ctl:xjzcmiivmu"
       ],
       "evidence": [
         {
@@ -1074,6 +1361,66 @@
           "end_line": 70,
           "detector": "js@0.5",
           "content_hash": "sha256:7897207de63765d27e537302d531310a767298d4768849f7fe42670fc74a6ae8"
+        }
+      ]
+    },
+    {
+      "id": "flow:vtqchsf3eb",
+      "identity": [
+        "flow",
+        "store:bg4gqs54zs",
+        "proc:y5fk2sp34e",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "store:bg4gqs54zs",
+      "target": "proc:y5fk2sp34e",
+      "protocol": "https",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "search",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "routes/admin.js",
+          "start_line": 265,
+          "end_line": 265,
+          "detector": "js@0.5",
+          "content_hash": "sha256:57e30959698b1d256eb084eedc14260bbf782058d6f68e7a111ebb0706b4c544"
+        }
+      ]
+    },
+    {
+      "id": "flow:xeosltfllk",
+      "identity": [
+        "flow",
+        "proc:nnntrh7aai",
+        "store:bg4gqs54zs",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:nnntrh7aai",
+      "target": "store:bg4gqs54zs",
+      "protocol": "https",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "create",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "routes/admin.js",
+          "start_line": 119,
+          "end_line": 119,
+          "detector": "js@0.5",
+          "content_hash": "sha256:c0d2d02efb8631391fdbb5c28cfc5f8730332eacebdc43896db3b7cf37ec3ac4"
         }
       ]
     }
@@ -1100,9 +1447,13 @@
         "ctl:bjaejcahvl"
       ],
       "call_chain": [
-        "proc:e4xzfnoqzm"
+        "proc:e4xzfnoqzm",
+        "proc:vi3hks5oxt"
       ],
-      "reaches": [],
+      "reaches": [
+        "ext:cko2m74tnx",
+        "store:bg4gqs54zs"
+      ],
       "evidence": [
         {
           "path": "routes/admin.js",
@@ -1129,12 +1480,16 @@
       "path": "/_app",
       "exposure": "unknown",
       "controls": [
-        "ctl:nni7uvoxvh"
+        "ctl:nni7uvoxvh",
+        "ctl:xjzcmiivmu"
       ],
       "call_chain": [
-        "proc:4zkwotwws5"
+        "proc:4zkwotwws5",
+        "proc:jfprx272l4"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:edi6t4nc2i"
+      ],
       "evidence": [
         {
           "path": "routes/frontend.js",
@@ -1164,9 +1519,13 @@
         "ctl:nni7uvoxvh"
       ],
       "call_chain": [
-        "proc:sxziwyooh4"
+        "proc:sxziwyooh4",
+        "proc:jfprx272l4"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:bg4gqs54zs",
+        "store:edi6t4nc2i"
+      ],
       "evidence": [
         {
           "path": "routes/redirect/index.js",
@@ -1198,9 +1557,13 @@
         "ctl:bjaejcahvl"
       ],
       "call_chain": [
-        "proc:nnntrh7aai"
+        "proc:nnntrh7aai",
+        "proc:vi3hks5oxt"
       ],
-      "reaches": [],
+      "reaches": [
+        "ext:cko2m74tnx",
+        "store:bg4gqs54zs"
+      ],
       "evidence": [
         {
           "path": "routes/admin.js",
@@ -1227,12 +1590,18 @@
       "path": "/_app/login/github/callback",
       "exposure": "unknown",
       "controls": [
-        "ctl:nni7uvoxvh"
+        "ctl:nni7uvoxvh",
+        "ctl:xjzcmiivmu"
       ],
       "call_chain": [
-        "proc:7v3pa26vmr"
+        "proc:7v3pa26vmr",
+        "proc:vi3hks5oxt",
+        "proc:jfprx272l4"
       ],
-      "reaches": [],
+      "reaches": [
+        "ext:cko2m74tnx",
+        "store:edi6t4nc2i"
+      ],
       "evidence": [
         {
           "path": "routes/frontend.js",
@@ -1262,9 +1631,12 @@
         "ctl:nni7uvoxvh"
       ],
       "call_chain": [
-        "proc:5v5asg7wp3"
+        "proc:5v5asg7wp3",
+        "proc:jfprx272l4"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:edi6t4nc2i"
+      ],
       "evidence": [
         {
           "path": "routes/status.js",
@@ -1297,9 +1669,13 @@
         "ctl:bjaejcahvl"
       ],
       "call_chain": [
-        "proc:555xhhzgo2"
+        "proc:555xhhzgo2",
+        "proc:vi3hks5oxt"
       ],
-      "reaches": [],
+      "reaches": [
+        "ext:cko2m74tnx",
+        "store:bg4gqs54zs"
+      ],
       "evidence": [
         {
           "path": "routes/admin.js",
@@ -1330,9 +1706,14 @@
         "ctl:ldjcqcuiur"
       ],
       "call_chain": [
-        "proc:leincme55b"
+        "proc:leincme55b",
+        "proc:vi3hks5oxt",
+        "proc:jfprx272l4"
       ],
-      "reaches": [],
+      "reaches": [
+        "ext:cko2m74tnx",
+        "store:edi6t4nc2i"
+      ],
       "evidence": [
         {
           "path": "routes/admin.js",
@@ -1364,9 +1745,13 @@
         "ctl:bjaejcahvl"
       ],
       "call_chain": [
-        "proc:y5fk2sp34e"
+        "proc:y5fk2sp34e",
+        "proc:vi3hks5oxt"
       ],
-      "reaches": [],
+      "reaches": [
+        "ext:cko2m74tnx",
+        "store:bg4gqs54zs"
+      ],
       "evidence": [
         {
           "path": "routes/admin.js",
@@ -1487,6 +1872,32 @@
           "end_line": 54,
           "detector": "js@0.5",
           "content_hash": "sha256:d46d717151a39e40088113de1e5414249aa80aeaba43264391c23b7281ea4f7f"
+        }
+      ]
+    },
+    {
+      "id": "ctl:xjzcmiivmu",
+      "identity": [
+        "control",
+        "security_headers",
+        "routes/frontend.js",
+        "@fastify/helmet"
+      ],
+      "origin": "observed",
+      "kind": "security_headers",
+      "name": "@fastify/helmet",
+      "scope": "router",
+      "applies_to": [
+        "ep:bejbjhiotj",
+        "ep:labsj3iteq"
+      ],
+      "evidence": [
+        {
+          "path": "routes/frontend.js",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8a1d3987a3c1c8c8039654e563e24e84c77e526c7e2eaca695b1a476b3d44719"
         }
       ]
     }
@@ -1801,7 +2212,7 @@
       "name": "Compromised external service",
       "access": "third_party",
       "entry": [
-        "ext:miziwfdicw"
+        "ext:cko2m74tnx"
       ],
       "passes_controls": [],
       "goals": [
@@ -1898,7 +2309,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 0 secret(s) and processes 0 data asset(s)",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 2 data store(s), holds 0 secret(s) and processes 0 data asset(s)",
       "name": "Insider with access to repository: fastify-example",
       "access": "insider",
       "location": "bnd:rfirrtwvda",
@@ -1909,6 +2320,7 @@
         "proc:7v3pa26vmr",
         "proc:azaxwoxsua",
         "proc:e4xzfnoqzm",
+        "proc:jfprx272l4",
         "proc:leincme55b",
         "proc:nnntrh7aai",
         "proc:sxziwyooh4",
@@ -1935,7 +2347,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ],
@@ -2001,27 +2413,27 @@
       "detail": "router 'fastify' in routes/status.js is not mounted from a detected application object; its routes are shown without a mount prefix"
     },
     {
-      "kind": "unresolved",
-      "path": "plugins/authorization.js",
-      "line": 121,
-      "detail": "the target of an outbound call is built from a variable; the host is not resolvable statically"
-    },
-    {
       "kind": "unknown_attribute",
       "path": "routes/admin.js",
       "detail": "Question: is TLS terminated in front of the HTTP listener of fastify-example? Inbound flows are marked encryption=unknown until answered."
     },
     {
       "kind": "unknown_attribute",
-      "path": "plugins/elasticsearch.js",
-      "line": 94,
-      "detail": "Question: what is the authentication and encryption of the link to Elasticsearch?"
+      "path": "routes/admin.js",
+      "line": 218,
+      "detail": "Question: what is the authentication and encryption of the link to Elasticsearch: fastify-app-shortened-url?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "plugins/rate-limit.js",
+      "line": 35,
+      "detail": "Question: what is the authentication and encryption of the link to Elasticsearch: fastify-app-rate-limit?"
     },
     {
       "kind": "unknown_attribute",
       "path": "plugins/authorization.js",
       "line": 121,
-      "detail": "Question: what is the authentication and encryption of the link to Unresolved HTTP target?"
+      "detail": "Question: what is the authentication of the link to api.github.com?"
     }
   ]
 }

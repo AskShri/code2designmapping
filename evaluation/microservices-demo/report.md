@@ -1,6 +1,6 @@
 # code2design report: microservices-demo
 
-Commit `c7cb6d5bfd6e`, code2design 0.6.0, IR 0.3.
+Commit `c7cb6d5bfd6e`, code2design 0.7.0, IR 0.3.
 
 ## Threat model status
 
@@ -9,8 +9,8 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | Step | Done by the tool | Left to the team |
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
-| 2. Data gathering | 22 source files, 41 deployment descriptors and 10 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 60 processes, 2 data stores, 9 external entities, 15 trust boundaries, 67 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 2. Data gathering | 23 source files, 41 deployment descriptors and 10 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 62 processes, 3 data stores, 9 external entities, 15 trust boundaries, 71 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 7 threat-agent groups, 1 assets, 22 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 0 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -24,11 +24,11 @@ What the model was built from. The logical view comes from source code; the depl
 
 | Input | Files | Examples |
 |---|---|---|
-| Source code (logical view) | 22 | src/adservice/src/main/java/hipstershop/AdService.java, src/adservice/src/main/java/hipstershop/AdServiceClient.java, src/cartservice/src/Program.cs, src/cartservice/src/Startup.cs ... |
+| Source code (logical view) | 23 | src/adservice/src/main/java/hipstershop/AdService.java, src/adservice/src/main/java/hipstershop/AdServiceClient.java, src/cartservice/src/Program.cs, src/cartservice/src/Startup.cs ... |
 | Deployment descriptors (deployment view) | 41 | .github/release-cluster/frontend-service.yaml, kubernetes-manifests/adservice.yaml, kubernetes-manifests/cartservice.yaml, kubernetes-manifests/checkoutservice.yaml ... |
 | Dependency manifests | 10 | src/checkoutservice/go.mod, src/currencyservice/package.json, src/emailservice/requirements.txt, src/frontend/go.mod ... |
 | Overrides (human decisions) | 0 | - |
-| Source files read, nothing recognized | 19 | kustomize/components/shopping-assistant/scripts/generate_sql_from_products.py, src/cartservice/src/cartstore/AlloyDBCartStore.cs, src/cartservice/src/cartstore/ICartStore.cs, src/cartservice/src/services/CartService.cs ... |
+| Source files read, nothing recognized | 18 | kustomize/components/shopping-assistant/scripts/generate_sql_from_products.py, src/cartservice/src/cartstore/ICartStore.cs, src/cartservice/src/services/CartService.cs, src/cartservice/src/services/HealthCheckService.cs ... |
 
 ## Coverage
 
@@ -41,26 +41,26 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 13 |
 | (test files, not modelled) | 18 |
 
-Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.6.0
+Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.7.0
 
-Facts: app 5, boundary_hint 52, call_edge 1, config_value 1, declared_link 18, dependencies 10, entry_point 33, listener 11, module 6, outbound_call 44, router 3, schema 2, service_host 39, store_access 17, weakness 8
+Facts: app 5, boundary_hint 52, call_edge 1, config_value 1, declared_link 18, dependencies 10, entry_point 33, listener 11, module 6, outbound_call 44, router 3, schema 2, service_host 39, store_access 23, weakness 8
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 60 |
+| processes | 62 |
 | entities | 9 |
-| stores | 2 |
+| stores | 3 |
 | boundaries | 15 |
-| flows | 67 |
+| flows | 71 |
 | entry_points | 33 |
 | controls | 0 |
 | weaknesses | 19 |
 | schemas | 1 |
 | assets | 1 |
 | threat_agents | 17 |
-| gaps | 12 |
+| gaps | 13 |
 
 ## Attack surface
 
@@ -226,7 +226,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | grpc Health (infrastructure) | internal | none | - |
 | grpc PaymentService | internal | none | - |
 | grpc Health (infrastructure) | internal | none | - |
-| grpc CartService | internal | none | Redis |
+| grpc CartService | internal | none | Postgres, SQL database: CartItems, Redis |
 | POST /cart/checkout | public | none | - |
 | grpc CheckoutService | internal | none | - |
 | GET /logout | public | none | - |
@@ -282,6 +282,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | Store | Technology | Data classes | Encryption at rest | Boundary |
 |---|---|---|---|---|
 | Postgres | postgres | - | unknown | - |
+| SQL database: CartItems | sql | - | unknown | - |
 | Redis | redis | - | unknown | container: redis-cart |
 
 ## Diagrams
@@ -366,11 +367,11 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 - **info** `unknown-link-attributes` shoppingassistantservice -> Google Cloud APIs: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` productcatalogservice -> Google Cloud Profiler: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` client -> Unresolved grpc target: authentication=unknown, encryption=none
+- **info** `unknown-link-attributes` SQL database: CartItems -> SpannerCartStore: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` checkoutservice -> Google Cloud Profiler: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` Postgres -> shoppingassistantservice: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Redis -> RedisCartStore: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` rpc -> gRPC CartService handler: authentication=unknown, encryption=none
-- ... 17 more
+- ... 21 more
 
 ## Inferred elements (dashed in diagrams)
 
@@ -398,7 +399,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 - Insider with access to repository: microservices-demo (confidence 0.5): one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic
 - Insider with access to container: emailservice (confidence 0.5): one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic
 - Insider with access to container: productcatalogservice (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 0 secret(s) and processes 0 data asset(s)
-- Insider with access to container: cartservice (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 1 secret(s) and processes 0 data asset(s)
+- Insider with access to container: cartservice (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 3 data store(s), holds 1 secret(s) and processes 0 data asset(s)
 - Workload inside the deployment calling gRPC client endpoints (confidence 0.7): these entry points are not published outside the deployment; a caller must already be inside it
 - Insider with access to container: frontend (confidence 0.5): one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic
 - Insider with access to container: paymentservice (confidence 0.5): one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic
@@ -416,5 +417,6 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 - `unknown_attribute` src/shoppingassistantservice/shoppingassistantservice.py:91: Question: what is the authentication and encryption of the link to Postgres?
 - `unknown_attribute` src/cartservice/src/cartstore/RedisCartStore.cs:60: Question: what is the authentication and encryption of the link to Redis?
 - `unknown_attribute` src/shoppingassistantservice/shoppingassistantservice.py:35: Question: what is the authentication of the link to Google Cloud APIs?
+- `unknown_attribute` src/cartservice/src/cartstore/SpannerCartStore.cs:64: Question: what is the authentication and encryption of the link to SQL database: CartItems?
 - `unknown_attribute` src/frontend/packaging_info.go:54: Question: what is the authentication and encryption of the link to Service at $PACKAGING_SERVICE_URL?
 - `unknown_attribute` src/shoppingassistantservice/shoppingassistantservice.py:82: Question: what is the authentication of the link to Google Gemini API?

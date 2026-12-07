@@ -3,11 +3,12 @@ flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_rfirrtwvda["repository: fastify-example"]
     proc_6fjnrtdb25(["routes · A1 Priv. function"])
-    proc_afz35ysb66(["plugins (+2)"])
+    proc_afz35ysb66(["plugins (+3)"])
   end
-  ext_miziwfdicw["Unresolved HTTP target"]
+  ext_cko2m74tnx["api.github.com"]
   ext_sga4qktkap["HTTP client"]
-  store_i7jsjm575z[("Elasticsearch")]
+  store_bg4gqs54zs[("Elasticsearch: fastify-app-shortened-url")]
+  store_edi6t4nc2i[("Elasticsearch: fastify-app-rate-limit")]
   agent_T1>"T1 Compromised external service - third party dependency"]
   style agent_T1 stroke-dasharray: 5 5
   agent_T2>"T2 Insider with access to container: cloud-run - authorized internal"]
@@ -21,10 +22,15 @@ flowchart LR
   controls_key["Blocking controls: C2 authorize (authz, 5 entry points)"]
   style controls_key fill:none,stroke-dasharray: 3 3
   ext_sga4qktkap -->|"⟨C2 authz⟩ ⟨TLS? auth:none⟩ http<br/>http: request fields (onAddRedirect)<br/>http: request fields (onDeleteRedirect)<br/>..."| proc_6fjnrtdb25
-  proc_afz35ysb66 -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
-  proc_afz35ysb66 -->|"⟨TLS? auth:?⟩ https"| store_i7jsjm575z
-  store_i7jsjm575z -->|"⟨TLS? auth:?⟩ https"| proc_afz35ysb66
-  agent_T1 -.->|"starts here"| ext_miziwfdicw
+  proc_6fjnrtdb25 -->|"call"| proc_afz35ysb66
+  proc_6fjnrtdb25 -->|"⟨TLS? auth:?⟩ https"| store_bg4gqs54zs
+  proc_afz35ysb66 -->|"⟨TLS auth:?⟩ https"| ext_cko2m74tnx
+  proc_afz35ysb66 -->|"⟨TLS? auth:?⟩ https"| store_bg4gqs54zs
+  proc_afz35ysb66 -->|"⟨TLS? auth:?⟩ https"| store_edi6t4nc2i
+  store_bg4gqs54zs -->|"⟨TLS? auth:?⟩ https"| proc_6fjnrtdb25
+  store_bg4gqs54zs -->|"⟨TLS? auth:?⟩ https"| proc_afz35ysb66
+  store_edi6t4nc2i -->|"⟨TLS? auth:?⟩ https"| proc_afz35ysb66
+  agent_T1 -.->|"starts here"| ext_cko2m74tnx
   agent_T3 -.->|"starts here"| ext_sga4qktkap
   agent_T4 -.->|"starts here"| proc_6fjnrtdb25
   agent_T4 -.->|"starts here"| proc_afz35ysb66

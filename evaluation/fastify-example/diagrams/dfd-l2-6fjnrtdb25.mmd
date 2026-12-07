@@ -5,6 +5,7 @@ flowchart LR
     proc_4zkwotwws5(["GET /_app handler"])
     proc_555xhhzgo2(["DELETE /_app/redirect handler"])
     proc_7v3pa26vmr(["GET /_app/login/github/callback handler"])
+    proc_afz35ysb66(["plugins (+3)"])
     proc_e4xzfnoqzm(["POST /_app/redirect handler"])
     proc_leincme55b(["GET /_app/refresh handler"])
     proc_nnntrh7aai(["PUT /_app/redirect handler"])
@@ -12,6 +13,7 @@ flowchart LR
     proc_y5fk2sp34e(["GET /_app/redirects handler"])
   end
   ext_sga4qktkap["HTTP client"]
+  store_bg4gqs54zs[("Elasticsearch: fastify-app-shortened-url")]
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_4zkwotwws5
   ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: request fields (onDeleteRedirect)"| proc_555xhhzgo2
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_7v3pa26vmr
@@ -20,11 +22,19 @@ flowchart LR
   ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: request fields (onAddRedirect)"| proc_nnntrh7aai
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_sxziwyooh4
   ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: request fields (onGetRedirects)"| proc_y5fk2sp34e
+  proc_555xhhzgo2 -->|"⟨TLS? auth:?⟩ https"| store_bg4gqs54zs
+  proc_7v3pa26vmr -->|"call"| proc_afz35ysb66
+  proc_e4xzfnoqzm -->|"⟨TLS? auth:?⟩ https"| store_bg4gqs54zs
+  proc_nnntrh7aai -->|"⟨TLS? auth:?⟩ https"| store_bg4gqs54zs
+  store_bg4gqs54zs -->|"⟨TLS? auth:?⟩ https"| proc_sxziwyooh4
+  store_bg4gqs54zs -->|"⟨TLS? auth:?⟩ https"| proc_y5fk2sp34e
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])
+    lg_s[("Data store")]
     lg_b["dashed box: trust boundary"]
     lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
   end
   style legend stroke-dasharray: 8 4,fill:none

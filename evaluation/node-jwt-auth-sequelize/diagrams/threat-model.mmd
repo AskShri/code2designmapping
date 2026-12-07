@@ -7,6 +7,7 @@ flowchart LR
     proc_vytucns77r(["routes · A1 Priv. function"])
   end
   ext_sga4qktkap["HTTP client"]
+  store_gjcyihjzh7[("MySQL: user_roles · A2 PII, A3 Credential")]
   store_mftq653qte[("MySQL: users · A2 PII, A3 Credential")]
   store_sdxeu7f3xi[("MySQL: roles")]
   agent_T1>"T1 Anonymous HTTP caller - unauthorized external"]
@@ -20,16 +21,20 @@ flowchart LR
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_qfrmhnntgt
   ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨C2 authn⟩ ⟨C3 authz⟩ ⟨TLS? auth:none⟩ http<br/>http: request fields (signin) (credential,pii)<br/>http: request fields (signup) (credential,pii)"| proc_vytucns77r
   proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_sdxeu7f3xi
+  proc_vytucns77r -->|"⟨TLS? auth:?⟩ sql: from request fields (signup) (credential,pii)"| store_gjcyihjzh7
   proc_vytucns77r -->|"⟨TLS? auth:?⟩ sql: from request fields (signup) (credential,pii)"| store_mftq653qte
+  store_gjcyihjzh7 -->|"⟨TLS? auth:?⟩ sql: MySQL: user_roles record (credential,pii)"| proc_m5jg5rfb37
+  store_gjcyihjzh7 -->|"⟨TLS? auth:?⟩ sql: MySQL: user_roles record (credential,pii)"| proc_vytucns77r
   store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (credential,pii)"| proc_m5jg5rfb37
   store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (credential,pii)"| proc_vytucns77r
+  store_sdxeu7f3xi -->|"⟨TLS? auth:?⟩ sql"| proc_m5jg5rfb37
   store_sdxeu7f3xi -->|"⟨TLS? auth:?⟩ sql"| proc_vytucns77r
   agent_T1 -.->|"missing control: A2,A3"| ext_sga4qktkap
   agent_T2 -.->|"missing control: A2,A3"| proc_m5jg5rfb37
   agent_T2 -.->|"missing control: A2,A3"| proc_qfrmhnntgt
   agent_T2 -.->|"missing control: A2,A3"| proc_vytucns77r
   agent_T3 -.->|"missing control: A2,A3"| ext_sga4qktkap
-  linkStyle 7,8,9,10,11 stroke-width:4px
+  linkStyle 11,12,13,14,15 stroke-width:4px
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]

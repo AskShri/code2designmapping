@@ -3,7 +3,12 @@ sequenceDiagram
   autonumber
   actor ext_sga4qktkap as HTTP client
   participant ctl_nni7uvoxvh as @fastify/cors
+  participant ctl_xjzcmiivmu as @fastify/helmet
   participant proc_4zkwotwws5 as GET /_app handler
+  participant proc_jfprx272l4 as rate-limit
+  participant store_edi6t4nc2i as Elasticsearch - fastify-app-rate-limit
   ext_sga4qktkap->>ctl_nni7uvoxvh: GET /_app (cors)
-  ctl_nni7uvoxvh->>proc_4zkwotwws5: dispatch
+  ctl_nni7uvoxvh->>ctl_xjzcmiivmu: GET /_app (security_headers)
+  ctl_xjzcmiivmu->>proc_4zkwotwws5: dispatch
+  proc_jfprx272l4->>store_edi6t4nc2i: https
   proc_4zkwotwws5-->>ext_sga4qktkap: response

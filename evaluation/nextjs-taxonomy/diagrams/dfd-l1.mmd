@@ -2,9 +2,10 @@
 flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_rfirrtwvda["repository: nextjs-taxonomy"]
-    proc_33f65vqjlw(["pages (+1)"])
+    proc_33f65vqjlw(["pages (+2)"])
     proc_3ab3jshrt4(["webhooks (+1)"])
     proc_3m2w7akizr(["(editor) (+1)"])
+    proc_7y5gptsaxc(["auth (+1)"])
     proc_cpwro3ihbs(["(marketing) (+1)"])
     proc_frnbs3cj5l(["og (+2)"])
     proc_o5a5ylsx7y(["posts (+5)"])
@@ -14,19 +15,31 @@ flowchart LR
   end
   ext_52judy3jgp["Postmark API"]
   ext_cko2m74tnx["api.github.com"]
+  ext_ghfgitmo72["Github identity provider"]
   ext_miziwfdicw["Unresolved HTTP target"]
   ext_sga4qktkap["HTTP client"]
   ext_slqdx4hifp["Stripe API"]
-  store_mftq653qte[("MySQL: User")]
-  store_r5iv6zd6vf[("MySQL: Post")]
+  store_l5phlxvgob[("MySQL: accounts")]
+  store_mftq653qte[("MySQL: users")]
+  store_r5iv6zd6vf[("MySQL: posts")]
+  store_rdgumuwf74[("MySQL: verification_tokens")]
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_33f65vqjlw
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_3ab3jshrt4
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: ogImageSchema"| proc_frnbs3cj5l
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: postCreateSchema<br/>http: routeContextSchema (+1)<br/>..."| proc_o5a5ylsx7y
   ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http<br/>http: routeContextSchema (+2)"| proc_wyaeuvkfrz
+  proc_33f65vqjlw -->|"⟨TLS auth:?⟩ https"| ext_ghfgitmo72
+  proc_33f65vqjlw -->|"⟨TLS? auth:?⟩ sql: MySQL: accounts record (credential)"| store_l5phlxvgob
+  proc_33f65vqjlw -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (financial,pii)"| store_mftq653qte
+  proc_33f65vqjlw -->|"⟨TLS? auth:?⟩ sql: MySQL: verification_tokens record (credential)"| store_rdgumuwf74
   proc_3ab3jshrt4 -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
-  proc_3ab3jshrt4 -->|"⟨TLS? auth:?⟩ sql: MySQL: User record (financial,pii)"| store_mftq653qte
+  proc_3ab3jshrt4 -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (financial,pii)"| store_mftq653qte
   proc_3m2w7akizr -->|"call"| proc_qfrmhnntgt
+  proc_7y5gptsaxc -->|"⟨TLS auth:?⟩ https"| ext_ghfgitmo72
+  proc_7y5gptsaxc -->|"call"| proc_qfrmhnntgt
+  proc_7y5gptsaxc -->|"⟨TLS? auth:?⟩ sql: MySQL: accounts record (credential)"| store_l5phlxvgob
+  proc_7y5gptsaxc -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (financial,pii)"| store_mftq653qte
+  proc_7y5gptsaxc -->|"⟨TLS? auth:?⟩ sql: MySQL: verification_tokens record (credential)"| store_rdgumuwf74
   proc_cpwro3ihbs -->|"⟨TLS auth:?⟩ https"| ext_cko2m74tnx
   proc_frnbs3cj5l -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
   proc_o5a5ylsx7y -->|"call"| proc_qfrmhnntgt
@@ -36,8 +49,8 @@ flowchart LR
   proc_vs2jnehpwb -->|"call"| proc_qfrmhnntgt
   proc_wyaeuvkfrz -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
   proc_wyaeuvkfrz -->|"call"| proc_qfrmhnntgt
-  proc_wyaeuvkfrz -->|"⟨TLS? auth:?⟩ sql: MySQL: User record (financial,pii)"| store_mftq653qte
-  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: User record (financial,pii)"| proc_qfrmhnntgt
+  proc_wyaeuvkfrz -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (financial,pii)"| store_mftq653qte
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (financial,pii)"| proc_qfrmhnntgt
   store_r5iv6zd6vf -->|"⟨TLS? auth:?⟩ sql"| proc_3m2w7akizr
   store_r5iv6zd6vf -->|"⟨TLS? auth:?⟩ sql"| proc_o5a5ylsx7y
   store_r5iv6zd6vf -->|"⟨TLS? auth:?⟩ sql"| proc_vs2jnehpwb

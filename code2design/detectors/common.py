@@ -123,3 +123,22 @@ def effective_table(orm, cls, explicit=None):
     if orm == "sqlmodel":
         return (cls or "").lower()
     return cls
+
+
+def prisma_tables(idx):
+    """schema.prisma: lower-cased model name -> table name (`@@map("users")`, else the model name)."""
+    import os
+    if getattr(idx, "_prisma_tables", None) is None:
+        out = {}
+        for rel in sorted(idx.config_files):
+            if not rel.endswith(".prisma"):
+                continue
+            try:
+                text = open(os.path.join(idx.root, rel), encoding="utf-8", errors="replace").read()
+            except OSError:
+                continue
+            for m in re.finditer(r"^model\s+(\w+)\s*\{([^}]*)\}", text, re.M):
+                mm = re.search(r"@@map\(\s*(?:name\s*:\s*)?\"([^\"]+)\"", m.group(2))
+                out[m.group(1).lower()] = mm.group(1) if mm else m.group(1)
+        idx._prisma_tables = out
+    return idx._prisma_tables

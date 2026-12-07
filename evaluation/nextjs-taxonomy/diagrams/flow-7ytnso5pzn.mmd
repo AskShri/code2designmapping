@@ -4,17 +4,20 @@ sequenceDiagram
   actor ext_sga4qktkap as HTTP client
   participant ctl_nmknergv2s as getServerSession
   participant proc_umcveym2yv as GET /api/users/stripe handler
+  participant proc_25osmt3qui as auth (25os)
   participant proc_mo6ydzyolk as subscription
   participant ext_slqdx4hifp as Stripe API
-  participant store_mftq653qte as MySQL - User
+  participant store_mftq653qte as MySQL - users
   ext_sga4qktkap->>ctl_nmknergv2s: GET /api/users/stripe (authn)
   opt authn fails
     ctl_nmknergv2s-->>ext_sga4qktkap: rejected
   end
   ctl_nmknergv2s->>proc_umcveym2yv: dispatch
-  proc_umcveym2yv->>proc_mo6ydzyolk: call
+  proc_umcveym2yv->>proc_25osmt3qui: call
   proc_umcveym2yv->>ext_slqdx4hifp: https
   ext_slqdx4hifp-->>proc_umcveym2yv: response
+  proc_25osmt3qui->>store_mftq653qte: read
+  store_mftq653qte-->>proc_25osmt3qui: sql - MySQL - users record (financial,pii)
   proc_mo6ydzyolk->>store_mftq653qte: read
-  store_mftq653qte-->>proc_mo6ydzyolk: sql - MySQL - User record (financial,pii)
+  store_mftq653qte-->>proc_mo6ydzyolk: sql - MySQL - users record (financial,pii)
   proc_umcveym2yv-->>ext_sga4qktkap: response

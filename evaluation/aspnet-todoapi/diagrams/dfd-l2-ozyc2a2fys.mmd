@@ -5,6 +5,7 @@ flowchart LR
     proc_5h5be366cu(["GET /todos/{id} handler"])
     proc_5zatnknbqb(["POST /todos handler"])
     proc_73gbgvbfgj(["PUT /todos/{id} handler"])
+    proc_cwpnnhba7n(["ANY / handler"])
     proc_p6p34p6tox(["GET /todos handler"])
     proc_r7ojulxn2k(["DELETE /todos/{id} handler"])
     proc_s6j2zyru2u(["POST /users/token/{provider} handler"])
@@ -17,6 +18,7 @@ flowchart LR
   ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_5h5be366cu
   ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_5zatnknbqb
   ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_73gbgvbfgj
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_cwpnnhba7n
   ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_p6p34p6tox
   ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_r7ojulxn2k
   ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_s6j2zyru2u

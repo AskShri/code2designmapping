@@ -1,6 +1,6 @@
 # code2design report: node-express-boilerplate
 
-Commit `179ae84efec6`, code2design 0.6.0, IR 0.3.
+Commit `179ae84efec6`, code2design 0.7.0, IR 0.3.
 
 ## Threat model status
 
@@ -37,9 +37,9 @@ What the model was built from. The logical view comes from source code; the depl
 | javascript | 49 |
 | (test files, not modelled) | 10 |
 
-Detectors: config@0.5, js@0.5, synth@0.6.0
+Detectors: config@0.5, js@0.5, synth@0.7.0
 
-Facts: app 1, boundary_hint 7, control 25, declared_link 1, dependencies 1, entry_point 15, listener 1, module 1, outbound_call 6, route_hook 7, router 5, router_mount 4, schema 22, store_access 21, weakness 2
+Facts: app 1, auth_strategy 1, boundary_hint 7, control 25, declared_link 1, dependencies 1, entry_point 15, listener 1, module 1, outbound_call 6, route_hook 7, router 5, router_mount 4, schema 22, store_access 21, weakness 2
 
 ## Model
 
@@ -111,7 +111,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | POST /v1/auth/forgot-password | public | morgan.successHandler (conditional), morgan.errorHandler (conditional), helmet, xss, mongoSanitize, cors, authLimiter (conditional), validate | SMTP mail relay, MongoDB: User, MongoDB: Token |
 | POST /v1/auth/login | public | morgan.successHandler (conditional), morgan.errorHandler (conditional), helmet, xss, mongoSanitize, cors, authLimiter (conditional), validate | MongoDB: User, MongoDB: Token |
 | OPTIONS * (infrastructure) | public | morgan.successHandler (conditional), morgan.errorHandler (conditional), helmet, xss, mongoSanitize, cors | - |
-| POST /v1/auth/send-verification-email | public | morgan.successHandler (conditional), morgan.errorHandler (conditional), helmet, xss, mongoSanitize, cors, authLimiter (conditional), auth | SMTP mail relay, MongoDB: Token |
+| POST /v1/auth/send-verification-email | public | morgan.successHandler (conditional), morgan.errorHandler (conditional), helmet, xss, mongoSanitize, cors, authLimiter (conditional), auth | SMTP mail relay, MongoDB: User, MongoDB: Token |
 | POST /v1/auth/register | public | morgan.successHandler (conditional), morgan.errorHandler (conditional), helmet, xss, mongoSanitize, cors, authLimiter (conditional), validate | MongoDB: User, MongoDB: Token |
 | POST /v1/users | public | morgan.successHandler (conditional), morgan.errorHandler (conditional), helmet, xss, mongoSanitize, cors, auth, validate | MongoDB: User |
 | GET /v1/docs (infrastructure) | public | morgan.successHandler (conditional), morgan.errorHandler (conditional), helmet, xss, mongoSanitize, cors | - |

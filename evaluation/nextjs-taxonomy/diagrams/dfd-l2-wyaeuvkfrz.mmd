@@ -8,10 +8,11 @@ flowchart LR
   end
   ext_sga4qktkap["HTTP client"]
   ext_slqdx4hifp["Stripe API"]
-  store_mftq653qte[("MySQL: User")]
+  store_mftq653qte[("MySQL: users")]
   ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http: routeContextSchema (+2)"| proc_3frcd5rrn4
   ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_umcveym2yv
-  proc_3frcd5rrn4 -->|"⟨TLS? auth:?⟩ sql: MySQL: User record (financial,pii)"| store_mftq653qte
+  proc_3frcd5rrn4 -->|"call"| proc_qfrmhnntgt
+  proc_3frcd5rrn4 -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (financial,pii)"| store_mftq653qte
   proc_umcveym2yv -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
   proc_umcveym2yv -->|"call"| proc_qfrmhnntgt
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none

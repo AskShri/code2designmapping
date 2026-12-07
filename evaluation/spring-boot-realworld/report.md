@@ -1,6 +1,6 @@
 # code2design report: spring-boot-realworld
 
-Commit `ee17e31aafe7`, code2design 0.6.0, IR 0.3.
+Commit `ee17e31aafe7`, code2design 0.7.0, IR 0.3.
 
 ## Threat model status
 
@@ -9,9 +9,9 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | Step | Done by the tool | Left to the team |
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
-| 2. Data gathering | 21 source files, 0 deployment descriptors and 0 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 31 processes, 7 data stores, 1 external entities, 1 trust boundaries, 80 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
-| 4. Attack model | 3 threat-agent groups, 1 assets, 19 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
+| 2. Data gathering | 30 source files, 0 deployment descriptors and 0 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 32 processes, 7 data stores, 1 external entities, 1 trust boundaries, 82 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 4. Attack model | 3 threat-agent groups, 1 assets, 20 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 0 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
 ## Scope
@@ -24,11 +24,11 @@ What the model was built from. The logical view comes from source code; the depl
 
 | Input | Files | Examples |
 |---|---|---|
-| Source code (logical view) | 21 | src/main/java/io/spring/RealWorldApplication.java, src/main/java/io/spring/api/ArticleApi.java, src/main/java/io/spring/api/ArticleFavoriteApi.java, src/main/java/io/spring/api/ArticlesApi.java ... |
+| Source code (logical view) | 30 | src/main/java/io/spring/RealWorldApplication.java, src/main/java/io/spring/api/ArticleApi.java, src/main/java/io/spring/api/ArticleFavoriteApi.java, src/main/java/io/spring/api/ArticlesApi.java ... |
 | Deployment descriptors (deployment view) | 0 | - |
 | Dependency manifests | 0 | - |
 | Overrides (human decisions) | 0 | - |
-| Source files read, nothing recognized | 72 | src/main/java/io/spring/JacksonCustomizations.java, src/main/java/io/spring/MyBatisConfig.java, src/main/java/io/spring/Util.java, src/main/java/io/spring/api/exception/CustomizeExceptionHandler.java ... |
+| Source files read, nothing recognized | 63 | src/main/java/io/spring/JacksonCustomizations.java, src/main/java/io/spring/MyBatisConfig.java, src/main/java/io/spring/Util.java, src/main/java/io/spring/api/exception/CustomizeExceptionHandler.java ... |
 
 ## Coverage
 
@@ -37,22 +37,22 @@ What the model was built from. The logical view comes from source code; the depl
 | java | 116 |
 | (test files, not modelled) | 23 |
 
-Detectors: java@0.5, synth@0.6.0
+Detectors: java@0.5, synth@0.7.0
 
-Facts: app 1, config_value 1, control 8, entry_point 19, route_hook 1, router 8, store_access 94, weakness 2
+Facts: app 1, config_value 1, control 8, entry_point 20, route_hook 29, router 9, store_access 94, weakness 2
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 31 |
+| processes | 32 |
 | entities | 1 |
 | stores | 7 |
 | boundaries | 1 |
-| flows | 80 |
-| entry_points | 19 |
+| flows | 82 |
+| entry_points | 20 |
 | controls | 7 |
-| weaknesses | 9 |
+| weaknesses | 10 |
 | schemas | 0 |
 | assets | 1 |
 | threat_agents | 3 |
@@ -62,9 +62,9 @@ Facts: app 1, config_value 1, control 8, entry_point 19, route_hook 1, router 8,
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 19 entry points, 7 without a detected authentication control (0 of them published outside the deployment)
+- **http**: 20 entry points, 8 without a detected authentication control (0 of them published outside the deployment)
 - **exit points carrying sensitive data**: none detected
-- **weaknesses**: 1 high, 1 medium, 7 info (see stride-table.md and findings.sarif)
+- **weaknesses**: 1 high, 1 medium, 8 info (see stride-table.md and findings.sarif)
 
 ### Entry points
 
@@ -72,6 +72,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 |---|---|---|---|
 | POST /articles/{slug}/comments | unknown | Spring Security authenticated(/**), Valid | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_tags, SQLite: users (+1) |
 | POST /articles/{slug}/favorite | unknown | Spring Security authenticated(/**) | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_favorites, SQLite: article_tags (+1) |
+| POST /graphql | unknown | none | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_favorites, SQLite: article_tags (+2) |
 | POST /articles | unknown | Spring Security authenticated(/**), Valid | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_favorites, SQLite: article_tags (+1) |
 | PUT /user | unknown | Spring Security authenticated(/**), Valid | SQLite: users |
 | GET /tags | unknown | none | SQLite: tags, SQLite: users |
@@ -96,6 +97,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 |---|---|---|---|
 | high | CWE-798 | jwt.secret has a literal value in application.properties | src/main/resources/application.properties:9 |
 | medium | CWE-352 | Spring Security CSRF protection disabled | src/main/java/io/spring/api/security/WebSecurityConfig.java:38 |
+| info | CWE-306 | no authentication control detected on POST /graphql | src/main/java/io/spring/graphql/ArticleDatafetcher.java:42 |
 | info | CWE-306 | no authentication control detected on GET /profiles/{username} | src/main/java/io/spring/api/ProfileApi.java:28 |
 | info | CWE-306 | no authentication control detected on GET /tags | src/main/java/io/spring/api/TagsApi.java:17 |
 | info | CWE-306 | no authentication control detected on POST /users/login | src/main/java/io/spring/api/UsersApi.java:47 |
@@ -124,7 +126,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd); 19 of 19 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd); 20 of 20 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
 ## Lint
 
@@ -132,6 +134,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /users handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /articles/{slug}/comments handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /profiles/{username} handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /graphql handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /users/login handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /tags handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /articles handler
@@ -173,7 +176,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 ## Inferred elements (dashed in diagrams)
 
 - repository: spring-boot-realworld (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
-- Anonymous HTTP caller (confidence 0.9): 19 entry points are reachable from outside, 7 of them without a detected authentication control
+- Anonymous HTTP caller (confidence 0.9): 20 entry points are reachable from outside, 8 of them without a detected authentication control
 - Insider with access to repository: spring-boot-realworld (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 7 data store(s), holds 1 secret(s) and processes 0 data asset(s)
 - Authenticated HTTP caller (confidence 0.9): 12 entry points require authentication; a holder of valid credentials is a distinct agent
 

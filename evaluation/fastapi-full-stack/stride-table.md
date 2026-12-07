@@ -8,6 +8,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | SECRET_KEY committed in .env | Weakness (high) | S I E | - | - | fastapi-full-stack | CWE-798 Hard-coded or committed credentials at .env:6 |
 | hard-coded token_type | Weakness (high) | S I E | - | - | backend | CWE-798 Hard-coded or committed credentials at backend/app/models.py:116 |
 | FIRST_SUPERUSER_PASSWORD committed in .env | Weakness (high) | S I E | - | - | fastapi-full-stack | CWE-798 Hard-coded or committed credentials at .env:8 |
+| utils -> SMTP mail relay | Data flow | T I D | credential, pii | container: backend | none | EXIT POINT: sensitive data leaves the system; authentication=unknown, encryption=unknown: question for the team |
 | Postgres: user | Data store | T R I D | credential, pii | in container: db | encryption at rest: unknown | holds sensitive data: confirm encryption at rest, access control and retention |
 | HTTP client -> DELETE /api/v1/users/{user_id} handler | Data flow | T I D | internal | Internet, container: backend | CORSMiddleware, get_current_active_superuser, get_current_user | authentication=credentials, encryption=unknown: question for the team |
 | HTTP client -> DELETE /api/v1/users/me handler | Data flow | T I D | internal | Internet, container: backend | CORSMiddleware, get_current_user | authentication=credentials, encryption=unknown: question for the team |
@@ -25,6 +26,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | Postgres: user -> PATCH /api/v1/users/{user_id} handler | Data flow | T I D | credential, pii | container: backend, container: db | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /api/v1/users handler | Data flow | T I D | pii | Internet, container: backend | CORSMiddleware, get_current_active_superuser | authentication=credentials, encryption=unknown: question for the team |
 | Postgres: item -> GET /api/v1/items handler | Data flow | T I D | - | container: backend, container: db | none | authentication=unknown, encryption=unknown: question for the team |
+| DELETE /api/v1/users/me handler -> Postgres: item | Data flow | T I D | - | container: backend, container: db | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> PUT /api/v1/items/{id} handler | Data flow | T I D | internal | Internet, container: backend | CORSMiddleware, get_current_user | authentication=credentials, encryption=unknown: question for the team |
 | DELETE /api/v1/items/{id} handler -> Postgres: item | Data flow | T I D | - | container: backend, container: db | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /api/v1/utils/health-check handler | Data flow | T I D | - | Internet, container: backend | CORSMiddleware | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
@@ -56,6 +58,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> GET /api/v1/users/me handler | Data flow | T I D | pii | Internet, container: backend | CORSMiddleware, get_current_user | authentication=credentials, encryption=unknown: question for the team |
 | crud -> Postgres: user | Data flow | T I D | credential | container: backend, container: db | none | authentication=unknown, encryption=unknown: question for the team |
 | DELETE /api/v1/users/me handler -> Postgres: user | Data flow | T I D | credential, pii | container: backend, container: db | none | authentication=unknown, encryption=unknown: question for the team |
+| SMTP mail relay | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
 | Sentry | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
 | HTTP client | External entity | S R | - | - | - | inbound caller: verify authentication on every entry point |
 | Postgres: item | Data store | T R I D | - | in container: db | encryption at rest: unknown |  |
@@ -65,6 +68,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | POST /api/v1/utils/test-email handler | Process | S T R I D E | - | - | CORSMiddleware, get_current_active_superuser | entry point |
 | DELETE /api/v1/items/{id} handler | Process | S T R I D E | - | - | CORSMiddleware, get_current_user | entry point |
 | DELETE /api/v1/users/me handler | Process | S T R I D E | - | - | CORSMiddleware, get_current_user | entry point |
+| utils | Process | S T R I D E | - | - | n/a (internal) |  |
 | POST /api/v1/users/signup handler | Process | S T R I D E | - | - | CORSMiddleware | entry point |
 | GET /api/v1/users handler | Process | S T R I D E | - | - | CORSMiddleware, get_current_active_superuser | entry point |
 | POST /api/v1/login/access-token handler | Process | S T R I D E | - | - | CORSMiddleware | entry point |
@@ -95,5 +99,5 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 
 | Data class | Processed by | Stored in | Leaves the system via |
 |---|---|---|---|
-| pii | PATCH /api/v1/users/{user_id} handler, DELETE /api/v1/users/me handler, POST /api/v1/users/signup handler, GET /api/v1/users handler, PATCH /api/v1/users/me handler, POST /api/v1/login/test-token handler, POST /api/v1/users handler, db (+7) | Postgres: user | - |
-| credential | PATCH /api/v1/users/{user_id} handler, DELETE /api/v1/users/me handler, POST /api/v1/users/signup handler, GET /api/v1/users handler, POST /api/v1/login/access-token handler, PATCH /api/v1/users/me/password handler, POST /api/v1/users handler, db (+6) | Postgres: user | - |
+| pii | PATCH /api/v1/users/{user_id} handler, DELETE /api/v1/users/me handler, utils, POST /api/v1/users/signup handler, GET /api/v1/users handler, PATCH /api/v1/users/me handler, POST /api/v1/login/test-token handler, POST /api/v1/users handler (+8) | Postgres: user | SMTP mail relay |
+| credential | PATCH /api/v1/users/{user_id} handler, DELETE /api/v1/users/me handler, utils, POST /api/v1/users/signup handler, GET /api/v1/users handler, POST /api/v1/login/access-token handler, PATCH /api/v1/users/me/password handler, POST /api/v1/users handler (+7) | Postgres: user | SMTP mail relay |

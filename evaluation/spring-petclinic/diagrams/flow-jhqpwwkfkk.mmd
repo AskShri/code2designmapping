@@ -3,8 +3,14 @@ sequenceDiagram
   autonumber
   actor ext_sga4qktkap as HTTP client
   participant proc_pdeklze6rc as GET /vets handler
+  participant store_lefn7gdlav as SQL database - specialties
   participant store_pk2xklcstq as SQL database - vets
+  participant store_4ia7iksk6w as SQL database - vet_specialties
   ext_sga4qktkap->>proc_pdeklze6rc: GET /vets
+  proc_pdeklze6rc->>store_lefn7gdlav: read
+  store_lefn7gdlav-->>proc_pdeklze6rc: sql
   proc_pdeklze6rc->>store_pk2xklcstq: read
   store_pk2xklcstq-->>proc_pdeklze6rc: sql
+  proc_pdeklze6rc->>store_4ia7iksk6w: read
+  store_4ia7iksk6w-->>proc_pdeklze6rc: sql
   proc_pdeklze6rc-->>ext_sga4qktkap: response

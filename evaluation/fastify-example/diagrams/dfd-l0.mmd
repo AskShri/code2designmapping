@@ -4,13 +4,16 @@ flowchart LR
   subgraph bnd_rfirrtwvda["repository: fastify-example"]
     proc_x2wt4ta5i7(["fastify-example (+7)"])
   end
-  ext_miziwfdicw["Unresolved HTTP target"]
+  ext_cko2m74tnx["api.github.com"]
   ext_sga4qktkap["HTTP client"]
-  store_i7jsjm575z[("Elasticsearch")]
+  store_bg4gqs54zs[("Elasticsearch: fastify-app-shortened-url")]
+  store_edi6t4nc2i[("Elasticsearch: fastify-app-rate-limit")]
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (onAddRedirect)<br/>http: request fields (onDeleteRedirect)<br/>..."| proc_x2wt4ta5i7
-  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
-  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ https"| store_i7jsjm575z
-  store_i7jsjm575z -->|"⟨TLS? auth:?⟩ https"| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_cko2m74tnx
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ https"| store_bg4gqs54zs
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ https"| store_edi6t4nc2i
+  store_bg4gqs54zs -->|"⟨TLS? auth:?⟩ https"| proc_x2wt4ta5i7
+  store_edi6t4nc2i -->|"⟨TLS? auth:?⟩ https"| proc_x2wt4ta5i7
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]

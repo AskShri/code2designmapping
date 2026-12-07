@@ -5,7 +5,9 @@ sequenceDiagram
   participant ctl_wd5aciiryx as CORSMiddleware
   participant ctl_dws5y4pzh6 as get_current_active_superuser
   participant proc_545lm2fp34 as POST /api/v1/utils/test-email handler
+  participant proc_csahibcnk5 as utils
   participant proc_y2oca677vj as deps
+  participant ext_l2biskukaq as SMTP mail relay
   participant store_tvae56uepz as Postgres - user
   ext_sga4qktkap->>ctl_wd5aciiryx: POST /api/v1/utils/test-email (cors)
   ctl_wd5aciiryx->>ctl_dws5y4pzh6: POST /api/v1/utils/test-email (authz)
@@ -13,7 +15,9 @@ sequenceDiagram
     ctl_dws5y4pzh6-->>ext_sga4qktkap: rejected
   end
   ctl_dws5y4pzh6->>proc_545lm2fp34: dispatch
-  proc_545lm2fp34->>proc_y2oca677vj: call
+  proc_545lm2fp34->>proc_csahibcnk5: call
+  proc_csahibcnk5->>ext_l2biskukaq: smtp - from UserCreate (credential,pii)
+  ext_l2biskukaq-->>proc_csahibcnk5: response
   proc_y2oca677vj->>store_tvae56uepz: read
   store_tvae56uepz-->>proc_y2oca677vj: sql - Postgres - user record (credential,pii)
   proc_545lm2fp34-->>ext_sga4qktkap: response

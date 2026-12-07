@@ -1,6 +1,6 @@
 # code2design report: fastify-example
 
-Commit `d87b6586d09d`, code2design 0.6.0, IR 0.3.
+Commit `d87b6586d09d`, code2design 0.7.0, IR 0.3.
 
 ## Threat model status
 
@@ -9,8 +9,8 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | Step | Done by the tool | Left to the team |
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
-| 2. Data gathering | 10 source files, 1 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 19 processes, 1 data stores, 2 external entities, 2 trust boundaries, 12 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 2. Data gathering | 11 source files, 1 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 20 processes, 2 data stores, 2 external entities, 2 trust boundaries, 21 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 5 threat-agent groups, 1 assets, 8 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 0 MISSING, 0 WEAK, 2 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -24,11 +24,11 @@ What the model was built from. The logical view comes from source code; the depl
 
 | Input | Files | Examples |
 |---|---|---|
-| Source code (logical view) | 10 | app.js, deploy-recipes/cloud-run/index.js, plugins/authorization.js, plugins/elasticsearch.js ... |
+| Source code (logical view) | 11 | app.js, deploy-recipes/cloud-run/index.js, plugins/authorization.js, plugins/elasticsearch.js ... |
 | Deployment descriptors (deployment view) | 1 | deploy-recipes/cloud-run/Dockerfile |
 | Dependency manifests | 1 | package.json |
 | Overrides (human decisions) | 0 | - |
-| Source files read, nothing recognized | 8 | plugins/rate-limit.js, plugins/swagger.js, plugins/validUrl.js, rollup.config.js ... |
+| Source files read, nothing recognized | 7 | plugins/swagger.js, plugins/validUrl.js, rollup.config.js, routes/redirect/worker.cjs ... |
 
 ## Coverage
 
@@ -37,21 +37,21 @@ What the model was built from. The logical view comes from source code; the depl
 | javascript | 23 |
 | (test files, not modelled) | 5 |
 
-Detectors: config@0.5, js@0.5, synth@0.6.0
+Detectors: config@0.5, js@0.5, synth@0.7.0
 
-Facts: app 1, boundary_hint 1, control 6, dependencies 1, entry_point 9, listener 1, module 1, outbound_call 1, router 7, router_mount 9, schema 4, store_access 6, weakness 1
+Facts: app 1, boundary_hint 1, call_edge 2, control 8, dependencies 1, entry_point 9, listener 1, module 1, outbound_call 1, route_hook 1, router 8, router_mount 9, schema 4, store_access 13, weakness 1
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 19 |
+| processes | 20 |
 | entities | 2 |
-| stores | 1 |
+| stores | 2 |
 | boundaries | 2 |
-| flows | 12 |
+| flows | 21 |
 | entry_points | 9 |
-| controls | 3 |
+| controls | 4 |
 | weaknesses | 4 |
 | schemas | 4 |
 | assets | 1 |
@@ -96,21 +96,21 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | fluent-json-schema | ^4.0.0 | npm | package.json | - |
 | readable-stream | ^4.2.0 | npm | package.json | - |
 | svelte | ^3.52.0 | npm | package.json | - |
-| undici | ^5.12.0 | npm | package.json | - |
+| undici | ^5.12.0 | npm | package.json | external service client (api.github.com) |
 
 ### Entry points
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| POST /_app/redirect | unknown | @fastify/cors, authorize, csrfProtection | - |
-| GET /_app | unknown | @fastify/cors | - |
-| GET * | unknown | @fastify/cors | - |
-| PUT /_app/redirect | unknown | @fastify/cors, authorize, csrfProtection | - |
-| GET /_app/login/github/callback | unknown | @fastify/cors | - |
-| GET /_app/status (infrastructure) | unknown | @fastify/cors | - |
-| DELETE /_app/redirect | unknown | @fastify/cors, authorize, csrfProtection | - |
-| GET /_app/refresh | unknown | @fastify/cors, authorize | - |
-| GET /_app/redirects | unknown | @fastify/cors, authorize, csrfProtection | - |
+| POST /_app/redirect | unknown | @fastify/cors, authorize, csrfProtection | api.github.com, Elasticsearch: fastify-app-shortened-url |
+| GET /_app | unknown | @fastify/cors, @fastify/helmet | Elasticsearch: fastify-app-rate-limit |
+| GET * | unknown | @fastify/cors | Elasticsearch: fastify-app-shortened-url, Elasticsearch: fastify-app-rate-limit |
+| PUT /_app/redirect | unknown | @fastify/cors, authorize, csrfProtection | api.github.com, Elasticsearch: fastify-app-shortened-url |
+| GET /_app/login/github/callback | unknown | @fastify/cors, @fastify/helmet | api.github.com, Elasticsearch: fastify-app-rate-limit |
+| GET /_app/status (infrastructure) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
+| DELETE /_app/redirect | unknown | @fastify/cors, authorize, csrfProtection | api.github.com, Elasticsearch: fastify-app-shortened-url |
+| GET /_app/refresh | unknown | @fastify/cors, authorize | api.github.com, Elasticsearch: fastify-app-rate-limit |
+| GET /_app/redirects | unknown | @fastify/cors, authorize, csrfProtection | api.github.com, Elasticsearch: fastify-app-shortened-url |
 
 ### Weaknesses
 
@@ -125,14 +125,15 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entity | Kind | Host |
 |---|---|---|
-| Unresolved HTTP target | system | - |
+| api.github.com | system | api.github.com |
 | HTTP client | system | - |
 
 ### Data stores
 
 | Store | Technology | Data classes | Encryption at rest | Boundary |
 |---|---|---|---|---|
-| Elasticsearch | elasticsearch | - | unknown | - |
+| Elasticsearch: fastify-app-shortened-url | elasticsearch | - | unknown | - |
+| Elasticsearch: fastify-app-rate-limit | elasticsearch | - | unknown | - |
 
 ## Diagrams
 
@@ -146,18 +147,22 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /_app/login/github/callback handler
 - **warning** `weakness-tls-verification-disabled` CWE-295 rejectUnauthorized: false (scripts/prepare-elasticsearch.js:15)
 - **info** `black-hole-or-miracle` process GET /_app handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process DELETE /_app/redirect handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /_app/status handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /_app/login/github/callback handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /_app/redirect handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process rate-limit has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /_app/refresh handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process PUT /_app/redirect handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET * handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process authorization has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /_app/redirects handler has only inputs; a detector may be missing
-- **info** `unknown-link-attributes` Elasticsearch -> elasticsearch: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` authorization -> Unresolved HTTP target: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` elasticsearch -> Elasticsearch: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` DELETE /_app/redirect handler -> Elasticsearch: fastify-app-shortened-url: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` rate-limit -> Elasticsearch: fastify-app-rate-limit: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /_app/redirect handler -> Elasticsearch: fastify-app-shortened-url: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` elasticsearch -> Elasticsearch: fastify-app-shortened-url: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Elasticsearch: fastify-app-shortened-url -> GET * handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` elasticsearch -> Elasticsearch: fastify-app-rate-limit: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Elasticsearch: fastify-app-rate-limit -> elasticsearch: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` authorization -> api.github.com: authentication=unknown, encryption=tls
+- **info** `unknown-link-attributes` Elasticsearch: fastify-app-shortened-url -> elasticsearch: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Elasticsearch: fastify-app-shortened-url -> GET /_app/redirects handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` PUT /_app/redirect handler -> Elasticsearch: fastify-app-shortened-url: authentication=unknown, encryption=unknown
 
 ## Inferred elements (dashed in diagrams)
 
@@ -165,7 +170,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - Compromised external service (confidence 0.7): each of the 1 outbound dependencies is a potentially hostile responder
 - Insider with access to container: cloud-run (confidence 0.5): one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic
 - Anonymous HTTP caller (confidence 0.9): 8 entry points are reachable from outside, 3 of them without a detected authentication control
-- Insider with access to repository: fastify-example (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 0 secret(s) and processes 0 data asset(s)
+- Insider with access to repository: fastify-example (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 2 data store(s), holds 0 secret(s) and processes 0 data asset(s)
 - Authenticated HTTP caller (confidence 0.9): 5 entry points require authentication; a holder of valid credentials is a distinct agent
 
 ## Gaps and questions
@@ -174,7 +179,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - `unresolved` routes/frontend.js:66: router 'fastify' in routes/frontend.js is not mounted from a detected application object; its routes are shown without a mount prefix
 - `unresolved` routes/redirect/index.js:44: router 'fastify' in routes/redirect/index.js is not mounted from a detected application object; its routes are shown without a mount prefix
 - `unresolved` routes/status.js:45: router 'fastify' in routes/status.js is not mounted from a detected application object; its routes are shown without a mount prefix
-- `unresolved` plugins/authorization.js:121: the target of an outbound call is built from a variable; the host is not resolvable statically
 - `unknown_attribute` routes/admin.js: Question: is TLS terminated in front of the HTTP listener of fastify-example? Inbound flows are marked encryption=unknown until answered.
-- `unknown_attribute` plugins/elasticsearch.js:94: Question: what is the authentication and encryption of the link to Elasticsearch?
-- `unknown_attribute` plugins/authorization.js:121: Question: what is the authentication and encryption of the link to Unresolved HTTP target?
+- `unknown_attribute` routes/admin.js:218: Question: what is the authentication and encryption of the link to Elasticsearch: fastify-app-shortened-url?
+- `unknown_attribute` plugins/rate-limit.js:35: Question: what is the authentication and encryption of the link to Elasticsearch: fastify-app-rate-limit?
+- `unknown_attribute` plugins/authorization.js:121: Question: what is the authentication of the link to api.github.com?

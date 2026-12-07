@@ -6,6 +6,9 @@ sequenceDiagram
   participant ctl_ldjcqcuiur as authorize
   participant ctl_bjaejcahvl as csrfProtection
   participant proc_nnntrh7aai as PUT /_app/redirect handler
+  participant proc_vi3hks5oxt as authorization
+  participant store_bg4gqs54zs as Elasticsearch - fastify-app-shortened-url
+  participant ext_cko2m74tnx as api.github.com
   ext_sga4qktkap->>ctl_nni7uvoxvh: PUT /_app/redirect (cors)
   ctl_nni7uvoxvh->>ctl_ldjcqcuiur: PUT /_app/redirect (authz)
   opt authz fails
@@ -13,4 +16,7 @@ sequenceDiagram
   end
   ctl_ldjcqcuiur->>ctl_bjaejcahvl: PUT /_app/redirect (csrf)
   ctl_bjaejcahvl->>proc_nnntrh7aai: dispatch
+  proc_nnntrh7aai->>store_bg4gqs54zs: https
+  proc_vi3hks5oxt->>ext_cko2m74tnx: https
+  ext_cko2m74tnx-->>proc_vi3hks5oxt: response
   proc_nnntrh7aai-->>ext_sga4qktkap: response

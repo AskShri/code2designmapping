@@ -6,8 +6,12 @@ flowchart LR
     proc_ozyc2a2fys(["Todo.Api · A3 Secret, A4 Priv. function"])
   end
   ext_miziwfdicw["Unresolved HTTP target"]
+  ext_r4g3c7evv3["Auth0"]
   ext_sga4qktkap["HTTP client"]
+  ext_wofsv7vvjo["Google"]
+  ext_wpwawgc346["Microsoft identity platform"]
   ext_xr7vnejrp4["todoapi"]
+  ext_xro6posx3d["GitHub"]
   store_cklz4vfkdy[("SQLite: Todo")]
   store_vrbpidbu7n[("SQLite: AspNetUsers · A1 PII, A2 Credential")]
   agent_T1>"T1 Compromised external service - third party dependency"]
@@ -23,18 +27,26 @@ flowchart LR
   ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨C4 authn⟩ ⟨TLS auth:none⟩ https"| proc_j66wcc7vu7
   ext_sga4qktkap -->|"⟨C2 authz⟩ ⟨C3 authn⟩ ⟨TLS auth:none⟩ https"| proc_ozyc2a2fys
   proc_j66wcc7vu7 -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_j66wcc7vu7 -->|"⟨TLS auth:?⟩ https"| ext_r4g3c7evv3
+  proc_j66wcc7vu7 -->|"⟨TLS auth:?⟩ https"| ext_wofsv7vvjo
+  proc_j66wcc7vu7 -->|"⟨TLS auth:?⟩ https"| ext_wpwawgc346
   proc_j66wcc7vu7 -->|"⟨plaintext auth:?⟩ http"| ext_xr7vnejrp4
+  proc_j66wcc7vu7 -->|"⟨TLS auth:?⟩ https"| ext_xro6posx3d
   proc_ozyc2a2fys -->|"⟨TLS? auth:?⟩ sql"| store_cklz4vfkdy
   proc_ozyc2a2fys -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| store_vrbpidbu7n
   store_cklz4vfkdy -->|"⟨TLS? auth:?⟩ sql"| proc_ozyc2a2fys
   store_vrbpidbu7n -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| proc_ozyc2a2fys
   agent_T1 -.->|"starts here"| ext_miziwfdicw
+  agent_T1 -.->|"starts here"| ext_r4g3c7evv3
+  agent_T1 -.->|"starts here"| ext_wofsv7vvjo
+  agent_T1 -.->|"starts here"| ext_wpwawgc346
   agent_T1 -.->|"starts here"| ext_xr7vnejrp4
+  agent_T1 -.->|"starts here"| ext_xro6posx3d
   agent_T2 -.->|"missing control: A1,A2"| ext_sga4qktkap
   agent_T3 -.->|"missing control: A1,A2"| proc_j66wcc7vu7
   agent_T3 -.->|"missing control: A1,A2"| proc_ozyc2a2fys
   agent_T4 -.->|"missing control: A1,A2"| ext_sga4qktkap
-  linkStyle 10,11,12,13 stroke-width:4px
+  linkStyle 18,19,20,21 stroke-width:4px
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]

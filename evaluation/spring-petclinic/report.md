@@ -1,6 +1,6 @@
 # code2design report: spring-petclinic
 
-Commit `1a87d2987d2c`, code2design 0.6.0, IR 0.3.
+Commit `1a87d2987d2c`, code2design 0.7.0, IR 0.3.
 
 ## Threat model status
 
@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 14 source files, 3 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 25 processes, 6 data stores, 1 external entities, 1 trust boundaries, 41 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 25 processes, 7 data stores, 1 external entities, 1 trust boundaries, 66 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 2 threat-agent groups, 1 assets, 17 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 2 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -37,9 +37,9 @@ What the model was built from. The logical view comes from source code; the depl
 | java | 50 |
 | (test files, not modelled) | 20 |
 
-Detectors: config@0.5, java@0.5, synth@0.6.0
+Detectors: config@0.5, java@0.5, synth@0.7.0
 
-Facts: app 1, boundary_hint 4, call_edge 19, control 5, dependencies 1, entry_point 17, module 1, router 6, schema 4, service_host 2, store_access 24, weakness 3
+Facts: app 1, boundary_hint 4, call_edge 19, control 5, dependencies 1, entry_point 17, module 1, router 6, schema 4, service_host 2, store_access 56, weakness 3
 
 ## Model
 
@@ -47,16 +47,16 @@ Facts: app 1, boundary_hint 4, call_edge 19, control 5, dependencies 1, entry_po
 |---|---|
 | processes | 25 |
 | entities | 1 |
-| stores | 6 |
+| stores | 7 |
 | boundaries | 1 |
-| flows | 41 |
+| flows | 66 |
 | entry_points | 17 |
 | controls | 3 |
 | weaknesses | 20 |
 | schemas | 4 |
 | assets | 1 |
 | threat_agents | 2 |
-| gaps | 9 |
+| gaps | 10 |
 
 ## Attack surface
 
@@ -102,23 +102,23 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| POST /owners/{ownerId}/edit | unknown | Valid | SQL database: owners |
-| POST /owners/{ownerId}/pets/new | unknown | Valid | SQL database: owners, SQL database: types |
-| GET /vets | unknown | none | SQL database: vets |
+| POST /owners/{ownerId}/edit | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| POST /owners/{ownerId}/pets/new | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| GET /vets | unknown | none | SQL database: vet_specialties, SQL database: specialties, SQL database: vets |
 | GET / | unknown | none | - |
 | GET /owners/find | unknown | none | - |
 | GET /oups | unknown | none | - |
-| POST /owners/{ownerId}/pets/{petId}/edit | unknown | Valid | SQL database: owners, SQL database: types |
+| POST /owners/{ownerId}/pets/{petId}/edit | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /owners/new | unknown | none | - |
-| POST /owners/new | unknown | Valid | SQL database: owners |
-| GET /owners/{ownerId}/edit | unknown | none | SQL database: owners |
-| GET /owners | unknown | none | SQL database: owners |
-| GET /owners/{ownerId}/pets/{petId}/visits/new | unknown | none | SQL database: owners |
-| POST /owners/{ownerId}/pets/{petId}/visits/new | unknown | Valid | SQL database: owners |
-| GET /owners/{ownerId}/pets/{petId}/edit | unknown | none | SQL database: owners, SQL database: types |
-| GET /vets.html | unknown | none | SQL database: vets |
-| GET /owners/{ownerId} | unknown | none | SQL database: owners |
-| GET /owners/{ownerId}/pets/new | unknown | none | SQL database: owners, SQL database: types |
+| POST /owners/new | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits |
+| GET /owners/{ownerId}/edit | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| GET /owners | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| GET /owners/{ownerId}/pets/{petId}/visits/new | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| POST /owners/{ownerId}/pets/{petId}/visits/new | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| GET /owners/{ownerId}/pets/{petId}/edit | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| GET /vets.html | unknown | none | SQL database: vet_specialties, SQL database: specialties, SQL database: vets |
+| GET /owners/{ownerId} | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| GET /owners/{ownerId}/pets/new | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 
 ### Weaknesses
 
@@ -155,6 +155,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Store | Technology | Data classes | Encryption at rest | Boundary |
 |---|---|---|---|---|
+| SQL database: vet_specialties | sql (one of mysql, postgres) | - | unknown | - |
 | SQL database: pets | sql (one of mysql, postgres) | pii | unknown | - |
 | SQL database: specialties | sql (one of mysql, postgres) | - | unknown | - |
 | SQL database: owners | sql (one of mysql, postgres) | pii | unknown | - |
@@ -170,9 +171,6 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 
 - **warning** `asset-without-control` Anonymous HTTP caller reaches Personal data (PII) with no control that stops it (row trace:juvqrkzocp)
 - **warning** `asset-without-control` Insider with access to repository: spring-petclinic reaches Personal data (PII) with no control that stops it (row trace:onha3idmra)
-- **warning** `isolated-node` store SQL database: pets has no flows
-- **warning** `isolated-node` store SQL database: specialties has no flows
-- **warning** `isolated-node` store SQL database: visits has no flows
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /owners/{ownerId}/pets/{petId}/visits/new handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /owners/{ownerId}/edit handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/{ownerId}/pets/{petId}/edit handler
@@ -202,34 +200,60 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **info** `black-hole-or-miracle` process GET /vets handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET / handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /owners/find handler has only inputs; a detector may be missing
+- **info** `unknown-link-attributes` SQL database: vet_specialties -> VetController: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL database: types -> PetController: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /owners/{ownerId}/pets/new handler -> SQL database: visits: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` PetController -> SQL database: pets: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL database: visits -> PetController: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /owners/{ownerId}/pets/{petId}/visits/new handler -> SQL database: visits: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL database: pets -> PetController: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL database: owners -> OwnerController: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /owners/{ownerId}/pets/new handler -> SQL database: pets: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /owners/{ownerId}/pets/new handler -> SQL database: owners: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL database: vets -> VetController: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL database: owners -> VisitController: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /owners/{ownerId}/edit handler -> SQL database: visits: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL database: visits -> VisitController: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL database: specialties -> VetController: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL database: specialties -> GET /vets handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /owners/{ownerId}/pets/{petId}/visits/new handler -> SQL database: owners: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL database: vets -> GET /vets handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /owners/new handler -> SQL database: pets: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /owners/new handler -> SQL database: owners: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL database: visits -> OwnerController: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /owners/{ownerId}/edit handler -> SQL database: pets: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL database: owners -> PetController: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL database: types -> VisitController: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` PetController -> SQL database: visits: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /owners/new handler -> SQL database: visits: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` PetController -> SQL database: owners: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL database: pets -> GET /owners/{ownerId} handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /owners/{ownerId}/edit handler -> SQL database: owners: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL database: types -> OwnerController: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL database: types -> PetTypeFormatter: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL database: pets -> VisitController: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL database: types -> GET /owners/{ownerId} handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL database: visits -> GET /owners/{ownerId} handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /owners/{ownerId}/pets/{petId}/visits/new handler -> SQL database: pets: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL database: vet_specialties -> GET /vets handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL database: owners -> GET /owners/{ownerId} handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQL database: pets -> OwnerController: authentication=unknown, encryption=unknown
 
 ## Inferred elements (dashed in diagrams)
 
 - repository: spring-petclinic (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
 - Anonymous HTTP caller (confidence 0.9): 17 entry points are reachable from outside, 17 of them without a detected authentication control
-- Insider with access to repository: spring-petclinic (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 3 data store(s), holds 0 secret(s) and processes 1 data asset(s)
+- Insider with access to repository: spring-petclinic (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 7 data store(s), holds 0 secret(s) and processes 1 data asset(s)
 
 ## Gaps and questions
 
-- `unresolved` src/main/java/org/springframework/samples/petclinic/owner/Pet.java:44: SQL database: pets is declared but no code access to it was detected (unsupported language, dynamic client, or a missing recognizer)
-- `unresolved` src/main/java/org/springframework/samples/petclinic/vet/Specialty.java:28: SQL database: specialties is declared but no code access to it was detected (unsupported language, dynamic client, or a missing recognizer)
-- `unresolved` src/main/java/org/springframework/samples/petclinic/owner/Visit.java:35: SQL database: visits is declared but no code access to it was detected (unsupported language, dynamic client, or a missing recognizer)
 - `unknown_attribute` src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java: Question: is TLS terminated in front of the HTTP listener of spring-petclinic? Inbound flows are marked encryption=unknown until answered.
+- `unknown_attribute` src/main/java/org/springframework/samples/petclinic/vet/VetController.java:69: Question: what is the authentication and encryption of the link to SQL database: vet_specialties?
 - `unknown_attribute` src/main/java/org/springframework/samples/petclinic/owner/PetController.java:64: Question: what is the authentication and encryption of the link to SQL database: types?
+- `unknown_attribute` src/main/java/org/springframework/samples/petclinic/owner/PetController.java:126: Question: what is the authentication and encryption of the link to SQL database: visits?
+- `unknown_attribute` src/main/java/org/springframework/samples/petclinic/owner/PetController.java:199: Question: what is the authentication and encryption of the link to SQL database: pets?
 - `unknown_attribute` src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:67: Question: what is the authentication and encryption of the link to SQL database: owners?
 - `unknown_attribute` src/main/java/org/springframework/samples/petclinic/vet/VetController.java:69: Question: what is the authentication and encryption of the link to SQL database: vets?
+- `unknown_attribute` src/main/java/org/springframework/samples/petclinic/vet/VetController.java:69: Question: what is the authentication and encryption of the link to SQL database: specialties?
 - `unknown_attribute` src/main/java/org/springframework/samples/petclinic/owner/Pet.java:44: Question: is SQL database: pets encrypted at rest? It holds pii.
 - `unknown_attribute` src/main/java/org/springframework/samples/petclinic/owner/Owner.java:48: Question: is SQL database: owners encrypted at rest? It holds pii.

@@ -10,36 +10,62 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | SQL database: pets | Data store | T R I D | pii | in no boundary | encryption at rest: unknown | holds sensitive data: confirm encryption at rest, access control and retention |
 | SQL database: owners | Data store | T R I D | pii | in no boundary | encryption at rest: unknown | holds sensitive data: confirm encryption at rest, access control and retention |
 | HTTP client -> POST /owners/{ownerId}/pets/{petId}/visits/new handler | Data flow | T I D | pii | repository: spring-petclinic | Valid | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| SQL database: vet_specialties -> VetController | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL database: types -> PetController | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| POST /owners/{ownerId}/pets/new handler -> SQL database: visits | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| PetController -> SQL database: pets | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /owners/{ownerId}/edit handler | Data flow | T I D | pii | repository: spring-petclinic | Valid | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| SQL database: visits -> PetController | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| POST /owners/{ownerId}/pets/{petId}/visits/new handler -> SQL database: visits | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| SQL database: pets -> PetController | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /owners/{ownerId}/pets/{petId}/edit handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQL database: owners -> OwnerController | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| POST /owners/{ownerId}/pets/new handler -> SQL database: pets | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | POST /owners/{ownerId}/pets/new handler -> SQL database: owners | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL database: vets -> VetController | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET / handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQL database: owners -> VisitController | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| POST /owners/{ownerId}/edit handler -> SQL database: visits | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /owners handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| SQL database: visits -> VisitController | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| SQL database: specialties -> VetController | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| SQL database: specialties -> GET /vets handler | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | POST /owners/{ownerId}/pets/{petId}/visits/new handler -> SQL database: owners | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL database: vets -> GET /vets handler | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| POST /owners/new handler -> SQL database: pets | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | POST /owners/new handler -> SQL database: owners | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /vets.html handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| SQL database: visits -> OwnerController | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| POST /owners/{ownerId}/edit handler -> SQL database: pets | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /owners/new handler | Data flow | T I D | pii | repository: spring-petclinic | Valid | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQL database: owners -> PetController | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| SQL database: types -> VisitController | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| PetController -> SQL database: visits | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /oups handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> POST /owners/{ownerId}/pets/{petId}/edit handler | Data flow | T I D | pii | repository: spring-petclinic | Valid | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /owners/new handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /owners/{ownerId} handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| POST /owners/new handler -> SQL database: visits | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | PetController -> SQL database: owners | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /owners/find handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| SQL database: pets -> GET /owners/{ownerId} handler | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /owners/{ownerId}/pets/new handler | Data flow | T I D | pii | repository: spring-petclinic | Valid | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /owners/{ownerId}/edit handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | POST /owners/{ownerId}/edit handler -> SQL database: owners | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| SQL database: types -> OwnerController | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL database: types -> PetTypeFormatter | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| SQL database: pets -> VisitController | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| SQL database: types -> GET /owners/{ownerId} handler | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| SQL database: visits -> GET /owners/{ownerId} handler | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /owners/{ownerId}/pets/new handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /vets handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /owners/{ownerId}/pets/{petId}/visits/new handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| POST /owners/{ownerId}/pets/{petId}/visits/new handler -> SQL database: pets | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| SQL database: vet_specialties -> GET /vets handler | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL database: owners -> GET /owners/{ownerId} handler | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| SQL database: pets -> OwnerController | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client | External entity | S R | - | - | - | inbound caller: verify authentication on every entry point |
+| SQL database: vet_specialties | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | SQL database: specialties | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | SQL database: vets | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | SQL database: visits | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |

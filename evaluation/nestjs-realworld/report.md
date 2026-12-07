@@ -1,6 +1,6 @@
 # code2design report: nestjs-realworld
 
-Commit `c1c2cc4e448b`, code2design 0.6.0, IR 0.3.
+Commit `c1c2cc4e448b`, code2design 0.7.0, IR 0.3.
 
 ## Threat model status
 
@@ -38,9 +38,9 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 35 |
 | (test files, not modelled) | 1 |
 
-Detectors: config@0.5, js@0.5, nest@0.5, synth@0.6.0
+Detectors: config@0.5, js@0.5, nest@0.5, synth@0.7.0
 
-Facts: app 1, control 3, dependencies 1, entry_point 21, global_prefix 1, listener 1, module 1, router 5, schema 5, store_access 63
+Facts: app 1, control 3, dependencies 1, entry_point 21, global_prefix 1, listener 1, module 1, router 5, schema 5, store_access 70, store_relation 1
 
 ## Model
 
@@ -103,26 +103,26 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
 | GET /api/tags | unknown | none | MySQL: tag |
-| POST /api/articles/{slug}/favorite | unknown | AuthMiddleware | MySQL: user, MySQL: article |
+| POST /api/articles/{slug}/favorite | unknown | AuthMiddleware | MySQL: comment, MySQL: user, MySQL: article |
 | GET /api | unknown | none | - |
 | GET /api/articles | unknown | none | MySQL: user, MySQL: article |
-| DELETE /api/articles/{slug}/favorite | unknown | AuthMiddleware | MySQL: user, MySQL: article |
+| DELETE /api/articles/{slug}/favorite | unknown | AuthMiddleware | MySQL: comment, MySQL: user, MySQL: article |
 | GET /api/user | unknown | AuthMiddleware | MySQL: user |
 | DELETE /api/users/{slug} | unknown | none | MySQL: user |
 | POST /api/users/login | unknown | none | MySQL: user |
 | POST /api/profiles/{username}/follow | unknown | AuthMiddleware | MySQL: user, MySQL: follows |
-| GET /api/articles/{slug}/comments | unknown | none | MySQL: article |
+| GET /api/articles/{slug}/comments | unknown | none | MySQL: comment, MySQL: article |
 | GET /api/profiles/{username} | unknown | none | MySQL: user, MySQL: follows |
-| GET /api/articles/{slug} | unknown | none | MySQL: article |
+| GET /api/articles/{slug} | unknown | none | MySQL: comment, MySQL: article |
 | PUT /api/user | unknown | AuthMiddleware | MySQL: user |
-| DELETE /api/articles/{slug} | unknown | AuthMiddleware | MySQL: article |
+| DELETE /api/articles/{slug} | unknown | AuthMiddleware | MySQL: user, MySQL: article |
 | POST /api/articles | unknown | AuthMiddleware | MySQL: user, MySQL: article |
-| DELETE /api/articles/{slug}/comments/{id} | unknown | AuthMiddleware | MySQL: comment, MySQL: article |
-| POST /api/articles/{slug}/comments | unknown | AuthMiddleware | MySQL: comment, MySQL: article |
+| DELETE /api/articles/{slug}/comments/{id} | unknown | AuthMiddleware | MySQL: comment, MySQL: user, MySQL: article |
+| POST /api/articles/{slug}/comments | unknown | AuthMiddleware | MySQL: comment, MySQL: user, MySQL: article |
 | DELETE /api/profiles/{username}/follow | unknown | AuthMiddleware | MySQL: user, MySQL: follows |
 | POST /api/users | unknown | none | MySQL: user |
-| PUT /api/articles/{slug} | unknown | AuthMiddleware | MySQL: article |
-| GET /api/articles/feed | unknown | AuthMiddleware | MySQL: article, MySQL: follows |
+| PUT /api/articles/{slug} | unknown | AuthMiddleware | MySQL: comment, MySQL: user, MySQL: article |
+| GET /api/articles/feed | unknown | AuthMiddleware | MySQL: user, MySQL: article, MySQL: follows |
 
 ### Weaknesses
 

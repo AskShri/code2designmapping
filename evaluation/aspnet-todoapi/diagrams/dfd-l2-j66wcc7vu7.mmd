@@ -12,8 +12,12 @@ flowchart LR
     proc_xorw3ggk4u(["ANY /todos/{path} handler"])
   end
   ext_miziwfdicw["Unresolved HTTP target"]
+  ext_r4g3c7evv3["Auth0"]
   ext_sga4qktkap["HTTP client"]
+  ext_wofsv7vvjo["Google"]
+  ext_wpwawgc346["Microsoft identity platform"]
   ext_xr7vnejrp4["todoapi"]
+  ext_xro6posx3d["GitHub"]
   ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_agdsyezt2j
   ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_hxk56vsy6v
   ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_qn5dnkljbw
@@ -25,6 +29,10 @@ flowchart LR
   proc_od37ozgdde -->|"⟨plaintext auth:?⟩ http"| ext_xr7vnejrp4
   proc_pap5nkd7wi -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
   proc_qwv746stz7 -->|"call"| proc_od37ozgdde
+  proc_qx7p3f24pb -->|"⟨TLS auth:?⟩ https"| ext_r4g3c7evv3
+  proc_qx7p3f24pb -->|"⟨TLS auth:?⟩ https"| ext_wofsv7vvjo
+  proc_qx7p3f24pb -->|"⟨TLS auth:?⟩ https"| ext_wpwawgc346
+  proc_qx7p3f24pb -->|"⟨TLS auth:?⟩ https"| ext_xro6posx3d
   proc_xorw3ggk4u -->|"⟨plaintext auth:?⟩ http"| ext_xr7vnejrp4
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]

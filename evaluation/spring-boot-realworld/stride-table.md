@@ -35,6 +35,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> GET /profiles/{username} handler | Data flow | T I D | - | repository: spring-boot-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /articles/feed handler | Data flow | T I D | - | repository: spring-boot-realworld | Spring Security authenticated(/articles/feed) | authentication=credentials, encryption=unknown: question for the team |
 | SQLite: articles -> ArticleQueryService | Data flow | T I D | - | repository: spring-boot-realworld | none | authentication=unknown, encryption=unknown: question for the team |
+| HTTP client -> POST /graphql handler | Data flow | T I D | - | repository: spring-boot-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQLite: article_tags -> ArticleQueryService | Data flow | T I D | - | repository: spring-boot-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: comments -> CommentQueryService | Data flow | T I D | - | repository: spring-boot-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /users/login handler | Data flow | T I D | - | repository: spring-boot-realworld | Valid | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
@@ -83,11 +84,13 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | POST /articles/{slug}/favorite handler | Process | S T R I D E | - | - | Spring Security authenticated(/**) | entry point |
 | PUT /articles/{slug} handler | Process | S T R I D E | - | - | Spring Security authenticated(/**), Valid | entry point |
 | POST /users handler | Process | S T R I D E | - | - | Valid | entry point |
+| POST /graphql handler | Process | S T R I D E | - | - | none | entry point |
 | PUT /user handler | Process | S T R I D E | - | - | Spring Security authenticated(/**), Valid | entry point |
 | ArticleQueryService | Process | S T R I D E | - | - | n/a (internal) |  |
 | MyBatisArticleRepository | Process | S T R I D E | - | - | n/a (internal) |  |
 | UserQueryService | Process | S T R I D E | - | - | n/a (internal) |  |
 | POST /profiles/{username}/follow handler | Process | S T R I D E | - | - | Spring Security authenticated(/**) | entry point |
+| no authentication control detected on POST /graphql | Weakness (info) | S E | - | - | ep:7xsy7rcnky | CWE-306 Entry point without a detected authentication control (review) at src/main/java/io/spring/graphql/ArticleDatafetcher.java:42 |
 | no authentication control detected on GET /profiles/{username} | Weakness (info) | S E | - | - | ep:y2lbsktdwv | CWE-306 Entry point without a detected authentication control (review) at src/main/java/io/spring/api/ProfileApi.java:28 |
 | no authentication control detected on GET /tags | Weakness (info) | S E | - | - | ep:co4cqaii6u | CWE-306 Entry point without a detected authentication control (review) at src/main/java/io/spring/api/TagsApi.java:17 |
 | no authentication control detected on POST /users/login | Weakness (info) | S E | - | - | ep:gjzer4cqxe | CWE-306 Entry point without a detected authentication control (review) at src/main/java/io/spring/api/UsersApi.java:47 |

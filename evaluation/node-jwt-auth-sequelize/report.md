@@ -1,6 +1,6 @@
 # code2design report: node-jwt-auth-sequelize
 
-Commit `6aa349e1df06`, code2design 0.6.0, IR 0.3.
+Commit `6aa349e1df06`, code2design 0.7.0, IR 0.3.
 
 ## Threat model status
 
@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 11 source files, 0 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 17 processes, 2 data stores, 1 external entities, 1 trust boundaries, 13 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 17 processes, 3 data stores, 1 external entities, 1 trust boundaries, 18 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 3 threat-agent groups, 3 assets, 7 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 6 MISSING, 0 WEAK, 2 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -37,9 +37,9 @@ What the model was built from. The logical view comes from source code; the depl
 | javascript | 13 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, js@0.5, synth@0.6.0
+Detectors: config@0.5, js@0.5, synth@0.7.0
 
-Facts: app 1, control 7, dependencies 1, entry_point 7, listener 1, module 1, router 3, router_mount 2, schema 13, store_access 14, weakness 2
+Facts: app 1, control 7, dependencies 1, entry_point 7, listener 1, module 1, router 3, router_mount 2, schema 13, store_access 26, weakness 2
 
 ## Model
 
@@ -47,16 +47,16 @@ Facts: app 1, control 7, dependencies 1, entry_point 7, listener 1, module 1, ro
 |---|---|
 | processes | 17 |
 | entities | 1 |
-| stores | 2 |
+| stores | 3 |
 | boundaries | 1 |
-| flows | 13 |
+| flows | 18 |
 | entry_points | 7 |
 | controls | 5 |
 | weaknesses | 6 |
 | schemas | 4 |
 | assets | 3 |
 | threat_agents | 3 |
-| gaps | 5 |
+| gaps | 7 |
 
 ## Attack surface
 
@@ -85,13 +85,13 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| POST /api/auth/signup | unknown | cors, verifySignUp.checkRolesExisted | MySQL: users, MySQL: roles |
+| POST /api/auth/signup | unknown | cors, verifySignUp.checkRolesExisted | MySQL: user_roles, MySQL: users, MySQL: roles |
 | GET /api/test/user | unknown | cors, authJwt.verifyToken | - |
-| GET /api/test/admin | unknown | cors, authJwt.verifyToken, authJwt.isAdmin | MySQL: users |
+| GET /api/test/admin | unknown | cors, authJwt.verifyToken, authJwt.isAdmin | MySQL: user_roles, MySQL: users, MySQL: roles |
 | GET / | unknown | cors | - |
-| POST /api/auth/signin | unknown | cors | MySQL: users |
+| POST /api/auth/signin | unknown | cors | MySQL: user_roles, MySQL: users, MySQL: roles |
 | GET /api/test/all | unknown | cors | - |
-| GET /api/test/mod | unknown | cors, authJwt.verifyToken, authJwt.isModerator | MySQL: users |
+| GET /api/test/mod | unknown | cors, authJwt.verifyToken, authJwt.isModerator | MySQL: user_roles, MySQL: users, MySQL: roles |
 
 ### Weaknesses
 
@@ -114,6 +114,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Store | Technology | Data classes | Encryption at rest | Boundary |
 |---|---|---|---|---|
+| MySQL: user_roles | mysql | credential, pii | unknown | - |
 | MySQL: users | mysql | credential, pii | unknown | - |
 | MySQL: roles | mysql | - | unknown | - |
 
@@ -147,15 +148,20 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 3 L2 views (dfd-l2-*.mmd);
 - **info** `unknown-link-attributes` MySQL: roles -> POST /api/auth/signup handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` MySQL: users -> verifySignUp: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /api/auth/signup handler -> MySQL: users: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /api/auth/signup handler -> MySQL: user_roles: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` MySQL: roles -> POST /api/auth/signin handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` MySQL: user_roles -> authJwt: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` MySQL: user_roles -> POST /api/auth/signin handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` server -> MySQL: roles: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` MySQL: users -> POST /api/auth/signin handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` MySQL: roles -> authJwt: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` MySQL: users -> authJwt: authentication=unknown, encryption=unknown
 
 ## Inferred elements (dashed in diagrams)
 
 - repository: node-jwt-auth-sequelize (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
 - Anonymous HTTP caller (confidence 0.9): 7 entry points are reachable from outside, 4 of them without a detected authentication control
-- Insider with access to repository: node-jwt-auth-sequelize (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 2 data store(s), holds 0 secret(s) and processes 2 data asset(s)
+- Insider with access to repository: node-jwt-auth-sequelize (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 3 data store(s), holds 0 secret(s) and processes 2 data asset(s)
 - Authenticated HTTP caller (confidence 0.9): 3 entry points require authentication; a holder of valid credentials is a distinct agent
 
 ## Gaps and questions
@@ -164,4 +170,6 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 3 L2 views (dfd-l2-*.mmd);
 - `unknown_attribute` server.js: Question: is TLS terminated in front of the HTTP listener of node-jwt-auth-sequelize? Inbound flows are marked encryption=unknown until answered.
 - `unknown_attribute` app/controllers/auth.controller.js:20: Question: what is the authentication and encryption of the link to MySQL: roles?
 - `unknown_attribute` app/middleware/verifySignUp.js:7: Question: what is the authentication and encryption of the link to MySQL: users?
+- `unknown_attribute` app/controllers/auth.controller.js:27: Question: what is the authentication and encryption of the link to MySQL: user_roles?
+- `unknown_attribute` app/controllers/auth.controller.js:27: Question: is MySQL: user_roles encrypted at rest? It holds credential, pii.
 - `unknown_attribute` app/models/user.model.js:2: Question: is MySQL: users encrypted at rest? It holds credential, pii.

@@ -12,6 +12,7 @@ sequenceDiagram
   participant ctl_vipbkviikf as validate
   participant proc_o4eunemrpa as GET /v1/users handler
   participant proc_pdhtew2ivt as user.service
+  participant proc_icbpdxkx7e as passport
   participant store_x3kis6s6op as MongoDB - User
   ext_sga4qktkap->>ctl_rxmd5bib3v: GET /v1/users (audit_log)
   ctl_rxmd5bib3v->>ctl_a2fjdapvk6: GET /v1/users (audit_log)
@@ -29,4 +30,6 @@ sequenceDiagram
   proc_pdhtew2ivt->>store_x3kis6s6op: mongo - from createUser.body (+3) (credential,pii)
   proc_pdhtew2ivt->>store_x3kis6s6op: read
   store_x3kis6s6op-->>proc_pdhtew2ivt: mongo - MongoDB - User record (credential,pii)
+  proc_icbpdxkx7e->>store_x3kis6s6op: read
+  store_x3kis6s6op-->>proc_icbpdxkx7e: mongo - MongoDB - User record (credential,pii)
   proc_o4eunemrpa-->>ext_sga4qktkap: response

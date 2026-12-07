@@ -6,9 +6,10 @@ flowchart LR
     proc_4d5uhznewf(["GET /api/v1/items handler"])
     proc_545lm2fp34(["POST /api/v1/utils/test-email handler"])
     proc_6nowu3xhcz(["DELETE /api/v1/items/{id} handler"])
+    proc_csahibcnk5(["utils"])
     proc_kz3zufltpc(["POST /api/v1/login/access-token handler"])
     proc_mji73ecoay(["app"])
-    proc_mkjr3pfrsr(["backend (+26)"])
+    proc_mkjr3pfrsr(["backend (+27)"])
     proc_o3bfrhhwmi(["POST /api/v1/login/test-token handler"])
     proc_rrqf6e5oau(["db"])
     proc_rzxjy3vdf3(["POST /api/v1/items handler"])
@@ -31,6 +32,7 @@ flowchart LR
   subgraph bnd_u3vw7t5il3["container: playwright"]
     proc_5dsfoqvwny(["playwright"])
   end
+  ext_l2biskukaq["SMTP mail relay"]
   ext_lhns7pymnw["Sentry"]
   ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: ItemPublic"| proc_27wlq2v7jo
   ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: ItemPublic (+1)"| proc_4d5uhznewf
@@ -47,10 +49,12 @@ flowchart LR
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: Message (+2) (credential,pii)"| proc_xjevllwsgc
   proc_27wlq2v7jo -->|"call"| proc_y2oca677vj
   proc_4d5uhznewf -->|"call"| proc_y2oca677vj
+  proc_545lm2fp34 -->|"call"| proc_csahibcnk5
   proc_545lm2fp34 -->|"call"| proc_y2oca677vj
   proc_5dsfoqvwny -.->|"⟨TLS? auth:?⟩ unknown"| proc_mkjr3pfrsr
   proc_6nowu3xhcz -->|"call"| proc_y2oca677vj
   proc_6nowu3xhcz -->|"⟨TLS? auth:?⟩ sql"| store_qxjued45lx
+  proc_csahibcnk5 -->|"⟨TLS? auth:?⟩ smtp: from UserCreate (credential,pii)"| ext_l2biskukaq
   proc_kz3zufltpc -->|"call"| proc_t3qiqsmzm3
   proc_mji73ecoay -->|"⟨TLS auth:?⟩ https"| ext_lhns7pymnw
   proc_o3bfrhhwmi -->|"call"| proc_y2oca677vj
@@ -60,23 +64,21 @@ flowchart LR
   proc_skn33hvzo5 -->|"⟨TLS? auth:?⟩ sql: from PrivateUserCreate (credential,pii)"| store_tvae56uepz
   proc_t3qiqsmzm3 -->|"⟨TLS? auth:?⟩ sql"| store_qxjued45lx
   proc_t3qiqsmzm3 -->|"⟨TLS? auth:?⟩ sql: from Message (credential)"| store_tvae56uepz
+  proc_t6xmtvvbt5 -->|"call"| proc_csahibcnk5
   proc_t6xmtvvbt5 -->|"call"| proc_t3qiqsmzm3
+  proc_t6ysgwydsf -->|"call"| proc_csahibcnk5
   proc_t6ysgwydsf -->|"call"| proc_t3qiqsmzm3
   proc_t6ysgwydsf -->|"call"| proc_y2oca677vj
   proc_t6ysgwydsf -->|"⟨TLS? auth:?⟩ sql"| store_qxjued45lx
   proc_t6ysgwydsf -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)<br/>sql: from Message (credential)<br/>sql: from UserPublic (pii)"| store_tvae56uepz
   proc_ts34joskgz -->|"call"| proc_y2oca677vj
   proc_ts34joskgz -->|"⟨TLS? auth:?⟩ sql"| store_qxjued45lx
-  proc_xiuemsrsh2 -->|"call"| proc_t3qiqsmzm3
-  proc_xiuemsrsh2 -->|"call"| proc_y2oca677vj
-  proc_xjevllwsgc -->|"call"| proc_t3qiqsmzm3
-  store_qxjued45lx -->|"⟨TLS? auth:?⟩ sql"| proc_27wlq2v7jo
   store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_t6ysgwydsf
   style bnd_j3ktzp2k6o stroke-dasharray: 8 4,fill:none
   style bnd_li56z6okmf stroke-dasharray: 8 4,fill:none
   style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
   style bnd_u3vw7t5il3 stroke-dasharray: 8 4,fill:none
-  note_omitted["6 lower-weight flows not drawn (edge budget 40); all are in model.ir.json"]
+  note_omitted["10 lower-weight flows not drawn (edge budget 40); all are in model.ir.json"]
   style note_omitted stroke-dasharray: 3 3,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]

@@ -18,6 +18,7 @@ flowchart LR
   ext_wnxd2gtvsa["Google Cloud Profiler"]
   ext_xwfpv7zyiv["Unresolved grpc target"]
   store_ctwgzvsuvh[("Postgres")]
+  store_f3254knbfs[("SQL database: CartItems")]
   ext_3nnzcvcul3 -->|"⟨TLS? auth:none⟩ http"| proc_x2wt4ta5i7
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_x2wt4ta5i7
   proc_x2wt4ta5i7 -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
@@ -26,8 +27,11 @@ flowchart LR
   proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_vpmyo25x2y
   proc_x2wt4ta5i7 -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
   proc_x2wt4ta5i7 -->|"⟨plaintext auth:?⟩ grpc"| ext_xwfpv7zyiv
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_ctwgzvsuvh
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_f3254knbfs
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ redis"| store_uvgsvq5qlm
   store_ctwgzvsuvh -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_f3254knbfs -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
   store_uvgsvq5qlm -->|"⟨TLS? auth:?⟩ redis"| proc_x2wt4ta5i7
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none

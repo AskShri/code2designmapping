@@ -11,8 +11,10 @@ flowchart LR
   subgraph bnd_62k6ejkhnu["Internet"]
     ext_sga4qktkap["HTTP client"]
   end
+  ext_l2biskukaq["SMTP mail relay"]
   ext_lhns7pymnw["Sentry"]
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: ItemCreate (+1)<br/>http: ItemPublic<br/>..."| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ smtp: from UserCreate (credential,pii)"| ext_l2biskukaq
   proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_lhns7pymnw
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_qxjued45lx
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)<br/>sql: from Message (credential)<br/>sql: from PrivateUserCreate (credential,pii)<br/>..."| store_tvae56uepz

@@ -11,7 +11,7 @@ not expanded."""
 import re
 from ..index import walk
 from ..model import is_secret_name, evidence
-from .common import manifest_engine, host_of_url, is_local, grpc_service_name, looks_like_secret_literal
+from .common import sql_table, sql_operation, manifest_engine, host_of_url, is_local, grpc_service_name, looks_like_secret_literal
 
 DET = "csharp@0.5"
 REPO_TYPES = ("IRepository", "IReadRepository", "IAsyncRepository", "IGenericRepository", "Repository", "EfRepository", "DbSet", "IMongoCollection", "IQueryable")
@@ -23,7 +23,7 @@ STORE_USINGS = [("StackExchange.Redis", "redis"), ("Microsoft.Extensions.Caching
                 ("Amazon.S3", "s3"), ("Amazon.DynamoDBv2", "dynamodb"), ("Azure.Storage.Blobs", "unknown"), ("Google.Cloud.Spanner", "unknown")]
 WRITE_METHODS = re.compile(r"^(Add|AddRange|Update|UpdateRange|Delete|DeleteRange|Remove|RemoveRange|Save|SaveChanges|Insert|Upsert|Replace|Attach|Execute)", re.I)
 HTTP_VERBS = ("Get", "Post", "Put", "Patch", "Delete", "Head", "Options")
-MAP_RX = re.compile(r"\b(\w+)\s*\.\s*Map(Get|Post|Put|Patch|Delete)\(\s*\"([^\"]*)\"")
+MAP_RX = re.compile(r"\b(\w+)\s*\.\s*Map(Get|Post|Put|Patch|Delete|(?=\(\s*\"/))\(\s*\"([^\"]*)\"")
 
 
 def _ev(sf, s, e=None, symbol=None):
@@ -206,6 +206,12 @@ class _Repo:
         self.idx = idx
         self.files = [sf for sf in idx.files.values() if sf.lang == "c_sharp" and not sf.is_test]
         text = "\n".join(sf.text for sf in self.files)
+        self.idps = []         # external login providers registered on the authentication builder: (name, host, line, file)
+        for sf in self.files:
+            for m in re.finditer(r"\.Add(GitHub|Google|MicrosoftAccount|Facebook|Twitter|Auth0WebAppAuthentication|Okta\w*|AzureAD\w*|MicrosoftIdentityWebApp)\(", sf.text):
+                self.idps.append(({"GitHub": ("GitHub", "github.com"), "Google": ("Google", "accounts.google.com"), "MicrosoftAccount": ("Microsoft identity platform", "login.microsoftonline.com"),
+                                   "Facebook": ("Facebook", "www.facebook.com"), "Twitter": ("Twitter", "api.twitter.com"), "Auth0WebAppAuthentication": ("Auth0", None)}
+                                  .get(m.group(1), (m.group(1), None)) + (sf.text[:m.start()].count("\n") + 1, sf.path)))
         techs = sorted({t for k, t in EF_TECH if re.search(r"\b" + k + r"\(", text)} - {"unknown", "sql"})
         self.tech = techs[0] if len(techs) == 1 else ("sql" if techs else (manifest_engine(idx) or "sql"))
         self.entities = {}   # entity type -> (file, line) from DbSet<T> declarations
@@ -392,6 +398,10 @@ def _file(idx, sf, facts, repo):
     for cl in code_lines:
         offsets.append(offsets[-1] + len(cl) + 1)
     scopes = _scopes(sf)
+    raw_sql = next((t for u, t in (("Npgsql", "postgres"), ("Google.Cloud.Spanner.Data", "sql"), ("Microsoft.Data.SqlClient", "mssql"), ("System.Data.SqlClient", "mssql"),
+                                  ("MySqlConnector", "mysql"), ("MySql.Data", "mysql"), ("Microsoft.Data.Sqlite", "sqlite"), ("Dapper", repo.tech))
+                    if re.search(r"^\s*using\s+" + re.escape(u) + r"\b", sf.text, re.M)), None)
+    sql_consts = dict(re.findall(r"\bstring\s+(\w+)\s*=\s*\"(\w+)\"", sf.text)) if raw_sql else {}
     for i, l in enumerate(lines, 1):
         s = l.strip()
         if s.startswith("//"):
@@ -409,10 +419,17 @@ def _file(idx, sf, facts, repo):
             ctl = []
             for kind, name in _authorize_controls([(a.group(1), a.group(2)) for a in re.finditer(r"\[\s*(Authorize)\b(?:\s*\(([^)]*)\))?", stmt)]) + _require_authorization(stmt):
                 ctl.append(facts.add("control", DET, _ev(sf, i), file=sf.path, control_kind=kind, name=name, scope="route"))
-            ref = re.match(r"\s*\.\s*Map\w+\(\s*\"[^\"]*\"\s*,\s*([A-Za-z_][\w.]*)\s*[,)]", stmt[len(recv):])
+            ref = re.match(r"\s*\.\s*Map\w*\(\s*\"[^\"]*\"\s*,\s*([A-Za-z_][\w.]*)\s*[,)]", stmt[len(recv):])
             handler = dict(handler_ref=ref.group(1)) if ref and ref.group(1) not in ("async", "delegate") else dict(handler_span=(i, j))
-            facts.add("entry_point", DET, _ev(sf, i, j), file=sf.path, protocol="http", method=m.group(2).upper(), path=m.group(3), router=recv, route_controls=ctl,
+            facts.add("entry_point", DET, _ev(sf, i, j), file=sf.path, protocol="http", method=m.group(2).upper() or "ANY", path=m.group(3), router=recv, route_controls=ctl,
                       anonymous=bool(re.search(r"\.\s*AllowAnonymous\s*\(|\[\s*AllowAnonymous\b", stmt)) or anonymous_group(recv), **handler)
+        m = re.search(r"\bclass\s+(\w+)[^{;]*:\s*[^{;]*\bIClaimsTransformation\b", l)
+        if m:                                     # runs on every authenticated request
+            facts.add("route_hook", DET, _ev(sf, i), file=sf.path, ref=f"{m.group(1)}.TransformAsync", scope="use", authenticated_only=True)
+        if re.search(r"\bResults\.Challenge\(|\.ChallengeAsync\(|\bChallenge\(\s*(?:new|properties|provider|scheme)", l):
+            for pname, phost, pline, pfile in repo.idps:      # the challenge hands the browser to a registered external provider
+                if pfile.split("/")[0] == sf.path.split("/")[0]:
+                    facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol="https", operation="challenge", sdk_service=pname, host=phost, entity_kind="system", package="Microsoft.AspNetCore.Authentication")
         m = re.search(r"\b(\w+)\s*\.\s*MapIdentityApi<\s*[\w.]+\s*>\s*\(", l)
         if m:                                     # ASP.NET Core Identity's built-in endpoints, relative to the receiver's prefix
             recv = m.group(1)
@@ -483,6 +500,12 @@ def _file(idx, sf, facts, repo):
             ent = repo.sets.get(cm.group(2))
             if ft and ent and (ft[0] in repo.contexts or ft[0].endswith("Context")):
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation="write" if WRITE_METHODS.match(cm.group(3)) else "read", logical_name=ent, method=cm.group(3))
+        if raw_sql:               # ADO.NET command text: Npgsql, SqlClient, Spanner, Dapper
+            sm = re.search(r"\"\s*((?:SELECT|INSERT|UPDATE|DELETE)\b[^\"]*)\"?", l)
+            if sm:
+                sql = re.sub(r"\{(\w+)\}", lambda v: sql_consts.get(v.group(1), "{" + v.group(1) + "}"), sm.group(1))
+                table = sql_table(sql)
+                facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=raw_sql, operation=sql_operation(sql), logical_name=table if table and "{" not in table else None, method="raw")
         m = re.search(r"GrpcChannel\.ForAddress\(\s*([^)]+)\)", l)
         if m:
             arg = m.group(1).strip()

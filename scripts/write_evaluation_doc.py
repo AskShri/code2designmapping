@@ -18,7 +18,7 @@ gt = [x for x in r if x.get("ground_truth")]
 head = f"""# Evaluation on {len(r)} sample applications
 
 **Date:** {datetime.date.today().isoformat()}
-**Tool:** code2design 0.6.0 (IR 0.3)
+**Tool:** code2design 0.7.0 (IR 0.3)
 **Reproduce:** `python3 scripts/evaluate.py evaluation/samples.json && python3 scripts/write_evaluation_doc.py`
 (the sample repositories are public GitHub repositories, shallow-cloned at the paths in `evaluation/samples.json`; each sample's `report.md` records the commit analyzed).
 
@@ -108,6 +108,51 @@ Per-sample outputs are committed under `evaluation/<sample>/` (model, OTM, SARIF
 * **microservices-demo, extra entity "Unresolved grpc target".** The product catalog service dials its tracing collector through a helper that receives the address as a parameter (`mustConnGRPC(ctx, &conn, addr)`), and the Java ad service ships a standalone client. Both are real outbound connections whose target is not knowable from the call site, so the tool reports them as unresolved targets with a gap rather than guessing. The ground truth lists only the application's own services.
 * **flask-microblog, extra store "Postgres (table unresolved)".** `PaginatedAPIMixin.to_collection_dict` runs `db.paginate(query)` on a query passed in by its callers. The access is real; its table depends on the caller, which the tool does not trace across call boundaries. It is shown as a separate store with a gap.
 
+## What changed in v0.7
+
+v0.7 has two parts: a second reader for every ground-truth file that had only one, and the reachability gaps left open by v0.6.
+
+### Second-reader audit of the ground truth
+
+Fourteen ground-truth files had been written by a single reader. Each was re-read against the source by an independent second reader, who had to cite `file:line` for every change. Seven files needed no change. Seven were corrected:
+
+| Sample | Correction |
+|---|---|
+| spring-petclinic | 30 edges added: JPA eager and cascading relations (`Owner.pets`, `Pet.visits`, `Pet.type`, `Vet.specialties`) and the `vet_specialties` join table; Actuator endpoints listed as infrastructure |
+| nestjs-realworld | 10 edges added: `AuthMiddleware` loads the user for guarded routes; `Article.comments` is an eager relation; `GET /docs` listed as infrastructure |
+| node-express-boilerplate | Stores renamed to the collections Mongoose creates (`users`, `tokens`); 1 edge added (the passport JWT verify callback reads `users`) |
+| fastapi-full-stack | SMTP entity and 3 edges added; 1 edge added for a cascading delete |
+| microservices-demo | Spanner cart table and the AlloyDB cart store of the cart service added |
+| compose-react-express-mongodb | Store renamed to the collection Mongoose creates (`todos`) |
+| aspnet-todoapi | 4 edges removed: the sign-in callback never contacts the identity providers |
+
+Three proposed changes were not taken. `HEAD` twins of `GET` routes are one entry point in this model. Edges are direct, so a route does not inherit what a downstream service reaches (that service's own entry point carries those edges). A CORS preflight route the reader could not verify in the plugin source was left out.
+
+The corrections lowered the scores first (PetClinic edge recall 1.0 to 0.36, NestJS 1.0 to 0.75), which is the point of the audit: the first reader and the tool had the same blind spots.
+
+### Reachability fixes
+
+Each fix has a regression test in `tests/test_round6_reach.py`.
+
+| Cause | Fix | Effect on edge recall |
+|---|---|---|
+| ORM relations that load or delete related rows | JPA eager fetch and cascades with join tables; TypeORM `eager: true`; SQLModel and SQLAlchemy cascading deletes (`store_relation` facts) | PetClinic 0.36 to 1.0, NestJS 0.75 to 1.0 |
+| Middleware and guard classes resolved to their module, not their method | A Nest middleware's `use`, a guard's `canActivate`; a guard that calls `passport.authenticate('jwt')` reaches the strategy's verify callback, also when the strategy is built in another module | NestJS, node-express-boilerplate 0.95 to 1.0 |
+| Sequelize association accessors | `user.getRoles()` reads the associated table and the `through` table | node-jwt-auth 0.42 to 1.0 |
+| Fastify decorated instances | A client or constant object set with `fastify.decorate` is resolved where it is destructured; decorated functions are call targets and guards; undici `Client` base URLs; a custom rate-limit store runs for every route that does not opt out | Fastify 0 to 0.83; stores and entities 0 to 1.0 |
+| GraphQL had no entry point | Netflix DGS and Spring for GraphQL: one `POST /graphql` entry point whose reach is every resolver | Spring Boot 0.91 to 1.0; entry points 0.95 to 1.0 |
+| next-auth | `NextAuth(options)` reaches the callbacks, the Prisma adapter's tables and the OAuth providers; `getServerSession(options)` reaches the jwt and session callbacks; Prisma `@@map` table names | Next.js 0.56 to 1.0 |
+| ASP.NET | External login providers registered on the authentication builder are entities of the challenge route; an `IClaimsTransformation` runs for guarded routes; `app.Map("/")`; raw ADO.NET SQL (Npgsql, Spanner, SqlClient) | todo API 0.69 to 1.0; microservices-demo 0.82 to 1.0 |
+| Python mail libraries | `emails`, `aiosmtplib`, `fastapi_mail` are SMTP relays | FastAPI 0.88 to 1.0 |
+
+What remains:
+
+* **Routes that plugins and frameworks add themselves**: Spring Actuator, Swagger and Scalar UI pages, DGS GraphiQL, Fastify OAuth start, static and status routes, Django's admin site and the DRF API root. They are listed in the ground truth and not modelled.
+* **JavaScript GraphQL servers** (Apollo, Yoga) are not entry points yet.
+* **A Prisma model that no code uses** still appears as a store (Next.js sample, `sessions`).
+* **A webhook verified by signature** is counted as authenticated by the ground truth and not by the tool (Next.js Stripe webhook).
+* The echo sample's Swagger route and the feed route's optional authentication are unchanged from v0.6.
+
 ## What changed in v0.6
 
 v0.6 aligns the threat-model outputs with the Black Duck (formerly Synopsys/Cigital) threat modeling approach where it fits a code-derived model (`threat-modeling-alignment.md`), and fixes the findings of a fourth review round (`review-findings.md`, Round 4).
@@ -141,14 +186,7 @@ A first scoring showed reachability edges as the main gap (0 to 0.56 recall). A 
 
 Two authentication misreadings were fixed in the same round: a JWT middleware in pass-through mode and a role-name validator were counted as blocking controls, and an echo `Skipper` that only exempts GET now leaves the other methods guarded.
 
-What remains:
-
-* **Fastify sample**: Elasticsearch index names live on a decorated object shared between plugins, and the GitHub call goes through an undici `Client` with a base URL; neither is resolved, so stores, entities and edges score 0 there.
-* **Sequelize association accessors** (`user.getRoles()`) and their join tables (node-jwt-auth edges 0.42).
-* **Next.js**: what next-auth's adapter and callbacks reach, and Prisma `@@map` table names.
-* **GraphQL**: the DGS endpoint of the Spring Boot sample is not an entry point yet.
-* **OAuth providers** configured by the ASP.NET authentication builder are not external entities yet.
-* The ground truth lists a few lines the tool deliberately does not model (Django's admin site, the DRF API root).
+What remained after that round was closed in v0.7 (see above).
 
 ## What changed in v0.5, and why
 

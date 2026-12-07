@@ -1,122 +1,126 @@
 {
- "entry_points": [
-  "POST /v1/auth/register",
-  "POST /v1/auth/login",
-  "POST /v1/auth/logout",
-  "POST /v1/auth/refresh-tokens",
-  "POST /v1/auth/forgot-password",
-  "POST /v1/auth/reset-password",
-  "POST /v1/auth/send-verification-email",
-  "POST /v1/auth/verify-email",
-  "POST /v1/users",
-  "GET /v1/users",
-  "GET /v1/users/:param",
-  "PATCH /v1/users/:param",
-  "DELETE /v1/users/:param"
- ],
- "infrastructure": [
-  "GET /v1/docs",
-  "OPTIONS *"
- ],
- "stores": [
-  "mongodb:user",
-  "mongodb:token"
- ],
- "entities": [
-  "SMTP"
- ],
- "edges": [
-  [
-   "POST /v1/auth/register",
-   "mongodb:user"
+  "entry_points": [
+    "POST /v1/auth/register",
+    "POST /v1/auth/login",
+    "POST /v1/auth/logout",
+    "POST /v1/auth/refresh-tokens",
+    "POST /v1/auth/forgot-password",
+    "POST /v1/auth/reset-password",
+    "POST /v1/auth/send-verification-email",
+    "POST /v1/auth/verify-email",
+    "POST /v1/users",
+    "GET /v1/users",
+    "GET /v1/users/:param",
+    "PATCH /v1/users/:param",
+    "DELETE /v1/users/:param"
   ],
-  [
-   "POST /v1/auth/register",
-   "mongodb:token"
+  "infrastructure": [
+    "GET /v1/docs",
+    "OPTIONS *"
   ],
-  [
-   "POST /v1/auth/login",
-   "mongodb:user"
+  "stores": [
+    "mongodb:users",
+    "mongodb:tokens"
   ],
-  [
-   "POST /v1/auth/login",
-   "mongodb:token"
+  "entities": [
+    "SMTP"
   ],
-  [
-   "POST /v1/auth/logout",
-   "mongodb:token"
+  "edges": [
+    [
+      "POST /v1/auth/register",
+      "mongodb:users"
+    ],
+    [
+      "POST /v1/auth/register",
+      "mongodb:tokens"
+    ],
+    [
+      "POST /v1/auth/login",
+      "mongodb:users"
+    ],
+    [
+      "POST /v1/auth/login",
+      "mongodb:tokens"
+    ],
+    [
+      "POST /v1/auth/logout",
+      "mongodb:tokens"
+    ],
+    [
+      "POST /v1/auth/refresh-tokens",
+      "mongodb:tokens"
+    ],
+    [
+      "POST /v1/auth/refresh-tokens",
+      "mongodb:users"
+    ],
+    [
+      "POST /v1/auth/forgot-password",
+      "mongodb:users"
+    ],
+    [
+      "POST /v1/auth/forgot-password",
+      "mongodb:tokens"
+    ],
+    [
+      "POST /v1/auth/forgot-password",
+      "SMTP"
+    ],
+    [
+      "POST /v1/auth/reset-password",
+      "mongodb:tokens"
+    ],
+    [
+      "POST /v1/auth/reset-password",
+      "mongodb:users"
+    ],
+    [
+      "POST /v1/auth/send-verification-email",
+      "mongodb:tokens"
+    ],
+    [
+      "POST /v1/auth/send-verification-email",
+      "SMTP"
+    ],
+    [
+      "POST /v1/auth/verify-email",
+      "mongodb:tokens"
+    ],
+    [
+      "POST /v1/auth/verify-email",
+      "mongodb:users"
+    ],
+    [
+      "POST /v1/users",
+      "mongodb:users"
+    ],
+    [
+      "GET /v1/users",
+      "mongodb:users"
+    ],
+    [
+      "GET /v1/users/:param",
+      "mongodb:users"
+    ],
+    [
+      "PATCH /v1/users/:param",
+      "mongodb:users"
+    ],
+    [
+      "DELETE /v1/users/:param",
+      "mongodb:users"
+    ],
+    [
+      "POST /v1/auth/send-verification-email",
+      "mongodb:users"
+    ]
   ],
-  [
-   "POST /v1/auth/refresh-tokens",
-   "mongodb:token"
-  ],
-  [
-   "POST /v1/auth/refresh-tokens",
-   "mongodb:user"
-  ],
-  [
-   "POST /v1/auth/forgot-password",
-   "mongodb:user"
-  ],
-  [
-   "POST /v1/auth/forgot-password",
-   "mongodb:token"
-  ],
-  [
-   "POST /v1/auth/forgot-password",
-   "SMTP"
-  ],
-  [
-   "POST /v1/auth/reset-password",
-   "mongodb:token"
-  ],
-  [
-   "POST /v1/auth/reset-password",
-   "mongodb:user"
-  ],
-  [
-   "POST /v1/auth/send-verification-email",
-   "mongodb:token"
-  ],
-  [
-   "POST /v1/auth/send-verification-email",
-   "SMTP"
-  ],
-  [
-   "POST /v1/auth/verify-email",
-   "mongodb:token"
-  ],
-  [
-   "POST /v1/auth/verify-email",
-   "mongodb:user"
-  ],
-  [
-   "POST /v1/users",
-   "mongodb:user"
-  ],
-  [
-   "GET /v1/users",
-   "mongodb:user"
-  ],
-  [
-   "GET /v1/users/:param",
-   "mongodb:user"
-  ],
-  [
-   "PATCH /v1/users/:param",
-   "mongodb:user"
-  ],
-  [
-   "DELETE /v1/users/:param",
-   "mongodb:user"
+  "authenticated": [
+    "POST /v1/users",
+    "GET /v1/users",
+    "GET /v1/users/:param",
+    "PATCH /v1/users/:param",
+    "DELETE /v1/users/:param",
+    "POST /v1/auth/send-verification-email"
   ]
- ],
- "authenticated": [
-  "POST /v1/users",
-  "GET /v1/users",
-  "GET /v1/users/:param",
-  "PATCH /v1/users/:param",
-  "DELETE /v1/users/:param",
-  "POST /v1/auth/send-verification-email"
- ]
 }

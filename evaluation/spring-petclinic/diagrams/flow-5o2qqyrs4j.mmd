@@ -5,11 +5,22 @@ sequenceDiagram
   participant ctl_hqam6hmlr2 as Valid
   participant proc_rj6qb2fpc4 as POST /owners/{ownerId}/edit handler
   participant proc_otci6abcxf as OwnerController
+  participant store_xf7bjv635y as SQL database - visits
+  participant store_bjv34o2afx as SQL database - pets
   participant store_mezdmiqbdo as SQL database - owners
+  participant store_yykhterqb4 as SQL database - types
   ext_sga4qktkap->>ctl_hqam6hmlr2: POST /owners/{ownerId}/edit (input_validation)
   ctl_hqam6hmlr2->>proc_rj6qb2fpc4: dispatch
   proc_rj6qb2fpc4->>proc_otci6abcxf: call
+  proc_rj6qb2fpc4->>store_xf7bjv635y: sql
+  proc_rj6qb2fpc4->>store_bjv34o2afx: sql - SQL database - pets record (pii)
   proc_rj6qb2fpc4->>store_mezdmiqbdo: sql - SQL database - owners record (pii)
   proc_otci6abcxf->>store_mezdmiqbdo: read
   store_mezdmiqbdo-->>proc_otci6abcxf: sql - SQL database - owners record (pii)
+  proc_otci6abcxf->>store_xf7bjv635y: read
+  store_xf7bjv635y-->>proc_otci6abcxf: sql
+  proc_otci6abcxf->>store_yykhterqb4: read
+  store_yykhterqb4-->>proc_otci6abcxf: sql
+  proc_otci6abcxf->>store_bjv34o2afx: read
+  store_bjv34o2afx-->>proc_otci6abcxf: sql - SQL database - pets record (pii)
   proc_rj6qb2fpc4-->>ext_sga4qktkap: response

@@ -19,9 +19,10 @@ flowchart LR
     proc_tvrjdixkww(["PetController"])
   end
   ext_sga4qktkap["HTTP client"]
+  store_bjv34o2afx[("SQL database: pets")]
   store_mezdmiqbdo[("SQL database: owners")]
-  store_pk2xklcstq[("SQL database: vets")]
-  store_yykhterqb4[("SQL database: types")]
+  store_summary[("other data stores (+4)")]
+  store_xf7bjv635y[("SQL database: visits")]
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: owners (pii)"| proc_2lkteat5ed
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_6dqopaqd4p
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_dn7t7zmyvw
@@ -33,25 +34,38 @@ flowchart LR
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_pdeklze6rc
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_pwvh5qjgym
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_soselntetz
+  proc_2lkteat5ed -->|"⟨TLS? auth:?⟩ sql: SQL database: pets record (pii)"| store_bjv34o2afx
   proc_2lkteat5ed -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| store_mezdmiqbdo
+  proc_2lkteat5ed -->|"⟨TLS? auth:?⟩ sql"| store_xf7bjv635y
   proc_6dqopaqd4p -->|"call"| proc_kfba2lmkw6
   proc_dn7t7zmyvw -->|"call"| proc_tvrjdixkww
   proc_e26ftxwk46 -->|"call"| proc_tvrjdixkww
+  proc_e26ftxwk46 -->|"⟨TLS? auth:?⟩ sql: SQL database: pets record (pii)"| store_bjv34o2afx
   proc_e26ftxwk46 -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| store_mezdmiqbdo
+  proc_e26ftxwk46 -->|"⟨TLS? auth:?⟩ sql"| store_xf7bjv635y
   proc_hyo6xsksx4 -->|"call"| proc_tvrjdixkww
   proc_otepc2ec77 -->|"call"| proc_kfba2lmkw6
+  proc_otepc2ec77 -->|"⟨TLS? auth:?⟩ sql: SQL database: pets record (pii)"| store_bjv34o2afx
   proc_otepc2ec77 -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| store_mezdmiqbdo
+  proc_otepc2ec77 -->|"⟨TLS? auth:?⟩ sql"| store_xf7bjv635y
   proc_p2il7b5r57 -->|"call"| proc_tvrjdixkww
   proc_soselntetz -->|"call"| proc_cn6mpowjht
+  proc_tvrjdixkww -->|"⟨TLS? auth:?⟩ sql: from pets (pii)"| store_bjv34o2afx
   proc_tvrjdixkww -->|"⟨TLS? auth:?⟩ sql: from pets (pii)"| store_mezdmiqbdo
+  proc_tvrjdixkww -->|"⟨TLS? auth:?⟩ sql: from pets (pii)"| store_xf7bjv635y
+  store_bjv34o2afx -->|"⟨TLS? auth:?⟩ sql: SQL database: pets record (pii)"| proc_2lkteat5ed
+  store_bjv34o2afx -->|"⟨TLS? auth:?⟩ sql: SQL database: pets record (pii)"| proc_kfba2lmkw6
+  store_bjv34o2afx -->|"⟨TLS? auth:?⟩ sql: SQL database: pets record (pii)"| proc_tvrjdixkww
   store_mezdmiqbdo -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| proc_2lkteat5ed
   store_mezdmiqbdo -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| proc_kfba2lmkw6
-  store_mezdmiqbdo -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| proc_tvrjdixkww
-  store_pk2xklcstq -->|"⟨TLS? auth:?⟩ sql"| proc_cn6mpowjht
-  store_pk2xklcstq -->|"⟨TLS? auth:?⟩ sql"| proc_pdeklze6rc
-  store_yykhterqb4 -->|"⟨TLS? auth:?⟩ sql"| proc_oqvewco2xc
-  store_yykhterqb4 -->|"⟨TLS? auth:?⟩ sql"| proc_tvrjdixkww
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_2lkteat5ed
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_cn6mpowjht
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_oqvewco2xc
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_pdeklze6rc
+  store_xf7bjv635y -->|"⟨TLS? auth:?⟩ sql"| proc_2lkteat5ed
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  note_omitted["5 lower-weight flows not drawn (edge budget 40); all are in model.ir.json"]
+  style note_omitted stroke-dasharray: 3 3,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])

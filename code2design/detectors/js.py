@@ -10,7 +10,7 @@ unresolved by synthesis. Facts that take part in ordering carry `order` = [line,
 import json, os, re
 from ..model import classify_control, _OPTIONAL_ARGS_RX, is_secret_name, evidence, join_path
 from ..index import walk, JS_LANGS
-from .common import sql_operation, sql_table, sql_schema, host_of_url, is_local, looks_like_secret_literal, grpc_service_name, manifest_engine
+from .common import prisma_tables, sql_operation, sql_table, sql_schema, host_of_url, is_local, looks_like_secret_literal, grpc_service_name, manifest_engine
 
 DET = "js@0.5"
 HTTP_VERBS = {"get", "post", "put", "patch", "delete", "all", "head", "options"}
@@ -1025,6 +1025,10 @@ class _JsFile:
             if spec in ("knex", "sequelize", "objection") and self.store_locals.get(local) == "sql":
                 self.store_locals[local] = self._sql_engine()
         self._cross_file_locals()
+        stores, _consts = self._decorations()
+        for name, tech in stores.items():     # const { elastic } = fastify: a client another plugin decorated the instance with
+            if name not in self.store_locals and re.search(r"\{[^{}]*\b" + re.escape(name) + r"\b[^{}]*\}\s*=\s*\w+\s*(?:$|[;\n])", self.sf.text, re.M):
+                self.store_locals[name] = tech
         self._cross_file_clients()
         self._models()
         self._inline_validation()
@@ -1047,6 +1051,11 @@ class _JsFile:
             self._routes(n, fn, ftxt, root, members, nargs)
             self._stores(n, fn, ftxt, root, members, nargs)
             self._outbound(n, ftxt, root, members, nargs)
+            if ftxt in ("NextAuth", "getServerSession") and nargs and nargs[-1].type == "identifier" and str(self.sf.bindings.get(ftxt, "")).startswith("next-auth"):
+                self._next_auth(n, ftxt, self.sf.node_text(nargs[-1]))
+            if len(members) == 1 and root in ("fastify", "app", "server", "instance", "this") and members[0] in self._decorated_fns():
+                for tf, tn in self._decorated_fns()[members[0]]:          # fastify.isUserAllowed(...): a decorated function
+                    self.facts.add("call_edge", DET, self.ev(n), file=self.sf.path, line=self.sf.line(n), target_file=tf, target_symbol=tn)
         self.mount_tables_and_calls()
         self.grpc_clients()
         self._consumers()
@@ -1293,6 +1302,17 @@ class _JsFile:
             nm = n.child_by_field_name("name"); v = n.child_by_field_name("value")
             if nm is None or v is None or nm.type != "identifier":
                 continue
+            uv = _unwrap(v)
+            if uv is not None and uv.type == "new_expression" and uv.child_by_field_name("constructor") is not None \
+                    and sf.bindings.get(sf.node_text(uv.child_by_field_name("constructor")).split(".")[0]) == "undici":
+                ua = _args(uv.child_by_field_name("arguments"))       # new Client('https://api.example.com')
+                host, scheme = host_of_url(_str(sf, ua[0]) or "") if ua and ua[0].type in ("string", "template_string") else (None, None)
+                local = sf.node_text(nm)
+                self.client_locals.add(local)
+                self.client_pkg[local] = "undici"
+                if host:
+                    self.base_url_of[local] = (host, scheme)
+                continue
             hit = _client_factory(sf, v)
             if hit:
                 local = sf.node_text(nm)
@@ -1444,6 +1464,8 @@ class _JsFile:
             return [], {}
         if v.type in FUNC_ALL + ("function_declaration",):
             return [], dict(handler_span=(sf.line(v), sf.end_line(v)))
+        if v.type == "call_expression" and _txt(sf, v.child_by_field_name("function")) == "NextAuth":
+            return [], dict(handler_scope="file")          # the module is the handler: NextAuth(options) built at load time
         if v.type == "identifier":
             d = mod.decls.get(sf.node_text(v))
             if d is not None and not _same(d, v):
@@ -1998,6 +2020,9 @@ class _JsFile:
         kind = FASTIFY_PLUGINS.get(pkg)
         if kind:
             facts.add("control", DET, self.ev(reg), file=sf.path, control_kind=kind, name=pkg, scope="router", router=owner, path_prefix=None, ordered=False, conditional=_in_condition(n))
+            sm = re.search(r"\bstore\s*:\s*([A-Z]\w*)\b", sf.node_text(opts)) if kind == "rate_limit" and opts is not None else None
+            if sm and re.search(r"\bclass\s+" + sm.group(1) + r"\b", sf.text):      # a custom rate-limit store runs for every limited route
+                facts.add("route_hook", DET, self.ev(reg), file=sf.path, ref=sm.group(1) + ".incr", scope="use", skip_flag="no_rate_limit")
             if kind == "cors":
                 origin = _object_pairs(sf, opts).get("origin") if opts is not None else None
                 if origin is None or re.match(r"^(['\"]\*['\"]|true)$", sf.node_text(origin)):
@@ -2085,7 +2110,7 @@ class _JsFile:
         for meth in methods:
             for p in paths:
                 facts.add("entry_point", DET, self.ev(sf.line(reg), sf.end_line(n)), file=sf.path, protocol="http", method=meth.upper(), path=p, router=owner,
-                          route_controls=controls, order=_pos(sf, reg), **attrs)
+                          route_controls=controls, order=_pos(sf, reg), no_rate_limit=bool(re.search(r"\brateLimit\s*:\s*false\b", sf.node_text(obj))), **attrs)
 
     def _routes(self, n, fn, ftxt, root, members, nargs):
         sf, facts = self.sf, self.facts
@@ -2102,7 +2127,8 @@ class _JsFile:
             return
         owner = self._owner_of(n, self._chain_owner(n, root))
         # fastify.register(plugin, { prefix })
-        if verb == "register" and nargs and (root in self.app_locals | self.router_locals or owner in self.router_locals):
+        if verb == "register" and nargs and (root in self.app_locals | self.router_locals or owner in self.router_locals
+                                             or (len(members) == 1 and root in ("fastify", "app", "instance", "server") and sf.bindings.get(sf.node_text(nargs[0])) in FASTIFY_PLUGINS)):
             self._register(n, reg, root, owner, nargs)
             return
         if verb == "addHook" and len(nargs) >= 2 and _str(sf, nargs[0]) in ("onRequest", "preHandler", "preValidation", "preParsing"):
@@ -2200,7 +2226,8 @@ class _JsFile:
             self._ensure_router(owner, reg)
         for p in paths:
             facts.add("entry_point", DET, self.ev(sf.line(reg), sf.end_line(n) if "handler_span" in attrs else None), file=sf.path, protocol="http",
-                      method=verb.upper() if verb != "all" else "ANY", path=p, router=owner, route_controls=controls, order=_pos(sf, reg), **attrs)
+                      method=verb.upper() if verb != "all" else "ANY", path=p, router=owner, route_controls=controls, order=_pos(sf, reg),
+                      no_rate_limit=any(a.type == "object" and re.search(r"\brateLimit\s*:\s*false\b", sf.node_text(a)) for a in nargs), **attrs)
 
     def mount_tables_and_calls(self):
         """{ path: '/auth', route: authRoute } tables and routesFn(app) calls."""
@@ -2306,10 +2333,105 @@ class _JsFile:
                 facts.add("config_value", DET, self.ev(n), file=sf.path, name=name, data_class="secret")
 
     # ------------------------------------------------------------------ stores
+    def _decorations(self):
+        """fastify.decorate('elastic', client) / decorate('indices', { A: 'name' }), repository-wide:
+        ({decorated name: store technology}, {decorated name: {key: string}})."""
+        idx = self.idx
+        if getattr(idx, "_decorations", None) is None:
+            stores, consts = {}, {}
+            for tsf in sorted((f for f in idx.files.values() if f.lang in JS_LANGS and not f.is_test), key=lambda f: f.path):
+                for m in re.finditer(r"\.decorate\(\s*['\"](\w+)['\"]\s*,\s*(\w+)\s*\)", tsf.text):
+                    name, v = m.group(1), re.escape(m.group(2))
+                    nm = re.search(r"\b(?:const|let|var)\s+" + v + r"\s*=\s*new\s+(\w+)\(", tsf.text)
+                    if nm and tsf.bindings.get(nm.group(1)) in STORE_PKGS:
+                        stores.setdefault(name, STORE_PKGS[tsf.bindings[nm.group(1)]])
+                    om = re.search(r"\b(?:const|let|var)\s+" + v + r"\s*=\s*\{([^{}]*)\}", tsf.text)
+                    if om:
+                        kv = dict(re.findall(r"(\w+)\s*:\s*['\"]([^'\"]+)['\"]", om.group(1)))
+                        if kv:
+                            consts.setdefault(name, kv)
+            idx._decorations = (stores, consts)
+        return idx._decorations
+
+    def _next_auth(self, n, fn_name, opt):
+        """NextAuth(authOptions) runs the options' callbacks, providers and adapter; getServerSession(authOptions)
+        runs the jwt and session callbacks."""
+        sf, facts, idx = self.sf, self.facts, self.idx
+        tf = idx.resolve(sf, sf.bindings[opt]) if opt in sf.bindings else sf.path
+        tsf = idx.files.get(tf)
+        if tsf is None:
+            return
+        names = ("jwt", "session") if fn_name == "getServerSession" else ("jwt", "session", "signIn", "redirect", "sendVerificationRequest", "authorize")
+        for nm in names:
+            if re.search(r"\b(?:async\s+)?" + nm + r"\s*\([^)]*\)\s*\{|\b" + nm + r"\s*:\s*(?:async\s*)?(?:\(|function\b)", tsf.text):
+                facts.add("call_edge", DET, self.ev(n), file=sf.path, line=sf.line(n), target_file=tf, target_symbol=nm)
+        if fn_name != "NextAuth":
+            return
+        if re.search(r"\bPrismaAdapter\(", tsf.text):       # the adapter keeps users, accounts and tokens (sessions unless JWT sessions)
+            tables = prisma_tables(idx)
+            jwt = re.search(r"strategy\s*:\s*['\"]jwt['\"]", tsf.text)
+            for model in ("user", "account", "verificationtoken") + (() if jwt else ("session",)):
+                if model in tables:
+                    facts.add("store_access", DET, self.ev(n), file=sf.path, technology=self._sql_engine(tf), operation="write", logical_name=tables[model], method="PrismaAdapter", package="@next-auth/prisma-adapter")
+        for local, spec in sorted(tsf.bindings.items()):
+            pm = re.match(r"^next-auth/providers/(\w+)$", str(spec))
+            host = {"github": "github.com", "google": "accounts.google.com", "facebook": "www.facebook.com", "twitter": "api.twitter.com", "discord": "discord.com", "gitlab": "gitlab.com",
+                    "auth0": None, "okta": None, "azure-ad": "login.microsoftonline.com", "apple": "appleid.apple.com", "slack": "slack.com", "linkedin": "www.linkedin.com"} if pm else {}
+            if pm and pm.group(1) in host and re.search(r"\b" + re.escape(local) + r"\(", tsf.text):
+                facts.add("outbound_call", DET, self.ev(n), file=sf.path, protocol="https", operation="oauth", sdk_service=f"{pm.group(1).title()} identity provider", host=host[pm.group(1)], entity_kind="system", package=spec)
+
+    def _decorated_fns(self):
+        """fastify.decorate('authorize', authorize): decorated name -> [(file, function)], repository-wide."""
+        idx = self.idx
+        if getattr(idx, "decorated_fns", None) is None:
+            idx.decorated_fns = {}
+            for tsf in sorted((f for f in idx.files.values() if f.lang in JS_LANGS and not f.is_test), key=lambda f: f.path):
+                for m in re.finditer(r"\.decorate\(\s*['\"](\w+)['\"]\s*,\s*([^\n]+?)\)\s*$", tsf.text, re.M):
+                    for v in re.findall(r"[A-Za-z_$][\w$]*", m.group(2)):
+                        if not re.search(r"mock", v, re.I) and re.search(r"\bfunction\s*\*?\s*" + re.escape(v) + r"\s*\(|\b(?:const|let|var)\s+" + re.escape(v) + r"\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|\w+\s*=>)", tsf.text):
+                            idx.decorated_fns.setdefault(m.group(1), []).append((tsf.path, v))
+        return idx.decorated_fns
+
+    def _sequelize_assoc(self):
+        """A.belongsToMany(B, { through: 'a_b' }) and friends, repository-wide: accessor stem -> (B's table, through
+        table, engine). user.getRoles() then reads roles and the join table."""
+        idx = self.idx
+        if getattr(idx, "_seq_assoc", None) is None:
+            idx._seq_assoc = {}
+            for tsf in sorted((f for f in idx.files.values() if f.lang in JS_LANGS and not f.is_test), key=lambda f: f.path):
+                if "sequelize" not in tsf.text.lower():
+                    continue
+                for m in re.finditer(r"([\w.]+)\.(belongsToMany|hasMany|hasOne|belongsTo)\(\s*([\w.]+)\s*(?:,\s*\{([^}]*)\})?", tsf.text):
+                    ref, opts = m.group(3), m.group(4) or ""
+                    if "." in ref:
+                        agg = self._aggregated_model(tsf.path, ref.split(".")[-1])
+                    else:
+                        dm = re.search(r"\b" + re.escape(ref) + r"\s*=\s*[\w.]+\.define\(\s*['\"](\w+)['\"]", tsf.text)
+                        agg = (dm.group(1), self._sql_engine(tsf.path)) if dm else None
+                    if not agg:
+                        continue
+                    am = re.search(r"\bas\s*:\s*['\"](\w+)['\"]", opts)
+                    th = re.search(r"\bthrough\s*:\s*['\"](\w+)['\"]", opts)
+                    stem = (am.group(1) if am else ref.split(".")[-1]).lower()
+                    stem = stem[:-1] if stem.endswith("s") and not stem.endswith("ss") else stem
+                    idx._seq_assoc.setdefault(stem, (agg[0], th.group(1) if th else None, agg[1]))
+        return idx._seq_assoc
+
     def _stores(self, n, fn, ftxt, root, members, nargs):
         sf = self.sf
         if root is None or root in ("this",):
             return
+        am = re.match(r"^(get|set|add|remove|has|count|create)([A-Z]\w*)$", members[-1]) if members else None
+        if am and len(members) == 1:
+            stem = am.group(2).lower()
+            stem = stem[:-1] if stem.endswith("s") and not stem.endswith("ss") else stem
+            hit = self._sequelize_assoc().get(stem)
+            if hit:
+                read = am.group(1) in ("get", "has", "count")
+                self.facts.add("store_access", DET, self.ev(n), file=sf.path, technology=hit[2], operation="read" if read or am.group(1) != "create" else "write", logical_name=hit[0], method=members[-1])
+                if hit[1]:
+                    self.facts.add("store_access", DET, self.ev(n), file=sf.path, technology=hit[2], operation="read" if read else "write", logical_name=hit[1], method=members[-1])
+                return
         args = n.child_by_field_name("arguments")
         if args is not None and args.type == "template_string":
             self._tagged_sql(n, ftxt, root, members, args)
@@ -2362,11 +2484,15 @@ class _JsFile:
             if is_prisma:
                 tech = "sql"
         elif is_prisma:
-            logical = members[0] if len(members) >= 2 else None
+            logical = prisma_tables(self.idx).get(members[0].lower(), members[0]) if len(members) >= 2 else None
             tech = "sql"
         elif tech == "redis" and nargs and nargs[0].type in ("string", "template_string"):
             key = _str(sf, nargs[0]) or ""
             logical = (re.split(r"[:$]", key)[0] + ":*") if re.split(r"[:$]", key)[0] and re.search(r"[:$]", key) else None
+        elif tech == "elasticsearch" and nargs and nargs[0].type == "object":
+            im = re.search(r"\bindex\s*:\s*(?:['\"`]([\w.*-]+)['\"`]|(\w+)\.(\w+))", sf.node_text(nargs[0]))
+            if im:
+                logical = im.group(1) or self._decorations()[1].get(im.group(2), {}).get(im.group(3))
         elif "collection" in members and fn.type == "member_expression":
             m = re.search(r"\.collection\(\s*['\"](\w+)['\"]", ftxt)
             if m:
@@ -2584,8 +2710,9 @@ class _JsFile:
         """passport.use([name,] new XStrategy(options, verify)): which login strategy name maps to which identity
         provider and verify callback, so an OAuth callback route can be linked to the code the strategy runs."""
         sf = self.sf
-        if "passport" not in sf.bindings.values():
+        if not any(str(b).startswith("passport") for b in sf.bindings.values()):
             return
+        cands, used = [], set()
         for n in self.calls:
             if _txt(sf, n.child_by_field_name("function")) != "passport.use":
                 continue
@@ -2599,6 +2726,12 @@ class _JsFile:
                 v = _unwrap(d) if found else None
             if v is None or v.type != "new_expression":
                 continue
+            cands.append((n, name, v)); used.add(v.start_byte)
+        for v in walk(sf.tree.root_node):       # a strategy built in one module and registered in another: its default name
+            if v.type == "new_expression" and v.start_byte not in used and v.child_by_field_name("constructor") is not None \
+                    and IDP_RX.match(sf.bindings.get(sf.node_text(v.child_by_field_name("constructor")).split(".")[0], "") or ""):
+                cands.append((v, None, v))
+        for n, name, v in cands:
             ctor = sf.node_text(v.child_by_field_name("constructor"))
             pkg = sf.bindings.get(ctor.split(".")[0], "")
             ca = _args(v.child_by_field_name("arguments"))

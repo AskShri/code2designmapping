@@ -1,7 +1,7 @@
 # Evaluation on 32 sample applications
 
 **Date:** 2026-12-07
-**Tool:** code2design 0.6.0 (IR 0.3)
+**Tool:** code2design 0.7.0 (IR 0.3)
 **Reproduce:** `python3 scripts/evaluate.py evaluation/samples.json && python3 scripts/write_evaluation_doc.py`
 (the sample repositories are public GitHub repositories, shallow-cloned at the paths in `evaluation/samples.json`; each sample's `report.md` records the commit analyzed).
 
@@ -24,42 +24,42 @@ The samples cover Express (JavaScript and TypeScript, Prisma, mongoose), NestJS 
 
 ## Results
 
-Totals: 32 samples, 526 entry points, 1283 flows, 82 external entities, 97 data stores, 296 weaknesses, 632 diagrams rendered with 0 failures, 0 lint errors, 0 expectation misses. Deterministic: 32/32. Schema-valid: 32/32. OTM-valid: 32/32. SARIF-valid: 32/32.
+Totals: 32 samples, 528 entry points, 1352 flows, 88 external entities, 101 data stores, 298 weaknesses, 635 diagrams rendered with 0 failures, 0 lint errors, 0 expectation misses. Deterministic: 32/32. Schema-valid: 32/32. OTM-valid: 32/32. SARIF-valid: 32/32.
 
 | Sample | Processes | Entities | Stores | Boundaries | Flows | Entry points | Controls | Weaknesses | Assets | Agents | Gaps | Deterministic | Schema | OTM | SARIF | Lint errors | Diagrams | Expectations | Time (s) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [orders-service-example](../evaluation/orders-service-example/report.md) | 9 | 2 | 2 | 4 | 10 | 2 | 3 | 0 | 3 | 5 | 5 | yes | ok | ok | ok | 0 | 7 ok / 0 fail | 6/6 | 0.12 |
-| [node-express-boilerplate](../evaluation/node-express-boilerplate/report.md) | 32 | 2 | 2 | 4 | 43 | 15 | 11 | 9 | 2 | 5 | 8 | yes | ok | ok | ok | 0 | 21 ok / 0 fail | 6/6 | 0.28 |
-| [node-express-realworld](../evaluation/node-express-realworld/report.md) | 31 | 1 | 4 | 1 | 48 | 20 | 4 | 9 | 3 | 3 | 6 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 3/3 | 0.31 |
-| [node-express-mongodb](../evaluation/node-express-mongodb/report.md) | 14 | 1 | 1 | 1 | 14 | 8 | 1 | 8 | 0 | 2 | 3 | yes | ok | ok | ok | 0 | 13 ok / 0 fail | 2/2 | 0.12 |
-| [hackathon-starter](../evaluation/hackathon-starter/report.md) | 118 | 29 | 3 | 1 | 223 | 102 | 12 | 70 | 24 | 4 | 47 | yes | ok | ok | ok | 0 | 47 ok / 0 fail | 10/10 | 1.33 |
-| [stripe-checkout-sample](../evaluation/stripe-checkout-sample/report.md) | 32 | 2 | 0 | 1 | 34 | 23 | 2 | 22 | 2 | 3 | 7 | yes | ok | ok | ok | 0 | 31 ok / 0 fail | 2/2 | 0.25 |
-| [microservices-demo](../evaluation/microservices-demo/report.md) | 60 | 9 | 2 | 15 | 67 | 33 | 0 | 19 | 1 | 17 | 12 | yes | ok | ok | ok | 0 | 47 ok / 0 fail | 2/2 | 1.19 |
-| [compose-react-express-mongodb](../evaluation/compose-react-express-mongodb/report.md) | 5 | 1 | 1 | 6 | 3 | 2 | 1 | 1 | 0 | 5 | 2 | yes | ok | ok | ok | 0 | 6 ok / 0 fail | 2/2 | 0.12 |
-| [compose-react-express-mysql](../evaluation/compose-react-express-mysql/report.md) | 6 | 2 | 1 | 7 | 4 | 2 | 1 | 3 | 1 | 6 | 4 | yes | ok | ok | ok | 0 | 6 ok / 0 fail | 2/2 | 0.12 |
-| [compose-nginx-nodejs-redis](../evaluation/compose-nginx-nodejs-redis/report.md) | 3 | 1 | 1 | 4 | 3 | 1 | 0 | 1 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.09 |
-| [compose-flask](../evaluation/compose-flask/report.md) | 3 | 1 | 0 | 3 | 1 | 1 | 0 | 1 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 1/1 | 0.1 |
-| [compose-flask-redis](../evaluation/compose-flask-redis/report.md) | 3 | 1 | 1 | 3 | 3 | 1 | 0 | 2 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.12 |
-| [compose-nginx-flask-mongo](../evaluation/compose-nginx-flask-mongo/report.md) | 4 | 1 | 1 | 4 | 2 | 1 | 0 | 2 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.1 |
-| [compose-nginx-flask-mysql](../evaluation/compose-nginx-flask-mysql/report.md) | 4 | 1 | 1 | 6 | 4 | 1 | 0 | 2 | 0 | 4 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.13 |
-| [compose-fastapi](../evaluation/compose-fastapi/report.md) | 3 | 1 | 0 | 2 | 1 | 1 | 0 | 1 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 1/1 | 0.11 |
+| [orders-service-example](../evaluation/orders-service-example/report.md) | 9 | 2 | 2 | 4 | 10 | 2 | 3 | 0 | 3 | 5 | 5 | yes | ok | ok | ok | 0 | 7 ok / 0 fail | 6/6 | 0.16 |
+| [node-express-boilerplate](../evaluation/node-express-boilerplate/report.md) | 32 | 2 | 2 | 4 | 43 | 15 | 11 | 9 | 2 | 5 | 8 | yes | ok | ok | ok | 0 | 21 ok / 0 fail | 6/6 | 0.34 |
+| [node-express-realworld](../evaluation/node-express-realworld/report.md) | 31 | 1 | 4 | 1 | 48 | 20 | 4 | 9 | 3 | 3 | 6 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 3/3 | 0.32 |
+| [node-express-mongodb](../evaluation/node-express-mongodb/report.md) | 14 | 1 | 1 | 1 | 14 | 8 | 1 | 8 | 0 | 2 | 3 | yes | ok | ok | ok | 0 | 13 ok / 0 fail | 2/2 | 0.14 |
+| [hackathon-starter](../evaluation/hackathon-starter/report.md) | 118 | 29 | 3 | 1 | 223 | 102 | 12 | 70 | 24 | 4 | 47 | yes | ok | ok | ok | 0 | 47 ok / 0 fail | 10/10 | 1.58 |
+| [stripe-checkout-sample](../evaluation/stripe-checkout-sample/report.md) | 32 | 2 | 0 | 1 | 34 | 23 | 2 | 22 | 2 | 3 | 7 | yes | ok | ok | ok | 0 | 31 ok / 0 fail | 2/2 | 0.22 |
+| [microservices-demo](../evaluation/microservices-demo/report.md) | 62 | 9 | 3 | 15 | 71 | 33 | 0 | 19 | 1 | 17 | 13 | yes | ok | ok | ok | 0 | 47 ok / 0 fail | 2/2 | 1.24 |
+| [compose-react-express-mongodb](../evaluation/compose-react-express-mongodb/report.md) | 5 | 1 | 1 | 6 | 3 | 2 | 1 | 1 | 0 | 5 | 2 | yes | ok | ok | ok | 0 | 6 ok / 0 fail | 2/2 | 0.17 |
+| [compose-react-express-mysql](../evaluation/compose-react-express-mysql/report.md) | 6 | 2 | 1 | 7 | 4 | 2 | 1 | 3 | 1 | 6 | 4 | yes | ok | ok | ok | 0 | 6 ok / 0 fail | 2/2 | 0.16 |
+| [compose-nginx-nodejs-redis](../evaluation/compose-nginx-nodejs-redis/report.md) | 3 | 1 | 1 | 4 | 3 | 1 | 0 | 1 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.21 |
+| [compose-flask](../evaluation/compose-flask/report.md) | 3 | 1 | 0 | 3 | 1 | 1 | 0 | 1 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 1/1 | 0.11 |
+| [compose-flask-redis](../evaluation/compose-flask-redis/report.md) | 3 | 1 | 1 | 3 | 3 | 1 | 0 | 2 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.15 |
+| [compose-nginx-flask-mongo](../evaluation/compose-nginx-flask-mongo/report.md) | 4 | 1 | 1 | 4 | 2 | 1 | 0 | 2 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.11 |
+| [compose-nginx-flask-mysql](../evaluation/compose-nginx-flask-mysql/report.md) | 4 | 1 | 1 | 6 | 4 | 1 | 0 | 2 | 0 | 4 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.12 |
+| [compose-fastapi](../evaluation/compose-fastapi/report.md) | 3 | 1 | 0 | 2 | 1 | 1 | 0 | 1 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 1/1 | 0.12 |
 | [compose-django](../evaluation/compose-django/report.md) | 3 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | yes | ok | ok | ok | 0 | 3 ok / 0 fail | 1/1 | 0.11 |
-| [compose-nginx-wsgi-flask](../evaluation/compose-nginx-wsgi-flask/report.md) | 6 | 1 | 0 | 3 | 4 | 4 | 0 | 4 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 8 ok / 0 fail | 1/1 | 0.1 |
-| [spring-petclinic](../evaluation/spring-petclinic/report.md) | 25 | 1 | 6 | 1 | 41 | 17 | 3 | 20 | 1 | 2 | 9 | yes | ok | ok | ok | 0 | 21 ok / 0 fail | 1/1 | 0.29 |
-| [golang-gin-realworld](../evaluation/golang-gin-realworld/report.md) | 28 | 1 | 9 | 1 | 58 | 20 | 1 | 7 | 2 | 3 | 13 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 2/2 | 0.32 |
+| [compose-nginx-wsgi-flask](../evaluation/compose-nginx-wsgi-flask/report.md) | 6 | 1 | 0 | 3 | 4 | 4 | 0 | 4 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 8 ok / 0 fail | 1/1 | 0.11 |
+| [spring-petclinic](../evaluation/spring-petclinic/report.md) | 25 | 1 | 7 | 1 | 66 | 17 | 3 | 20 | 1 | 2 | 10 | yes | ok | ok | ok | 0 | 21 ok / 0 fail | 1/1 | 0.24 |
+| [golang-gin-realworld](../evaluation/golang-gin-realworld/report.md) | 28 | 1 | 9 | 1 | 58 | 20 | 1 | 7 | 2 | 3 | 13 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 2/2 | 0.37 |
 | [nestjs-realworld](../evaluation/nestjs-realworld/report.md) | 32 | 1 | 5 | 1 | 54 | 21 | 3 | 9 | 2 | 3 | 8 | yes | ok | ok | ok | 0 | 29 ok / 0 fail | 2/2 | 0.21 |
-| [fastapi-full-stack](../evaluation/fastapi-full-stack/report.md) | 33 | 2 | 2 | 5 | 73 | 23 | 7 | 9 | 7 | 6 | 5 | yes | ok | ok | ok | 0 | 27 ok / 0 fail | 2/2 | 0.88 |
-| [flask-microblog](../evaluation/flask-microblog/report.md) | 40 | 3 | 8 | 1 | 84 | 35 | 4 | 10 | 4 | 4 | 13 | yes | ok | ok | ok | 0 | 40 ok / 0 fail | 2/2 | 0.38 |
-| [eshoponweb](../evaluation/eshoponweb/report.md) | 75 | 2 | 8 | 5 | 135 | 50 | 10 | 20 | 9 | 6 | 15 | yes | ok | ok | ok | 0 | 48 ok / 0 fail | 1/1 | 0.75 |
-| [django-realworld](../evaluation/django-realworld/report.md) | 27 | 1 | 5 | 1 | 35 | 19 | 4 | 8 | 1 | 3 | 9 | yes | ok | ok | ok | 0 | 23 ok / 0 fail | 1/1 | 0.32 |
-| [koa-knex-realworld](../evaluation/koa-knex-realworld/report.md) | 30 | 1 | 7 | 1 | 66 | 19 | 5 | 8 | 0 | 3 | 10 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 1/1 | 0.29 |
-| [spring-boot-realworld](../evaluation/spring-boot-realworld/report.md) | 31 | 1 | 7 | 1 | 80 | 19 | 7 | 9 | 1 | 3 | 9 | yes | ok | ok | ok | 0 | 23 ok / 0 fail | 1/1 | 0.42 |
-| [nextjs-taxonomy](../evaluation/nextjs-taxonomy/report.md) | 34 | 5 | 5 | 1 | 35 | 9 | 4 | 4 | 9 | 4 | 16 | yes | ok | ok | ok | 0 | 21 ok / 0 fail | 1/1 | 0.51 |
-| [golang-echo-realworld](../evaluation/golang-echo-realworld/report.md) | 33 | 1 | 7 | 1 | 58 | 20 | 4 | 8 | 2 | 3 | 10 | yes | ok | ok | ok | 0 | 26 ok / 0 fail | 1/1 | 0.33 |
-| [go-base-chi](../evaluation/go-base-chi/report.md) | 31 | 1 | 3 | 3 | 47 | 19 | 3 | 4 | 3 | 3 | 6 | yes | ok | ok | ok | 0 | 26 ok / 0 fail | 1/1 | 0.33 |
-| [node-jwt-auth-sequelize](../evaluation/node-jwt-auth-sequelize/report.md) | 17 | 1 | 2 | 1 | 13 | 7 | 5 | 6 | 3 | 3 | 5 | yes | ok | ok | ok | 0 | 13 ok / 0 fail | 1/1 | 0.2 |
-| [aspnet-todoapi](../evaluation/aspnet-todoapi/report.md) | 22 | 3 | 2 | 1 | 28 | 22 | 4 | 16 | 4 | 4 | 7 | yes | ok | ok | ok | 0 | 27 ok / 0 fail | 1/1 | 0.23 |
-| [fastify-example](../evaluation/fastify-example/report.md) | 19 | 2 | 1 | 2 | 12 | 9 | 3 | 4 | 1 | 5 | 8 | yes | ok | ok | ok | 0 | 14 ok / 0 fail | 1/1 | 0.19 |
+| [fastapi-full-stack](../evaluation/fastapi-full-stack/report.md) | 34 | 3 | 2 | 5 | 78 | 23 | 7 | 9 | 7 | 6 | 6 | yes | ok | ok | ok | 0 | 27 ok / 0 fail | 2/2 | 1.0 |
+| [flask-microblog](../evaluation/flask-microblog/report.md) | 40 | 3 | 8 | 1 | 84 | 35 | 4 | 10 | 4 | 4 | 13 | yes | ok | ok | ok | 0 | 40 ok / 0 fail | 2/2 | 0.59 |
+| [eshoponweb](../evaluation/eshoponweb/report.md) | 75 | 2 | 8 | 5 | 135 | 50 | 10 | 20 | 9 | 6 | 15 | yes | ok | ok | ok | 0 | 48 ok / 0 fail | 1/1 | 0.68 |
+| [django-realworld](../evaluation/django-realworld/report.md) | 27 | 1 | 5 | 1 | 35 | 19 | 4 | 8 | 1 | 3 | 9 | yes | ok | ok | ok | 0 | 23 ok / 0 fail | 1/1 | 0.38 |
+| [koa-knex-realworld](../evaluation/koa-knex-realworld/report.md) | 30 | 1 | 7 | 1 | 66 | 19 | 5 | 8 | 0 | 3 | 10 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 1/1 | 0.26 |
+| [spring-boot-realworld](../evaluation/spring-boot-realworld/report.md) | 32 | 1 | 7 | 1 | 82 | 20 | 7 | 10 | 1 | 3 | 9 | yes | ok | ok | ok | 0 | 24 ok / 0 fail | 1/1 | 0.36 |
+| [nextjs-taxonomy](../evaluation/nextjs-taxonomy/report.md) | 36 | 6 | 5 | 1 | 49 | 9 | 4 | 4 | 9 | 4 | 17 | yes | ok | ok | ok | 0 | 22 ok / 0 fail | 1/1 | 0.63 |
+| [golang-echo-realworld](../evaluation/golang-echo-realworld/report.md) | 33 | 1 | 7 | 1 | 58 | 20 | 4 | 8 | 2 | 3 | 10 | yes | ok | ok | ok | 0 | 26 ok / 0 fail | 1/1 | 0.36 |
+| [go-base-chi](../evaluation/go-base-chi/report.md) | 31 | 1 | 3 | 3 | 47 | 19 | 3 | 4 | 3 | 3 | 6 | yes | ok | ok | ok | 0 | 26 ok / 0 fail | 1/1 | 0.37 |
+| [node-jwt-auth-sequelize](../evaluation/node-jwt-auth-sequelize/report.md) | 17 | 1 | 3 | 1 | 18 | 7 | 5 | 6 | 3 | 3 | 7 | yes | ok | ok | ok | 0 | 13 ok / 0 fail | 1/1 | 0.2 |
+| [aspnet-todoapi](../evaluation/aspnet-todoapi/report.md) | 23 | 7 | 2 | 1 | 33 | 23 | 4 | 17 | 4 | 4 | 11 | yes | ok | ok | ok | 0 | 28 ok / 0 fail | 1/1 | 0.3 |
+| [fastify-example](../evaluation/fastify-example/report.md) | 20 | 2 | 2 | 2 | 21 | 9 | 4 | 4 | 1 | 5 | 8 | yes | ok | ok | ok | 0 | 14 ok / 0 fail | 1/1 | 0.19 |
 
 ## Precision and recall against ground truth
 
@@ -68,24 +68,24 @@ P / R (predicted/true). Edges are reachability edges: the handler of an entry po
 | Sample | Entry points | Infrastructure | Authenticated | Stores | Entities | Reachability edges | Remaining differences |
 |---|---|---|---|---|---|---|---|
 | orders-service-example | 1.0 / 1.0 (2/2) | n/a | 1.0 / 1.0 (2/2) | 1.0 / 1.0 (2/2) | 1.0 / 1.0 (1/1) | 1.0 / 1.0 (5/5) | - |
-| node-express-boilerplate | 1.0 / 1.0 (13/13) | 1.0 / 1.0 (2/2) | 1.0 / 1.0 (6/6) | 1.0 / 1.0 (2/2) | 1.0 / 1.0 (1/1) | 1.0 / 1.0 (21/21) | - |
-| microservices-demo | 1.0 / 1.0 (21/21) | 1.0 / 1.0 (3/3) | n/a | 1.0 / 1.0 (2/2) | 0.83 / 1.0 (6/4) | 1.0 / 1.0 (36/36) | extra entities: Unresolved grpc target |
+| node-express-boilerplate | 1.0 / 1.0 (13/13) | 1.0 / 1.0 (2/2) | 1.0 / 1.0 (6/6) | 1.0 / 1.0 (2/2) | 1.0 / 1.0 (1/1) | 1.0 / 1.0 (22/22) | - |
+| microservices-demo | 1.0 / 1.0 (21/21) | 1.0 / 1.0 (3/3) | n/a | 1.0 / 1.0 (3/3) | 0.83 / 1.0 (6/4) | 1.0 / 1.0 (38/38) | extra entities: Unresolved grpc target |
 | compose-react-express-mongodb | 1.0 / 1.0 (2/2) | n/a | n/a | 1.0 / 1.0 (1/1) | n/a | 1.0 / 1.0 (2/2) | - |
 | compose-flask-redis | 1.0 / 1.0 (1/1) | n/a | n/a | 1.0 / 1.0 (1/1) | n/a | 1.0 / 1.0 (1/1) | - |
-| spring-petclinic | 1.0 / 1.0 (17/17) | n/a | n/a | 1.0 / 1.0 (6/6) | n/a | 1.0 / 1.0 (17/17) | - |
+| spring-petclinic | 1.0 / 1.0 (17/17) | n/a / 0.0 (0/4) | n/a | 1.0 / 1.0 (7/7) | n/a | 1.0 / 1.0 (49/49) | missed infrastructure: GET /actuator; missed infrastructure: GET /actuator/health; missed infrastructure: GET /actuator/info |
 | golang-gin-realworld | 1.0 / 1.0 (19/19) | 1.0 / 1.0 (1/1) | 1.0 / 1.0 (12/12) | 1.0 / 1.0 (9/1) | n/a | 1.0 / 1.0 (69/19) | - |
-| nestjs-realworld | 1.0 / 1.0 (21/21) | n/a | 1.0 / 1.0 (12/12) | 1.0 / 1.0 (5/5) | n/a | 1.0 / 1.0 (30/30) | - |
-| fastapi-full-stack | 1.0 / 1.0 (22/22) | 1.0 / 1.0 (1/1) | 1.0 / 1.0 (17/17) | 1.0 / 1.0 (2/2) | 1.0 / 1.0 (1/1) | 1.0 / 1.0 (28/28) | - |
+| nestjs-realworld | 1.0 / 1.0 (21/21) | n/a / 0.0 (0/1) | 1.0 / 1.0 (12/12) | 1.0 / 1.0 (5/5) | n/a | 1.0 / 1.0 (40/40) | missed infrastructure: GET /docs |
+| fastapi-full-stack | 1.0 / 1.0 (22/22) | 1.0 / 1.0 (1/1) | 1.0 / 1.0 (17/17) | 1.0 / 1.0 (2/2) | 1.0 / 1.0 (2/2) | 1.0 / 1.0 (32/32) | - |
 | flask-microblog | 1.0 / 1.0 (35/35) | n/a | 1.0 / 1.0 (25/25) | 0.88 / 1.0 (8/7) | 1.0 / 1.0 (2/2) | n/a | extra stores: postgres:* |
 | django-realworld | 1.0 / 0.86 (19/22) | n/a / 0.0 (0/1) | 1.0 / 0.92 (12/13) | 1.0 / 1.0 (5/5) | n/a | 0.98 / 0.93 (55/58) | missed entry_points: ANY /admin; missed entry_points: ANY /admin/login; missed entry_points: GET /api; missed infrastructure: OPTIONS /*; missed authenticated: ANY /admin; missed edges: ('ANY /admin', 'sqlite:authentication_user'); missed edges: ('ANY /admin/login', 'sqlite:authentication_user'); missed edges: ('GET /api', 'sqlite:authentication_user'); extra edges: ('GET /api/tags', 'sqlite:articles_article') |
 | koa-knex-realworld | 1.0 / 1.0 (19/19) | n/a | 1.0 / 1.0 (12/12) | 1.0 / 1.0 (7/7) | n/a | 1.0 / 0.99 (78/79) | missed edges: ('GET /api/articles', '*:followers') |
-| spring-boot-realworld | 1.0 / 0.95 (19/20) | n/a / 0.0 (0/2) | 1.0 / 1.0 (12/12) | 1.0 / 1.0 (7/7) | n/a | 1.0 / 0.91 (75/82) | missed entry_points: POST /graphql; missed infrastructure: GET /graphiql; missed infrastructure: GET /schema.json; missed edges: ('POST /graphql', 'sqlite:article_favorites'); missed edges: ('POST /graphql', 'sqlite:article_tags'); missed edges: ('POST /graphql', 'sqlite:articles') |
-| nextjs-taxonomy | 1.0 / 1.0 (9/9) | n/a / 0.0 (0/1) | 1.0 / 0.8 (4/5) | 0.6 / 0.75 (5/4) | 0.75 / 1.0 (4/3) | 1.0 / 0.56 (10/18) | missed infrastructure: GET /robots.txt; missed authenticated: POST /api/webhooks/stripe; missed stores: mysql:verification_tokens; extra stores: mysql:session; extra stores: mysql:verificationtoken; extra entities: Unresolved HTTP target; missed edges: ('ANY /api/auth/:param', 'github'); missed edges: ('ANY /api/auth/:param', 'mysql:accounts'); missed edges: ('ANY /api/auth/:param', 'mysql:users') |
+| spring-boot-realworld | 1.0 / 1.0 (20/20) | n/a / 0.0 (0/2) | 1.0 / 1.0 (12/12) | 1.0 / 1.0 (7/7) | n/a | 1.0 / 1.0 (82/82) | missed infrastructure: GET /graphiql; missed infrastructure: GET /schema.json |
+| nextjs-taxonomy | 1.0 / 1.0 (9/9) | n/a / 0.0 (0/1) | 1.0 / 0.8 (4/5) | 0.8 / 1.0 (5/4) | 0.8 / 1.0 (5/3) | 1.0 / 1.0 (18/18) | missed infrastructure: GET /robots.txt; missed authenticated: POST /api/webhooks/stripe; extra stores: mysql:sessions; extra entities: Unresolved HTTP target |
 | golang-echo-realworld | 0.95 / 1.0 (20/19) | n/a / 0.0 (0/1) | 1.0 / 0.92 (12/13) | 1.0 / 1.0 (7/7) | n/a | 1.0 / 0.93 (55/59) | extra entry_points: GET /swagger/*; missed infrastructure: GET /swagger/*; missed authenticated: GET /api/articles/feed; missed edges: ('GET /api/articles/:param/comments', 'sqlite:users'); missed edges: ('GET /api/articles/feed', 'sqlite:article_tags'); missed edges: ('GET /api/articles/feed', 'sqlite:favorites') |
 | go-base-chi | 1.0 / 1.0 (18/18) | 1.0 / 1.0 (1/1) | 1.0 / 1.0 (15/15) | 1.0 / 1.0 (3/3) | n/a / 0.0 (0/1) | 1.0 / 0.96 (27/28) | missed entities: smtp; missed edges: ('POST /auth/login', 'smtp') |
-| node-jwt-auth-sequelize | 1.0 / 1.0 (7/7) | n/a | 1.0 / 1.0 (3/3) | 1.0 / 0.67 (2/3) | n/a | 1.0 / 0.42 (5/12) | missed stores: mysql:user_roles; missed edges: ('GET /api/test/admin', 'mysql:roles'); missed edges: ('GET /api/test/admin', 'mysql:user_roles'); missed edges: ('GET /api/test/mod', 'mysql:roles') |
-| aspnet-todoapi | 1.0 / 0.96 (22/23) | n/a / 0.0 (0/5) | 1.0 / 1.0 (10/10) | 1.0 / 1.0 (2/2) | 0.5 / 0.2 (2/5) | 1.0 / 0.61 (20/33) | missed entry_points: ANY /; missed infrastructure: GET /alive; missed infrastructure: GET /health; missed infrastructure: GET /openapi/v1.json; missed entities: auth0; missed entities: github; missed entities: google; extra entities: Unresolved HTTP target; missed edges: ('DELETE /todos/:param', 'sqlite:aspnetusers'); missed edges: ('GET /auth/login/:param', 'auth0'); missed edges: ('GET /auth/login/:param', 'github') |
-| fastify-example | 1.0 / 0.73 (8/11) | 0.0 / 0.0 (1/4) | 1.0 / 1.0 (5/5) | 0.0 / 0.0 (1/2) | 0.0 / 0.0 (1/1) | n/a / 0.0 (0/18) | missed entry_points: GET /_app/login/github; missed entry_points: GET /_app/public/*; missed entry_points: GET /_app/status; missed infrastructure: GET /documentation; missed infrastructure: GET /documentation/*; missed infrastructure: GET /documentation/json; extra infrastructure: GET /_app/status; missed stores: elasticsearch:fastify-app-rate-limit; missed stores: elasticsearch:fastify-app-shortened-url; extra stores: elasticsearch:*; missed entities: github; extra entities: Unresolved HTTP target; missed edges: ('DELETE /_app/redirect', 'elasticsearch:fastify-app-shortened-url'); missed edges: ('DELETE /_app/redirect', 'github'); missed edges: ('GET /*', 'elasticsearch:fastify-app-rate-limit') |
+| node-jwt-auth-sequelize | 1.0 / 1.0 (7/7) | n/a | 1.0 / 1.0 (3/3) | 1.0 / 1.0 (3/3) | n/a | 1.0 / 1.0 (12/12) | - |
+| aspnet-todoapi | 1.0 / 1.0 (23/23) | n/a / 0.0 (0/5) | 1.0 / 1.0 (10/10) | 1.0 / 1.0 (2/2) | 0.83 / 1.0 (6/5) | 1.0 / 1.0 (29/29) | missed infrastructure: GET /alive; missed infrastructure: GET /health; missed infrastructure: GET /openapi/v1.json; extra entities: Unresolved HTTP target |
+| fastify-example | 1.0 / 0.73 (8/11) | 0.0 / 0.0 (1/4) | 1.0 / 1.0 (5/5) | 1.0 / 1.0 (2/2) | 1.0 / 1.0 (1/1) | 1.0 / 0.83 (15/18) | missed entry_points: GET /_app/login/github; missed entry_points: GET /_app/public/*; missed entry_points: GET /_app/status; missed infrastructure: GET /documentation; missed infrastructure: GET /documentation/*; missed infrastructure: GET /documentation/json; extra infrastructure: GET /_app/status; missed edges: ('GET /_app/login/github', 'elasticsearch:fastify-app-rate-limit'); missed edges: ('GET /_app/public/*', 'elasticsearch:fastify-app-rate-limit'); missed edges: ('GET /_app/status', 'elasticsearch:fastify-app-rate-limit') |
 
 ### Before and after
 
@@ -110,6 +110,51 @@ Per-sample outputs are committed under `evaluation/<sample>/` (model, OTM, SARIF
 
 * **microservices-demo, extra entity "Unresolved grpc target".** The product catalog service dials its tracing collector through a helper that receives the address as a parameter (`mustConnGRPC(ctx, &conn, addr)`), and the Java ad service ships a standalone client. Both are real outbound connections whose target is not knowable from the call site, so the tool reports them as unresolved targets with a gap rather than guessing. The ground truth lists only the application's own services.
 * **flask-microblog, extra store "Postgres (table unresolved)".** `PaginatedAPIMixin.to_collection_dict` runs `db.paginate(query)` on a query passed in by its callers. The access is real; its table depends on the caller, which the tool does not trace across call boundaries. It is shown as a separate store with a gap.
+
+## What changed in v0.7
+
+v0.7 has two parts: a second reader for every ground-truth file that had only one, and the reachability gaps left open by v0.6.
+
+### Second-reader audit of the ground truth
+
+Fourteen ground-truth files had been written by a single reader. Each was re-read against the source by an independent second reader, who had to cite `file:line` for every change. Seven files needed no change. Seven were corrected:
+
+| Sample | Correction |
+|---|---|
+| spring-petclinic | 30 edges added: JPA eager and cascading relations (`Owner.pets`, `Pet.visits`, `Pet.type`, `Vet.specialties`) and the `vet_specialties` join table; Actuator endpoints listed as infrastructure |
+| nestjs-realworld | 10 edges added: `AuthMiddleware` loads the user for guarded routes; `Article.comments` is an eager relation; `GET /docs` listed as infrastructure |
+| node-express-boilerplate | Stores renamed to the collections Mongoose creates (`users`, `tokens`); 1 edge added (the passport JWT verify callback reads `users`) |
+| fastapi-full-stack | SMTP entity and 3 edges added; 1 edge added for a cascading delete |
+| microservices-demo | Spanner cart table and the AlloyDB cart store of the cart service added |
+| compose-react-express-mongodb | Store renamed to the collection Mongoose creates (`todos`) |
+| aspnet-todoapi | 4 edges removed: the sign-in callback never contacts the identity providers |
+
+Three proposed changes were not taken. `HEAD` twins of `GET` routes are one entry point in this model. Edges are direct, so a route does not inherit what a downstream service reaches (that service's own entry point carries those edges). A CORS preflight route the reader could not verify in the plugin source was left out.
+
+The corrections lowered the scores first (PetClinic edge recall 1.0 to 0.36, NestJS 1.0 to 0.75), which is the point of the audit: the first reader and the tool had the same blind spots.
+
+### Reachability fixes
+
+Each fix has a regression test in `tests/test_round6_reach.py`.
+
+| Cause | Fix | Effect on edge recall |
+|---|---|---|
+| ORM relations that load or delete related rows | JPA eager fetch and cascades with join tables; TypeORM `eager: true`; SQLModel and SQLAlchemy cascading deletes (`store_relation` facts) | PetClinic 0.36 to 1.0, NestJS 0.75 to 1.0 |
+| Middleware and guard classes resolved to their module, not their method | A Nest middleware's `use`, a guard's `canActivate`; a guard that calls `passport.authenticate('jwt')` reaches the strategy's verify callback, also when the strategy is built in another module | NestJS, node-express-boilerplate 0.95 to 1.0 |
+| Sequelize association accessors | `user.getRoles()` reads the associated table and the `through` table | node-jwt-auth 0.42 to 1.0 |
+| Fastify decorated instances | A client or constant object set with `fastify.decorate` is resolved where it is destructured; decorated functions are call targets and guards; undici `Client` base URLs; a custom rate-limit store runs for every route that does not opt out | Fastify 0 to 0.83; stores and entities 0 to 1.0 |
+| GraphQL had no entry point | Netflix DGS and Spring for GraphQL: one `POST /graphql` entry point whose reach is every resolver | Spring Boot 0.91 to 1.0; entry points 0.95 to 1.0 |
+| next-auth | `NextAuth(options)` reaches the callbacks, the Prisma adapter's tables and the OAuth providers; `getServerSession(options)` reaches the jwt and session callbacks; Prisma `@@map` table names | Next.js 0.56 to 1.0 |
+| ASP.NET | External login providers registered on the authentication builder are entities of the challenge route; an `IClaimsTransformation` runs for guarded routes; `app.Map("/")`; raw ADO.NET SQL (Npgsql, Spanner, SqlClient) | todo API 0.69 to 1.0; microservices-demo 0.82 to 1.0 |
+| Python mail libraries | `emails`, `aiosmtplib`, `fastapi_mail` are SMTP relays | FastAPI 0.88 to 1.0 |
+
+What remains:
+
+* **Routes that plugins and frameworks add themselves**: Spring Actuator, Swagger and Scalar UI pages, DGS GraphiQL, Fastify OAuth start, static and status routes, Django's admin site and the DRF API root. They are listed in the ground truth and not modelled.
+* **JavaScript GraphQL servers** (Apollo, Yoga) are not entry points yet.
+* **A Prisma model that no code uses** still appears as a store (Next.js sample, `sessions`).
+* **A webhook verified by signature** is counted as authenticated by the ground truth and not by the tool (Next.js Stripe webhook).
+* The echo sample's Swagger route and the feed route's optional authentication are unchanged from v0.6.
 
 ## What changed in v0.6
 
@@ -144,14 +189,7 @@ A first scoring showed reachability edges as the main gap (0 to 0.56 recall). A 
 
 Two authentication misreadings were fixed in the same round: a JWT middleware in pass-through mode and a role-name validator were counted as blocking controls, and an echo `Skipper` that only exempts GET now leaves the other methods guarded.
 
-What remains:
-
-* **Fastify sample**: Elasticsearch index names live on a decorated object shared between plugins, and the GitHub call goes through an undici `Client` with a base URL; neither is resolved, so stores, entities and edges score 0 there.
-* **Sequelize association accessors** (`user.getRoles()`) and their join tables (node-jwt-auth edges 0.42).
-* **Next.js**: what next-auth's adapter and callbacks reach, and Prisma `@@map` table names.
-* **GraphQL**: the DGS endpoint of the Spring Boot sample is not an entry point yet.
-* **OAuth providers** configured by the ASP.NET authentication builder are not external entities yet.
-* The ground truth lists a few lines the tool deliberately does not model (Django's admin site, the DRF API root).
+What remained after that round was closed in v0.7 (see above).
 
 ## What changed in v0.5, and why
 

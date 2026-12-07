@@ -1,6 +1,6 @@
 # code2design report: nextjs-taxonomy
 
-Commit `298a8857c712`, code2design 0.6.0, IR 0.3.
+Commit `298a8857c712`, code2design 0.7.0, IR 0.3.
 
 ## Threat model status
 
@@ -9,10 +9,10 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | Step | Done by the tool | Left to the team |
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
-| 2. Data gathering | 25 source files, 0 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 34 processes, 5 data stores, 5 external entities, 1 trust boundaries, 35 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 2. Data gathering | 27 source files, 0 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 36 processes, 5 data stores, 6 external entities, 1 trust boundaries, 49 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 4 threat-agent groups, 9 assets, 9 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
-| 5. Risk analysis | not performed by the tool: 8 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
+| 5. Risk analysis | not performed by the tool: 12 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
 ## Scope
 
@@ -24,11 +24,11 @@ What the model was built from. The logical view comes from source code; the depl
 
 | Input | Files | Examples |
 |---|---|---|
-| Source code (logical view) | 25 | app/(dashboard)/dashboard/billing/page.tsx, app/(dashboard)/dashboard/page.tsx, app/(editor)/editor/[postId]/page.tsx, app/(marketing)/page.tsx ... |
+| Source code (logical view) | 27 | app/(dashboard)/dashboard/billing/page.tsx, app/(dashboard)/dashboard/page.tsx, app/(editor)/editor/[postId]/page.tsx, app/(marketing)/page.tsx ... |
 | Deployment descriptors (deployment view) | 0 | - |
 | Dependency manifests | 1 | package.json |
 | Overrides (human decisions) | 0 | - |
-| Source files read, nothing recognized | 104 | app/(auth)/layout.tsx, app/(auth)/login/page.tsx, app/(auth)/register/page.tsx, app/(dashboard)/dashboard/billing/loading.tsx ... |
+| Source files read, nothing recognized | 102 | app/(auth)/layout.tsx, app/(auth)/login/page.tsx, app/(auth)/register/page.tsx, app/(dashboard)/dashboard/billing/loading.tsx ... |
 
 ## Coverage
 
@@ -39,26 +39,26 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 29 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, js@0.5, synth@0.6.0
+Detectors: config@0.5, js@0.5, synth@0.7.0
 
-Facts: config_value 6, control 5, dependencies 1, entry_point 9, module 1, outbound_call 12, router 7, schema 14, store_access 26
+Facts: call_edge 18, config_value 6, control 5, dependencies 1, entry_point 9, module 1, outbound_call 14, router 7, schema 14, store_access 32
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 34 |
-| entities | 5 |
+| processes | 36 |
+| entities | 6 |
 | stores | 5 |
 | boundaries | 1 |
-| flows | 35 |
+| flows | 49 |
 | entry_points | 9 |
 | controls | 4 |
 | weaknesses | 4 |
 | schemas | 14 |
 | assets | 9 |
 | threat_agents | 4 |
-| gaps | 16 |
+| gaps | 17 |
 
 ## Attack surface
 
@@ -85,7 +85,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | @editorjs/paragraph | ^2.9.0 | npm | package.json | - |
 | @editorjs/table | ^2.2.1 | npm | package.json | - |
 | @hookform/resolvers | ^3.1.0 | npm | package.json | - |
-| @next-auth/prisma-adapter | ^1.0.6 | npm | package.json | - |
+| @next-auth/prisma-adapter | ^1.0.6 | npm | package.json | data store client (sql) |
 | @prisma/client | ^4.13.0 | npm | package.json | data store client (sql) |
 | @radix-ui/react-accessible-icon | ^1.0.2 | npm | package.json | - |
 | @radix-ui/react-accordion | ^1.1.1 | npm | package.json | - |
@@ -150,15 +150,15 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| GET /api/posts | unknown | getServerSession | MySQL: Post |
-| ANY /api/auth/{nextauth} | unknown | none | - |
-| GET /api/users/stripe | unknown | getServerSession | Stripe API, MySQL: User |
-| PATCH /api/users/{userId} | unknown | getServerSession | MySQL: User |
-| POST /api/posts | unknown | getServerSession | MySQL: User, MySQL: Post |
-| PATCH /api/posts/{postId} | unknown | none | MySQL: Post |
+| GET /api/posts | unknown | getServerSession | MySQL: users, MySQL: posts |
+| ANY /api/auth/{nextauth} | unknown | none | Postmark API, Github identity provider, MySQL: accounts, MySQL: users, MySQL: verification_tokens |
+| GET /api/users/stripe | unknown | getServerSession | Stripe API, MySQL: users |
+| PATCH /api/users/{userId} | unknown | getServerSession | MySQL: users |
+| POST /api/posts | unknown | getServerSession | MySQL: users, MySQL: posts |
+| PATCH /api/posts/{postId} | unknown | none | MySQL: users, MySQL: posts |
 | GET /api/og | unknown | none | - |
-| DELETE /api/posts/{postId} | unknown | none | MySQL: Post |
-| POST /api/webhooks/stripe | unknown | stripe:webhooks.constructEvent | Stripe API, MySQL: User |
+| DELETE /api/posts/{postId} | unknown | none | MySQL: users, MySQL: posts |
+| POST /api/webhooks/stripe | unknown | stripe:webhooks.constructEvent | Stripe API, MySQL: users |
 
 ### Weaknesses
 
@@ -175,6 +175,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 |---|---|---|
 | Postmark API | system | api.postmarkapp.com |
 | api.github.com | system | api.github.com |
+| Github identity provider | system | github.com |
 | Unresolved HTTP target | system | - |
 | HTTP client | system | - |
 | Stripe API | system | api.stripe.com |
@@ -183,15 +184,15 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Store | Technology | Data classes | Encryption at rest | Boundary |
 |---|---|---|---|---|
-| MySQL: Session | mysql | credential | unknown | - |
-| MySQL: Account | mysql | credential | unknown | - |
-| MySQL: User | mysql | financial, pii | unknown | - |
-| MySQL: Post | mysql | - | unknown | - |
-| MySQL: VerificationToken | mysql | credential | unknown | - |
+| MySQL: sessions | mysql | credential | unknown | - |
+| MySQL: accounts | mysql | credential | unknown | - |
+| MySQL: users | mysql | financial, pii | unknown | - |
+| MySQL: posts | mysql | - | unknown | - |
+| MySQL: verification_tokens | mysql | credential | unknown | - |
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 9 L2 views (dfd-l2-*.mmd); 9 of 9 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 10 L2 views (dfd-l2-*.mmd); 9 of 9 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
 ## Lint
 
@@ -199,68 +200,79 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 9 L2 views (dfd-l2-*.mmd);
 - **warning** `asset-without-control` Authenticated HTTP caller reaches Personal data (PII) with no control that stops it (row trace:tmmg2jtr3b)
 - **warning** `asset-without-control` Compromised external service reaches Personal data (PII) with no control that stops it (row trace:4f7aofhhmu)
 - **warning** `asset-without-control` Insider with access to repository: nextjs-taxonomy reaches Personal data (PII) with no control that stops it (row trace:onha3idmra)
+- **warning** `asset-without-control` Anonymous HTTP caller reaches User credentials with no control that stops it (row trace:qmuqz3mvqz)
+- **warning** `asset-without-control` Authenticated HTTP caller reaches User credentials with no control that stops it (row trace:gkomxoc5gi)
+- **warning** `asset-without-control` Compromised external service reaches User credentials with no control that stops it (row trace:g7ldx56zby)
+- **warning** `asset-without-control` Insider with access to repository: nextjs-taxonomy reaches User credentials with no control that stops it (row trace:sshoxvypi4)
 - **warning** `asset-without-control` Anonymous HTTP caller reaches Financial data with no control that stops it (row trace:plvmiwcd4f)
 - **warning** `asset-without-control` Authenticated HTTP caller reaches Financial data with no control that stops it (row trace:4cuhiwckps)
 - **warning** `asset-without-control` Compromised external service reaches Financial data with no control that stops it (row trace:coswnf3key)
 - **warning** `asset-without-control` Insider with access to repository: nextjs-taxonomy reaches Financial data with no control that stops it (row trace:dk55l73vdc)
-- **warning** `isolated-node` store MySQL: Session has no flows
-- **warning** `isolated-node` store MySQL: Account has no flows
-- **warning** `isolated-node` store MySQL: VerificationToken has no flows
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY /api/auth/{nextauth} handler
+- **warning** `isolated-node` store MySQL: sessions has no flows
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/og handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/webhooks/stripe handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> PATCH /api/posts/{postId} handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY /api/auth/{nextauth} handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> DELETE /api/posts/{postId} handler
+- **info** `black-hole-or-miracle` process _route has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/og handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /api/posts handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process page (dashboard/billing) has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process subscription has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process ANY /api/auth/{nextauth} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process page has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process route has only outputs; a detector may be missing
-- **info** `black-hole-or-miracle` process route has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process ANY /api/auth/{nextauth} handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process [...nextauth] has only outputs; a detector may be missing
 - **info** `unknown-link-attributes` page -> api.github.com: authentication=unknown, encryption=tls
-- **info** `unknown-link-attributes` POST /api/webhooks/stripe handler -> MySQL: User: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` MySQL: Post -> route: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /api/webhooks/stripe handler -> MySQL: users: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` MySQL: posts -> route: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` page (dashboard/billing) -> Stripe API: authentication=unknown, encryption=tls
-- **info** `unknown-link-attributes` MySQL: User -> subscription: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` MySQL: Post -> GET /api/posts handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` MySQL: users -> subscription: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` MySQL: posts -> GET /api/posts handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` route -> Unresolved HTTP target: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` MySQL: Post -> POST /api/posts handler: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` DELETE /api/posts/{postId} handler -> MySQL: Post: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` PATCH /api/users/{userId} handler -> MySQL: User: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` MySQL: User -> auth: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` MySQL: Post -> page ((dashboard)/dashboard): authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` POST /api/posts handler -> MySQL: Post: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` MySQL: posts -> POST /api/posts handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` [...nextauth] -> Github identity provider: authentication=unknown, encryption=tls
+- **info** `unknown-link-attributes` _route -> Github identity provider: authentication=unknown, encryption=tls
+- **info** `unknown-link-attributes` DELETE /api/posts/{postId} handler -> MySQL: posts: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` PATCH /api/users/{userId} handler -> MySQL: users: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` _route -> MySQL: verification_tokens: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` [...nextauth] -> MySQL: verification_tokens: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` [...nextauth] -> MySQL: accounts: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` MySQL: users -> auth: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` _route -> MySQL: accounts: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` MySQL: posts -> page ((dashboard)/dashboard): authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /api/posts handler -> MySQL: posts: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` _route -> MySQL: users: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` GET /api/users/stripe handler -> Stripe API: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` POST /api/webhooks/stripe handler -> Stripe API: authentication=unknown, encryption=tls
+- **info** `unknown-link-attributes` [...nextauth] -> MySQL: users: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` auth -> Postmark API: authentication=unknown, encryption=tls
-- **info** `unknown-link-attributes` MySQL: Post -> page: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` PATCH /api/posts/{postId} handler -> MySQL: Post: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` MySQL: posts -> page: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` PATCH /api/posts/{postId} handler -> MySQL: posts: authentication=unknown, encryption=unknown
 
 ## Inferred elements (dashed in diagrams)
 
 - repository: nextjs-taxonomy (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
-- Compromised external service (confidence 0.7): each of the 4 outbound dependencies is a potentially hostile responder
+- Compromised external service (confidence 0.7): each of the 5 outbound dependencies is a potentially hostile responder
 - Anonymous HTTP caller (confidence 0.9): 9 entry points are reachable from outside, 5 of them without a detected authentication control
-- Insider with access to repository: nextjs-taxonomy (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 2 data store(s), holds 6 secret(s) and processes 2 data asset(s)
+- Insider with access to repository: nextjs-taxonomy (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 4 data store(s), holds 6 secret(s) and processes 3 data asset(s)
 - Authenticated HTTP caller (confidence 0.9): 4 entry points require authentication; a holder of valid credentials is a distinct agent
 
 ## Gaps and questions
 
 - `unresolved` app/api/og/route.tsx:7: the target of an outbound call is built from a variable; the host is not resolvable statically
 - `no_boundary_info` : no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary
-- `unresolved` prisma/schema.prisma:35: MySQL: Session is declared but no code access to it was detected (unsupported language, dynamic client, or a missing recognizer)
-- `unresolved` prisma/schema.prisma:13: MySQL: Account is declared but no code access to it was detected (unsupported language, dynamic client, or a missing recognizer)
-- `unresolved` prisma/schema.prisma:66: MySQL: VerificationToken is declared but no code access to it was detected (unsupported language, dynamic client, or a missing recognizer)
+- `unresolved` prisma/schema.prisma:35: MySQL: sessions is declared but no code access to it was detected (unsupported language, dynamic client, or a missing recognizer)
 - `unknown_attribute` app/api/posts/route.ts: Question: is TLS terminated in front of the HTTP listener of nextjs-taxonomy? Inbound flows are marked encryption=unknown until answered.
 - `unknown_attribute` app/(marketing)/page.tsx:10: Question: what is the authentication of the link to api.github.com?
-- `unknown_attribute` app/api/webhooks/stripe/route.ts:35: Question: what is the authentication and encryption of the link to MySQL: User?
-- `unknown_attribute` app/api/posts/[postId]/route.ts:85: Question: what is the authentication and encryption of the link to MySQL: Post?
+- `unknown_attribute` app/api/webhooks/stripe/route.ts:35: Question: what is the authentication and encryption of the link to MySQL: users?
+- `unknown_attribute` app/api/posts/[postId]/route.ts:85: Question: what is the authentication and encryption of the link to MySQL: posts?
 - `unknown_attribute` app/(dashboard)/dashboard/billing/page.tsx:37: Question: what is the authentication of the link to Stripe API?
 - `unknown_attribute` app/api/og/route.tsx:7: Question: what is the authentication and encryption of the link to Unresolved HTTP target?
+- `unknown_attribute` pages/api/auth/[...nextauth].ts:6: Question: what is the authentication of the link to Github identity provider?
+- `unknown_attribute` app/api/auth/[...nextauth]/_route.ts:5: Question: what is the authentication and encryption of the link to MySQL: verification_tokens?
+- `unknown_attribute` pages/api/auth/[...nextauth].ts:6: Question: what is the authentication and encryption of the link to MySQL: accounts?
 - `unknown_attribute` lib/auth.ts:48: Question: what is the authentication of the link to Postmark API?
-- `unknown_attribute` prisma/schema.prisma:35: Question: is MySQL: Session encrypted at rest? It holds credential.
-- `unknown_attribute` prisma/schema.prisma:13: Question: is MySQL: Account encrypted at rest? It holds credential.
-- `unknown_attribute` prisma/schema.prisma:45: Question: is MySQL: User encrypted at rest? It holds financial, pii.
-- `unknown_attribute` prisma/schema.prisma:66: Question: is MySQL: VerificationToken encrypted at rest? It holds credential.
+- `unknown_attribute` prisma/schema.prisma:35: Question: is MySQL: sessions encrypted at rest? It holds credential.
+- `unknown_attribute` prisma/schema.prisma:13: Question: is MySQL: accounts encrypted at rest? It holds credential.
+- `unknown_attribute` prisma/schema.prisma:45: Question: is MySQL: users encrypted at rest? It holds financial, pii.
+- `unknown_attribute` prisma/schema.prisma:66: Question: is MySQL: verification_tokens encrypted at rest? It holds credential.

@@ -115,3 +115,24 @@ Still open: AWS resource naming; Hapi; the Next.js `middleware.ts` matcher; mult
 Scoring the nine new ground-truth samples showed that routes were found but most route-to-store links were missed. The causes were systematic, not per-framework: code that runs for a route without being its handler (guards, loaders, filters), handler references through nested objects, joined and associated tables, and two ORMs that were not modelled. `evaluation.md` lists each cause, its fix and the measured effect; tests are in `tests/test_round5_reach.py`. Re-running the tool on fresh clones also found two authentication misreadings (pass-through JWT middleware, a role-name validator), fixed with `test_passthrough_jwt_and_role_value_checks_are_not_auth`.
 
 Still open from this round: Fastify decorated objects and undici base URLs; Sequelize association accessors; next-auth adapters and Prisma `@@map`; GraphQL endpoints; OAuth providers from the ASP.NET authentication builder.
+
+## Round 6 (v0.7.0): second-reader audit and the remaining reach gaps
+
+Fourteen single-reader ground-truth files were re-read by an independent reader with `file:line` citations. Seven were corrected, and the corrections exposed gaps the first reader and the tool shared. All were fixed with tests in `tests/test_round6_reach.py`.
+
+| Finding | Status |
+|---|---|
+| JPA eager fetch and cascade relations, join tables | fixed |
+| TypeORM `eager: true` relations (not applied to query builders) | fixed (`store_relation`) |
+| SQLModel / SQLAlchemy cascading deletes | fixed (`store_relation`) |
+| Nest middleware and guard classes resolved to the module | fixed |
+| passport strategy built in one module, registered in another; guards calling `passport.authenticate` | fixed |
+| Sequelize association accessors and `through` tables | fixed |
+| Fastify `decorate`d clients, constants and functions; undici base URL; custom rate-limit store | fixed |
+| GraphQL (DGS, Spring for GraphQL) as one entry point reaching every resolver | fixed |
+| next-auth callbacks, Prisma adapter, providers; Prisma `@@map` | fixed |
+| ASP.NET external providers, `IClaimsTransformation`, `app.Map`, raw ADO.NET SQL | fixed |
+| `emails`, `aiosmtplib`, `fastapi_mail` as SMTP relays | fixed |
+
+Still open: routes added by plugins and frameworks (Actuator, Swagger UI, GraphiQL, Fastify OAuth and static routes); JavaScript GraphQL servers; unused Prisma models shown as stores.
+

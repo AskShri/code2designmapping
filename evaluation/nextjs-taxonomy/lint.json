@@ -26,6 +26,30 @@
   {
     "severity": "warning",
     "rule": "asset-without-control",
+    "id": "asset:lfkdrxj2a2",
+    "message": "Anonymous HTTP caller reaches User credentials with no control that stops it (row trace:qmuqz3mvqz)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:lfkdrxj2a2",
+    "message": "Authenticated HTTP caller reaches User credentials with no control that stops it (row trace:gkomxoc5gi)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:lfkdrxj2a2",
+    "message": "Compromised external service reaches User credentials with no control that stops it (row trace:g7ldx56zby)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:lfkdrxj2a2",
+    "message": "Insider with access to repository: nextjs-taxonomy reaches User credentials with no control that stops it (row trace:sshoxvypi4)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
     "id": "asset:q5ifntstez",
     "message": "Anonymous HTTP caller reaches Financial data with no control that stops it (row trace:plvmiwcd4f)"
   },
@@ -51,25 +75,7 @@
     "severity": "warning",
     "rule": "isolated-node",
     "id": "store:3d4zj2scq6",
-    "message": "store MySQL: Session has no flows"
-  },
-  {
-    "severity": "warning",
-    "rule": "isolated-node",
-    "id": "store:l5phlxvgob",
-    "message": "store MySQL: Account has no flows"
-  },
-  {
-    "severity": "warning",
-    "rule": "isolated-node",
-    "id": "store:z5o4r5uaea",
-    "message": "store MySQL: VerificationToken has no flows"
-  },
-  {
-    "severity": "warning",
-    "rule": "unauthenticated-crossing",
-    "id": "flow:6eez7hqv74",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> ANY /api/auth/{nextauth} handler"
+    "message": "store MySQL: sessions has no flows"
   },
   {
     "severity": "warning",
@@ -92,20 +98,26 @@
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
+    "id": "flow:v2smzjrrx7",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> ANY /api/auth/{nextauth} handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
     "id": "flow:zncf4kkdgk",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> DELETE /api/posts/{postId} handler"
   },
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:5i3qpun7gd",
-    "message": "process GET /api/og handler has only inputs; a detector may be missing"
+    "id": "proc:53qifcqt3l",
+    "message": "process _route has only outputs; a detector may be missing"
   },
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:6dgk2vxuuu",
-    "message": "process GET /api/posts handler has only inputs; a detector may be missing"
+    "id": "proc:5i3qpun7gd",
+    "message": "process GET /api/og handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -122,12 +134,6 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:mstvuwjlvv",
-    "message": "process ANY /api/auth/{nextauth} handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
     "id": "proc:nne7sysu6a",
     "message": "process page has only outputs; a detector may be missing"
   },
@@ -140,8 +146,14 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:wmhecfum63",
-    "message": "process route has only inputs; a detector may be missing"
+    "id": "proc:sjyastqro3",
+    "message": "process ANY /api/auth/{nextauth} handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:zdz2out7dd",
+    "message": "process [...nextauth] has only outputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -153,13 +165,13 @@
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:2gwpxor5zh",
-    "message": "POST /api/webhooks/stripe handler -> MySQL: User: authentication=unknown, encryption=unknown"
+    "message": "POST /api/webhooks/stripe handler -> MySQL: users: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:3etim5nlhx",
-    "message": "MySQL: Post -> route: authentication=unknown, encryption=unknown"
+    "message": "MySQL: posts -> route: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -171,13 +183,13 @@
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:4zjmdvbulj",
-    "message": "MySQL: User -> subscription: authentication=unknown, encryption=unknown"
+    "message": "MySQL: users -> subscription: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:4zyn6ze5g6",
-    "message": "MySQL: Post -> GET /api/posts handler: authentication=unknown, encryption=unknown"
+    "message": "MySQL: posts -> GET /api/posts handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -189,37 +201,79 @@
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:664hwryr24",
-    "message": "MySQL: Post -> POST /api/posts handler: authentication=unknown, encryption=unknown"
+    "message": "MySQL: posts -> POST /api/posts handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:67htjk2ivg",
+    "message": "[...nextauth] -> Github identity provider: authentication=unknown, encryption=tls"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:6kyoezmhrz",
+    "message": "_route -> Github identity provider: authentication=unknown, encryption=tls"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:bmylwckoys",
-    "message": "DELETE /api/posts/{postId} handler -> MySQL: Post: authentication=unknown, encryption=unknown"
+    "message": "DELETE /api/posts/{postId} handler -> MySQL: posts: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:ctwbg4lkrn",
-    "message": "PATCH /api/users/{userId} handler -> MySQL: User: authentication=unknown, encryption=unknown"
+    "message": "PATCH /api/users/{userId} handler -> MySQL: users: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:dob56nomfb",
+    "message": "_route -> MySQL: verification_tokens: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:exhcllwkl7",
+    "message": "[...nextauth] -> MySQL: verification_tokens: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:gktghchzu4",
+    "message": "[...nextauth] -> MySQL: accounts: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:h6r6pksfe2",
-    "message": "MySQL: User -> auth: authentication=unknown, encryption=unknown"
+    "message": "MySQL: users -> auth: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:jn46vqh2oz",
+    "message": "_route -> MySQL: accounts: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:kxkog3malt",
-    "message": "MySQL: Post -> page ((dashboard)/dashboard): authentication=unknown, encryption=unknown"
+    "message": "MySQL: posts -> page ((dashboard)/dashboard): authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:nfng4p7v4a",
-    "message": "POST /api/posts handler -> MySQL: Post: authentication=unknown, encryption=unknown"
+    "message": "POST /api/posts handler -> MySQL: posts: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:qwc4g5sn6z",
+    "message": "_route -> MySQL: users: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -236,6 +290,12 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:wxi3fqut3z",
+    "message": "[...nextauth] -> MySQL: users: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:xkchqogtdl",
     "message": "auth -> Postmark API: authentication=unknown, encryption=tls"
   },
@@ -243,12 +303,12 @@
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:xq3lz623rt",
-    "message": "MySQL: Post -> page: authentication=unknown, encryption=unknown"
+    "message": "MySQL: posts -> page: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:ybmmwps3ql",
-    "message": "PATCH /api/posts/{postId} handler -> MySQL: Post: authentication=unknown, encryption=unknown"
+    "message": "PATCH /api/posts/{postId} handler -> MySQL: posts: authentication=unknown, encryption=unknown"
   }
 ]

@@ -8,8 +8,8 @@ Control status: **MISSING** no control on the path stops this agent; **WEAK** a 
 
 | Key | Threat agent | Class | Asset | Attack surface | Weakest path | Control status | Blocking | Passed by agent | Mitigating | Weaknesses on path | Explanation |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| T1xA1 | Anonymous HTTP caller | unauthorized_external | Personal data (PII) | POST /owners/{ownerId}/pets/new (http, unknown); also via 10 more entry points with no control that stops this agent | HTTP client -> POST /owners/{ownerId}/pets/new handler -> SQL database: owners | MISSING | - | - | C2 Valid | CWE-306 | no blocking control on the weakest path: potential attack path |
-| T2xA1 | Insider with access to repository: spring-petclinic | authorized_internal | Personal data (PII) | inside the boundary (process or container access) | POST /owners/{ownerId}/pets/new handler -> SQL database: owners | MISSING | - | - | - | CWE-306 | no blocking control on the weakest path: potential attack path |
+| T1xA1 | Anonymous HTTP caller | unauthorized_external | Personal data (PII) | POST /owners/{ownerId}/pets/new (http, unknown); also via 10 more entry points with no control that stops this agent | HTTP client -> POST /owners/{ownerId}/pets/new handler -> SQL database: pets | MISSING | - | - | C2 Valid | CWE-306 | no blocking control on the weakest path: potential attack path |
+| T2xA1 | Insider with access to repository: spring-petclinic | authorized_internal | Personal data (PII) | inside the boundary (process or container access) | POST /owners/{ownerId}/pets/new handler -> SQL database: pets | MISSING | - | - | - | CWE-306 | no blocking control on the weakest path: potential attack path |
 
 ## Unguarded entry points per asset
 

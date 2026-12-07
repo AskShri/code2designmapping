@@ -125,6 +125,7 @@ class _Repo:
         self.entities = {}     # entity class -> (table, file, line, end, tech kind)
         self.repos = {}        # repository type -> entity class
         self.repo_ops = {}     # (repository type, method) -> read | write from @Modifying / @Query
+        self.relations = {}    # entity class -> [(related entity or join table, eager, cascade)] from JPA mappings
         self.mapper_joins = {} # MyBatis mapper interface -> {method: [joined tables]}
         self.mappers = {}      # MyBatis mapper interface -> {method: (operation, table)}
         self.class_ann = {}    # (file, cls) -> annotation text before the declaration
@@ -150,6 +151,16 @@ class _Repo:
             if re.search(r"@(Entity|Document|Table|MappedSuperclass)\b", ann) and not re.search(r"@MappedSuperclass", ann):
                 t = re.search(r"@Table\(\s*(?:name\s*=\s*)?\"(\w+)\"", ann) or re.search(r"@Document\(\s*(?:collection\s*=\s*)?\"(\w+)\"", ann) or re.search(r"@Entity\(\s*name\s*=\s*\"(\w+)\"", ann)
                 self.entities[cls] = (t.group(1) if t else cls, f, info["start"], info["end"], "mongodb" if "@Document" in ann else "sql")
+                body = "\n".join(sf.lines[info["start"] - 1:info["end"]])
+                for rm in re.finditer(r"@(OneToMany|ManyToMany|ManyToOne|OneToOne)\b(\([^)]*\))?((?:\s*@\w+(?:\((?:[^()]|\([^()]*\))*\))?)*)\s*(?:private|protected|public)?\s*(?:final\s+)?([\w.]+(?:<[^;=]*>)?)\s+\w+\s*[;=]", body):
+                    kind, args, rest, typ = rm.group(1), rm.group(2) or "", rm.group(3) or "", rm.group(4)
+                    eager = "EAGER" in args or (kind in ("ManyToOne", "OneToOne") and "LAZY" not in args)
+                    cascade = bool(re.search(r"CascadeType\.(ALL|PERSIST|MERGE|REMOVE)", args))
+                    target = re.findall(r"[A-Z]\w*", typ)[-1]
+                    self.relations.setdefault(cls, []).append((target, eager, cascade))
+                    jt = re.search(r"@JoinTable\(\s*(?:name\s*=\s*)?\"(\w+)\"", rest)
+                    if jt:
+                        self.relations[cls].append(("table:" + jt.group(1), eager, True))
             g = C.base_generic(f, cls, REPO_BASES)
             if g:
                 self.repos[cls] = g
@@ -220,14 +231,54 @@ class _Repo:
                 return sorted(pool)[0]
         return "sql"
 
+    def related(self, entity, write):
+        """Tables a load (eager fetch) or a save (cascade) of `entity` also touches, through JPA mappings."""
+        out, seen, todo = [], {entity}, [entity]
+        while todo:
+            for target, eager, cascade in self.relations.get(todo.pop(), ()):
+                if not (cascade if write else eager) or target in seen:
+                    continue
+                seen.add(target)
+                if target.startswith("table:"):
+                    out.append(target[6:])
+                elif target in self.entities:
+                    out.append(self.entities[target][0])
+                    todo.append(target)
+        return out
+
     def table(self, entity):
         return self.entities[entity][0] if entity in self.entities else entity
+
+
+GQL_METHOD_RX = re.compile(r"@(DgsQuery|DgsMutation|DgsData|DgsSubscription|DgsEntityFetcher|QueryMapping|MutationMapping|SchemaMapping|SubscriptionMapping|BatchMapping)\b[^;{]*?\b(\w+)\s*\([^;{]*\)\s*(?:throws[^{]*)?\{", re.S)
+
+
+def _graphql(repo, facts):
+    """Netflix DGS / Spring for GraphQL: one POST /graphql endpoint whose code is every resolver method."""
+    resolvers = []
+    for sf in sorted(repo.files, key=lambda f: f.path):
+        if not re.search(r"@DgsComponent\b|@(?:Query|Mutation|Schema)Mapping\b", sf.text):
+            continue
+        for m in GQL_METHOD_RX.finditer(sf.text):
+            line = sf.line_of_offset(m.start())
+            cls = repo.idx.classes.class_at(sf.path, line)
+            if cls:
+                resolvers.append((sf, line, f"{cls}.{m.group(2)}"))
+    if not resolvers:
+        return
+    sf0, line0, sym0 = resolvers[0]
+    facts.add("router", DET, _ev(sf0, line0), file=sf0.path, local="<graphql>", own_prefix="", root=True)
+    facts.add("entry_point", DET, _ev(sf0, line0), file=sf0.path, protocol="http", method="POST", path="/graphql", router="<graphql>", route_controls=[],
+              handler_file=sf0.path, handler_symbol=sym0, api_style="graphql", resolvers=len(resolvers))
+    for sf, line, sym in resolvers[1:]:
+        facts.add("route_hook", DET, _ev(sf, line), file=sf0.path, ref=sym, fn_file=sf.path, scope="graphql")
 
 
 def run(idx, facts):
     repo = _Repo(idx)
     if not repo.files:
         return
+    _graphql(repo, facts)
     for cls, (table, f, start, end, kind) in sorted(repo.entities.items()):
         sf = idx.files[f]
         facts.add("store_access", DET, _ev(sf, start), file=f, technology="mongodb" if kind == "mongodb" else repo.tech, operation="model_definition", logical_name=table)
@@ -546,6 +597,8 @@ def _file(idx, sf, facts, repo):
                 op = repo.repo_ops.get((ftype, meth)) or ("read" if re.match(r"(find|get|read|query|count|exists|search|stream|load|fetch)", meth) else "write")
                 tech = "mongodb" if repo.entities.get(ent, (0, 0, 0, 0, "sql"))[4] == "mongodb" else repo.tech
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=tech, operation=op, logical_name=repo.table(ent), method=meth)
+                for rt in repo.related(ent, op == "write"):
+                    facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=tech, operation=op, logical_name=rt, method=meth, via="jpa_relation")
             elif ftype in repo.mappers:
                 op, table = repo.mappers[ftype].get(meth) or (("read" if re.match(r"(find|get|select|count|exists|list|query|load|search)", meth) else "write"), None)
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation=op, logical_name=table, method=meth, package="mybatis")

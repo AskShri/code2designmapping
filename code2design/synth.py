@@ -377,6 +377,11 @@ class Synth:
                 if csf is None or c["control_kind"] not in BLOCKING_KINDS or c.get("conditional"):
                     continue
                 k = self.cg.resolve_ref(csf, c["name"], c["evidence"][0]["start_line"])
+                if not k:                 # a function another plugin decorated the instance with (Fastify)
+                    k = next((kk for tf, tn in (getattr(idx, "decorated_fns", None) or {}).get(c["name"], ()) for kk in [self.cg.function_at(tf, tn)] if kk), None)
+                if not k or k[1] == "<module>":                 # a middleware or guard class: its request method
+                    k = next((kk for (cf, cn) in sorted(idx.classes.classes) if cn == c["name"]
+                              for kk in [next(((cf, f"{cn}.{m}") for m in ("use", "canActivate", "intercept") if (cf, f"{cn}.{m}") in self.cg.functions), None)] if kk), None) or k
                 if k:
                     self.ep_control_fns.setdefault(ep["id"], [])
                     if k not in self.ep_control_fns[ep["id"]]:
@@ -488,6 +493,14 @@ class Synth:
                 k = cg.function_by_span(a["file"], *a["verify_span"])
                 if k:
                     strategies.setdefault(a["strategy"], []).append(k)
+        for fid, keys in sorted(self.ep_control_fns.items()):      # a guard that calls passport.authenticate('jwt', ...)
+            for k in keys:
+                for rf, rn in cg.reach(k):
+                    span = cg.functions.get((rf, rn))
+                    if span and rf in self.idx.files and rn != "<module>":
+                        src = "\n".join(self.idx.files[rf].lines[span[0] - 1:span[1]])
+                        for nm in re.findall(r"passport\.authenticate\(\s*['\"]([\w-]+)['\"]", src):
+                            self.ep_strategies_pending.setdefault(fid, set()).add(nm)
         for fid, names in sorted(self.ep_strategies_pending.items()):
             eid = self.ep_of_fact.get(fid)
             if eid not in self.reach:
@@ -510,14 +523,18 @@ class Synth:
             if ep["id"] in self.ep_of_fact:
                 ep_files.setdefault(ep["file"], []).append(self.ep_of_fact[ep["id"]])
         for h in sorted(self.facts.by_kind("route_hook"), key=lambda h: h["id"]):
-            k = cg.function_by_span(h["fn_file"], *h["fn_span"]) if h.get("fn_file") in self.idx.files else None
+            k = None
+            if h.get("fn_file") in self.idx.files:
+                k = cg.function_by_span(h["fn_file"], *h["fn_span"]) if h.get("fn_span") else cg.function_at(h["fn_file"], h["ref"])
             if not k and h["file"] in self.idx.files:
                 k = cg.resolve_ref(self.idx.files[h["file"]], h["ref"], h["evidence"][0]["start_line"])
                 k = k or cg.function_at(h["file"], h["ref"])
             if not k:
                 continue
             local = ep_files.get(h["file"])
-            if h["scope"] == "block":             # Go: the routes registered inside the same function or closure
+            if h["scope"] == "graphql":           # a resolver: code of the one GraphQL endpoint declared with it
+                eids = [self.ep_of_fact[e["id"]] for e in self.facts.by_kind("entry_point") if e.get("api_style") == "graphql" and e["file"] == h["file"] and e["id"] in self.ep_of_fact]
+            elif h["scope"] == "block":             # Go: the routes registered inside the same function or closure
                 eids = [self.ep_of_fact[e["id"]] for e in self.facts.by_kind("entry_point") if e["file"] == h["file"] and e["id"] in self.ep_of_fact
                         and h["span"][0] <= e["evidence"][0]["start_line"] <= h["span"][1]]
             elif h["scope"] == "param":             # runs for the routes of its router that carry the parameter
@@ -528,6 +545,13 @@ class Synth:
                 svc = self.service_of(h["file"])
                 eids = [e for fs in ep_files for e in ep_files[fs] if self.service_of(fs) == svc
                         and (not h.get("path_prefix") or self.entry_points[e]["path"].startswith(h["path_prefix"]))]
+            if h.get("skip_flag"):                # routes that opt out (Fastify config: { rateLimit: false })
+                off = {self.ep_of_fact[e["id"]] for e in self.facts.by_kind("entry_point") if e.get(h["skip_flag"]) and e["id"] in self.ep_of_fact}
+                eids = [e for e in eids if e not in off]
+            if h.get("authenticated_only"):
+                unit = self.unit_of_file(h["file"])
+                eids = [e for fs in ep_files if self.unit_of_file(fs) == unit for e in ep_files[fs] if e in eids
+                        and any(self.controls[c]["kind"] in BLOCKING_KINDS for c in self.entry_points[e]["controls"])]
             for eid in sorted(set(eids)):
                 if eid in self.reach:
                     for r in cg.reach(k):

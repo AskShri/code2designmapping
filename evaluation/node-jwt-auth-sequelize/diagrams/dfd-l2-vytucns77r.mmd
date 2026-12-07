@@ -10,6 +10,7 @@ flowchart LR
     proc_zj3tifeyy4(["GET /api/test/all handler"])
   end
   ext_sga4qktkap["HTTP client"]
+  store_gjcyihjzh7[("MySQL: user_roles")]
   store_mftq653qte[("MySQL: users")]
   store_sdxeu7f3xi[("MySQL: roles")]
   ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_4vkd5c5gy5
@@ -18,9 +19,12 @@ flowchart LR
   ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_kycahwvhgw
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (signin) (credential,pii)"| proc_xczn6dzy6a
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_zj3tifeyy4
+  proc_jqaxhglyf3 -->|"⟨TLS? auth:?⟩ sql: from request fields (signup) (credential,pii)"| store_gjcyihjzh7
   proc_jqaxhglyf3 -->|"⟨TLS? auth:?⟩ sql: from request fields (signup) (credential,pii)"| store_mftq653qte
+  store_gjcyihjzh7 -->|"⟨TLS? auth:?⟩ sql: MySQL: user_roles record (credential,pii)"| proc_xczn6dzy6a
   store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (credential,pii)"| proc_xczn6dzy6a
   store_sdxeu7f3xi -->|"⟨TLS? auth:?⟩ sql"| proc_jqaxhglyf3
+  store_sdxeu7f3xi -->|"⟨TLS? auth:?⟩ sql"| proc_xczn6dzy6a
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]

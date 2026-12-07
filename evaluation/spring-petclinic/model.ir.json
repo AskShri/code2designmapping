@@ -1,13 +1,13 @@
 {
   "version": "0.3",
   "provenance": {
-    "tool_version": "0.6.0",
+    "tool_version": "0.7.0",
     "commit": "1a87d2987d2cb7bd4247859db286b068cad1c40c",
     "generated_from": "spring-petclinic",
     "detectors": [
       "config@0.5",
       "java@0.5",
-      "synth@0.6.0"
+      "synth@0.7.0"
     ],
     "scope": {
       "include": [
@@ -57,7 +57,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -154,7 +154,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -276,7 +276,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -323,7 +323,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -345,7 +345,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -567,7 +567,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -634,7 +634,7 @@
           "path": "src/test/java/org/springframework/samples/petclinic/MySqlIntegrationTests.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -679,27 +679,32 @@
   ],
   "stores": [
     {
-      "id": "store:bjv34o2afx",
+      "id": "store:4ia7iksk6w",
       "identity": [
         "store",
         "sql",
-        "pet"
+        "vet_specialtie"
       ],
       "origin": "observed",
-      "name": "SQL database: pets",
+      "name": "SQL database: vet_specialties",
       "technology": "sql",
-      "logical_name": "pets",
-      "data_classes": [
-        "pii"
-      ],
+      "logical_name": "vet_specialties",
+      "data_classes": [],
       "encryption_at_rest": "unknown",
       "evidence": [
         {
-          "path": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
-          "start_line": 44,
-          "end_line": 44,
+          "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+          "start_line": 69,
+          "end_line": 69,
           "detector": "java@0.5",
-          "content_hash": "sha256:c55be333256092f9c670d45e684f5198c172266ad613ed298050b65588939b39"
+          "content_hash": "sha256:b52379aa0586d9a889f1f24127595262d96160096bdb135d7dba3b9aa643836d"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5faaea39bfac6691b18f3973aed93d70977ff4f4e1dfd788858b50fae84111d1"
         },
         {
           "path": "docker-compose.yml",
@@ -729,6 +734,70 @@
       ]
     },
     {
+      "id": "store:bjv34o2afx",
+      "identity": [
+        "store",
+        "sql",
+        "pet"
+      ],
+      "origin": "observed",
+      "name": "SQL database: pets",
+      "technology": "sql",
+      "logical_name": "pets",
+      "data_classes": [
+        "pii"
+      ],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "java@0.5",
+          "content_hash": "sha256:c55be333256092f9c670d45e684f5198c172266ad613ed298050b65588939b39"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 67,
+          "end_line": 67,
+          "detector": "java@0.5",
+          "content_hash": "sha256:969c13116ca9819c7bfa58730f2496f66e00ba97fd41af867da641f0c6d2d0fa"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 84,
+          "end_line": 84,
+          "detector": "java@0.5",
+          "content_hash": "sha256:8f6713cc7a6f40b35211e03db037742e362a9ca60ed70b0567ae346a5e3da9b2"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 145,
+          "end_line": 145,
+          "detector": "java@0.5",
+          "content_hash": "sha256:81ef70ec9e52503a8faebc0286087bff5a64b3ab5d27f79321b2f235fdc6490c"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 168,
+          "end_line": 168,
+          "detector": "java@0.5",
+          "content_hash": "sha256:8f6713cc7a6f40b35211e03db037742e362a9ca60ed70b0567ae346a5e3da9b2"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 181,
+          "end_line": 181,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2ab00694572f3f15f996995a811083a29e20732eca56c363d9817c413b01e816"
+        }
+      ],
+      "candidate_engines": [
+        "mysql",
+        "postgres"
+      ]
+    },
+    {
       "id": "store:lefn7gdlav",
       "identity": [
         "store",
@@ -748,6 +817,20 @@
           "end_line": 28,
           "detector": "java@0.5",
           "content_hash": "sha256:c55be333256092f9c670d45e684f5198c172266ad613ed298050b65588939b39"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+          "start_line": 69,
+          "end_line": 69,
+          "detector": "java@0.5",
+          "content_hash": "sha256:b52379aa0586d9a889f1f24127595262d96160096bdb135d7dba3b9aa643836d"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5faaea39bfac6691b18f3973aed93d70977ff4f4e1dfd788858b50fae84111d1"
         },
         {
           "path": "docker-compose.yml",
@@ -924,25 +1007,39 @@
           "content_hash": "sha256:c55be333256092f9c670d45e684f5198c172266ad613ed298050b65588939b39"
         },
         {
-          "path": "docker-compose.yml",
-          "start_line": 2,
-          "end_line": 2,
-          "detector": "config@0.5",
-          "content_hash": "sha256:2186a70603f23a8058279c502f4846abbcabca0552ab48c93aaba623427ca457"
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 67,
+          "end_line": 67,
+          "detector": "java@0.5",
+          "content_hash": "sha256:969c13116ca9819c7bfa58730f2496f66e00ba97fd41af867da641f0c6d2d0fa"
         },
         {
-          "path": "docker-compose.yml",
-          "start_line": 14,
-          "end_line": 14,
-          "detector": "config@0.5",
-          "content_hash": "sha256:c62b8fcf2fbff645b90d7b8842d4ae9ee42f7d671cffb01a54301d018b704f31"
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 84,
+          "end_line": 84,
+          "detector": "java@0.5",
+          "content_hash": "sha256:8f6713cc7a6f40b35211e03db037742e362a9ca60ed70b0567ae346a5e3da9b2"
         },
         {
-          "path": "k8s/db.yml",
-          "start_line": 5,
-          "end_line": 5,
-          "detector": "config@0.5",
-          "content_hash": "sha256:60a2bc0c64b20ae39008b24692d338782e40dd23b44d0c8ce2e47c5d8b5a8907"
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 145,
+          "end_line": 145,
+          "detector": "java@0.5",
+          "content_hash": "sha256:81ef70ec9e52503a8faebc0286087bff5a64b3ab5d27f79321b2f235fdc6490c"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 168,
+          "end_line": 168,
+          "detector": "java@0.5",
+          "content_hash": "sha256:8f6713cc7a6f40b35211e03db037742e362a9ca60ed70b0567ae346a5e3da9b2"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 181,
+          "end_line": 181,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2ab00694572f3f15f996995a811083a29e20732eca56c363d9817c413b01e816"
         }
       ],
       "candidate_engines": [
@@ -972,6 +1069,27 @@
           "content_hash": "sha256:c55be333256092f9c670d45e684f5198c172266ad613ed298050b65588939b39"
         },
         {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 67,
+          "end_line": 67,
+          "detector": "java@0.5",
+          "content_hash": "sha256:969c13116ca9819c7bfa58730f2496f66e00ba97fd41af867da641f0c6d2d0fa"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 145,
+          "end_line": 145,
+          "detector": "java@0.5",
+          "content_hash": "sha256:81ef70ec9e52503a8faebc0286087bff5a64b3ab5d27f79321b2f235fdc6490c"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 181,
+          "end_line": 181,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2ab00694572f3f15f996995a811083a29e20732eca56c363d9817c413b01e816"
+        },
+        {
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 64,
           "end_line": 64,
@@ -979,32 +1097,11 @@
           "content_hash": "sha256:5d004d3ab3896b3d7a9eb1951186e318f8335008fe7e20439f74ab2a28f5e413"
         },
         {
-          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java",
-          "start_line": 53,
-          "end_line": 53,
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+          "start_line": 69,
+          "end_line": 69,
           "detector": "java@0.5",
-          "content_hash": "sha256:5f45f48c318e0af02a54919367f654bed7fc50904cfb4450cd2fd9fce2dda191"
-        },
-        {
-          "path": "docker-compose.yml",
-          "start_line": 2,
-          "end_line": 2,
-          "detector": "config@0.5",
-          "content_hash": "sha256:2186a70603f23a8058279c502f4846abbcabca0552ab48c93aaba623427ca457"
-        },
-        {
-          "path": "docker-compose.yml",
-          "start_line": 14,
-          "end_line": 14,
-          "detector": "config@0.5",
-          "content_hash": "sha256:c62b8fcf2fbff645b90d7b8842d4ae9ee42f7d671cffb01a54301d018b704f31"
-        },
-        {
-          "path": "k8s/db.yml",
-          "start_line": 5,
-          "end_line": 5,
-          "detector": "config@0.5",
-          "content_hash": "sha256:60a2bc0c64b20ae39008b24692d338782e40dd23b44d0c8ce2e47c5d8b5a8907"
+          "content_hash": "sha256:2ab00694572f3f15f996995a811083a29e20732eca56c363d9817c413b01e816"
         }
       ],
       "candidate_engines": [
@@ -1057,7 +1154,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
@@ -1087,7 +1184,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
           "start_line": 64,
           "end_line": 64,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:214633fff26f02b62421e683113f4d0b1618eeaa202ae05c5c3dda2ad65ccdb7",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java::OwnerController.findOwner"
         }
@@ -1116,7 +1213,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 67,
           "end_line": 67,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:214633fff26f02b62421e683113f4d0b1618eeaa202ae05c5c3dda2ad65ccdb7",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findOwner"
         },
@@ -1124,7 +1221,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 75,
           "end_line": 75,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:87864e86425396cf2fcbbaddcd2acf79c106c2e256c10911f973a555ad16a15b",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findPet"
         },
@@ -1132,7 +1229,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 62,
           "end_line": 62,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:616f6b7600a036c31b000cd6af38c552b8de8f03c368ed8766f38b513a9f025c",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.populatePetTypes"
         }
@@ -1178,6 +1275,36 @@
       ]
     },
     {
+      "id": "flow:3y4jatowlv",
+      "identity": [
+        "flow",
+        "store:4ia7iksk6w",
+        "proc:cn6mpowjht",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:4ia7iksk6w",
+      "target": "proc:cn6mpowjht",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findAll",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+          "start_line": 69,
+          "end_line": 69,
+          "detector": "java@0.5",
+          "content_hash": "sha256:b52379aa0586d9a889f1f24127595262d96160096bdb135d7dba3b9aa643836d"
+        }
+      ]
+    },
+    {
       "id": "flow:4oa3puuiwv",
       "identity": [
         "flow",
@@ -1192,7 +1319,7 @@
       "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
-      "purpose": "findPetTypes",
+      "purpose": "findById",
       "crosses_boundary": [
         "bnd:rfirrtwvda"
       ],
@@ -1204,8 +1331,88 @@
           "end_line": 64,
           "detector": "java@0.5",
           "content_hash": "sha256:5d004d3ab3896b3d7a9eb1951186e318f8335008fe7e20439f74ab2a28f5e413"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+          "start_line": 69,
+          "end_line": 69,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2ab00694572f3f15f996995a811083a29e20732eca56c363d9817c413b01e816"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+          "start_line": 83,
+          "end_line": 83,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2ab00694572f3f15f996995a811083a29e20732eca56c363d9817c413b01e816"
         }
       ]
+    },
+    {
+      "id": "flow:55sy4pg5qu",
+      "identity": [
+        "flow",
+        "proc:e26ftxwk46",
+        "store:xf7bjv635y",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:e26ftxwk46",
+      "target": "store:xf7bjv635y",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "saveAndFlush",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+          "start_line": 126,
+          "end_line": 126,
+          "detector": "java@0.5",
+          "content_hash": "sha256:d170926d6cf1da3ed6a13c76c8462ec245bf65713df74f4a2a4cb0ae8d3337f5"
+        }
+      ]
+    },
+    {
+      "id": "flow:55udxv5wjg",
+      "identity": [
+        "flow",
+        "proc:tvrjdixkww",
+        "store:bjv34o2afx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:tvrjdixkww",
+      "target": "store:bjv34o2afx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "saveAndFlush",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+          "start_line": 199,
+          "end_line": 199,
+          "detector": "java@0.5",
+          "content_hash": "sha256:d170926d6cf1da3ed6a13c76c8462ec245bf65713df74f4a2a4cb0ae8d3337f5"
+        }
+      ],
+      "payload": {
+        "name": "from pets",
+        "data_classes": [
+          "pii"
+        ]
+      }
     },
     {
       "id": "flow:5gfzzbpeov",
@@ -1247,6 +1454,73 @@
       ]
     },
     {
+      "id": "flow:5tkwm5lkfm",
+      "identity": [
+        "flow",
+        "store:xf7bjv635y",
+        "proc:tvrjdixkww",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:xf7bjv635y",
+      "target": "proc:tvrjdixkww",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+          "start_line": 69,
+          "end_line": 69,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2ab00694572f3f15f996995a811083a29e20732eca56c363d9817c413b01e816"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+          "start_line": 83,
+          "end_line": 83,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2ab00694572f3f15f996995a811083a29e20732eca56c363d9817c413b01e816"
+        }
+      ]
+    },
+    {
+      "id": "flow:6olb3dd2dm",
+      "identity": [
+        "flow",
+        "proc:otepc2ec77",
+        "store:xf7bjv635y",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:otepc2ec77",
+      "target": "store:xf7bjv635y",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "save",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+          "start_line": 109,
+          "end_line": 109,
+          "detector": "java@0.5",
+          "content_hash": "sha256:8f6713cc7a6f40b35211e03db037742e362a9ca60ed70b0567ae346a5e3da9b2"
+        }
+      ]
+    },
+    {
       "id": "flow:6rr23snf6v",
       "identity": [
         "flow",
@@ -1269,11 +1543,54 @@
           "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
           "start_line": 65,
           "end_line": 65,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:1691a7727b4838f1d9707df66932c27b075cb6f116d1a112d7ae63c6450f1b64",
           "symbol": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java::VetController.findPaginated"
         }
       ]
+    },
+    {
+      "id": "flow:6s7ztt7xfn",
+      "identity": [
+        "flow",
+        "store:bjv34o2afx",
+        "proc:tvrjdixkww",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:bjv34o2afx",
+      "target": "proc:tvrjdixkww",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+          "start_line": 69,
+          "end_line": 69,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2ab00694572f3f15f996995a811083a29e20732eca56c363d9817c413b01e816"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+          "start_line": 83,
+          "end_line": 83,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2ab00694572f3f15f996995a811083a29e20732eca56c363d9817c413b01e816"
+        }
+      ],
+      "payload": {
+        "name": "SQL database: pets record",
+        "data_classes": [
+          "pii"
+        ]
+      }
     },
     {
       "id": "flow:72rpqailzy",
@@ -1343,6 +1660,42 @@
       ],
       "payload": {
         "name": "SQL database: owners record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:7gpgsh6yol",
+      "identity": [
+        "flow",
+        "proc:e26ftxwk46",
+        "store:bjv34o2afx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:e26ftxwk46",
+      "target": "store:bjv34o2afx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "saveAndFlush",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+          "start_line": 126,
+          "end_line": 126,
+          "detector": "java@0.5",
+          "content_hash": "sha256:d170926d6cf1da3ed6a13c76c8462ec245bf65713df74f4a2a4cb0ae8d3337f5"
+        }
+      ],
+      "payload": {
+        "name": "SQL database: pets record",
         "data_classes": [
           "pii"
         ]
@@ -1481,6 +1834,36 @@
       }
     },
     {
+      "id": "flow:bf3br2ppfy",
+      "identity": [
+        "flow",
+        "proc:rj6qb2fpc4",
+        "store:xf7bjv635y",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:rj6qb2fpc4",
+      "target": "store:xf7bjv635y",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "save",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 168,
+          "end_line": 168,
+          "detector": "java@0.5",
+          "content_hash": "sha256:8f6713cc7a6f40b35211e03db037742e362a9ca60ed70b0567ae346a5e3da9b2"
+        }
+      ]
+    },
+    {
       "id": "flow:bg5647jpls",
       "identity": [
         "flow",
@@ -1511,6 +1894,36 @@
       ]
     },
     {
+      "id": "flow:czohucykuf",
+      "identity": [
+        "flow",
+        "store:xf7bjv635y",
+        "proc:kfba2lmkw6",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:xf7bjv635y",
+      "target": "proc:kfba2lmkw6",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+          "start_line": 66,
+          "end_line": 66,
+          "detector": "java@0.5",
+          "content_hash": "sha256:a30490d679f28efecc861408d6431087e6c859ddb7c3aaa6a4e33a9659080215"
+        }
+      ]
+    },
+    {
       "id": "flow:dcl3ij66ib",
       "identity": [
         "flow",
@@ -1533,7 +1946,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
           "start_line": 64,
           "end_line": 64,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:214633fff26f02b62421e683113f4d0b1618eeaa202ae05c5c3dda2ad65ccdb7",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java::OwnerController.findOwner"
         }
@@ -1562,9 +1975,69 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
           "start_line": 64,
           "end_line": 64,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:214633fff26f02b62421e683113f4d0b1618eeaa202ae05c5c3dda2ad65ccdb7",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java::OwnerController.findOwner"
+        }
+      ]
+    },
+    {
+      "id": "flow:drfobpbgpm",
+      "identity": [
+        "flow",
+        "store:lefn7gdlav",
+        "proc:cn6mpowjht",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:lefn7gdlav",
+      "target": "proc:cn6mpowjht",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findAll",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+          "start_line": 69,
+          "end_line": 69,
+          "detector": "java@0.5",
+          "content_hash": "sha256:b52379aa0586d9a889f1f24127595262d96160096bdb135d7dba3b9aa643836d"
+        }
+      ]
+    },
+    {
+      "id": "flow:epfzariite",
+      "identity": [
+        "flow",
+        "store:lefn7gdlav",
+        "proc:pdeklze6rc",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:lefn7gdlav",
+      "target": "proc:pdeklze6rc",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findAll",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5faaea39bfac6691b18f3973aed93d70977ff4f4e1dfd788858b50fae84111d1"
         }
       ]
     },
@@ -1635,6 +2108,42 @@
       ]
     },
     {
+      "id": "flow:gc5mhefstd",
+      "identity": [
+        "flow",
+        "proc:hhbphwblmz",
+        "store:bjv34o2afx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:hhbphwblmz",
+      "target": "store:bjv34o2afx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "save",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 84,
+          "end_line": 84,
+          "detector": "java@0.5",
+          "content_hash": "sha256:8f6713cc7a6f40b35211e03db037742e362a9ca60ed70b0567ae346a5e3da9b2"
+        }
+      ],
+      "payload": {
+        "name": "SQL database: pets record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
       "id": "flow:gorrlphdac",
       "identity": [
         "flow",
@@ -1701,6 +2210,43 @@
       ]
     },
     {
+      "id": "flow:hj5fqpomj7",
+      "identity": [
+        "flow",
+        "store:xf7bjv635y",
+        "proc:otci6abcxf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:xf7bjv635y",
+      "target": "proc:otci6abcxf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 67,
+          "end_line": 67,
+          "detector": "java@0.5",
+          "content_hash": "sha256:969c13116ca9819c7bfa58730f2496f66e00ba97fd41af867da641f0c6d2d0fa"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 145,
+          "end_line": 145,
+          "detector": "java@0.5",
+          "content_hash": "sha256:81ef70ec9e52503a8faebc0286087bff5a64b3ab5d27f79321b2f235fdc6490c"
+        }
+      ]
+    },
+    {
       "id": "flow:hktifszyr6",
       "identity": [
         "flow",
@@ -1723,7 +2269,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 67,
           "end_line": 67,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:214633fff26f02b62421e683113f4d0b1618eeaa202ae05c5c3dda2ad65ccdb7",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findOwner"
         },
@@ -1731,7 +2277,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 75,
           "end_line": 75,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:87864e86425396cf2fcbbaddcd2acf79c106c2e256c10911f973a555ad16a15b",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findPet"
         },
@@ -1739,11 +2285,47 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 62,
           "end_line": 62,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:616f6b7600a036c31b000cd6af38c552b8de8f03c368ed8766f38b513a9f025c",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.populatePetTypes"
         }
       ]
+    },
+    {
+      "id": "flow:hyp2kohsrt",
+      "identity": [
+        "flow",
+        "proc:rj6qb2fpc4",
+        "store:bjv34o2afx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:rj6qb2fpc4",
+      "target": "store:bjv34o2afx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "save",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 168,
+          "end_line": 168,
+          "detector": "java@0.5",
+          "content_hash": "sha256:8f6713cc7a6f40b35211e03db037742e362a9ca60ed70b0567ae346a5e3da9b2"
+        }
+      ],
+      "payload": {
+        "name": "SQL database: pets record",
+        "data_classes": [
+          "pii"
+        ]
+      }
     },
     {
       "id": "flow:i2x7xtywu4",
@@ -1828,6 +2410,36 @@
       }
     },
     {
+      "id": "flow:j4isitrvrr",
+      "identity": [
+        "flow",
+        "store:yykhterqb4",
+        "proc:kfba2lmkw6",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:yykhterqb4",
+      "target": "proc:kfba2lmkw6",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+          "start_line": 66,
+          "end_line": 66,
+          "detector": "java@0.5",
+          "content_hash": "sha256:a30490d679f28efecc861408d6431087e6c859ddb7c3aaa6a4e33a9659080215"
+        }
+      ]
+    },
+    {
       "id": "flow:k53646mjq2",
       "identity": [
         "flow",
@@ -1850,7 +2462,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 67,
           "end_line": 67,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:214633fff26f02b62421e683113f4d0b1618eeaa202ae05c5c3dda2ad65ccdb7",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findOwner"
         },
@@ -1858,7 +2470,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 75,
           "end_line": 75,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:87864e86425396cf2fcbbaddcd2acf79c106c2e256c10911f973a555ad16a15b",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findPet"
         },
@@ -1866,7 +2478,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 62,
           "end_line": 62,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:616f6b7600a036c31b000cd6af38c552b8de8f03c368ed8766f38b513a9f025c",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.populatePetTypes"
         }
@@ -1895,7 +2507,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 67,
           "end_line": 67,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:214633fff26f02b62421e683113f4d0b1618eeaa202ae05c5c3dda2ad65ccdb7",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findOwner"
         },
@@ -1903,7 +2515,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 75,
           "end_line": 75,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:87864e86425396cf2fcbbaddcd2acf79c106c2e256c10911f973a555ad16a15b",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findPet"
         },
@@ -1911,7 +2523,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 62,
           "end_line": 62,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:616f6b7600a036c31b000cd6af38c552b8de8f03c368ed8766f38b513a9f025c",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.populatePetTypes"
         },
@@ -1919,11 +2531,47 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 186,
           "end_line": 186,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:730b98e201e8c90d8c611028d3c24939e8cc4d17c14289ff4f9f27aa5fed0faf",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.updatePetDetails"
         }
       ]
+    },
+    {
+      "id": "flow:khqfvyjtdf",
+      "identity": [
+        "flow",
+        "proc:tvrjdixkww",
+        "store:xf7bjv635y",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:tvrjdixkww",
+      "target": "store:xf7bjv635y",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "saveAndFlush",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+          "start_line": 199,
+          "end_line": 199,
+          "detector": "java@0.5",
+          "content_hash": "sha256:d170926d6cf1da3ed6a13c76c8462ec245bf65713df74f4a2a4cb0ae8d3337f5"
+        }
+      ],
+      "payload": {
+        "name": "from pets",
+        "data_classes": [
+          "pii"
+        ]
+      }
     },
     {
       "id": "flow:m5uldqw2i2",
@@ -2055,6 +2703,36 @@
       ]
     },
     {
+      "id": "flow:oepdi5j5xn",
+      "identity": [
+        "flow",
+        "proc:hhbphwblmz",
+        "store:xf7bjv635y",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:hhbphwblmz",
+      "target": "store:xf7bjv635y",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "save",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 84,
+          "end_line": 84,
+          "detector": "java@0.5",
+          "content_hash": "sha256:8f6713cc7a6f40b35211e03db037742e362a9ca60ed70b0567ae346a5e3da9b2"
+        }
+      ]
+    },
+    {
       "id": "flow:p33lmjvyi6",
       "identity": [
         "flow",
@@ -2121,6 +2799,42 @@
       ]
     },
     {
+      "id": "flow:q3us6sehrn",
+      "identity": [
+        "flow",
+        "store:bjv34o2afx",
+        "proc:ynngvfw3rn",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:bjv34o2afx",
+      "target": "proc:ynngvfw3rn",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 181,
+          "end_line": 181,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2ab00694572f3f15f996995a811083a29e20732eca56c363d9817c413b01e816"
+        }
+      ],
+      "payload": {
+        "name": "SQL database: pets record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
       "id": "flow:qay46ovhyt",
       "identity": [
         "flow",
@@ -2143,7 +2857,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
           "start_line": 63,
           "end_line": 63,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:c29543e21821bbadada4a4bd380e3935489afce23811fa948c308f0eef641e88",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java::VisitController.loadPetWithVisit"
         }
@@ -2277,9 +2991,46 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
           "start_line": 141,
           "end_line": 141,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:2fc9ef60d70a50c9e4df719419c1d3dc69c5de79c5f756ad086fe69cb938aefb",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java::OwnerController.findPaginatedForOwnersLastName"
+        }
+      ]
+    },
+    {
+      "id": "flow:sejjlk2lhl",
+      "identity": [
+        "flow",
+        "store:yykhterqb4",
+        "proc:otci6abcxf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:yykhterqb4",
+      "target": "proc:otci6abcxf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 67,
+          "end_line": 67,
+          "detector": "java@0.5",
+          "content_hash": "sha256:969c13116ca9819c7bfa58730f2496f66e00ba97fd41af867da641f0c6d2d0fa"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 145,
+          "end_line": 145,
+          "detector": "java@0.5",
+          "content_hash": "sha256:81ef70ec9e52503a8faebc0286087bff5a64b3ab5d27f79321b2f235fdc6490c"
         }
       ]
     },
@@ -2310,6 +3061,102 @@
           "end_line": 53,
           "detector": "java@0.5",
           "content_hash": "sha256:5f45f48c318e0af02a54919367f654bed7fc50904cfb4450cd2fd9fce2dda191"
+        }
+      ]
+    },
+    {
+      "id": "flow:u3hbkdlydx",
+      "identity": [
+        "flow",
+        "store:bjv34o2afx",
+        "proc:kfba2lmkw6",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:bjv34o2afx",
+      "target": "proc:kfba2lmkw6",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+          "start_line": 66,
+          "end_line": 66,
+          "detector": "java@0.5",
+          "content_hash": "sha256:a30490d679f28efecc861408d6431087e6c859ddb7c3aaa6a4e33a9659080215"
+        }
+      ],
+      "payload": {
+        "name": "SQL database: pets record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:ub3upk3ygm",
+      "identity": [
+        "flow",
+        "store:yykhterqb4",
+        "proc:ynngvfw3rn",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:yykhterqb4",
+      "target": "proc:ynngvfw3rn",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 181,
+          "end_line": 181,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2ab00694572f3f15f996995a811083a29e20732eca56c363d9817c413b01e816"
+        }
+      ]
+    },
+    {
+      "id": "flow:ugbnm2nrep",
+      "identity": [
+        "flow",
+        "store:xf7bjv635y",
+        "proc:ynngvfw3rn",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:xf7bjv635y",
+      "target": "proc:ynngvfw3rn",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 181,
+          "end_line": 181,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2ab00694572f3f15f996995a811083a29e20732eca56c363d9817c413b01e816"
         }
       ]
     },
@@ -2404,6 +3251,72 @@
       ]
     },
     {
+      "id": "flow:xk2pszusu7",
+      "identity": [
+        "flow",
+        "proc:otepc2ec77",
+        "store:bjv34o2afx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:otepc2ec77",
+      "target": "store:bjv34o2afx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "save",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
+          "start_line": 109,
+          "end_line": 109,
+          "detector": "java@0.5",
+          "content_hash": "sha256:8f6713cc7a6f40b35211e03db037742e362a9ca60ed70b0567ae346a5e3da9b2"
+        }
+      ],
+      "payload": {
+        "name": "SQL database: pets record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:xwiawncazk",
+      "identity": [
+        "flow",
+        "store:4ia7iksk6w",
+        "proc:pdeklze6rc",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:4ia7iksk6w",
+      "target": "proc:pdeklze6rc",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findAll",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5faaea39bfac6691b18f3973aed93d70977ff4f4e1dfd788858b50fae84111d1"
+        }
+      ]
+    },
+    {
       "id": "flow:yjfopqdgaf",
       "identity": [
         "flow",
@@ -2426,7 +3339,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
           "start_line": 63,
           "end_line": 63,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:c29543e21821bbadada4a4bd380e3935489afce23811fa948c308f0eef641e88",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java::VisitController.loadPetWithVisit"
         }
@@ -2467,6 +3380,49 @@
           "pii"
         ]
       }
+    },
+    {
+      "id": "flow:zhgx2qih4u",
+      "identity": [
+        "flow",
+        "store:bjv34o2afx",
+        "proc:otci6abcxf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:bjv34o2afx",
+      "target": "proc:otci6abcxf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 67,
+          "end_line": 67,
+          "detector": "java@0.5",
+          "content_hash": "sha256:969c13116ca9819c7bfa58730f2496f66e00ba97fd41af867da641f0c6d2d0fa"
+        },
+        {
+          "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+          "start_line": 145,
+          "end_line": 145,
+          "detector": "java@0.5",
+          "content_hash": "sha256:81ef70ec9e52503a8faebc0286087bff5a64b3ab5d27f79321b2f235fdc6490c"
+        }
+      ],
+      "payload": {
+        "name": "SQL database: pets record",
+        "data_classes": [
+          "pii"
+        ]
+      }
     }
   ],
   "entry_points": [
@@ -2493,7 +3449,10 @@
         "proc:otci6abcxf"
       ],
       "reaches": [
-        "store:mezdmiqbdo"
+        "store:bjv34o2afx",
+        "store:mezdmiqbdo",
+        "store:xf7bjv635y",
+        "store:yykhterqb4"
       ],
       "evidence": [
         {
@@ -2528,7 +3487,9 @@
         "proc:tvrjdixkww"
       ],
       "reaches": [
+        "store:bjv34o2afx",
         "store:mezdmiqbdo",
+        "store:xf7bjv635y",
         "store:yykhterqb4"
       ],
       "evidence": [
@@ -2561,6 +3522,8 @@
         "proc:pdeklze6rc"
       ],
       "reaches": [
+        "store:4ia7iksk6w",
+        "store:lefn7gdlav",
         "store:pk2xklcstq"
       ],
       "evidence": [
@@ -2686,7 +3649,9 @@
         "proc:tvrjdixkww"
       ],
       "reaches": [
+        "store:bjv34o2afx",
         "store:mezdmiqbdo",
+        "store:xf7bjv635y",
         "store:yykhterqb4"
       ],
       "evidence": [
@@ -2751,7 +3716,9 @@
         "proc:hhbphwblmz"
       ],
       "reaches": [
-        "store:mezdmiqbdo"
+        "store:bjv34o2afx",
+        "store:mezdmiqbdo",
+        "store:xf7bjv635y"
       ],
       "evidence": [
         {
@@ -2784,7 +3751,10 @@
         "proc:otci6abcxf"
       ],
       "reaches": [
-        "store:mezdmiqbdo"
+        "store:bjv34o2afx",
+        "store:mezdmiqbdo",
+        "store:xf7bjv635y",
+        "store:yykhterqb4"
       ],
       "evidence": [
         {
@@ -2817,7 +3787,10 @@
         "proc:otci6abcxf"
       ],
       "reaches": [
-        "store:mezdmiqbdo"
+        "store:bjv34o2afx",
+        "store:mezdmiqbdo",
+        "store:xf7bjv635y",
+        "store:yykhterqb4"
       ],
       "evidence": [
         {
@@ -2850,7 +3823,10 @@
         "proc:kfba2lmkw6"
       ],
       "reaches": [
-        "store:mezdmiqbdo"
+        "store:bjv34o2afx",
+        "store:mezdmiqbdo",
+        "store:xf7bjv635y",
+        "store:yykhterqb4"
       ],
       "evidence": [
         {
@@ -2885,7 +3861,10 @@
         "proc:kfba2lmkw6"
       ],
       "reaches": [
-        "store:mezdmiqbdo"
+        "store:bjv34o2afx",
+        "store:mezdmiqbdo",
+        "store:xf7bjv635y",
+        "store:yykhterqb4"
       ],
       "evidence": [
         {
@@ -2918,7 +3897,9 @@
         "proc:tvrjdixkww"
       ],
       "reaches": [
+        "store:bjv34o2afx",
         "store:mezdmiqbdo",
+        "store:xf7bjv635y",
         "store:yykhterqb4"
       ],
       "evidence": [
@@ -2952,6 +3933,8 @@
         "proc:cn6mpowjht"
       ],
       "reaches": [
+        "store:4ia7iksk6w",
+        "store:lefn7gdlav",
         "store:pk2xklcstq"
       ],
       "evidence": [
@@ -2985,7 +3968,10 @@
         "proc:otci6abcxf"
       ],
       "reaches": [
-        "store:mezdmiqbdo"
+        "store:bjv34o2afx",
+        "store:mezdmiqbdo",
+        "store:xf7bjv635y",
+        "store:yykhterqb4"
       ],
       "evidence": [
         {
@@ -3018,7 +4004,9 @@
         "proc:tvrjdixkww"
       ],
       "reaches": [
+        "store:bjv34o2afx",
         "store:mezdmiqbdo",
+        "store:xf7bjv635y",
         "store:yykhterqb4"
       ],
       "evidence": [
@@ -3942,7 +4930,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 3 data store(s), holds 0 secret(s) and processes 1 data asset(s)",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 7 data store(s), holds 0 secret(s) and processes 1 data asset(s)",
       "name": "Insider with access to repository: spring-petclinic",
       "access": "insider",
       "location": "bnd:rfirrtwvda",
@@ -3990,7 +4978,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ],
@@ -3999,33 +4987,33 @@
   ],
   "gaps": [
     {
-      "kind": "unresolved",
-      "path": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java",
-      "line": 44,
-      "detail": "SQL database: pets is declared but no code access to it was detected (unsupported language, dynamic client, or a missing recognizer)"
-    },
-    {
-      "kind": "unresolved",
-      "path": "src/main/java/org/springframework/samples/petclinic/vet/Specialty.java",
-      "line": 28,
-      "detail": "SQL database: specialties is declared but no code access to it was detected (unsupported language, dynamic client, or a missing recognizer)"
-    },
-    {
-      "kind": "unresolved",
-      "path": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java",
-      "line": 35,
-      "detail": "SQL database: visits is declared but no code access to it was detected (unsupported language, dynamic client, or a missing recognizer)"
-    },
-    {
       "kind": "unknown_attribute",
       "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
       "detail": "Question: is TLS terminated in front of the HTTP listener of spring-petclinic? Inbound flows are marked encryption=unknown until answered."
     },
     {
       "kind": "unknown_attribute",
+      "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+      "line": 69,
+      "detail": "Question: what is the authentication and encryption of the link to SQL database: vet_specialties?"
+    },
+    {
+      "kind": "unknown_attribute",
       "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
       "line": 64,
       "detail": "Question: what is the authentication and encryption of the link to SQL database: types?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+      "line": 126,
+      "detail": "Question: what is the authentication and encryption of the link to SQL database: visits?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
+      "line": 199,
+      "detail": "Question: what is the authentication and encryption of the link to SQL database: pets?"
     },
     {
       "kind": "unknown_attribute",
@@ -4038,6 +5026,12 @@
       "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
       "line": 69,
       "detail": "Question: what is the authentication and encryption of the link to SQL database: vets?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+      "line": 69,
+      "detail": "Question: what is the authentication and encryption of the link to SQL database: specialties?"
     },
     {
       "kind": "unknown_attribute",

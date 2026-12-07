@@ -1,12 +1,12 @@
 {
   "version": "0.3",
   "provenance": {
-    "tool_version": "0.6.0",
+    "tool_version": "0.7.0",
     "commit": "307a1eadbbd77a3004c318f2377e4818bc400af6",
     "generated_from": "aspnet-todoapi",
     "detectors": [
       "csharp@0.5",
-      "synth@0.6.0"
+      "synth@0.7.0"
     ],
     "scope": {
       "include": [
@@ -50,7 +50,7 @@
           "path": "TodoApp.AppHost/Extensions.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:8441e01d2f1701af884d1625283518a2958ca57dbf97841d638ab450c1d0c449"
         }
       ],
@@ -157,6 +157,31 @@
       "parent": "proc:j66wcc7vu7"
     },
     {
+      "id": "proc:cwpnnhba7n",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "inline",
+        "Todo.Api/Program.cs",
+        "ANY /"
+      ],
+      "origin": "observed",
+      "name": "ANY / handler",
+      "level": 2,
+      "module": "Todo.Api/Program.cs",
+      "evidence": [
+        {
+          "path": "Todo.Api/Program.cs",
+          "start_line": 62,
+          "end_line": 62,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:5cef30f898c251255175b7336ec4521ab0104a9d7747453f431b94b6cf84131f"
+        }
+      ],
+      "parent": "proc:ozyc2a2fys"
+    },
+    {
       "id": "proc:e5h2ltawmv",
       "identity": [
         "process",
@@ -172,7 +197,7 @@
           "path": "Todo.Api.Tests/DbContextExtensions.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:9cd602e64db70464ed8f2d09f8ef82c5ef3c9a0892bb32819b83690e1868ebf5"
         }
       ],
@@ -194,7 +219,7 @@
           "path": "TodoApp.ServiceDefaults/Extensions.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:e6c73c077d15caeb0e71bbba1fc63cda590037220a41f8fb0d0a38b0d75b91f1"
         }
       ],
@@ -241,7 +266,7 @@
           "path": "Todo.Web/Client/Program.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:c89a8bf9180c79e6d241e3da99e00455eef4eb16c8bbb087f839ca27d15db385"
         }
       ],
@@ -263,7 +288,7 @@
           "path": "Todo.Web/Server/AuthClient.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:24291f6debfcb9947e734c2592fa03e98a5238c03f1e0582c1c1e7aae2527c7c"
         }
       ],
@@ -285,7 +310,7 @@
           "path": "Todo.Api/Authorization/CheckCurrentUserAuthHandler.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:cc57c09501f9a904e450eb62be58799a2b31145cfecd2eca6cca437374995a7f"
         }
       ],
@@ -332,7 +357,7 @@
           "path": "Todo.Web/Client/TodoClient.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:0a99a80d06a0989ca92ea818df291dd620a1c9054f94742ef3377cae897d1cdf"
         }
       ],
@@ -478,7 +503,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
@@ -549,7 +574,7 @@
           "path": "Todo.Api/Authorization/CurrentUserExtensions.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:132ce698ba27223034000b8c57a23dceefba17e0ec63bf3baa5302849dc68d8f"
         }
       ],
@@ -614,6 +639,27 @@
       ]
     },
     {
+      "id": "ext:r4g3c7evv3",
+      "identity": [
+        "external",
+        "Auth0",
+        "outbound"
+      ],
+      "origin": "observed",
+      "name": "Auth0",
+      "kind": "system",
+      "sdk_service": "Auth0",
+      "evidence": [
+        {
+          "path": "Todo.Web/Server/AuthApi.cs",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:639cd7860b3d4ffbb3a447ac9de34b557771c535e59433d88eef95c73115cb3e"
+        }
+      ]
+    },
+    {
       "id": "ext:sga4qktkap",
       "identity": [
         "external",
@@ -644,6 +690,50 @@
           "end_line": 54,
           "detector": "csharp@0.5",
           "content_hash": "sha256:fb78c686d00ef7de11a402d9fa083dc9cf838cdf87898d4e957dc6d9daa8330a"
+        }
+      ]
+    },
+    {
+      "id": "ext:wofsv7vvjo",
+      "identity": [
+        "external",
+        "Google",
+        "outbound"
+      ],
+      "origin": "observed",
+      "name": "Google",
+      "kind": "system",
+      "host": "accounts.google.com",
+      "sdk_service": "Google",
+      "evidence": [
+        {
+          "path": "Todo.Web/Server/AuthApi.cs",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:639cd7860b3d4ffbb3a447ac9de34b557771c535e59433d88eef95c73115cb3e"
+        }
+      ]
+    },
+    {
+      "id": "ext:wpwawgc346",
+      "identity": [
+        "external",
+        "Microsoft identity platform",
+        "outbound"
+      ],
+      "origin": "observed",
+      "name": "Microsoft identity platform",
+      "kind": "system",
+      "host": "login.microsoftonline.com",
+      "sdk_service": "Microsoft identity platform",
+      "evidence": [
+        {
+          "path": "Todo.Web/Server/AuthApi.cs",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:639cd7860b3d4ffbb3a447ac9de34b557771c535e59433d88eef95c73115cb3e"
         }
       ]
     },
@@ -686,6 +776,28 @@
           "end_line": 18,
           "detector": "csharp@0.5",
           "content_hash": "sha256:d78d29bbd0fde560edfdb26433adee58dbbf05bd13957f42ec36d91a077a8832"
+        }
+      ]
+    },
+    {
+      "id": "ext:xro6posx3d",
+      "identity": [
+        "external",
+        "GitHub",
+        "outbound"
+      ],
+      "origin": "observed",
+      "name": "GitHub",
+      "kind": "system",
+      "host": "github.com",
+      "sdk_service": "GitHub",
+      "evidence": [
+        {
+          "path": "Todo.Web/Server/AuthApi.cs",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:639cd7860b3d4ffbb3a447ac9de34b557771c535e59433d88eef95c73115cb3e"
         }
       ]
     }
@@ -829,6 +941,7 @@
         "proc:5zatnknbqb",
         "proc:73gbgvbfgj",
         "proc:agdsyezt2j",
+        "proc:cwpnnhba7n",
         "proc:e5h2ltawmv",
         "proc:evx6rooel6",
         "proc:hxk56vsy6v",
@@ -852,7 +965,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
@@ -882,7 +995,7 @@
           "path": "Todo.Web/Server/AuthClient.cs",
           "start_line": 31,
           "end_line": 31,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:2d130431d7ba43dd69dab2479a49aa36a1eb77239795df5ae3ebdbc091214286",
           "symbol": "Todo.Web/Server/AuthClient.cs::AuthClient.GetOrCreateUserAsync"
         }
@@ -949,6 +1062,36 @@
           "end_line": 27,
           "detector": "csharp@0.5",
           "content_hash": "sha256:2fe6f913442bffced16cb4e62ab4a78c6d76cc90eaa7283d5577651ae69592d5"
+        }
+      ]
+    },
+    {
+      "id": "flow:3ftaxoibfa",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:cwpnnhba7n",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:cwpnnhba7n",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "tls",
+      "purpose": "ANY /",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "Todo.Api/Program.cs",
+          "start_line": 62,
+          "end_line": 62,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:5cef30f898c251255175b7336ec4521ab0104a9d7747453f431b94b6cf84131f"
         }
       ]
     },
@@ -1154,6 +1297,36 @@
       }
     },
     {
+      "id": "flow:aevf4dzbzj",
+      "identity": [
+        "flow",
+        "proc:qx7p3f24pb",
+        "ext:wofsv7vvjo",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:qx7p3f24pb",
+      "target": "ext:wofsv7vvjo",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "tls",
+      "purpose": "challenge",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "Todo.Web/Server/AuthApi.cs",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:639cd7860b3d4ffbb3a447ac9de34b557771c535e59433d88eef95c73115cb3e"
+        }
+      ]
+    },
+    {
       "id": "flow:al2j322oda",
       "identity": [
         "flow",
@@ -1180,6 +1353,36 @@
           "end_line": 38,
           "detector": "csharp@0.5",
           "content_hash": "sha256:fe74834aa7a98b69c45bb4195ba082531af11782443ef16f48cd4b72cfaaa94d"
+        }
+      ]
+    },
+    {
+      "id": "flow:al3c7wcqfz",
+      "identity": [
+        "flow",
+        "proc:qx7p3f24pb",
+        "ext:xro6posx3d",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:qx7p3f24pb",
+      "target": "ext:xro6posx3d",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "tls",
+      "purpose": "challenge",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "Todo.Web/Server/AuthApi.cs",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:639cd7860b3d4ffbb3a447ac9de34b557771c535e59433d88eef95c73115cb3e"
         }
       ]
     },
@@ -1445,6 +1648,36 @@
           "end_line": 25,
           "detector": "csharp@0.5",
           "content_hash": "sha256:ce363d4b541586b0d64296ca8f879d64842b56e7d2dccceb33385943fc36c710"
+        }
+      ]
+    },
+    {
+      "id": "flow:lobsz5fjoy",
+      "identity": [
+        "flow",
+        "proc:qx7p3f24pb",
+        "ext:wpwawgc346",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:qx7p3f24pb",
+      "target": "ext:wpwawgc346",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "tls",
+      "purpose": "challenge",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "Todo.Web/Server/AuthApi.cs",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:639cd7860b3d4ffbb3a447ac9de34b557771c535e59433d88eef95c73115cb3e"
         }
       ]
     },
@@ -1768,9 +2001,39 @@
           "path": "Todo.Web/Server/AuthClient.cs",
           "start_line": 19,
           "end_line": 19,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:db14359ce40ddc8e9c96c4fb8319d72a2cef65af1a5bd9086e25ad745c7ce90a",
           "symbol": "Todo.Web/Server/AuthClient.cs::AuthClient.CreateUserAsync"
+        }
+      ]
+    },
+    {
+      "id": "flow:yifeepwoqw",
+      "identity": [
+        "flow",
+        "proc:qx7p3f24pb",
+        "ext:r4g3c7evv3",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:qx7p3f24pb",
+      "target": "ext:r4g3c7evv3",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "tls",
+      "purpose": "challenge",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "Todo.Web/Server/AuthApi.cs",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:639cd7860b3d4ffbb3a447ac9de34b557771c535e59433d88eef95c73115cb3e"
         }
       ]
     },
@@ -1797,7 +2060,7 @@
           "path": "Todo.Web/Server/AuthClient.cs",
           "start_line": 5,
           "end_line": 5,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:49dc7752616bec5911b7b11021758ba966bb17d2981946d20506a878d8bda523",
           "symbol": "Todo.Web/Server/AuthClient.cs::AuthClient.GetTokenAsync"
         }
@@ -1824,10 +2087,12 @@
         "ctl:av5tmfnae3"
       ],
       "call_chain": [
-        "proc:5zatnknbqb"
+        "proc:5zatnknbqb",
+        "proc:zqtsfscyxq"
       ],
       "reaches": [
-        "store:cklz4vfkdy"
+        "store:cklz4vfkdy",
+        "store:vrbpidbu7n"
       ],
       "evidence": [
         {
@@ -1988,10 +2253,12 @@
         "ctl:av5tmfnae3"
       ],
       "call_chain": [
-        "proc:p6p34p6tox"
+        "proc:p6p34p6tox",
+        "proc:zqtsfscyxq"
       ],
       "reaches": [
-        "store:cklz4vfkdy"
+        "store:cklz4vfkdy",
+        "store:vrbpidbu7n"
       ],
       "evidence": [
         {
@@ -2022,10 +2289,12 @@
         "ctl:av5tmfnae3"
       ],
       "call_chain": [
-        "proc:r7ojulxn2k"
+        "proc:r7ojulxn2k",
+        "proc:zqtsfscyxq"
       ],
       "reaches": [
-        "store:cklz4vfkdy"
+        "store:cklz4vfkdy",
+        "store:vrbpidbu7n"
       ],
       "evidence": [
         {
@@ -2056,7 +2325,8 @@
         "ctl:drjnryc7g3"
       ],
       "call_chain": [
-        "proc:z2optldf27"
+        "proc:z2optldf27",
+        "proc:zqtsfscyxq"
       ],
       "reaches": [
         "store:vrbpidbu7n"
@@ -2154,10 +2424,12 @@
         "ctl:av5tmfnae3"
       ],
       "call_chain": [
-        "proc:5h5be366cu"
+        "proc:5h5be366cu",
+        "proc:zqtsfscyxq"
       ],
       "reaches": [
-        "store:cklz4vfkdy"
+        "store:cklz4vfkdy",
+        "store:vrbpidbu7n"
       ],
       "evidence": [
         {
@@ -2286,7 +2558,12 @@
       "call_chain": [
         "proc:qx7p3f24pb"
       ],
-      "reaches": [],
+      "reaches": [
+        "ext:r4g3c7evv3",
+        "ext:wofsv7vvjo",
+        "ext:wpwawgc346",
+        "ext:xro6posx3d"
+      ],
       "evidence": [
         {
           "path": "Todo.Web/Server/AuthApi.cs",
@@ -2316,7 +2593,8 @@
         "ctl:drjnryc7g3"
       ],
       "call_chain": [
-        "proc:z2optldf27"
+        "proc:z2optldf27",
+        "proc:zqtsfscyxq"
       ],
       "reaches": [
         "store:vrbpidbu7n"
@@ -2382,7 +2660,8 @@
         "ctl:drjnryc7g3"
       ],
       "call_chain": [
-        "proc:z2optldf27"
+        "proc:z2optldf27",
+        "proc:zqtsfscyxq"
       ],
       "reaches": [
         "store:vrbpidbu7n"
@@ -2495,6 +2774,36 @@
       ]
     },
     {
+      "id": "ep:ydlqdlkqj7",
+      "identity": [
+        "entry_point",
+        "http",
+        "ANY",
+        "/",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:cwpnnhba7n",
+      "protocol": "http",
+      "method": "ANY",
+      "path": "/",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:cwpnnhba7n"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "Todo.Api/Program.cs",
+          "start_line": 62,
+          "end_line": 62,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:5cef30f898c251255175b7336ec4521ab0104a9d7747453f431b94b6cf84131f"
+        }
+      ]
+    },
+    {
       "id": "ep:yfypbsluh6",
       "identity": [
         "entry_point",
@@ -2513,10 +2822,12 @@
         "ctl:av5tmfnae3"
       ],
       "call_chain": [
-        "proc:73gbgvbfgj"
+        "proc:73gbgvbfgj",
+        "proc:zqtsfscyxq"
       ],
       "reaches": [
-        "store:cklz4vfkdy"
+        "store:cklz4vfkdy",
+        "store:vrbpidbu7n"
       ],
       "evidence": [
         {
@@ -2843,6 +3154,35 @@
           "end_line": 20,
           "detector": "csharp@0.5",
           "content_hash": "sha256:2f5a6bab0e5cf5dd7a317a735d711f95869e9945c88223b282db88c6f2bd8a5b"
+        }
+      ]
+    },
+    {
+      "id": "wk:id5lcbz5q6",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:ydlqdlkqj7"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on ANY /",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:ydlqdlkqj7"
+      ],
+      "evidence": [
+        {
+          "path": "Todo.Api/Program.cs",
+          "start_line": 62,
+          "end_line": 62,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:5cef30f898c251255175b7336ec4521ab0104a9d7747453f431b94b6cf84131f"
         }
       ]
     },
@@ -3370,12 +3710,16 @@
       ],
       "origin": "inferred",
       "confidence": 0.7,
-      "rationale": "each of the 2 outbound dependencies is a potentially hostile responder",
+      "rationale": "each of the 6 outbound dependencies is a potentially hostile responder",
       "name": "Compromised external service",
       "access": "third_party",
       "entry": [
         "ext:miziwfdicw",
-        "ext:xr7vnejrp4"
+        "ext:r4g3c7evv3",
+        "ext:wofsv7vvjo",
+        "ext:wpwawgc346",
+        "ext:xr7vnejrp4",
+        "ext:xro6posx3d"
       ],
       "passes_controls": [],
       "goals": [
@@ -3402,7 +3746,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.9,
-      "rationale": "22 entry points are reachable from outside, 12 of them without a detected authentication control",
+      "rationale": "23 entry points are reachable from outside, 13 of them without a detected authentication control",
       "name": "Anonymous HTTP caller",
       "access": "anonymous",
       "entry": [
@@ -3441,6 +3785,7 @@
         "proc:5zatnknbqb",
         "proc:73gbgvbfgj",
         "proc:agdsyezt2j",
+        "proc:cwpnnhba7n",
         "proc:hxk56vsy6v",
         "proc:od37ozgdde",
         "proc:p6p34p6tox",
@@ -3476,7 +3821,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ],
@@ -3541,6 +3886,18 @@
     },
     {
       "kind": "unknown_attribute",
+      "path": "Todo.Web/Server/AuthApi.cs",
+      "line": 59,
+      "detail": "Question: what is the authentication of the link to Google?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "Todo.Web/Server/AuthApi.cs",
+      "line": 59,
+      "detail": "Question: what is the authentication of the link to GitHub?"
+    },
+    {
+      "kind": "unknown_attribute",
       "path": "Todo.Api/Todos/TodoApi.cs",
       "line": 59,
       "detail": "Question: what is the authentication and encryption of the link to SQLite: Todo?"
@@ -3550,6 +3907,18 @@
       "path": "Todo.Web/Server/TodoApi.cs",
       "line": 18,
       "detail": "Question: what is the authentication of the link to todoapi?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "Todo.Web/Server/AuthApi.cs",
+      "line": 59,
+      "detail": "Question: what is the authentication of the link to Microsoft identity platform?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "Todo.Web/Server/AuthApi.cs",
+      "line": 59,
+      "detail": "Question: what is the authentication of the link to Auth0?"
     },
     {
       "kind": "unknown_attribute",

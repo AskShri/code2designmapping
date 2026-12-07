@@ -4,11 +4,15 @@ sequenceDiagram
   actor ext_sga4qktkap as HTTP client
   participant ctl_4w45xfhume as getServerSession
   participant proc_3frcd5rrn4 as PATCH /api/users/{userId} handler
-  participant store_mftq653qte as MySQL - User
+  participant proc_25osmt3qui as auth (25os)
+  participant store_mftq653qte as MySQL - users
   ext_sga4qktkap->>ctl_4w45xfhume: PATCH /api/users/{userId} (authn)
   opt authn fails
     ctl_4w45xfhume-->>ext_sga4qktkap: rejected
   end
   ctl_4w45xfhume->>proc_3frcd5rrn4: dispatch
-  proc_3frcd5rrn4->>store_mftq653qte: sql - MySQL - User record (financial,pii)
+  proc_3frcd5rrn4->>proc_25osmt3qui: call
+  proc_3frcd5rrn4->>store_mftq653qte: sql - MySQL - users record (financial,pii)
+  proc_25osmt3qui->>store_mftq653qte: read
+  store_mftq653qte-->>proc_25osmt3qui: sql - MySQL - users record (financial,pii)
   proc_3frcd5rrn4-->>ext_sga4qktkap: response

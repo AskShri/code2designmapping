@@ -9,26 +9,35 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | plain http:// to todoapi | Weakness (medium) | T I | - | - | AuthClient | CWE-319 Cleartext transport to a non-local host at Todo.Web/Server/AuthClient.cs:33 |
 | plain http:// to todoapi | Weakness (medium) | T I | - | - | AuthClient | CWE-319 Cleartext transport to a non-local host at Todo.Web/Server/AuthClient.cs:21 |
 | SQLite: AspNetUsers | Data store | T R I D | credential, pii | in no boundary | encryption at rest: unknown | holds sensitive data: confirm encryption at rest, access control and retention |
+| HTTP client -> ANY / handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | SQLite: AspNetUsers -> POST /users/token/{provider} handler | Data flow | T I D | credential, pii | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /auth/signin/{provider} handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | TodoClient -> Unresolved HTTP target | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: AspNetUsers -> CurrentUserExtensions | Data flow | T I D | credential, pii | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
+| GET /auth/login/{provider} handler -> Google | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=tls: question for the team |
 | HTTP client -> POST /auth/login handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
+| GET /auth/login/{provider} handler -> GitHub | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=tls: question for the team |
 | HTTP client -> POST /users/token/{provider} handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | SQLite: Todo -> PUT /todos/{id} handler | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | ANY /todos/{path} handler -> todoapi | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=none: question for the team |
 | SQLite: Todo -> GET /todos handler | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | POST /users/token/{provider} handler -> SQLite: AspNetUsers | Data flow | T I D | credential, pii | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /auth/register handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
+| GET /auth/login/{provider} handler -> Microsoft identity platform | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=tls: question for the team |
 | SQLite: Todo -> GET /todos/{id} handler | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | AuthClient -> todoapi | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=none: question for the team |
 | SQLite: Todo -> DELETE /todos/{id} handler | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | GET /users/confirmEmail handler (+8 routes) -> SQLite: AspNetUsers | Data flow | T I D | credential, pii | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /auth/login/{provider} handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | POST /todos handler -> SQLite: Todo | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
+| GET /auth/login/{provider} handler -> Auth0 | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=tls: question for the team |
 | Unresolved HTTP target | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
+| Auth0 | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
 | HTTP client | External entity | S R | - | - | - | inbound caller: verify authentication on every entry point |
+| Google | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
+| Microsoft identity platform | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
 | todoapi | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
+| GitHub | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
 | SQLite: Todo | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | HTTP client -> ANY /todos/{path} handler | Data flow | T I D | - | repository: aspnet-todoapi | RequireAuthorization |  |
 | HTTP client -> GET /todos handler | Data flow | T I D | - | repository: aspnet-todoapi | RequireAuthorization |  |
@@ -42,6 +51,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | POST /todos handler | Process | S T R I D E | - | - | RequireAuthorization | entry point |
 | PUT /todos/{id} handler | Process | S T R I D E | - | - | RequireAuthorization | entry point |
 | POST /auth/login handler | Process | S T R I D E | - | - | none | entry point |
+| ANY / handler | Process | S T R I D E | - | - | none | entry point |
 | GET /auth/signin/{provider} handler | Process | S T R I D E | - | - | none | entry point |
 | AuthClient | Process | S T R I D E | - | - | n/a (internal) |  |
 | GET /todos handler | Process | S T R I D E | - | - | RequireAuthorization | entry point |
@@ -60,6 +70,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | no authentication control detected on GET /auth/signin/{provider} | Weakness (info) | S E | - | - | ep:r7mchiaeub | CWE-306 Entry point without a detected authentication control (review) at Todo.Web/Server/AuthApi.cs:64 |
 | no authentication control detected on POST /users/resendConfirmationEmail | Weakness (info) | S E | - | - | ep:f6alqrv57l | CWE-306 Entry point without a detected authentication control (review) at Todo.Api/Users/UsersApi.cs:20 |
 | no authentication control detected on POST /users/resetPassword | Weakness (info) | S E | - | - | ep:rjt3sbnh6q | CWE-306 Entry point without a detected authentication control (review) at Todo.Api/Users/UsersApi.cs:20 |
+| no authentication control detected on ANY / | Weakness (info) | S E | - | - | ep:ydlqdlkqj7 | CWE-306 Entry point without a detected authentication control (review) at Todo.Api/Program.cs:62 |
 | no authentication control detected on POST /users/forgotPassword | Weakness (info) | S E | - | - | ep:c77qoagtiz | CWE-306 Entry point without a detected authentication control (review) at Todo.Api/Users/UsersApi.cs:20 |
 | no authentication control detected on GET /users/confirmEmail | Weakness (info) | S E | - | - | ep:6oxem46a22 | CWE-306 Entry point without a detected authentication control (review) at Todo.Api/Users/UsersApi.cs:20 |
 | no authentication control detected on POST /users/login | Weakness (info) | S E | - | - | ep:gjzer4cqxe | CWE-306 Entry point without a detected authentication control (review) at Todo.Api/Users/UsersApi.cs:20 |

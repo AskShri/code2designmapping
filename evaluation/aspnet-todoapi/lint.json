@@ -38,6 +38,12 @@
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
+    "id": "flow:3ftaxoibfa",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> ANY / handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
     "id": "flow:5agpencjeq",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /auth/signin/{provider} handler"
   },
@@ -104,6 +110,12 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
+    "id": "proc:cwpnnhba7n",
+    "message": "process ANY / handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
     "id": "proc:p6p34p6tox",
     "message": "process GET /todos handler has only inputs; a detector may be missing"
   },
@@ -118,12 +130,6 @@
     "rule": "black-hole-or-miracle",
     "id": "proc:qn5dnkljbw",
     "message": "process POST /auth/logout handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:qx7p3f24pb",
-    "message": "process GET /auth/login/{provider} handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -158,6 +164,18 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:aevf4dzbzj",
+    "message": "GET /auth/login/{provider} handler -> Google: authentication=unknown, encryption=tls"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:al3c7wcqfz",
+    "message": "GET /auth/login/{provider} handler -> GitHub: authentication=unknown, encryption=tls"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:c4pyxx5wnw",
     "message": "SQLite: Todo -> PUT /todos/{id} handler: authentication=unknown, encryption=unknown"
   },
@@ -178,6 +196,12 @@
     "rule": "unknown-link-attributes",
     "id": "flow:g24ev22yhf",
     "message": "POST /users/token/{provider} handler -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:lobsz5fjoy",
+    "message": "GET /auth/login/{provider} handler -> Microsoft identity platform: authentication=unknown, encryption=tls"
   },
   {
     "severity": "info",
@@ -208,5 +232,11 @@
     "rule": "unknown-link-attributes",
     "id": "flow:x2peazmap3",
     "message": "POST /todos handler -> SQLite: Todo: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:yifeepwoqw",
+    "message": "GET /auth/login/{provider} handler -> Auth0: authentication=unknown, encryption=tls"
   }
 ]

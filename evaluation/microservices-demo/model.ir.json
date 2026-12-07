@@ -1,7 +1,7 @@
 {
   "version": "0.3",
   "provenance": {
-    "tool_version": "0.6.0",
+    "tool_version": "0.7.0",
     "commit": "c7cb6d5bfd6ea3aed768634ebbcb98cb7a523712",
     "generated_from": "microservices-demo",
     "detectors": [
@@ -11,7 +11,7 @@
       "java@0.5",
       "js@0.5",
       "py@0.5",
-      "synth@0.6.0"
+      "synth@0.7.0"
     ],
     "scope": {
       "include": [
@@ -56,6 +56,7 @@
       "src/cartservice/src/Dockerfile.debug": "sha256:1b7ca06454445871ed91d829c0321ae124a2646eb0206a79588f32a9739a8401",
       "src/cartservice/src/Program.cs": "sha256:d3c4754449155f7522bd9f92c7c71836635523a32bb40a9a3fea6e9cb103a453",
       "src/cartservice/src/Startup.cs": "sha256:84096b280c9435b2be1c19eb691556930199731a8cace52d517c1a3aeecac4ad",
+      "src/cartservice/src/cartstore/AlloyDBCartStore.cs": "sha256:35101d96d55d784904a9647fa57b53cffe7a169b6dbd2f233dfe3eeacc4066f2",
       "src/cartservice/src/cartstore/RedisCartStore.cs": "sha256:266b42a97526d1790ddb308453bdf0bfb74cc398676b56a978d685db0e3c6ce6",
       "src/cartservice/src/cartstore/SpannerCartStore.cs": "sha256:271fa47f361153564f9d68c2f68eddf2c4e9b342418c2c160a7d7c8b16a90187",
       "src/checkoutservice/Dockerfile": "sha256:78ae8494baa4b8efe062dd2afa2ed85265d31403c40e35e30c4a4527fd54585c",
@@ -142,7 +143,7 @@
           "path": "src/checkoutservice/main.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:e44bcd8dd7cda2c283280ab7473978f68bb4203271dedeaf3c16bcb08a5f2ce6"
         }
       ],
@@ -164,7 +165,7 @@
           "path": "src/loadgenerator/locustfile.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:1b6588094fd98799ff9c1db7101ca7af7d7cd0131fbbe5073be21eace9c98118"
         }
       ],
@@ -287,7 +288,7 @@
           "path": "src/cartservice/src/Program.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:f87ba3be63973c32bf8c0561fb5838b777c1c483cfc621c22f1cd7b3e9c81694"
         }
       ],
@@ -334,7 +335,7 @@
           "path": "src/frontend/packaging_info.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:bc93fa1d92e43097f72a01736543e11fff6e6a383f0718f4a169e6ff6055997b"
         }
       ],
@@ -381,7 +382,7 @@
           "path": "src/shoppingassistantservice/shoppingassistantservice.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:1b6588094fd98799ff9c1db7101ca7af7d7cd0131fbbe5073be21eace9c98118"
         }
       ],
@@ -428,7 +429,7 @@
           "path": "src/cartservice/src/cartstore/RedisCartStore.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:e44bcd8dd7cda2c283280ab7473978f68bb4203271dedeaf3c16bcb08a5f2ce6"
         }
       ],
@@ -450,7 +451,7 @@
           "path": "src/productcatalogservice/server.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:e44bcd8dd7cda2c283280ab7473978f68bb4203271dedeaf3c16bcb08a5f2ce6"
         }
       ],
@@ -472,7 +473,7 @@
           "path": "src/checkoutservice/genproto/demo.pb.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:f87ba3be63973c32bf8c0561fb5838b777c1c483cfc621c22f1cd7b3e9c81694"
         }
       ],
@@ -519,7 +520,7 @@
           "path": "kustomize/components/shopping-assistant/scripts/generate_sql_from_products.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:4cb32a252dc89644f8bf45e45be123e8cf6461c5448f5a73a63ec12fea79f521"
         }
       ],
@@ -551,6 +552,28 @@
       "parent": "proc:itmllrnkl4"
     },
     {
+      "id": "proc:emzx2z56cw",
+      "identity": [
+        "process",
+        "module",
+        "src/cartservice/src/cartstore/SpannerCartStore.cs"
+      ],
+      "origin": "observed",
+      "name": "SpannerCartStore",
+      "level": 2,
+      "module": "src/cartservice/src/cartstore/SpannerCartStore.cs",
+      "evidence": [
+        {
+          "path": "src/cartservice/src/cartstore/SpannerCartStore.cs",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.7.0",
+          "content_hash": "sha256:ede6277a2bdbead22b1f66a57bf332459c211ae83574c761a462665da734570d"
+        }
+      ],
+      "parent": "proc:6szydlmwb4"
+    },
+    {
       "id": "proc:folxjitwqd",
       "identity": [
         "process",
@@ -566,7 +589,7 @@
           "path": "src/recommendationservice/client.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:1b6588094fd98799ff9c1db7101ca7af7d7cd0131fbbe5073be21eace9c98118"
         }
       ],
@@ -741,7 +764,7 @@
           "path": "src/frontend/deployment_details.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:512843855fcc92a51c810b1b58e0731c01eac9a6a23c157bfa02aad71edffbe7"
         }
       ],
@@ -865,7 +888,7 @@
           "path": "src/recommendationservice/client.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:1b6588094fd98799ff9c1db7101ca7af7d7cd0131fbbe5073be21eace9c98118"
         }
       ],
@@ -937,7 +960,7 @@
           "path": "src/shoppingassistantservice/shoppingassistantservice.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:1b6588094fd98799ff9c1db7101ca7af7d7cd0131fbbe5073be21eace9c98118"
         }
       ],
@@ -959,7 +982,7 @@
           "path": "src/recommendationservice/recommendation_server.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:1b6588094fd98799ff9c1db7101ca7af7d7cd0131fbbe5073be21eace9c98118"
         }
       ],
@@ -1006,7 +1029,7 @@
           "path": "src/productcatalogservice/catalog_loader.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:b6e5416388241de549730a12e15eb81d4ad89d64c2760af04f8a2ddae80053d5"
         }
       ],
@@ -1053,7 +1076,7 @@
           "path": "src/shippingservice/genproto/demo.pb.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:f87ba3be63973c32bf8c0561fb5838b777c1c483cfc621c22f1cd7b3e9c81694"
         }
       ],
@@ -1075,7 +1098,7 @@
           "path": "src/productcatalogservice/catalog_loader.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:b6e5416388241de549730a12e15eb81d4ad89d64c2760af04f8a2ddae80053d5"
         }
       ],
@@ -1199,7 +1222,7 @@
           "path": "src/emailservice/demo_pb2.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:1b6588094fd98799ff9c1db7101ca7af7d7cd0131fbbe5073be21eace9c98118"
         }
       ],
@@ -1221,7 +1244,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:e44bcd8dd7cda2c283280ab7473978f68bb4203271dedeaf3c16bcb08a5f2ce6"
         }
       ],
@@ -1243,7 +1266,7 @@
           "path": "src/frontend/main.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:e44bcd8dd7cda2c283280ab7473978f68bb4203271dedeaf3c16bcb08a5f2ce6"
         }
       ],
@@ -1265,7 +1288,7 @@
           "path": "src/adservice/src/main/java/hipstershop/AdService.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -1287,7 +1310,7 @@
           "path": "src/paymentservice/charge.js",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:e44bcd8dd7cda2c283280ab7473978f68bb4203271dedeaf3c16bcb08a5f2ce6"
         }
       ],
@@ -1334,7 +1357,7 @@
           "path": "src/adservice/src/main/java/hipstershop/AdServiceClient.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -1407,7 +1430,7 @@
           "path": "src/shippingservice/main.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:e44bcd8dd7cda2c283280ab7473978f68bb4203271dedeaf3c16bcb08a5f2ce6"
         }
       ],
@@ -1429,7 +1452,7 @@
           "path": "src/emailservice/email_server.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:1b6588094fd98799ff9c1db7101ca7af7d7cd0131fbbe5073be21eace9c98118"
         }
       ],
@@ -1500,7 +1523,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
@@ -1521,11 +1544,33 @@
           "path": "src/currencyservice/client.js",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
       "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:yydtgwz6ki",
+      "identity": [
+        "process",
+        "module",
+        "src/cartservice/src/cartstore/AlloyDBCartStore.cs"
+      ],
+      "origin": "observed",
+      "name": "AlloyDBCartStore",
+      "level": 2,
+      "module": "src/cartservice/src/cartstore/AlloyDBCartStore.cs",
+      "evidence": [
+        {
+          "path": "src/cartservice/src/cartstore/AlloyDBCartStore.cs",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.7.0",
+          "content_hash": "sha256:ede6277a2bdbead22b1f66a57bf332459c211ae83574c761a462665da734570d"
+        }
+      ],
+      "parent": "proc:6szydlmwb4"
     }
   ],
   "entities": [
@@ -1870,6 +1915,64 @@
           "end_line": 133,
           "detector": "go@0.5",
           "content_hash": "sha256:13d178d48ad3e6510b0330de5d2ae94233ff7b127e52a9eee79392471da759dd"
+        },
+        {
+          "path": "src/cartservice/src/cartstore/AlloyDBCartStore.cs",
+          "start_line": 69,
+          "end_line": 69,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:b6cbf2ebe1ab2d98f45756aca9832b46d2e3003ab4b1f5711273813221490d6c"
+        },
+        {
+          "path": "src/cartservice/src/cartstore/AlloyDBCartStore.cs",
+          "start_line": 113,
+          "end_line": 113,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:9dc4e8fa331cec89d84cd0719e90c539f944d02586888f4f45981b35f7c8b43f"
+        },
+        {
+          "path": "src/cartservice/src/cartstore/AlloyDBCartStore.cs",
+          "start_line": 148,
+          "end_line": 148,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:91286833a579c4add9307d7a182700cf5cb43427cd92cd86d800411bba55d87d"
+        }
+      ]
+    },
+    {
+      "id": "store:f3254knbfs",
+      "identity": [
+        "store",
+        "sql",
+        "cartitem"
+      ],
+      "origin": "observed",
+      "name": "SQL database: CartItems",
+      "technology": "sql",
+      "logical_name": "CartItems",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/cartservice/src/cartstore/SpannerCartStore.cs",
+          "start_line": 64,
+          "end_line": 64,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:5c945752dee1d6c4e35353f76c957ee51024d5f32fa32084a081d6d511709cb1"
+        },
+        {
+          "path": "src/cartservice/src/cartstore/SpannerCartStore.cs",
+          "start_line": 113,
+          "end_line": 113,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:ca2adf6c16d57769458121b5fee258b2713ea0ad9562413fba63e0881fd5e0e1"
+        },
+        {
+          "path": "src/cartservice/src/cartstore/SpannerCartStore.cs",
+          "start_line": 155,
+          "end_line": 155,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:ecb755d626b72a82b1de3c8952b8ac78769212875e0345fd627a2442631268ba"
         }
       ]
     },
@@ -2124,8 +2227,10 @@
         "proc:4rfsccm7ae",
         "proc:6szydlmwb4",
         "proc:b4poq4vddj",
+        "proc:emzx2z56cw",
         "proc:fovcenidjb",
-        "proc:hx452ovfub"
+        "proc:hx452ovfub",
+        "proc:yydtgwz6ki"
       ],
       "evidence": [
         {
@@ -2258,7 +2363,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
@@ -2705,7 +2810,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 51,
           "end_line": 51,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:5ad5b75c0854efc5cdfef5cc84638a72f0dee6549b10be09820957b7b74dfe9e",
           "symbol": "src/frontend/rpc.go::frontendServer.getProduct"
         }
@@ -2734,7 +2839,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 30,
           "end_line": 30,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:1be209e489586338d99662d0ba354319c075c7a907ecababc12b50414edb938b",
           "symbol": "src/frontend/rpc.go::frontendServer.getCurrencies"
         }
@@ -2984,7 +3089,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 51,
           "end_line": 51,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:5ad5b75c0854efc5cdfef5cc84638a72f0dee6549b10be09820957b7b74dfe9e",
           "symbol": "src/frontend/rpc.go::frontendServer.getProduct"
         },
@@ -2992,7 +3097,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 67,
           "end_line": 67,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:6ee983f1a358b97e5ffe83c4b63a686a3c9d328b6dbf0e994be4dc18f99b1e8c",
           "symbol": "src/frontend/rpc.go::frontendServer.insertCart"
         }
@@ -3145,7 +3250,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 77,
           "end_line": 77,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:8fad6235a3d62b8a10738a0f1b0921b14895478804213867918a0140fb2d9fa3",
           "symbol": "src/frontend/rpc.go::frontendServer.convertCurrency"
         },
@@ -3153,7 +3258,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 57,
           "end_line": 57,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:5fb91a4d5851c6feff353bf667030fbe2d0cf8428ed6c2a37836b3454ac91b9d",
           "symbol": "src/frontend/rpc.go::frontendServer.getCart"
         },
@@ -3161,7 +3266,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 30,
           "end_line": 30,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:1be209e489586338d99662d0ba354319c075c7a907ecababc12b50414edb938b",
           "symbol": "src/frontend/rpc.go::frontendServer.getCurrencies"
         },
@@ -3169,7 +3274,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 51,
           "end_line": 51,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:5ad5b75c0854efc5cdfef5cc84638a72f0dee6549b10be09820957b7b74dfe9e",
           "symbol": "src/frontend/rpc.go::frontendServer.getProduct"
         },
@@ -3177,7 +3282,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 99,
           "end_line": 99,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:f68d1352bb25a3ad613ddeb1bdac77a108bd41a40b9aa7f514d6323f88978faf",
           "symbol": "src/frontend/rpc.go::frontendServer.getRecommendations"
         },
@@ -3185,7 +3290,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 119,
           "end_line": 119,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:430ed346e16350322d88675bcc4c332ef5600bc824ad82dfbaa2552a8dbc0597",
           "symbol": "src/frontend/rpc.go::frontendServer.getAd"
         }
@@ -3358,7 +3463,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 77,
           "end_line": 77,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:8fad6235a3d62b8a10738a0f1b0921b14895478804213867918a0140fb2d9fa3",
           "symbol": "src/frontend/rpc.go::frontendServer.convertCurrency"
         },
@@ -3366,7 +3471,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 57,
           "end_line": 57,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:5fb91a4d5851c6feff353bf667030fbe2d0cf8428ed6c2a37836b3454ac91b9d",
           "symbol": "src/frontend/rpc.go::frontendServer.getCart"
         },
@@ -3374,7 +3479,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 30,
           "end_line": 30,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:1be209e489586338d99662d0ba354319c075c7a907ecababc12b50414edb938b",
           "symbol": "src/frontend/rpc.go::frontendServer.getCurrencies"
         },
@@ -3382,7 +3487,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 51,
           "end_line": 51,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:5ad5b75c0854efc5cdfef5cc84638a72f0dee6549b10be09820957b7b74dfe9e",
           "symbol": "src/frontend/rpc.go::frontendServer.getProduct"
         },
@@ -3390,7 +3495,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 99,
           "end_line": 99,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:f68d1352bb25a3ad613ddeb1bdac77a108bd41a40b9aa7f514d6323f88978faf",
           "symbol": "src/frontend/rpc.go::frontendServer.getRecommendations"
         },
@@ -3398,7 +3503,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 87,
           "end_line": 87,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:7889f5f1a21e7e20bd269c72e0c9cb26cf609a14eafa7c939e1df6c888b31fc7",
           "symbol": "src/frontend/rpc.go::frontendServer.getShippingQuote"
         }
@@ -3432,6 +3537,43 @@
           "end_line": 163,
           "detector": "go@0.5",
           "content_hash": "sha256:11d19845a9c1b413b16019c76f78bafa97cd20ec00fc3a8d7bf5cdff09dba15d"
+        }
+      ]
+    },
+    {
+      "id": "flow:i2rqxvilvp",
+      "identity": [
+        "flow",
+        "store:f3254knbfs",
+        "proc:emzx2z56cw",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f3254knbfs",
+      "target": "proc:emzx2z56cw",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "raw",
+      "crosses_boundary": [
+        "bnd:frkw6dgzr7"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/cartservice/src/cartstore/SpannerCartStore.cs",
+          "start_line": 64,
+          "end_line": 64,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:5c945752dee1d6c4e35353f76c957ee51024d5f32fa32084a081d6d511709cb1"
+        },
+        {
+          "path": "src/cartservice/src/cartstore/SpannerCartStore.cs",
+          "start_line": 113,
+          "end_line": 113,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:ca2adf6c16d57769458121b5fee258b2713ea0ad9562413fba63e0881fd5e0e1"
         }
       ]
     },
@@ -4004,7 +4146,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 77,
           "end_line": 77,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:8fad6235a3d62b8a10738a0f1b0921b14895478804213867918a0140fb2d9fa3",
           "symbol": "src/frontend/rpc.go::frontendServer.convertCurrency"
         },
@@ -4012,7 +4154,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 57,
           "end_line": 57,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:5fb91a4d5851c6feff353bf667030fbe2d0cf8428ed6c2a37836b3454ac91b9d",
           "symbol": "src/frontend/rpc.go::frontendServer.getCart"
         },
@@ -4020,7 +4162,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 30,
           "end_line": 30,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:1be209e489586338d99662d0ba354319c075c7a907ecababc12b50414edb938b",
           "symbol": "src/frontend/rpc.go::frontendServer.getCurrencies"
         },
@@ -4028,7 +4170,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 45,
           "end_line": 45,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:ba5b37c8b953b207b421eb87b6fd10f831f6019cc1209a5d7b31bb40c9814b31",
           "symbol": "src/frontend/rpc.go::frontendServer.getProducts"
         },
@@ -4036,7 +4178,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 119,
           "end_line": 119,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:430ed346e16350322d88675bcc4c332ef5600bc824ad82dfbaa2552a8dbc0597",
           "symbol": "src/frontend/rpc.go::frontendServer.getAd"
         }
@@ -4139,6 +4281,36 @@
       ]
     },
     {
+      "id": "flow:sxieurriq2",
+      "identity": [
+        "flow",
+        "proc:emzx2z56cw",
+        "store:f3254knbfs",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:emzx2z56cw",
+      "target": "store:f3254knbfs",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "raw",
+      "crosses_boundary": [
+        "bnd:frkw6dgzr7"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/cartservice/src/cartstore/SpannerCartStore.cs",
+          "start_line": 155,
+          "end_line": 155,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:ecb755d626b72a82b1de3c8952b8ac78769212875e0345fd627a2442631268ba"
+        }
+      ]
+    },
+    {
       "id": "flow:tjfybcwvto",
       "identity": [
         "flow",
@@ -4161,7 +4333,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 30,
           "end_line": 30,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:1be209e489586338d99662d0ba354319c075c7a907ecababc12b50414edb938b",
           "symbol": "src/frontend/rpc.go::frontendServer.getCurrencies"
         },
@@ -4169,7 +4341,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 99,
           "end_line": 99,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:f68d1352bb25a3ad613ddeb1bdac77a108bd41a40b9aa7f514d6323f88978faf",
           "symbol": "src/frontend/rpc.go::frontendServer.getRecommendations"
         }
@@ -4303,6 +4475,43 @@
           "end_line": 135,
           "detector": "py@0.5",
           "content_hash": "sha256:0a72ce5fbabdef61ce08466b3e88df8d787c4cb8c68ab84fee79fe6b14376ca3"
+        }
+      ]
+    },
+    {
+      "id": "flow:vsdboot3km",
+      "identity": [
+        "flow",
+        "store:ctwgzvsuvh",
+        "proc:yydtgwz6ki",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ctwgzvsuvh",
+      "target": "proc:yydtgwz6ki",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "raw",
+      "crosses_boundary": [
+        "bnd:frkw6dgzr7"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/cartservice/src/cartstore/AlloyDBCartStore.cs",
+          "start_line": 69,
+          "end_line": 69,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:b6cbf2ebe1ab2d98f45756aca9832b46d2e3003ab4b1f5711273813221490d6c"
+        },
+        {
+          "path": "src/cartservice/src/cartstore/AlloyDBCartStore.cs",
+          "start_line": 113,
+          "end_line": 113,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:9dc4e8fa331cec89d84cd0719e90c539f944d02586888f4f45981b35f7c8b43f"
         }
       ]
     },
@@ -4459,9 +4668,39 @@
           "path": "src/frontend/packaging_info.go",
           "start_line": 50,
           "end_line": 50,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:a0eb7ab753211b5c4e1e8ea0df7398ecc770593257976cdab08e35afc89a3104",
           "symbol": "src/frontend/packaging_info.go::httpGetPackagingInfo"
+        }
+      ]
+    },
+    {
+      "id": "flow:x6vy4e36t7",
+      "identity": [
+        "flow",
+        "proc:yydtgwz6ki",
+        "store:ctwgzvsuvh",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:yydtgwz6ki",
+      "target": "store:ctwgzvsuvh",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "raw",
+      "crosses_boundary": [
+        "bnd:frkw6dgzr7"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/cartservice/src/cartstore/AlloyDBCartStore.cs",
+          "start_line": 148,
+          "end_line": 148,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:91286833a579c4add9307d7a182700cf5cb43427cd92cd86d800411bba55d87d"
         }
       ]
     },
@@ -4526,7 +4765,7 @@
           "path": "src/frontend/rpc.go",
           "start_line": 62,
           "end_line": 62,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:870763dc2c51176fa108e125eed83cfef4927bf4ccecce9dc700c8ad5368151a",
           "symbol": "src/frontend/rpc.go::frontendServer.emptyCart"
         }
@@ -5297,6 +5536,8 @@
         "proc:hx452ovfub"
       ],
       "reaches": [
+        "store:ctwgzvsuvh",
+        "store:f3254knbfs",
         "store:uvgsvq5qlm"
       ],
       "evidence": [
@@ -6691,7 +6932,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.6.0",
+          "detector": "synth@0.7.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ],
@@ -6794,15 +7035,17 @@
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 1 secret(s) and processes 0 data asset(s)",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 3 data store(s), holds 1 secret(s) and processes 0 data asset(s)",
       "name": "Insider with access to container: cartservice",
       "access": "insider",
       "location": "bnd:frkw6dgzr7",
       "entry": [
         "proc:4rfsccm7ae",
         "proc:b4poq4vddj",
+        "proc:emzx2z56cw",
         "proc:fovcenidjb",
-        "proc:hx452ovfub"
+        "proc:hx452ovfub",
+        "proc:yydtgwz6ki"
       ],
       "passes_controls": [
         "authn",
@@ -7059,6 +7302,12 @@
       "path": "src/shoppingassistantservice/shoppingassistantservice.py",
       "line": 35,
       "detail": "Question: what is the authentication of the link to Google Cloud APIs?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/cartservice/src/cartstore/SpannerCartStore.cs",
+      "line": 64,
+      "detail": "Question: what is the authentication and encryption of the link to SQL database: CartItems?"
     },
     {
       "kind": "unknown_attribute",

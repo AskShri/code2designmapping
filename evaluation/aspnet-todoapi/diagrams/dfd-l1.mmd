@@ -3,17 +3,25 @@ flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_rfirrtwvda["repository: aspnet-todoapi"]
     proc_j66wcc7vu7(["Todo.Web (+8)"])
-    proc_ozyc2a2fys(["Todo.Api (+8)"])
+    proc_ozyc2a2fys(["Todo.Api (+9)"])
   end
   ext_miziwfdicw["Unresolved HTTP target"]
+  ext_r4g3c7evv3["Auth0"]
   ext_sga4qktkap["HTTP client"]
+  ext_wofsv7vvjo["Google"]
+  ext_wpwawgc346["Microsoft identity platform"]
   ext_xr7vnejrp4["todoapi"]
+  ext_xro6posx3d["GitHub"]
   store_cklz4vfkdy[("SQLite: Todo")]
   store_vrbpidbu7n[("SQLite: AspNetUsers")]
   ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_j66wcc7vu7
   ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_ozyc2a2fys
   proc_j66wcc7vu7 -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_j66wcc7vu7 -->|"⟨TLS auth:?⟩ https"| ext_r4g3c7evv3
+  proc_j66wcc7vu7 -->|"⟨TLS auth:?⟩ https"| ext_wofsv7vvjo
+  proc_j66wcc7vu7 -->|"⟨TLS auth:?⟩ https"| ext_wpwawgc346
   proc_j66wcc7vu7 -->|"⟨plaintext auth:?⟩ http"| ext_xr7vnejrp4
+  proc_j66wcc7vu7 -->|"⟨TLS auth:?⟩ https"| ext_xro6posx3d
   proc_ozyc2a2fys -->|"⟨TLS? auth:?⟩ sql"| store_cklz4vfkdy
   proc_ozyc2a2fys -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| store_vrbpidbu7n
   store_cklz4vfkdy -->|"⟨TLS? auth:?⟩ sql"| proc_ozyc2a2fys

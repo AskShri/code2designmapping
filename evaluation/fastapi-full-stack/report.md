@@ -1,6 +1,6 @@
 # code2design report: fastapi-full-stack
 
-Commit `a79cf1cd4c4b`, code2design 0.6.0, IR 0.3.
+Commit `a79cf1cd4c4b`, code2design 0.7.0, IR 0.3.
 
 ## Threat model status
 
@@ -10,9 +10,9 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 23 source files, 5 deployment descriptors and 4 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 33 processes, 2 data stores, 2 external entities, 5 trust boundaries, 73 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 34 processes, 2 data stores, 3 external entities, 5 trust boundaries, 78 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 5 threat-agent groups, 7 assets, 22 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
-| 5. Risk analysis | not performed by the tool: 12 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
+| 5. Risk analysis | not performed by the tool: 15 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
 ## Scope
 
@@ -39,33 +39,33 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 38 |
 | (test files, not modelled) | 27 |
 
-Detectors: config@0.5, js@0.5, py@0.5, synth@0.6.0
+Detectors: config@0.5, js@0.5, py@0.5, synth@0.7.0
 
-Facts: app 1, boundary_hint 16, call_edge 40, config_value 4, control 25, declared_link 4, dependencies 2, entry_point 23, module 4, outbound_call 2, router 7, router_mount 6, schema 32, store_access 31, weakness 4
+Facts: app 1, boundary_hint 16, call_edge 40, config_value 4, control 25, declared_link 4, dependencies 2, entry_point 23, module 4, outbound_call 5, router 7, router_mount 6, schema 32, store_access 33, store_relation 1, weakness 4
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 33 |
-| entities | 2 |
+| processes | 34 |
+| entities | 3 |
 | stores | 2 |
 | boundaries | 5 |
-| flows | 73 |
+| flows | 78 |
 | entry_points | 23 |
 | controls | 7 |
 | weaknesses | 9 |
 | schemas | 32 |
 | assets | 7 |
 | threat_agents | 6 |
-| gaps | 5 |
+| gaps | 6 |
 
 ## Attack surface
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
 - **http**: 22 entry points, 5 without a detected authentication control (5 of them published outside the deployment); 1 infrastructure entry points (health, preflight, docs) not counted
-- **exit points carrying sensitive data**: none detected
+- **exit points carrying sensitive data**: SMTP mail relay
 - **third-party dependencies**: 37 declared in frontend/package.json, packages/react-email/package.json; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
 - **weaknesses**: 4 high, 5 info (see stride-table.md and findings.sarif)
 
@@ -118,14 +118,14 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
 | GET /api/v1/utils/health-check (infrastructure) | public | CORSMiddleware | - |
-| POST /api/v1/utils/test-email | public | CORSMiddleware, get_current_active_superuser | Postgres: user |
+| POST /api/v1/utils/test-email | public | CORSMiddleware, get_current_active_superuser | SMTP mail relay, Postgres: user |
 | PUT /api/v1/items/{id} | public | CORSMiddleware, get_current_user | Postgres: item, Postgres: user |
 | DELETE /api/v1/items/{id} | public | CORSMiddleware, get_current_user | Postgres: item, Postgres: user |
 | POST /api/v1/login/test-token | public | CORSMiddleware, get_current_user | Postgres: user |
 | GET /api/v1/users/{user_id} | public | CORSMiddleware, get_current_user | Postgres: user |
 | GET /api/v1/items/{id} | public | CORSMiddleware, get_current_user | Postgres: item, Postgres: user |
 | GET /api/v1/items | public | CORSMiddleware, get_current_user | Postgres: item, Postgres: user |
-| DELETE /api/v1/users/me | public | CORSMiddleware, get_current_user | Postgres: user |
+| DELETE /api/v1/users/me | public | CORSMiddleware, get_current_user | Postgres: item, Postgres: user |
 | POST /api/v1/private/users | public | CORSMiddleware | Postgres: user |
 | GET /api/v1/users/me | public | CORSMiddleware, get_current_user | Postgres: user |
 | GET /api/v1/users | public | CORSMiddleware, get_current_active_superuser | Postgres: user |
@@ -137,9 +137,9 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | POST /api/v1/reset-password | public | CORSMiddleware | Postgres: user |
 | POST /api/v1/password-recovery-html-content/{email} | public | CORSMiddleware, get_current_active_superuser | Postgres: user |
 | PATCH /api/v1/users/me | public | CORSMiddleware, get_current_user | Postgres: user |
-| POST /api/v1/users | public | CORSMiddleware, get_current_active_superuser | Postgres: user |
+| POST /api/v1/users | public | CORSMiddleware, get_current_active_superuser | SMTP mail relay, Postgres: user |
 | POST /api/v1/login/access-token | public | CORSMiddleware | Postgres: user |
-| POST /api/v1/password-recovery/{email} | public | CORSMiddleware | Postgres: user |
+| POST /api/v1/password-recovery/{email} | public | CORSMiddleware | SMTP mail relay, Postgres: user |
 
 ### Weaknesses
 
@@ -159,6 +159,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entity | Kind | Host |
 |---|---|---|
+| SMTP mail relay | system | - |
 | Sentry | system | - |
 | HTTP client | system | - |
 
@@ -177,12 +178,15 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 
 - **warning** `asset-without-control` Anonymous HTTP caller reaches Functions guarded by get_current_active_superuser in backend with no control that stops it (row trace:myztijz2ae)
 - **warning** `asset-without-control` Authenticated HTTP caller reaches Functions guarded by get_current_active_superuser in backend with no control that stops it (row trace:dsdga6eh6f)
+- **warning** `asset-without-control` Compromised external service reaches Functions guarded by get_current_active_superuser in backend with no control that stops it (row trace:jzlrvbn66b)
 - **warning** `asset-without-control` Insider with access to container: playwright reaches Secret FIRST_SUPERUSER_PASSWORD with no control that stops it (row trace:yew3asydi4)
 - **warning** `asset-without-control` Anonymous HTTP caller reaches Personal data (PII) with no control that stops it (row trace:juvqrkzocp)
 - **warning** `asset-without-control` Authenticated HTTP caller reaches Personal data (PII) with no control that stops it (row trace:tmmg2jtr3b)
+- **warning** `asset-without-control` Compromised external service reaches Personal data (PII) with no control that stops it (row trace:4f7aofhhmu)
 - **warning** `asset-without-control` Insider with access to container: backend reaches Personal data (PII) with no control that stops it (row trace:m3o5t5i3or)
 - **warning** `asset-without-control` Anonymous HTTP caller reaches User credentials with no control that stops it (row trace:qmuqz3mvqz)
 - **warning** `asset-without-control` Authenticated HTTP caller reaches User credentials with no control that stops it (row trace:gkomxoc5gi)
+- **warning** `asset-without-control` Compromised external service reaches User credentials with no control that stops it (row trace:g7ldx56zby)
 - **warning** `asset-without-control` Insider with access to container: backend reaches User credentials with no control that stops it (row trace:wegyo5itrw)
 - **warning** `asset-without-control` Insider with access to container: playwright reaches Secret SENTRY_DSN with no control that stops it (row trace:mc6jr7653p)
 - **warning** `asset-without-control` Insider with access to container: playwright reaches Secret SMTP_PASSWORD with no control that stops it (row trace:k5je2cp2qh)
@@ -207,7 +211,9 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **info** `unknown-link-attributes` POST /api/v1/private/users handler -> Postgres: user: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: user -> PATCH /api/v1/users/{user_id} handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: item -> GET /api/v1/items handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` DELETE /api/v1/users/me handler -> Postgres: item: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` DELETE /api/v1/items/{id} handler -> Postgres: item: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` utils -> SMTP mail relay: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: item -> DELETE /api/v1/items/{id} handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` playwright -> backend: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /api/v1/items handler -> Postgres: item: authentication=unknown, encryption=unknown
@@ -230,7 +236,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - Internet (confidence 0.8): 23 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone
 - repository: fastapi-full-stack (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
 - playwright -> backend (confidence 0.7): PLAYWRIGHT_BASE_URL of service 'playwright' names host 'backend' in compose.override.yml; no call site was resolved in code
-- Compromised external service (confidence 0.7): each of the 1 outbound dependencies is a potentially hostile responder
+- Compromised external service (confidence 0.7): each of the 2 outbound dependencies is a potentially hostile responder
 - Insider with access to container: backend (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 2 data store(s), holds 4 secret(s) and processes 2 data asset(s)
 - Anonymous HTTP caller (confidence 0.9): 22 entry points are reachable from outside, 5 of them without a detected authentication control
 - Insider with access to repository: fastapi-full-stack (confidence 0.5): one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic
@@ -242,5 +248,6 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - `unknown_attribute` backend/app/api/routes/utils.py: Question: is TLS terminated in front of the HTTP listener of backend? Inbound flows are marked encryption=unknown until answered.
 - `unknown_attribute` backend/app/api/routes/users.py:119: Question: what is the authentication and encryption of the link to Postgres: user?
 - `unknown_attribute` backend/app/api/routes/items.py:53: Question: what is the authentication and encryption of the link to Postgres: item?
+- `unknown_attribute` backend/app/utils.py:42: Question: what is the authentication and encryption of the link to SMTP mail relay?
 - `unknown_attribute` backend/app/main.py:19: Question: what is the authentication of the link to Sentry?
 - `unknown_attribute` backend/app/models.py:51: Question: is Postgres: user encrypted at rest? It holds credential, pii.
