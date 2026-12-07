@@ -795,7 +795,8 @@ class _PyFile:
         if kind not in BLOCKING_KINDS:
             kinds += [(k, f"Depends({name})") for k in sorted(self.repo.dep_kinds(origin or sf.path, fn))]
         if scopes and all(k != "authz" for k, _ in kinds):
-            kinds.append(("authz", f"Security({name}, scopes={','.join(re.findall(r'[\w:.-]+', scopes))[:40]})"))
+            scope_list = ",".join(re.findall(r"[\w:.-]+", scopes))[:40]
+            kinds.append(("authz", f"Security({name}, scopes={scope_list})"))
         for kind, label in kinds:
             attrs = dict(file=sf.path, control_kind=kind, name=label, scope=scope)
             if scope == "router":
