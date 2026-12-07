@@ -9,8 +9,8 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | Step | Done by the tool | Left to the team |
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
-| 2. Data gathering | 12 source files, 0 deployment descriptors and 0 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 23 processes, 2 data stores, 7 external entities, 1 trust boundaries, 33 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 2. Data gathering | 13 source files, 0 deployment descriptors and 0 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 28 processes, 2 data stores, 7 external entities, 1 trust boundaries, 38 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 4 threat-agent groups, 4 assets, 23 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 6 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -24,11 +24,11 @@ What the model was built from. The logical view comes from source code; the depl
 
 | Input | Files | Examples |
 |---|---|---|
-| Source code (logical view) | 12 | Todo.Api/Authorization/CurrentUserExtensions.cs, Todo.Api/Program.cs, Todo.Api/TodoDbContext.cs, Todo.Api/Todos/Todo.cs ... |
+| Source code (logical view) | 13 | Todo.Api/Authorization/CurrentUserExtensions.cs, Todo.Api/Program.cs, Todo.Api/TodoDbContext.cs, Todo.Api/Todos/Todo.cs ... |
 | Deployment descriptors (deployment view) | 0 | - |
 | Dependency manifests | 0 | - |
 | Overrides (human decisions) | 0 | - |
-| Source files read, nothing recognized | 15 | Todo.Api/Authorization/CheckCurrentUserAuthHandler.cs, Todo.Api/Authorization/CurrentUser.cs, Todo.Api/Extensions/OpenApiOptionsExtensions.cs, Todo.Api/Extensions/RateLimitExtensions.cs ... |
+| Source files read, nothing recognized | 14 | Todo.Api/Authorization/CheckCurrentUserAuthHandler.cs, Todo.Api/Authorization/CurrentUser.cs, Todo.Api/Extensions/OpenApiOptionsExtensions.cs, Todo.Api/Extensions/RateLimitExtensions.cs ... |
 
 ## Coverage
 
@@ -37,20 +37,20 @@ What the model was built from. The logical view comes from source code; the depl
 | c_sharp | 33 |
 | (test files, not modelled) | 6 |
 
-Detectors: csharp@0.5, synth@0.7.0
+Detectors: csharp@0.5, provided, synth@0.7.0
 
-Facts: app 2, config_value 1, control 6, entry_point 23, listener 2, outbound_call 14, route_hook 1, router 5, router_mount 4, schema 2, store_access 13, weakness 4
+Facts: app 2, config_value 1, control 6, entry_point 28, listener 2, outbound_call 14, route_hook 1, router 7, router_mount 4, schema 2, store_access 13, weakness 4
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 23 |
+| processes | 28 |
 | entities | 7 |
 | stores | 2 |
 | boundaries | 1 |
-| flows | 33 |
-| entry_points | 23 |
+| flows | 38 |
+| entry_points | 28 |
 | controls | 4 |
 | weaknesses | 17 |
 | schemas | 2 |
@@ -62,7 +62,7 @@ Facts: app 2, config_value 1, control 6, entry_point 23, listener 2, outbound_ca
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 23 entry points, 13 without a detected authentication control (0 of them published outside the deployment)
+- **http**: 23 entry points, 13 without a detected authentication control (0 of them published outside the deployment); 5 infrastructure entry points (health, preflight, docs) not counted
 - **listeners**: Todo.Api/Program.cs port ?, Todo.Web/Server/Program.cs port ? (TLS)
 - **exit points carrying sensitive data**: none detected
 - **weaknesses**: 1 high, 3 medium, 13 info (see stride-table.md and findings.sarif)
@@ -72,6 +72,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
 | POST /todos | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |
+| GET /scalar/{documentName} (infrastructure) | unknown | none | - |
 | POST /auth/register | unknown | none | todoapi |
 | POST /users/token/{provider} | unknown | none | SQLite: AspNetUsers |
 | GET /users/confirmEmail | unknown | none | SQLite: AspNetUsers |
@@ -87,10 +88,14 @@ Entry points are where a threat agent first touches the system; exit points are 
 | ANY /todos/{path} | unknown | RequireAuthorization | todoapi |
 | GET /auth/login/{provider} | unknown | none | Auth0, Google, Microsoft identity platform, GitHub |
 | POST /users/manage/2fa | unknown | MapIdentityApi.RequireAuthorization | SQLite: AspNetUsers |
+| GET /health (infrastructure) | unknown | none | - |
 | POST /users/refresh | unknown | none | SQLite: AspNetUsers |
 | GET /users/manage/info | unknown | MapIdentityApi.RequireAuthorization | SQLite: AspNetUsers |
+| GET /alive (infrastructure) | unknown | none | - |
+| GET /openapi/v1.json (infrastructure) | unknown | none | - |
 | GET /auth/signin/{provider} | unknown | none | todoapi |
 | POST /users/resetPassword | unknown | none | SQLite: AspNetUsers |
+| GET /scalar (infrastructure) | unknown | none | - |
 | POST /users/register | unknown | none | SQLite: AspNetUsers |
 | ANY / | unknown | none | - |
 | PUT /todos/{id} | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |
@@ -138,7 +143,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd); 23 of 23 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd); 28 of 28 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
 ## Lint
 
@@ -149,18 +154,28 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - **warning** `asset-without-control` Authenticated HTTP caller reaches User credentials with no control that stops it (row trace:gkomxoc5gi)
 - **warning** `asset-without-control` Insider with access to repository: aspnet-todoapi reaches User credentials with no control that stops it (row trace:sshoxvypi4)
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY / handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /scalar handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /auth/signin/{provider} handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /health handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /auth/login handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /users/token/{provider} handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /openapi/v1.json handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /auth/register handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /alive handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /auth/login/{provider} handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /scalar/{documentName} handler
 - **warning** `weakness-plaintext-credentials` CWE-798 hard-coded AccessToken (Todo.Web/Server/Authentication/TokenNames.cs:5)
 - **warning** `weakness-unencrypted-transport` CWE-319 plain http:// to todoapi (Todo.Web/Server/AuthClient.cs:7)
 - **warning** `weakness-unencrypted-transport` CWE-319 plain http:// to todoapi (Todo.Web/Server/AuthClient.cs:33)
 - **warning** `weakness-unencrypted-transport` CWE-319 plain http:// to todoapi (Todo.Web/Server/AuthClient.cs:21)
 - **info** `black-hole-or-miracle` process GET /todos/{id} handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /alive handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process PUT /todos/{id} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ANY / handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /health handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /scalar handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /openapi/v1.json handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /scalar/{documentName} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /todos handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process TodoClient has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /auth/logout handler has only inputs; a detector may be missing

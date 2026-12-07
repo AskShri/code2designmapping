@@ -1,0 +1,12 @@
+%% Control flow: GET /documentation/*
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_nni7uvoxvh as @fastify/cors
+  participant proc_yqldmbhj4u as GET /documentation/* handler
+  participant proc_jfprx272l4 as rate-limit
+  participant store_edi6t4nc2i as Elasticsearch - fastify-app-rate-limit
+  ext_sga4qktkap->>ctl_nni7uvoxvh: GET /documentation/* (cors)
+  ctl_nni7uvoxvh->>proc_yqldmbhj4u: dispatch
+  proc_jfprx272l4->>store_edi6t4nc2i: https
+  proc_yqldmbhj4u-->>ext_sga4qktkap: response

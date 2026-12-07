@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 19 source files, 0 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 32 processes, 5 data stores, 1 external entities, 1 trust boundaries, 54 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 33 processes, 5 data stores, 1 external entities, 1 trust boundaries, 55 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 3 threat-agent groups, 2 assets, 21 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 6 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -38,20 +38,20 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 35 |
 | (test files, not modelled) | 1 |
 
-Detectors: config@0.5, js@0.5, nest@0.5, synth@0.7.0
+Detectors: config@0.5, js@0.5, nest@0.5, provided, synth@0.7.0
 
-Facts: app 1, control 3, dependencies 1, entry_point 21, global_prefix 1, listener 1, module 1, router 5, schema 5, store_access 70, store_relation 1
+Facts: app 1, control 3, dependencies 1, entry_point 22, global_prefix 1, listener 1, module 1, router 6, schema 5, store_access 70, store_relation 1
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 32 |
+| processes | 33 |
 | entities | 1 |
 | stores | 5 |
 | boundaries | 1 |
-| flows | 54 |
-| entry_points | 21 |
+| flows | 55 |
+| entry_points | 22 |
 | controls | 3 |
 | weaknesses | 9 |
 | schemas | 5 |
@@ -63,7 +63,7 @@ Facts: app 1, control 3, dependencies 1, entry_point 21, global_prefix 1, listen
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 21 entry points, 9 without a detected authentication control (0 of them published outside the deployment)
+- **http**: 21 entry points, 9 without a detected authentication control (0 of them published outside the deployment); 1 infrastructure entry points (health, preflight, docs) not counted
 - **listeners**: src/main.ts port 3000
 - **exit points carrying sensitive data**: none detected
 - **third-party dependencies**: 22 declared in package.json; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
@@ -114,6 +114,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | GET /api/articles/{slug}/comments | unknown | none | MySQL: comment, MySQL: article |
 | GET /api/profiles/{username} | unknown | none | MySQL: user, MySQL: follows |
 | GET /api/articles/{slug} | unknown | none | MySQL: comment, MySQL: article |
+| GET /docs (infrastructure) | unknown | none | - |
 | PUT /api/user | unknown | AuthMiddleware | MySQL: user |
 | DELETE /api/articles/{slug} | unknown | AuthMiddleware | MySQL: user, MySQL: article |
 | POST /api/articles | unknown | AuthMiddleware | MySQL: user, MySQL: article |
@@ -156,7 +157,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd); 21 of 21 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd); 22 of 22 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
 ## Lint
 
@@ -167,6 +168,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd);
 - **warning** `asset-without-control` Authenticated HTTP caller reaches User credentials with no control that stops it (row trace:gkomxoc5gi)
 - **warning** `asset-without-control` Insider with access to repository: nestjs-realworld reaches User credentials with no control that stops it (row trace:sshoxvypi4)
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> DELETE /api/users/{slug} handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /docs handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/profiles/{username} handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/users/login handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api handler
@@ -176,6 +178,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd);
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/tags handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/users handler
 - **info** `black-hole-or-miracle` process GET /api handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /docs handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process tag.service has only inputs; a detector may be missing
 - **info** `unknown-link-attributes` user.service -> MySQL: user: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` MySQL: tag -> tag.service: authentication=unknown, encryption=unknown

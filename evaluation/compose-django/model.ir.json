@@ -6,6 +6,7 @@
     "generated_from": "compose-django",
     "detectors": [
       "config@0.5",
+      "provided",
       "py@0.5",
       "synth@0.7.0"
     ],
@@ -28,6 +29,56 @@
     "repository_url": "https://github.com/docker/awesome-compose"
   },
   "processes": [
+    {
+      "id": "proc:2vgj3zktep",
+      "identity": [
+        "process",
+        "handler",
+        "app",
+        "route",
+        "app/example/urls.py",
+        "ANY /admin"
+      ],
+      "origin": "observed",
+      "name": "ANY /admin handler",
+      "level": 2,
+      "module": "app/example/urls.py",
+      "evidence": [
+        {
+          "path": "app/example/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:9a557cbfcd74aad0f2677ac0ac981c51e7840bfac7995a7c61f079032c1e1b84"
+        }
+      ],
+      "parent": "proc:fcpr2amqop"
+    },
+    {
+      "id": "proc:cak7mbh3hz",
+      "identity": [
+        "process",
+        "handler",
+        "app",
+        "route",
+        "app/example/urls.py",
+        "ANY /admin/login"
+      ],
+      "origin": "observed",
+      "name": "ANY /admin/login handler",
+      "level": 2,
+      "module": "app/example/urls.py",
+      "evidence": [
+        {
+          "path": "app/example/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:9a557cbfcd74aad0f2677ac0ac981c51e7840bfac7995a7c61f079032c1e1b84"
+        }
+      ],
+      "parent": "proc:fcpr2amqop"
+    },
     {
       "id": "proc:fcpr2amqop",
       "identity": [
@@ -93,9 +144,55 @@
       "parent": "proc:x2wt4ta5i7"
     }
   ],
-  "entities": [],
+  "entities": [
+    {
+      "id": "ext:sga4qktkap",
+      "identity": [
+        "external",
+        "http-client",
+        "inbound"
+      ],
+      "origin": "observed",
+      "name": "HTTP client",
+      "kind": "system",
+      "evidence": [
+        {
+          "path": "app/example/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:9a557cbfcd74aad0f2677ac0ac981c51e7840bfac7995a7c61f079032c1e1b84"
+        }
+      ]
+    }
+  ],
   "stores": [],
   "boundaries": [
+    {
+      "id": "bnd:62k6ejkhnu",
+      "identity": [
+        "boundary",
+        "internet",
+        "inbound"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "2 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
+      "name": "Internet",
+      "kind": "internet",
+      "contains": [
+        "ext:sga4qktkap"
+      ],
+      "evidence": [
+        {
+          "path": "app/example/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:9a557cbfcd74aad0f2677ac0ac981c51e7840bfac7995a7c61f079032c1e1b84"
+        }
+      ]
+    },
     {
       "id": "bnd:rfirrtwvda",
       "identity": [
@@ -131,6 +228,8 @@
       "name": "container: web",
       "kind": "container",
       "contains": [
+        "proc:2vgj3zktep",
+        "proc:cak7mbh3hz",
         "proc:fcpr2amqop",
         "proc:zu2t74wone"
       ],
@@ -145,10 +244,194 @@
       ]
     }
   ],
-  "flows": [],
-  "entry_points": [],
-  "controls": [],
-  "weaknesses": [],
+  "flows": [
+    {
+      "id": "flow:ar7b5q6byv",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:2vgj3zktep",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:2vgj3zktep",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "ANY /admin",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:u5rsisolmh"
+      ],
+      "controls": [
+        "ctl:o7nci3jrqy"
+      ],
+      "evidence": [
+        {
+          "path": "app/example/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:9a557cbfcd74aad0f2677ac0ac981c51e7840bfac7995a7c61f079032c1e1b84"
+        }
+      ]
+    },
+    {
+      "id": "flow:qtwfirqjhp",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:cak7mbh3hz",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:cak7mbh3hz",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "ANY /admin/login",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:u5rsisolmh"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/example/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:9a557cbfcd74aad0f2677ac0ac981c51e7840bfac7995a7c61f079032c1e1b84"
+        }
+      ]
+    }
+  ],
+  "entry_points": [
+    {
+      "id": "ep:mh45a2fesh",
+      "identity": [
+        "entry_point",
+        "http",
+        "ANY",
+        "/admin/login",
+        "app"
+      ],
+      "origin": "observed",
+      "process": "proc:cak7mbh3hz",
+      "protocol": "http",
+      "method": "ANY",
+      "path": "/admin/login",
+      "exposure": "public",
+      "controls": [],
+      "call_chain": [
+        "proc:cak7mbh3hz"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "app/example/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:9a557cbfcd74aad0f2677ac0ac981c51e7840bfac7995a7c61f079032c1e1b84"
+        }
+      ]
+    },
+    {
+      "id": "ep:tluqfxtlzw",
+      "identity": [
+        "entry_point",
+        "http",
+        "ANY",
+        "/admin",
+        "app"
+      ],
+      "origin": "observed",
+      "process": "proc:2vgj3zktep",
+      "protocol": "http",
+      "method": "ANY",
+      "path": "/admin",
+      "exposure": "public",
+      "controls": [
+        "ctl:o7nci3jrqy"
+      ],
+      "call_chain": [
+        "proc:2vgj3zktep"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "app/example/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:9a557cbfcd74aad0f2677ac0ac981c51e7840bfac7995a7c61f079032c1e1b84"
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "ctl:o7nci3jrqy",
+      "identity": [
+        "control",
+        "authn",
+        "app/example/urls.py",
+        "django admin staff session"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "django admin staff session",
+      "scope": "route",
+      "applies_to": [
+        "ep:tluqfxtlzw"
+      ],
+      "evidence": [
+        {
+          "path": "app/example/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:9a557cbfcd74aad0f2677ac0ac981c51e7840bfac7995a7c61f079032c1e1b84"
+        }
+      ]
+    }
+  ],
+  "weaknesses": [
+    {
+      "id": "wk:4okfaxh46t",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:mh45a2fesh"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on ANY /admin/login",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:mh45a2fesh"
+      ],
+      "evidence": [
+        {
+          "path": "app/example/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:9a557cbfcd74aad0f2677ac0ac981c51e7840bfac7995a7c61f079032c1e1b84"
+        }
+      ]
+    }
+  ],
   "schemas": [],
   "assets": [
     {
@@ -196,8 +479,8 @@
       "access": "insider",
       "location": "bnd:u5rsisolmh",
       "entry": [
-        "proc:fcpr2amqop",
-        "proc:zu2t74wone"
+        "proc:2vgj3zktep",
+        "proc:cak7mbh3hz"
       ],
       "passes_controls": [
         "authn",
@@ -223,7 +506,76 @@
         }
       ],
       "canonical_class": "authorized_internal"
+    },
+    {
+      "id": "agent:iz42vhqvjp",
+      "identity": [
+        "agent",
+        "anonymous",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "2 entry points are reachable from outside, 1 of them without a detected authentication control",
+      "name": "Anonymous HTTP caller",
+      "access": "anonymous",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [],
+      "goals": [
+        "reach data or functions without authenticating"
+      ],
+      "evidence": [
+        {
+          "path": "app/example/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:9a557cbfcd74aad0f2677ac0ac981c51e7840bfac7995a7c61f079032c1e1b84"
+        }
+      ],
+      "canonical_class": "unauthorized_external"
+    },
+    {
+      "id": "agent:ro6hlangl4",
+      "identity": [
+        "agent",
+        "authenticated",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "1 entry points require authentication; a holder of valid credentials is a distinct agent",
+      "name": "Authenticated HTTP caller",
+      "access": "authenticated",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [
+        "authn"
+      ],
+      "goals": [
+        "access other users' data",
+        "use functions beyond their role"
+      ],
+      "evidence": [
+        {
+          "path": "app/example/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:9a557cbfcd74aad0f2677ac0ac981c51e7840bfac7995a7c61f079032c1e1b84"
+        }
+      ],
+      "canonical_class": "authorized_external"
     }
   ],
-  "gaps": []
+  "gaps": [
+    {
+      "kind": "unknown_attribute",
+      "path": "app/example/urls.py",
+      "detail": "Question: is TLS terminated in front of the HTTP listener of web? Inbound flows are marked encryption=unknown until answered."
+    }
+  ]
 }

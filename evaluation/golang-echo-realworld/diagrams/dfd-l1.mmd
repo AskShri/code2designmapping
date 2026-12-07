@@ -4,7 +4,6 @@ flowchart LR
   subgraph bnd_ycbot7mf4h["container: app"]
     proc_67y3zi3u46(["store (+2)"])
     proc_icwfecyxn6(["handler (+19)"])
-    proc_qfrmhnntgt(["app (+1)"])
   end
   ext_sga4qktkap["HTTP client"]
   store_2puquqk3wg[("SQLite: Article")]
@@ -15,7 +14,6 @@ flowchart LR
   store_slwfxwdsxt[("SQLite: User")]
   store_soasszmlvf[("SQLite: Comment")]
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_icwfecyxn6
-  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_qfrmhnntgt
   proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql"| store_2puquqk3wg
   proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql"| store_g3bojxzjvx
   proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql"| store_mzxhhwb6gk

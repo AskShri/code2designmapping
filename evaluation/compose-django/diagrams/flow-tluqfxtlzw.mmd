@@ -1,0 +1,12 @@
+%% Control flow: ANY /admin
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_o7nci3jrqy as django admin staff session
+  participant proc_2vgj3zktep as ANY /admin handler
+  ext_sga4qktkap->>ctl_o7nci3jrqy: ANY /admin (authn)
+  opt authn fails
+    ctl_o7nci3jrqy-->>ext_sga4qktkap: rejected
+  end
+  ctl_o7nci3jrqy->>proc_2vgj3zktep: dispatch
+  proc_2vgj3zktep-->>ext_sga4qktkap: response

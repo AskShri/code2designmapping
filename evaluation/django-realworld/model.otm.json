@@ -114,6 +114,41 @@
       }
     },
     {
+      "id": "proc:3hewtf2kxz",
+      "name": "ANY /admin handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:gtjqsuifap"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:3hewtf2kxz-code",
+          "file": "conduit/urls.py",
+          "line": 20
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:3hewtf2kxz:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:5pvyboxt6u",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "conduit/urls.py"
+      }
+    },
+    {
       "id": "proc:4hynhrg5gc",
       "name": "GET /api/articles handler",
       "type": "process",
@@ -337,6 +372,36 @@
           "asset:jz4nahgsoa"
         ],
         "stored": []
+      }
+    },
+    {
+      "id": "proc:esb3yjjfqn",
+      "name": "ANY /admin/login handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:gtjqsuifap"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:esb3yjjfqn-code",
+          "file": "conduit/urls.py",
+          "line": 20
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:iekfbhjcpj",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "conduit/urls.py"
       }
     },
     {
@@ -611,6 +676,36 @@
       ],
       "attributes": {
         "module": "conduit/apps/articles/urls.py"
+      }
+    },
+    {
+      "id": "proc:rxtbrjemed",
+      "name": "GET /api handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:gtjqsuifap"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:rxtbrjemed-code",
+          "file": "conduit/urls.py",
+          "line": 22
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:pk35fkib4w",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "conduit/urls.py"
       }
     },
     {
@@ -1568,6 +1663,44 @@
       }
     },
     {
+      "id": "flow:n2drx2ewz5",
+      "name": "ANY /admin/login",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:esb3yjjfqn",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "conduit/urls.py:20"
+      }
+    },
+    {
+      "id": "flow:nkcttspucp",
+      "name": "GET /api",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:rxtbrjemed",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "conduit/urls.py:22"
+      }
+    },
+    {
       "id": "flow:ofovy5edhm",
       "name": "serializer",
       "source": "store:p5paxv5bh3",
@@ -1889,6 +2022,36 @@
         "controls": "IsAuthenticated",
         "evidence": "conduit/apps/profiles/urls.py:7"
       }
+    },
+    {
+      "id": "flow:zk5fwrg2ud",
+      "name": "ANY /admin",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:3hewtf2kxz",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:zk5fwrg2ud:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:5pvyboxt6u",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "session_id",
+        "encryption": "unknown",
+        "controls": "django admin staff session",
+        "evidence": "conduit/urls.py:20"
+      }
     }
   ],
   "assets": [
@@ -2093,6 +2256,56 @@
       }
     },
     {
+      "id": "wk:iekfbhjcpj",
+      "name": "no authentication control detected on ANY /admin/login",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "conduit/urls.py:20",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:pk35fkib4w",
+      "name": "no authentication control detected on GET /api",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "conduit/urls.py:22",
+        "likelihoodRated": false
+      }
+    },
+    {
       "id": "wk:xcv7yn7dke",
       "name": "no authentication control detected on GET /api/articles/{pk}",
       "description": "Entry point without a detected authentication control (review)",
@@ -2120,6 +2333,27 @@
     {
       "id": "stride:proc:2exdazxl3l:S",
       "name": "Spoofing of GET|PATCH|PUT /api/user handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:3hewtf2kxz:S",
+      "name": "Spoofing of ANY /admin handler",
       "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
       "categories": [
         "Spoofing"
@@ -2536,9 +2770,40 @@
         "likelihoodRated": false,
         "impactRated": false
       }
+    },
+    {
+      "id": "stride:flow:zk5fwrg2ud:S",
+      "name": "Spoofing of ANY /admin",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
     }
   ],
   "mitigations": [
+    {
+      "id": "ctl:5pvyboxt6u",
+      "name": "django admin staff session",
+      "description": "authn control, scope route",
+      "riskReduction": 60,
+      "attributes": {
+        "kind": "authn",
+        "evidence": "conduit/urls.py:20"
+      }
+    },
     {
       "id": "ctl:7wqfb46zvk",
       "name": "IsAuthenticated",

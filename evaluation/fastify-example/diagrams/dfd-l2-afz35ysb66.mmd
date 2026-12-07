@@ -2,14 +2,17 @@
 flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_rfirrtwvda["repository: fastify-example"]
-    proc_6fjnrtdb25(["routes (+8)"])
+    proc_6fjnrtdb25(["routes (+9)"])
     proc_azaxwoxsua(["elasticsearch"])
     proc_jfprx272l4(["rate-limit"])
     proc_vi3hks5oxt(["authorization"])
+    proc_wfgh5zro2p(["GET /_app/login/github handler"])
   end
   ext_cko2m74tnx["api.github.com"]
+  ext_sga4qktkap["HTTP client"]
   store_bg4gqs54zs[("Elasticsearch: fastify-app-shortened-url")]
   store_edi6t4nc2i[("Elasticsearch: fastify-app-rate-limit")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_wfgh5zro2p
   proc_6fjnrtdb25 -->|"call"| proc_vi3hks5oxt
   proc_azaxwoxsua -->|"⟨TLS? auth:?⟩ https"| store_bg4gqs54zs
   proc_azaxwoxsua -->|"⟨TLS? auth:?⟩ https"| store_edi6t4nc2i

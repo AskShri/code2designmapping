@@ -16,11 +16,15 @@ flowchart LR
   style agent_T2 stroke-dasharray: 5 5
   agent_T3>"T3 Insider with access to repository: stripe-checkout-sample - authorized internal"]
   style agent_T3 stroke-dasharray: 5 5
+  agent_T4>"T4 Authenticated HTTP caller - authorized external"]
+  style agent_T4 stroke-dasharray: 5 5
+  controls_key["Blocking controls: C1 signature:stripe:webhooks.constructEvent (authn, 1 entry points), C4 signature:stripe:webhooks.constructEvent (authn, 1 entry points)"]
+  style controls_key fill:none,stroke-dasharray: 3 3
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (create_checkout_session)<br/>http: request fields (get_checkout_session)"| proc_3yoob36mel
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_6peg6ns2yh
-  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (GET /checkout-session)<br/>http: request fields (POST /create-checkout-session)<br/>..."| proc_du3yifa2g3
+  ext_sga4qktkap -->|"⟨C4 authn⟩ ⟨TLS? auth:none⟩ http<br/>http: request fields (GET /checkout-session)<br/>http: request fields (POST /create-checkout-session)<br/>..."| proc_du3yifa2g3
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_klv52ksg5m
-  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_xh5puafmw6
+  ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨TLS? auth:none⟩ http"| proc_xh5puafmw6
   proc_3yoob36mel -->|"⟨TLS auth:credentials⟩ https"| ext_slqdx4hifp
   proc_du3yifa2g3 -->|"⟨TLS auth:credentials⟩ https"| ext_slqdx4hifp
   proc_xh5puafmw6 -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
@@ -31,6 +35,7 @@ flowchart LR
   agent_T3 -.->|"starts here"| proc_du3yifa2g3
   agent_T3 -.->|"starts here"| proc_klv52ksg5m
   agent_T3 -.->|"starts here"| proc_xh5puafmw6
+  agent_T4 -.->|"starts here"| ext_sga4qktkap
   linkStyle 8 stroke-width:4px
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]

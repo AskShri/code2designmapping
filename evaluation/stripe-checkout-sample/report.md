@@ -11,7 +11,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 10 source files, 0 deployment descriptors and 6 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
 | 3. System model | 32 processes, 0 data stores, 2 external entities, 1 trust boundaries, 34 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
-| 4. Attack model | 3 threat-agent groups, 2 assets, 23 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
+| 4. Attack model | 4 threat-agent groups, 2 assets, 23 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 2 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
 ## Scope
@@ -49,7 +49,7 @@ What the model was built from. The logical view comes from source code; the depl
 
 Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.7.0
 
-Facts: app 3, config_value 12, control 2, dependencies 6, entry_point 23, listener 4, module 5, outbound_call 29, router 8, schema 6, weakness 1
+Facts: app 3, config_value 12, control 4, dependencies 6, entry_point 23, listener 4, module 5, outbound_call 29, router 8, schema 6, weakness 1
 
 ## Model
 
@@ -61,18 +61,18 @@ Facts: app 3, config_value 12, control 2, dependencies 6, entry_point 23, listen
 | boundaries | 1 |
 | flows | 34 |
 | entry_points | 23 |
-| controls | 2 |
+| controls | 4 |
 | weaknesses | 22 |
 | schemas | 5 |
 | assets | 2 |
-| threat_agents | 3 |
+| threat_agents | 4 |
 | gaps | 7 |
 
 ## Attack surface
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 23 entry points, 23 without a detected authentication control (0 of them published outside the deployment)
+- **http**: 23 entry points, 21 without a detected authentication control (0 of them published outside the deployment)
 - **listeners**: server/dotnet/Program.cs port ?, server/go/server.go port "0.0.0.0:4242", server/node/server.js port 4242, server/python/server.py port 4242
 - **exit points carrying sensitive data**: none detected
 - **third-party dependencies**: 23 declared in client/react-cra/package.json, server/go/go.mod, server/java/pom.xml, server/nextjs/package.json, server/node/package.json, server/python/requirements.txt; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
@@ -112,7 +112,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| POST /webhook | unknown | stripe:webhooks.constructEvent | - |
+| POST /webhook | unknown | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent | - |
 | GET /checkout-session | unknown | none | Stripe API |
 | ANY /config | unknown | none | - |
 | GET /config | unknown | none | Stripe API |
@@ -120,7 +120,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | ANY /webhook | unknown | none | - |
 | POST /create-checkout-session | unknown | none | Stripe API |
 | POST /webhook | unknown | none | - |
-| POST /api/webhook | unknown | stripe:webhooks.constructEvent | - |
+| POST /api/webhook | unknown | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent | - |
 | POST /api/create-checkout-session | unknown | none | Stripe API |
 | GET /checkout-session | unknown | none | Stripe API |
 | GET /config | unknown | none | - |
@@ -184,8 +184,6 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd);
 - **warning** `asset-without-control` Compromised external service reaches Secret STRIPE_SECRET_KEY with no control that stops it (row trace:a43nsdytqb)
 - **warning** `asset-without-control` Compromised external service reaches Secret STRIPE_WEBHOOK_SECRET with no control that stops it (row trace:lwgtxkzxvi)
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /webhook handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /webhook handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/webhook handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /create-checkout-session handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /create-checkout-session handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY /create-checkout-session handler
@@ -229,8 +227,9 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd);
 
 - repository: stripe-checkout-sample (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
 - Compromised external service (confidence 0.7): each of the 1 outbound dependencies is a potentially hostile responder
-- Anonymous HTTP caller (confidence 0.9): 23 entry points are reachable from outside, 23 of them without a detected authentication control
+- Anonymous HTTP caller (confidence 0.9): 23 entry points are reachable from outside, 21 of them without a detected authentication control
 - Insider with access to repository: stripe-checkout-sample (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 0 data store(s), holds 2 secret(s) and processes 0 data asset(s)
+- Authenticated HTTP caller (confidence 0.9): 2 entry points require authentication; a holder of valid credentials is a distinct agent
 
 ## Gaps and questions
 

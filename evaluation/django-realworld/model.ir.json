@@ -6,6 +6,7 @@
     "generated_from": "django-realworld",
     "detectors": [
       "config@0.5",
+      "provided",
       "py@0.5",
       "synth@0.7.0"
     ],
@@ -85,6 +86,31 @@
           "end_line": 1,
           "detector": "synth@0.7.0",
           "content_hash": "sha256:7048e473fee74bf4541a905699bb6687715781eaf64caf3a81eb5f9a871f8e34"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:3hewtf2kxz",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "ANY /admin"
+      ],
+      "origin": "observed",
+      "name": "ANY /admin handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ],
       "parent": "proc:gtjqsuifap"
@@ -255,6 +281,31 @@
           "end_line": 1,
           "detector": "synth@0.7.0",
           "content_hash": "sha256:64af7b96458e58c0486c3d257ca6618b161b47d8205ff3f5c893be6933a60eab"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:esb3yjjfqn",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "ANY /admin/login"
+      ],
+      "origin": "observed",
+      "name": "ANY /admin/login handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ],
       "parent": "proc:gtjqsuifap"
@@ -470,6 +521,31 @@
           "end_line": 27,
           "detector": "py@0.5",
           "content_hash": "sha256:8b7864f84feb3c2aca1a4e7eed248758f2d9a5bed6e8e4ca0304147266bacc13"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:rxtbrjemed",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "GET /api"
+      ],
+      "origin": "observed",
+      "name": "GET /api handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "provided",
+          "content_hash": "sha256:a5906d35c3d3a57949c35d9ce37b622d52c3edc82a23e39709acf91b7a4268fe"
         }
       ],
       "parent": "proc:gtjqsuifap"
@@ -708,18 +784,18 @@
           "content_hash": "sha256:8b7864f84feb3c2aca1a4e7eed248758f2d9a5bed6e8e4ca0304147266bacc13"
         },
         {
+          "path": "conduit/urls.py",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "provided",
+          "content_hash": "sha256:a5906d35c3d3a57949c35d9ce37b622d52c3edc82a23e39709acf91b7a4268fe"
+        },
+        {
           "path": "conduit/apps/articles/urls.py",
           "start_line": 14,
           "end_line": 14,
           "detector": "py@0.5",
           "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
-        },
-        {
-          "path": "conduit/apps/authentication/urls.py",
-          "start_line": 8,
-          "end_line": 8,
-          "detector": "py@0.5",
-          "content_hash": "sha256:36d39e4a33786a27dbda640ecf60fc51fac8310423f519317657ce63fc3c4cfd"
         }
       ]
     }
@@ -1028,6 +1104,7 @@
       "contains": [
         "proc:2exdazxl3l",
         "proc:33wzzzoyv2",
+        "proc:3hewtf2kxz",
         "proc:4hynhrg5gc",
         "proc:5qsca4arye",
         "proc:bwai5ky2wd",
@@ -1035,6 +1112,7 @@
         "proc:d5xbsv7iap",
         "proc:e5dupbg4ja",
         "proc:ehkyszchfj",
+        "proc:esb3yjjfqn",
         "proc:gtjqsuifap",
         "proc:h4k4tm2sto",
         "proc:hi7cm7zwl7",
@@ -1044,6 +1122,7 @@
         "proc:puzpe4bj26",
         "proc:qfrmhnntgt",
         "proc:r2kboxiksa",
+        "proc:rxtbrjemed",
         "proc:s47gxcq36p",
         "proc:tnarbi2eez",
         "proc:tvior4wcwp",
@@ -1777,6 +1856,66 @@
       ]
     },
     {
+      "id": "flow:n2drx2ewz5",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:esb3yjjfqn",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:esb3yjjfqn",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "ANY /admin/login",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:nkcttspucp",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:rxtbrjemed",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:rxtbrjemed",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "provided",
+          "content_hash": "sha256:a5906d35c3d3a57949c35d9ce37b622d52c3edc82a23e39709acf91b7a4268fe"
+        }
+      ]
+    },
+    {
       "id": "flow:ofovy5edhm",
       "identity": [
         "flow",
@@ -2355,6 +2494,38 @@
           "content_hash": "sha256:7a39730dd61b7ec756a49f21eff762831fe01355e4397df83d24d6c7dd295852"
         }
       ]
+    },
+    {
+      "id": "flow:zk5fwrg2ud",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:3hewtf2kxz",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:3hewtf2kxz",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "ANY /admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
     }
   ],
   "entry_points": [
@@ -2389,6 +2560,39 @@
           "end_line": 27,
           "detector": "py@0.5",
           "content_hash": "sha256:8b7864f84feb3c2aca1a4e7eed248758f2d9a5bed6e8e4ca0304147266bacc13"
+        }
+      ]
+    },
+    {
+      "id": "ep:2nzbpspygo",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:rxtbrjemed",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:rxtbrjemed",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "provided",
+          "content_hash": "sha256:a5906d35c3d3a57949c35d9ce37b622d52c3edc82a23e39709acf91b7a4268fe"
         }
       ]
     },
@@ -2494,6 +2698,39 @@
           "end_line": 10,
           "detector": "py@0.5",
           "content_hash": "sha256:667df51af47281f8b82adf92a332f3feb1d362a1d317f8099cc7d0b0082ce358"
+        }
+      ]
+    },
+    {
+      "id": "ep:ane4lnkfsm",
+      "identity": [
+        "entry_point",
+        "http",
+        "ANY",
+        "/admin/login",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:esb3yjjfqn",
+      "protocol": "http",
+      "method": "ANY",
+      "path": "/admin/login",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:esb3yjjfqn",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
     },
@@ -2790,6 +3027,41 @@
       ]
     },
     {
+      "id": "ep:kndxynabuu",
+      "identity": [
+        "entry_point",
+        "http",
+        "ANY",
+        "/admin",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:3hewtf2kxz",
+      "protocol": "http",
+      "method": "ANY",
+      "path": "/admin",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:3hewtf2kxz",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "ep:pz3ue524ib",
       "identity": [
         "entry_point",
@@ -3047,6 +3319,31 @@
     }
   ],
   "controls": [
+    {
+      "id": "ctl:5pvyboxt6u",
+      "identity": [
+        "control",
+        "authn",
+        "conduit/urls.py",
+        "django admin staff session"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "django admin staff session",
+      "scope": "route",
+      "applies_to": [
+        "ep:kndxynabuu"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
     {
       "id": "ctl:7wqfb46zvk",
       "identity": [
@@ -3381,6 +3678,64 @@
           "end_line": 23,
           "detector": "py@0.5",
           "content_hash": "sha256:9339cb9851e43338a95d1ea75ef6783c834da3a49372d032acc3f1489317a881"
+        }
+      ]
+    },
+    {
+      "id": "wk:iekfbhjcpj",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:ane4lnkfsm"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on ANY /admin/login",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:ane4lnkfsm"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "provided",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "wk:pk35fkib4w",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:2nzbpspygo"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /api",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:2nzbpspygo"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "provided",
+          "content_hash": "sha256:a5906d35c3d3a57949c35d9ce37b622d52c3edc82a23e39709acf91b7a4268fe"
         }
       ]
     },
@@ -4132,7 +4487,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.9,
-      "rationale": "19 entry points are reachable from outside, 7 of them without a detected authentication control",
+      "rationale": "22 entry points are reachable from outside, 9 of them without a detected authentication control",
       "name": "Anonymous HTTP caller",
       "access": "anonymous",
       "entry": [
@@ -4169,6 +4524,7 @@
       "entry": [
         "proc:2exdazxl3l",
         "proc:33wzzzoyv2",
+        "proc:3hewtf2kxz",
         "proc:4hynhrg5gc",
         "proc:5qsca4arye",
         "proc:bwai5ky2wd",
@@ -4176,6 +4532,7 @@
         "proc:d5xbsv7iap",
         "proc:e5dupbg4ja",
         "proc:ehkyszchfj",
+        "proc:esb3yjjfqn",
         "proc:h4k4tm2sto",
         "proc:hi7cm7zwl7",
         "proc:hmpub66zbg",
@@ -4183,14 +4540,13 @@
         "proc:ouwl2rgwdq",
         "proc:puzpe4bj26",
         "proc:r2kboxiksa",
+        "proc:rxtbrjemed",
         "proc:s47gxcq36p",
         "proc:tnarbi2eez",
         "proc:tvior4wcwp",
         "proc:usxrzltcja",
         "proc:vhlctughfd",
-        "proc:xyskhh4hzi",
-        "proc:y4fxknsghq",
-        "proc:zwqt2n4ih5"
+        "proc:xyskhh4hzi"
       ],
       "passes_controls": [
         "authn",
@@ -4227,7 +4583,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.9,
-      "rationale": "12 entry points require authentication; a holder of valid credentials is a distinct agent",
+      "rationale": "13 entry points require authentication; a holder of valid credentials is a distinct agent",
       "name": "Authenticated HTTP caller",
       "access": "authenticated",
       "entry": [

@@ -11,9 +11,9 @@ Control status: **MISSING** no control on the path stops this agent; **WEAK** a 
 | T1xA6 | Compromised external service | third_party_dependency | Personal data (PII) | response to an outbound https call | Postmark API -> auth (25os) -> MySQL: users | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
 | T1xA8 | Compromised external service | third_party_dependency | User credentials | response to an outbound https call | Github identity provider -> _route -> MySQL: accounts | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
 | T1xA9 | Compromised external service | third_party_dependency | Financial data | response to an outbound https call | Postmark API -> auth (25os) -> MySQL: users | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
-| T2xA6 | Anonymous HTTP caller | unauthorized_external | Personal data (PII) | POST /api/webhooks/stripe (http, unknown); also via 3 more entry points with no control that stops this agent | HTTP client -> POST /api/webhooks/stripe handler -> MySQL: users | MISSING | - | - | C3 stripe:webhooks.constructEvent | - | no blocking control on the weakest path: potential attack path |
+| T2xA6 | Anonymous HTTP caller | unauthorized_external | Personal data (PII) | DELETE /api/posts/{postId} (http, unknown); also via 2 more entry points with no control that stops this agent | HTTP client -> DELETE /api/posts/{postId} handler -> route (wmhe) -> auth (25os) -> MySQL: users | MISSING | - | - | - | CWE-306 | no blocking control on the weakest path: potential attack path |
 | T2xA8 | Anonymous HTTP caller | unauthorized_external | User credentials | DELETE /api/posts/{postId} (http, unknown) | HTTP client -> DELETE /api/posts/{postId} handler -> route (wmhe) -> auth (25os) -> _route | MISSING | - | - | - | CWE-306 | no blocking control on the weakest path: potential attack path |
-| T2xA9 | Anonymous HTTP caller | unauthorized_external | Financial data | POST /api/webhooks/stripe (http, unknown); also via 3 more entry points with no control that stops this agent | HTTP client -> POST /api/webhooks/stripe handler -> MySQL: users | MISSING | - | - | C3 stripe:webhooks.constructEvent | - | no blocking control on the weakest path: potential attack path |
+| T2xA9 | Anonymous HTTP caller | unauthorized_external | Financial data | DELETE /api/posts/{postId} (http, unknown); also via 2 more entry points with no control that stops this agent | HTTP client -> DELETE /api/posts/{postId} handler -> route (wmhe) -> auth (25os) -> MySQL: users | MISSING | - | - | - | CWE-306 | no blocking control on the weakest path: potential attack path |
 | T3xA6 | Insider with access to repository: nextjs-taxonomy | authorized_internal | Personal data (PII) | inside the boundary (process or container access) | auth (25os) -> MySQL: users | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
 | T3xA8 | Insider with access to repository: nextjs-taxonomy | authorized_internal | User credentials | inside the boundary (process or container access) | _route -> MySQL: accounts | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
 | T3xA9 | Insider with access to repository: nextjs-taxonomy | authorized_internal | Financial data | inside the boundary (process or container access) | auth (25os) -> MySQL: users | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
@@ -36,8 +36,8 @@ Entry points an unauthenticated caller can use with no blocking control on the w
 
 | Asset | Entry points |
 |---|---|
-| A6 Personal data (PII) | ANY /api/auth/{nextauth}, DELETE /api/posts/{postId}, PATCH /api/posts/{postId}, POST /api/webhooks/stripe |
-| A9 Financial data | ANY /api/auth/{nextauth}, DELETE /api/posts/{postId}, PATCH /api/posts/{postId}, POST /api/webhooks/stripe |
+| A6 Personal data (PII) | ANY /api/auth/{nextauth}, DELETE /api/posts/{postId}, PATCH /api/posts/{postId} |
+| A9 Financial data | ANY /api/auth/{nextauth}, DELETE /api/posts/{postId}, PATCH /api/posts/{postId} |
 
 ## Threat agent profiles
 
@@ -61,5 +61,5 @@ Agents with the same access, held controls, goals and origin produce the same ro
 | A5 | Secret NEXTAUTH_SECRET | credential | secret | nextjs-taxonomy (qfrm) | nextjs-taxonomy (qfrm) |
 | A6 | Personal data (PII) | data | pii | MySQL: users | auth (25os), PATCH /api/users/{userId} handler, _route, subscription, POST /api/webhooks/stripe handler, (...nextauth) |
 | A7 | Secret STRIPE_API_KEY | credential | secret | nextjs-taxonomy (qfrm) | nextjs-taxonomy (qfrm) |
-| A8 | User credentials | data | credential | MySQL: sessions, MySQL: accounts, MySQL: verification_tokens | _route, (...nextauth) |
+| A8 | User credentials | data | credential | MySQL: accounts, MySQL: verification_tokens | _route, (...nextauth) |
 | A9 | Financial data | data | financial | MySQL: users | auth (25os), PATCH /api/users/{userId} handler, _route, subscription, POST /api/webhooks/stripe handler, (...nextauth) |

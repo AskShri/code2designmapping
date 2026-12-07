@@ -9,8 +9,8 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | Step | Done by the tool | Left to the team |
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
-| 2. Data gathering | 30 source files, 0 deployment descriptors and 0 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 32 processes, 7 data stores, 1 external entities, 1 trust boundaries, 82 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 2. Data gathering | 30 source files, 0 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 34 processes, 7 data stores, 1 external entities, 1 trust boundaries, 84 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 3 threat-agent groups, 1 assets, 20 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 0 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -26,7 +26,7 @@ What the model was built from. The logical view comes from source code; the depl
 |---|---|---|
 | Source code (logical view) | 30 | src/main/java/io/spring/RealWorldApplication.java, src/main/java/io/spring/api/ArticleApi.java, src/main/java/io/spring/api/ArticleFavoriteApi.java, src/main/java/io/spring/api/ArticlesApi.java ... |
 | Deployment descriptors (deployment view) | 0 | - |
-| Dependency manifests | 0 | - |
+| Dependency manifests | 1 | build.gradle |
 | Overrides (human decisions) | 0 | - |
 | Source files read, nothing recognized | 63 | src/main/java/io/spring/JacksonCustomizations.java, src/main/java/io/spring/MyBatisConfig.java, src/main/java/io/spring/Util.java, src/main/java/io/spring/api/exception/CustomizeExceptionHandler.java ... |
 
@@ -39,18 +39,18 @@ What the model was built from. The logical view comes from source code; the depl
 
 Detectors: java@0.5, synth@0.7.0
 
-Facts: app 1, config_value 1, control 8, entry_point 20, route_hook 29, router 9, store_access 94, weakness 2
+Facts: app 1, config_value 1, control 8, entry_point 22, route_hook 29, router 10, store_access 94, weakness 2
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 32 |
+| processes | 34 |
 | entities | 1 |
 | stores | 7 |
 | boundaries | 1 |
-| flows | 82 |
-| entry_points | 20 |
+| flows | 84 |
+| entry_points | 22 |
 | controls | 7 |
 | weaknesses | 10 |
 | schemas | 0 |
@@ -62,7 +62,7 @@ Facts: app 1, config_value 1, control 8, entry_point 20, route_hook 29, router 9
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 20 entry points, 8 without a detected authentication control (0 of them published outside the deployment)
+- **http**: 20 entry points, 8 without a detected authentication control (0 of them published outside the deployment); 2 infrastructure entry points (health, preflight, docs) not counted
 - **exit points carrying sensitive data**: none detected
 - **weaknesses**: 1 high, 1 medium, 8 info (see stride-table.md and findings.sarif)
 
@@ -79,12 +79,14 @@ Entry points are where a threat agent first touches the system; exit points are 
 | GET /user | unknown | Spring Security authenticated(/**) | SQLite: users |
 | GET /articles | unknown | none | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_favorites, SQLite: article_tags (+1) |
 | DELETE /profiles/{username}/follow | unknown | Spring Security authenticated(/**) | SQLite: follows, SQLite: users |
+| GET /graphiql (infrastructure) | unknown | none | SQLite: users |
 | POST /users/login | unknown | Valid | SQLite: users |
 | POST /users | unknown | Valid | SQLite: users |
 | GET /articles/{slug}/comments | unknown | none | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_tags, SQLite: users (+1) |
 | DELETE /articles/{slug} | unknown | Spring Security authenticated(/**) | SQLite: articles, SQLite: tags, SQLite: article_tags, SQLite: users |
 | GET /articles/feed | unknown | Spring Security authenticated(/articles/feed) | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_favorites, SQLite: article_tags (+1) |
 | DELETE /articles/{slug}/comments/{id} | unknown | Spring Security authenticated(/**) | SQLite: articles, SQLite: tags, SQLite: article_tags, SQLite: users, SQLite: comments |
+| GET /schema.json (infrastructure) | unknown | Spring Security authenticated(/**) | SQLite: users |
 | POST /profiles/{username}/follow | unknown | Spring Security authenticated(/**) | SQLite: follows, SQLite: users |
 | DELETE /articles/{slug}/favorite | unknown | Spring Security authenticated(/**) | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_favorites, SQLite: article_tags (+1) |
 | GET /articles/{slug} | unknown | none | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_favorites, SQLite: article_tags (+1) |
@@ -126,7 +128,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd); 20 of 20 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd); 22 of 22 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
 ## Lint
 
@@ -135,6 +137,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /articles/{slug}/comments handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /profiles/{username} handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /graphql handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /graphiql handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /users/login handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /tags handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /articles handler
@@ -142,6 +145,8 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **warning** `weakness-plaintext-credentials` CWE-798 jwt.secret has a literal value in application.properties (src/main/resources/application.properties:9)
 - **info** `black-hole-or-miracle` process CommentQueryService has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process TagsQueryService has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /schema.json handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /graphiql handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ProfileQueryService has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ArticleQueryService has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process UserQueryService has only inputs; a detector may be missing

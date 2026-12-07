@@ -9,7 +9,8 @@ FX = os.path.join(ROOT, "tests", "fixtures2")
 def test_drf_viewsets_views_and_permissions():
     r = by_route(model(os.path.join(FX, "drf_app")))
     assert {"GET /api/posts", "POST /api/posts", "GET /api/posts/{pk}", "PUT /api/posts/{pk}", "PATCH /api/posts/{pk}",
-            "DELETE /api/posts/{pk}", "POST /api/posts/{pk}/publish", "GET /api/health", "GET /api/stats"} == set(r)
+            "DELETE /api/posts/{pk}", "POST /api/posts/{pk}/publish", "GET /api/health", "GET /api/stats",
+            "GET /api"} == set(r)      # DefaultRouter serves the API root view at the include prefix
     assert r["GET /api/posts"][1] == ["authn"]                  # DEFAULT_PERMISSION_CLASSES
     assert r["GET /api/health"][1] == []                        # AllowAny
     assert r["GET /api/stats"][1] == ["authz"]                 # IsAdminUser replaces the default (DRF semantics)

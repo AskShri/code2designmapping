@@ -8,6 +8,7 @@
       "config@0.5",
       "js@0.5",
       "nest@0.5",
+      "provided",
       "synth@0.7.0"
     ],
     "scope": {
@@ -738,6 +739,31 @@
       ]
     },
     {
+      "id": "proc:x4kdevxwmo",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main.ts",
+        "GET /docs"
+      ],
+      "origin": "observed",
+      "name": "GET /docs handler",
+      "level": 2,
+      "module": "src/main.ts",
+      "evidence": [
+        {
+          "path": "src/main.ts",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "provided",
+          "content_hash": "sha256:f1405a56eba71cf46da47d79f1775c9336a8c24909158c95f61771e0bfbcb73a"
+        }
+      ],
+      "parent": "proc:qfrmhnntgt"
+    },
+    {
       "id": "proc:xdpnnn2cxs",
       "identity": [
         "process",
@@ -1155,6 +1181,7 @@
         "proc:vjrzfengir",
         "proc:wnzudsbx6i",
         "proc:x2wt4ta5i7",
+        "proc:x4kdevxwmo",
         "proc:xdpnnn2cxs",
         "proc:xpdjhhzc7h",
         "proc:z4ebk24qqg"
@@ -1461,6 +1488,36 @@
           "end_line": 38,
           "detector": "nest@0.5",
           "content_hash": "sha256:9aecb21e0b799221e67b0d73dd201e6804bbaeff89338af3f4c9101f1586c186"
+        }
+      ]
+    },
+    {
+      "id": "flow:74cxexm75b",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:x4kdevxwmo",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:x4kdevxwmo",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /docs",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main.ts",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "provided",
+          "content_hash": "sha256:f1405a56eba71cf46da47d79f1775c9336a8c24909158c95f61771e0bfbcb73a"
         }
       ]
     },
@@ -3498,6 +3555,37 @@
       ]
     },
     {
+      "id": "ep:phsh52a73b",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/docs",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:x4kdevxwmo",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/docs",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:x4kdevxwmo"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/main.ts",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "provided",
+          "content_hash": "sha256:f1405a56eba71cf46da47d79f1775c9336a8c24909158c95f61771e0bfbcb73a"
+        }
+      ],
+      "infrastructure": true
+    },
+    {
       "id": "ep:pz3ue524ib",
       "identity": [
         "entry_point",
@@ -4516,9 +4604,9 @@
         "proc:uuz5hndi5g",
         "proc:vjrzfengir",
         "proc:wnzudsbx6i",
+        "proc:x4kdevxwmo",
         "proc:xdpnnn2cxs",
-        "proc:xpdjhhzc7h",
-        "proc:z4ebk24qqg"
+        "proc:xpdjhhzc7h"
       ],
       "passes_controls": [
         "authn",

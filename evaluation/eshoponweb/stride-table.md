@@ -65,6 +65,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | SQL Server: CatalogItem -> POST /Basket handler | Data flow | T I D | financial | container: sqlserver, container: eshopwebmvc | none | authentication=unknown, encryption=unknown: question for the team |
 | POST /Manage/RemoveLogin handler -> SQL Server: AspNetUsers | Data flow | T I D | credential, pii | container: sqlserver, container: eshopwebmvc | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL Server: CatalogItem -> OrderService | Data flow | T I D | financial | container: sqlserver, repository: eshoponweb | none | authentication=unknown, encryption=unknown: question for the team |
+| HTTP client -> GET /api_health_check handler | Data flow | T I D | - | Internet, container: eshopwebmvc | none | inbound crossing without authentication |
 | SQL Server: AspNetUsers -> GET/POST /Manage/MyAccount handler | Data flow | T I D | credential, pii | container: sqlserver, container: eshopwebmvc | none | authentication=unknown, encryption=unknown: question for the team |
 | GET /Manage/LinkLoginCallback handler -> SQL Server: AspNetUsers | Data flow | T I D | credential, pii | container: sqlserver, container: eshopwebmvc | none | authentication=unknown, encryption=unknown: question for the team |
 | UpdateCatalogItemEndpoint -> SQL Server: CatalogItem | Data flow | T I D | financial | container: sqlserver, container: eshoppublicapi | none | authentication=unknown, encryption=unknown: question for the team |
@@ -83,6 +84,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | SQL Server: CatalogItem -> DeleteCatalogItemEndpoint | Data flow | T I D | financial | container: sqlserver, container: eshoppublicapi | none | authentication=unknown, encryption=unknown: question for the team |
 | BasketService -> SQL Server: Basket | Data flow | T I D | - | container: sqlserver, repository: eshoponweb | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL Server: AspNetUsers -> GET /Manage/Disable2faWarning handler | Data flow | T I D | credential, pii | container: sqlserver, container: eshopwebmvc | none | authentication=unknown, encryption=unknown: question for the team |
+| HTTP client -> GET /home_page_health_check handler | Data flow | T I D | - | Internet, container: eshopwebmvc | none | inbound crossing without authentication |
 | CatalogLookupDataService -> Unresolved HTTP target | Data flow | T I D | - | repository: eshoponweb | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL Server: AspNetUsers -> GET/POST /Manage/EnableAuthenticator handler | Data flow | T I D | credential, pii | container: sqlserver, container: eshopwebmvc | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL Server: CatalogItem -> CatalogContextSeed | Data flow | T I D | financial | container: sqlserver, repository: eshoponweb | none | authentication=unknown, encryption=unknown: question for the team |

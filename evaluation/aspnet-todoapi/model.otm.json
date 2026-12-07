@@ -129,6 +129,30 @@
       }
     },
     {
+      "id": "proc:5qyrf6itwx",
+      "name": "GET /alive handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:evx6rooel6"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:5qyrf6itwx-code",
+          "file": "TodoApp.ServiceDefaults/Extensions.cs",
+          "line": 111
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "TodoApp.ServiceDefaults/Extensions.cs"
+      }
+    },
+    {
       "id": "proc:5zatnknbqb",
       "name": "POST /todos handler",
       "type": "process",
@@ -319,6 +343,30 @@
       }
     },
     {
+      "id": "proc:f2nhkhqusb",
+      "name": "GET /health handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:evx6rooel6"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:f2nhkhqusb-code",
+          "file": "TodoApp.ServiceDefaults/Extensions.cs",
+          "line": 108
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "TodoApp.ServiceDefaults/Extensions.cs"
+      }
+    },
+    {
       "id": "proc:hxk56vsy6v",
       "name": "GET /auth/signin/{provider} handler",
       "type": "process",
@@ -349,6 +397,30 @@
       }
     },
     {
+      "id": "proc:hyqjyu54rg",
+      "name": "GET /scalar handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:ozyc2a2fys"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:hyqjyu54rg-code",
+          "file": "Todo.Api/Program.cs",
+          "line": 51
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "Todo.Api/Program.cs"
+      }
+    },
+    {
       "id": "proc:j66wcc7vu7",
       "name": "Todo.Web",
       "type": "service",
@@ -376,6 +448,54 @@
       ],
       "attributes": {
         "module": "Todo.Web"
+      }
+    },
+    {
+      "id": "proc:lpk6m2522e",
+      "name": "GET /openapi/v1.json handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:ozyc2a2fys"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:lpk6m2522e-code",
+          "file": "Todo.Api/Program.cs",
+          "line": 58
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "Todo.Api/Program.cs"
+      }
+    },
+    {
+      "id": "proc:lxm7ukwzg6",
+      "name": "GET /scalar/{documentName} handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:ozyc2a2fys"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:lxm7ukwzg6-code",
+          "file": "Todo.Api/Program.cs",
+          "line": 51
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "Todo.Api/Program.cs"
       }
     },
     {
@@ -1187,6 +1307,25 @@
       }
     },
     {
+      "id": "flow:55lzb2rlbo",
+      "name": "GET /scalar",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:hyqjyu54rg",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "Todo.Api/Program.cs:51"
+      }
+    },
+    {
       "id": "flow:5agpencjeq",
       "name": "GET /auth/signin/{provider}",
       "source": "ext:sga4qktkap",
@@ -1203,6 +1342,25 @@
         "encryption": "tls",
         "controls": "",
         "evidence": "Todo.Web/Server/AuthApi.cs:64"
+      }
+    },
+    {
+      "id": "flow:63wil5qu5v",
+      "name": "GET /health",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:f2nhkhqusb",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "TodoApp.ServiceDefaults/Extensions.cs:108"
       }
     },
     {
@@ -1352,6 +1510,25 @@
         "encryption": "tls",
         "controls": "",
         "evidence": "Todo.Api/Users/UsersApi.cs:24"
+      }
+    },
+    {
+      "id": "flow:byk2hadiyz",
+      "name": "GET /openapi/v1.json",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:lpk6m2522e",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "Todo.Api/Program.cs:58"
       }
     },
     {
@@ -1550,6 +1727,25 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "Todo.Api/Todos/TodoApi.cs:31"
+      }
+    },
+    {
+      "id": "flow:nbjxhopq7v",
+      "name": "GET /alive",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:5qyrf6itwx",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "TodoApp.ServiceDefaults/Extensions.cs:111"
       }
     },
     {
@@ -1775,6 +1971,25 @@
         "encryption": "none",
         "controls": "",
         "evidence": "Todo.Web/Server/AuthClient.cs:19"
+      }
+    },
+    {
+      "id": "flow:xvnvunkgu4",
+      "name": "GET /scalar/{documentName}",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:lxm7ukwzg6",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "Todo.Api/Program.cs:51"
       }
     },
     {

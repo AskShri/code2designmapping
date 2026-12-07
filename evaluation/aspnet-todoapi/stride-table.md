@@ -11,13 +11,16 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | SQLite: AspNetUsers | Data store | T R I D | credential, pii | in no boundary | encryption at rest: unknown | holds sensitive data: confirm encryption at rest, access control and retention |
 | HTTP client -> ANY / handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | SQLite: AspNetUsers -> POST /users/token/{provider} handler | Data flow | T I D | credential, pii | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
+| HTTP client -> GET /scalar handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | HTTP client -> GET /auth/signin/{provider} handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
+| HTTP client -> GET /health handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | TodoClient -> Unresolved HTTP target | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: AspNetUsers -> CurrentUserExtensions | Data flow | T I D | credential, pii | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | GET /auth/login/{provider} handler -> Google | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=tls: question for the team |
 | HTTP client -> POST /auth/login handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | GET /auth/login/{provider} handler -> GitHub | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=tls: question for the team |
 | HTTP client -> POST /users/token/{provider} handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
+| HTTP client -> GET /openapi/v1.json handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | SQLite: Todo -> PUT /todos/{id} handler | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | ANY /todos/{path} handler -> todoapi | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=none: question for the team |
 | SQLite: Todo -> GET /todos handler | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
@@ -25,11 +28,13 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> POST /auth/register handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | GET /auth/login/{provider} handler -> Microsoft identity platform | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=tls: question for the team |
 | SQLite: Todo -> GET /todos/{id} handler | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
+| HTTP client -> GET /alive handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | AuthClient -> todoapi | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=none: question for the team |
 | SQLite: Todo -> DELETE /todos/{id} handler | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | GET /users/confirmEmail handler (+8 routes) -> SQLite: AspNetUsers | Data flow | T I D | credential, pii | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /auth/login/{provider} handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | POST /todos handler -> SQLite: Todo | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
+| HTTP client -> GET /scalar/{documentName} handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | GET /auth/login/{provider} handler -> Auth0 | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=tls: question for the team |
 | Unresolved HTTP target | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
 | Auth0 | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |

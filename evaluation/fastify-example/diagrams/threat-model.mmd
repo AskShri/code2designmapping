@@ -3,7 +3,7 @@ flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_rfirrtwvda["repository: fastify-example"]
     proc_6fjnrtdb25(["routes · A1 Priv. function"])
-    proc_afz35ysb66(["plugins (+3)"])
+    proc_afz35ysb66(["plugins (+4)"])
   end
   ext_cko2m74tnx["api.github.com"]
   ext_sga4qktkap["HTTP client"]
@@ -22,6 +22,7 @@ flowchart LR
   controls_key["Blocking controls: C2 authorize (authz, 5 entry points)"]
   style controls_key fill:none,stroke-dasharray: 3 3
   ext_sga4qktkap -->|"⟨C2 authz⟩ ⟨TLS? auth:none⟩ http<br/>http: request fields (onAddRedirect)<br/>http: request fields (onDeleteRedirect)<br/>..."| proc_6fjnrtdb25
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_afz35ysb66
   proc_6fjnrtdb25 -->|"call"| proc_afz35ysb66
   proc_6fjnrtdb25 -->|"⟨TLS? auth:?⟩ https"| store_bg4gqs54zs
   proc_afz35ysb66 -->|"⟨TLS auth:?⟩ https"| ext_cko2m74tnx

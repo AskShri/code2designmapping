@@ -18,7 +18,7 @@ gt = [x for x in r if x.get("ground_truth")]
 head = f"""# Evaluation on {len(r)} sample applications
 
 **Date:** {datetime.date.today().isoformat()}
-**Tool:** code2design 0.7.0 (IR 0.3)
+**Tool:** code2design 0.8.0 (IR 0.3)
 **Reproduce:** `python3 scripts/evaluate.py evaluation/samples.json && python3 scripts/write_evaluation_doc.py`
 (the sample repositories are public GitHub repositories, shallow-cloned at the paths in `evaluation/samples.json`; each sample's `report.md` records the commit analyzed).
 
@@ -108,6 +108,18 @@ Per-sample outputs are committed under `evaluation/<sample>/` (model, OTM, SARIF
 * **microservices-demo, extra entity "Unresolved grpc target".** The product catalog service dials its tracing collector through a helper that receives the address as a parameter (`mustConnGRPC(ctx, &conn, addr)`), and the Java ad service ships a standalone client. Both are real outbound connections whose target is not knowable from the call site, so the tool reports them as unresolved targets with a gap rather than guessing. The ground truth lists only the application's own services.
 * **flask-microblog, extra store "Postgres (table unresolved)".** `PaginatedAPIMixin.to_collection_dict` runs `db.paginate(query)` on a query passed in by its callers. The access is real; its table depends on the caller, which the tool does not trace across call boundaries. It is shown as a separate store with a gap.
 
+## What changed in v0.8
+
+* **Provided routes.** Routes a framework or plugin registers because the application enabled it are entry points with `provided_by` set and no application handler: Spring Actuator (as `management.endpoints.web.exposure.include` exposes it) and DGS GraphiQL and schema; Fastify Swagger UI, static files and OAuth start; ASP.NET health checks, OpenAPI and Scalar; the Nest Swagger page (not under the global prefix); the Django admin site (its index requires a staff session, its login page does not) and the DRF API root; Next.js `app/robots.ts`. Documentation, health and metadata routes are infrastructure; admin sites, OAuth start, static files and API roots are regular entry points and get the authentication check.
+* **Unused Prisma models.** A Prisma model no code reads or writes is reported as a gap, not drawn as a store.
+* **Signed webhooks.** A signature verification that throws on a bad signature (Stripe `constructEvent`, svix, Octokit webhooks) adds an `authn` control next to the `signing` control.
+
+What remains:
+
+* Django's CORS preflight (`OPTIONS *`) is handled by middleware; the tool does not list automatic protocol responses as entry points, the ground truth does.
+* Fastify's `/_app/status` is an application route that the path rule marks as infrastructure; the ground truth counts it as a regular entry point.
+* JavaScript GraphQL servers (Apollo, Yoga) are not entry points yet. The echo feed route's optional authentication is unchanged.
+
 ## What changed in v0.7
 
 v0.7 has two parts: a second reader for every ground-truth file that had only one, and the reachability gaps left open by v0.6.
@@ -145,13 +157,7 @@ Each fix has a regression test in `tests/test_round6_reach.py`.
 | ASP.NET | External login providers registered on the authentication builder are entities of the challenge route; an `IClaimsTransformation` runs for guarded routes; `app.Map("/")`; raw ADO.NET SQL (Npgsql, Spanner, SqlClient) | todo API 0.69 to 1.0; microservices-demo 0.82 to 1.0 |
 | Python mail libraries | `emails`, `aiosmtplib`, `fastapi_mail` are SMTP relays | FastAPI 0.88 to 1.0 |
 
-What remains:
-
-* **Routes that plugins and frameworks add themselves**: Spring Actuator, Swagger and Scalar UI pages, DGS GraphiQL, Fastify OAuth start, static and status routes, Django's admin site and the DRF API root. They are listed in the ground truth and not modelled.
-* **JavaScript GraphQL servers** (Apollo, Yoga) are not entry points yet.
-* **A Prisma model that no code uses** still appears as a store (Next.js sample, `sessions`).
-* **A webhook verified by signature** is counted as authenticated by the ground truth and not by the tool (Next.js Stripe webhook).
-* The echo sample's Swagger route and the feed route's optional authentication are unchanged from v0.6.
+What remained after v0.7 is addressed in v0.8 below.
 
 ## What changed in v0.6
 

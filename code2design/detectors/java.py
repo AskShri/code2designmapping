@@ -274,11 +274,59 @@ def _graphql(repo, facts):
         facts.add("route_hook", DET, _ev(sf, line), file=sf0.path, ref=sym, fn_file=sf.path, scope="graphql")
 
 
+def _read_rel(idx, rel):
+    try:
+        with open(os.path.join(idx.root, rel), encoding="utf-8", errors="replace") as fh:
+            return fh.read()
+    except OSError:
+        return None
+
+
+def _provided(repo, facts):
+    """Routes Spring Boot starters register themselves: Actuator endpoints (as exposed by the
+    management.* properties) and the DGS GraphiQL page and schema document."""
+    idx = repo.idx
+    app = next((sf for sf in sorted(repo.files, key=lambda f: f.path) if "@SpringBootApplication" in sf.text), None)
+    if app is None:
+        return
+    builds = {rel: _read_rel(idx, rel) for rel in ("pom.xml", "build.gradle", "build.gradle.kts")}
+    builds = {k: v for k, v in builds.items() if v}
+    props = ""
+    for rel in ("src/main/resources/application.properties", "src/main/resources/application.yml", "src/main/resources/application.yaml"):
+        props += _read_rel(idx, rel) or ""
+    routes = []
+    for rel, text in builds.items():
+        lines = text.splitlines()
+        m = re.search(r"spring-boot-starter-actuator", text)
+        if m:
+            ln = text[:m.start()].count("\n") + 1
+            base = (re.search(r"management\.endpoints\.web\.base-path\s*[=:]\s*(\S+)", props) or [None, "/actuator"])[1].rstrip("/")
+            inc = re.search(r"management\.endpoints\.web\.exposure\.include\s*[=:]\s*['\"]?([^\s'\"]+)", props)
+            exposed = {"health"} if not inc else ({"health", "info", "metrics"} if inc.group(1) == "*" else set(inc.group(1).split(",")))
+            # Spring Boot 2.x and later expose only health over HTTP unless management.endpoints.web.exposure.include says otherwise
+            routes.append((base or "/", True, "spring-boot-starter-actuator", rel, lines, ln))
+            for e in sorted(exposed):
+                routes.append((f"{base}/{e}", e in ("health", "info", "metrics"), "spring-boot-starter-actuator", rel, lines, ln))
+        m = re.search(r"graphql-dgs-spring-boot-starter", text)
+        if m and not re.search(r"dgs\.graphql\.graphiql\.enabled\s*[=:]\s*false", props):
+            ln = text[:m.start()].count("\n") + 1
+            gp = (re.search(r"dgs\.graphql\.graphiql\.path\s*[=:]\s*(\S+)", props) or [None, "/graphiql"])[1]
+            sp = (re.search(r"dgs\.graphql\.schema-json\.path\s*[=:]\s*(\S+)", props) or [None, "/schema.json"])[1]
+            routes += [(gp, True, "graphql-dgs-spring-boot-starter", rel, lines, ln), (sp, True, "graphql-dgs-spring-boot-starter", rel, lines, ln)]
+    if not routes:
+        return
+    facts.add("router", DET, _ev(app, 1), file=app.path, local="<provided>", own_prefix="", root=True)
+    for path, infra, pkg, rel, lines, ln in routes:
+        facts.add("entry_point", DET, text_evidence(rel, lines, ln, None, DET), file=app.path, protocol="http", method="GET", path=path, router="<provided>",
+                  route_controls=[], handler_scope="provided", provided_by=pkg, infrastructure=infra)
+
+
 def run(idx, facts):
     repo = _Repo(idx)
     if not repo.files:
         return
     _graphql(repo, facts)
+    _provided(repo, facts)
     for cls, (table, f, start, end, kind) in sorted(repo.entities.items()):
         sf = idx.files[f]
         facts.add("store_access", DET, _ev(sf, start), file=f, technology="mongodb" if kind == "mongodb" else repo.tech, operation="model_definition", logical_name=table)

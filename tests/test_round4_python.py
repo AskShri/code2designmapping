@@ -183,7 +183,7 @@ def test_django_root_urlconf_by_reachability_and_regex_routes():
                                               "/robots.txt", "/{param}/about", "/plain/{pk}"}
     assert all(p.startswith("/blog") for p in _paths(model(fx("dj_nosettings"))))
     two = model(fx("dj_two_projects"))
-    assert all(p.startswith("/blog") for p in _paths(two)) and not any("not mounted" in g["detail"] for g in two["gaps"])
+    assert all(p.startswith(("/blog", "/admin")) for p in _paths(two)) and not any("not mounted" in g["detail"] for g in two["gaps"])
     assert {"/shop/cart", "/blog"} <= _paths(model(fx("dj_include_module")))
     rr = model(fx("dj_regex_routes"))
     assert _paths(rr) == {"/api/orders/{order_id}", "/api/items/{param}", "/api/ping"}

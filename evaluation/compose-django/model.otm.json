@@ -17,6 +17,26 @@
   ],
   "trustZones": [
     {
+      "id": "bnd:62k6ejkhnu",
+      "name": "Internet",
+      "type": "internet",
+      "risk": {
+        "trustRating": 1
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "bnd:62k6ejkhnu-code",
+          "file": "app/example/urls.py",
+          "line": 20
+        }
+      ],
+      "attributes": {
+        "kind": "internet",
+        "origin": "inferred"
+      }
+    },
+    {
       "id": "bnd:rfirrtwvda",
       "name": "repository: compose-django",
       "type": "private-secured",
@@ -57,14 +77,6 @@
       }
     },
     {
-      "id": "tz-internet",
-      "name": "Internet",
-      "type": "internet",
-      "risk": {
-        "trustRating": 1
-      }
-    },
-    {
       "id": "tz-unplaced",
       "name": "Deployment (no declared boundary)",
       "type": "private-secured",
@@ -74,6 +86,71 @@
     }
   ],
   "components": [
+    {
+      "id": "proc:2vgj3zktep",
+      "name": "ANY /admin handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:fcpr2amqop"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:2vgj3zktep-code",
+          "file": "app/example/urls.py",
+          "line": 20
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:2vgj3zktep:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:o7nci3jrqy",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/example/urls.py"
+      }
+    },
+    {
+      "id": "proc:cak7mbh3hz",
+      "name": "ANY /admin/login handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:fcpr2amqop"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:cak7mbh3hz-code",
+          "file": "app/example/urls.py",
+          "line": 20
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:4okfaxh46t",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/example/urls.py"
+      }
+    },
     {
       "id": "proc:fcpr2amqop",
       "name": "example",
@@ -151,9 +228,81 @@
       "attributes": {
         "module": "app"
       }
+    },
+    {
+      "id": "ext:sga4qktkap",
+      "name": "HTTP client",
+      "type": "external-entity",
+      "parent": {
+        "trustZone": "bnd:62k6ejkhnu"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "ext:sga4qktkap-code",
+          "file": "app/example/urls.py",
+          "line": 20
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "kind:system",
+        "direction:inbound"
+      ],
+      "attributes": {}
     }
   ],
-  "dataflows": [],
+  "dataflows": [
+    {
+      "id": "flow:ar7b5q6byv",
+      "name": "ANY /admin",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:2vgj3zktep",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:ar7b5q6byv:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:o7nci3jrqy",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "session_id",
+        "encryption": "unknown",
+        "controls": "django admin staff session",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
+      "id": "flow:qtwfirqjhp",
+      "name": "ANY /admin/login",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:cak7mbh3hz",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    }
+  ],
   "assets": [
     {
       "id": "asset:wdyjrkas36",
@@ -178,6 +327,85 @@
       }
     }
   ],
-  "threats": [],
-  "mitigations": []
+  "threats": [
+    {
+      "id": "wk:4okfaxh46t",
+      "name": "no authentication control detected on ANY /admin/login",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/example/urls.py:20",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "stride:proc:2vgj3zktep:S",
+      "name": "Spoofing of ANY /admin handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:ar7b5q6byv:S",
+      "name": "Spoofing of ANY /admin",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    }
+  ],
+  "mitigations": [
+    {
+      "id": "ctl:o7nci3jrqy",
+      "name": "django admin staff session",
+      "description": "authn control, scope route",
+      "riskReduction": 60,
+      "attributes": {
+        "kind": "authn",
+        "evidence": "app/example/urls.py:20"
+      }
+    }
+  ]
 }

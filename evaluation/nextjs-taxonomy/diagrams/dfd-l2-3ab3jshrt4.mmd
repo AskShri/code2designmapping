@@ -7,7 +7,7 @@ flowchart LR
   ext_sga4qktkap["HTTP client"]
   ext_slqdx4hifp["Stripe API"]
   store_mftq653qte[("MySQL: users")]
-  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_qekei6hslg
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_qekei6hslg
   proc_qekei6hslg -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
   proc_qekei6hslg -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (financial,pii)"| store_mftq653qte
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none

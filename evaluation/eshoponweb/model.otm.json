@@ -1673,6 +1673,30 @@
       }
     },
     {
+      "id": "proc:ng6uypkpo2",
+      "name": "GET /home_page_health_check handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:ry42e3kdkg"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:ng6uypkpo2-code",
+          "file": "src/Web/Program.cs",
+          "line": 196
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/Web/Program.cs"
+      }
+    },
+    {
       "id": "proc:nk7e7fsrjt",
       "name": "BasketService",
       "type": "process",
@@ -2128,6 +2152,30 @@
           "asset:stchlirt7p"
         ],
         "stored": []
+      }
+    },
+    {
+      "id": "proc:t7sndkbh7a",
+      "name": "GET /api_health_check handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:ry42e3kdkg"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:t7sndkbh7a-code",
+          "file": "src/Web/Program.cs",
+          "line": 197
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/Web/Program.cs"
       }
     },
     {
@@ -5132,6 +5180,25 @@
       }
     },
     {
+      "id": "flow:o252sdrccs",
+      "name": "GET /api_health_check",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:t7sndkbh7a",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "src/Web/Program.cs:197"
+      }
+    },
+    {
       "id": "flow:ogiedjkun3",
       "name": "GetUserAsync",
       "source": "store:hbntbeoonr",
@@ -5768,6 +5835,25 @@
         "encryption": "tls",
         "controls": "Authorize",
         "evidence": "src/Web/Controllers/ManageController.cs:486"
+      }
+    },
+    {
+      "id": "flow:x3xdsvmdep",
+      "name": "GET /home_page_health_check",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:ng6uypkpo2",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "src/Web/Program.cs:196"
       }
     },
     {

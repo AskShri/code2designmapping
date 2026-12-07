@@ -9,8 +9,8 @@ Control status: **MISSING** no control on the path stops this agent; **WEAK** a 
 | Key | Threat agent | Class | Asset | Attack surface | Weakest path | Control status | Blocking | Passed by agent | Mitigating | Weaknesses on path | Explanation |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | T2xA1 | Insider with access to repository: django-realworld | authorized_internal | Personal data (PII) | inside the boundary (process or container access) | signals -> SQLite: profiles_profile | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
-| T3xA1 | Authenticated HTTP caller | authorized_external | Personal data (PII) | POST /api/profiles/{username}/follow (http, unknown); also via 18 more entry points with no control that stops this agent | HTTP client -> POST /api/profiles/{username}/follow handler -> SQLite: profiles_profile | MISSING (authorization not detected) | - | C1 IsAuthenticated | - | - | authentication only: no authorization control detected on the path (check object- and function-level access) |
-| T1xA1 | Anonymous HTTP caller | unauthorized_external | Personal data (PII) | POST /api/profiles/{username}/follow (http, unknown); also via 5 more entry points with no control that stops this agent | HTTP client -> POST /api/profiles/{username}/follow handler -> SQLite: profiles_profile | UNVERIFIED | C1 IsAuthenticated | - | - | - | a blocking control is on the path, but a link's authentication or encryption is unknown |
+| T3xA1 | Authenticated HTTP caller | authorized_external | Personal data (PII) | POST /api/profiles/{username}/follow (http, unknown); also via 21 more entry points with no control that stops this agent | HTTP client -> POST /api/profiles/{username}/follow handler -> SQLite: profiles_profile | MISSING (authorization not detected) | - | C2 IsAuthenticated | - | - | authentication only: no authorization control detected on the path (check object- and function-level access) |
+| T1xA1 | Anonymous HTTP caller | unauthorized_external | Personal data (PII) | POST /api/profiles/{username}/follow (http, unknown); also via 7 more entry points with no control that stops this agent | HTTP client -> POST /api/profiles/{username}/follow handler -> SQLite: profiles_profile | UNVERIFIED | C2 IsAuthenticated | - | - | - | a blocking control is on the path, but a link's authentication or encryption is unknown |
 
 ## Unguarded entry points per asset
 
@@ -18,7 +18,7 @@ Entry points an unauthenticated caller can use with no blocking control on the w
 
 | Asset | Entry points |
 |---|---|
-| A1 Personal data (PII) | GET /api/articles, GET /api/articles/{pk}, GET /api/profiles/{username}, GET /api/tags, POST /api/users, POST /api/users/login |
+| A1 Personal data (PII) | ANY /admin/login, GET /api, GET /api/articles, GET /api/articles/{pk}, GET /api/profiles/{username}, GET /api/tags, POST /api/users, POST /api/users/login |
 
 ## Threat agent profiles
 

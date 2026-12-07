@@ -52,7 +52,7 @@ class Routing:
         r = self.routers.get(key)
         own = (r or {}).get("own_prefix") or ""
         if (r and r["root"]) or depth > 8 or key in seen:
-            base = join_path(self.global_prefix.get(self.service_of(key[0]), ""), own)
+            base = own if (r and r.get("no_global_prefix")) else join_path(self.global_prefix.get(self.service_of(key[0]), ""), own)
             return base, [(key, before_line, base)], bool(r and r["root"])
         ms = self._mounts_of(key)
         if not ms:

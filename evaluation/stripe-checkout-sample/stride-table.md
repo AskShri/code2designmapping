@@ -6,8 +6,8 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 |---|---|---|---|---|---|---|
 | debug=True on the application server | Weakness (medium) | I E | - | - | python (zyjt) | CWE-489 Debug mode enabled on the application server at server/python/server.py:119 |
 | HTTP client -> POST /webhook handler (gub5) | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
-| HTTP client -> POST /webhook handler (ydiy) | Data flow | T I D | internal | repository: stripe-checkout-sample | stripe:webhooks.constructEvent | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
-| HTTP client -> POST /api/webhook handler | Data flow | T I D | - | repository: stripe-checkout-sample | stripe:webhooks.constructEvent | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> POST /webhook handler (ydiy) | Data flow | T I D | internal | repository: stripe-checkout-sample | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent | authentication=credentials, encryption=unknown: question for the team |
+| HTTP client -> POST /api/webhook handler | Data flow | T I D | - | repository: stripe-checkout-sample | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent | authentication=credentials, encryption=unknown: question for the team |
 | HTTP client -> POST /create-checkout-session handler (bxf4) | Data flow | T I D | internal | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> POST /create-checkout-session handler (iu66) | Data flow | T I D | internal | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> ANY /create-checkout-session handler | Data flow | T I D | - | repository: stripe-checkout-sample | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
@@ -43,7 +43,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | python (zyjt) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
 | ANY /config handler | Process | S T R I D E | - | - | none | entry point |
 | ANY / handler | Process | S T R I D E | - | - | none | entry point |
-| POST /api/webhook handler | Process | S T R I D E | - | - | stripe:webhooks.constructEvent | entry point |
+| POST /api/webhook handler | Process | S T R I D E | - | - | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent | entry point |
 | POST /create-checkout-session handler | Process | S T R I D E | - | - | none | entry point |
 | GET / handler | Process | S T R I D E | - | - | none | entry point |
 | POST /create-checkout-session handler | Process | S T R I D E | - | - | none | entry point |
@@ -62,7 +62,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | GET /checkout-session handler | Process | S T R I D E | - | - | none | entry point |
 | GET /api/checkout-session handler | Process | S T R I D E | - | - | none | entry point |
 | GET /checkout-session handler | Process | S T R I D E | - | - | none | entry point |
-| POST /webhook handler | Process | S T R I D E | - | - | stripe:webhooks.constructEvent | entry point |
+| POST /webhook handler | Process | S T R I D E | - | - | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent | entry point |
 | ANY /checkout-session handler | Process | S T R I D E | - | - | none | entry point |
 | python | Process | S T R I D E | - | - | n/a (internal) |  |
 | no authentication control detected on GET /config | Weakness (info) | S E | - | - | ep:rskbp3zbes | CWE-306 Entry point without a detected authentication control (review) at server/node/server.js:43 |

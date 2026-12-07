@@ -9,8 +9,8 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | Step | Done by the tool | Left to the team |
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
-| 2. Data gathering | 14 source files, 3 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 25 processes, 7 data stores, 1 external entities, 1 trust boundaries, 66 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 2. Data gathering | 14 source files, 3 deployment descriptors and 2 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 29 processes, 7 data stores, 1 external entities, 1 trust boundaries, 70 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 2 threat-agent groups, 1 assets, 17 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 2 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -26,7 +26,7 @@ What the model was built from. The logical view comes from source code; the depl
 |---|---|---|
 | Source code (logical view) | 14 | src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java, src/main/java/org/springframework/samples/petclinic/owner/Owner.java, src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java, src/main/java/org/springframework/samples/petclinic/owner/Pet.java ... |
 | Deployment descriptors (deployment view) | 3 | docker-compose.yml, k8s/db.yml, k8s/petclinic.yml |
-| Dependency manifests | 1 | pom.xml |
+| Dependency manifests | 2 | build.gradle, pom.xml |
 | Overrides (human decisions) | 0 | - |
 | Source files read, nothing recognized | 16 | src/main/java/org/springframework/samples/petclinic/PetClinicRuntimeHints.java, src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java, src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java, src/main/java/org/springframework/samples/petclinic/model/Person.java ... |
 
@@ -39,18 +39,18 @@ What the model was built from. The logical view comes from source code; the depl
 
 Detectors: config@0.5, java@0.5, synth@0.7.0
 
-Facts: app 1, boundary_hint 4, call_edge 19, control 5, dependencies 1, entry_point 17, module 1, router 6, schema 4, service_host 2, store_access 56, weakness 3
+Facts: app 1, boundary_hint 4, call_edge 19, control 5, dependencies 1, entry_point 25, module 1, router 7, schema 4, service_host 2, store_access 56, weakness 3
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 25 |
+| processes | 29 |
 | entities | 1 |
 | stores | 7 |
 | boundaries | 1 |
-| flows | 66 |
-| entry_points | 17 |
+| flows | 70 |
+| entry_points | 21 |
 | controls | 3 |
 | weaknesses | 20 |
 | schemas | 4 |
@@ -62,7 +62,7 @@ Facts: app 1, boundary_hint 4, call_edge 19, control 5, dependencies 1, entry_po
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 17 entry points, 17 without a detected authentication control (0 of them published outside the deployment)
+- **http**: 17 entry points, 17 without a detected authentication control (0 of them published outside the deployment); 4 infrastructure entry points (health, preflight, docs) not counted
 - **exit points carrying sensitive data**: none detected
 - **third-party dependencies**: 24 declared in pom.xml; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
 - **weaknesses**: 3 high, 17 info (see stride-table.md and findings.sarif)
@@ -103,7 +103,10 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
 | POST /owners/{ownerId}/edit | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| GET /actuator/info (infrastructure) | unknown | none | - |
 | POST /owners/{ownerId}/pets/new | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| GET /actuator (infrastructure) | unknown | none | - |
+| GET /actuator/health (infrastructure) | unknown | none | - |
 | GET /vets | unknown | none | SQL database: vet_specialties, SQL database: specialties, SQL database: vets |
 | GET / | unknown | none | - |
 | GET /owners/find | unknown | none | - |
@@ -113,6 +116,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | POST /owners/new | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits |
 | GET /owners/{ownerId}/edit | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /owners | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| GET /actuator/metrics (infrastructure) | unknown | none | - |
 | GET /owners/{ownerId}/pets/{petId}/visits/new | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | POST /owners/{ownerId}/pets/{petId}/visits/new | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /owners/{ownerId}/pets/{petId}/edit | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
@@ -165,17 +169,20 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd); 17 of 17 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd); 21 of 21 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
 ## Lint
 
 - **warning** `asset-without-control` Anonymous HTTP caller reaches Personal data (PII) with no control that stops it (row trace:juvqrkzocp)
 - **warning** `asset-without-control` Insider with access to repository: spring-petclinic reaches Personal data (PII) with no control that stops it (row trace:onha3idmra)
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/metrics handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /owners/{ownerId}/pets/{petId}/visits/new handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /owners/{ownerId}/edit handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/{ownerId}/pets/{petId}/edit handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/info handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET / handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /vets.html handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /owners/new handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /oups handler
@@ -185,14 +192,18 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/find handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /owners/{ownerId}/pets/new handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/{ownerId}/edit handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/health handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/{ownerId}/pets/new handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /vets handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/{ownerId}/pets/{petId}/visits/new handler
 - **warning** `weakness-plaintext-credentials` CWE-798 POSTGRES_PASSWORD set in compose service 'postgres' (docker-compose.yml:19)
 - **warning** `weakness-plaintext-credentials` CWE-798 MYSQL_PASSWORD set in compose service 'mysql' (docker-compose.yml:10)
 - **warning** `weakness-plaintext-credentials` CWE-798 MYSQL_ALLOW_EMPTY_PASSWORD set in compose service 'mysql' (docker-compose.yml:8)
+- **info** `black-hole-or-miracle` process GET /actuator/metrics handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /owners/new handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process VetController has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /actuator/info handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /actuator/health handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process VisitController has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /oups handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process PetTypeFormatter has only inputs; a detector may be missing
@@ -200,6 +211,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **info** `black-hole-or-miracle` process GET /vets handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET / handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /owners/find handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /actuator handler has only inputs; a detector may be missing
 - **info** `unknown-link-attributes` SQL database: vet_specialties -> VetController: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL database: types -> PetController: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /owners/{ownerId}/pets/new handler -> SQL database: visits: authentication=unknown, encryption=unknown

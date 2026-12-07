@@ -17,6 +17,7 @@
       "out_of_scope_elements": []
     },
     "input_hashes": {
+      "build.gradle": "sha256:a621f0ff8cb2749a90647a040462070b5a09dda3ceead94b2f23f180b4be7588",
       "src/main/java/io/spring/RealWorldApplication.java": "sha256:5c7107a858fa60f1a74a92841f238269f0a0a47e0e02d51957559b117296d767",
       "src/main/java/io/spring/api/ArticleApi.java": "sha256:6592216bb1e356288ca130d1ad78b4d8069479da2c2d27416fc137e9b1e33acb",
       "src/main/java/io/spring/api/ArticleFavoriteApi.java": "sha256:d3f44c10c425e57df26755bb37188699deb8a53bc0a10124a6e27eee8c5eb6bb",
@@ -220,6 +221,31 @@
       "parent": "proc:e5efcdrk42"
     },
     {
+      "id": "proc:7tro243dz3",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/io/spring/RealWorldApplication.java",
+        "GET /schema.json"
+      ],
+      "origin": "observed",
+      "name": "GET /schema.json handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/RealWorldApplication.java",
+      "evidence": [
+        {
+          "path": "build.gradle",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
       "id": "proc:7wicuyeolj",
       "identity": [
         "process",
@@ -290,6 +316,31 @@
           "end_line": 68,
           "detector": "java@0.5",
           "content_hash": "sha256:fbeaa47301f9033976254847655aba24c343887c3a4568529021497638e2b772"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:b7k4woq3qf",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/io/spring/RealWorldApplication.java",
+        "GET /graphiql"
+      ],
+      "origin": "observed",
+      "name": "GET /graphiql handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/RealWorldApplication.java",
+      "evidence": [
+        {
+          "path": "build.gradle",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
         }
       ],
       "parent": "proc:e5efcdrk42"
@@ -1280,9 +1331,11 @@
         "proc:5twkdeeqkx",
         "proc:6fmom7sgal",
         "proc:7t25ujrjdz",
+        "proc:7tro243dz3",
         "proc:7wicuyeolj",
         "proc:amjvabnoa4",
         "proc:aotswnagpv",
+        "proc:b7k4woq3qf",
         "proc:ba7uftt2bi",
         "proc:ciethlqdrb",
         "proc:csbfvv7mn4",
@@ -2437,6 +2490,38 @@
       ]
     },
     {
+      "id": "flow:gpkjmjf7ah",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:7tro243dz3",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:7tro243dz3",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "GET /schema.json",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "evidence": [
+        {
+          "path": "build.gradle",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
+        }
+      ]
+    },
+    {
       "id": "flow:hsmxoer2ql",
       "identity": [
         "flow",
@@ -3120,6 +3205,36 @@
           "detector": "synth@0.7.0",
           "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
           "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java::MyBatisArticleRepository.findBySlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:oqz3gg7jsh",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:b7k4woq3qf",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:b7k4woq3qf",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /graphiql",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "build.gradle",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
         }
       ]
     },
@@ -4552,6 +4667,40 @@
       ]
     },
     {
+      "id": "ep:fqczzofele",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/graphiql",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:b7k4woq3qf",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/graphiql",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:b7k4woq3qf",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "build.gradle",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
+        }
+      ],
+      "infrastructure": true
+    },
+    {
       "id": "ep:gjzer4cqxe",
       "identity": [
         "entry_point",
@@ -4783,6 +4932,42 @@
           "content_hash": "sha256:fbeaa47301f9033976254847655aba24c343887c3a4568529021497638e2b772"
         }
       ]
+    },
+    {
+      "id": "ep:mm5fl7egad",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/schema.json",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:7tro243dz3",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/schema.json",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "call_chain": [
+        "proc:7tro243dz3",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "build.gradle",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
+        }
+      ],
+      "infrastructure": true
     },
     {
       "id": "ep:oc5rlnzxrf",
@@ -5030,6 +5215,7 @@
         "ep:fhuemqtrrx",
         "ep:jmtezvh5il",
         "ep:lsef6jkh7v",
+        "ep:mm5fl7egad",
         "ep:oc5rlnzxrf",
         "ep:sx2g6gtvbc",
         "ep:zwycjo4rtc"
@@ -5561,9 +5747,11 @@
         "proc:5twkdeeqkx",
         "proc:6fmom7sgal",
         "proc:7t25ujrjdz",
+        "proc:7tro243dz3",
         "proc:7wicuyeolj",
         "proc:amjvabnoa4",
         "proc:aotswnagpv",
+        "proc:b7k4woq3qf",
         "proc:ba7uftt2bi",
         "proc:ciethlqdrb",
         "proc:csbfvv7mn4",
@@ -5577,9 +5765,7 @@
         "proc:j2ywib24av",
         "proc:l52hy2lyys",
         "proc:lozyicaflp",
-        "proc:nuz7g47gee",
-        "proc:opvydaoog2",
-        "proc:vzvdrqjmkp"
+        "proc:nuz7g47gee"
       ],
       "passes_controls": [
         "authn",

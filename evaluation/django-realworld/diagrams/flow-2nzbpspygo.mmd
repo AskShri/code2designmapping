@@ -1,0 +1,11 @@
+%% Control flow: GET /api
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_rxtbrjemed as GET /api handler
+  participant proc_tvior4wcwp as backends
+  participant store_wiv72wsmmb as SQLite - authentication_user
+  ext_sga4qktkap->>proc_rxtbrjemed: GET /api
+  proc_tvior4wcwp->>store_wiv72wsmmb: read
+  store_wiv72wsmmb-->>proc_tvior4wcwp: sql - SQLite - authentication_user record (pii)
+  proc_rxtbrjemed-->>ext_sga4qktkap: response

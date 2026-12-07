@@ -7,6 +7,7 @@
     "detectors": [
       "config@0.5",
       "js@0.5",
+      "provided",
       "synth@0.7.0"
     ],
     "scope": {
@@ -29,6 +30,7 @@
       "app/api/users/[userId]/route.ts": "sha256:f52e75f34ff2a296b4c92a757d3cdb461e64e1504f68eefdcd63f19b725fa471",
       "app/api/users/stripe/route.ts": "sha256:42d1cd2060a289025f2be1e6ef0147103fe1f4ec3fedf71d44c030120ed2cb14",
       "app/api/webhooks/stripe/route.ts": "sha256:c6984f90fdd2aeac6edb262f7dbead6502566fdeb563901168890b846226edd6",
+      "app/robots.ts": "sha256:ca5a7f8148801a942c1794d54d6abaa321af01848c8400cda5505b017f0a22c7",
       "components/editor.tsx": "sha256:aa7a82ca7d58849988432eeab4f590835ec3d85931ff682786e024274ea8151e",
       "components/post-item.tsx": "sha256:f7dabb5aae41ab5801706d2ba7f641e2ae4bb53678edbcbb5a9017bfa53ffedf",
       "components/post-operations.tsx": "sha256:bfd61c10c0608d4b0f93914e184e3d13e6cbcfec5ce110c02bfd5393978b0f4e",
@@ -305,6 +307,31 @@
         }
       ],
       "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:c5ip4vc54x",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "app/robots.ts",
+        "GET /robots.txt"
+      ],
+      "origin": "observed",
+      "name": "GET /robots.txt handler",
+      "level": 2,
+      "module": "app/robots.ts",
+      "evidence": [
+        {
+          "path": "app/robots.ts",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "provided",
+          "content_hash": "sha256:5f1692034ae6741777320f8206943f3b54c58d955dca5bf0fd74bd840222f64e"
+        }
+      ],
+      "parent": "proc:qfrmhnntgt"
     },
     {
       "id": "proc:cpwro3ihbs",
@@ -1059,31 +1086,6 @@
   ],
   "stores": [
     {
-      "id": "store:3d4zj2scq6",
-      "identity": [
-        "store",
-        "mysql",
-        "session"
-      ],
-      "origin": "observed",
-      "name": "MySQL: sessions",
-      "technology": "mysql",
-      "logical_name": "sessions",
-      "data_classes": [
-        "credential"
-      ],
-      "encryption_at_rest": "unknown",
-      "evidence": [
-        {
-          "path": "prisma/schema.prisma",
-          "start_line": 35,
-          "end_line": 35,
-          "detector": "config@0.5",
-          "content_hash": "sha256:16450eb2f35d510caa34dc0b621611cdda6545cf94a12039e1f86bb60893c3e1"
-        }
-      ]
-    },
-    {
       "id": "store:l5phlxvgob",
       "identity": [
         "store",
@@ -1305,6 +1307,7 @@
         "proc:6dgk2vxuuu",
         "proc:7wp6odldmt",
         "proc:7y5gptsaxc",
+        "proc:c5ip4vc54x",
         "proc:cpwro3ihbs",
         "proc:cqmyehno7x",
         "proc:frnbs3cj5l",
@@ -1501,6 +1504,36 @@
           "end_line": 85,
           "detector": "js@0.5",
           "content_hash": "sha256:81c3d317fce2d3113282a6ae9d0f00218fa19b0077e7defac87c9835a2c0b222"
+        }
+      ]
+    },
+    {
+      "id": "flow:4p5zd56ak5",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:c5ip4vc54x",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:c5ip4vc54x",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /robots.txt",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/robots.ts",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "provided",
+          "content_hash": "sha256:5f1692034ae6741777320f8206943f3b54c58d955dca5bf0fd74bd840222f64e"
         }
       ]
     },
@@ -2458,14 +2491,15 @@
       "target": "proc:qekei6hslg",
       "protocol": "http",
       "direction": "request_response",
-      "authentication": "none",
+      "authentication": "credentials",
       "encryption": "unknown",
       "purpose": "POST /api/webhooks/stripe",
       "crosses_boundary": [
         "bnd:rfirrtwvda"
       ],
       "controls": [
-        "ctl:lnuolkhcno"
+        "ctl:lnuolkhcno",
+        "ctl:sifhep7nms"
       ],
       "evidence": [
         {
@@ -3239,7 +3273,8 @@
       "path": "/api/webhooks/stripe",
       "exposure": "unknown",
       "controls": [
-        "ctl:lnuolkhcno"
+        "ctl:lnuolkhcno",
+        "ctl:sifhep7nms"
       ],
       "call_chain": [
         "proc:qekei6hslg"
@@ -3257,6 +3292,37 @@
           "content_hash": "sha256:d0477edb5fccf7078f456b384b51052595d8f3128141371ced24bd22e9f7c10d"
         }
       ]
+    },
+    {
+      "id": "ep:zb5x5si42f",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/robots.txt",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:c5ip4vc54x",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/robots.txt",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:c5ip4vc54x"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "app/robots.ts",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "provided",
+          "content_hash": "sha256:5f1692034ae6741777320f8206943f3b54c58d955dca5bf0fd74bd840222f64e"
+        }
+      ],
+      "infrastructure": true
     }
   ],
   "controls": [
@@ -3365,6 +3431,31 @@
           "end_line": 14,
           "detector": "js@0.5",
           "content_hash": "sha256:9e147a9526cbc036955f1d0ff11d43c9c379ad6b1ad81f9c62a3af7fa5f8080a"
+        }
+      ]
+    },
+    {
+      "id": "ctl:sifhep7nms",
+      "identity": [
+        "control",
+        "authn",
+        "app/api/webhooks/stripe/route.ts",
+        "signature:stripe:webhooks.constructEvent"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "signature:stripe:webhooks.constructEvent",
+      "scope": "handler",
+      "applies_to": [
+        "ep:o6znfc7fu6"
+      ],
+      "evidence": [
+        {
+          "path": "app/api/webhooks/stripe/route.ts",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2fa7497aaebc1357db95337c070b78b3fc513e1f58063ce65e28adf03ea1cf20"
         }
       ]
     }
@@ -4303,7 +4394,6 @@
         "credential"
       ],
       "held_by": [
-        "store:3d4zj2scq6",
         "store:l5phlxvgob",
         "store:rdgumuwf74"
       ],
@@ -4415,7 +4505,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.9,
-      "rationale": "9 entry points are reachable from outside, 5 of them without a detected authentication control",
+      "rationale": "9 entry points are reachable from outside, 4 of them without a detected authentication control",
       "name": "Anonymous HTTP caller",
       "access": "anonymous",
       "entry": [
@@ -4456,6 +4546,7 @@
         "proc:5i3qpun7gd",
         "proc:6dgk2vxuuu",
         "proc:7wp6odldmt",
+        "proc:c5ip4vc54x",
         "proc:cqmyehno7x",
         "proc:g6w5gfjocy",
         "proc:go53bfkhum",
@@ -4507,7 +4598,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.9,
-      "rationale": "4 entry points require authentication; a holder of valid credentials is a distinct agent",
+      "rationale": "5 entry points require authentication; a holder of valid credentials is a distinct agent",
       "name": "Authenticated HTTP caller",
       "access": "authenticated",
       "entry": [
@@ -4535,6 +4626,12 @@
   "gaps": [
     {
       "kind": "unresolved",
+      "path": "prisma/schema.prisma",
+      "line": 35,
+      "detail": "Prisma model sessions is defined but no code accesses it; not shown as a store"
+    },
+    {
+      "kind": "unresolved",
       "path": "app/api/og/route.tsx",
       "line": 7,
       "detail": "the target of an outbound call is built from a variable; the host is not resolvable statically"
@@ -4542,12 +4639,6 @@
     {
       "kind": "no_boundary_info",
       "detail": "no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary"
-    },
-    {
-      "kind": "unresolved",
-      "path": "prisma/schema.prisma",
-      "line": 35,
-      "detail": "MySQL: sessions is declared but no code access to it was detected (unsupported language, dynamic client, or a missing recognizer)"
     },
     {
       "kind": "unknown_attribute",
@@ -4607,12 +4698,6 @@
       "path": "lib/auth.ts",
       "line": 48,
       "detail": "Question: what is the authentication of the link to Postmark API?"
-    },
-    {
-      "kind": "unknown_attribute",
-      "path": "prisma/schema.prisma",
-      "line": 35,
-      "detail": "Question: is MySQL: sessions encrypted at rest? It holds credential."
     },
     {
       "kind": "unknown_attribute",

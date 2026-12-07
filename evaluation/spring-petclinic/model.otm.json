@@ -139,6 +139,30 @@
       }
     },
     {
+      "id": "proc:7x5is5wjoj",
+      "name": "GET /actuator/metrics handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:35jayiqpgl"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:7x5is5wjoj-code",
+          "file": "pom.xml",
+          "line": 43
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java"
+      }
+    },
+    {
       "id": "proc:abclvja7es",
       "name": "GET /owners/new handler",
       "type": "process",
@@ -269,6 +293,30 @@
       }
     },
     {
+      "id": "proc:h7ljd6m2ba",
+      "name": "GET /actuator/info handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:35jayiqpgl"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:h7ljd6m2ba-code",
+          "file": "pom.xml",
+          "line": 43
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java"
+      }
+    },
+    {
       "id": "proc:hhbphwblmz",
       "name": "POST /owners/new handler",
       "type": "process",
@@ -342,6 +390,30 @@
       ],
       "attributes": {
         "module": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java"
+      }
+    },
+    {
+      "id": "proc:izhymxpels",
+      "name": "GET /actuator/health handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:35jayiqpgl"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:izhymxpels-code",
+          "file": "pom.xml",
+          "line": 43
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java"
       }
     },
     {
@@ -777,6 +849,30 @@
       }
     },
     {
+      "id": "proc:tyqlmtv3p2",
+      "name": "GET /actuator handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:35jayiqpgl"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:tyqlmtv3p2-code",
+          "file": "pom.xml",
+          "line": 43
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java"
+      }
+    },
+    {
       "id": "proc:x2wt4ta5i7",
       "name": "spring-petclinic",
       "type": "service",
@@ -1155,6 +1251,25 @@
       }
     },
     {
+      "id": "flow:3dqfn2smmy",
+      "name": "GET /actuator/metrics",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:7x5is5wjoj",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "pom.xml:43"
+      }
+    },
+    {
       "id": "flow:3mhh4foyof",
       "name": "POST /owners/{ownerId}/pets/{petId}/visits/new",
       "source": "ext:sga4qktkap",
@@ -1483,6 +1598,25 @@
       }
     },
     {
+      "id": "flow:7wkdabi2bg",
+      "name": "GET /actuator/info",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:h7ljd6m2ba",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "pom.xml:43"
+      }
+    },
+    {
       "id": "flow:aq7hzbnf7p",
       "name": "GET /",
       "source": "ext:sga4qktkap",
@@ -1578,6 +1712,25 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:66"
+      }
+    },
+    {
+      "id": "flow:dbi4q6dkjk",
+      "name": "GET /actuator",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:tyqlmtv3p2",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "pom.xml:43"
       }
     },
     {
@@ -2236,6 +2389,25 @@
         "encryption": "none",
         "controls": "",
         "evidence": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:141"
+      }
+    },
+    {
+      "id": "flow:rpz5zqrxwl",
+      "name": "GET /actuator/health",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:izhymxpels",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "pom.xml:43"
       }
     },
     {

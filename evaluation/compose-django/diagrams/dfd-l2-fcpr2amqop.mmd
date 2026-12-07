@@ -1,0 +1,21 @@
+%% L2 - example
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_u5rsisolmh["container: web"]
+    proc_2vgj3zktep(["ANY /admin handler"])
+    proc_cak7mbh3hz(["ANY /admin/login handler"])
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_2vgj3zktep
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_cak7mbh3hz
+  style bnd_u5rsisolmh stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

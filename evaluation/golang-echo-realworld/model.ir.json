@@ -3808,7 +3808,8 @@
           "detector": "go@0.5",
           "content_hash": "sha256:01e76026ae742f44d47f0c41746bc986ceb88c2582bd6fdbfa377ce7a56f2dc1"
         }
-      ]
+      ],
+      "infrastructure": true
     },
     {
       "id": "ep:iehjp4muvi",
@@ -4411,35 +4412,6 @@
   ],
   "weaknesses": [
     {
-      "id": "wk:2ucz6y7ll5",
-      "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:fiffceeso6"
-      ],
-      "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on GET /swagger/*",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
-      ],
-      "applies_to": [
-        "ep:fiffceeso6"
-      ],
-      "evidence": [
-        {
-          "path": "main.go",
-          "start_line": 32,
-          "end_line": 32,
-          "detector": "go@0.5",
-          "content_hash": "sha256:01e76026ae742f44d47f0c41746bc986ceb88c2582bd6fdbfa377ce7a56f2dc1"
-        }
-      ]
-    },
-    {
       "id": "wk:3spemiqrx5",
       "identity": [
         "weakness",
@@ -4962,7 +4934,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.9,
-      "rationale": "20 entry points are reachable from outside, 8 of them without a detected authentication control",
+      "rationale": "19 entry points are reachable from outside, 7 of them without a detected authentication control",
       "name": "Anonymous HTTP caller",
       "access": "anonymous",
       "entry": [

@@ -4,7 +4,6 @@ flowchart LR
   subgraph bnd_ycbot7mf4h["container: app"]
     proc_67y3zi3u46(["store (+2)"])
     proc_icwfecyxn6(["handler (+19)"])
-    proc_qfrmhnntgt(["app (+1)"])
   end
   ext_sga4qktkap["HTTP client"]
   store_2puquqk3wg[("SQLite: Article")]
@@ -23,7 +22,6 @@ flowchart LR
   controls_key["Blocking controls: C2 jwtMiddleware (authn, 5 entry points), C3 middleware.JWTWithConfig (authn, 7 entry points), C4 middleware.JWTWithConfig (authn, 4 entry points)"]
   style controls_key fill:none,stroke-dasharray: 3 3
   ext_sga4qktkap -->|"⟨C2 authn⟩ ⟨C3 authn⟩ ⟨C4 authn⟩ ⟨TLS? auth:none⟩ http"| proc_icwfecyxn6
-  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_qfrmhnntgt
   proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql"| store_2puquqk3wg
   proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql"| store_g3bojxzjvx
   proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql"| store_mzxhhwb6gk
@@ -42,8 +40,7 @@ flowchart LR
   agent_T2 -.->|"missing control: A1,A2"| ext_sga4qktkap
   agent_T3 -.->|"missing control: A1,A2"| proc_67y3zi3u46
   agent_T3 -.->|"missing control: A1,A2"| proc_icwfecyxn6
-  agent_T3 -.->|"missing control: A1,A2"| proc_qfrmhnntgt
-  linkStyle 16,17,18,19,20 stroke-width:4px
+  linkStyle 15,16,17,18 stroke-width:4px
   style bnd_ycbot7mf4h stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]

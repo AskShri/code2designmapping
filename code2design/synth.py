@@ -14,7 +14,7 @@ from .index import JS_LANGS
 
 DET = f"synth@{__version__}"
 WRAPPER_DIRS = {"src", "lib", "app", "server", "backend", "api", "source", "main", "java", "cmd", "internal", "pkg"}
-INFRA_PATH_RX = re.compile(r"(^|/)(_?health[a-z_-]*|_?ready[a-z]*|_?live[a-z]*|metrics|ping|status|version|favicon\.ico|robots\.txt|docs|api-docs|swagger[\w./-]*|openapi[\w./-]*|actuator(/.*)?)/?$", re.I)
+INFRA_PATH_RX = re.compile(r"(^|/)(_?health[a-z_-]*|_?ready[a-z]*|_?live[a-z]*|metrics|ping|status|version|favicon\.ico|robots\.txt|docs|api-docs|swagger[\w./*:-]*|openapi[\w./*:-]*|actuator(/.*)?)/?$", re.I)
 USAGE_SKIP = ("client_init", "service_definition", "model_definition", "sdk_import")
 MAX_EVIDENCE = 6
 DATA_ASSET_NAMES = {"pii": "Personal data (PII)", "financial": "Financial data", "health": "Health data", "credential": "User credentials"}
@@ -344,7 +344,9 @@ class Synth:
             svc_key = self.service_key(f)
             route_ctls = [facts.get(c) for c in ep.get("route_controls", [])]
             key = self._handler_key(ep)
-            infra = ep["method"] == "OPTIONS" or bool(proto == "http" and INFRA_PATH_RX.search(full)) or (proto == "grpc" and ("health" in full.lower() or "reflection" in full.lower()))
+            infra = bool(ep.get("infrastructure")) or ep["method"] == "OPTIONS" or bool(proto == "http" and INFRA_PATH_RX.search(full)) or (proto == "grpc" and ("health" in full.lower() or "reflection" in full.lower()))
+            if ep.get("provided_by"):
+                key = None       # the handler is library code the application only enabled
             if infra and proto == "grpc" and ep.get("handler_scope") in ("file", "package"):
                 key = None       # a library health/reflection service registered next to the business service is not its code
             sf_ = idx.files.get(f)
@@ -616,6 +618,11 @@ class Synth:
         usage = [f for f in sorted(facts.by_kind("store_access"), key=lambda f: f["id"])]
         for fct in usage:
             if fct["operation"] == "model_definition":
+                if fct["file"].endswith(".prisma") and not any(u["operation"] != "model_definition" and u.get("logical_name") == fct.get("logical_name") for u in usage):
+                    # a Prisma model no code reads or writes is a schema entry, not a store the system uses
+                    self.gaps.append(OrderedDict(kind="unresolved", path=fct["file"], line=fct["evidence"][0]["start_line"],
+                                                 detail=f"Prisma model {fct.get('logical_name')} is defined but no code accesses it; not shown as a store"))
+                    continue
                 self.store_for(fct["technology"], fct.get("logical_name"), fct["evidence"][0])
         for fct in usage:
             op = fct["operation"]

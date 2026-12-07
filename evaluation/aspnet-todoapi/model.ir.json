@@ -6,6 +6,7 @@
     "generated_from": "aspnet-todoapi",
     "detectors": [
       "csharp@0.5",
+      "provided",
       "synth@0.7.0"
     ],
     "scope": {
@@ -28,7 +29,8 @@
       "Todo.Web/Server/AuthClient.cs": "sha256:54cac834ddb4f9442bd87f582f9789aec2ba497c4e9fc157f58b3e2fa84387df",
       "Todo.Web/Server/Authentication/TokenNames.cs": "sha256:af4ce560dc7a2f5208c1a2602e14f309f4ce311434c1afefc827a7d4723d452a",
       "Todo.Web/Server/Program.cs": "sha256:73cdd4cb95cf58bc7f787f4de5cd5b05827e39428db8b5a95cc9877e118eae32",
-      "Todo.Web/Server/TodoApi.cs": "sha256:7c617c5a256576d8db648ec98f6f41dc685cb1ec5544b4f63555484605a85526"
+      "Todo.Web/Server/TodoApi.cs": "sha256:7c617c5a256576d8db648ec98f6f41dc685cb1ec5544b4f63555484605a85526",
+      "TodoApp.ServiceDefaults/Extensions.cs": "sha256:574fac292c8fc51b7242eff223dd928a4dcfc61426ae025141acb429ba6320f7"
     },
     "path_prefix": "",
     "repository_url": "https://github.com/davidfowl/todoapi"
@@ -80,6 +82,31 @@
         }
       ],
       "parent": "proc:ozyc2a2fys"
+    },
+    {
+      "id": "proc:5qyrf6itwx",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "TodoApp.ServiceDefaults/Extensions.cs",
+        "GET /alive"
+      ],
+      "origin": "observed",
+      "name": "GET /alive handler",
+      "level": 2,
+      "module": "TodoApp.ServiceDefaults/Extensions.cs",
+      "evidence": [
+        {
+          "path": "TodoApp.ServiceDefaults/Extensions.cs",
+          "start_line": 111,
+          "end_line": 111,
+          "detector": "provided",
+          "content_hash": "sha256:1bee7c4c5d45c6169935c3c86c5a0c43b24df330dac9133c3714fabd11a65084"
+        }
+      ],
+      "parent": "proc:evx6rooel6"
     },
     {
       "id": "proc:5zatnknbqb",
@@ -226,6 +253,31 @@
       "parent": "proc:x2wt4ta5i7"
     },
     {
+      "id": "proc:f2nhkhqusb",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "TodoApp.ServiceDefaults/Extensions.cs",
+        "GET /health"
+      ],
+      "origin": "observed",
+      "name": "GET /health handler",
+      "level": 2,
+      "module": "TodoApp.ServiceDefaults/Extensions.cs",
+      "evidence": [
+        {
+          "path": "TodoApp.ServiceDefaults/Extensions.cs",
+          "start_line": 108,
+          "end_line": 108,
+          "detector": "provided",
+          "content_hash": "sha256:c28e4ffcdde8488f49dbea33b2617863a77e77320bf1335e77a92f8489175363"
+        }
+      ],
+      "parent": "proc:evx6rooel6"
+    },
+    {
       "id": "proc:hxk56vsy6v",
       "identity": [
         "process",
@@ -251,6 +303,31 @@
       "parent": "proc:j66wcc7vu7"
     },
     {
+      "id": "proc:hyqjyu54rg",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "Todo.Api/Program.cs",
+        "GET /scalar"
+      ],
+      "origin": "observed",
+      "name": "GET /scalar handler",
+      "level": 2,
+      "module": "Todo.Api/Program.cs",
+      "evidence": [
+        {
+          "path": "Todo.Api/Program.cs",
+          "start_line": 51,
+          "end_line": 51,
+          "detector": "provided",
+          "content_hash": "sha256:c0818ba1ba41e37ba5c22a0b88949f2657830b4321c5a11ccbbdef7fcad00b98"
+        }
+      ],
+      "parent": "proc:ozyc2a2fys"
+    },
+    {
       "id": "proc:j66wcc7vu7",
       "identity": [
         "process",
@@ -271,6 +348,56 @@
         }
       ],
       "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:lpk6m2522e",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "Todo.Api/Program.cs",
+        "GET /openapi/v1.json"
+      ],
+      "origin": "observed",
+      "name": "GET /openapi/v1.json handler",
+      "level": 2,
+      "module": "Todo.Api/Program.cs",
+      "evidence": [
+        {
+          "path": "Todo.Api/Program.cs",
+          "start_line": 58,
+          "end_line": 58,
+          "detector": "provided",
+          "content_hash": "sha256:4e0b67507ff398faaf34c241840515e78a4681493742a5413128d28cd2b57e1b"
+        }
+      ],
+      "parent": "proc:ozyc2a2fys"
+    },
+    {
+      "id": "proc:lxm7ukwzg6",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "Todo.Api/Program.cs",
+        "GET /scalar/{documentName}"
+      ],
+      "origin": "observed",
+      "name": "GET /scalar/{documentName} handler",
+      "level": 2,
+      "module": "Todo.Api/Program.cs",
+      "evidence": [
+        {
+          "path": "Todo.Api/Program.cs",
+          "start_line": 51,
+          "end_line": 51,
+          "detector": "provided",
+          "content_hash": "sha256:c0818ba1ba41e37ba5c22a0b88949f2657830b4321c5a11ccbbdef7fcad00b98"
+        }
+      ],
+      "parent": "proc:ozyc2a2fys"
     },
     {
       "id": "proc:od37ozgdde",
@@ -678,18 +805,18 @@
           "content_hash": "sha256:ad253b1e775705c20653928ea6a27504510d23cdea951a0039e72fb0595ae6e0"
         },
         {
+          "path": "Todo.Api/Program.cs",
+          "start_line": 51,
+          "end_line": 51,
+          "detector": "provided",
+          "content_hash": "sha256:c0818ba1ba41e37ba5c22a0b88949f2657830b4321c5a11ccbbdef7fcad00b98"
+        },
+        {
           "path": "Todo.Web/Server/AuthApi.cs",
           "start_line": 14,
           "end_line": 25,
           "detector": "csharp@0.5",
           "content_hash": "sha256:ce363d4b541586b0d64296ca8f879d64842b56e7d2dccceb33385943fc36c710"
-        },
-        {
-          "path": "Todo.Api/Users/UsersApi.cs",
-          "start_line": 24,
-          "end_line": 54,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:fb78c686d00ef7de11a402d9fa083dc9cf838cdf87898d4e957dc6d9daa8330a"
         }
       ]
     },
@@ -938,14 +1065,19 @@
       "contains": [
         "proc:2mth2wfntv",
         "proc:5h5be366cu",
+        "proc:5qyrf6itwx",
         "proc:5zatnknbqb",
         "proc:73gbgvbfgj",
         "proc:agdsyezt2j",
         "proc:cwpnnhba7n",
         "proc:e5h2ltawmv",
         "proc:evx6rooel6",
+        "proc:f2nhkhqusb",
         "proc:hxk56vsy6v",
+        "proc:hyqjyu54rg",
         "proc:j66wcc7vu7",
+        "proc:lpk6m2522e",
+        "proc:lxm7ukwzg6",
         "proc:od37ozgdde",
         "proc:ozyc2a2fys",
         "proc:p6p34p6tox",
@@ -1133,6 +1265,36 @@
       }
     },
     {
+      "id": "flow:55lzb2rlbo",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:hyqjyu54rg",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:hyqjyu54rg",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "tls",
+      "purpose": "GET /scalar",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "Todo.Api/Program.cs",
+          "start_line": 51,
+          "end_line": 51,
+          "detector": "provided",
+          "content_hash": "sha256:c0818ba1ba41e37ba5c22a0b88949f2657830b4321c5a11ccbbdef7fcad00b98"
+        }
+      ]
+    },
+    {
       "id": "flow:5agpencjeq",
       "identity": [
         "flow",
@@ -1159,6 +1321,36 @@
           "end_line": 97,
           "detector": "csharp@0.5",
           "content_hash": "sha256:e5d2355ac5691b35c64f308498341ce11d3e1ce642194a2d40134b9a3ed797b7"
+        }
+      ]
+    },
+    {
+      "id": "flow:63wil5qu5v",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:f2nhkhqusb",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:f2nhkhqusb",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "tls",
+      "purpose": "GET /health",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "TodoApp.ServiceDefaults/Extensions.cs",
+          "start_line": 108,
+          "end_line": 108,
+          "detector": "provided",
+          "content_hash": "sha256:c28e4ffcdde8488f49dbea33b2617863a77e77320bf1335e77a92f8489175363"
         }
       ]
     },
@@ -1413,6 +1605,36 @@
           "end_line": 54,
           "detector": "csharp@0.5",
           "content_hash": "sha256:fb78c686d00ef7de11a402d9fa083dc9cf838cdf87898d4e957dc6d9daa8330a"
+        }
+      ]
+    },
+    {
+      "id": "flow:byk2hadiyz",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:lpk6m2522e",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:lpk6m2522e",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "tls",
+      "purpose": "GET /openapi/v1.json",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "Todo.Api/Program.cs",
+          "start_line": 58,
+          "end_line": 58,
+          "detector": "provided",
+          "content_hash": "sha256:4e0b67507ff398faaf34c241840515e78a4681493742a5413128d28cd2b57e1b"
         }
       ]
     },
@@ -1708,6 +1930,36 @@
           "end_line": 31,
           "detector": "csharp@0.5",
           "content_hash": "sha256:29a115e75b22a9a212464298c4d301ed5749b5cf822dbd24b97f84b15fa94f80"
+        }
+      ]
+    },
+    {
+      "id": "flow:nbjxhopq7v",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:5qyrf6itwx",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:5qyrf6itwx",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "tls",
+      "purpose": "GET /alive",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "TodoApp.ServiceDefaults/Extensions.cs",
+          "start_line": 111,
+          "end_line": 111,
+          "detector": "provided",
+          "content_hash": "sha256:1bee7c4c5d45c6169935c3c86c5a0c43b24df330dac9133c3714fabd11a65084"
         }
       ]
     },
@@ -2008,6 +2260,36 @@
       ]
     },
     {
+      "id": "flow:xvnvunkgu4",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:lxm7ukwzg6",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:lxm7ukwzg6",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "tls",
+      "purpose": "GET /scalar/{documentName}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "Todo.Api/Program.cs",
+          "start_line": 51,
+          "end_line": 51,
+          "detector": "provided",
+          "content_hash": "sha256:c0818ba1ba41e37ba5c22a0b88949f2657830b4321c5a11ccbbdef7fcad00b98"
+        }
+      ]
+    },
+    {
       "id": "flow:yifeepwoqw",
       "identity": [
         "flow",
@@ -2103,6 +2385,37 @@
           "content_hash": "sha256:ad253b1e775705c20653928ea6a27504510d23cdea951a0039e72fb0595ae6e0"
         }
       ]
+    },
+    {
+      "id": "ep:3ckbj5nopz",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/scalar/{documentName}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:lxm7ukwzg6",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/scalar/{documentName}",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:lxm7ukwzg6"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "Todo.Api/Program.cs",
+          "start_line": 51,
+          "end_line": 51,
+          "detector": "provided",
+          "content_hash": "sha256:c0818ba1ba41e37ba5c22a0b88949f2657830b4321c5a11ccbbdef7fcad00b98"
+        }
+      ],
+      "infrastructure": true
     },
     {
       "id": "ep:3tvhl5jtxp",
@@ -2610,6 +2923,37 @@
       ]
     },
     {
+      "id": "ep:kmgripicrn",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/health",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:f2nhkhqusb",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/health",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:f2nhkhqusb"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "TodoApp.ServiceDefaults/Extensions.cs",
+          "start_line": 108,
+          "end_line": 108,
+          "detector": "provided",
+          "content_hash": "sha256:c28e4ffcdde8488f49dbea33b2617863a77e77320bf1335e77a92f8489175363"
+        }
+      ],
+      "infrastructure": true
+    },
+    {
       "id": "ep:ldgqapfyyv",
       "identity": [
         "entry_point",
@@ -2677,6 +3021,68 @@
       ]
     },
     {
+      "id": "ep:n3raoauwxc",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/alive",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:5qyrf6itwx",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/alive",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:5qyrf6itwx"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "TodoApp.ServiceDefaults/Extensions.cs",
+          "start_line": 111,
+          "end_line": 111,
+          "detector": "provided",
+          "content_hash": "sha256:1bee7c4c5d45c6169935c3c86c5a0c43b24df330dac9133c3714fabd11a65084"
+        }
+      ],
+      "infrastructure": true
+    },
+    {
+      "id": "ep:nhq4zoqyrj",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/openapi/v1.json",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:lpk6m2522e",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/openapi/v1.json",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:lpk6m2522e"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "Todo.Api/Program.cs",
+          "start_line": 58,
+          "end_line": 58,
+          "detector": "provided",
+          "content_hash": "sha256:4e0b67507ff398faaf34c241840515e78a4681493742a5413128d28cd2b57e1b"
+        }
+      ],
+      "infrastructure": true
+    },
+    {
       "id": "ep:r7mchiaeub",
       "identity": [
         "entry_point",
@@ -2740,6 +3146,37 @@
           "content_hash": "sha256:2f5a6bab0e5cf5dd7a317a735d711f95869e9945c88223b282db88c6f2bd8a5b"
         }
       ]
+    },
+    {
+      "id": "ep:tdhcrmbl6i",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/scalar",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:hyqjyu54rg",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/scalar",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:hyqjyu54rg"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "Todo.Api/Program.cs",
+          "start_line": 51,
+          "end_line": 51,
+          "detector": "provided",
+          "content_hash": "sha256:c0818ba1ba41e37ba5c22a0b88949f2657830b4321c5a11ccbbdef7fcad00b98"
+        }
+      ],
+      "infrastructure": true
     },
     {
       "id": "ep:xsmhjxgwyv",
@@ -3782,11 +4219,16 @@
       "location": "bnd:rfirrtwvda",
       "entry": [
         "proc:5h5be366cu",
+        "proc:5qyrf6itwx",
         "proc:5zatnknbqb",
         "proc:73gbgvbfgj",
         "proc:agdsyezt2j",
         "proc:cwpnnhba7n",
+        "proc:f2nhkhqusb",
         "proc:hxk56vsy6v",
+        "proc:hyqjyu54rg",
+        "proc:lpk6m2522e",
+        "proc:lxm7ukwzg6",
         "proc:od37ozgdde",
         "proc:p6p34p6tox",
         "proc:pap5nkd7wi",

@@ -186,6 +186,16 @@
       ],
       "threats": [
         {
+          "threat": "stride:proc:arqpozp6hp:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:7hf273ldlr",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
           "threat": "stride:proc:arqpozp6hp:T",
           "state": "exposed",
           "mitigations": [
@@ -926,6 +936,16 @@
       ],
       "threats": [
         {
+          "threat": "stride:proc:ydiyz5vg75:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:ywu4aurcw2",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
           "threat": "stride:proc:ydiyz5vg75:T",
           "state": "exposed",
           "mitigations": [
@@ -1092,6 +1112,16 @@
       ],
       "threats": [
         {
+          "threat": "stride:flow:3222eeonnb:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:ywu4aurcw2",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
           "threat": "stride:flow:3222eeonnb:T",
           "state": "exposed",
           "mitigations": [
@@ -1103,9 +1133,9 @@
         }
       ],
       "attributes": {
-        "authentication": "none",
+        "authentication": "credentials",
         "encryption": "unknown",
-        "controls": "stripe:webhooks.constructEvent",
+        "controls": "stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent",
         "evidence": "server/node/server.js:89"
       }
     },
@@ -1122,6 +1152,16 @@
       ],
       "threats": [
         {
+          "threat": "stride:flow:43272wdq34:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:7hf273ldlr",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
           "threat": "stride:flow:43272wdq34:T",
           "state": "exposed",
           "mitigations": [
@@ -1133,9 +1173,9 @@
         }
       ],
       "attributes": {
-        "authentication": "none",
+        "authentication": "credentials",
         "encryption": "unknown",
-        "controls": "stripe:webhooks.constructEvent",
+        "controls": "stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent",
         "evidence": "server/nextjs/app/api/webhook/route.ts:5"
       }
     },
@@ -2331,11 +2371,53 @@
       }
     },
     {
+      "id": "stride:proc:arqpozp6hp:S",
+      "name": "Spoofing of POST /api/webhook handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
       "id": "stride:proc:arqpozp6hp:T",
       "name": "Tampering of POST /api/webhook handler",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:ydiyz5vg75:S",
+      "name": "Spoofing of POST /webhook handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
       ],
       "risk": {
         "likelihood": null,
@@ -2373,11 +2455,53 @@
       }
     },
     {
+      "id": "stride:flow:3222eeonnb:S",
+      "name": "Spoofing of POST /webhook",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
       "id": "stride:flow:3222eeonnb:T",
       "name": "Tampering of POST /webhook",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:43272wdq34:S",
+      "name": "Spoofing of POST /api/webhook",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
       ],
       "risk": {
         "likelihood": null,
@@ -2417,6 +2541,16 @@
   ],
   "mitigations": [
     {
+      "id": "ctl:7hf273ldlr",
+      "name": "signature:stripe:webhooks.constructEvent",
+      "description": "authn control, scope handler",
+      "riskReduction": 60,
+      "attributes": {
+        "kind": "authn",
+        "evidence": "server/nextjs/app/api/webhook/route.ts:13"
+      }
+    },
+    {
       "id": "ctl:fi7ojrftd2",
       "name": "stripe:webhooks.constructEvent",
       "description": "signing control, scope handler",
@@ -2434,6 +2568,16 @@
       "attributes": {
         "kind": "signing",
         "evidence": "server/nextjs/app/api/webhook/route.ts:13"
+      }
+    },
+    {
+      "id": "ctl:ywu4aurcw2",
+      "name": "signature:stripe:webhooks.constructEvent",
+      "description": "authn control, scope handler",
+      "riskReduction": 60,
+      "attributes": {
+        "kind": "authn",
+        "evidence": "server/node/server.js:99"
       }
     }
   ]

@@ -73,21 +73,15 @@
   },
   {
     "severity": "warning",
-    "rule": "isolated-node",
-    "id": "store:3d4zj2scq6",
-    "message": "store MySQL: sessions has no flows"
+    "rule": "unauthenticated-crossing",
+    "id": "flow:4p5zd56ak5",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /robots.txt handler"
   },
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
     "id": "flow:bq7dvuls73",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api/og handler"
-  },
-  {
-    "severity": "warning",
-    "rule": "unauthenticated-crossing",
-    "id": "flow:sytygaxl5y",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /api/webhooks/stripe handler"
   },
   {
     "severity": "warning",
@@ -118,6 +112,12 @@
     "rule": "black-hole-or-miracle",
     "id": "proc:5i3qpun7gd",
     "message": "process GET /api/og handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:c5ip4vc54x",
+    "message": "process GET /robots.txt handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",

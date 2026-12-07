@@ -209,7 +209,7 @@ def test_synthesis_4_url_variable_resolves_in_its_own_scope():
 def test_synthesis_13_stripe_webhook_verification_is_a_signing_control():
     r = routes("stripe_webhook")
     assert not [c for c in facts("stripe_webhook", "outbound_call") if c["operation"].endswith("constructEvent")]
-    assert r["POST /webhook"][1] == ["signing"]
+    assert r["POST /webhook"][1] == ["signing", "authn"]     # a verification that throws on a bad signature authenticates the sender
     sig = [c for c in facts("stripe_webhook", "control") if c["control_kind"] == "signing"]
     assert sig and sig[0]["evidence"][0]["start_line"] == 9
     assert r["POST /charge"][2] == ["Stripe API"]

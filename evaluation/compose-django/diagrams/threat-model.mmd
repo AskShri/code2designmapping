@@ -1,9 +1,31 @@
 %% Threat model - compose-django
 flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_u5rsisolmh["container: web"]
+    proc_fcpr2amqop(["example · A1 Secret"])
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
   agent_T1>"T1 Insider with access to container: web - authorized internal"]
   style agent_T1 stroke-dasharray: 5 5
+  agent_T2>"T2 Anonymous HTTP caller - unauthorized external"]
+  style agent_T2 stroke-dasharray: 5 5
+  agent_T3>"T3 Authenticated HTTP caller - authorized external"]
+  style agent_T3 stroke-dasharray: 5 5
+  controls_key["Blocking controls: C1 django admin staff session (authn, 1 entry points)"]
+  style controls_key fill:none,stroke-dasharray: 3 3
+  ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨TLS? auth:none⟩ http"| proc_fcpr2amqop
+  agent_T1 -.->|"starts here"| proc_fcpr2amqop
+  agent_T2 -.->|"starts here"| ext_sga4qktkap
+  agent_T3 -.->|"starts here"| ext_sga4qktkap
+  style bnd_u5rsisolmh stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
     lg_a>"Threat agent group (dashed: inferred)"]
     lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]
     lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]

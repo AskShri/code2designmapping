@@ -267,6 +267,41 @@
       }
     },
     {
+      "id": "proc:7tro243dz3",
+      "name": "GET /schema.json handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:e5efcdrk42"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:7tro243dz3-code",
+          "file": "build.gradle",
+          "line": 39
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:7tro243dz3:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:qrdqh6uv5g",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/main/java/io/spring/RealWorldApplication.java"
+      }
+    },
+    {
       "id": "proc:7wicuyeolj",
       "name": "GET /articles/{slug}/comments handler",
       "type": "process",
@@ -374,6 +409,30 @@
       ],
       "attributes": {
         "module": "src/main/java/io/spring/api/CommentsApi.java"
+      }
+    },
+    {
+      "id": "proc:b7k4woq3qf",
+      "name": "GET /graphiql handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:e5efcdrk42"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:b7k4woq3qf-code",
+          "file": "build.gradle",
+          "line": 39
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/main/java/io/spring/RealWorldApplication.java"
       }
     },
     {
@@ -2053,6 +2112,36 @@
       }
     },
     {
+      "id": "flow:gpkjmjf7ah",
+      "name": "GET /schema.json",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:7tro243dz3",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:gpkjmjf7ah:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:qrdqh6uv5g",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "unknown",
+        "controls": "Spring Security authenticated(/**)",
+        "evidence": "build.gradle:39"
+      }
+    },
+    {
       "id": "flow:hsmxoer2ql",
       "name": "DELETE /articles/{slug}",
       "source": "ext:sga4qktkap",
@@ -2433,6 +2522,25 @@
         "encryption": "none",
         "controls": "",
         "evidence": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java:48"
+      }
+    },
+    {
+      "id": "flow:oqz3gg7jsh",
+      "name": "GET /graphiql",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:b7k4woq3qf",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "build.gradle:39"
       }
     },
     {
@@ -3399,6 +3507,27 @@
       }
     },
     {
+      "id": "stride:proc:7tro243dz3:S",
+      "name": "Spoofing of GET /schema.json handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
       "id": "stride:proc:amjvabnoa4:S",
       "name": "Spoofing of POST /articles handler",
       "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
@@ -3926,6 +4055,27 @@
     {
       "id": "stride:flow:gdxqjs3xae:S",
       "name": "Spoofing of POST /articles/{slug}/favorite",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:gpkjmjf7ah:S",
+      "name": "Spoofing of GET /schema.json",
       "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
       "categories": [
         "Spoofing"

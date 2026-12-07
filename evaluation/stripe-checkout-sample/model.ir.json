@@ -1010,7 +1010,7 @@
       "target": "proc:ydiyz5vg75",
       "protocol": "http",
       "direction": "request_response",
-      "authentication": "none",
+      "authentication": "credentials",
       "encryption": "unknown",
       "purpose": "POST /webhook",
       "payload": {
@@ -1024,7 +1024,8 @@
         "bnd:rfirrtwvda"
       ],
       "controls": [
-        "ctl:fi7ojrftd2"
+        "ctl:fi7ojrftd2",
+        "ctl:ywu4aurcw2"
       ],
       "evidence": [
         {
@@ -1049,14 +1050,15 @@
       "target": "proc:arqpozp6hp",
       "protocol": "http",
       "direction": "request_response",
-      "authentication": "none",
+      "authentication": "credentials",
       "encryption": "unknown",
       "purpose": "POST /api/webhook",
       "crosses_boundary": [
         "bnd:rfirrtwvda"
       ],
       "controls": [
-        "ctl:kqdayefmbj"
+        "ctl:kqdayefmbj",
+        "ctl:7hf273ldlr"
       ],
       "evidence": [
         {
@@ -2045,7 +2047,8 @@
       "path": "/webhook",
       "exposure": "unknown",
       "controls": [
-        "ctl:fi7ojrftd2"
+        "ctl:fi7ojrftd2",
+        "ctl:ywu4aurcw2"
       ],
       "call_chain": [
         "proc:ydiyz5vg75"
@@ -2299,7 +2302,8 @@
       "path": "/api/webhook",
       "exposure": "unknown",
       "controls": [
-        "ctl:kqdayefmbj"
+        "ctl:kqdayefmbj",
+        "ctl:7hf273ldlr"
       ],
       "call_chain": [
         "proc:arqpozp6hp"
@@ -2759,6 +2763,31 @@
   ],
   "controls": [
     {
+      "id": "ctl:7hf273ldlr",
+      "identity": [
+        "control",
+        "authn",
+        "server/nextjs/app/api/webhook/route.ts",
+        "signature:stripe:webhooks.constructEvent"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "signature:stripe:webhooks.constructEvent",
+      "scope": "handler",
+      "applies_to": [
+        "ep:jfjo6exjii"
+      ],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/webhook/route.ts",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2fa7497aaebc1357db95337c070b78b3fc513e1f58063ce65e28adf03ea1cf20"
+        }
+      ]
+    },
+    {
       "id": "ctl:fi7ojrftd2",
       "identity": [
         "control",
@@ -2803,6 +2832,31 @@
           "path": "server/nextjs/app/api/webhook/route.ts",
           "start_line": 13,
           "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2fa7497aaebc1357db95337c070b78b3fc513e1f58063ce65e28adf03ea1cf20"
+        }
+      ]
+    },
+    {
+      "id": "ctl:ywu4aurcw2",
+      "identity": [
+        "control",
+        "authn",
+        "server/node/server.js",
+        "signature:stripe:webhooks.constructEvent"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "signature:stripe:webhooks.constructEvent",
+      "scope": "handler",
+      "applies_to": [
+        "ep:3mhj5ecpus"
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 99,
+          "end_line": 99,
           "detector": "js@0.5",
           "content_hash": "sha256:2fa7497aaebc1357db95337c070b78b3fc513e1f58063ce65e28adf03ea1cf20"
         }
@@ -3780,7 +3834,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.9,
-      "rationale": "23 entry points are reachable from outside, 23 of them without a detected authentication control",
+      "rationale": "23 entry points are reachable from outside, 21 of them without a detected authentication control",
       "name": "Anonymous HTTP caller",
       "access": "anonymous",
       "entry": [
@@ -3865,6 +3919,39 @@
         }
       ],
       "canonical_class": "authorized_internal"
+    },
+    {
+      "id": "agent:ro6hlangl4",
+      "identity": [
+        "agent",
+        "authenticated",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "2 entry points require authentication; a holder of valid credentials is a distinct agent",
+      "name": "Authenticated HTTP caller",
+      "access": "authenticated",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [
+        "authn"
+      ],
+      "goals": [
+        "access other users' data",
+        "use functions beyond their role"
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 89,
+          "end_line": 123,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f5ec60bac369dd2e41907c55befeb52073cb3e4a78b83fa4d9973c610134d519"
+        }
+      ],
+      "canonical_class": "authorized_external"
     }
   ],
   "gaps": [

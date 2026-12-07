@@ -7,6 +7,7 @@
     "detectors": [
       "config@0.5",
       "csharp@0.5",
+      "provided",
       "synth@0.7.0"
     ],
     "scope": {
@@ -1132,6 +1133,31 @@
       "parent": "proc:us7c35x5j6"
     },
     {
+      "id": "proc:ng6uypkpo2",
+      "identity": [
+        "process",
+        "handler",
+        "src/Web",
+        "route",
+        "src/Web/Program.cs",
+        "GET /home_page_health_check"
+      ],
+      "origin": "observed",
+      "name": "GET /home_page_health_check handler",
+      "level": 2,
+      "module": "src/Web/Program.cs",
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 196,
+          "end_line": 196,
+          "detector": "provided",
+          "content_hash": "sha256:80abc7a6b587a4e81ed7aeef26d4ea1c3695922a1d644ffb3769b2f6d09a3fbd"
+        }
+      ],
+      "parent": "proc:ry42e3kdkg"
+    },
+    {
       "id": "proc:nk7e7fsrjt",
       "identity": [
         "process",
@@ -1444,6 +1470,31 @@
         }
       ],
       "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:t7sndkbh7a",
+      "identity": [
+        "process",
+        "handler",
+        "src/Web",
+        "route",
+        "src/Web/Program.cs",
+        "GET /api_health_check"
+      ],
+      "origin": "observed",
+      "name": "GET /api_health_check handler",
+      "level": 2,
+      "module": "src/Web/Program.cs",
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 197,
+          "end_line": 197,
+          "detector": "provided",
+          "content_hash": "sha256:2bf2397ebfaf7ea94ba409d6c80aed22c11933f7680af473299f05bafa41cfa0"
+        }
+      ],
+      "parent": "proc:ry42e3kdkg"
     },
     {
       "id": "proc:tgsueck22a",
@@ -2408,7 +2459,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "50 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
+      "rationale": "52 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
       "name": "Internet",
       "kind": "internet",
       "contains": [
@@ -2491,6 +2542,7 @@
         "proc:lzptudwhce",
         "proc:mhdzlwi53a",
         "proc:mnaobzic7c",
+        "proc:ng6uypkpo2",
         "proc:nojuzygdik",
         "proc:obn6j2uf5c",
         "proc:oznnmifdpz",
@@ -2499,6 +2551,7 @@
         "proc:r5ghy7iqij",
         "proc:rvo73vfctc",
         "proc:ry42e3kdkg",
+        "proc:t7sndkbh7a",
         "proc:tgsueck22a",
         "proc:uv5rzf6fcz",
         "proc:vagu6or3cb",
@@ -5762,6 +5815,37 @@
       ]
     },
     {
+      "id": "flow:o252sdrccs",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:t7sndkbh7a",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:t7sndkbh7a",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "tls",
+      "purpose": "GET /api_health_check",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 197,
+          "end_line": 197,
+          "detector": "provided",
+          "content_hash": "sha256:2bf2397ebfaf7ea94ba409d6c80aed22c11933f7680af473299f05bafa41cfa0"
+        }
+      ]
+    },
+    {
       "id": "flow:ogiedjkun3",
       "identity": [
         "flow",
@@ -6770,6 +6854,37 @@
           "end_line": 487,
           "detector": "csharp@0.5",
           "content_hash": "sha256:62c47f580c8dc0ffd1c45fafd2a6c7d0282342bee536b8cb2330d3ff88aec60a"
+        }
+      ]
+    },
+    {
+      "id": "flow:x3xdsvmdep",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:ng6uypkpo2",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:ng6uypkpo2",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "tls",
+      "purpose": "GET /home_page_health_check",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 196,
+          "end_line": 196,
+          "detector": "provided",
+          "content_hash": "sha256:80abc7a6b587a4e81ed7aeef26d4ea1c3695922a1d644ffb3769b2f6d09a3fbd"
         }
       ]
     },
@@ -7918,6 +8033,37 @@
       ]
     },
     {
+      "id": "ep:boxvoiupam",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api_health_check",
+        "src/Web"
+      ],
+      "origin": "observed",
+      "process": "proc:t7sndkbh7a",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api_health_check",
+      "exposure": "public",
+      "controls": [],
+      "call_chain": [
+        "proc:t7sndkbh7a"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 197,
+          "end_line": 197,
+          "detector": "provided",
+          "content_hash": "sha256:2bf2397ebfaf7ea94ba409d6c80aed22c11933f7680af473299f05bafa41cfa0"
+        }
+      ],
+      "infrastructure": true
+    },
+    {
       "id": "ep:bpfvm6kqdu",
       "identity": [
         "entry_point",
@@ -9001,6 +9147,37 @@
           "content_hash": "sha256:f253a7077db552b1578040b2d346721df4b957f8baeb3f7915d3f55f89c0d444"
         }
       ]
+    },
+    {
+      "id": "ep:we5qcdevir",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/home_page_health_check",
+        "src/Web"
+      ],
+      "origin": "observed",
+      "process": "proc:ng6uypkpo2",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/home_page_health_check",
+      "exposure": "public",
+      "controls": [],
+      "call_chain": [
+        "proc:ng6uypkpo2"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 196,
+          "end_line": 196,
+          "detector": "provided",
+          "content_hash": "sha256:80abc7a6b587a4e81ed7aeef26d4ea1c3695922a1d644ffb3769b2f6d09a3fbd"
+        }
+      ],
+      "infrastructure": true
     },
     {
       "id": "ep:ybz7dorckm",

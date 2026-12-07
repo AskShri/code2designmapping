@@ -27,6 +27,8 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> POST /api/profiles/{username}/follow handler | Data flow | T I D | - | repository: django-realworld | IsAuthenticated | authentication=session_id, encryption=unknown: question for the team |
 | serializers (apps/articles) -> SQLite: articles_comment | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /api/users/login handler | Data flow | T I D | internal | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> ANY /admin/login handler | Data flow | T I D | - | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET /api handler | Data flow | T I D | - | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQLite: profiles_profile -> views (apps/articles) | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: profiles_profile -> DELETE /api/profiles/{username}/follow handler | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: articles_article -> DELETE /api/articles/{article_slug}/favorite handler | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
@@ -41,12 +43,14 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | SQLite: authentication_user -> serializers (apps/authentication) | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: articles_tag -> views (apps/articles) | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> DELETE /api/profiles/{username}/follow handler | Data flow | T I D | - | repository: django-realworld | IsAuthenticated | authentication=session_id, encryption=unknown: question for the team |
+| HTTP client -> ANY /admin handler | Data flow | T I D | - | repository: django-realworld | django admin staff session | authentication=session_id, encryption=unknown: question for the team |
 | HTTP client | External entity | S R | - | - | - | inbound caller: verify authentication on every entry point |
 | SQLite: articles_comment | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | SQLite: articles_article | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | SQLite: articles_tag | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | GET\|PATCH\|PUT /api/user handler | Process | S T R I D E | - | - | IsAuthenticated | entry point |
 | relations | Process | S T R I D E | - | - | n/a (internal) |  |
+| ANY /admin handler | Process | S T R I D E | - | - | django admin staff session | entry point |
 | GET /api/articles handler | Process | S T R I D E | - | - | none | entry point |
 | GET /api/articles/{pk} handler | Process | S T R I D E | - | - | none | entry point |
 | signals | Process | S T R I D E | - | - | n/a (internal) |  |
@@ -54,6 +58,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | POST /api/articles handler | Process | S T R I D E | - | - | IsAuthenticatedOrReadOnly | entry point |
 | POST /api/profiles/{username}/follow handler | Process | S T R I D E | - | - | IsAuthenticated | entry point |
 | views (apps/authentication) | Process | S T R I D E | - | - | n/a (internal) |  |
+| ANY /admin/login handler | Process | S T R I D E | - | - | none | entry point |
 | DELETE /api/profiles/{username}/follow handler | Process | S T R I D E | - | - | IsAuthenticated | entry point |
 | views (apps/articles) | Process | S T R I D E | - | - | n/a (internal) |  |
 | DELETE /api/articles/{article_slug}/comments/{comment_pk} handler | Process | S T R I D E | - | - | IsAuthenticatedOrReadOnly | entry point |
@@ -61,6 +66,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | POST /api/users/login handler | Process | S T R I D E | - | - | none | entry point |
 | serializers (apps/articles) | Process | S T R I D E | - | - | n/a (internal) |  |
 | GET /api/tags handler | Process | S T R I D E | - | - | none | entry point |
+| GET /api handler | Process | S T R I D E | - | - | none | entry point |
 | serializers (apps/authentication) | Process | S T R I D E | - | - | n/a (internal) |  |
 | PUT /api/articles/{pk} handler | Process | S T R I D E | - | - | IsAuthenticatedOrReadOnly | entry point |
 | backends | Process | S T R I D E | - | - | n/a (internal) |  |
@@ -75,6 +81,8 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | no authentication control detected on POST /api/users | Weakness (info) | S E | - | - | ep:xdkawybe2a | CWE-306 Entry point without a detected authentication control (review) at conduit/apps/authentication/urls.py:9 |
 | no authentication control detected on GET /api/profiles/{username} | Weakness (info) | S E | - | - | ep:jn7ylv2ipt | CWE-306 Entry point without a detected authentication control (review) at conduit/apps/profiles/urls.py:6 |
 | no authentication control detected on GET /api/articles/{article_slug}/comments | Weakness (info) | S E | - | - | ep:kky32qvqnk | CWE-306 Entry point without a detected authentication control (review) at conduit/apps/articles/urls.py:21 |
+| no authentication control detected on ANY /admin/login | Weakness (info) | S E | - | - | ep:ane4lnkfsm | CWE-306 Entry point without a detected authentication control (review) at conduit/urls.py:20 |
+| no authentication control detected on GET /api | Weakness (info) | S E | - | - | ep:2nzbpspygo | CWE-306 Entry point without a detected authentication control (review) at conduit/urls.py:22 |
 | no authentication control detected on GET /api/articles/{pk} | Weakness (info) | S E | - | - | ep:elw44m5kgr | CWE-306 Entry point without a detected authentication control (review) at conduit/apps/articles/urls.py:14 |
 
 ## Data assets

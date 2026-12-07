@@ -936,6 +936,30 @@
       }
     },
     {
+      "id": "proc:x4kdevxwmo",
+      "name": "GET /docs handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:qfrmhnntgt"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:x4kdevxwmo-code",
+          "file": "src/main.ts",
+          "line": 18
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/main.ts"
+      }
+    },
+    {
       "id": "proc:xdpnnn2cxs",
       "name": "POST /api/articles/{slug}/favorite handler",
       "type": "process",
@@ -1410,6 +1434,25 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "src/user/user.controller.ts:37"
+      }
+    },
+    {
+      "id": "flow:74cxexm75b",
+      "name": "GET /docs",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:x4kdevxwmo",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/main.ts:18"
       }
     },
     {

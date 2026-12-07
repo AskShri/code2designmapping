@@ -4,13 +4,13 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 
 | Element | Type | STRIDE | Data classes | Boundary crossings | Existing controls / applies to | Notes |
 |---|---|---|---|---|---|---|
-| MySQL: sessions | Data store | T R I D | credential | in no boundary | encryption at rest: unknown | holds sensitive data: confirm encryption at rest, access control and retention |
 | MySQL: accounts | Data store | T R I D | credential | in no boundary | encryption at rest: unknown | holds sensitive data: confirm encryption at rest, access control and retention |
 | MySQL: users | Data store | T R I D | financial, pii | in no boundary | encryption at rest: unknown | holds sensitive data: confirm encryption at rest, access control and retention |
 | MySQL: verification_tokens | Data store | T R I D | credential | in no boundary | encryption at rest: unknown | holds sensitive data: confirm encryption at rest, access control and retention |
 | page (nne7) -> api.github.com | Data flow | T I D | - | repository: nextjs-taxonomy | none | authentication=unknown, encryption=tls: question for the team |
 | POST /api/webhooks/stripe handler -> MySQL: users | Data flow | T I D | financial, pii | repository: nextjs-taxonomy | none | authentication=unknown, encryption=unknown: question for the team |
 | MySQL: posts -> route (wmhe) | Data flow | T I D | - | repository: nextjs-taxonomy | none | authentication=unknown, encryption=unknown: question for the team |
+| HTTP client -> GET /robots.txt handler | Data flow | T I D | - | repository: nextjs-taxonomy | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | page (dashboard/billing) -> Stripe API | Data flow | T I D | - | repository: nextjs-taxonomy | none | authentication=unknown, encryption=tls: question for the team |
 | MySQL: users -> subscription | Data flow | T I D | financial, pii | repository: nextjs-taxonomy | none | authentication=unknown, encryption=unknown: question for the team |
 | MySQL: posts -> GET /api/posts handler | Data flow | T I D | - | repository: nextjs-taxonomy | none | authentication=unknown, encryption=unknown: question for the team |
@@ -31,7 +31,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | MySQL: posts -> page ((dashboard)/dashboard) | Data flow | T I D | - | repository: nextjs-taxonomy | none | authentication=unknown, encryption=unknown: question for the team |
 | POST /api/posts handler -> MySQL: posts | Data flow | T I D | - | repository: nextjs-taxonomy | none | authentication=unknown, encryption=unknown: question for the team |
 | _route -> MySQL: users | Data flow | T I D | financial, pii | repository: nextjs-taxonomy | none | authentication=unknown, encryption=unknown: question for the team |
-| HTTP client -> POST /api/webhooks/stripe handler | Data flow | T I D | - | repository: nextjs-taxonomy | stripe:webhooks.constructEvent | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> POST /api/webhooks/stripe handler | Data flow | T I D | - | repository: nextjs-taxonomy | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent | authentication=credentials, encryption=unknown: question for the team |
 | HTTP client -> PATCH /api/posts/{postId} handler | Data flow | T I D | internal | repository: nextjs-taxonomy | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> POST /api/posts handler | Data flow | T I D | internal | repository: nextjs-taxonomy | getServerSession | authentication=session_id, encryption=unknown: question for the team |
 | HTTP client -> ANY /api/auth/{nextauth} handler | Data flow | T I D | - | repository: nextjs-taxonomy | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
@@ -63,7 +63,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | page | Process | S T R I D E | - | - | n/a (internal) |  |
 | page | Process | S T R I D E | - | - | n/a (internal) |  |
 | route | Process | S T R I D E | - | - | n/a (internal) |  |
-| POST /api/webhooks/stripe handler | Process | S T R I D E | - | - | stripe:webhooks.constructEvent | entry point |
+| POST /api/webhooks/stripe handler | Process | S T R I D E | - | - | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent | entry point |
 | page ((dashboard)/dashboard) | Process | S T R I D E | - | - | n/a (internal) |  |
 | ANY /api/auth/{nextauth} handler | Process | S T R I D E | - | - | none | entry point |
 | GET /api/users/stripe handler | Process | S T R I D E | - | - | getServerSession | entry point |
@@ -79,5 +79,5 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | Data class | Processed by | Stored in | Leaves the system via |
 |---|---|---|---|
 | pii | auth (25os), PATCH /api/users/{userId} handler, _route, subscription, POST /api/webhooks/stripe handler, (...nextauth) | MySQL: users | - |
-| credential | _route, (...nextauth) | MySQL: sessions, MySQL: accounts, MySQL: verification_tokens | - |
+| credential | _route, (...nextauth) | MySQL: accounts, MySQL: verification_tokens | - |
 | financial | auth (25os), PATCH /api/users/{userId} handler, _route, subscription, POST /api/webhooks/stripe handler, (...nextauth) | MySQL: users | - |

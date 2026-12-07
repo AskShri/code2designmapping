@@ -384,6 +384,30 @@
       }
     },
     {
+      "id": "proc:c5ip4vc54x",
+      "name": "GET /robots.txt handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:qfrmhnntgt"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:c5ip4vc54x-code",
+          "file": "app/robots.ts",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/robots.ts"
+      }
+    },
+    {
       "id": "proc:cpwro3ihbs",
       "name": "(marketing)",
       "type": "service",
@@ -759,6 +783,16 @@
         }
       ],
       "threats": [
+        {
+          "threat": "stride:proc:qekei6hslg:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:sifhep7nms",
+              "state": "implemented"
+            }
+          ]
+        },
         {
           "threat": "stride:proc:qekei6hslg:T",
           "state": "exposed",
@@ -1202,38 +1236,6 @@
       }
     },
     {
-      "id": "store:3d4zj2scq6",
-      "name": "MySQL: sessions",
-      "type": "datastore",
-      "parent": {
-        "trustZone": "tz-unplaced"
-      },
-      "assets": {
-        "processed": [],
-        "stored": [
-          "asset:lfkdrxj2a2"
-        ]
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "store:3d4zj2scq6-code",
-          "file": "prisma/schema.prisma",
-          "line": 35
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "technology:mysql",
-        "data:credential"
-      ],
-      "attributes": {
-        "technology": "mysql",
-        "encryption_at_rest": "unknown",
-        "data_classes": "credential"
-      }
-    },
-    {
       "id": "store:l5phlxvgob",
       "name": "MySQL: accounts",
       "type": "datastore",
@@ -1460,6 +1462,25 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "app/api/posts/[postId]/route.ts:85"
+      }
+    },
+    {
+      "id": "flow:4p5zd56ak5",
+      "name": "GET /robots.txt",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:c5ip4vc54x",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/robots.ts:1"
       }
     },
     {
@@ -2082,6 +2103,16 @@
       ],
       "threats": [
         {
+          "threat": "stride:flow:sytygaxl5y:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:sifhep7nms",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
           "threat": "stride:flow:sytygaxl5y:T",
           "state": "exposed",
           "mitigations": [
@@ -2093,9 +2124,9 @@
         }
       ],
       "attributes": {
-        "authentication": "none",
+        "authentication": "credentials",
         "encryption": "unknown",
-        "controls": "stripe:webhooks.constructEvent",
+        "controls": "stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent",
         "evidence": "app/api/webhooks/stripe/route.ts:8"
       }
     },
@@ -2761,6 +2792,27 @@
       }
     },
     {
+      "id": "stride:proc:qekei6hslg:S",
+      "name": "Spoofing of POST /api/webhooks/stripe handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
       "id": "stride:proc:qekei6hslg:T",
       "name": "Tampering of POST /api/webhooks/stripe handler",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
@@ -2826,6 +2878,27 @@
     {
       "id": "stride:flow:k7xseu3zoi:S",
       "name": "Spoofing of PATCH /api/users/{userId}",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:sytygaxl5y:S",
+      "name": "Spoofing of POST /api/webhooks/stripe",
       "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
       "categories": [
         "Spoofing"
@@ -2947,6 +3020,16 @@
       "attributes": {
         "kind": "authn",
         "evidence": "app/api/users/stripe/route.ts:14"
+      }
+    },
+    {
+      "id": "ctl:sifhep7nms",
+      "name": "signature:stripe:webhooks.constructEvent",
+      "description": "authn control, scope handler",
+      "riskReduction": 60,
+      "attributes": {
+        "kind": "authn",
+        "evidence": "app/api/webhooks/stripe/route.ts:15"
       }
     }
   ]

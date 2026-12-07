@@ -10,6 +10,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> DELETE /api/articles/{slug}/comments/{id} handler | Data flow | T I D | - | repository: nestjs-realworld | AuthMiddleware | authentication=credentials, encryption=unknown: question for the team |
 | HTTP client -> POST /api/articles/{slug}/favorite handler | Data flow | T I D | - | repository: nestjs-realworld | AuthMiddleware | authentication=credentials, encryption=unknown: question for the team |
 | HTTP client -> DELETE /api/users/{slug} handler | Data flow | T I D | - | repository: nestjs-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET /docs handler | Data flow | T I D | - | repository: nestjs-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /api/profiles/{username} handler | Data flow | T I D | - | repository: nestjs-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | MySQL: tag -> tag.service | Data flow | T I D | - | repository: nestjs-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /api/users/login handler | Data flow | T I D | - | repository: nestjs-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |

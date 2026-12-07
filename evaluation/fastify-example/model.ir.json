@@ -25,6 +25,7 @@
       "plugins/authorization.js": "sha256:5d30178a3ecd269c83766db0e3626a090501bc251a90e42f3d93f71b1bec683f",
       "plugins/elasticsearch.js": "sha256:fe7d1619d0791ad89a4d008dc47f3b00ac84b6d87f7d411386bb490b0636c304",
       "plugins/rate-limit.js": "sha256:0225e3cad31475b61bbb772a12957f79603e34314725f5ef45817b884bb49114",
+      "plugins/swagger.js": "sha256:3215f838920788e2202e89777621e3237d2e8eb1d43fffea5a56d16bced6c7da",
       "routes/admin.js": "sha256:991b1ee08a4780213eb1324c9555792960ff5d55a18d9bcccfa95e3cd6d28d34",
       "routes/frontend.js": "sha256:d605cad81b8e1b35f274fdac3745d3d16aa7198a91cd5b5302d37c447dfd6a18",
       "routes/redirect/index.js": "sha256:db7c0ce512178262eb6fbe5a64449a4ab422ccbc7d7ef90fa1a6c5a2e1f29907",
@@ -201,6 +202,31 @@
         }
       ],
       "parent": "proc:6fjnrtdb25"
+    },
+    {
+      "id": "proc:afwcrdrexj",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "plugins/swagger.js",
+        "GET /documentation"
+      ],
+      "origin": "observed",
+      "name": "GET /documentation handler",
+      "level": 2,
+      "module": "plugins/swagger.js",
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ],
+      "parent": "proc:afz35ysb66"
     },
     {
       "id": "proc:afz35ysb66",
@@ -413,6 +439,31 @@
       "parent": "proc:6fjnrtdb25"
     },
     {
+      "id": "proc:tmzktytsps",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "routes/frontend.js",
+        "GET /_app/public/*"
+      ],
+      "origin": "observed",
+      "name": "GET /_app/public/* handler",
+      "level": 2,
+      "module": "routes/frontend.js",
+      "evidence": [
+        {
+          "path": "routes/frontend.js",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "js@0.5",
+          "content_hash": "sha256:775b9d25b535253609d109f23df874917bfd00b6aa5327dba5044b19d836cadc"
+        }
+      ],
+      "parent": "proc:6fjnrtdb25"
+    },
+    {
       "id": "proc:uih5ishvrj",
       "identity": [
         "process",
@@ -435,6 +486,31 @@
       "parent": "proc:x2wt4ta5i7"
     },
     {
+      "id": "proc:upevgbvgwn",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "plugins/swagger.js",
+        "GET /documentation/json"
+      ],
+      "origin": "observed",
+      "name": "GET /documentation/json handler",
+      "level": 2,
+      "module": "plugins/swagger.js",
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ],
+      "parent": "proc:afz35ysb66"
+    },
+    {
       "id": "proc:vi3hks5oxt",
       "identity": [
         "process",
@@ -452,6 +528,31 @@
           "end_line": 1,
           "detector": "synth@0.7.0",
           "content_hash": "sha256:a17bf66dbe898d5e58f555d18581e9bc39984e3c153b9c7d16e31218ceb35afe"
+        }
+      ],
+      "parent": "proc:afz35ysb66"
+    },
+    {
+      "id": "proc:wfgh5zro2p",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "plugins/authorization.js",
+        "GET /_app/login/github"
+      ],
+      "origin": "observed",
+      "name": "GET /_app/login/github handler",
+      "level": 2,
+      "module": "plugins/authorization.js",
+      "evidence": [
+        {
+          "path": "plugins/authorization.js",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "js@0.5",
+          "content_hash": "sha256:08ca33139e1e4d238d518ab25ae9270e17357193051ec5154c96d7645e72b035"
         }
       ],
       "parent": "proc:afz35ysb66"
@@ -477,6 +578,31 @@
       ]
     },
     {
+      "id": "proc:x7gtirjv4h",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "plugins/swagger.js",
+        "GET /documentation/yaml"
+      ],
+      "origin": "observed",
+      "name": "GET /documentation/yaml handler",
+      "level": 2,
+      "module": "plugins/swagger.js",
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ],
+      "parent": "proc:afz35ysb66"
+    },
+    {
       "id": "proc:y5fk2sp34e",
       "identity": [
         "process",
@@ -500,6 +626,31 @@
         }
       ],
       "parent": "proc:6fjnrtdb25"
+    },
+    {
+      "id": "proc:yqldmbhj4u",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "plugins/swagger.js",
+        "GET /documentation/*"
+      ],
+      "origin": "observed",
+      "name": "GET /documentation/* handler",
+      "level": 2,
+      "module": "plugins/swagger.js",
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ],
+      "parent": "proc:afz35ysb66"
     }
   ],
   "entities": [
@@ -536,6 +687,13 @@
       "kind": "system",
       "evidence": [
         {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        },
+        {
           "path": "routes/admin.js",
           "start_line": 157,
           "end_line": 173,
@@ -548,13 +706,6 @@
           "end_line": 104,
           "detector": "js@0.5",
           "content_hash": "sha256:d530e1d302e9c1585ff92b02f229fb0f39e14e3065caef73de101451b4f358fb"
-        },
-        {
-          "path": "routes/redirect/index.js",
-          "start_line": 44,
-          "end_line": 48,
-          "detector": "js@0.5",
-          "content_hash": "sha256:f7cad6388a305de8eff22271d1356505b9bb9f9ea8f6bd9302395a8b4359a518"
         }
       ]
     }
@@ -682,6 +833,7 @@
         "proc:6fjnrtdb25",
         "proc:7aonmmyatt",
         "proc:7v3pa26vmr",
+        "proc:afwcrdrexj",
         "proc:afz35ysb66",
         "proc:azaxwoxsua",
         "proc:e4xzfnoqzm",
@@ -691,10 +843,15 @@
         "proc:nrvww5wywg",
         "proc:qfrmhnntgt",
         "proc:sxziwyooh4",
+        "proc:tmzktytsps",
         "proc:uih5ishvrj",
+        "proc:upevgbvgwn",
         "proc:vi3hks5oxt",
+        "proc:wfgh5zro2p",
         "proc:x2wt4ta5i7",
-        "proc:y5fk2sp34e"
+        "proc:x7gtirjv4h",
+        "proc:y5fk2sp34e",
+        "proc:yqldmbhj4u"
       ],
       "evidence": [
         {
@@ -838,6 +995,38 @@
       ]
     },
     {
+      "id": "flow:4ivo3inpg6",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:yqldmbhj4u",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:yqldmbhj4u",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /documentation/*",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:nni7uvoxvh"
+      ],
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ]
+    },
+    {
       "id": "flow:5pktsyf7ep",
       "identity": [
         "flow",
@@ -937,6 +1126,71 @@
       ]
     },
     {
+      "id": "flow:ds47aga2a6",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:afwcrdrexj",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:afwcrdrexj",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /documentation",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:nni7uvoxvh"
+      ],
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ]
+    },
+    {
+      "id": "flow:dxuumngx27",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:tmzktytsps",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:tmzktytsps",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /_app/public/*",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:nni7uvoxvh",
+        "ctl:xjzcmiivmu"
+      ],
+      "evidence": [
+        {
+          "path": "routes/frontend.js",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "js@0.5",
+          "content_hash": "sha256:775b9d25b535253609d109f23df874917bfd00b6aa5327dba5044b19d836cadc"
+        }
+      ]
+    },
+    {
       "id": "flow:ekhb4x5bqc",
       "identity": [
         "flow",
@@ -974,6 +1228,38 @@
           "end_line": 212,
           "detector": "js@0.5",
           "content_hash": "sha256:f35003ca39c9183fae1a8cfe4d1399c0ee1f98624b7f984ff69fbe87eeafb448"
+        }
+      ]
+    },
+    {
+      "id": "flow:fk4miocgx7",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:x7gtirjv4h",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:x7gtirjv4h",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /documentation/yaml",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:nni7uvoxvh"
+      ],
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
         }
       ]
     },
@@ -1097,6 +1383,38 @@
           "end_line": 56,
           "detector": "js@0.5",
           "content_hash": "sha256:57e30959698b1d256eb084eedc14260bbf782058d6f68e7a111ebb0706b4c544"
+        }
+      ]
+    },
+    {
+      "id": "flow:kzujoaz4tv",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:wfgh5zro2p",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:wfgh5zro2p",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /_app/login/github",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:nni7uvoxvh"
+      ],
+      "evidence": [
+        {
+          "path": "plugins/authorization.js",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "js@0.5",
+          "content_hash": "sha256:08ca33139e1e4d238d518ab25ae9270e17357193051ec5154c96d7645e72b035"
         }
       ]
     },
@@ -1227,6 +1545,38 @@
           "end_line": 125,
           "detector": "js@0.5",
           "content_hash": "sha256:a6a52f55cceaf11b406a67732f8a115fd8cd979f33ae724f2c866861e34ab74e"
+        }
+      ]
+    },
+    {
+      "id": "flow:rsl7hjfls6",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:upevgbvgwn",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:upevgbvgwn",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /documentation/json",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:nni7uvoxvh"
+      ],
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
         }
       ]
     },
@@ -1426,6 +1776,42 @@
     }
   ],
   "entry_points": [
+    {
+      "id": "ep:2eca75sh4q",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/documentation/*",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:yqldmbhj4u",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/documentation/*",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:nni7uvoxvh"
+      ],
+      "call_chain": [
+        "proc:yqldmbhj4u",
+        "proc:jfprx272l4"
+      ],
+      "reaches": [
+        "store:edi6t4nc2i"
+      ],
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ],
+      "infrastructure": true
+    },
     {
       "id": "ep:4jfu6yof4h",
       "identity": [
@@ -1687,6 +2073,78 @@
       ]
     },
     {
+      "id": "ep:qvvg42dzz6",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/documentation/json",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:upevgbvgwn",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/documentation/json",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:nni7uvoxvh"
+      ],
+      "call_chain": [
+        "proc:upevgbvgwn",
+        "proc:jfprx272l4"
+      ],
+      "reaches": [
+        "store:edi6t4nc2i"
+      ],
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ],
+      "infrastructure": true
+    },
+    {
+      "id": "ep:r6pc2nijho",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/documentation",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:afwcrdrexj",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/documentation",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:nni7uvoxvh"
+      ],
+      "call_chain": [
+        "proc:afwcrdrexj",
+        "proc:jfprx272l4"
+      ],
+      "reaches": [
+        "store:edi6t4nc2i"
+      ],
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ],
+      "infrastructure": true
+    },
+    {
       "id": "ep:rqj5ygwdew",
       "identity": [
         "entry_point",
@@ -1725,6 +2183,42 @@
       ]
     },
     {
+      "id": "ep:xfo7xoq2jq",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/documentation/yaml",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:x7gtirjv4h",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/documentation/yaml",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:nni7uvoxvh"
+      ],
+      "call_chain": [
+        "proc:x7gtirjv4h",
+        "proc:jfprx272l4"
+      ],
+      "reaches": [
+        "store:edi6t4nc2i"
+      ],
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ],
+      "infrastructure": true
+    },
+    {
       "id": "ep:yimyhkpiws",
       "identity": [
         "entry_point",
@@ -1759,6 +2253,77 @@
           "end_line": 261,
           "detector": "js@0.5",
           "content_hash": "sha256:c47265ba7085eff1e34a77bdc8fcf10bc30c50cf2492743544b8fc46ea6b55d8"
+        }
+      ]
+    },
+    {
+      "id": "ep:ymcd4iserr",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/_app/public/*",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:tmzktytsps",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/_app/public/*",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:nni7uvoxvh",
+        "ctl:xjzcmiivmu"
+      ],
+      "call_chain": [
+        "proc:tmzktytsps",
+        "proc:jfprx272l4"
+      ],
+      "reaches": [
+        "store:edi6t4nc2i"
+      ],
+      "evidence": [
+        {
+          "path": "routes/frontend.js",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "js@0.5",
+          "content_hash": "sha256:775b9d25b535253609d109f23df874917bfd00b6aa5327dba5044b19d836cadc"
+        }
+      ]
+    },
+    {
+      "id": "ep:zlsl6cx5xb",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/_app/login/github",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:wfgh5zro2p",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/_app/login/github",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:nni7uvoxvh"
+      ],
+      "call_chain": [
+        "proc:wfgh5zro2p",
+        "proc:jfprx272l4"
+      ],
+      "reaches": [
+        "store:edi6t4nc2i"
+      ],
+      "evidence": [
+        {
+          "path": "plugins/authorization.js",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "js@0.5",
+          "content_hash": "sha256:08ca33139e1e4d238d518ab25ae9270e17357193051ec5154c96d7645e72b035"
         }
       ]
     }
@@ -1855,6 +2420,7 @@
       "name": "@fastify/cors",
       "scope": "router",
       "applies_to": [
+        "ep:2eca75sh4q",
         "ep:4jfu6yof4h",
         "ep:bejbjhiotj",
         "ep:cj3zvbot4d",
@@ -1862,8 +2428,13 @@
         "ep:labsj3iteq",
         "ep:mi3nw6zefy",
         "ep:ppjrnigvfx",
+        "ep:qvvg42dzz6",
+        "ep:r6pc2nijho",
         "ep:rqj5ygwdew",
-        "ep:yimyhkpiws"
+        "ep:xfo7xoq2jq",
+        "ep:yimyhkpiws",
+        "ep:ymcd4iserr",
+        "ep:zlsl6cx5xb"
       ],
       "evidence": [
         {
@@ -1889,7 +2460,8 @@
       "scope": "router",
       "applies_to": [
         "ep:bejbjhiotj",
-        "ep:labsj3iteq"
+        "ep:labsj3iteq",
+        "ep:ymcd4iserr"
       ],
       "evidence": [
         {
@@ -2019,6 +2591,64 @@
           "end_line": 15,
           "detector": "js@0.5",
           "content_hash": "sha256:af6c79af63df9799f57d1d94344501b7c53eb9ab26be68c791a86d435142a210"
+        }
+      ]
+    },
+    {
+      "id": "wk:vifb7rdsgg",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:ymcd4iserr"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /_app/public/*",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:ymcd4iserr"
+      ],
+      "evidence": [
+        {
+          "path": "routes/frontend.js",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "js@0.5",
+          "content_hash": "sha256:775b9d25b535253609d109f23df874917bfd00b6aa5327dba5044b19d836cadc"
+        }
+      ]
+    },
+    {
+      "id": "wk:y5yfuclslo",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:zlsl6cx5xb"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /_app/login/github",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:zlsl6cx5xb"
+      ],
+      "evidence": [
+        {
+          "path": "plugins/authorization.js",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "js@0.5",
+          "content_hash": "sha256:08ca33139e1e4d238d518ab25ae9270e17357193051ec5154c96d7645e72b035"
         }
       ]
     }
@@ -2279,7 +2909,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.9,
-      "rationale": "8 entry points are reachable from outside, 3 of them without a detected authentication control",
+      "rationale": "10 entry points are reachable from outside, 5 of them without a detected authentication control",
       "name": "Anonymous HTTP caller",
       "access": "anonymous",
       "entry": [
@@ -2291,11 +2921,11 @@
       ],
       "evidence": [
         {
-          "path": "routes/admin.js",
-          "start_line": 157,
-          "end_line": 173,
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
           "detector": "js@0.5",
-          "content_hash": "sha256:0ef9a33934765177b4601c321e2e8ee9c4d31bdbf78f0ac4d249c966c12a336f"
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
         }
       ],
       "canonical_class": "unauthorized_external"
@@ -2318,14 +2948,20 @@
         "proc:555xhhzgo2",
         "proc:5v5asg7wp3",
         "proc:7v3pa26vmr",
+        "proc:afwcrdrexj",
         "proc:azaxwoxsua",
         "proc:e4xzfnoqzm",
         "proc:jfprx272l4",
         "proc:leincme55b",
         "proc:nnntrh7aai",
         "proc:sxziwyooh4",
+        "proc:tmzktytsps",
+        "proc:upevgbvgwn",
         "proc:vi3hks5oxt",
-        "proc:y5fk2sp34e"
+        "proc:wfgh5zro2p",
+        "proc:x7gtirjv4h",
+        "proc:y5fk2sp34e",
+        "proc:yqldmbhj4u"
       ],
       "passes_controls": [
         "authn",
@@ -2377,17 +3013,29 @@
       ],
       "evidence": [
         {
-          "path": "routes/admin.js",
-          "start_line": 157,
-          "end_line": 173,
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
           "detector": "js@0.5",
-          "content_hash": "sha256:0ef9a33934765177b4601c321e2e8ee9c4d31bdbf78f0ac4d249c966c12a336f"
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
         }
       ],
       "canonical_class": "authorized_external"
     }
   ],
   "gaps": [
+    {
+      "kind": "unresolved",
+      "path": "plugins/authorization.js",
+      "line": 30,
+      "detail": "router 'fastify' in plugins/authorization.js is not mounted from a detected application object; its routes are shown without a mount prefix"
+    },
+    {
+      "kind": "unresolved",
+      "path": "plugins/swagger.js",
+      "line": 48,
+      "detail": "router 'fastify' in plugins/swagger.js is not mounted from a detected application object; its routes are shown without a mount prefix"
+    },
     {
       "kind": "unresolved",
       "path": "routes/admin.js",
@@ -2397,7 +3045,7 @@
     {
       "kind": "unresolved",
       "path": "routes/frontend.js",
-      "line": 66,
+      "line": 59,
       "detail": "router 'fastify' in routes/frontend.js is not mounted from a detected application object; its routes are shown without a mount prefix"
     },
     {
@@ -2414,7 +3062,7 @@
     },
     {
       "kind": "unknown_attribute",
-      "path": "routes/admin.js",
+      "path": "plugins/swagger.js",
       "detail": "Question: is TLS terminated in front of the HTTP listener of fastify-example? Inbound flows are marked encryption=unknown until answered."
     },
     {

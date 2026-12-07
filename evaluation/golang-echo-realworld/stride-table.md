@@ -56,7 +56,6 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | article | Process | S T R I D E | - | - | n/a (internal) |  |
 | GET /api/articles/{slug}/comments handler | Process | S T R I D E | - | - | middleware.CORSWithConfig, middleware.JWTWithConfig | entry point |
 | GET /api/profiles/{username} handler | Process | S T R I D E | - | - | middleware.CORSWithConfig, jwtMiddleware | entry point |
-| GET /swagger/* handler | Process | S T R I D E | - | - | middleware.CORSWithConfig | entry point |
 | PUT /api/articles/{slug} handler | Process | S T R I D E | - | - | middleware.CORSWithConfig, middleware.JWTWithConfig | entry point |
 | DELETE /api/articles/{slug}/comments/{id} handler | Process | S T R I D E | - | - | middleware.CORSWithConfig, middleware.JWTWithConfig | entry point |
 | POST /api/users handler | Process | S T R I D E | - | - | middleware.CORSWithConfig | entry point |
@@ -70,7 +69,6 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | GET /api/user handler | Process | S T R I D E | - | - | middleware.CORSWithConfig, jwtMiddleware | entry point |
 | GET /api/articles/feed handler | Process | S T R I D E | - | - | middleware.CORSWithConfig, middleware.JWTWithConfig | entry point |
 | PUT /api/user handler | Process | S T R I D E | - | - | middleware.CORSWithConfig, jwtMiddleware | entry point |
-| no authentication control detected on GET /swagger/* | Weakness (info) | S E | - | - | ep:fiffceeso6 | CWE-306 Entry point without a detected authentication control (review) at main.go:32 |
 | authentication on GET /api/articles depends on a conditionally registered control (middleware.JWTWithConfig) | Weakness (info) | S E | - | - | ep:2xxuejqrbb | CWE-306 Entry point without a detected authentication control (review) at handler/routes.go:43 |
 | no authentication control detected on POST /api/users/login | Weakness (info) | S E | - | - | ep:al3ovfgwzc | CWE-306 Entry point without a detected authentication control (review) at handler/routes.go:13 |
 | authentication on GET /api/articles/feed depends on a conditionally registered control (middleware.JWTWithConfig) | Weakness (info) | S E | - | - | ep:yuab26ezyk | CWE-306 Entry point without a detected authentication control (review) at handler/routes.go:36 |

@@ -63,6 +63,7 @@ FUNC_NODES = ("arrow_function", "function_expression", "function")
 ROUTERISH = ("app", "router", "server", "api", "routes", "fastify", "r")
 SERVER_PKGS = ("express", "fastify", "koa", "@koa/router", "koa-router", "hono", "restify", "@hapi/hapi", "polka", "json-server")
 ROUTER_FILE_RX = re.compile(r"(Router\(|\.route\(\s*['\"`/]|(?<![.\w])(\w*[rR]oute[rs]?\w*|app|server|fastify)\.(get|post|put|patch|delete)\(\s*(?:['\"`][/*]|/))")
+FASTIFY_PROVIDERS = {"@fastify/swagger-ui", "fastify-swagger-ui", "@fastify/swagger", "fastify-swagger", "@fastify/static", "fastify-static", "@fastify/oauth2", "fastify-oauth2"}
 FASTIFY_PLUGINS = {"@fastify/rate-limit": "rate_limit", "fastify-rate-limit": "rate_limit", "@fastify/helmet": "security_headers", "fastify-helmet": "security_headers",
                    "@fastify/cors": "cors", "fastify-cors": "cors", "@fastify/bearer-auth": "authn", "fastify-bearer-auth": "authn"}
 
@@ -2017,6 +2018,7 @@ class _JsFile:
         if pkg in ("@fastify/autoload", "fastify-autoload"):
             self._autoload(reg, owner, opts)
             return
+        self._provided_routes(reg, owner, pkg, opts)
         kind = FASTIFY_PLUGINS.get(pkg)
         if kind:
             facts.add("control", DET, self.ev(reg), file=sf.path, control_kind=kind, name=pkg, scope="router", router=owner, path_prefix=None, ordered=False, conditional=_in_condition(n))
@@ -2027,6 +2029,23 @@ class _JsFile:
                 origin = _object_pairs(sf, opts).get("origin") if opts is not None else None
                 if origin is None or re.match(r"^(['\"]\*['\"]|true)$", sf.node_text(origin)):
                     facts.add("weakness", DET, self.ev(reg), file=sf.path, weakness_kind="permissive_cors", name=f"{pkg} with default or wildcard origin")
+
+    def _provided_routes(self, reg, owner, pkg, opts):
+        """Routes a Fastify plugin registers itself (its handler is library code): docs UI, static files, OAuth start."""
+        sf = self.sf
+        pairs = _object_pairs(sf, opts) if opts is not None else {}
+        opt = lambda k: (_str(sf, pairs[k]) if k in pairs else None)
+        routes = []
+        if pkg in ("@fastify/swagger-ui", "fastify-swagger-ui") or (pkg in ("fastify-swagger", "@fastify/swagger") and "exposeRoute" in pairs and sf.node_text(pairs["exposeRoute"]) == "true"):
+            pre = (opt("routePrefix") or "/documentation").rstrip("/")
+            routes = [(pre or "/", True), (pre + "/json", True), (pre + "/yaml", True), (pre + "/*", True)]
+        elif pkg in ("@fastify/static", "fastify-static"):
+            routes = [((opt("prefix") or "").rstrip("/") + "/*", False)]
+        elif pkg in ("@fastify/oauth2", "fastify-oauth2") and opt("startRedirectPath"):
+            routes = [(opt("startRedirectPath"), False)]
+        for path, infra in routes:
+            self.facts.add("entry_point", DET, self.ev(reg), file=sf.path, protocol="http", method="GET", path=path, router=owner,
+                           handler_scope="provided", provided_by=pkg, infrastructure=infra, order=_pos(sf, reg))
 
     def _export_is_fp(self, target):
         mod = _module(self.idx, target)
@@ -2128,7 +2147,7 @@ class _JsFile:
         owner = self._owner_of(n, self._chain_owner(n, root))
         # fastify.register(plugin, { prefix })
         if verb == "register" and nargs and (root in self.app_locals | self.router_locals or owner in self.router_locals
-                                             or (len(members) == 1 and root in ("fastify", "app", "instance", "server") and sf.bindings.get(sf.node_text(nargs[0])) in FASTIFY_PLUGINS)):
+                                             or (len(members) == 1 and root in ("fastify", "app", "instance", "server") and (sf.bindings.get(sf.node_text(nargs[0])) or "").split(":")[0] in FASTIFY_PLUGINS.keys() | FASTIFY_PROVIDERS)):
             self._register(n, reg, root, owner, nargs)
             return
         if verb == "addHook" and len(nargs) >= 2 and _str(sf, nargs[0]) in ("onRequest", "preHandler", "preValidation", "preParsing"):
@@ -2696,6 +2715,8 @@ class _JsFile:
             op = ".".join(members)
             if op in LOCAL_SDK_OPS.get(self.sdk_locals[root], ()):      # verified locally (webhook signature), not a call to the provider
                 facts.add("control", DET, self.ev(n), file=sf.path, control_kind="signing", name=f"{self.sdk_locals[root]}:{op}"[:60], scope="handler", handler_file=sf.path)
+                # a signature check that throws on a bad signature rejects unsigned callers: it authenticates the sender
+                facts.add("control", DET, self.ev(n), file=sf.path, control_kind="authn", name=f"signature:{self.sdk_locals[root]}:{op}"[:60], scope="handler", handler_file=sf.path)
                 return
             name, host, kind = SDK_PKGS[self.sdk_locals[root]]
             facts.add("outbound_call", DET, self.ev(n), file=sf.path, protocol="smtp" if "SMTP" in name else "https", operation=".".join(members)[:60], sdk_service=name, host=host, entity_kind=kind, package=self.sdk_locals[root])
