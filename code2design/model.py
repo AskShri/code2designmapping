@@ -231,7 +231,7 @@ _CONTROL_RULES = [
 _PLUMBING_RX = re.compile(r"^(passport\.initialize|passport\.session|session|express_?session|cookie_?session|cookie_?parser|body_?parser(\.\w+)?|express\.json|express\.urlencoded|express\.static|compression|flash|errorhandler|methodOverride|favicon|serve_?static|"
                           r"UseAuthentication|AddAuthentication|AddJwtBearer|UseAuthorization|AddAuthorization|UseRouting|UseStaticFiles)$", re.I)
 # optional authentication attaches identity when present but lets anonymous requests through
-_OPTIONAL_ARGS_RX = re.compile(r"\boptional\s*[:=]\s*(True|true)\b")
+_OPTIONAL_ARGS_RX = re.compile(r"\b(optional|passthrough)\s*[:=]\s*(True|true)\b|\bcredentials_?[Rr]equired\s*[:=]\s*(False|false)\b")
 _OPTIONAL_RX = re.compile(r"(csrf_?exempt|exempt|skip_?auth|optional|maybe|try_?auth|soft_?auth|anonymous|allow_?anon|PermitAll|AllowAnonymous)", re.I)
 # a decorator / attribute / wrapper that switches CSRF protection off for one handler: never a control, always a csrf_disabled weakness
 _CSRF_EXEMPT_RX = re.compile(r"(csrf[_.]?exempt|exempt[_.]?csrf|ignore_?(csrf|antiforgery)|skip_?csrf|disable_?csrf)", re.I)
@@ -260,6 +260,8 @@ def classify_control(name, args=""):
         return None
     for rx, kind in _CONTROL_RULES:
         if rx.search(base):
+            if kind == "authz" and re.search(r"(exist|duplicate|valid(ate)?_?(role|scope)|(role|scope)s?_?(exist|valid))", base, re.I):
+                return "input_validation"  # checks the request's role/scope *values* (e.g. checkRolesExisted), not the caller's privilege
             if kind == "authn" and (re.fullmatch(r"\s*(false|False|0|required\s*[:=]\s*(false|False))\s*", args or "x")
                                     or _OPTIONAL_ARGS_RX.search(args or "")):
                 return None

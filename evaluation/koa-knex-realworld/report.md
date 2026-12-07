@@ -39,7 +39,7 @@ What the model was built from. The logical view comes from source code; the depl
 
 Detectors: config@0.5, js@0.5, synth@0.6.0
 
-Facts: app 1, control 15, dependencies 1, entry_point 19, listener 1, module 1, router 7, router_mount 6, store_access 48, weakness 1
+Facts: app 1, control 14, dependencies 1, entry_point 19, listener 1, module 1, router 7, router_mount 6, store_access 48, unresolved 1, weakness 1
 
 ## Model
 
@@ -51,22 +51,22 @@ Facts: app 1, control 15, dependencies 1, entry_point 19, listener 1, module 1, 
 | boundaries | 1 |
 | flows | 52 |
 | entry_points | 19 |
-| controls | 6 |
-| weaknesses | 1 |
+| controls | 5 |
+| weaknesses | 8 |
 | schemas | 0 |
 | assets | 0 |
 | threat_agents | 3 |
-| gaps | 17 |
+| gaps | 18 |
 
 ## Attack surface
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 19 entry points, 0 without a detected authentication control (0 of them published outside the deployment)
+- **http**: 19 entry points, 7 without a detected authentication control (0 of them published outside the deployment)
 - **listeners**: src/lib/server.js port port
 - **exit points carrying sensitive data**: none detected
 - **third-party dependencies**: 32 declared in package.json; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
-- **weaknesses**: 1 medium (see stride-table.md and findings.sarif)
+- **weaknesses**: 1 medium, 7 info (see stride-table.md and findings.sarif)
 
 ### Third-party components
 
@@ -111,31 +111,38 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| GET /api/tags | unknown | helmet, cors, jwt | Postgres: tags |
-| POST /api/articles/{slug}/favorite | unknown | helmet, cors, jwt, auth | - |
-| GET /api/articles | unknown | helmet, cors, jwt | Postgres: favorites, Postgres: articles_tags, Postgres: tags, Postgres: users, Postgres: articles |
-| DELETE /api/articles/{slug}/favorite | unknown | helmet, cors, jwt, auth | - |
-| GET /api/user | unknown | helmet, cors, jwt, auth | - |
-| DELETE /api/articles/{slug}/comments/{comment} | unknown | helmet, cors, jwt, auth | - |
-| POST /api/users/login | unknown | helmet, cors, jwt | Postgres: users |
-| POST /api/profiles/{username}/follow | unknown | helmet, cors, jwt, auth | - |
-| GET /api/articles/{slug}/comments | unknown | helmet, cors, jwt | - |
-| GET /api/profiles/{username} | unknown | helmet, cors, jwt | - |
-| GET /api/articles/{slug} | unknown | helmet, cors, jwt | - |
-| PUT /api/user | unknown | helmet, cors, jwt, auth | Postgres: users |
-| DELETE /api/articles/{slug} | unknown | helmet, cors, jwt, auth | Postgres: favorites, Postgres: articles_tags, Postgres: articles |
-| POST /api/articles | unknown | helmet, cors, jwt, auth | Postgres: articles_tags, Postgres: tags, Postgres: articles |
-| POST /api/articles/{slug}/comments | unknown | helmet, cors, jwt, auth | - |
-| DELETE /api/profiles/{username}/follow | unknown | helmet, cors, jwt, auth | - |
-| POST /api/users | unknown | helmet, cors, jwt | Postgres: users |
-| PUT /api/articles/{slug} | unknown | helmet, cors, jwt, auth | Postgres: articles_tags, Postgres: tags, Postgres: articles |
-| GET /api/articles/feed | unknown | helmet, cors, jwt, auth | - |
+| GET /api/tags | unknown | helmet, cors | Postgres: tags |
+| POST /api/articles/{slug}/favorite | unknown | helmet, cors, auth | - |
+| GET /api/articles | unknown | helmet, cors | Postgres: favorites, Postgres: articles_tags, Postgres: tags, Postgres: users, Postgres: articles |
+| DELETE /api/articles/{slug}/favorite | unknown | helmet, cors, auth | - |
+| GET /api/user | unknown | helmet, cors, auth | - |
+| DELETE /api/articles/{slug}/comments/{comment} | unknown | helmet, cors, auth | - |
+| POST /api/users/login | unknown | helmet, cors | Postgres: users |
+| POST /api/profiles/{username}/follow | unknown | helmet, cors, auth | - |
+| GET /api/articles/{slug}/comments | unknown | helmet, cors | - |
+| GET /api/profiles/{username} | unknown | helmet, cors | - |
+| GET /api/articles/{slug} | unknown | helmet, cors | - |
+| PUT /api/user | unknown | helmet, cors, auth | Postgres: users |
+| DELETE /api/articles/{slug} | unknown | helmet, cors, auth | Postgres: favorites, Postgres: articles_tags, Postgres: articles |
+| POST /api/articles | unknown | helmet, cors, auth | Postgres: articles_tags, Postgres: tags, Postgres: articles |
+| POST /api/articles/{slug}/comments | unknown | helmet, cors, auth | - |
+| DELETE /api/profiles/{username}/follow | unknown | helmet, cors, auth | - |
+| POST /api/users | unknown | helmet, cors | Postgres: users |
+| PUT /api/articles/{slug} | unknown | helmet, cors, auth | Postgres: articles_tags, Postgres: tags, Postgres: articles |
+| GET /api/articles/feed | unknown | helmet, cors, auth | - |
 
 ### Weaknesses
 
 | Severity | CWE | Weakness | Location |
 |---|---|---|---|
 | medium | CWE-942 | cors() with default or wildcard origin | src/lib/app.js:30 |
+| info | CWE-306 | no authentication control detected on GET /api/articles | src/routes/articles-router.js:10 |
+| info | CWE-306 | no authentication control detected on POST /api/users/login | src/routes/users-router.js:7 |
+| info | CWE-306 | no authentication control detected on GET /api/tags | src/routes/tags-router.js:5 |
+| info | CWE-306 | no authentication control detected on POST /api/users | src/routes/users-router.js:8 |
+| info | CWE-306 | no authentication control detected on GET /api/profiles/{username} | src/routes/profiles-router.js:9 |
+| info | CWE-306 | no authentication control detected on GET /api/articles/{slug} | src/routes/articles-router.js:15 |
+| info | CWE-306 | no authentication control detected on GET /api/articles/{slug}/comments | src/routes/articles-router.js:22 |
 
 ### External entities
 
@@ -161,6 +168,13 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 3 L2 views (dfd-l2-*.mmd);
 
 ## Lint
 
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/users/login handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles/{slug}/comments handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/users handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/tags handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles/{slug} handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/profiles/{username} handler
 - **warning** `weakness-permissive-cors` CWE-942 cors() with default or wildcard origin (src/lib/app.js:30)
 - **info** `black-hole-or-miracle` process POST /api/articles/{slug}/favorite handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process user-middleware has only inputs; a detector may be missing
@@ -214,9 +228,9 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 3 L2 views (dfd-l2-*.mmd);
 ## Inferred elements (dashed in diagrams)
 
 - repository: koa-knex-realworld (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
-- Anonymous HTTP caller (confidence 0.9): 19 entry points are reachable from outside, 0 of them without a detected authentication control
+- Anonymous HTTP caller (confidence 0.9): 19 entry points are reachable from outside, 7 of them without a detected authentication control
 - Insider with access to repository: koa-knex-realworld (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 7 data store(s), holds 0 secret(s) and processes 0 data asset(s)
-- Authenticated HTTP caller (confidence 0.9): 19 entry points require authentication; a holder of valid credentials is a distinct agent
+- Authenticated HTTP caller (confidence 0.9): 12 entry points require authentication; a holder of valid credentials is a distinct agent
 
 ## Gaps and questions
 
@@ -229,6 +243,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 3 L2 views (dfd-l2-*.mmd);
 - `unresolved` src/routes/profiles-router.js:10: the handler 'ctrl.follow.post' of POST /api/profiles/{username}/follow in src/routes/profiles-router.js could not be resolved; what it reaches is not modelled
 - `unresolved` src/routes/profiles-router.js:11: the handler 'ctrl.follow.del' of DELETE /api/profiles/{username}/follow in src/routes/profiles-router.js could not be resolved; what it reaches is not modelled
 - `no_boundary_info` : no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary
+- `unresolved` src/lib/app.js: middleware 'jwt' is configured not to reject unauthenticated requests; it is not counted as an authn control
 - `unknown_attribute` src/lib/server.js: Question: is TLS terminated in front of the HTTP listener of koa-knex-realworld? Inbound flows are marked encryption=unknown until answered.
 - `unknown_attribute` src/controllers/articles-controller.js:385: Question: what is the authentication and encryption of the link to Postgres: articles?
 - `unknown_attribute` src/controllers/articles-controller.js:316: Question: what is the authentication and encryption of the link to Postgres: articles_tags?

@@ -32,7 +32,7 @@
       "server.js": "sha256:901e23f037817ef44af1643e59daa8fbd5974c58e59c7078a8c995f2b03108f7"
     },
     "path_prefix": "",
-    "repository_url": "https://github.com/bezkoder/node-js-jwt-auth.git"
+    "repository_url": "https://github.com/bezkoder/node-js-jwt-auth"
   },
   "processes": [
     {
@@ -1000,7 +1000,7 @@
       "target": "proc:jqaxhglyf3",
       "protocol": "http",
       "direction": "request_response",
-      "authentication": "credentials",
+      "authentication": "none",
       "encryption": "unknown",
       "purpose": "POST /api/auth/signup",
       "payload": {
@@ -1016,7 +1016,7 @@
       ],
       "controls": [
         "ctl:wivfkbrhwv",
-        "ctl:lyyzfwsdfl"
+        "ctl:ru4mclbyc4"
       ],
       "evidence": [
         {
@@ -1130,7 +1130,7 @@
       "exposure": "unknown",
       "controls": [
         "ctl:wivfkbrhwv",
-        "ctl:lyyzfwsdfl"
+        "ctl:ru4mclbyc4"
       ],
       "call_chain": [
         "proc:jqaxhglyf3"
@@ -1442,15 +1442,15 @@
       ]
     },
     {
-      "id": "ctl:lyyzfwsdfl",
+      "id": "ctl:ru4mclbyc4",
       "identity": [
         "control",
-        "authz",
+        "input_validation",
         "app/routes/auth.routes.js",
         "verifySignUp.checkRolesExisted"
       ],
       "origin": "observed",
-      "kind": "authz",
+      "kind": "input_validation",
       "name": "verifySignUp.checkRolesExisted",
       "scope": "route",
       "applies_to": [
@@ -1525,6 +1525,35 @@
           "end_line": 13,
           "detector": "js@0.5",
           "content_hash": "sha256:b12a187507f10830a4286314f88488dcb33ed40adf34147d2eba0044dcfb63b2"
+        }
+      ]
+    },
+    {
+      "id": "wk:2s543retcb",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:2jxbhipr3d"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /api/auth/signup",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:2jxbhipr3d"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/auth.routes.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8294e8694f15260b80e4d2397c72bd30abdd9d6375002e81bbdf57d160f406cc"
         }
       ]
     },
@@ -1964,36 +1993,6 @@
           "content_hash": "sha256:24b708a6468723c6cb17d18ac8066d21aeec80a965590c9163dd03c004290d6d"
         }
       ]
-    },
-    {
-      "id": "asset:qsx7diygwf",
-      "identity": [
-        "asset",
-        "privileged_function",
-        "app/routes",
-        "verifySignUp.checkRolesExisted"
-      ],
-      "origin": "observed",
-      "name": "Functions guarded by verifySignUp.checkRolesExisted in routes",
-      "kind": "privileged_function",
-      "data_classes": [
-        "internal"
-      ],
-      "held_by": [
-        "proc:jqaxhglyf3"
-      ],
-      "processed_by": [
-        "proc:jqaxhglyf3"
-      ],
-      "evidence": [
-        {
-          "path": "app/routes/auth.routes.js",
-          "start_line": 17,
-          "end_line": 17,
-          "detector": "js@0.5",
-          "content_hash": "sha256:ecabfeed7431fbeee78f3572dd86d8a86689aa59d31822411416cd18b5beea6b"
-        }
-      ]
     }
   ],
   "threat_agents": [
@@ -2006,7 +2005,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.9,
-      "rationale": "7 entry points are reachable from outside, 3 of them without a detected authentication control",
+      "rationale": "7 entry points are reachable from outside, 4 of them without a detected authentication control",
       "name": "Anonymous HTTP caller",
       "access": "anonymous",
       "entry": [
@@ -2087,7 +2086,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.9,
-      "rationale": "4 entry points require authentication; a holder of valid credentials is a distinct agent",
+      "rationale": "3 entry points require authentication; a holder of valid credentials is a distinct agent",
       "name": "Authenticated HTTP caller",
       "access": "authenticated",
       "entry": [

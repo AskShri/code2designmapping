@@ -20,9 +20,9 @@ flowchart LR
   style agent_T2 stroke-dasharray: 5 5
   agent_T3>"T3 Authenticated HTTP caller - authorized external"]
   style agent_T3 stroke-dasharray: 5 5
-  controls_key["Blocking controls: C2 jwt (authn, 19 entry points), C4 auth (authn, 2 entry points), C5 auth (authn, 8 entry points), C6 auth (authn, 2 entry points)"]
+  controls_key["Blocking controls: C3 auth (authn, 2 entry points), C4 auth (authn, 8 entry points), C5 auth (authn, 2 entry points)"]
   style controls_key fill:none,stroke-dasharray: 3 3
-  ext_sga4qktkap -->|"⟨C2 authn⟩ ⟨C4 authn⟩ ⟨C5 authn⟩ ⟨TLS? auth:token⟩ http"| proc_pynyo2p73x
+  ext_sga4qktkap -->|"⟨C3 authn⟩ ⟨C4 authn⟩ ⟨C5 authn⟩ ⟨TLS? auth:none⟩ http"| proc_pynyo2p73x
   proc_pynyo2p73x -->|"⟨TLS? auth:?⟩ sql"| store_4knq4gwwpj
   proc_pynyo2p73x -->|"⟨TLS? auth:?⟩ sql"| store_djzdz5kkua
   proc_pynyo2p73x -->|"⟨TLS? auth:?⟩ sql"| store_th364fo75v

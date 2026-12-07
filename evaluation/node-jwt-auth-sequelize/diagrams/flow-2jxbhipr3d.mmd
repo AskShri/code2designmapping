@@ -3,16 +3,13 @@ sequenceDiagram
   autonumber
   actor ext_sga4qktkap as HTTP client
   participant ctl_wivfkbrhwv as cors
-  participant ctl_lyyzfwsdfl as verifySignUp.checkRolesExisted
+  participant ctl_ru4mclbyc4 as verifySignUp.checkRolesExisted
   participant proc_jqaxhglyf3 as POST /api/auth/signup handler
   participant store_mftq653qte as MySQL - users
   participant store_sdxeu7f3xi as MySQL - roles
   ext_sga4qktkap->>ctl_wivfkbrhwv: POST /api/auth/signup (cors)
-  ctl_wivfkbrhwv->>ctl_lyyzfwsdfl: POST /api/auth/signup (authz)
-  opt authz fails
-    ctl_lyyzfwsdfl-->>ext_sga4qktkap: rejected
-  end
-  ctl_lyyzfwsdfl->>proc_jqaxhglyf3: dispatch
+  ctl_wivfkbrhwv->>ctl_ru4mclbyc4: POST /api/auth/signup (input_validation)
+  ctl_ru4mclbyc4->>proc_jqaxhglyf3: dispatch
   proc_jqaxhglyf3->>store_mftq653qte: sql - from request fields (signup) (credential,pii)
   proc_jqaxhglyf3->>store_sdxeu7f3xi: read
   store_sdxeu7f3xi-->>proc_jqaxhglyf3: sql

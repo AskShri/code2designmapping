@@ -11,8 +11,8 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 11 source files, 0 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
 | 3. System model | 17 processes, 2 data stores, 1 external entities, 1 trust boundaries, 13 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
-| 4. Attack model | 3 threat-agent groups, 4 assets, 7 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
-| 5. Risk analysis | not performed by the tool: 6 MISSING, 0 WEAK, 4 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
+| 4. Attack model | 3 threat-agent groups, 3 assets, 7 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
+| 5. Risk analysis | not performed by the tool: 6 MISSING, 0 WEAK, 2 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
 ## Scope
 
@@ -52,9 +52,9 @@ Facts: app 1, control 7, dependencies 1, entry_point 7, listener 1, module 1, ro
 | flows | 13 |
 | entry_points | 7 |
 | controls | 5 |
-| weaknesses | 5 |
+| weaknesses | 6 |
 | schemas | 4 |
-| assets | 4 |
+| assets | 3 |
 | threat_agents | 3 |
 | gaps | 5 |
 
@@ -62,11 +62,11 @@ Facts: app 1, control 7, dependencies 1, entry_point 7, listener 1, module 1, ro
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 7 entry points, 3 without a detected authentication control (0 of them published outside the deployment)
+- **http**: 7 entry points, 4 without a detected authentication control (0 of them published outside the deployment)
 - **listeners**: server.js port PORT
 - **exit points carrying sensitive data**: none detected
 - **third-party dependencies**: 6 declared in package.json; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
-- **weaknesses**: 2 high, 3 info (see stride-table.md and findings.sarif)
+- **weaknesses**: 2 high, 4 info (see stride-table.md and findings.sarif)
 
 ### Third-party components
 
@@ -100,6 +100,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | high | CWE-798 | hard-coded secret literal | app/config/auth.config.js:2 |
 | high | CWE-798 | hard-coded PASSWORD literal | app/config/db.config.js:4 |
 | info | CWE-306 | no authentication control detected on GET /api/test/all | app/routes/user.routes.js:13 |
+| info | CWE-306 | no authentication control detected on POST /api/auth/signup | app/routes/auth.routes.js:13 |
 | info | CWE-306 | no authentication control detected on GET / | server.js:30 |
 | info | CWE-306 | no authentication control detected on POST /api/auth/signin | app/routes/auth.routes.js:22 |
 
@@ -130,6 +131,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 3 L2 views (dfd-l2-*.mmd);
 - **warning** `asset-without-control` Insider with access to repository: node-jwt-auth-sequelize reaches User credentials with no control that stops it (row trace:sshoxvypi4)
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/auth/signin handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET / handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/auth/signup handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/test/all handler
 - **warning** `weakness-plaintext-credentials` CWE-798 hard-coded secret literal (app/config/auth.config.js:2)
 - **warning** `weakness-plaintext-credentials` CWE-798 hard-coded PASSWORD literal (app/config/db.config.js:4)
@@ -152,9 +154,9 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 3 L2 views (dfd-l2-*.mmd);
 ## Inferred elements (dashed in diagrams)
 
 - repository: node-jwt-auth-sequelize (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
-- Anonymous HTTP caller (confidence 0.9): 7 entry points are reachable from outside, 3 of them without a detected authentication control
+- Anonymous HTTP caller (confidence 0.9): 7 entry points are reachable from outside, 4 of them without a detected authentication control
 - Insider with access to repository: node-jwt-auth-sequelize (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 2 data store(s), holds 0 secret(s) and processes 2 data asset(s)
-- Authenticated HTTP caller (confidence 0.9): 4 entry points require authentication; a holder of valid credentials is a distinct agent
+- Authenticated HTTP caller (confidence 0.9): 3 entry points require authentication; a holder of valid credentials is a distinct agent
 
 ## Gaps and questions
 

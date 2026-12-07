@@ -4,7 +4,7 @@ flowchart LR
   subgraph bnd_rfirrtwvda["repository: node-jwt-auth-sequelize"]
     proc_m5jg5rfb37(["middleware (+2)"])
     proc_qfrmhnntgt(["node-jwt-auth-sequelize (+2)"])
-    proc_vytucns77r(["routes · A1 Priv. function, A4 Priv. function"])
+    proc_vytucns77r(["routes · A1 Priv. function"])
   end
   ext_sga4qktkap["HTTP client"]
   store_mftq653qte[("MySQL: users · A2 PII, A3 Credential")]
@@ -15,7 +15,7 @@ flowchart LR
   style agent_T2 stroke-dasharray: 5 5
   agent_T3>"T3 Authenticated HTTP caller - authorized external"]
   style agent_T3 stroke-dasharray: 5 5
-  controls_key["Blocking controls: C1 authJwt.verifyToken (authn, 3 entry points), C2 authJwt.isModerator (authn, 1 entry points), C3 authJwt.isAdmin (authz, 1 entry points), C4 verifySignUp.checkRolesExisted (authz, 1 entry points)"]
+  controls_key["Blocking controls: C1 authJwt.verifyToken (authn, 3 entry points), C2 authJwt.isModerator (authn, 1 entry points), C3 authJwt.isAdmin (authz, 1 entry points)"]
   style controls_key fill:none,stroke-dasharray: 3 3
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_qfrmhnntgt
   ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨C2 authn⟩ ⟨C3 authz⟩ ⟨TLS? auth:none⟩ http<br/>http: request fields (signin) (credential,pii)<br/>http: request fields (signup) (credential,pii)"| proc_vytucns77r

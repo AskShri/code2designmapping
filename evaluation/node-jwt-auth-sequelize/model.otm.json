@@ -11,7 +11,7 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "https://github.com/bezkoder/node-js-jwt-auth.git"
+        "url": "https://github.com/bezkoder/node-js-jwt-auth"
       }
     }
   ],
@@ -300,16 +300,6 @@
       ],
       "threats": [
         {
-          "threat": "stride:proc:jqaxhglyf3:E",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:lyyzfwsdfl",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
           "threat": "stride:proc:jqaxhglyf3:I",
           "state": "exposed",
           "mitigations": [
@@ -318,6 +308,21 @@
               "state": "implemented"
             }
           ]
+        },
+        {
+          "threat": "stride:proc:jqaxhglyf3:T",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:ru4mclbyc4",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "wk:2s543retcb",
+          "state": "exposed",
+          "mitigations": []
         }
       ],
       "tags": [
@@ -330,8 +335,7 @@
       "assets": {
         "processed": [
           "asset:jz4nahgsoa",
-          "asset:lfkdrxj2a2",
-          "asset:qsx7diygwf"
+          "asset:lfkdrxj2a2"
         ],
         "stored": []
       }
@@ -1068,16 +1072,6 @@
       ],
       "threats": [
         {
-          "threat": "stride:flow:sdeyfqexig:E",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:lyyzfwsdfl",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
           "threat": "stride:flow:sdeyfqexig:I",
           "state": "exposed",
           "mitigations": [
@@ -1086,10 +1080,20 @@
               "state": "implemented"
             }
           ]
+        },
+        {
+          "threat": "stride:flow:sdeyfqexig:T",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:ru4mclbyc4",
+              "state": "implemented"
+            }
+          ]
         }
       ],
       "attributes": {
-        "authentication": "credentials",
+        "authentication": "none",
         "encryption": "unknown",
         "controls": "cors, verifySignUp.checkRolesExisted",
         "evidence": "app/routes/auth.routes.js:13"
@@ -1216,28 +1220,6 @@
         "kind": "data",
         "data_classes": "credential"
       }
-    },
-    {
-      "id": "asset:qsx7diygwf",
-      "name": "Functions guarded by verifySignUp.checkRolesExisted in routes",
-      "description": "privileged_function asset (observed)",
-      "risk": {
-        "confidentiality": 40,
-        "integrity": 70,
-        "availability": 50
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "asset:qsx7diygwf-code",
-          "file": "app/routes/auth.routes.js",
-          "line": 17
-        }
-      ],
-      "attributes": {
-        "kind": "privileged_function",
-        "data_classes": "internal"
-      }
     }
   ],
   "threats": [
@@ -1263,6 +1245,31 @@
       ],
       "attributes": {
         "evidence": "app/routes/user.routes.js:13",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:2s543retcb",
+      "name": "no authentication control detected on POST /api/auth/signup",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "app/routes/auth.routes.js:13",
         "likelihoodRated": false
       }
     },
@@ -1495,11 +1502,11 @@
       }
     },
     {
-      "id": "stride:proc:jqaxhglyf3:E",
-      "name": "Elevation of Privilege of POST /api/auth/signup handler",
-      "description": "STRIDE category Elevation of Privilege on this element, addressed by the controls detected on it",
+      "id": "stride:proc:jqaxhglyf3:I",
+      "name": "Information Disclosure of POST /api/auth/signup handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
       "categories": [
-        "Elevation of Privilege"
+        "Information Disclosure"
       ],
       "risk": {
         "likelihood": null,
@@ -1516,11 +1523,11 @@
       }
     },
     {
-      "id": "stride:proc:jqaxhglyf3:I",
-      "name": "Information Disclosure of POST /api/auth/signup handler",
-      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "id": "stride:proc:jqaxhglyf3:T",
+      "name": "Tampering of POST /api/auth/signup handler",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
-        "Information Disclosure"
+        "Tampering"
       ],
       "risk": {
         "likelihood": null,
@@ -1810,11 +1817,11 @@
       }
     },
     {
-      "id": "stride:flow:sdeyfqexig:E",
-      "name": "Elevation of Privilege of POST /api/auth/signup",
-      "description": "STRIDE category Elevation of Privilege on this element, addressed by the controls detected on it",
+      "id": "stride:flow:sdeyfqexig:I",
+      "name": "Information Disclosure of POST /api/auth/signup",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
       "categories": [
-        "Elevation of Privilege"
+        "Information Disclosure"
       ],
       "risk": {
         "likelihood": null,
@@ -1831,11 +1838,11 @@
       }
     },
     {
-      "id": "stride:flow:sdeyfqexig:I",
-      "name": "Information Disclosure of POST /api/auth/signup",
-      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "id": "stride:flow:sdeyfqexig:T",
+      "name": "Tampering of POST /api/auth/signup",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
-        "Information Disclosure"
+        "Tampering"
       ],
       "risk": {
         "likelihood": null,
@@ -1905,12 +1912,12 @@
       }
     },
     {
-      "id": "ctl:lyyzfwsdfl",
+      "id": "ctl:ru4mclbyc4",
       "name": "verifySignUp.checkRolesExisted",
-      "description": "authz control, scope route",
-      "riskReduction": 60,
+      "description": "input_validation control, scope route",
+      "riskReduction": 40,
       "attributes": {
-        "kind": "authz",
+        "kind": "input_validation",
         "evidence": "app/routes/auth.routes.js:17"
       }
     },

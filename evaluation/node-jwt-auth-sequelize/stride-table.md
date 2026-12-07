@@ -17,7 +17,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> GET / handler | Data flow | T I D | - | repository: node-jwt-auth-sequelize | cors | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | server -> MySQL: roles | Data flow | T I D | - | repository: node-jwt-auth-sequelize | none | authentication=unknown, encryption=unknown: question for the team |
 | MySQL: users -> POST /api/auth/signin handler | Data flow | T I D | credential, pii | repository: node-jwt-auth-sequelize | none | authentication=unknown, encryption=unknown: question for the team |
-| HTTP client -> POST /api/auth/signup handler | Data flow | T I D | credential, pii | repository: node-jwt-auth-sequelize | cors, verifySignUp.checkRolesExisted | authentication=credentials, encryption=unknown: question for the team |
+| HTTP client -> POST /api/auth/signup handler | Data flow | T I D | credential, pii | repository: node-jwt-auth-sequelize | cors, verifySignUp.checkRolesExisted | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /api/test/all handler | Data flow | T I D | - | repository: node-jwt-auth-sequelize | cors | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | MySQL: users -> authJwt | Data flow | T I D | credential, pii | repository: node-jwt-auth-sequelize | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client | External entity | S R | - | - | - | inbound caller: verify authentication on every entry point |
@@ -33,6 +33,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | POST /api/auth/signin handler | Process | S T R I D E | - | - | cors | entry point |
 | GET /api/test/all handler | Process | S T R I D E | - | - | cors | entry point |
 | no authentication control detected on GET /api/test/all | Weakness (info) | S E | - | - | ep:raecl54xjb | CWE-306 Entry point without a detected authentication control (review) at app/routes/user.routes.js:13 |
+| no authentication control detected on POST /api/auth/signup | Weakness (info) | S E | - | - | ep:2jxbhipr3d | CWE-306 Entry point without a detected authentication control (review) at app/routes/auth.routes.js:13 |
 | no authentication control detected on GET / | Weakness (info) | S E | - | - | ep:jig5kz4ss7 | CWE-306 Entry point without a detected authentication control (review) at server.js:30 |
 | no authentication control detected on POST /api/auth/signin | Weakness (info) | S E | - | - | ep:k336ro6qry | CWE-306 Entry point without a detected authentication control (review) at app/routes/auth.routes.js:22 |
 

@@ -4,16 +4,11 @@ sequenceDiagram
   actor ext_sga4qktkap as HTTP client
   participant ctl_6shbmdddyn as helmet
   participant ctl_oisldm2ugi as cors
-  participant ctl_oagbaxnk7n as jwt
   participant ctl_qiyho4btiz as auth
   participant proc_qkpo7lkezd as GET /api/user handler
   ext_sga4qktkap->>ctl_6shbmdddyn: GET /api/user (security_headers)
   ctl_6shbmdddyn->>ctl_oisldm2ugi: GET /api/user (cors)
-  ctl_oisldm2ugi->>ctl_oagbaxnk7n: GET /api/user (authn)
-  opt authn fails
-    ctl_oagbaxnk7n-->>ext_sga4qktkap: rejected
-  end
-  ctl_oagbaxnk7n->>ctl_qiyho4btiz: GET /api/user (authn)
+  ctl_oisldm2ugi->>ctl_qiyho4btiz: GET /api/user (authn)
   opt authn fails
     ctl_qiyho4btiz-->>ext_sga4qktkap: rejected
   end

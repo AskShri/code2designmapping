@@ -8,7 +8,7 @@ reported as `unresolved` facts. Routers built in loops over non-literal tables a
 unresolved by synthesis. Facts that take part in ordering carry `order` = [line, column].
 """
 import json, os, re
-from ..model import classify_control, is_secret_name, evidence, join_path
+from ..model import classify_control, _OPTIONAL_ARGS_RX, is_secret_name, evidence, join_path
 from ..index import walk, JS_LANGS
 from .common import sql_operation, sql_table, sql_schema, host_of_url, is_local, looks_like_secret_literal, grpc_service_name, manifest_engine
 
@@ -1714,6 +1714,18 @@ class _JsFile:
         kind = kind or classify_control(name, args)
         if not kind:
             return None
+        if kind in ("authn", "authz") and node.type == "identifier":
+            # an imported or local constant built by a call configured not to enforce, e.g. koaJwt({ passthrough: true })
+            found, v = _scope_decl(self.sf, name, node)
+            vsf = self.sf
+            if not found:
+                tgt, v = _imported_value(self.idx, self.sf, name)
+                vsf = self.idx.files.get(tgt) if tgt else None
+            v = _unwrap(v) if v is not None else None
+            if v is not None and vsf is not None and v.type == "call_expression" and _OPTIONAL_ARGS_RX.search(vsf.node_text(v)):
+                self.facts.add("unresolved", DET, self.ev(node), file=self.sf.path,
+                               detail=f"middleware '{name[:60]}' is configured not to reject unauthenticated requests; it is not counted as an {kind} control")
+                return None
         if kind in ("authn", "authz") and node.type in ("identifier", "member_expression"):
             hit = self._function_of(node)
             if hit and _never_blocks(*hit):

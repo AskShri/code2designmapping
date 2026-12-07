@@ -490,3 +490,24 @@ def test_fastify_autoload_autoprefix_and_dirname_prefix_off(tmp_path):
     eps = {e["method"] + " " + e["path"] for e in ir["entry_points"]}
     assert "GET /_app/refresh" in eps
     assert not any(p.startswith("GET /redirect") for p in eps)
+
+
+def test_passthrough_jwt_and_role_value_checks_are_not_auth(tmp_path):
+    """koa-jwt with passthrough: true only attaches identity; checkRolesExisted validates request values."""
+    from code2design.pipeline import analyze
+    from code2design.model import classify_control
+    (tmp_path / "package.json").write_text('{"main": "server.js", "dependencies": {"koa": "2", "koa-router": "12", "koa-jwt": "4"}}')
+    (tmp_path / "jwt.js").write_text("const koaJwt = require('koa-jwt')\nmodule.exports = koaJwt({ secret: process.env.SECRET, passthrough: true })\n")
+    (tmp_path / "auth.js").write_text("module.exports = async (ctx, next) => {\n  if (!ctx.state.user) ctx.throw(401)\n  return next()\n}\n")
+    (tmp_path / "server.js").write_text(
+        "const Koa = require('koa')\nconst Router = require('koa-router')\nconst jwt = require('./jwt')\nconst auth = require('./auth')\n"
+        "const app = new Koa()\nconst router = new Router()\napp.use(jwt)\n"
+        "router.get('/open', async ctx => { ctx.body = 1 })\nrouter.post('/closed', auth, async ctx => { ctx.body = 1 })\n"
+        "app.use(router.routes())\napp.listen(3000)\n")
+    ir = analyze(str(tmp_path))[3]
+    kinds = {c["id"]: c["kind"] for c in ir["controls"]}
+    by = {e["method"] + " " + e["path"]: {kinds[c] for c in e.get("controls", [])} for e in ir["entry_points"]}
+    assert "authn" not in by["GET /open"]
+    assert "authn" in by["POST /closed"]
+    assert classify_control("verifySignUp.checkRolesExisted") == "input_validation"
+    assert classify_control("authJwt.isAdmin") == "authz"
