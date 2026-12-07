@@ -1907,10 +1907,22 @@ class _JsFile:
                         self._mount(a, owner, prefixes, target, None); continue
                 elif raw and re.search(r"rout", at, re.I) and not classify_control(at):
                     self._mount(a, owner, prefixes, sf.path, None); continue
-            for p in prefixes:
-                self._control(a, at, "router", router=owner, path_prefix=p, order=_pos(sf, a))
+            made = [self._control(a, at, "router", router=owner, path_prefix=p, order=_pos(sf, a)) for p in prefixes]
+            if not any(made):
+                self._route_hook(a, "use", router=owner, path_prefix=prefixes[0])
             if re.match(r"cors\(\s*\)", at) or re.search(r"origin:\s*(['\"]\*['\"]|true)", sf.node_text(a)):
                 facts.add("weakness", DET, self.ev(a), file=sf.path, weakness_kind="permissive_cors", name="cors() with default or wildcard origin")
+
+    def _route_hook(self, node, scope, **attrs):
+        """Middleware that is not a control (a user loader, a router.param loader) still runs for the routes it
+        covers, so what it reads and writes belongs to their reach."""
+        if node.type not in ("identifier", "member_expression") + FUNC_NODES:
+            return
+        hit = (self.sf, node) if node.type in FUNC_NODES else self._function_of(node)
+        if hit:
+            attrs.update(fn_file=hit[0].path, fn_span=(hit[0].line(hit[1]), hit[0].end_line(hit[1])))
+        self.facts.add("route_hook", DET, self.ev(node), file=self.sf.path, ref=self.sf.node_text(node).split("\n")[0][:80], scope=scope,
+                       **{k: v for k, v in attrs.items() if v is not None})
 
     def _hooks(self, v, scope, router=None, ordered=True):
         """Controls from a Fastify hook value: references and calls by name; an inline function whose body
@@ -2100,6 +2112,9 @@ class _JsFile:
             return
         if verb == "del" and self._is_routerish(owner) and nargs and nargs[0].type in ("string", "template_string"):
             verb = "delete"                                    # koa-router's alias (knex's .del() is a store write)
+        if verb == "param" and len(nargs) == 2 and nargs[0].type == "string" and self._is_routerish(owner):
+            self._route_hook(nargs[1], "param", router=owner, param=_str(sf, nargs[0]))   # router.param('slug', loader)
+            return
         if verb not in HTTP_VERBS and verb not in ("use", "route"):
             return
         if not self._is_routerish(owner) and not self._is_routerish(root):
@@ -2455,6 +2470,11 @@ class _JsFile:
             return
         operation = "write" if any(nm in KNEX_WRITES for nm in names) else "read"
         self.facts.add("store_access", DET, self.ev(outer), file=sf.path, technology=tech, operation=operation, logical_name=table, method=names[-1] if names else "select")
+        for nm, a in links:                       # joined tables are read by the same query
+            if re.fullmatch(r"(inner|left|right|full|leftOuter|rightOuter|fullOuter|cross)?[jJ]oin", nm) and a and a[0].type == "string":
+                jt = (_str(sf, a[0]) or "").split()[0]
+                if jt and jt != table:
+                    self.facts.add("store_access", DET, self.ev(outer), file=sf.path, technology=tech, operation="read", logical_name=jt, method=nm)
 
     def _typeorm(self, n, root, members, nargs):
         """TypeORM outside Nest classes: `const repo = ds.getRepository(Photo); repo.find()` (scope-aware) and

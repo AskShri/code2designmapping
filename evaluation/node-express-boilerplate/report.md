@@ -39,7 +39,7 @@ What the model was built from. The logical view comes from source code; the depl
 
 Detectors: config@0.5, js@0.5, synth@0.6.0
 
-Facts: app 1, boundary_hint 7, control 25, declared_link 1, dependencies 1, entry_point 15, listener 1, module 1, outbound_call 6, router 5, router_mount 4, schema 22, store_access 21, weakness 2
+Facts: app 1, boundary_hint 7, control 25, declared_link 1, dependencies 1, entry_point 15, listener 1, module 1, outbound_call 6, route_hook 7, router 5, router_mount 4, schema 22, store_access 21, weakness 2
 
 ## Model
 

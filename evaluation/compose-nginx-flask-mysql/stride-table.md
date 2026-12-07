@@ -4,7 +4,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 
 | Element | Type | STRIDE | Data classes | Boundary crossings | Existing controls / applies to | Notes |
 |---|---|---|---|---|---|---|
-| MYSQL_ROOT_PASSWORD_FILE set in compose service 'db' | Weakness (high) | S I E | - | - | compose-nginx-flask-mysql | CWE-798 Hard-coded or committed credentials at compose.yaml:22 |
+| MYSQL_ROOT_PASSWORD_FILE set in compose service 'db' | Weakness (high) | S I E | - | - | compose-nginx-flask-mysql | CWE-798 Hard-coded or committed credentials at compose.yaml:24 |
 | MySQL: blog -> hello | Data flow | T I D | - | network: frontnet, container: backend, container: db | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET / handler | Data flow | T I D | - | Internet, network: backnet, network: frontnet, container: backend | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | hello -> MySQL: blog | Data flow | T I D | - | network: frontnet, container: backend, container: db | none | authentication=unknown, encryption=unknown: question for the team |

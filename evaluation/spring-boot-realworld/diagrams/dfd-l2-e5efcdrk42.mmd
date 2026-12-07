@@ -3,7 +3,7 @@ flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_rfirrtwvda["repository: spring-boot-realworld"]
     proc_2chvupdrjz(["DELETE /articles/{slug}/favorite handler"])
-    proc_3ix7gcn2ug(["ANY /users/login handler"])
+    proc_3ix7gcn2ug(["POST /users/login handler"])
     proc_5twkdeeqkx(["CommentQueryService"])
     proc_6fmom7sgal(["TagsQueryService"])
     proc_ba7uftt2bi(["MyBatisCommentRepository"])
@@ -15,7 +15,7 @@ flowchart LR
     proc_h67qpbzofs(["ProfileQueryService"])
     proc_l52hy2lyys(["POST /articles/{slug}/favorite handler"])
     proc_nhvuophtxv(["src/main/java/io/spring/api/ArticlesApi.java (+3)"])
-    proc_nuz7g47gee(["ANY /users handler"])
+    proc_nuz7g47gee(["POST /users handler"])
     proc_ttbtnwaazy(["src/main/java/io/spring/api/CommentsApi.java (+3)"])
     proc_vzvdrqjmkp(["PUT /user handler"])
     proc_xcnd5sa7wm(["ArticleQueryService"])
@@ -24,18 +24,18 @@ flowchart LR
     proc_zdrfbg6u4g(["src/main/java/io/spring/api/ArticleApi.java (+3)"])
   end
   ext_sga4qktkap["HTTP client"]
+  store_cjwetcz3jn[("SQLite: tags")]
   store_g3bojxzjvx[("SQLite: follows")]
   store_slwfxwdsxt[("SQLite: users")]
-  store_summary[("other data stores (+5)")]
-  store_zud464dxbb[("SQLite (table unresolved)")]
+  store_summary[("other data stores (+4)")]
   ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_2chvupdrjz
-  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_3ix7gcn2ug
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_3ix7gcn2ug
   ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_fclt6aso32
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_fkxpueifqh
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_g3l7umnsjz
   ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_l52hy2lyys
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_nhvuophtxv
-  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_nuz7g47gee
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_nuz7g47gee
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_ttbtnwaazy
   ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_vzvdrqjmkp
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_zdrfbg6u4g
@@ -62,14 +62,14 @@ flowchart LR
   proc_ttbtnwaazy -->|"call"| proc_5twkdeeqkx
   proc_ttbtnwaazy -->|"call"| proc_ba7uftt2bi
   proc_ttbtnwaazy -->|"call"| proc_xlxwmcrbmp
-  proc_vzvdrqjmkp -->|"call"| proc_csbfvv7mn4
+  proc_xlxwmcrbmp -->|"⟨TLS? auth:?⟩ sql"| store_cjwetcz3jn
   proc_xlxwmcrbmp -->|"⟨TLS? auth:?⟩ sql"| store_summary
   proc_zdrfbg6u4g -->|"call"| proc_xcnd5sa7wm
   proc_zdrfbg6u4g -->|"call"| proc_xlxwmcrbmp
   store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_xcnd5sa7wm
-  store_zud464dxbb -->|"⟨TLS? auth:?⟩ sql"| proc_5twkdeeqkx
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_xlxwmcrbmp
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
-  note_omitted["14 lower-weight flows not drawn (edge budget 40); all are in model.ir.json"]
+  note_omitted["17 lower-weight flows not drawn (edge budget 40); all are in model.ir.json"]
   style note_omitted stroke-dasharray: 3 3,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]

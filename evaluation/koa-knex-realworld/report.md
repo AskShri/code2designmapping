@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 14 source files, 0 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 30 processes, 7 data stores, 1 external entities, 1 trust boundaries, 52 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 30 processes, 7 data stores, 1 external entities, 1 trust boundaries, 66 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 3 threat-agent groups, 0 assets, 19 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 0 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -39,7 +39,7 @@ What the model was built from. The logical view comes from source code; the depl
 
 Detectors: config@0.5, js@0.5, synth@0.6.0
 
-Facts: app 1, control 14, dependencies 1, entry_point 19, listener 1, module 1, router 7, router_mount 6, store_access 48, unresolved 1, weakness 1
+Facts: app 1, control 14, dependencies 1, entry_point 19, listener 1, module 1, route_hook 8, router 7, router_mount 6, store_access 55, unresolved 1, weakness 1
 
 ## Model
 
@@ -49,14 +49,14 @@ Facts: app 1, control 14, dependencies 1, entry_point 19, listener 1, module 1, 
 | entities | 1 |
 | stores | 7 |
 | boundaries | 1 |
-| flows | 52 |
+| flows | 66 |
 | entry_points | 19 |
 | controls | 5 |
 | weaknesses | 8 |
 | schemas | 0 |
 | assets | 0 |
 | threat_agents | 3 |
-| gaps | 18 |
+| gaps | 10 |
 
 ## Attack surface
 
@@ -111,25 +111,25 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| GET /api/tags | unknown | helmet, cors | Postgres: tags |
-| POST /api/articles/{slug}/favorite | unknown | helmet, cors, auth | - |
+| GET /api/tags | unknown | helmet, cors | Postgres: tags, Postgres: users |
+| POST /api/articles/{slug}/favorite | unknown | helmet, cors, auth | Postgres: favorites, Postgres: articles_tags, Postgres: followers, Postgres: tags, Postgres: users (+1) |
 | GET /api/articles | unknown | helmet, cors | Postgres: favorites, Postgres: articles_tags, Postgres: tags, Postgres: users, Postgres: articles |
-| DELETE /api/articles/{slug}/favorite | unknown | helmet, cors, auth | - |
-| GET /api/user | unknown | helmet, cors, auth | - |
-| DELETE /api/articles/{slug}/comments/{comment} | unknown | helmet, cors, auth | - |
+| DELETE /api/articles/{slug}/favorite | unknown | helmet, cors, auth | Postgres: favorites, Postgres: articles_tags, Postgres: followers, Postgres: tags, Postgres: users (+1) |
+| GET /api/user | unknown | helmet, cors, auth | Postgres: users |
+| DELETE /api/articles/{slug}/comments/{comment} | unknown | helmet, cors, auth | Postgres: favorites, Postgres: articles_tags, Postgres: followers, Postgres: comments, Postgres: tags (+2) |
 | POST /api/users/login | unknown | helmet, cors | Postgres: users |
-| POST /api/profiles/{username}/follow | unknown | helmet, cors, auth | - |
-| GET /api/articles/{slug}/comments | unknown | helmet, cors | - |
-| GET /api/profiles/{username} | unknown | helmet, cors | - |
-| GET /api/articles/{slug} | unknown | helmet, cors | - |
+| POST /api/profiles/{username}/follow | unknown | helmet, cors, auth | Postgres: followers, Postgres: users |
+| GET /api/articles/{slug}/comments | unknown | helmet, cors | Postgres: favorites, Postgres: articles_tags, Postgres: followers, Postgres: comments, Postgres: tags (+2) |
+| GET /api/profiles/{username} | unknown | helmet, cors | Postgres: followers, Postgres: users |
+| GET /api/articles/{slug} | unknown | helmet, cors | Postgres: favorites, Postgres: articles_tags, Postgres: followers, Postgres: tags, Postgres: users (+1) |
 | PUT /api/user | unknown | helmet, cors, auth | Postgres: users |
-| DELETE /api/articles/{slug} | unknown | helmet, cors, auth | Postgres: favorites, Postgres: articles_tags, Postgres: articles |
-| POST /api/articles | unknown | helmet, cors, auth | Postgres: articles_tags, Postgres: tags, Postgres: articles |
-| POST /api/articles/{slug}/comments | unknown | helmet, cors, auth | - |
-| DELETE /api/profiles/{username}/follow | unknown | helmet, cors, auth | - |
+| DELETE /api/articles/{slug} | unknown | helmet, cors, auth | Postgres: favorites, Postgres: articles_tags, Postgres: followers, Postgres: tags, Postgres: users (+1) |
+| POST /api/articles | unknown | helmet, cors, auth | Postgres: articles_tags, Postgres: tags, Postgres: users, Postgres: articles |
+| POST /api/articles/{slug}/comments | unknown | helmet, cors, auth | Postgres: favorites, Postgres: articles_tags, Postgres: followers, Postgres: comments, Postgres: tags (+2) |
+| DELETE /api/profiles/{username}/follow | unknown | helmet, cors, auth | Postgres: followers, Postgres: users |
 | POST /api/users | unknown | helmet, cors | Postgres: users |
-| PUT /api/articles/{slug} | unknown | helmet, cors, auth | Postgres: articles_tags, Postgres: tags, Postgres: articles |
-| GET /api/articles/feed | unknown | helmet, cors, auth | - |
+| PUT /api/articles/{slug} | unknown | helmet, cors, auth | Postgres: favorites, Postgres: articles_tags, Postgres: followers, Postgres: tags, Postgres: users (+1) |
+| GET /api/articles/feed | unknown | helmet, cors, auth | Postgres: favorites, Postgres: articles_tags, Postgres: followers, Postgres: tags, Postgres: users (+1) |
 
 ### Weaknesses
 
@@ -169,61 +169,72 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 3 L2 views (dfd-l2-*.mmd);
 ## Lint
 
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/users/login handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles/{slug}/comments handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/users handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/tags handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles/{slug}/comments handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles/{slug} handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/profiles/{username} handler
 - **warning** `weakness-permissive-cors` CWE-942 cors() with default or wildcard origin (src/lib/app.js:30)
-- **info** `black-hole-or-miracle` process POST /api/articles/{slug}/favorite handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process user-middleware has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /api/articles/feed handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/tags handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/articles handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /api/articles/{slug}/comments handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/profiles/{username} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/articles/{slug} handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /api/profiles/{username}/follow handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process DELETE /api/articles/{slug}/comments/{comment} handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process DELETE /api/articles/{slug}/favorite handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /api/articles/{slug}/comments handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process comments-controller has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process articles-controller has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/user handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /api/articles/{slug}/comments handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /api/articles/feed handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process DELETE /api/profiles/{username}/follow handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process profiles-controller has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /api/users/login handler has only inputs; a detector may be missing
+- **info** `unknown-link-attributes` Postgres: followers -> GET /api/articles/{slug}/comments handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` DELETE /api/articles/{slug} handler -> Postgres: articles: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: articles -> articles-controller: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` PUT /api/articles/{slug} handler -> Postgres: articles_tags: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: followers -> profiles-controller: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /api/articles/{slug}/favorite handler -> Postgres: articles: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: tags -> GET /api/articles handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` DELETE /api/articles/{slug}/favorite handler -> Postgres: favorites: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` DELETE /api/articles/{slug}/favorite handler -> Postgres: articles: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: articles_tags -> GET /api/articles handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /api/articles/{slug}/comments handler -> Postgres: comments: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: articles_tags -> GET /api/articles/feed handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: tags -> GET /api/articles/feed handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: followers -> GET /api/articles/feed handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: comments -> comments-controller: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: users -> user-middleware: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` comments-controller -> Postgres: comments: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` DELETE /api/articles/{slug} handler -> Postgres: favorites: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: favorites -> GET /api/articles handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: articles_tags -> articles-controller: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` DELETE /api/articles/{slug}/comments/{comment} handler -> Postgres: comments: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /api/articles handler -> Postgres: articles: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: favorites -> articles-controller: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: users -> articles-controller: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: followers -> articles-controller: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /api/articles handler -> Postgres: articles_tags: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` DELETE /api/profiles/{username}/follow handler -> Postgres: followers: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: users -> GET /api/articles handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /api/profiles/{username}/follow handler -> Postgres: followers: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: tags -> GET /api/tags handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: articles -> GET /api/articles handler: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` profiles-controller -> Postgres: followers: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` DELETE /api/articles/{slug} handler -> Postgres: articles_tags: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: tags -> PUT /api/articles/{slug} handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /api/users handler -> Postgres: users: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: users -> GET /api/articles/{slug}/comments handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: users -> GET /api/articles/feed handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` PUT /api/user handler -> Postgres: users: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: tags -> articles-controller: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` PUT /api/articles/{slug} handler -> Postgres: tags: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` articles-controller -> Postgres: articles: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: favorites -> GET /api/articles/feed handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /api/articles/{slug}/favorite handler -> Postgres: favorites: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: tags -> POST /api/articles handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: articles -> GET /api/articles/feed handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /api/articles handler -> Postgres: tags: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: users -> POST /api/users/login handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` PUT /api/articles/{slug} handler -> Postgres: articles: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: comments -> GET /api/articles/{slug}/comments handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: users -> profiles-controller: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` articles-controller -> Postgres: favorites: authentication=unknown, encryption=unknown
 
 ## Inferred elements (dashed in diagrams)
 
@@ -234,21 +245,13 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 3 L2 views (dfd-l2-*.mmd);
 
 ## Gaps and questions
 
-- `unresolved` src/routes/articles-router.js:13: the handler 'ctrl.feed.get' of GET /api/articles/feed in src/routes/articles-router.js could not be resolved; what it reaches is not modelled
-- `unresolved` src/routes/articles-router.js:19: the handler 'ctrl.favorite.post' of POST /api/articles/{slug}/favorite in src/routes/articles-router.js could not be resolved; what it reaches is not modelled
-- `unresolved` src/routes/articles-router.js:20: the handler 'ctrl.favorite.del' of DELETE /api/articles/{slug}/favorite in src/routes/articles-router.js could not be resolved; what it reaches is not modelled
-- `unresolved` src/routes/articles-router.js:22: the handler 'ctrl.comments.get' of GET /api/articles/{slug}/comments in src/routes/articles-router.js could not be resolved; what it reaches is not modelled
-- `unresolved` src/routes/articles-router.js:23: the handler 'ctrl.comments.post' of POST /api/articles/{slug}/comments in src/routes/articles-router.js could not be resolved; what it reaches is not modelled
-- `unresolved` src/routes/articles-router.js:24: the handler 'ctrl.comments.del' of DELETE /api/articles/{slug}/comments/{comment} in src/routes/articles-router.js could not be resolved; what it reaches is not modelled
-- `unresolved` src/routes/profiles-router.js:10: the handler 'ctrl.follow.post' of POST /api/profiles/{username}/follow in src/routes/profiles-router.js could not be resolved; what it reaches is not modelled
-- `unresolved` src/routes/profiles-router.js:11: the handler 'ctrl.follow.del' of DELETE /api/profiles/{username}/follow in src/routes/profiles-router.js could not be resolved; what it reaches is not modelled
 - `no_boundary_info` : no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary
 - `unresolved` src/lib/app.js: middleware 'jwt' is configured not to reject unauthenticated requests; it is not counted as an authn control
 - `unknown_attribute` src/lib/server.js: Question: is TLS terminated in front of the HTTP listener of koa-knex-realworld? Inbound flows are marked encryption=unknown until answered.
+- `unknown_attribute` src/controllers/comments-controller.js:32: Question: what is the authentication and encryption of the link to Postgres: followers?
 - `unknown_attribute` src/controllers/articles-controller.js:385: Question: what is the authentication and encryption of the link to Postgres: articles?
 - `unknown_attribute` src/controllers/articles-controller.js:316: Question: what is the authentication and encryption of the link to Postgres: articles_tags?
 - `unknown_attribute` src/controllers/articles-controller.js:134: Question: what is the authentication and encryption of the link to Postgres: tags?
-- `unknown_attribute` src/controllers/comments-controller.js:17: Question: what is the authentication and encryption of the link to Postgres: comments?
+- `unknown_attribute` src/controllers/articles-controller.js:482: Question: what is the authentication and encryption of the link to Postgres: favorites?
+- `unknown_attribute` src/controllers/comments-controller.js:71: Question: what is the authentication and encryption of the link to Postgres: comments?
 - `unknown_attribute` src/middleware/user-middleware.js:6: Question: what is the authentication and encryption of the link to Postgres: users?
-- `unknown_attribute` src/controllers/articles-controller.js:377: Question: what is the authentication and encryption of the link to Postgres: favorites?
-- `unknown_attribute` src/controllers/articles-controller.js:55: Question: what is the authentication and encryption of the link to Postgres: followers?

@@ -6,6 +6,8 @@ sequenceDiagram
   participant ctl_oisldm2ugi as cors
   participant ctl_qiyho4btiz as auth
   participant proc_qkpo7lkezd as GET /api/user handler
+  participant proc_4ug5u53ghe as user-middleware
+  participant store_tvae56uepz as Postgres - users
   ext_sga4qktkap->>ctl_6shbmdddyn: GET /api/user (security_headers)
   ctl_6shbmdddyn->>ctl_oisldm2ugi: GET /api/user (cors)
   ctl_oisldm2ugi->>ctl_qiyho4btiz: GET /api/user (authn)
@@ -13,4 +15,6 @@ sequenceDiagram
     ctl_qiyho4btiz-->>ext_sga4qktkap: rejected
   end
   ctl_qiyho4btiz->>proc_qkpo7lkezd: dispatch
+  proc_4ug5u53ghe->>store_tvae56uepz: read
+  store_tvae56uepz-->>proc_4ug5u53ghe: sql
   proc_qkpo7lkezd-->>ext_sga4qktkap: response

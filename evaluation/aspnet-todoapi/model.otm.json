@@ -11,7 +11,7 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "https://github.com/davidfowl/TodoApi"
+        "url": "https://github.com/davidfowl/todoapi"
       }
     }
   ],
@@ -665,6 +665,118 @@
       }
     },
     {
+      "id": "proc:xorw3ggk4u",
+      "name": "ANY /todos/{path} handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:j66wcc7vu7"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:xorw3ggk4u-code",
+          "file": "Todo.Web/Server/TodoApi.cs",
+          "line": 18
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:xorw3ggk4u:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:6rxfklbolo",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "Todo.Web/Server/TodoApi.cs"
+      }
+    },
+    {
+      "id": "proc:z2optldf27",
+      "name": "GET /users/confirmEmail handler (+8 routes)",
+      "type": "process",
+      "parent": {
+        "component": "proc:ozyc2a2fys"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:z2optldf27-code",
+          "file": "Todo.Api/Users/UsersApi.cs",
+          "line": 20
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:z2optldf27:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:drjnryc7g3",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "wk:5jbko4y3qz",
+          "state": "exposed",
+          "mitigations": []
+        },
+        {
+          "threat": "wk:h5oqxrqciw",
+          "state": "exposed",
+          "mitigations": []
+        },
+        {
+          "threat": "wk:hyd6yxqi6z",
+          "state": "exposed",
+          "mitigations": []
+        },
+        {
+          "threat": "wk:j4h6zhwozx",
+          "state": "exposed",
+          "mitigations": []
+        },
+        {
+          "threat": "wk:j6j5gn6jpd",
+          "state": "exposed",
+          "mitigations": []
+        },
+        {
+          "threat": "wk:m3xfrlblxe",
+          "state": "exposed",
+          "mitigations": []
+        },
+        {
+          "threat": "wk:nfve7jpzns",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "Todo.Api/Users/UsersApi.cs"
+      },
+      "assets": {
+        "processed": [
+          "asset:jz4nahgsoa",
+          "asset:lfkdrxj2a2"
+        ],
+        "stored": []
+      }
+    },
+    {
       "id": "proc:zqtsfscyxq",
       "name": "CurrentUserExtensions",
       "type": "process",
@@ -738,6 +850,30 @@
         "direction:inbound"
       ],
       "attributes": {}
+    },
+    {
+      "id": "ext:xr7vnejrp4",
+      "name": "todoapi",
+      "type": "external-entity",
+      "parent": {
+        "trustZone": "tz-internet"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "ext:xr7vnejrp4-code",
+          "file": "Todo.Web/Server/AuthClient.cs",
+          "line": 7
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "kind:system",
+        "direction:outbound"
+      ],
+      "attributes": {
+        "host": "todoapi"
+      }
     },
     {
       "id": "store:cklz4vfkdy",
@@ -824,6 +960,36 @@
       }
     },
     {
+      "id": "flow:2kvpj2g6wh",
+      "name": "ANY /todos/{path}",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:xorw3ggk4u",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:2kvpj2g6wh:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:6rxfklbolo",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "tls",
+        "controls": "RequireAuthorization",
+        "evidence": "Todo.Web/Server/TodoApi.cs:18"
+      }
+    },
+    {
       "id": "flow:3eyufs6nsd",
       "name": "GET /todos",
       "source": "ext:sga4qktkap",
@@ -851,25 +1017,6 @@
         "encryption": "tls",
         "controls": "RequireAuthorization",
         "evidence": "Todo.Api/Todos/TodoApi.cs:24"
-      }
-    },
-    {
-      "id": "flow:3fkmcrckhz",
-      "name": "PostAsJsonAsync",
-      "source": "proc:od37ozgdde",
-      "destination": "ext:miziwfdicw",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:unknown",
-        "origin:observed"
-      ],
-      "threats": [],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "Todo.Web/Server/AuthClient.cs:7"
       }
     },
     {
@@ -1046,6 +1193,25 @@
       }
     },
     {
+      "id": "flow:ey2vucwbbf",
+      "name": "MapForwarder",
+      "source": "proc:xorw3ggk4u",
+      "destination": "ext:xr7vnejrp4",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "Todo.Web/Server/TodoApi.cs:18"
+      }
+    },
+    {
       "id": "flow:ezvlxu2lzy",
       "name": "Where",
       "source": "store:cklz4vfkdy",
@@ -1187,6 +1353,36 @@
       }
     },
     {
+      "id": "flow:oevapxz646",
+      "name": "GET /users/confirmEmail",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:z2optldf27",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:oevapxz646:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:drjnryc7g3",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "tls",
+        "controls": "MapIdentityApi.RequireAuthorization",
+        "evidence": "Todo.Api/Users/UsersApi.cs:20"
+      }
+    },
+    {
       "id": "flow:qyvl3je7j5",
       "name": "PUT /todos/{id}",
       "source": "ext:sga4qktkap",
@@ -1217,6 +1413,41 @@
       }
     },
     {
+      "id": "flow:sv3esxewkq",
+      "name": "PostAsJsonAsync",
+      "source": "proc:od37ozgdde",
+      "destination": "ext:xr7vnejrp4",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "wk:bf6ubizeyd",
+          "state": "exposed",
+          "mitigations": []
+        },
+        {
+          "threat": "wk:uvnndkuheu",
+          "state": "exposed",
+          "mitigations": []
+        },
+        {
+          "threat": "wk:z3bihbzcu3",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "none",
+        "controls": "",
+        "evidence": "Todo.Web/Server/AuthClient.cs:7"
+      }
+    },
+    {
       "id": "flow:ue3sqj5b7f",
       "name": "Where",
       "source": "store:cklz4vfkdy",
@@ -1233,6 +1464,30 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "Todo.Api/Todos/TodoApi.cs:69"
+      }
+    },
+    {
+      "id": "flow:vivy5t63tv",
+      "name": "MapIdentityApi",
+      "source": "proc:z2optldf27",
+      "destination": "store:vrbpidbu7n",
+      "bidirectional": false,
+      "assets": [
+        "asset:jz4nahgsoa",
+        "asset:lfkdrxj2a2"
+      ],
+      "tags": [
+        "protocol:sql",
+        "origin:observed",
+        "data:credential",
+        "data:pii"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "Todo.Api/Users/UsersApi.cs:20"
       }
     },
     {
@@ -1434,6 +1689,31 @@
   ],
   "threats": [
     {
+      "id": "wk:5jbko4y3qz",
+      "name": "no authentication control detected on POST /users/refresh",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "Todo.Api/Users/UsersApi.cs:20",
+        "likelihoodRated": false
+      }
+    },
+    {
       "id": "wk:5wvqzp4dje",
       "name": "no authentication control detected on POST /users/token/{provider}",
       "description": "Entry point without a detected authentication control (review)",
@@ -1509,6 +1789,131 @@
       }
     },
     {
+      "id": "wk:bf6ubizeyd",
+      "name": "plain http:// to todoapi",
+      "description": "Cleartext transport to a non-local host",
+      "categories": [
+        "Tampering",
+        "Information Disclosure"
+      ],
+      "cwes": [
+        "CWE-319"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "severity medium from the weakness kind"
+      },
+      "tags": [
+        "kind:unencrypted_transport"
+      ],
+      "attributes": {
+        "evidence": "Todo.Web/Server/AuthClient.cs:7",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:h5oqxrqciw",
+      "name": "no authentication control detected on POST /users/resendConfirmationEmail",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "Todo.Api/Users/UsersApi.cs:20",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:hyd6yxqi6z",
+      "name": "no authentication control detected on POST /users/resetPassword",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "Todo.Api/Users/UsersApi.cs:20",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:j4h6zhwozx",
+      "name": "no authentication control detected on POST /users/forgotPassword",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "Todo.Api/Users/UsersApi.cs:20",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:j6j5gn6jpd",
+      "name": "no authentication control detected on GET /users/confirmEmail",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "Todo.Api/Users/UsersApi.cs:20",
+        "likelihoodRated": false
+      }
+    },
+    {
       "id": "wk:jwpitbhgya",
       "name": "hard-coded AccessToken",
       "description": "Hard-coded or committed credentials",
@@ -1531,6 +1936,31 @@
       ],
       "attributes": {
         "evidence": "Todo.Web/Server/Authentication/TokenNames.cs:5",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:m3xfrlblxe",
+      "name": "no authentication control detected on POST /users/login",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "Todo.Api/Users/UsersApi.cs:20",
         "likelihoodRated": false
       }
     },
@@ -1560,6 +1990,56 @@
       }
     },
     {
+      "id": "wk:nfve7jpzns",
+      "name": "no authentication control detected on POST /users/register",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "Todo.Api/Users/UsersApi.cs:20",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:uvnndkuheu",
+      "name": "plain http:// to todoapi",
+      "description": "Cleartext transport to a non-local host",
+      "categories": [
+        "Tampering",
+        "Information Disclosure"
+      ],
+      "cwes": [
+        "CWE-319"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "severity medium from the weakness kind"
+      },
+      "tags": [
+        "kind:unencrypted_transport"
+      ],
+      "attributes": {
+        "evidence": "Todo.Web/Server/AuthClient.cs:33",
+        "likelihoodRated": false
+      }
+    },
+    {
       "id": "wk:xwevqjtkzp",
       "name": "no authentication control detected on POST /auth/register",
       "description": "Entry point without a detected authentication control (review)",
@@ -1581,6 +2061,31 @@
       ],
       "attributes": {
         "evidence": "Todo.Web/Server/AuthApi.cs:14",
+        "likelihoodRated": false
+      }
+    },
+    {
+      "id": "wk:z3bihbzcu3",
+      "name": "plain http:// to todoapi",
+      "description": "Cleartext transport to a non-local host",
+      "categories": [
+        "Tampering",
+        "Information Disclosure"
+      ],
+      "cwes": [
+        "CWE-319"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "severity medium from the weakness kind"
+      },
+      "tags": [
+        "kind:unencrypted_transport"
+      ],
+      "attributes": {
+        "evidence": "Todo.Web/Server/AuthClient.cs:21",
         "likelihoodRated": false
       }
     },
@@ -1711,6 +2216,69 @@
       }
     },
     {
+      "id": "stride:proc:xorw3ggk4u:S",
+      "name": "Spoofing of ANY /todos/{path} handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:z2optldf27:S",
+      "name": "Spoofing of GET /users/confirmEmail handler (+8 routes)",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:2kvpj2g6wh:S",
+      "name": "Spoofing of ANY /todos/{path}",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
       "id": "stride:flow:3eyufs6nsd:E",
       "name": "Elevation of Privilege of GET /todos",
       "description": "STRIDE category Elevation of Privilege on this element, addressed by the controls detected on it",
@@ -1795,6 +2363,27 @@
       }
     },
     {
+      "id": "stride:flow:oevapxz646:S",
+      "name": "Spoofing of GET /users/confirmEmail",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
       "id": "stride:flow:qyvl3je7j5:E",
       "name": "Elevation of Privilege of PUT /todos/{id}",
       "description": "STRIDE category Elevation of Privilege on this element, addressed by the controls detected on it",
@@ -1839,6 +2428,16 @@
   ],
   "mitigations": [
     {
+      "id": "ctl:6rxfklbolo",
+      "name": "RequireAuthorization",
+      "description": "authn control, scope router",
+      "riskReduction": 60,
+      "attributes": {
+        "kind": "authn",
+        "evidence": "Todo.Web/Server/TodoApi.cs:16"
+      }
+    },
+    {
       "id": "ctl:av5tmfnae3",
       "name": "RequireAuthorization",
       "description": "authz control, scope router",
@@ -1846,6 +2445,16 @@
       "attributes": {
         "kind": "authz",
         "evidence": "Todo.Api/Todos/TodoApi.cs:16"
+      }
+    },
+    {
+      "id": "ctl:drjnryc7g3",
+      "name": "MapIdentityApi.RequireAuthorization",
+      "description": "authn control, scope route",
+      "riskReduction": 60,
+      "attributes": {
+        "kind": "authn",
+        "evidence": "Todo.Api/Users/UsersApi.cs:20"
       }
     },
     {

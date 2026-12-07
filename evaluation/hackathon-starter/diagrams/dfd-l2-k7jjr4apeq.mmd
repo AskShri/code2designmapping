@@ -6,26 +6,28 @@ flowchart LR
     proc_ec2qr3py3g(["contact"])
     proc_eu3nhtauzq(["ai"])
     proc_jkg2ya3k5r(["config (+3)"])
-    proc_qfrmhnntgt(["hackathon-starter (+102)"])
+    proc_qfrmhnntgt(["hackathon-starter (+103)"])
     proc_vgs5xo3hqu(["ai-agent"])
     proc_znu4rpcnmn(["user"])
   end
+  ext_cko2m74tnx["api.github.com"]
   ext_dx6wr6zo4o["recaptchaenterprise.googleapis.com"]
-  ext_iebd2bhb4m["Last.fm API"]
   ext_l2biskukaq["SMTP mail relay"]
   ext_miziwfdicw["Unresolved HTTP target"]
   ext_nggth6fowo["Groq API"]
   ext_pbm532avbp["api.twitch.tv"]
-  ext_tq5xvm2pwe["GitHub API"]
+  ext_r7zryw3jkw["api.stripe.com"]
   ext_uuhu7borqt["api.sandbox.paypal.com"]
+  ext_xqsxr4ddb3["api.lob.com"]
   ext_ynjx7s3xky["en.wikipedia.org"]
   ext_yydkmj7yh6["Hugging Face Inference API"]
   store_3ufptbo5k3[("MongoDB (collection unresolved)")]
-  proc_di3cbnkvfd -->|"⟨TLS auth:credentials⟩ https"| ext_iebd2bhb4m
+  proc_di3cbnkvfd -->|"⟨TLS auth:?⟩ https"| ext_cko2m74tnx
   proc_di3cbnkvfd -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
   proc_di3cbnkvfd -->|"⟨TLS auth:?⟩ https"| ext_pbm532avbp
-  proc_di3cbnkvfd -.->|"⟨TLS auth:credentials⟩ https"| ext_tq5xvm2pwe
+  proc_di3cbnkvfd -->|"⟨TLS auth:?⟩ https"| ext_r7zryw3jkw
   proc_di3cbnkvfd -->|"⟨TLS auth:?⟩ https"| ext_uuhu7borqt
+  proc_di3cbnkvfd -->|"⟨TLS auth:?⟩ https"| ext_xqsxr4ddb3
   proc_di3cbnkvfd -->|"⟨TLS auth:?⟩ https"| ext_ynjx7s3xky
   proc_ec2qr3py3g -->|"⟨TLS auth:?⟩ https"| ext_dx6wr6zo4o
   proc_ec2qr3py3g -->|"⟨TLS? auth:credentials⟩ smtp: from request fields (postContact) (pii)"| ext_l2biskukaq
@@ -47,7 +49,6 @@ flowchart LR
     lg_p(["Process"])
     lg_s[("Data store")]
     lg_b["dashed box: trust boundary"]
-    lg_f["dashed arrow: inferred flow"]
     lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
     lg_n["(+N): N elements collapsed into this one"]
   end

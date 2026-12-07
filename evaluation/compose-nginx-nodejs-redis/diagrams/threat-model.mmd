@@ -7,7 +7,9 @@ flowchart LR
   subgraph bnd_62k6ejkhnu["Internet"]
     ext_sga4qktkap["HTTP client"]
   end
-  store_uvgsvq5qlm[("Redis")]
+  subgraph bnd_raia233rwx["container: redis"]
+    store_uvgsvq5qlm[("Redis")]
+  end
   agent_T1>"T1 Anonymous HTTP caller - unauthorized external"]
   style agent_T1 stroke-dasharray: 5 5
   agent_T2>"T2 Insider with access to container: web1 - authorized internal"]
@@ -19,6 +21,7 @@ flowchart LR
   agent_T2 -.->|"starts here"| proc_lpwj6k4mjs
   style bnd_4pueguv7xi stroke-dasharray: 8 4,fill:none
   style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  style bnd_raia233rwx stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])

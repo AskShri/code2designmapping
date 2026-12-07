@@ -1,6 +1,6 @@
 # code2design report: go-base-chi
 
-Commit `ed4c6ac2bdbc`, code2design 0.6.0, IR 0.3.
+Commit `5f852fdb86c0`, code2design 0.6.0, IR 0.3.
 
 ## Threat model status
 
@@ -9,10 +9,10 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | Step | Done by the tool | Left to the team |
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
-| 2. Data gathering | 9 source files, 2 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 27 processes, 1 data stores, 1 external entities, 3 trust boundaries, 20 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
-| 4. Attack model | 3 threat-agent groups, 1 assets, 18 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
-| 5. Risk analysis | not performed by the tool: 0 MISSING, 0 WEAK, 2 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
+| 2. Data gathering | 16 source files, 2 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 31 processes, 3 data stores, 1 external entities, 3 trust boundaries, 47 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 4. Attack model | 3 threat-agent groups, 3 assets, 18 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
+| 5. Risk analysis | not performed by the tool: 6 MISSING, 0 WEAK, 2 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
 ## Scope
 
@@ -24,11 +24,11 @@ What the model was built from. The logical view comes from source code; the depl
 
 | Input | Files | Examples |
 |---|---|---|
-| Source code (logical view) | 9 | api/admin/accounts.go, api/admin/api.go, api/api.go, api/app/account.go ... |
+| Source code (logical view) | 16 | api/admin/accounts.go, api/admin/api.go, api/api.go, api/app/account.go ... |
 | Deployment descriptors (deployment view) | 2 | Dockerfile, docker-compose.yml |
 | Dependency manifests | 1 | go.mod |
 | Overrides (human decisions) | 0 | - |
-| Source files read, nothing recognized | 29 | api/admin/errors.go, api/app/errors.go, auth/authorize/errors.go, auth/authorize/roles.go ... |
+| Source files read, nothing recognized | 22 | api/admin/errors.go, api/app/errors.go, auth/authorize/errors.go, auth/authorize/roles.go ... |
 
 ## Coverage
 
@@ -39,24 +39,24 @@ What the model was built from. The logical view comes from source code; the depl
 
 Detectors: config@0.5, go@0.5, synth@0.6.0
 
-Facts: app 9, boundary_hint 3, control 3, declared_link 1, dependencies 1, entry_point 19, module 1, router 13, router_mount 12, store_access 1, weakness 1
+Facts: app 9, boundary_hint 3, control 3, declared_link 1, dependencies 1, entry_point 19, module 1, route_hook 3, router 13, router_mount 12, schema 3, store_access 32, weakness 1
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 27 |
+| processes | 31 |
 | entities | 1 |
-| stores | 1 |
+| stores | 3 |
 | boundaries | 3 |
-| flows | 20 |
+| flows | 47 |
 | entry_points | 19 |
 | controls | 3 |
 | weaknesses | 4 |
-| schemas | 0 |
-| assets | 1 |
+| schemas | 3 |
+| assets | 3 |
 | threat_agents | 3 |
-| gaps | 2 |
+| gaps | 6 |
 
 ## Attack surface
 
@@ -150,25 +150,25 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| GET /api/profile | public | jwt.Authenticator | - |
+| GET /api/profile | public | jwt.Authenticator | Postgres: Profile |
 | GET /healthz (infrastructure) | public | none | - |
-| POST /auth/token | public | none | - |
-| POST /auth/login | public | none | - |
-| POST /auth/refresh | public | jwt.AuthenticateRefreshJWT | - |
-| POST /auth/logout | public | jwt.AuthenticateRefreshJWT | - |
+| POST /auth/token | public | none | Postgres: Token, Postgres: Account |
+| POST /auth/login | public | none | Postgres: Account |
+| POST /auth/refresh | public | jwt.AuthenticateRefreshJWT | Postgres: Token, Postgres: Account |
+| POST /auth/logout | public | jwt.AuthenticateRefreshJWT | Postgres: Token |
 | GET * | public | none | - |
-| PUT /admin/accounts/{accountID} | public | jwt.Authenticator, authorize.RequiresRole | - |
+| PUT /admin/accounts/{accountID} | public | jwt.Authenticator, authorize.RequiresRole | Postgres: Account |
 | GET /admin | public | jwt.Authenticator, authorize.RequiresRole | - |
-| PUT /api/profile | public | jwt.Authenticator | - |
-| PUT /api/account/token/{tokenID} | public | jwt.Authenticator | - |
-| GET /admin/accounts | public | jwt.Authenticator, authorize.RequiresRole | - |
-| PUT /api/account | public | jwt.Authenticator | - |
-| GET /admin/accounts/{accountID} | public | jwt.Authenticator, authorize.RequiresRole | - |
-| DELETE /api/account | public | jwt.Authenticator | - |
-| POST /admin/accounts | public | jwt.Authenticator, authorize.RequiresRole | - |
-| GET /api/account | public | jwt.Authenticator | - |
-| DELETE /admin/accounts/{accountID} | public | jwt.Authenticator, authorize.RequiresRole | - |
-| DELETE /api/account/token/{tokenID} | public | jwt.Authenticator | - |
+| PUT /api/profile | public | jwt.Authenticator | Postgres: Profile |
+| PUT /api/account/token/{tokenID} | public | jwt.Authenticator | Postgres: Token, Postgres: Account |
+| GET /admin/accounts | public | jwt.Authenticator, authorize.RequiresRole | Postgres: Account |
+| PUT /api/account | public | jwt.Authenticator | Postgres: Token, Postgres: Account |
+| GET /admin/accounts/{accountID} | public | jwt.Authenticator, authorize.RequiresRole | Postgres: Account |
+| DELETE /api/account | public | jwt.Authenticator | Postgres: Token, Postgres: Account, Postgres: Profile |
+| POST /admin/accounts | public | jwt.Authenticator, authorize.RequiresRole | Postgres: Account, Postgres: Profile |
+| GET /api/account | public | jwt.Authenticator | Postgres: Token, Postgres: Account |
+| DELETE /admin/accounts/{accountID} | public | jwt.Authenticator, authorize.RequiresRole | Postgres: Token, Postgres: Account, Postgres: Profile |
+| DELETE /api/account/token/{tokenID} | public | jwt.Authenticator | Postgres: Token, Postgres: Account |
 
 ### Weaknesses
 
@@ -189,49 +189,61 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Store | Technology | Data classes | Encryption at rest | Boundary |
 |---|---|---|---|---|
-| Postgres | postgres | - | unknown | container: postgres |
+| Postgres: Token | postgres | credential, pii | unknown | container: postgres |
+| Postgres: Account | postgres | credential, pii | unknown | container: postgres |
+| Postgres: Profile | postgres | - | unknown | container: postgres |
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 3 L2 views (dfd-l2-*.mmd); 19 of 19 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 4 L2 views (dfd-l2-*.mmd); 19 of 19 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
 ## Lint
 
+- **warning** `asset-without-control` Anonymous HTTP caller reaches Personal data (PII) with no control that stops it (row trace:juvqrkzocp)
+- **warning** `asset-without-control` Authenticated HTTP caller reaches Personal data (PII) with no control that stops it (row trace:tmmg2jtr3b)
+- **warning** `asset-without-control` Insider with access to container: server reaches Personal data (PII) with no control that stops it (row trace:fi7ps3qntw)
+- **warning** `asset-without-control` Anonymous HTTP caller reaches User credentials with no control that stops it (row trace:qmuqz3mvqz)
+- **warning** `asset-without-control` Authenticated HTTP caller reaches User credentials with no control that stops it (row trace:gkomxoc5gi)
+- **warning** `asset-without-control` Insider with access to container: server reaches User credentials with no control that stops it (row trace:xjmvaqbst2)
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET * handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /healthz handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /auth/login handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /auth/token handler
 - **warning** `weakness-plaintext-credentials` CWE-798 POSTGRES_PASSWORD set in compose service 'postgres' (docker-compose.yml:33)
-- **info** `black-hole-or-miracle` process PUT /api/profile handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process DELETE /api/account/token/{tokenID} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET * handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /auth/login handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /admin handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /admin/accounts/{accountID} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/account handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /auth/logout handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/profile handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /healthz handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /admin/accounts handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /admin/accounts handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /auth/token handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process PUT /admin/accounts/{accountID} handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process DELETE /api/account handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /auth/refresh handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process PUT /api/account handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process DELETE /admin/accounts/{accountID} handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process PUT /api/account/token/{tokenID} handler has only inputs; a detector may be missing
-- **info** `unknown-link-attributes` admin -> Postgres: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: Token -> accountStore: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: Token -> authStore: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` admAccountStore -> Postgres: Account: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` admAccountStore -> Postgres: Token: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` accountStore -> Postgres: Account: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: Account -> admAccountStore: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: Account -> authStore: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` authStore -> Postgres: Account: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: Account -> accountStore: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` accountStore -> Postgres: Profile: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` accountStore -> Postgres: Token: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` authStore -> Postgres: Token: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` admAccountStore -> Postgres: Profile: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` profileStore -> Postgres: Profile: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: Profile -> profileStore: authentication=unknown, encryption=unknown
 
 ## Inferred elements (dashed in diagrams)
 
 - Internet (confidence 0.8): 19 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone
-- admin -> Postgres (confidence 0.7): DB_DSN of service 'server' names host 'postgres' in docker-compose.yml; no call site was resolved in code
 - Anonymous HTTP caller (confidence 0.9): 18 entry points are reachable from outside, 3 of them without a detected authentication control
-- Insider with access to container: server (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 0 secret(s) and processes 0 data asset(s)
+- Insider with access to container: server (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 3 data store(s), holds 0 secret(s) and processes 2 data asset(s)
 - Authenticated HTTP caller (confidence 0.9): 15 entry points require authentication; a holder of valid credentials is a distinct agent
 
 ## Gaps and questions
 
 - `unknown_attribute` api/app/profile.go: Question: is TLS terminated in front of the HTTP listener of server? Inbound flows are marked encryption=unknown until answered.
-- `unknown_attribute` docker-compose.yml:13: Question: what is the authentication and encryption of the link to Postgres?
+- `unknown_attribute` database/accountStore.go:28: Question: what is the authentication and encryption of the link to Postgres: Token?
+- `unknown_attribute` database/admAccountStore.go:113: Question: what is the authentication and encryption of the link to Postgres: Account?
+- `unknown_attribute` database/accountStore.go:60: Question: what is the authentication and encryption of the link to Postgres: Profile?
+- `unknown_attribute` auth/jwt/token.go:10: Question: is Postgres: Token encrypted at rest? It holds credential, pii.
+- `unknown_attribute` auth/pwdless/account.go:15: Question: is Postgres: Account encrypted at rest? It holds credential, pii.

@@ -290,24 +290,6 @@
   {
     "severity": "warning",
     "rule": "asset-without-control",
-    "id": "asset:q5ifntstez",
-    "message": "Anonymous HTTP caller reaches Financial data with no control that stops it (row trace:plvmiwcd4f)"
-  },
-  {
-    "severity": "warning",
-    "rule": "asset-without-control",
-    "id": "asset:q5ifntstez",
-    "message": "Authenticated HTTP caller reaches Financial data with no control that stops it (row trace:4cuhiwckps)"
-  },
-  {
-    "severity": "warning",
-    "rule": "asset-without-control",
-    "id": "asset:q5ifntstez",
-    "message": "Compromised external service reaches Financial data with no control that stops it (row trace:coswnf3key)"
-  },
-  {
-    "severity": "warning",
-    "rule": "asset-without-control",
     "id": "asset:qrccejjkld",
     "message": "Anonymous HTTP caller reaches Secret GOOGLE_MAP_API_KEY with no control that stops it (row trace:s3u73xghqi)"
   },
@@ -382,30 +364,6 @@
     "rule": "asset-without-control",
     "id": "asset:uzodk5juny",
     "message": "Insider with access to repository: hackathon-starter reaches Secret LINKEDIN_SECRET with no control that stops it (row trace:gunboxhewi)"
-  },
-  {
-    "severity": "warning",
-    "rule": "asset-without-control",
-    "id": "asset:vy6x6gepjv",
-    "message": "Anonymous HTTP caller reaches Secret LASTFM_SECRET with no control that stops it (row trace:pcs3v4n4jn)"
-  },
-  {
-    "severity": "warning",
-    "rule": "asset-without-control",
-    "id": "asset:vy6x6gepjv",
-    "message": "Authenticated HTTP caller reaches Secret LASTFM_SECRET with no control that stops it (row trace:5ruzlgvrss)"
-  },
-  {
-    "severity": "warning",
-    "rule": "asset-without-control",
-    "id": "asset:vy6x6gepjv",
-    "message": "Compromised external service reaches Secret LASTFM_SECRET with no control that stops it (row trace:xc5px37gpr)"
-  },
-  {
-    "severity": "warning",
-    "rule": "asset-without-control",
-    "id": "asset:vy6x6gepjv",
-    "message": "Insider with access to repository: hackathon-starter reaches Secret LASTFM_SECRET with no control that stops it (row trace:546lb2vvl5)"
   },
   {
     "severity": "warning",
@@ -554,6 +512,12 @@
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
+    "id": "flow:ckpao4t3bv",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api/tvmaze handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
     "id": "flow:dexu5d5f4w",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api handler"
   },
@@ -656,6 +620,12 @@
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
+    "id": "flow:m3ny2vlc3h",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api/openlibrary handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
     "id": "flow:mc7mwcu3sg",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /login/webauthn-verify handler"
   },
@@ -710,14 +680,14 @@
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
-    "id": "flow:ou3clvggty",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api/nyt handler"
+    "id": "flow:ovdgrar6ix",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api/twilio handler"
   },
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
-    "id": "flow:ovdgrar6ix",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api/twilio handler"
+    "id": "flow:pitosy2uuk",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api/itunes handler"
   },
   {
     "severity": "warning",
@@ -742,12 +712,6 @@
     "rule": "unauthenticated-crossing",
     "id": "flow:s2weuafysj",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /signup handler"
-  },
-  {
-    "severity": "warning",
-    "rule": "unauthenticated-crossing",
-    "id": "flow:s7n4vw3a5b",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api/lastfm handler"
   },
   {
     "severity": "warning",
@@ -830,44 +794,80 @@
   {
     "severity": "warning",
     "rule": "weakness-plaintext-credentials",
+    "id": "wk:46kmj4ujdo",
+    "message": "CWE-798 hard-coded tokenURL literal (config/passport.js:551)"
+  },
+  {
+    "severity": "warning",
+    "rule": "weakness-plaintext-credentials",
     "id": "wk:6vv37kvkw3",
-    "message": "CWE-798 hard-coded tokenURL literal (config/passport.js:703)"
+    "message": "CWE-798 hard-coded tokenURL literal (config/passport.js:441)"
   },
   {
     "severity": "warning",
     "rule": "weakness-plaintext-credentials",
     "id": "wk:d4uwz3vp4s",
-    "message": "CWE-798 hard-coded tokenURL literal (config/passport.js:730)"
+    "message": "CWE-798 hard-coded tokenURL literal (config/passport.js:498)"
   },
   {
     "severity": "warning",
     "rule": "weakness-plaintext-credentials",
     "id": "wk:duf4hwery6",
-    "message": "CWE-798 hard-coded accessTokenURL literal (config/passport.js:582)"
+    "message": "CWE-798 hard-coded accessTokenURL literal (config/passport.js:379)"
+  },
+  {
+    "severity": "warning",
+    "rule": "weakness-plaintext-credentials",
+    "id": "wk:fce66mhbs7",
+    "message": "CWE-798 hard-coded tokenURL literal (config/passport.js:811)"
+  },
+  {
+    "severity": "warning",
+    "rule": "weakness-plaintext-credentials",
+    "id": "wk:kiseoafuv5",
+    "message": "CWE-798 hard-coded accessTokenURL literal (config/passport.js:662)"
+  },
+  {
+    "severity": "warning",
+    "rule": "weakness-plaintext-credentials",
+    "id": "wk:qs4e6syzzr",
+    "message": "CWE-798 hard-coded requestTokenURL literal (config/passport.js:661)"
+  },
+  {
+    "severity": "warning",
+    "rule": "weakness-plaintext-credentials",
+    "id": "wk:rmdmtq7igp",
+    "message": "CWE-798 hard-coded tokenURL literal (config/passport.js:783)"
   },
   {
     "severity": "warning",
     "rule": "weakness-plaintext-credentials",
     "id": "wk:t5h4635mv4",
-    "message": "CWE-798 hard-coded requestTokenURL literal (config/passport.js:581)"
+    "message": "CWE-798 hard-coded requestTokenURL literal (config/passport.js:378)"
+  },
+  {
+    "severity": "warning",
+    "rule": "weakness-plaintext-credentials",
+    "id": "wk:u2v53kuh4f",
+    "message": "CWE-798 hard-coded tokenURL literal (config/passport.js:605)"
   },
   {
     "severity": "warning",
     "rule": "weakness-plaintext-credentials",
     "id": "wk:u4qm2msqas",
-    "message": "CWE-798 hard-coded tokenURL literal (config/passport.js:487)"
+    "message": "CWE-798 hard-coded tokenURL literal (config/passport.js:314)"
   },
   {
     "severity": "warning",
     "rule": "weakness-plaintext-credentials",
     "id": "wk:wupjae7tsj",
-    "message": "CWE-798 hard-coded tokenURL literal (config/passport.js:434)"
+    "message": "CWE-798 hard-coded tokenURL literal (config/passport.js:249)"
   },
   {
     "severity": "warning",
     "rule": "weakness-unencrypted-transport",
     "id": "wk:vtlqfh3pvu",
-    "message": "CWE-319 plain http:// to api.steampowered.com (config/passport.js:663)"
+    "message": "CWE-319 plain http:// to api.steampowered.com (config/passport.js:743)"
   },
   {
     "severity": "info",
@@ -886,12 +886,6 @@
     "rule": "black-hole-or-miracle",
     "id": "proc:33xm3ek6vw",
     "message": "process GET /ai/ai-agent handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:3gobjmmr6e",
-    "message": "process GET /api/stripe handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -1018,12 +1012,6 @@
     "rule": "black-hole-or-miracle",
     "id": "proc:glkitjz4z5",
     "message": "process GET /login/webauthn-start handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:gq6yjgtn5p",
-    "message": "process GET /api/github handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -1322,6 +1310,12 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:afclbtrpo6",
+    "message": "passport -> www.googleapis.com: authentication=unknown, encryption=tls"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:aimhhw4kng",
     "message": "GET /api/facebook handler -> graph.facebook.com: authentication=unknown, encryption=tls"
   },
@@ -1348,6 +1342,12 @@
     "rule": "unknown-link-attributes",
     "id": "flow:btllytjfmy",
     "message": "MongoDB: User -> POST /account/2fa/email/enable handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:cd3xsa4k6v",
+    "message": "api -> api.github.com: authentication=unknown, encryption=tls"
   },
   {
     "severity": "info",
@@ -1394,6 +1394,12 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:f4hial4brl",
+    "message": "GET /api/openlibrary handler -> openlibrary.org: authentication=unknown, encryption=tls"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:f5sa5ivcra",
     "message": "api -> en.wikipedia.org: authentication=unknown, encryption=tls"
   },
@@ -1408,6 +1414,18 @@
     "rule": "unknown-link-attributes",
     "id": "flow:fvxwdbm4co",
     "message": "POST /login/2fa/resend handler -> MongoDB: User: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:gjk3hbhp7d",
+    "message": "passport -> graph.facebook.com: authentication=unknown, encryption=tls"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:gyuvjjqxiz",
+    "message": "GET /api/google/drive handler -> www.googleapis.com: authentication=unknown, encryption=tls"
   },
   {
     "severity": "info",
@@ -1454,20 +1472,26 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:ka3jthgc42",
-    "message": "GET /api/nyt handler -> api.nytimes.com: authentication=unknown, encryption=tls"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
     "id": "flow:kositcz5tk",
     "message": "contact -> SMTP mail relay: authentication=credentials, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:lbbp2tshwz",
+    "message": "GET /api/google/sheets handler -> sheets.googleapis.com: authentication=unknown, encryption=tls"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:lmooscg4dw",
     "message": "GET /api/giphy handler -> api.giphy.com: authentication=unknown, encryption=tls"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:lwz5wplluo",
+    "message": "api -> api.stripe.com: authentication=unknown, encryption=tls"
   },
   {
     "severity": "info",
@@ -1486,6 +1510,12 @@
     "rule": "unknown-link-attributes",
     "id": "flow:ndu7gyc5wf",
     "message": "POST /reset/{token} handler -> MongoDB: User: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:ngnzrzvi46",
+    "message": "passport -> api.github.com: authentication=unknown, encryption=tls"
   },
   {
     "severity": "info",
@@ -1532,6 +1562,12 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:q2whpzenmw",
+    "message": "api -> api.lob.com: authentication=unknown, encryption=tls"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:rbdh7hpqhw",
     "message": "GET /account/verify handler -> SMTP mail relay: authentication=unknown, encryption=unknown"
   },
@@ -1556,6 +1592,12 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:rjo7jqtvi7",
+    "message": "POST /api/twilio handler -> api.twilio.com: authentication=unknown, encryption=tls"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:rmhy2k2ebr",
     "message": "POST /account/2fa/totp/setup handler -> MongoDB: User: authentication=unknown, encryption=unknown"
   },
@@ -1576,6 +1618,12 @@
     "rule": "unknown-link-attributes",
     "id": "flow:s6kpt34p7f",
     "message": "MongoDB: User -> POST /forgot handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:sb7ml7bok5",
+    "message": "passport -> api.twitter.com: authentication=unknown, encryption=tls"
   },
   {
     "severity": "info",
@@ -1618,6 +1666,12 @@
     "rule": "unknown-link-attributes",
     "id": "flow:uzmgcvymfp",
     "message": "MongoDB: User -> GET /reset/{token} handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:vsdjww5ee7",
+    "message": "passport -> api.twitch.tv: authentication=unknown, encryption=tls"
   },
   {
     "severity": "info",

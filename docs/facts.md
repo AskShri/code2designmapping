@@ -30,6 +30,7 @@ the same few facts and the same code path.
 | `service_host` | host, file | selector | A hostname a deployment descriptor defines |
 | `declared_link` | file, source_service, target_host | via | An environment variable of one service naming another service's host |
 | `auth_strategy` | file, strategy, provider | verify_span, token_host | A login strategy (passport.use) and the identity provider it trusts; the verify callback runs during login, so it joins that route's reach |
+| `route_hook` | file, ref, scope | fn_file, fn_span, router, path_prefix, param, span | Code that runs for a set of routes without being a control: non-control middleware (`app.use(loadUser)`), a `router.param` loader, a servlet filter or interceptor, a DRF authentication class, a Go `r.Use(...)` in a function or closure (`scope`: use, param, block). What it reaches joins those routes' reach |
 | `unresolved` | file, detail | | Something a detector saw but could not resolve; becomes a gap |
 
 Control names use one notation in every language: the bare identifier (`PreAuthorize`, `Authorize`, `require_auth`). `FactStore.add` rewrites the source forms `@X`, `[X]`, `[X(args)]`, `Depends(x)`, `before_request:x` and `DEFAULT_PERMISSION_CLASSES:X` and keeps the original in `syntax`. A policy argument (`hasRole('ADMIN')`, `Roles = "Admin"`) goes to `detail`, which is part of the control's identity, so different policies are different controls.

@@ -125,6 +125,7 @@ class _Repo:
         self.entities = {}     # entity class -> (table, file, line, end, tech kind)
         self.repos = {}        # repository type -> entity class
         self.repo_ops = {}     # (repository type, method) -> read | write from @Modifying / @Query
+        self.mapper_joins = {} # MyBatis mapper interface -> {method: [joined tables]}
         self.mappers = {}      # MyBatis mapper interface -> {method: (operation, table)}
         self.class_ann = {}    # (file, cls) -> annotation text before the declaration
         self.ifaces = set()    # (file, cls) declared as interfaces
@@ -190,9 +191,16 @@ class _Repo:
                 cls = self.mapper_fqn.get(ns.group(1)) if ns else None
                 if cls is None:
                     continue
+                frags = {fm.group(1): fm.group(2) for fm in re.finditer(r"<sql\b[^>]*\bid\s*=\s*\"([\w.]+)\"[^>]*>(.*?)</sql\s*>", text, re.S)}
                 for m in re.finditer(r"<(select|insert|update|delete)\b[^>]*\bid\s*=\s*\"(\w+)\"[^>]*>(.*?)</\1\s*>", text, re.S):
-                    sql = re.sub(r"<[^>]+>", " ", m.group(3))
+                    body = m.group(3)
+                    for _ in range(3):            # <include refid="x"/> pulls in a <sql id="x"> fragment
+                        body = re.sub(r"<include\b[^>]*\brefid\s*=\s*\"([\w.]+)\"[^>]*/?>", lambda im: frags.get(im.group(1), " "), body)
+                    sql = re.sub(r"<[^>]+>", " ", body)
                     self.mappers[cls].setdefault(m.group(2), ("read" if m.group(1) == "select" else "write", sql_table(sql)))
+                    joins = [j for j in dict.fromkeys(re.findall(r"\bjoin\s+([A-Za-z_][\w.]*)", sql, re.I)) if j != sql_table(sql)]
+                    if joins:
+                        self.mapper_joins.setdefault(cls, {}).setdefault(m.group(2), joins)
 
     def _engine(self):
         """Engine from the default application properties, else any single profile, else 'sql'."""
@@ -348,6 +356,10 @@ def _functional_routes(idx, sf, facts):
 
 
 def _file(idx, sf, facts, repo):
+    for fm in re.finditer(r"\bclass\s+(\w+)[^{]*\b(?:extends\s+(?:OncePerRequestFilter|GenericFilterBean)|implements\s+[^{]*\b(?:Filter|HandlerInterceptor))\b", sf.text):
+        hm = re.search(r"\b(doFilterInternal|doFilter|preHandle)\s*\(", sf.text[fm.end():])
+        if hm:                                    # a servlet filter or interceptor runs for the routes of its application
+            facts.add("route_hook", DET, _ev(sf, sf.line_of_offset(fm.start())), file=sf.path, ref=f"{fm.group(1)}.{hm.group(1)}", scope="use")
     text, lines = sf.text, sf.lines
     C = idx.classes
     for spec, line, _names in sf.imports:
@@ -445,7 +457,8 @@ def _file(idx, sf, facts, repo):
             for mm in MAPPING_RX.finditer(btxt):
                 verb = mm.group(1).upper()
                 if verb == "REQUEST":
-                    verbs = re.findall(r"RequestMethod\.(\w+)", mm.group(2) or "") or ["ANY"]
+                    verbs = re.findall(r"RequestMethod\.(\w+)", mm.group(2) or "") or \
+                        re.findall(r"\b(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b", (re.search(r"\bmethod\s*=\s*(\{[^}]*\}|\w+)", mm.group(2) or "") or [""])[0]) or ["ANY"]
                 else:
                     verbs = [verb]
                 mappings.append((verbs, _paths(mm.group(2))))
@@ -536,6 +549,8 @@ def _file(idx, sf, facts, repo):
             elif ftype in repo.mappers:
                 op, table = repo.mappers[ftype].get(meth) or (("read" if re.match(r"(find|get|select|count|exists|list|query|load|search)", meth) else "write"), None)
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation=op, logical_name=table, method=meth, package="mybatis")
+                for jt in repo.mapper_joins.get(ftype, {}).get(meth, ()):
+                    facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation="read", logical_name=jt, method=meth, package="mybatis")
                 if table is None:
                     facts.add("unresolved", DET, _ev(sf, i), file=sf.path, detail=f"MyBatis mapper method {ftype}.{meth} has no SQL in an annotation or XML mapper; its table is unknown")
             elif ftype in ("JdbcTemplate", "NamedParameterJdbcTemplate", "JdbcClient"):

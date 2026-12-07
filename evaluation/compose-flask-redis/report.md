@@ -1,6 +1,6 @@
 # code2design report: compose-flask-redis
 
-Commit `30f4b7f6a6c3`, code2design 0.6.0, IR 0.3.
+Commit `2fee7d3e736c`, code2design 0.6.0, IR 0.3.
 
 ## Threat model status
 
@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 1 source files, 2 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 3 processes, 1 data stores, 1 external entities, 2 trust boundaries, 3 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 3 processes, 1 data stores, 1 external entities, 3 trust boundaries, 3 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 2 threat-agent groups, 0 assets, 1 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 0 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -39,7 +39,7 @@ What the model was built from. The logical view comes from source code; the depl
 
 Detectors: config@0.5, py@0.5, synth@0.6.0
 
-Facts: app 1, boundary_hint 3, dependencies 1, entry_point 1, listener 1, router 1, store_access 3, weakness 1
+Facts: app 1, boundary_hint 3, dependencies 1, entry_point 1, listener 1, router 1, store_access 4, weakness 1
 
 ## Model
 
@@ -48,7 +48,7 @@ Facts: app 1, boundary_hint 3, dependencies 1, entry_point 1, listener 1, router
 | processes | 3 |
 | entities | 1 |
 | stores | 1 |
-| boundaries | 2 |
+| boundaries | 3 |
 | flows | 3 |
 | entry_points | 1 |
 | controls | 0 |
@@ -74,8 +74,8 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Package | Declared version | Ecosystem | Manifest | Role in the model |
 |---|---|---|---|---|
-| flask | - | pypi | requirements.txt | - |
-| redis | - | pypi | requirements.txt | data store client (redis) |
+| Flask==3.1.3 | - | pypi | requirements.txt | - |
+| redis==8.1.0 | - | pypi | requirements.txt | - |
 
 ### Entry points
 
@@ -100,7 +100,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Store | Technology | Data classes | Encryption at rest | Boundary |
 |---|---|---|---|---|
-| Redis | redis | - | unknown | - |
+| Redis | redis | - | unknown | container: redis |
 
 ## Diagrams
 

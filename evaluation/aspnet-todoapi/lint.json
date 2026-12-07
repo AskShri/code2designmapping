@@ -72,6 +72,24 @@
     "message": "CWE-798 hard-coded AccessToken (Todo.Web/Server/Authentication/TokenNames.cs:5)"
   },
   {
+    "severity": "warning",
+    "rule": "weakness-unencrypted-transport",
+    "id": "wk:bf6ubizeyd",
+    "message": "CWE-319 plain http:// to todoapi (Todo.Web/Server/AuthClient.cs:7)"
+  },
+  {
+    "severity": "warning",
+    "rule": "weakness-unencrypted-transport",
+    "id": "wk:uvnndkuheu",
+    "message": "CWE-319 plain http:// to todoapi (Todo.Web/Server/AuthClient.cs:33)"
+  },
+  {
+    "severity": "warning",
+    "rule": "weakness-unencrypted-transport",
+    "id": "wk:z3bihbzcu3",
+    "message": "CWE-319 plain http:// to todoapi (Todo.Web/Server/AuthClient.cs:21)"
+  },
+  {
     "severity": "info",
     "rule": "black-hole-or-miracle",
     "id": "proc:5h5be366cu",
@@ -122,12 +140,6 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:3fkmcrckhz",
-    "message": "AuthClient -> Unresolved HTTP target: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
     "id": "flow:4uvpquynbb",
     "message": "SQLite: AspNetUsers -> POST /users/token/{provider} handler: authentication=unknown, encryption=unknown"
   },
@@ -152,6 +164,12 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:ey2vucwbbf",
+    "message": "ANY /todos/{path} handler -> todoapi: authentication=unknown, encryption=none"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:ezvlxu2lzy",
     "message": "SQLite: Todo -> GET /todos handler: authentication=unknown, encryption=unknown"
   },
@@ -170,8 +188,20 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:sv3esxewkq",
+    "message": "AuthClient -> todoapi: authentication=unknown, encryption=none"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:ue3sqj5b7f",
     "message": "SQLite: Todo -> DELETE /todos/{id} handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:vivy5t63tv",
+    "message": "GET /users/confirmEmail handler (+8 routes) -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",

@@ -9,19 +9,23 @@ flowchart LR
     proc_qn5dnkljbw(["POST /auth/logout handler"])
     proc_qwv746stz7(["POST /auth/register handler"])
     proc_qx7p3f24pb(["GET /auth/login/{provider} handler"])
+    proc_xorw3ggk4u(["ANY /todos/{path} handler"])
   end
   ext_miziwfdicw["Unresolved HTTP target"]
   ext_sga4qktkap["HTTP client"]
+  ext_xr7vnejrp4["todoapi"]
   ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_agdsyezt2j
   ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_hxk56vsy6v
   ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_qn5dnkljbw
   ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_qwv746stz7
   ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_qx7p3f24pb
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_xorw3ggk4u
   proc_agdsyezt2j -->|"call"| proc_od37ozgdde
   proc_hxk56vsy6v -->|"call"| proc_od37ozgdde
-  proc_od37ozgdde -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_od37ozgdde -->|"⟨plaintext auth:?⟩ http"| ext_xr7vnejrp4
   proc_pap5nkd7wi -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
   proc_qwv746stz7 -->|"call"| proc_od37ozgdde
+  proc_xorw3ggk4u -->|"⟨plaintext auth:?⟩ http"| ext_xr7vnejrp4
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]

@@ -196,6 +196,7 @@ class CallGraph:
     def __init__(self, idx, classes=None, extra_edges=()):
         self.idx = idx
         self.classes = classes or ClassIndex(idx)
+        self.nested = {}
         self.functions = {}       # (file, qualname) -> (start_line, end_line)
         self.calls = {}           # key -> set(keys)
         self._spans = {}          # file -> [(start, end, qualname)] innermost-first
@@ -208,6 +209,7 @@ class CallGraph:
         self._go_structs = {}     # (dir, T) -> {field: (file, pkg, T2)}; embedded fields under the type name
         self._go_embeds = {}      # (dir, T) -> [field names of embedded types]
         self._go_ifaces = {}      # (dir, T) -> set of method names
+        self._go_results = {}; self._go_iface_results = {}
         self._go_methods = {}     # (dir, T) -> {method: key}
         self._go_scope_cache = {}
         self._go_mod_cache = {}
@@ -304,6 +306,17 @@ class CallGraph:
                 qual = f"{qual}#{sum(1 for k in self.functions if k[0] == sf.path and k[1].split('#')[0] == qual) + 1}"
             self.functions[(sf.path, qual)] = span
             taken[span] = qual
+            if not anon and sf.lang in ("javascript", "typescript", "tsx"):
+                # `feed: { get() {} }` in an exported object: addressable as feed.get
+                p, path = n.parent, []
+                while p is not None and p.type in ("object", "pair", "parenthesized_expression"):
+                    if p.type == "pair":
+                        kn = p.child_by_field_name("key")
+                        if kn is not None and p.child_by_field_name("value") is not n:
+                            path.insert(0, sf.node_text(kn).strip("'\""))
+                    p = p.parent
+                if path:
+                    self.nested.setdefault((sf.path, ".".join(path + [name])), (sf.path, qual))
             if anon:
                 p = n.parent
                 while p is not None and (p.type not in ftypes or not p.is_named):
@@ -323,10 +336,17 @@ class CallGraph:
             self._go_module(sf)
 
     # ------------------------------------------------------------ Go typing
+    @staticmethod
+    def _go_result(sf, n):
+        """A method's result types without package qualifiers or names: '(*Profile,error)'."""
+        r = n.child_by_field_name("result")
+        return re.sub(r"\b\w+\.", "", re.sub(r"\s+", "", sf.node_text(r))).strip("()") if r is not None else ""
+
     def _go_function(self, sf, n, key, cls, name):
         d = os.path.dirname(sf.path)
         if cls and n.type == "method_declaration" and name:
             self._go_methods.setdefault((d, cls), {}).setdefault(name, key)
+            self._go_results.setdefault(key, self._go_result(sf, n))
         if n.type == "function_declaration" and name:
             res = n.child_by_field_name("result")
             if res is not None and res.type == "parameter_list":
@@ -397,6 +417,8 @@ class CallGraph:
                         self._go_structs[(d, tname)] = fields
                         self._go_embeds[(d, tname)] = embeds
                     elif t is not None and t.type == "interface_type":
+                        self._go_iface_results[(d, tname)] = {sf.node_text(m.child_by_field_name("name")): self._go_result(sf, m) for m in t.named_children
+                                                              if m.type in ("method_elem", "method_spec") and m.child_by_field_name("name") is not None}
                         self._go_ifaces[(d, tname)] = {sf.node_text(m.child_by_field_name("name")) for m in t.named_children
                                                       if m.type in ("method_elem", "method_spec") and m.child_by_field_name("name") is not None}
         found.sort(key=lambda x: x[0])
@@ -477,7 +499,10 @@ class CallGraph:
             if method not in iface and iface:
                 return []
             mod = self._go_module_of(caller_dir if caller_dir is not None else tdir)
-            return sorted(ms[method] for (d2, _t), ms in self._go_methods.items() if method in ms and iface <= set(ms) and self._go_module_of(d2) == mod)
+            want = self._go_iface_results.get((tdir, typ), {})
+            cands = [ms for (d2, _t), ms in self._go_methods.items() if method in ms and iface <= set(ms) and self._go_module_of(d2) == mod]
+            exact = [ms for ms in cands if all(self._go_results.get(ms[m], want.get(m)) == want.get(m) for m in iface)]
+            return sorted(ms[method] for ms in (exact or cands))   # same method names and, when any type has them, the same result types
         for emb in self._go_embeds.get((tdir, typ), ()) if depth < 3 else ():
             f = self._go_structs[(tdir, typ)][emb]
             et = self._go_spec_type(f[0], ("type", f[1], f[2]))
@@ -714,7 +739,33 @@ class CallGraph:
         if not parts:
             return None
         hits = self._resolve(sf, self.classes.class_at(sf.path, line), parts, line, strict=True)
+        if not hits and len(parts) >= 3 and sf.lang in ("javascript", "typescript", "tsx"):
+            # ctrl.feed.get: a method of a nested object, or of a module the controller re-exports as a property
+            tail = ".".join(parts[1:])
+            cands = sorted({k for (f, dn), k in self.nested.items() if dn == tail})
+            anchor = {k[0] for (f, dn), k in self.nested.items() if dn == parts[-1]} | {k[0] for k in self.functions if k[1].split("#")[0] == parts[1]}
+            for f in sorted({k[0] for k in self.functions if not k[1].startswith("<")}):
+                fsf = self.idx.files.get(f)
+                if fsf is not None and parts[1] in getattr(fsf, "bindings", {}) and self._reachable_module(sf, parts[0], f):
+                    sub = self._resolve(fsf, None, parts[1:], 1, strict=True)
+                    if sub:
+                        return sub[0]
+            cands = [k for k in cands if self._reachable_module(sf, parts[0], k[0])] or (cands if len(cands) == 1 else [])
+            return cands[0] if cands else None
         return hits[0] if hits else None
+
+    def _reachable_module(self, sf, local, target, depth=0):
+        """True when `local` in sf is bound to `target` or to an index module that re-exports it."""
+        spec = getattr(sf, "bindings", {}).get(local)
+        tgt = self.idx.resolve(sf, spec) if spec else None
+        if not tgt:
+            return False
+        if tgt == target:
+            return True
+        tsf = self.idx.files.get(tgt)
+        if tsf is None or depth > 1:
+            return False
+        return any(self.idx.resolve(tsf, sp) == target for sp in set(getattr(tsf, "bindings", {}).values()))
 
     def type_method(self, sf, type_name, method):
         """Keys of `method` on a type: the declaring class, else every implementation of the interface."""

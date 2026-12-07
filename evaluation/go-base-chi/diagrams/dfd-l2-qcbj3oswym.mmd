@@ -1,0 +1,46 @@
+%% L2 - database
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_b2y3ilzjj4["container: server"]
+    proc_4fhr2dhzd4(["profileStore"])
+    proc_b4qrg7lywr(["accountStore"])
+    proc_nhnzsg6zn6(["admin (+6)"])
+    proc_qfrmhnntgt(["server (+8)"])
+    proc_xxa3qowvzg(["auth (+4)"])
+    proc_y6uojukge5(["admAccountStore"])
+    proc_z4vm72o5me(["authStore"])
+  end
+  subgraph bnd_3sndb7dob5["container: postgres"]
+    store_2sxqfiik2d[("Postgres: Token")]
+    store_6usb6zpafq[("Postgres: Account")]
+    store_ynnqdmlqhf[("Postgres: Profile")]
+  end
+  proc_4fhr2dhzd4 -->|"⟨TLS? auth:?⟩ sql"| store_ynnqdmlqhf
+  proc_b4qrg7lywr -->|"⟨TLS? auth:?⟩ sql: Postgres: Token record (credential,pii)"| store_2sxqfiik2d
+  proc_b4qrg7lywr -->|"⟨TLS? auth:?⟩ sql: Postgres: Account record (credential,pii)"| store_6usb6zpafq
+  proc_b4qrg7lywr -->|"⟨TLS? auth:?⟩ sql"| store_ynnqdmlqhf
+  proc_nhnzsg6zn6 -->|"call"| proc_y6uojukge5
+  proc_qfrmhnntgt -->|"call"| proc_4fhr2dhzd4
+  proc_qfrmhnntgt -->|"call"| proc_b4qrg7lywr
+  proc_xxa3qowvzg -->|"call"| proc_z4vm72o5me
+  proc_y6uojukge5 -->|"⟨TLS? auth:?⟩ sql: Postgres: Token record (credential,pii)"| store_2sxqfiik2d
+  proc_y6uojukge5 -->|"⟨TLS? auth:?⟩ sql: Postgres: Account record (credential,pii)"| store_6usb6zpafq
+  proc_y6uojukge5 -->|"⟨TLS? auth:?⟩ sql"| store_ynnqdmlqhf
+  proc_z4vm72o5me -->|"⟨TLS? auth:?⟩ sql: Postgres: Token record (credential,pii)"| store_2sxqfiik2d
+  proc_z4vm72o5me -->|"⟨TLS? auth:?⟩ sql: Postgres: Account record (credential,pii)"| store_6usb6zpafq
+  store_2sxqfiik2d -->|"⟨TLS? auth:?⟩ sql: Postgres: Token record (credential,pii)"| proc_b4qrg7lywr
+  store_2sxqfiik2d -->|"⟨TLS? auth:?⟩ sql: Postgres: Token record (credential,pii)"| proc_z4vm72o5me
+  store_6usb6zpafq -->|"⟨TLS? auth:?⟩ sql: Postgres: Account record (credential,pii)"| proc_b4qrg7lywr
+  store_6usb6zpafq -->|"⟨TLS? auth:?⟩ sql: Postgres: Account record (credential,pii)"| proc_y6uojukge5
+  store_6usb6zpafq -->|"⟨TLS? auth:?⟩ sql: Postgres: Account record (credential,pii)"| proc_z4vm72o5me
+  store_ynnqdmlqhf -->|"⟨TLS? auth:?⟩ sql"| proc_4fhr2dhzd4
+  style bnd_b2y3ilzjj4 stroke-dasharray: 8 4,fill:none
+  style bnd_3sndb7dob5 stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

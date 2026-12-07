@@ -9,13 +9,16 @@ flowchart LR
   store_2puquqk3wg[("SQLite: Article")]
   store_cjwetcz3jn[("SQLite: Tag")]
   store_g3bojxzjvx[("SQLite: Follow")]
+  store_mzxhhwb6gk[("SQLite: favorites")]
+  store_pmmghu5vhb[("SQLite: article_tags")]
   store_slwfxwdsxt[("SQLite: User")]
   store_soasszmlvf[("SQLite: Comment")]
-  store_zud464dxbb[("SQLite (table unresolved)")]
   proc_2mvbznzwh6 -->|"⟨TLS? auth:?⟩ sql"| store_g3bojxzjvx
   proc_2mvbznzwh6 -->|"⟨TLS? auth:?⟩ sql: SQLite: User record (credential,pii)"| store_slwfxwdsxt
   proc_75oobfqj4e -->|"call"| proc_2mvbznzwh6
   proc_75oobfqj4e -->|"⟨TLS? auth:?⟩ sql"| store_2puquqk3wg
+  proc_75oobfqj4e -->|"⟨TLS? auth:?⟩ sql"| store_mzxhhwb6gk
+  proc_75oobfqj4e -->|"⟨TLS? auth:?⟩ sql"| store_pmmghu5vhb
   proc_75oobfqj4e -->|"⟨TLS? auth:?⟩ sql: SQLite: User record (credential,pii)"| store_slwfxwdsxt
   proc_75oobfqj4e -->|"⟨TLS? auth:?⟩ sql"| store_soasszmlvf
   proc_icwfecyxn6 -->|"call"| proc_2mvbznzwh6
@@ -24,10 +27,11 @@ flowchart LR
   store_cjwetcz3jn -->|"⟨TLS? auth:?⟩ sql"| proc_75oobfqj4e
   store_g3bojxzjvx -->|"⟨TLS? auth:?⟩ sql"| proc_2mvbznzwh6
   store_g3bojxzjvx -->|"⟨TLS? auth:?⟩ sql"| proc_75oobfqj4e
+  store_mzxhhwb6gk -->|"⟨TLS? auth:?⟩ sql"| proc_75oobfqj4e
+  store_pmmghu5vhb -->|"⟨TLS? auth:?⟩ sql"| proc_75oobfqj4e
   store_slwfxwdsxt -->|"⟨TLS? auth:?⟩ sql: SQLite: User record (credential,pii)"| proc_2mvbznzwh6
   store_slwfxwdsxt -->|"⟨TLS? auth:?⟩ sql: SQLite: User record (credential,pii)"| proc_75oobfqj4e
   store_soasszmlvf -->|"⟨TLS? auth:?⟩ sql"| proc_75oobfqj4e
-  store_zud464dxbb -->|"⟨TLS? auth:?⟩ sql"| proc_75oobfqj4e
   style bnd_ycbot7mf4h stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_p(["Process"])

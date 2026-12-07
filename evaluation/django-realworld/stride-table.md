@@ -9,6 +9,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | SQLite: authentication_user | Data store | T R I D | pii | in no boundary | encryption at rest: unknown | holds sensitive data: confirm encryption at rest, access control and retention |
 | HTTP client -> GET /api/articles/{pk} handler | Data flow | T I D | - | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | relations -> SQLite: articles_tag | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
+| SQLite: profiles_profile -> views (apps/authentication) | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> PUT /api/articles/{pk} handler | Data flow | T I D | internal | repository: django-realworld | IsAuthenticatedOrReadOnly | authentication=session_id, encryption=unknown: question for the team |
 | SQLite: profiles_profile -> views (apps/profiles) | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /api/users handler | Data flow | T I D | internal | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
@@ -26,11 +27,13 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> POST /api/profiles/{username}/follow handler | Data flow | T I D | - | repository: django-realworld | IsAuthenticated | authentication=session_id, encryption=unknown: question for the team |
 | serializers (apps/articles) -> SQLite: articles_comment | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /api/users/login handler | Data flow | T I D | internal | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| SQLite: profiles_profile -> views (apps/articles) | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: profiles_profile -> DELETE /api/profiles/{username}/follow handler | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: articles_article -> DELETE /api/articles/{article_slug}/favorite handler | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /api/articles handler | Data flow | T I D | internal | repository: django-realworld | IsAuthenticatedOrReadOnly | authentication=session_id, encryption=unknown: question for the team |
 | SQLite: profiles_profile -> POST /api/profiles/{username}/follow handler | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /api/profiles/{username} handler | Data flow | T I D | - | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| SQLite: authentication_user -> views (apps/authentication) | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: articles_article -> views (apps/articles) | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /api/articles handler | Data flow | T I D | - | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | serializers (apps/articles) -> SQLite: articles_article | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
@@ -50,6 +53,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | GET /api/profiles/{username} handler | Process | S T R I D E | - | - | none | entry point |
 | POST /api/articles handler | Process | S T R I D E | - | - | IsAuthenticatedOrReadOnly | entry point |
 | POST /api/profiles/{username}/follow handler | Process | S T R I D E | - | - | IsAuthenticated | entry point |
+| views (apps/authentication) | Process | S T R I D E | - | - | n/a (internal) |  |
 | DELETE /api/profiles/{username}/follow handler | Process | S T R I D E | - | - | IsAuthenticated | entry point |
 | views (apps/articles) | Process | S T R I D E | - | - | n/a (internal) |  |
 | DELETE /api/articles/{article_slug}/comments/{comment_pk} handler | Process | S T R I D E | - | - | IsAuthenticatedOrReadOnly | entry point |
@@ -77,4 +81,4 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 
 | Data class | Processed by | Stored in | Leaves the system via |
 |---|---|---|---|
-| pii | signals, POST /api/profiles/{username}/follow handler, DELETE /api/profiles/{username}/follow handler, serializers (apps/authentication), backends, views (apps/profiles) | SQLite: profiles_profile, SQLite: authentication_user | - |
+| pii | signals, POST /api/profiles/{username}/follow handler, views (apps/authentication), DELETE /api/profiles/{username}/follow handler, views (apps/articles), serializers (apps/authentication), backends, views (apps/profiles) | SQLite: profiles_profile, SQLite: authentication_user | - |

@@ -1,6 +1,6 @@
 # code2design report: compose-django
 
-Commit `30f4b7f6a6c3`, code2design 0.6.0, IR 0.3.
+Commit `2fee7d3e736c`, code2design 0.6.0, IR 0.3.
 
 ## Threat model status
 
@@ -71,8 +71,8 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Package | Declared version | Ecosystem | Manifest | Role in the model |
 |---|---|---|---|---|
-| Django==3.2.13 | - | pypi | app/requirements.txt | - |
-| environs==7.3.1 | - | pypi | app/requirements.txt | - |
+| Django==5.2.19 | - | pypi | app/requirements.txt | - |
+| environs==15.2.0 | - | pypi | app/requirements.txt | - |
 
 ### Entry points
 

@@ -311,6 +311,7 @@ class Synth:
         self.handler_proc, self.handler_key, self.ep_of_fact, self.ep_facts = {}, {}, {}, {}
         self.handler_by_key, self.handler_labels = {}, {}
         self.ep_strategies_pending = {}
+        self.ep_control_fns = {}
         self.listener_tls = {}
         for l in facts.by_kind("listener"):
             svc = self.service_of(l["file"])
@@ -354,6 +355,8 @@ class Synth:
                                              detail=f"the handler '{ep.get('handler_ref') or ep.get('handler_symbol')}' of {label} in {f} could not be resolved; what it reaches is not modelled"))
             hctl = handler_controls.get(key, []) if key and len(key) == 2 else []
             ordered = list(ctl_facts) + route_ctls + hctl
+            ordered = [dict(c, conditional=False) if c.get("conditional") and c.get("skip_methods") and ep["method"].upper() not in c["skip_methods"] else c
+                       for c in ordered]         # skipped only for the listed methods: unconditional for this one
             if ep.get("anonymous"):
                 # [AllowAnonymous], AllowAny, @Public: inherited guards no longer apply; a guard on the route itself still does
                 ordered = [c for c in ordered if c["control_kind"] not in BLOCKING_KINDS or c["scope"] == "route"]
@@ -369,6 +372,15 @@ class Synth:
             for c in ordered:
                 if c.get("strategy"):
                     self.ep_strategies_pending.setdefault(ep["id"], set()).add(c["strategy"])
+            for c in ordered:                         # code a guard or middleware runs is code the route runs
+                csf = idx.files.get(c["file"])
+                if csf is None or c["control_kind"] not in BLOCKING_KINDS or c.get("conditional"):
+                    continue
+                k = self.cg.resolve_ref(csf, c["name"], c["evidence"][0]["start_line"])
+                if k:
+                    self.ep_control_fns.setdefault(ep["id"], [])
+                    if k not in self.ep_control_fns[ep["id"]]:
+                        self.ep_control_fns[ep["id"]].append(k)
             ctls = list(dict.fromkeys(self._control_id(c) for c in ordered))
             ident = ("entry_point", proto, ep["method"], full, svc_key)
             units = decl[(proto, ep["method"], full, svc_key)]
@@ -462,6 +474,14 @@ class Synth:
                 if all(self.handler_proc[x] != self.handler_proc[eid] for x in lst):
                     lst.append(eid)
         self.reach = {eid: self._reach(key) for eid, key in sorted(self.handler_key.items())}
+        for eid, key in sorted(self.handler_key.items()):       # a method handler also runs on its class's attributes (queryset = ...)
+            if key and len(key) == 2 and "." in key[1] and not key[1].startswith("<") and key in cg.functions and key[0] in self.idx.files:
+                body = (key[0], key[1].rsplit(".", 1)[0] + ".<body>")
+                a, b = cg.functions[key][0], cg.functions[key][1]
+                src = "\n".join(self.idx.files[key[0]].lines[a - 1:b])
+                uses = re.search(r"\bself\.(queryset|serializer_class|get_queryset|get_object|get_serializer|filter_queryset|paginate_queryset)\b", src)
+                if uses and body not in self.reach[eid]:   # only a method that actually uses the class's queryset or serializer
+                    self.reach[eid].append(body)
         strategies = {}
         for a in sorted(self.facts.by_kind("auth_strategy"), key=lambda a: a["id"]):
             if a.get("verify_span") and a["file"] in self.idx.files:
@@ -474,6 +494,42 @@ class Synth:
                 continue
             for n in sorted(names):
                 for k in strategies.get(n, []):          # the login strategy's verify callback runs for this route
+                    for r in cg.reach(k):
+                        if r not in self.reach[eid]:
+                            self.reach[eid].append(r)
+        for fid, keys in sorted(self.ep_control_fns.items()):
+            eid = self.ep_of_fact.get(fid)
+            if eid not in self.reach:
+                continue
+            for k in keys:
+                for r in cg.reach(k):
+                    if r not in self.reach[eid]:
+                        self.reach[eid].append(r)
+        ep_files = {}
+        for ep in self.facts.by_kind("entry_point"):
+            if ep["id"] in self.ep_of_fact:
+                ep_files.setdefault(ep["file"], []).append(self.ep_of_fact[ep["id"]])
+        for h in sorted(self.facts.by_kind("route_hook"), key=lambda h: h["id"]):
+            k = cg.function_by_span(h["fn_file"], *h["fn_span"]) if h.get("fn_file") in self.idx.files else None
+            if not k and h["file"] in self.idx.files:
+                k = cg.resolve_ref(self.idx.files[h["file"]], h["ref"], h["evidence"][0]["start_line"])
+                k = k or cg.function_at(h["file"], h["ref"])
+            if not k:
+                continue
+            local = ep_files.get(h["file"])
+            if h["scope"] == "block":             # Go: the routes registered inside the same function or closure
+                eids = [self.ep_of_fact[e["id"]] for e in self.facts.by_kind("entry_point") if e["file"] == h["file"] and e["id"] in self.ep_of_fact
+                        and h["span"][0] <= e["evidence"][0]["start_line"] <= h["span"][1]]
+            elif h["scope"] == "param":             # runs for the routes of its router that carry the parameter
+                eids = [e for e in local or () if re.search(r"[:{]" + re.escape(h.get("param", "")) + r"\b", self.entry_points[e]["path"])]
+            elif local:                           # router.use(fn) in a routes file
+                eids = local
+            else:                                 # app.use(fn) in the application file: every route of the service
+                svc = self.service_of(h["file"])
+                eids = [e for fs in ep_files for e in ep_files[fs] if self.service_of(fs) == svc
+                        and (not h.get("path_prefix") or self.entry_points[e]["path"].startswith(h["path_prefix"]))]
+            for eid in sorted(set(eids)):
+                if eid in self.reach:
                     for r in cg.reach(k):
                         if r not in self.reach[eid]:
                             self.reach[eid].append(r)

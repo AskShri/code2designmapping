@@ -128,10 +128,27 @@ On the ten earlier ground-truth samples, scores are unchanged from v0.5.
 
 v0.6 adds ground truth for nine more real repositories: Django REST Framework, Koa with knex, Spring Boot with MyBatis, Next.js App Router, Go echo, Go chi, Express with Sequelize, ASP.NET Core minimal APIs, and Fastify with autoload. Five files were written by one reader and corrected by a second; four by a single reader. None was tuned to the tool: they were written from the source before scoring, and the only later change renamed Django stores to the table names Django actually creates. They show where the tool is weaker than on the original ten:
 
-* **Reachability edges** are the main gap, at 0.18 to 0.56 recall on most new samples. The ground truth counts edges through authentication middleware that loads the user, and through helpers the call graph does not follow yet (knex query builders passed between functions, MyBatis XML mappers, go-pg models).
-* **Stores without a resolvable table**: go-pg in go-base and the Elasticsearch indexes in the Fastify sample are reported at engine level, so they do not match table-level ground truth.
-* **ASP.NET Core**: routes added by extension methods such as `MapIdentityApi` and the BFF's proxy routes are not detected, which halves entry-point recall on the todo API.
-* Entry points elsewhere are at 0.85 to 1.0 recall; the one fix made from this round (Fastify autoload `autoPrefix` and `dirNameRoutePrefix`) raised the Fastify sample from 0 to 0.64. Element IDs changed once, because they are now content-addressed without line numbers or display names.
+A first scoring showed reachability edges as the main gap (0 to 0.56 recall). A follow-up round fixed the systematic causes, each with a regression test (`tests/test_round5_reach.py`):
+
+| Cause | Fix | Effect on edge recall |
+|---|---|---|
+| Code that runs for a route without being its handler was ignored | Guards and middleware, `router.param` loaders, servlet filters, DRF authentication classes and Go `r.Use` blocks now add what they reach to the routes they cover (`route_hook` facts) | Koa 0.23 to 0.99, Django 0.21 to 0.93 |
+| Handlers named through nested objects or re-exported modules (`ctrl.feed.get`) did not resolve | Resolved through the call graph | Koa |
+| Joined and associated tables were missed | knex joins, GORM `Preload`/`Association` with many2many join tables, MyBatis `<include>` fragments and joins | Echo 0.54 to 0.93, Spring Boot 0.41 to 0.91 |
+| bun ORM not modelled; Go interfaces matched by method names only | bun models and queries; interface implementations also matched on result types | go-base 0 to 0.96 |
+| DRF serializers and class-level querysets | A view's `serializer_class` and `queryset` count for the methods that use them | Django |
+| ASP.NET `MapIdentityApi`, YARP `MapForwarder`, typed `HttpClient` base addresses | Modelled | todo API entry points 0.48 to 0.96, edges 0.18 to 0.61 |
+
+Two authentication misreadings were fixed in the same round: a JWT middleware in pass-through mode and a role-name validator were counted as blocking controls, and an echo `Skipper` that only exempts GET now leaves the other methods guarded.
+
+What remains:
+
+* **Fastify sample**: Elasticsearch index names live on a decorated object shared between plugins, and the GitHub call goes through an undici `Client` with a base URL; neither is resolved, so stores, entities and edges score 0 there.
+* **Sequelize association accessors** (`user.getRoles()`) and their join tables (node-jwt-auth edges 0.42).
+* **Next.js**: what next-auth's adapter and callbacks reach, and Prisma `@@map` table names.
+* **GraphQL**: the DGS endpoint of the Spring Boot sample is not an entry point yet.
+* **OAuth providers** configured by the ASP.NET authentication builder are not external entities yet.
+* The ground truth lists a few lines the tool deliberately does not model (Django's admin site, the DRF API root).
 
 ## What changed in v0.5, and why
 
@@ -157,7 +174,7 @@ The "Before and after" table above shows the effect: the samples v0.4 already ha
 * **gRPC service scope.** A gRPC service implemented by a class is scoped to that class; one registered from a Go package starts from that package's receiver methods; Node and Python servers are scoped to the registering file.
 * **Conditional middleware** is shown and flagged but its condition is not evaluated; it does not count as blocking in the matrix.
 * **Unanalyzed languages.** Ruby, PHP, Kotlin and Rust files are listed as gaps.
-* **Ground truth is small.** Nineteen samples, written by reading the code; four of the new nine and the original ten have a single author. The microservices edges cover the services whose code is analyzable.
+* **Ground truth is small.** Nineteen samples, written by reading the code; four of the new nine and the original ten have a single author. Two corrections were made after scoring, both with a code citation: Django's real table names, and one edge the gin ground truth had missed. The microservices edges cover the services whose code is analyzable.
 """
 open(os.path.join(ROOT, "docs", "evaluation.md"), "w").write(head + body + notes)
 print("wrote docs/evaluation.md")

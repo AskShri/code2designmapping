@@ -1,6 +1,6 @@
 # code2design report: compose-nginx-flask-mysql
 
-Commit `30f4b7f6a6c3`, code2design 0.6.0, IR 0.3.
+Commit `2fee7d3e736c`, code2design 0.6.0, IR 0.3.
 
 ## Threat model status
 
@@ -74,8 +74,8 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Package | Declared version | Ecosystem | Manifest | Role in the model |
 |---|---|---|---|---|
-| Flask==2.0.1 | - | pypi | backend/requirements.txt | - |
-| mysql-connector==2.2.9 | - | pypi | backend/requirements.txt | - |
+| Flask==3.1.3 | - | pypi | backend/requirements.txt | - |
+| mysql-connector-python==26.10.0 | - | pypi | backend/requirements.txt | - |
 
 ### Entry points
 
@@ -87,7 +87,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Severity | CWE | Weakness | Location |
 |---|---|---|---|
-| high | CWE-798 | MYSQL_ROOT_PASSWORD_FILE set in compose service 'db' | compose.yaml:22 |
+| high | CWE-798 | MYSQL_ROOT_PASSWORD_FILE set in compose service 'db' | compose.yaml:24 |
 | info | CWE-306 | no authentication control detected on GET / | backend/hello.py:36 |
 
 ### External entities
@@ -109,7 +109,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 ## Lint
 
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET / handler
-- **warning** `weakness-plaintext-credentials` CWE-798 MYSQL_ROOT_PASSWORD_FILE set in compose service 'db' (compose.yaml:22)
+- **warning** `weakness-plaintext-credentials` CWE-798 MYSQL_ROOT_PASSWORD_FILE set in compose service 'db' (compose.yaml:24)
 - **info** `unknown-link-attributes` MySQL: blog -> hello: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` hello -> MySQL: blog: authentication=unknown, encryption=unknown
 

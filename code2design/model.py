@@ -71,6 +71,7 @@ FACT_KINDS = {
     "router_mount":  ("file", "parent", "prefix", "child_file", "child_local"),
     "global_prefix": ("file", "prefix"),
     "entry_point":   ("file", "protocol", "method", "path", "router"),
+    "route_hook":    ("file", "ref", "scope"),                    # scope: use | param; non-control middleware whose code runs for routes
     "control":       ("file", "control_kind", "name", "scope"),   # scope: route | router | service | handler
     "call_edge":     ("file", "line", "target_file", "target_symbol"),
     "store_access":  ("file", "technology", "operation"),         # operation: read | write | unknown | client_init | model_definition | service_definition

@@ -4,7 +4,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 
 | Element | Type | STRIDE | Data classes | Boundary crossings | Existing controls / applies to | Notes |
 |---|---|---|---|---|---|---|
-| MYSQL_ROOT_PASSWORD_FILE set in compose service 'db' | Weakness (high) | S I E | - | - | compose-react-express-mysql | CWE-798 Hard-coded or committed credentials at compose.yaml:46 |
+| MYSQL_ROOT_PASSWORD_FILE set in compose service 'db' | Weakness (high) | S I E | - | - | compose-react-express-mysql | CWE-798 Hard-coded or committed credentials at compose.yaml:47 |
 | DATABASE_PASSWORD set in compose service 'backend' | Weakness (high) | S I E | - | - | compose-react-express-mysql | CWE-798 Hard-coded or committed credentials at compose.yaml:12 |
 | MySQL -> GET / handler | Data flow | T I D | - | network: public, container: backend, container: db | none | authentication=unknown, encryption=unknown: question for the team |
 | healthcheck -> Unresolved HTTP target | Data flow | T I D | - | network: public, container: backend, network: private | none | authentication=unknown, encryption=unknown: question for the team |

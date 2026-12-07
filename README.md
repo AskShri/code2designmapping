@@ -23,13 +23,13 @@ code2design analyze path/to/repo --out .code2design          # reads path/to/rep
 code2design diff base/model.ir.json head/model.ir.json        # design delta for a pull request
 code2design verify .code2design/model.ir.json --repo path/to/repo
 code2design export .code2design/model.ir.json --format sarif --source-root path/to/repo  # or otm
-python -m pytest                                              # 255 tests: frameworks, determinism, ID stability, standards, overrides, threat-model alignment
+python -m pytest                                              # 261 tests: frameworks, determinism, ID stability, standards, overrides, threat-model alignment
 python scripts/evaluate.py evaluation/samples.json            # 32-sample evaluation (expects the clones listed there)
 ```
 
 Outputs: `model.ir.json`, `model.otm.json`, `findings.sarif`, `report.md` (threat-model status, scope, inputs, coverage, attack surface, third-party components, weaknesses, lint, gaps and questions), `stride-table.md`, `traceability-matrix.md` / `.json` / `.csv`, `diagrams/threat-model.mmd`, `diagrams/*.mmd` (L0, L1, one L2 per L1 process with modelled flows, sequence diagrams for up to 40 entry points; the report names any left out), `facts.jsonl`, `lint.json`.
 
-Evaluation ([docs/evaluation.md](docs/evaluation.md)): 32 open-source applications in five languages. All runs are deterministic across hash seeds, schema-valid, OTM- and SARIF-valid, free of lint errors, and every diagram renders. On the original 10 ground-truth samples, entry points, authentication, data stores and reachability are at or near 1.0; on 9 newer ones, entry points are mostly 0.85 to 1.0 recall and reachability edges are the main gap.
+Evaluation ([docs/evaluation.md](docs/evaluation.md)): 32 open-source applications in five languages. All runs are deterministic across hash seeds, schema-valid, OTM- and SARIF-valid, free of lint errors, and every diagram renders. On the original 10 ground-truth samples, entry points, authentication, data stores and reachability are at or near 1.0; on 9 newer ones, entry points are 0.73 to 1.0 recall and reachability edges are 0.9 or better on five, 0.42 to 0.61 on three, and 0 on one (Fastify).
 
 ## Intended uses
 

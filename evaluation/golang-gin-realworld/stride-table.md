@@ -17,6 +17,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> GET /api/articles handler | Data flow | T I D | - | repository: golang-gin-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQLite: ArticleUserModel -> models (k4l4) | Data flow | T I D | - | repository: golang-gin-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | models (3dfh) -> SQLite (table unresolved) | Data flow | T I D | - | repository: golang-gin-realworld | none | authentication=unknown, encryption=unknown: question for the team |
+| SQLite: article_tags -> models (k4l4) | Data flow | T I D | - | repository: golang-gin-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | models (k4l4) -> SQLite: FavoriteModel | Data flow | T I D | - | repository: golang-gin-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /api/articles/{slug}/comments handler | Data flow | T I D | - | repository: golang-gin-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQLite: FollowModel -> models (3dfh) | Data flow | T I D | - | repository: golang-gin-realworld | none | authentication=unknown, encryption=unknown: question for the team |
@@ -36,6 +37,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> GET /api/ping handler | Data flow | T I D | - | repository: golang-gin-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> DELETE /api/articles/{slug} handler | Data flow | T I D | - | repository: golang-gin-realworld | users.AuthMiddleware | authentication=credentials, encryption=unknown: question for the team |
 | HTTP client -> GET /api/profiles/{username} handler | Data flow | T I D | - | repository: golang-gin-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| models (k4l4) -> SQLite: article_tags | Data flow | T I D | - | repository: golang-gin-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> DELETE /api/profiles/{username}/follow handler | Data flow | T I D | - | repository: golang-gin-realworld | users.AuthMiddleware | authentication=credentials, encryption=unknown: question for the team |
 | SQLite: FavoriteModel -> models (k4l4) | Data flow | T I D | - | repository: golang-gin-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | models (k4l4) -> SQLite (table unresolved) | Data flow | T I D | - | repository: golang-gin-realworld | none | authentication=unknown, encryption=unknown: question for the team |
@@ -47,6 +49,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | SQLite: ArticleUserModel | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | SQLite: TagModel | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | SQLite: FavoriteModel | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
+| SQLite: article_tags | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | SQLite: CommentModel | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | SQLite (table unresolved) | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | DELETE /api/articles/{slug} handler | Process | S T R I D E | - | - | users.AuthMiddleware | entry point |

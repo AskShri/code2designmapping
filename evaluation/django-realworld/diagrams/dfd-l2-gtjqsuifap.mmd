@@ -8,6 +8,7 @@ flowchart LR
     proc_bwai5ky2wd(["signals"])
     proc_c42pbenfdd(["GET /api/profiles/{username} handler"])
     proc_e5dupbg4ja(["POST /api/profiles/{username}/follow handler"])
+    proc_ehkyszchfj(["views (apps/authentication)"])
     proc_h4k4tm2sto(["DELETE /api/profiles/{username}/follow handler"])
     proc_hi7cm7zwl7(["views (apps/articles)"])
     proc_jgzpnwagx6(["POST /api/users handler"])
@@ -35,8 +36,11 @@ flowchart LR
   proc_puzpe4bj26 -->|"⟨TLS? auth:?⟩ sql"| store_summary
   proc_puzpe4bj26 -->|"⟨TLS? auth:?⟩ sql"| store_vkcz6qda64
   store_p5paxv5bh3 -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_e5dupbg4ja
+  store_p5paxv5bh3 -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_ehkyszchfj
   store_p5paxv5bh3 -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_h4k4tm2sto
+  store_p5paxv5bh3 -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_hi7cm7zwl7
   store_p5paxv5bh3 -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_usxrzltcja
+  store_summary -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_ehkyszchfj
   store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_hi7cm7zwl7
   store_summary -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_s47gxcq36p
   store_summary -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_tvior4wcwp

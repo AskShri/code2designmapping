@@ -55,8 +55,8 @@
   ],
   "components": [
     {
-      "id": "proc:246fie4auv",
-      "name": "POST /api/articles/{slug}/favorite handler",
+      "id": "proc:2rv6gae5vw",
+      "name": "DELETE /api/profiles/{username}/follow handler",
       "type": "process",
       "parent": {
         "component": "proc:pynyo2p73x"
@@ -64,14 +64,14 @@
       "representations": [
         {
           "representation": "code",
-          "id": "proc:246fie4auv-code",
-          "file": "src/routes/articles-router.js",
-          "line": 19
+          "id": "proc:2rv6gae5vw-code",
+          "file": "src/routes/profiles-router.js",
+          "line": 11
         }
       ],
       "threats": [
         {
-          "threat": "stride:proc:246fie4auv:I",
+          "threat": "stride:proc:2rv6gae5vw:I",
           "state": "exposed",
           "mitigations": [
             {
@@ -81,17 +81,17 @@
           ]
         },
         {
-          "threat": "stride:proc:246fie4auv:S",
+          "threat": "stride:proc:2rv6gae5vw:S",
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:rz5wpys3cy",
+              "mitigation": "ctl:wdohjtawks",
               "state": "implemented"
             }
           ]
         },
         {
-          "threat": "stride:proc:246fie4auv:T",
+          "threat": "stride:proc:2rv6gae5vw:T",
           "state": "exposed",
           "mitigations": [
             {
@@ -106,7 +106,7 @@
         "origin:observed"
       ],
       "attributes": {
-        "module": "src/routes/articles-router.js"
+        "module": "src/routes/profiles-router.js"
       }
     },
     {
@@ -131,6 +131,61 @@
       ],
       "attributes": {
         "module": "src/middleware/user-middleware.js"
+      }
+    },
+    {
+      "id": "proc:53w2bbdvme",
+      "name": "GET /api/articles/feed handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:pynyo2p73x"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:53w2bbdvme-code",
+          "file": "src/routes/articles-router.js",
+          "line": 13
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:53w2bbdvme:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:oisldm2ugi",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:proc:53w2bbdvme:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:rz5wpys3cy",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:proc:53w2bbdvme:T",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:6shbmdddyn",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/routes/articles-router.js"
       }
     },
     {
@@ -279,6 +334,56 @@
       ],
       "attributes": {
         "module": "src/seeds"
+      }
+    },
+    {
+      "id": "proc:dzxvwh3l67",
+      "name": "GET /api/articles/{slug}/comments handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:pynyo2p73x"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:dzxvwh3l67-code",
+          "file": "src/routes/articles-router.js",
+          "line": 22
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:dzxvwh3l67:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:oisldm2ugi",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:proc:dzxvwh3l67:T",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:6shbmdddyn",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "wk:yltd4hi2mm",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/routes/articles-router.js"
       }
     },
     {
@@ -437,6 +542,61 @@
       }
     },
     {
+      "id": "proc:htr3fjghdk",
+      "name": "DELETE /api/articles/{slug}/favorite handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:pynyo2p73x"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:htr3fjghdk-code",
+          "file": "src/routes/articles-router.js",
+          "line": 20
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:htr3fjghdk:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:oisldm2ugi",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:proc:htr3fjghdk:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:rz5wpys3cy",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:proc:htr3fjghdk:T",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:6shbmdddyn",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/routes/articles-router.js"
+      }
+    },
+    {
       "id": "proc:i5mxs7wkhz",
       "name": "PUT /api/user handler",
       "type": "process",
@@ -492,62 +652,7 @@
       }
     },
     {
-      "id": "proc:kbn2ygwgkz",
-      "name": "POST /api/profiles/{username}/follow handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:pynyo2p73x"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:kbn2ygwgkz-code",
-          "file": "src/routes/profiles-router.js",
-          "line": 10
-        }
-      ],
-      "threats": [
-        {
-          "threat": "stride:proc:kbn2ygwgkz:I",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:oisldm2ugi",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:proc:kbn2ygwgkz:S",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:wdohjtawks",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:proc:kbn2ygwgkz:T",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:6shbmdddyn",
-              "state": "implemented"
-            }
-          ]
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "src/routes/profiles-router.js"
-      }
-    },
-    {
-      "id": "proc:kcfhkwtx3q",
+      "id": "proc:jbhjs7fth4",
       "name": "DELETE /api/articles/{slug}/comments/{comment} handler",
       "type": "process",
       "parent": {
@@ -556,14 +661,14 @@
       "representations": [
         {
           "representation": "code",
-          "id": "proc:kcfhkwtx3q-code",
+          "id": "proc:jbhjs7fth4-code",
           "file": "src/routes/articles-router.js",
           "line": 24
         }
       ],
       "threats": [
         {
-          "threat": "stride:proc:kcfhkwtx3q:I",
+          "threat": "stride:proc:jbhjs7fth4:I",
           "state": "exposed",
           "mitigations": [
             {
@@ -573,7 +678,7 @@
           ]
         },
         {
-          "threat": "stride:proc:kcfhkwtx3q:S",
+          "threat": "stride:proc:jbhjs7fth4:S",
           "state": "exposed",
           "mitigations": [
             {
@@ -583,62 +688,7 @@
           ]
         },
         {
-          "threat": "stride:proc:kcfhkwtx3q:T",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:6shbmdddyn",
-              "state": "implemented"
-            }
-          ]
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "src/routes/articles-router.js"
-      }
-    },
-    {
-      "id": "proc:mgz5eiutgt",
-      "name": "DELETE /api/articles/{slug}/favorite handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:pynyo2p73x"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:mgz5eiutgt-code",
-          "file": "src/routes/articles-router.js",
-          "line": 20
-        }
-      ],
-      "threats": [
-        {
-          "threat": "stride:proc:mgz5eiutgt:I",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:oisldm2ugi",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:proc:mgz5eiutgt:S",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:rz5wpys3cy",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:proc:mgz5eiutgt:T",
+          "threat": "stride:proc:jbhjs7fth4:T",
           "state": "exposed",
           "mitigations": [
             {
@@ -678,56 +728,6 @@
       ],
       "attributes": {
         "module": "src/controllers/comments-controller.js"
-      }
-    },
-    {
-      "id": "proc:oefcw4jlnn",
-      "name": "GET /api/articles/{slug}/comments handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:pynyo2p73x"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:oefcw4jlnn-code",
-          "file": "src/routes/articles-router.js",
-          "line": 22
-        }
-      ],
-      "threats": [
-        {
-          "threat": "stride:proc:oefcw4jlnn:I",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:oisldm2ugi",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:proc:oefcw4jlnn:T",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:6shbmdddyn",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "wk:yltd4hi2mm",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "src/routes/articles-router.js"
       }
     },
     {
@@ -888,8 +888,8 @@
       }
     },
     {
-      "id": "proc:quv2qkzgf3",
-      "name": "POST /api/articles/{slug}/comments handler",
+      "id": "proc:ra46w7fmvg",
+      "name": "POST /api/articles/{slug}/favorite handler",
       "type": "process",
       "parent": {
         "component": "proc:pynyo2p73x"
@@ -897,14 +897,14 @@
       "representations": [
         {
           "representation": "code",
-          "id": "proc:quv2qkzgf3-code",
+          "id": "proc:ra46w7fmvg-code",
           "file": "src/routes/articles-router.js",
-          "line": 23
+          "line": 19
         }
       ],
       "threats": [
         {
-          "threat": "stride:proc:quv2qkzgf3:I",
+          "threat": "stride:proc:ra46w7fmvg:I",
           "state": "exposed",
           "mitigations": [
             {
@@ -914,7 +914,7 @@
           ]
         },
         {
-          "threat": "stride:proc:quv2qkzgf3:S",
+          "threat": "stride:proc:ra46w7fmvg:S",
           "state": "exposed",
           "mitigations": [
             {
@@ -924,7 +924,7 @@
           ]
         },
         {
-          "threat": "stride:proc:quv2qkzgf3:T",
+          "threat": "stride:proc:ra46w7fmvg:T",
           "state": "exposed",
           "mitigations": [
             {
@@ -940,6 +940,61 @@
       ],
       "attributes": {
         "module": "src/routes/articles-router.js"
+      }
+    },
+    {
+      "id": "proc:rfxfoxkoko",
+      "name": "POST /api/profiles/{username}/follow handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:pynyo2p73x"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:rfxfoxkoko-code",
+          "file": "src/routes/profiles-router.js",
+          "line": 10
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:rfxfoxkoko:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:oisldm2ugi",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:proc:rfxfoxkoko:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wdohjtawks",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:proc:rfxfoxkoko:T",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:6shbmdddyn",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/routes/profiles-router.js"
       }
     },
     {
@@ -967,8 +1022,8 @@
       }
     },
     {
-      "id": "proc:ssspejdw3d",
-      "name": "GET /api/articles/feed handler",
+      "id": "proc:sqvnvh5z3v",
+      "name": "POST /api/articles/{slug}/comments handler",
       "type": "process",
       "parent": {
         "component": "proc:pynyo2p73x"
@@ -976,14 +1031,14 @@
       "representations": [
         {
           "representation": "code",
-          "id": "proc:ssspejdw3d-code",
+          "id": "proc:sqvnvh5z3v-code",
           "file": "src/routes/articles-router.js",
-          "line": 13
+          "line": 23
         }
       ],
       "threats": [
         {
-          "threat": "stride:proc:ssspejdw3d:I",
+          "threat": "stride:proc:sqvnvh5z3v:I",
           "state": "exposed",
           "mitigations": [
             {
@@ -993,7 +1048,7 @@
           ]
         },
         {
-          "threat": "stride:proc:ssspejdw3d:S",
+          "threat": "stride:proc:sqvnvh5z3v:S",
           "state": "exposed",
           "mitigations": [
             {
@@ -1003,7 +1058,7 @@
           ]
         },
         {
-          "threat": "stride:proc:ssspejdw3d:T",
+          "threat": "stride:proc:sqvnvh5z3v:T",
           "state": "exposed",
           "mitigations": [
             {
@@ -1129,61 +1184,6 @@
       ],
       "attributes": {
         "module": "src/routes/articles-router.js"
-      }
-    },
-    {
-      "id": "proc:wavpgmutsg",
-      "name": "DELETE /api/profiles/{username}/follow handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:pynyo2p73x"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:wavpgmutsg-code",
-          "file": "src/routes/profiles-router.js",
-          "line": 11
-        }
-      ],
-      "threats": [
-        {
-          "threat": "stride:proc:wavpgmutsg:I",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:oisldm2ugi",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:proc:wavpgmutsg:S",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:wdohjtawks",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:proc:wavpgmutsg:T",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:6shbmdddyn",
-              "state": "implemented"
-            }
-          ]
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "src/routes/profiles-router.js"
       }
     },
     {
@@ -1602,6 +1602,25 @@
       }
     },
     {
+      "id": "flow:2f6j6kswqh",
+      "name": "leftJoin",
+      "source": "store:o5rne2ddh4",
+      "destination": "proc:dzxvwh3l67",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/comments-controller.js:32"
+      }
+    },
+    {
       "id": "flow:2lf7cwepq7",
       "name": "where",
       "source": "proc:e6zfvaap7v",
@@ -1622,7 +1641,7 @@
     },
     {
       "id": "flow:3nmjfsrusq",
-      "name": "leftJoin",
+      "name": "where",
       "source": "store:yhtoa6pgwu",
       "destination": "proc:pkefi7lcez",
       "bidirectional": false,
@@ -1690,46 +1709,6 @@
       }
     },
     {
-      "id": "flow:3xpxprctb4",
-      "name": "GET /api/articles/{slug}/comments",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:oefcw4jlnn",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "threats": [
-        {
-          "threat": "stride:flow:3xpxprctb4:I",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:oisldm2ugi",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:flow:3xpxprctb4:T",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:6shbmdddyn",
-              "state": "implemented"
-            }
-          ]
-        }
-      ],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "helmet, cors",
-        "evidence": "src/routes/articles-router.js:22"
-      }
-    },
-    {
       "id": "flow:4j5elesq7d",
       "name": "insert",
       "source": "proc:upanpps3by",
@@ -1746,56 +1725,6 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "src/controllers/articles-controller.js:316"
-      }
-    },
-    {
-      "id": "flow:4km4ugm2cw",
-      "name": "POST /api/profiles/{username}/follow",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:kbn2ygwgkz",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "threats": [
-        {
-          "threat": "stride:flow:4km4ugm2cw:I",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:oisldm2ugi",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:flow:4km4ugm2cw:S",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:wdohjtawks",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:flow:4km4ugm2cw:T",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:6shbmdddyn",
-              "state": "implemented"
-            }
-          ]
-        }
-      ],
-      "attributes": {
-        "authentication": "credentials",
-        "encryption": "unknown",
-        "controls": "helmet, cors, auth",
-        "evidence": "src/routes/profiles-router.js:10"
       }
     },
     {
@@ -1849,6 +1778,44 @@
       }
     },
     {
+      "id": "flow:5wtypqj23g",
+      "name": "leftJoin",
+      "source": "store:o5rne2ddh4",
+      "destination": "proc:x4774in2t6",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/profiles-controller.js:14"
+      }
+    },
+    {
+      "id": "flow:74epgaq4vz",
+      "name": "where",
+      "source": "proc:ra46w7fmvg",
+      "destination": "store:yhtoa6pgwu",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/articles-controller.js:462"
+      }
+    },
+    {
       "id": "flow:7ot3fodf7c",
       "name": "POST /api/users",
       "source": "ext:sga4qktkap",
@@ -1889,56 +1856,6 @@
       }
     },
     {
-      "id": "flow:a25upgepjg",
-      "name": "DELETE /api/articles/{slug}/favorite",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:mgz5eiutgt",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "threats": [
-        {
-          "threat": "stride:flow:a25upgepjg:I",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:oisldm2ugi",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:flow:a25upgepjg:S",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:rz5wpys3cy",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:flow:a25upgepjg:T",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:6shbmdddyn",
-              "state": "implemented"
-            }
-          ]
-        }
-      ],
-      "attributes": {
-        "authentication": "credentials",
-        "encryption": "unknown",
-        "controls": "helmet, cors, auth",
-        "evidence": "src/routes/articles-router.js:20"
-      }
-    },
-    {
       "id": "flow:a6vj5h7wzj",
       "name": "whereIn",
       "source": "store:th364fo75v",
@@ -1958,53 +1875,41 @@
       }
     },
     {
-      "id": "flow:atvhygdcwu",
-      "name": "DELETE /api/articles/{slug}/comments/{comment}",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:kcfhkwtx3q",
-      "bidirectional": true,
+      "id": "flow:azrafsmnab",
+      "name": "where",
+      "source": "proc:htr3fjghdk",
+      "destination": "store:4knq4gwwpj",
+      "bidirectional": false,
       "assets": [],
       "tags": [
-        "protocol:http",
+        "protocol:sql",
         "origin:observed"
       ],
-      "threats": [
-        {
-          "threat": "stride:flow:atvhygdcwu:I",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:oisldm2ugi",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:flow:atvhygdcwu:S",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:rz5wpys3cy",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:flow:atvhygdcwu:T",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:6shbmdddyn",
-              "state": "implemented"
-            }
-          ]
-        }
-      ],
+      "threats": [],
       "attributes": {
-        "authentication": "credentials",
+        "authentication": "unknown",
         "encryption": "unknown",
-        "controls": "helmet, cors, auth",
-        "evidence": "src/routes/articles-router.js:24"
+        "controls": "",
+        "evidence": "src/controllers/articles-controller.js:482"
+      }
+    },
+    {
+      "id": "flow:cvkkeo5gkj",
+      "name": "where",
+      "source": "proc:htr3fjghdk",
+      "destination": "store:yhtoa6pgwu",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/articles-controller.js:485"
       }
     },
     {
@@ -2024,6 +1929,63 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "src/controllers/articles-controller.js:130"
+      }
+    },
+    {
+      "id": "flow:egwz5oxmru",
+      "name": "insert",
+      "source": "proc:sqvnvh5z3v",
+      "destination": "store:rkhg3lsuir",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/comments-controller.js:71"
+      }
+    },
+    {
+      "id": "flow:ev4m2m3ndx",
+      "name": "leftJoin",
+      "source": "store:djzdz5kkua",
+      "destination": "proc:53w2bbdvme",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/articles-controller.js:403"
+      }
+    },
+    {
+      "id": "flow:f3urztlwbu",
+      "name": "leftJoin",
+      "source": "store:th364fo75v",
+      "destination": "proc:53w2bbdvme",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/articles-controller.js:403"
       }
     },
     {
@@ -2064,6 +2026,25 @@
         "encryption": "unknown",
         "controls": "helmet, cors",
         "evidence": "src/routes/tags-router.js:5"
+      }
+    },
+    {
+      "id": "flow:flp23a42h7",
+      "name": "where",
+      "source": "store:o5rne2ddh4",
+      "destination": "proc:53w2bbdvme",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/articles-controller.js:398"
       }
     },
     {
@@ -2118,7 +2099,7 @@
     },
     {
       "id": "flow:h54sk2ld6u",
-      "name": "leftJoin",
+      "name": "where",
       "source": "store:rkhg3lsuir",
       "destination": "proc:obf6oa7ctf",
       "bidirectional": false,
@@ -2155,29 +2136,10 @@
       }
     },
     {
-      "id": "flow:huw4ez3gsg",
-      "name": "insert",
-      "source": "proc:obf6oa7ctf",
-      "destination": "store:rkhg3lsuir",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:sql",
-        "origin:observed"
-      ],
-      "threats": [],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "src/controllers/comments-controller.js:71"
-      }
-    },
-    {
-      "id": "flow:i6zhlx6ouf",
-      "name": "POST /api/articles/{slug}/comments",
+      "id": "flow:jkvvi43hwh",
+      "name": "DELETE /api/articles/{slug}/comments/{comment}",
       "source": "ext:sga4qktkap",
-      "destination": "proc:quv2qkzgf3",
+      "destination": "proc:jbhjs7fth4",
       "bidirectional": true,
       "assets": [],
       "tags": [
@@ -2186,7 +2148,7 @@
       ],
       "threats": [
         {
-          "threat": "stride:flow:i6zhlx6ouf:I",
+          "threat": "stride:flow:jkvvi43hwh:I",
           "state": "exposed",
           "mitigations": [
             {
@@ -2196,7 +2158,7 @@
           ]
         },
         {
-          "threat": "stride:flow:i6zhlx6ouf:S",
+          "threat": "stride:flow:jkvvi43hwh:S",
           "state": "exposed",
           "mitigations": [
             {
@@ -2206,7 +2168,7 @@
           ]
         },
         {
-          "threat": "stride:flow:i6zhlx6ouf:T",
+          "threat": "stride:flow:jkvvi43hwh:T",
           "state": "exposed",
           "mitigations": [
             {
@@ -2220,7 +2182,7 @@
         "authentication": "credentials",
         "encryption": "unknown",
         "controls": "helmet, cors, auth",
-        "evidence": "src/routes/articles-router.js:23"
+        "evidence": "src/routes/articles-router.js:24"
       }
     },
     {
@@ -2262,10 +2224,10 @@
       }
     },
     {
-      "id": "flow:l2rd5glmir",
-      "name": "DELETE /api/profiles/{username}/follow",
+      "id": "flow:kmil4ec6ax",
+      "name": "GET /api/articles/{slug}/comments",
       "source": "ext:sga4qktkap",
-      "destination": "proc:wavpgmutsg",
+      "destination": "proc:dzxvwh3l67",
       "bidirectional": true,
       "assets": [],
       "tags": [
@@ -2274,7 +2236,7 @@
       ],
       "threats": [
         {
-          "threat": "stride:flow:l2rd5glmir:I",
+          "threat": "stride:flow:kmil4ec6ax:I",
           "state": "exposed",
           "mitigations": [
             {
@@ -2284,17 +2246,57 @@
           ]
         },
         {
-          "threat": "stride:flow:l2rd5glmir:S",
+          "threat": "stride:flow:kmil4ec6ax:T",
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:wdohjtawks",
+              "mitigation": "ctl:6shbmdddyn",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "helmet, cors",
+        "evidence": "src/routes/articles-router.js:22"
+      }
+    },
+    {
+      "id": "flow:kpjhgphtog",
+      "name": "POST /api/articles/{slug}/favorite",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:ra46w7fmvg",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:kpjhgphtog:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:oisldm2ugi",
               "state": "implemented"
             }
           ]
         },
         {
-          "threat": "stride:flow:l2rd5glmir:T",
+          "threat": "stride:flow:kpjhgphtog:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:rz5wpys3cy",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:flow:kpjhgphtog:T",
           "state": "exposed",
           "mitigations": [
             {
@@ -2308,7 +2310,57 @@
         "authentication": "credentials",
         "encryption": "unknown",
         "controls": "helmet, cors, auth",
-        "evidence": "src/routes/profiles-router.js:11"
+        "evidence": "src/routes/articles-router.js:19"
+      }
+    },
+    {
+      "id": "flow:kzhcpxtkla",
+      "name": "POST /api/articles/{slug}/comments",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:sqvnvh5z3v",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:kzhcpxtkla:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:oisldm2ugi",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:flow:kzhcpxtkla:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:rz5wpys3cy",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:flow:kzhcpxtkla:T",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:6shbmdddyn",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "unknown",
+        "controls": "helmet, cors, auth",
+        "evidence": "src/routes/articles-router.js:23"
       }
     },
     {
@@ -2328,6 +2380,25 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "src/controllers/articles-controller.js:26"
+      }
+    },
+    {
+      "id": "flow:m3723xrr3u",
+      "name": "where",
+      "source": "proc:jbhjs7fth4",
+      "destination": "store:rkhg3lsuir",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/comments-controller.js:81"
       }
     },
     {
@@ -2397,6 +2468,56 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "src/controllers/articles-controller.js:204"
+      }
+    },
+    {
+      "id": "flow:n35co3b3ps",
+      "name": "GET /api/articles/feed",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:53w2bbdvme",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:n35co3b3ps:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:oisldm2ugi",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:flow:n35co3b3ps:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:rz5wpys3cy",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:flow:n35co3b3ps:T",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:6shbmdddyn",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "unknown",
+        "controls": "helmet, cors, auth",
+        "evidence": "src/routes/articles-router.js:13"
       }
     },
     {
@@ -2476,6 +2597,25 @@
       }
     },
     {
+      "id": "flow:ofbj2otjl4",
+      "name": "del",
+      "source": "proc:2rv6gae5vw",
+      "destination": "store:o5rne2ddh4",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/profiles-controller.js:89"
+      }
+    },
+    {
       "id": "flow:oid6b6wznj",
       "name": "whereIn",
       "source": "store:tvae56uepz",
@@ -2492,6 +2632,25 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "src/controllers/articles-controller.js:107"
+      }
+    },
+    {
+      "id": "flow:oojdjsi72p",
+      "name": "insert",
+      "source": "proc:rfxfoxkoko",
+      "destination": "store:o5rne2ddh4",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/profiles-controller.js:66"
       }
     },
     {
@@ -2583,25 +2742,6 @@
       }
     },
     {
-      "id": "flow:qmnfikuff2",
-      "name": "del",
-      "source": "proc:x4774in2t6",
-      "destination": "store:o5rne2ddh4",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:sql",
-        "origin:observed"
-      ],
-      "threats": [],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "src/controllers/profiles-controller.js:66"
-      }
-    },
-    {
       "id": "flow:qnjy7e7hv5",
       "name": "where",
       "source": "proc:e6zfvaap7v",
@@ -2659,6 +2799,144 @@
       }
     },
     {
+      "id": "flow:s2a4qydwcv",
+      "name": "DELETE /api/profiles/{username}/follow",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:2rv6gae5vw",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:s2a4qydwcv:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:oisldm2ugi",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:flow:s2a4qydwcv:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:wdohjtawks",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:flow:s2a4qydwcv:T",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:6shbmdddyn",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "unknown",
+        "controls": "helmet, cors, auth",
+        "evidence": "src/routes/profiles-router.js:11"
+      }
+    },
+    {
+      "id": "flow:sg752mkhrz",
+      "name": "DELETE /api/articles/{slug}/favorite",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:htr3fjghdk",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:sg752mkhrz:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:oisldm2ugi",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:flow:sg752mkhrz:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:rz5wpys3cy",
+              "state": "implemented"
+            }
+          ]
+        },
+        {
+          "threat": "stride:flow:sg752mkhrz:T",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:6shbmdddyn",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "credentials",
+        "encryption": "unknown",
+        "controls": "helmet, cors, auth",
+        "evidence": "src/routes/articles-router.js:20"
+      }
+    },
+    {
+      "id": "flow:skerxba4r3",
+      "name": "leftJoin",
+      "source": "store:tvae56uepz",
+      "destination": "proc:dzxvwh3l67",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/comments-controller.js:32"
+      }
+    },
+    {
+      "id": "flow:sn3cjypcqh",
+      "name": "leftJoin",
+      "source": "store:tvae56uepz",
+      "destination": "proc:53w2bbdvme",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/articles-controller.js:403"
+      }
+    },
+    {
       "id": "flow:sqsp4orupm",
       "name": "update",
       "source": "proc:i5mxs7wkhz",
@@ -2675,56 +2953,6 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "src/controllers/users-controller.js:52"
-      }
-    },
-    {
-      "id": "flow:t3x3ltqx2q",
-      "name": "GET /api/articles/feed",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:ssspejdw3d",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "threats": [
-        {
-          "threat": "stride:flow:t3x3ltqx2q:I",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:oisldm2ugi",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:flow:t3x3ltqx2q:S",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:rz5wpys3cy",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
-          "threat": "stride:flow:t3x3ltqx2q:T",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:6shbmdddyn",
-              "state": "implemented"
-            }
-          ]
-        }
-      ],
-      "attributes": {
-        "authentication": "credentials",
-        "encryption": "unknown",
-        "controls": "helmet, cors, auth",
-        "evidence": "src/routes/articles-router.js:13"
       }
     },
     {
@@ -2766,10 +2994,10 @@
       }
     },
     {
-      "id": "flow:ufjmngvf7e",
-      "name": "where",
-      "source": "proc:pkefi7lcez",
-      "destination": "store:yhtoa6pgwu",
+      "id": "flow:uc62y33bjj",
+      "name": "leftJoin",
+      "source": "store:4knq4gwwpj",
+      "destination": "proc:53w2bbdvme",
       "bidirectional": false,
       "assets": [],
       "tags": [
@@ -2781,14 +3009,14 @@
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "src/controllers/articles-controller.js:462"
+        "evidence": "src/controllers/articles-controller.js:403"
       }
     },
     {
-      "id": "flow:uiwmgwqe6d",
-      "name": "POST /api/articles/{slug}/favorite",
+      "id": "flow:udlismyzee",
+      "name": "POST /api/profiles/{username}/follow",
       "source": "ext:sga4qktkap",
-      "destination": "proc:246fie4auv",
+      "destination": "proc:rfxfoxkoko",
       "bidirectional": true,
       "assets": [],
       "tags": [
@@ -2797,7 +3025,7 @@
       ],
       "threats": [
         {
-          "threat": "stride:flow:uiwmgwqe6d:I",
+          "threat": "stride:flow:udlismyzee:I",
           "state": "exposed",
           "mitigations": [
             {
@@ -2807,17 +3035,17 @@
           ]
         },
         {
-          "threat": "stride:flow:uiwmgwqe6d:S",
+          "threat": "stride:flow:udlismyzee:S",
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:rz5wpys3cy",
+              "mitigation": "ctl:wdohjtawks",
               "state": "implemented"
             }
           ]
         },
         {
-          "threat": "stride:flow:uiwmgwqe6d:T",
+          "threat": "stride:flow:udlismyzee:T",
           "state": "exposed",
           "mitigations": [
             {
@@ -2831,7 +3059,26 @@
         "authentication": "credentials",
         "encryption": "unknown",
         "controls": "helmet, cors, auth",
-        "evidence": "src/routes/articles-router.js:19"
+        "evidence": "src/routes/profiles-router.js:10"
+      }
+    },
+    {
+      "id": "flow:uncsxkqdrs",
+      "name": "insert",
+      "source": "proc:ra46w7fmvg",
+      "destination": "store:4knq4gwwpj",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/articles-controller.js:457"
       }
     },
     {
@@ -2851,6 +3098,25 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "src/controllers/articles-controller.js:232"
+      }
+    },
+    {
+      "id": "flow:v6vg6ttwzc",
+      "name": "leftJoin",
+      "source": "store:yhtoa6pgwu",
+      "destination": "proc:53w2bbdvme",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/articles-controller.js:403"
       }
     },
     {
@@ -3031,6 +3297,25 @@
       }
     },
     {
+      "id": "flow:zbqtw6ksxs",
+      "name": "leftJoin",
+      "source": "store:rkhg3lsuir",
+      "destination": "proc:dzxvwh3l67",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/controllers/comments-controller.js:32"
+      }
+    },
+    {
       "id": "flow:zgdbme3tw5",
       "name": "leftJoin",
       "source": "store:tvae56uepz",
@@ -3047,25 +3332,6 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "src/controllers/profiles-controller.js:14"
-      }
-    },
-    {
-      "id": "flow:zrejvwy4np",
-      "name": "insert",
-      "source": "proc:pkefi7lcez",
-      "destination": "store:4knq4gwwpj",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:sql",
-        "origin:observed"
-      ],
-      "threats": [],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "src/controllers/articles-controller.js:457"
       }
     }
   ],
@@ -3271,8 +3537,8 @@
       }
     },
     {
-      "id": "stride:proc:246fie4auv:I",
-      "name": "Information Disclosure of POST /api/articles/{slug}/favorite handler",
+      "id": "stride:proc:2rv6gae5vw:I",
+      "name": "Information Disclosure of DELETE /api/profiles/{username}/follow handler",
       "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
       "categories": [
         "Information Disclosure"
@@ -3292,8 +3558,8 @@
       }
     },
     {
-      "id": "stride:proc:246fie4auv:S",
-      "name": "Spoofing of POST /api/articles/{slug}/favorite handler",
+      "id": "stride:proc:2rv6gae5vw:S",
+      "name": "Spoofing of DELETE /api/profiles/{username}/follow handler",
       "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
       "categories": [
         "Spoofing"
@@ -3313,8 +3579,71 @@
       }
     },
     {
-      "id": "stride:proc:246fie4auv:T",
-      "name": "Tampering of POST /api/articles/{slug}/favorite handler",
+      "id": "stride:proc:2rv6gae5vw:T",
+      "name": "Tampering of DELETE /api/profiles/{username}/follow handler",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:53w2bbdvme:I",
+      "name": "Information Disclosure of GET /api/articles/feed handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:53w2bbdvme:S",
+      "name": "Spoofing of GET /api/articles/feed handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:53w2bbdvme:T",
+      "name": "Tampering of GET /api/articles/feed handler",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"
@@ -3399,6 +3728,48 @@
     {
       "id": "stride:proc:7xnhlbuudz:T",
       "name": "Tampering of GET /api/articles handler",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:dzxvwh3l67:I",
+      "name": "Information Disclosure of GET /api/articles/{slug}/comments handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:dzxvwh3l67:T",
+      "name": "Tampering of GET /api/articles/{slug}/comments handler",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"
@@ -3565,6 +3936,69 @@
       }
     },
     {
+      "id": "stride:proc:htr3fjghdk:I",
+      "name": "Information Disclosure of DELETE /api/articles/{slug}/favorite handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:htr3fjghdk:S",
+      "name": "Spoofing of DELETE /api/articles/{slug}/favorite handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:htr3fjghdk:T",
+      "name": "Tampering of DELETE /api/articles/{slug}/favorite handler",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
       "id": "stride:proc:i5mxs7wkhz:I",
       "name": "Information Disclosure of PUT /api/user handler",
       "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
@@ -3628,70 +4062,7 @@
       }
     },
     {
-      "id": "stride:proc:kbn2ygwgkz:I",
-      "name": "Information Disclosure of POST /api/profiles/{username}/follow handler",
-      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
-      "categories": [
-        "Information Disclosure"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:proc:kbn2ygwgkz:S",
-      "name": "Spoofing of POST /api/profiles/{username}/follow handler",
-      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
-      "categories": [
-        "Spoofing"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:proc:kbn2ygwgkz:T",
-      "name": "Tampering of POST /api/profiles/{username}/follow handler",
-      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
-      "categories": [
-        "Tampering"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:proc:kcfhkwtx3q:I",
+      "id": "stride:proc:jbhjs7fth4:I",
       "name": "Information Disclosure of DELETE /api/articles/{slug}/comments/{comment} handler",
       "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
       "categories": [
@@ -3712,7 +4083,7 @@
       }
     },
     {
-      "id": "stride:proc:kcfhkwtx3q:S",
+      "id": "stride:proc:jbhjs7fth4:S",
       "name": "Spoofing of DELETE /api/articles/{slug}/comments/{comment} handler",
       "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
       "categories": [
@@ -3733,113 +4104,8 @@
       }
     },
     {
-      "id": "stride:proc:kcfhkwtx3q:T",
+      "id": "stride:proc:jbhjs7fth4:T",
       "name": "Tampering of DELETE /api/articles/{slug}/comments/{comment} handler",
-      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
-      "categories": [
-        "Tampering"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:proc:mgz5eiutgt:I",
-      "name": "Information Disclosure of DELETE /api/articles/{slug}/favorite handler",
-      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
-      "categories": [
-        "Information Disclosure"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:proc:mgz5eiutgt:S",
-      "name": "Spoofing of DELETE /api/articles/{slug}/favorite handler",
-      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
-      "categories": [
-        "Spoofing"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:proc:mgz5eiutgt:T",
-      "name": "Tampering of DELETE /api/articles/{slug}/favorite handler",
-      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
-      "categories": [
-        "Tampering"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:proc:oefcw4jlnn:I",
-      "name": "Information Disclosure of GET /api/articles/{slug}/comments handler",
-      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
-      "categories": [
-        "Information Disclosure"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:proc:oefcw4jlnn:T",
-      "name": "Tampering of GET /api/articles/{slug}/comments handler",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"
@@ -3922,7 +4188,133 @@
       }
     },
     {
-      "id": "stride:proc:quv2qkzgf3:I",
+      "id": "stride:proc:ra46w7fmvg:I",
+      "name": "Information Disclosure of POST /api/articles/{slug}/favorite handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:ra46w7fmvg:S",
+      "name": "Spoofing of POST /api/articles/{slug}/favorite handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:ra46w7fmvg:T",
+      "name": "Tampering of POST /api/articles/{slug}/favorite handler",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:rfxfoxkoko:I",
+      "name": "Information Disclosure of POST /api/profiles/{username}/follow handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:rfxfoxkoko:S",
+      "name": "Spoofing of POST /api/profiles/{username}/follow handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:rfxfoxkoko:T",
+      "name": "Tampering of POST /api/profiles/{username}/follow handler",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:proc:sqvnvh5z3v:I",
       "name": "Information Disclosure of POST /api/articles/{slug}/comments handler",
       "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
       "categories": [
@@ -3943,7 +4335,7 @@
       }
     },
     {
-      "id": "stride:proc:quv2qkzgf3:S",
+      "id": "stride:proc:sqvnvh5z3v:S",
       "name": "Spoofing of POST /api/articles/{slug}/comments handler",
       "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
       "categories": [
@@ -3964,71 +4356,8 @@
       }
     },
     {
-      "id": "stride:proc:quv2qkzgf3:T",
+      "id": "stride:proc:sqvnvh5z3v:T",
       "name": "Tampering of POST /api/articles/{slug}/comments handler",
-      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
-      "categories": [
-        "Tampering"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:proc:ssspejdw3d:I",
-      "name": "Information Disclosure of GET /api/articles/feed handler",
-      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
-      "categories": [
-        "Information Disclosure"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:proc:ssspejdw3d:S",
-      "name": "Spoofing of GET /api/articles/feed handler",
-      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
-      "categories": [
-        "Spoofing"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:proc:ssspejdw3d:T",
-      "name": "Tampering of GET /api/articles/feed handler",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"
@@ -4155,69 +4484,6 @@
     {
       "id": "stride:proc:vlr7xsf6sy:T",
       "name": "Tampering of POST /api/articles handler",
-      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
-      "categories": [
-        "Tampering"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:proc:wavpgmutsg:I",
-      "name": "Information Disclosure of DELETE /api/profiles/{username}/follow handler",
-      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
-      "categories": [
-        "Information Disclosure"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:proc:wavpgmutsg:S",
-      "name": "Spoofing of DELETE /api/profiles/{username}/follow handler",
-      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
-      "categories": [
-        "Spoofing"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:proc:wavpgmutsg:T",
-      "name": "Tampering of DELETE /api/profiles/{username}/follow handler",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"
@@ -4426,111 +4692,6 @@
       }
     },
     {
-      "id": "stride:flow:3xpxprctb4:I",
-      "name": "Information Disclosure of GET /api/articles/{slug}/comments",
-      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
-      "categories": [
-        "Information Disclosure"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:flow:3xpxprctb4:T",
-      "name": "Tampering of GET /api/articles/{slug}/comments",
-      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
-      "categories": [
-        "Tampering"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:flow:4km4ugm2cw:I",
-      "name": "Information Disclosure of POST /api/profiles/{username}/follow",
-      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
-      "categories": [
-        "Information Disclosure"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:flow:4km4ugm2cw:S",
-      "name": "Spoofing of POST /api/profiles/{username}/follow",
-      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
-      "categories": [
-        "Spoofing"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:flow:4km4ugm2cw:T",
-      "name": "Tampering of POST /api/profiles/{username}/follow",
-      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
-      "categories": [
-        "Tampering"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
       "id": "stride:flow:4pgnyiizrx:I",
       "name": "Information Disclosure of PUT /api/articles/{slug}",
       "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
@@ -4617,132 +4778,6 @@
     {
       "id": "stride:flow:7ot3fodf7c:T",
       "name": "Tampering of POST /api/users",
-      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
-      "categories": [
-        "Tampering"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:flow:a25upgepjg:I",
-      "name": "Information Disclosure of DELETE /api/articles/{slug}/favorite",
-      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
-      "categories": [
-        "Information Disclosure"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:flow:a25upgepjg:S",
-      "name": "Spoofing of DELETE /api/articles/{slug}/favorite",
-      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
-      "categories": [
-        "Spoofing"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:flow:a25upgepjg:T",
-      "name": "Tampering of DELETE /api/articles/{slug}/favorite",
-      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
-      "categories": [
-        "Tampering"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:flow:atvhygdcwu:I",
-      "name": "Information Disclosure of DELETE /api/articles/{slug}/comments/{comment}",
-      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
-      "categories": [
-        "Information Disclosure"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:flow:atvhygdcwu:S",
-      "name": "Spoofing of DELETE /api/articles/{slug}/comments/{comment}",
-      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
-      "categories": [
-        "Spoofing"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:flow:atvhygdcwu:T",
-      "name": "Tampering of DELETE /api/articles/{slug}/comments/{comment}",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"
@@ -4867,7 +4902,175 @@
       }
     },
     {
-      "id": "stride:flow:i6zhlx6ouf:I",
+      "id": "stride:flow:jkvvi43hwh:I",
+      "name": "Information Disclosure of DELETE /api/articles/{slug}/comments/{comment}",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:jkvvi43hwh:S",
+      "name": "Spoofing of DELETE /api/articles/{slug}/comments/{comment}",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:jkvvi43hwh:T",
+      "name": "Tampering of DELETE /api/articles/{slug}/comments/{comment}",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:kmil4ec6ax:I",
+      "name": "Information Disclosure of GET /api/articles/{slug}/comments",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:kmil4ec6ax:T",
+      "name": "Tampering of GET /api/articles/{slug}/comments",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:kpjhgphtog:I",
+      "name": "Information Disclosure of POST /api/articles/{slug}/favorite",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:kpjhgphtog:S",
+      "name": "Spoofing of POST /api/articles/{slug}/favorite",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:kpjhgphtog:T",
+      "name": "Tampering of POST /api/articles/{slug}/favorite",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:kzhcpxtkla:I",
       "name": "Information Disclosure of POST /api/articles/{slug}/comments",
       "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
       "categories": [
@@ -4888,7 +5091,7 @@
       }
     },
     {
-      "id": "stride:flow:i6zhlx6ouf:S",
+      "id": "stride:flow:kzhcpxtkla:S",
       "name": "Spoofing of POST /api/articles/{slug}/comments",
       "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
       "categories": [
@@ -4909,71 +5112,8 @@
       }
     },
     {
-      "id": "stride:flow:i6zhlx6ouf:T",
+      "id": "stride:flow:kzhcpxtkla:T",
       "name": "Tampering of POST /api/articles/{slug}/comments",
-      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
-      "categories": [
-        "Tampering"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:flow:l2rd5glmir:I",
-      "name": "Information Disclosure of DELETE /api/profiles/{username}/follow",
-      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
-      "categories": [
-        "Information Disclosure"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:flow:l2rd5glmir:S",
-      "name": "Spoofing of DELETE /api/profiles/{username}/follow",
-      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
-      "categories": [
-        "Spoofing"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
-      "id": "stride:flow:l2rd5glmir:T",
-      "name": "Tampering of DELETE /api/profiles/{username}/follow",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"
@@ -5056,6 +5196,69 @@
       }
     },
     {
+      "id": "stride:flow:n35co3b3ps:I",
+      "name": "Information Disclosure of GET /api/articles/feed",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:n35co3b3ps:S",
+      "name": "Spoofing of GET /api/articles/feed",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:n35co3b3ps:T",
+      "name": "Tampering of GET /api/articles/feed",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
       "id": "stride:flow:qfupo2t4xt:I",
       "name": "Information Disclosure of POST /api/articles",
       "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
@@ -5119,8 +5322,8 @@
       }
     },
     {
-      "id": "stride:flow:t3x3ltqx2q:I",
-      "name": "Information Disclosure of GET /api/articles/feed",
+      "id": "stride:flow:s2a4qydwcv:I",
+      "name": "Information Disclosure of DELETE /api/profiles/{username}/follow",
       "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
       "categories": [
         "Information Disclosure"
@@ -5140,8 +5343,8 @@
       }
     },
     {
-      "id": "stride:flow:t3x3ltqx2q:S",
-      "name": "Spoofing of GET /api/articles/feed",
+      "id": "stride:flow:s2a4qydwcv:S",
+      "name": "Spoofing of DELETE /api/profiles/{username}/follow",
       "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
       "categories": [
         "Spoofing"
@@ -5161,8 +5364,8 @@
       }
     },
     {
-      "id": "stride:flow:t3x3ltqx2q:T",
-      "name": "Tampering of GET /api/articles/feed",
+      "id": "stride:flow:s2a4qydwcv:T",
+      "name": "Tampering of DELETE /api/profiles/{username}/follow",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"
@@ -5182,8 +5385,8 @@
       }
     },
     {
-      "id": "stride:flow:uiwmgwqe6d:I",
-      "name": "Information Disclosure of POST /api/articles/{slug}/favorite",
+      "id": "stride:flow:sg752mkhrz:I",
+      "name": "Information Disclosure of DELETE /api/articles/{slug}/favorite",
       "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
       "categories": [
         "Information Disclosure"
@@ -5203,8 +5406,8 @@
       }
     },
     {
-      "id": "stride:flow:uiwmgwqe6d:S",
-      "name": "Spoofing of POST /api/articles/{slug}/favorite",
+      "id": "stride:flow:sg752mkhrz:S",
+      "name": "Spoofing of DELETE /api/articles/{slug}/favorite",
       "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
       "categories": [
         "Spoofing"
@@ -5224,8 +5427,71 @@
       }
     },
     {
-      "id": "stride:flow:uiwmgwqe6d:T",
-      "name": "Tampering of POST /api/articles/{slug}/favorite",
+      "id": "stride:flow:sg752mkhrz:T",
+      "name": "Tampering of DELETE /api/articles/{slug}/favorite",
+      "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
+      "categories": [
+        "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:udlismyzee:I",
+      "name": "Information Disclosure of POST /api/profiles/{username}/follow",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:udlismyzee:S",
+      "name": "Spoofing of POST /api/profiles/{username}/follow",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:udlismyzee:T",
+      "name": "Tampering of POST /api/profiles/{username}/follow",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"

@@ -11,7 +11,7 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "https://github.com/gothinkster/django-realworld-example-app.git"
+        "url": "https://github.com/gothinkster/django-realworld-example-app"
       }
     }
   ],
@@ -310,6 +310,36 @@
       }
     },
     {
+      "id": "proc:ehkyszchfj",
+      "name": "views (apps/authentication)",
+      "type": "process",
+      "parent": {
+        "component": "proc:gtjqsuifap"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:ehkyszchfj-code",
+          "file": "conduit/apps/authentication/views.py",
+          "line": 1
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "conduit/apps/authentication/views.py"
+      },
+      "assets": {
+        "processed": [
+          "asset:jz4nahgsoa"
+        ],
+        "stored": []
+      }
+    },
+    {
       "id": "proc:gtjqsuifap",
       "name": "conduit",
       "type": "service",
@@ -402,6 +432,12 @@
       ],
       "attributes": {
         "module": "conduit/apps/articles/views.py"
+      },
+      "assets": {
+        "processed": [
+          "asset:jz4nahgsoa"
+        ],
+        "stored": []
       }
     },
     {
@@ -1085,6 +1121,28 @@
       }
     },
     {
+      "id": "flow:4id2rsvr72",
+      "name": "serializer",
+      "source": "store:p5paxv5bh3",
+      "destination": "proc:ehkyszchfj",
+      "bidirectional": false,
+      "assets": [
+        "asset:jz4nahgsoa"
+      ],
+      "tags": [
+        "protocol:sql",
+        "origin:observed",
+        "data:pii"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "conduit/apps/authentication/views.py:53"
+      }
+    },
+    {
       "id": "flow:4m3g6w3jla",
       "name": "PUT /api/articles/{pk}",
       "source": "ext:sga4qktkap",
@@ -1134,7 +1192,7 @@
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "conduit/apps/profiles/views.py:15"
+        "evidence": "conduit/apps/profiles/views.py:17"
       }
     },
     {
@@ -1407,7 +1465,7 @@
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "conduit/apps/articles/views.py:113"
+        "evidence": "conduit/apps/articles/views.py:118"
       }
     },
     {
@@ -1507,6 +1565,28 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "conduit/apps/authentication/urls.py:10"
+      }
+    },
+    {
+      "id": "flow:ofovy5edhm",
+      "name": "serializer",
+      "source": "store:p5paxv5bh3",
+      "destination": "proc:hi7cm7zwl7",
+      "bidirectional": false,
+      "assets": [
+        "asset:jz4nahgsoa"
+      ],
+      "tags": [
+        "protocol:sql",
+        "origin:observed",
+        "data:pii"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "conduit/apps/articles/views.py:23"
       }
     },
     {
@@ -1623,6 +1703,28 @@
       }
     },
     {
+      "id": "flow:tdxfcvht4o",
+      "name": "serializer",
+      "source": "store:wiv72wsmmb",
+      "destination": "proc:ehkyszchfj",
+      "bidirectional": false,
+      "assets": [
+        "asset:jz4nahgsoa"
+      ],
+      "tags": [
+        "protocol:sql",
+        "origin:observed",
+        "data:pii"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "conduit/apps/authentication/views.py:17"
+      }
+    },
+    {
       "id": "flow:tn5iggkzn7",
       "name": "objects.all",
       "source": "store:vkcz6qda64",
@@ -1638,7 +1740,7 @@
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "conduit/apps/articles/views.py:20"
+        "evidence": "conduit/apps/articles/views.py:23"
       }
     },
     {
@@ -1755,7 +1857,7 @@
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "conduit/apps/articles/views.py:197"
+        "evidence": "conduit/apps/articles/views.py:23"
       }
     },
     {

@@ -8,12 +8,6 @@
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
-    "id": "flow:3xpxprctb4",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles/{slug}/comments handler"
-  },
-  {
-    "severity": "warning",
-    "rule": "unauthenticated-crossing",
     "id": "flow:7ot3fodf7c",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /api/users handler"
   },
@@ -22,6 +16,12 @@
     "rule": "unauthenticated-crossing",
     "id": "flow:fffvbnc74e",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api/tags handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:kmil4ec6ax",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles/{slug}/comments handler"
   },
   {
     "severity": "warning",
@@ -50,14 +50,14 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:246fie4auv",
-    "message": "process POST /api/articles/{slug}/favorite handler has only inputs; a detector may be missing"
+    "id": "proc:4ug5u53ghe",
+    "message": "process user-middleware has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:4ug5u53ghe",
-    "message": "process user-middleware has only inputs; a detector may be missing"
+    "id": "proc:53w2bbdvme",
+    "message": "process GET /api/articles/feed handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -74,6 +74,12 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
+    "id": "proc:dzxvwh3l67",
+    "message": "process GET /api/articles/{slug}/comments handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
     "id": "proc:exzhb5p7a4",
     "message": "process GET /api/profiles/{username} handler has only inputs; a detector may be missing"
   },
@@ -86,26 +92,14 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:kbn2ygwgkz",
-    "message": "process POST /api/profiles/{username}/follow handler has only inputs; a detector may be missing"
+    "id": "proc:obf6oa7ctf",
+    "message": "process comments-controller has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:kcfhkwtx3q",
-    "message": "process DELETE /api/articles/{slug}/comments/{comment} handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:mgz5eiutgt",
-    "message": "process DELETE /api/articles/{slug}/favorite handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:oefcw4jlnn",
-    "message": "process GET /api/articles/{slug}/comments handler has only inputs; a detector may be missing"
+    "id": "proc:pkefi7lcez",
+    "message": "process articles-controller has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -116,26 +110,20 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:quv2qkzgf3",
-    "message": "process POST /api/articles/{slug}/comments handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:ssspejdw3d",
-    "message": "process GET /api/articles/feed handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:wavpgmutsg",
-    "message": "process DELETE /api/profiles/{username}/follow handler has only inputs; a detector may be missing"
+    "id": "proc:x4774in2t6",
+    "message": "process profiles-controller has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
     "id": "proc:znpabykvak",
     "message": "process POST /api/users/login handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:2f6j6kswqh",
+    "message": "Postgres: followers -> GET /api/articles/{slug}/comments handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -158,14 +146,62 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:5wtypqj23g",
+    "message": "Postgres: followers -> profiles-controller: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:74epgaq4vz",
+    "message": "POST /api/articles/{slug}/favorite handler -> Postgres: articles: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:a6vj5h7wzj",
     "message": "Postgres: tags -> GET /api/articles handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:azrafsmnab",
+    "message": "DELETE /api/articles/{slug}/favorite handler -> Postgres: favorites: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:cvkkeo5gkj",
+    "message": "DELETE /api/articles/{slug}/favorite handler -> Postgres: articles: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:dlackeo7p6",
     "message": "Postgres: articles_tags -> GET /api/articles handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:egwz5oxmru",
+    "message": "POST /api/articles/{slug}/comments handler -> Postgres: comments: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:ev4m2m3ndx",
+    "message": "Postgres: articles_tags -> GET /api/articles/feed handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:f3urztlwbu",
+    "message": "Postgres: tags -> GET /api/articles/feed handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:flp23a42h7",
+    "message": "Postgres: followers -> GET /api/articles/feed handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -178,12 +214,6 @@
     "rule": "unknown-link-attributes",
     "id": "flow:hsbaoge2gb",
     "message": "Postgres: users -> user-middleware: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:huw4ez3gsg",
-    "message": "comments-controller -> Postgres: comments: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -202,6 +232,12 @@
     "rule": "unknown-link-attributes",
     "id": "flow:lssivvupvj",
     "message": "Postgres: articles_tags -> articles-controller: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:m3723xrr3u",
+    "message": "DELETE /api/articles/{slug}/comments/{comment} handler -> Postgres: comments: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -236,8 +272,20 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:ofbj2otjl4",
+    "message": "DELETE /api/profiles/{username}/follow handler -> Postgres: followers: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:oid6b6wznj",
     "message": "Postgres: users -> GET /api/articles handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:oojdjsi72p",
+    "message": "POST /api/profiles/{username}/follow handler -> Postgres: followers: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -250,12 +298,6 @@
     "rule": "unknown-link-attributes",
     "id": "flow:qcqcynbpko",
     "message": "Postgres: articles -> GET /api/articles handler: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:qmnfikuff2",
-    "message": "profiles-controller -> Postgres: followers: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -278,6 +320,18 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:skerxba4r3",
+    "message": "Postgres: users -> GET /api/articles/{slug}/comments handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:sn3cjypcqh",
+    "message": "Postgres: users -> GET /api/articles/feed handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:sqsp4orupm",
     "message": "PUT /api/user handler -> Postgres: users: authentication=unknown, encryption=unknown"
   },
@@ -296,14 +350,26 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:ufjmngvf7e",
-    "message": "articles-controller -> Postgres: articles: authentication=unknown, encryption=unknown"
+    "id": "flow:uc62y33bjj",
+    "message": "Postgres: favorites -> GET /api/articles/feed handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:uncsxkqdrs",
+    "message": "POST /api/articles/{slug}/favorite handler -> Postgres: favorites: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:uzak53ezmg",
     "message": "Postgres: tags -> POST /api/articles handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:v6vg6ttwzc",
+    "message": "Postgres: articles -> GET /api/articles/feed handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -326,13 +392,13 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:zgdbme3tw5",
-    "message": "Postgres: users -> profiles-controller: authentication=unknown, encryption=unknown"
+    "id": "flow:zbqtw6ksxs",
+    "message": "Postgres: comments -> GET /api/articles/{slug}/comments handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:zrejvwy4np",
-    "message": "articles-controller -> Postgres: favorites: authentication=unknown, encryption=unknown"
+    "id": "flow:zgdbme3tw5",
+    "message": "Postgres: users -> profiles-controller: authentication=unknown, encryption=unknown"
   }
 ]

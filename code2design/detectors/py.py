@@ -260,6 +260,23 @@ class _Repo:
                 m = re.search(r"['\"]DEFAULT_PERMISSION_CLASSES['\"]\s*:\s*[\[(]([^\])]*)[\])]", sf.text)
                 if m:
                     self.drf_defaults.append((sf.path, sf.line_of_offset(m.start()), [x.strip().strip("'\"").split(".")[-1] for x in m.group(1).split(",") if x.strip()]))
+        # REST_FRAMEWORK['DEFAULT_AUTHENTICATION_CLASSES']: authenticate() runs for every DRF view
+        self.drf_auth = []
+        for sf in self.files:
+            if sf.path.endswith("settings.py") or "/settings/" in sf.path:
+                m = re.search(r"['\"]DEFAULT_AUTHENTICATION_CLASSES['\"]\s*:\s*[\[(]([^\])]*)[\])]", sf.text)
+                for dotted in re.findall(r"['\"]([\w.]+)['\"]", m.group(1)) if m else ():
+                    mod, _, cls = dotted.rpartition(".")
+                    tgt = next((x for x in self.files if x.path[:-3].replace("/", ".").endswith(mod) and re.search(r"^class\s+" + cls + r"\b", x.text, re.M)), None)
+                    if tgt is not None:
+                        cm = re.search(r"^class\s+" + cls + r"\b", tgt.text, re.M)
+                        self.drf_auth.append((tgt, tgt.line_of_offset(cm.start()), cls))
+        # DRF serializers: class name -> (models named by Meta.model, nested serializer names)
+        self.serializers = {}
+        for sf in self.files:
+            for cm in re.finditer(r"^class\s+(\w+)\(([^)]*(?:Serializer|RelatedField)[^)]*)\):\n((?:[ \t]+.*\n|\n)*)", sf.text, re.M):
+                self.serializers[cm.group(1)] = (re.findall(r"^\s+model\s*=\s*(\w+)", cm.group(3), re.M) + re.findall(r"\b([A-Z]\w*)\.objects\b", cm.group(3)),
+                                                 re.findall(r"=\s*(\w+)\(", cm.group(3)))
         self.ns_paths = {}     # (file, name) -> path of a flask-restx Namespace(...) built there
         for sf in self.files:
             if "Namespace(" in sf.text:
@@ -438,6 +455,23 @@ def run(idx, facts):
     repo = _Repo(idx)
     if not repo.files:
         return
+    for tgt, line, cls in repo.drf_auth:
+        facts.add("route_hook", DET, _ev(tgt, line), file=tgt.path, ref=f"{cls}.authenticate", scope="use")
+    # a DRF view's serializer_class reads (and saves) the serializer's model and those of its nested serializers
+    for sf in repo.files:
+        for sm in re.finditer(r"^[ \t]+serializer_class\s*=\s*(\w+)", sf.text, re.M):
+            todo, seen, mods = [sm.group(1)], set(), []
+            while todo:
+                n = todo.pop()
+                if n in seen or n not in repo.serializers:
+                    continue
+                seen.add(n)
+                mods += [m for m in repo.serializers[n][0] if m not in mods]
+                todo += repo.serializers[n][1]
+            for m in mods:
+                if m in repo.models:
+                    facts.add("store_access", DET, _ev(sf, sf.line_of_offset(sm.start())), file=sf.path, technology=repo.tech if repo.models[m][4] == "sql" else "mongodb",
+                              operation="read", logical_name=repo.models[m][0], method="serializer")
     # ORM models and schema classes once, repo-wide
     for cls, (logical, f, start, end, kind, _fw) in sorted(repo.models.items()):
         sf = idx.files[f]

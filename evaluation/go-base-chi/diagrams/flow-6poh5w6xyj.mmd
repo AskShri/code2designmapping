@@ -3,5 +3,15 @@ sequenceDiagram
   autonumber
   actor ext_sga4qktkap as HTTP client
   participant proc_szgmx7k6dq as POST /auth/token handler
+  participant proc_z4vm72o5me as authStore
+  participant store_6usb6zpafq as Postgres - Account
+  participant store_2sxqfiik2d as Postgres - Token
   ext_sga4qktkap->>proc_szgmx7k6dq: POST /auth/token
+  proc_szgmx7k6dq->>proc_z4vm72o5me: call
+  proc_z4vm72o5me->>store_6usb6zpafq: read
+  store_6usb6zpafq-->>proc_z4vm72o5me: sql - Postgres - Account record (credential,pii)
+  proc_z4vm72o5me->>store_6usb6zpafq: sql - Postgres - Account record (credential,pii)
+  proc_z4vm72o5me->>store_2sxqfiik2d: read
+  store_2sxqfiik2d-->>proc_z4vm72o5me: sql - Postgres - Token record (credential,pii)
+  proc_z4vm72o5me->>store_2sxqfiik2d: sql - Postgres - Token record (credential,pii)
   proc_szgmx7k6dq-->>ext_sga4qktkap: response

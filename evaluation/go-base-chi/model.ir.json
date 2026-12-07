@@ -2,7 +2,7 @@
   "version": "0.3",
   "provenance": {
     "tool_version": "0.6.0",
-    "commit": "ed4c6ac2bdbc46778f3076a2f52c4751deaf5a6b",
+    "commit": "5f852fdb86c05bb2dac20627dc99135abd819e3a",
     "generated_from": "go-base-chi",
     "detectors": [
       "config@0.5",
@@ -26,13 +26,20 @@
       "api/app/api.go": "sha256:b18b72ec42c8236e82ae2f6790b9983070b9ec8e3ca797f1bbeb532358a10337",
       "api/app/profile.go": "sha256:9382234398265283f787c152f828e92646541b6f391d73fd67472f373bcfe203",
       "api/server.go": "sha256:5b9dc8f6e324d0b75fc408779929509195871f2ee1ed9e6c07359e1e3dc2e854",
+      "auth/jwt/token.go": "sha256:3e1a1837108cea2b4f310ae6310ae08e2a4d5ea8d709d809caa896c862a4f37a",
+      "auth/pwdless/account.go": "sha256:647c6f51a00abed3f333f6181ee7818c4ebe05911568562d9dc15da5b9883d49",
       "auth/pwdless/api.go": "sha256:2c0e6e4f41be60ab1c5385ae45509ddba314ad35c7fac45856b4bba672286ce7",
       "cmd/gendoc.go": "sha256:209681cf8f74bf9cf3f6770cd7aca10baf99b2fb611655438e4965d1df8acc03",
+      "database/accountStore.go": "sha256:92b2db0c986c5b9f803f013323f3d6f63c3e08ed89a2a0962a9a0c48c3afd537",
+      "database/admAccountStore.go": "sha256:2e6c90538a494c447d10f42649143d1855b2228674019d448be8648431e48bc7",
+      "database/authStore.go": "sha256:3b0793736d5c9bf168f182247957f6fc422f982ab46e2539149607943fabe468",
+      "database/profileStore.go": "sha256:04ec2fe77708069a0778965de8c8e3acd093bf12d83235a287f7fe610d0fa3d2",
       "docker-compose.yml": "sha256:711d0ef16d27006dacefb8678b7e0f761390648150d81c93dc4cd152b604097c",
-      "go.mod": "sha256:e0874ca5acc075c68c9acf1849dff68974547a2a958388e6666abefd7dbc4994"
+      "go.mod": "sha256:ff347788b50a2730cdd6ad27f99768509d5e391bf2742db879143fcc3bf7649b",
+      "models/profile.go": "sha256:14bebd7c70397f3b9b1cd64f6fbba3ee98e6c5dd4137e90b0708fe646ab82dc8"
     },
     "path_prefix": "",
-    "repository_url": "https://github.com/dhax/go-base.git"
+    "repository_url": "https://github.com/dhax/go-base"
   },
   "processes": [
     {
@@ -59,6 +66,28 @@
         }
       ],
       "parent": "proc:qfrmhnntgt"
+    },
+    {
+      "id": "proc:4fhr2dhzd4",
+      "identity": [
+        "process",
+        "module",
+        "database/profileStore.go"
+      ],
+      "origin": "observed",
+      "name": "profileStore",
+      "level": 2,
+      "module": "database/profileStore.go",
+      "evidence": [
+        {
+          "path": "database/profileStore.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:fe342589032f3634686a362f105454853e83ac3ad9fb6c686335901f2d92cec9"
+        }
+      ],
+      "parent": "proc:qcbj3oswym"
     },
     {
       "id": "proc:66scufvqyc",
@@ -109,6 +138,28 @@
         }
       ],
       "parent": "proc:qfrmhnntgt"
+    },
+    {
+      "id": "proc:b4qrg7lywr",
+      "identity": [
+        "process",
+        "module",
+        "database/accountStore.go"
+      ],
+      "origin": "observed",
+      "name": "accountStore",
+      "level": 2,
+      "module": "database/accountStore.go",
+      "evidence": [
+        {
+          "path": "database/accountStore.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:fe342589032f3634686a362f105454853e83ac3ad9fb6c686335901f2d92cec9"
+        }
+      ],
+      "parent": "proc:qcbj3oswym"
     },
     {
       "id": "proc:bqvpo7rmzq",
@@ -663,6 +714,28 @@
       "parent": "proc:qfrmhnntgt"
     },
     {
+      "id": "proc:y6uojukge5",
+      "identity": [
+        "process",
+        "module",
+        "database/admAccountStore.go"
+      ],
+      "origin": "observed",
+      "name": "admAccountStore",
+      "level": 2,
+      "module": "database/admAccountStore.go",
+      "evidence": [
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:fe342589032f3634686a362f105454853e83ac3ad9fb6c686335901f2d92cec9"
+        }
+      ],
+      "parent": "proc:qcbj3oswym"
+    },
+    {
       "id": "proc:z2e42cpzve",
       "identity": [
         "process",
@@ -683,6 +756,28 @@
         }
       ],
       "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:z4vm72o5me",
+      "identity": [
+        "process",
+        "module",
+        "database/authStore.go"
+      ],
+      "origin": "observed",
+      "name": "authStore",
+      "level": 2,
+      "module": "database/authStore.go",
+      "evidence": [
+        {
+          "path": "database/authStore.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:fe342589032f3634686a362f105454853e83ac3ad9fb6c686335901f2d92cec9"
+        }
+      ],
+      "parent": "proc:qcbj3oswym"
     }
   ],
   "entities": [
@@ -723,27 +818,184 @@
   ],
   "stores": [
     {
-      "id": "store:ctwgzvsuvh",
+      "id": "store:2sxqfiik2d",
       "identity": [
         "store",
         "postgres",
-        ""
+        "token"
       ],
       "origin": "observed",
-      "name": "Postgres",
+      "name": "Postgres: Token",
       "technology": "postgres",
+      "logical_name": "Token",
+      "data_classes": [
+        "credential",
+        "pii"
+      ],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "auth/jwt/token.go",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "go@0.5",
+          "content_hash": "sha256:bb61befebe7be5954f9cf98302bd59cb858eaeec649ffa7e18f24fd44a054cb5"
+        },
+        {
+          "path": "database/accountStore.go",
+          "start_line": 28,
+          "end_line": 28,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6f496af9fa45f2f0bc4c00b846698414cfc9632c636dbb5b79088e8f4c5fe0b4"
+        },
+        {
+          "path": "database/accountStore.go",
+          "start_line": 53,
+          "end_line": 53,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9da34194343c4edc79b13d21077f0c7ebae84b4ae8691aa135a2773994b52017"
+        },
+        {
+          "path": "database/accountStore.go",
+          "start_line": 79,
+          "end_line": 79,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0eef3ed06bec189d509aaff5c96b92eaf04a31431ce4384de401b4147cff10c5"
+        },
+        {
+          "path": "database/accountStore.go",
+          "start_line": 89,
+          "end_line": 89,
+          "detector": "go@0.5",
+          "content_hash": "sha256:56111ba7601de0746a80ee6aebe31ffe8e0e370a4fd9f8b104a2d89f6427d512"
+        },
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 160,
+          "end_line": 160,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9da34194343c4edc79b13d21077f0c7ebae84b4ae8691aa135a2773994b52017"
+        }
+      ]
+    },
+    {
+      "id": "store:6usb6zpafq",
+      "identity": [
+        "store",
+        "postgres",
+        "account"
+      ],
+      "origin": "observed",
+      "name": "Postgres: Account",
+      "technology": "postgres",
+      "logical_name": "Account",
+      "data_classes": [
+        "credential",
+        "pii"
+      ],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "auth/pwdless/account.go",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "go@0.5",
+          "content_hash": "sha256:bd0bb932e9514ad5b8b51bd518f761ca4efd733d67db5e4522793e8806675bd0"
+        },
+        {
+          "path": "database/accountStore.go",
+          "start_line": 28,
+          "end_line": 28,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6f496af9fa45f2f0bc4c00b846698414cfc9632c636dbb5b79088e8f4c5fe0b4"
+        },
+        {
+          "path": "database/accountStore.go",
+          "start_line": 38,
+          "end_line": 38,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0eef3ed06bec189d509aaff5c96b92eaf04a31431ce4384de401b4147cff10c5"
+        },
+        {
+          "path": "database/accountStore.go",
+          "start_line": 67,
+          "end_line": 67,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9da34194343c4edc79b13d21077f0c7ebae84b4ae8691aa135a2773994b52017"
+        },
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 85,
+          "end_line": 85,
+          "detector": "go@0.5",
+          "content_hash": "sha256:d01b8a5b59c5e5bfb6c24de6d9e6f2dcc8d1a1c4e4fa50803e27a756858e0e50"
+        },
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 97,
+          "end_line": 97,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0e909053763b768619cc1b97cfe9a28b950c854c7f583cd38da15d83cabdf890"
+        }
+      ]
+    },
+    {
+      "id": "store:ynnqdmlqhf",
+      "identity": [
+        "store",
+        "postgres",
+        "profile"
+      ],
+      "origin": "observed",
+      "name": "Postgres: Profile",
+      "technology": "postgres",
+      "logical_name": "Profile",
       "data_classes": [],
       "encryption_at_rest": "unknown",
       "evidence": [
         {
-          "path": "docker-compose.yml",
-          "start_line": 25,
-          "end_line": 25,
-          "detector": "config@0.5",
-          "content_hash": "sha256:c62b8fcf2fbff645b90d7b8842d4ae9ee42f7d671cffb01a54301d018b704f31"
+          "path": "models/profile.go",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "go@0.5",
+          "content_hash": "sha256:3ee4e71d16968cbbbf5e75feea05967ac3397407285f3c87609b5ad8b1b02b4c"
+        },
+        {
+          "path": "database/accountStore.go",
+          "start_line": 60,
+          "end_line": 60,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9da34194343c4edc79b13d21077f0c7ebae84b4ae8691aa135a2773994b52017"
+        },
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 122,
+          "end_line": 122,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0e9e3f5328343803ab45fcb11f3096a03836f5f15eab2f2789a5d36065758c0f"
+        },
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 167,
+          "end_line": 167,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9da34194343c4edc79b13d21077f0c7ebae84b4ae8691aa135a2773994b52017"
+        },
+        {
+          "path": "database/profileStore.go",
+          "start_line": 26,
+          "end_line": 26,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6f496af9fa45f2f0bc4c00b846698414cfc9632c636dbb5b79088e8f4c5fe0b4"
+        },
+        {
+          "path": "database/profileStore.go",
+          "start_line": 32,
+          "end_line": 32,
+          "detector": "go@0.5",
+          "content_hash": "sha256:243670e2b8d82f0ed0dba0a2e75ee16bbd610104137c2ca3d9b13324c9a7ff1e"
         }
-      ],
-      "description": "declared as 'postgres' in docker-compose.yml"
+      ]
     }
   ],
   "boundaries": [
@@ -758,7 +1010,9 @@
       "name": "container: postgres",
       "kind": "container",
       "contains": [
-        "store:ctwgzvsuvh"
+        "store:2sxqfiik2d",
+        "store:6usb6zpafq",
+        "store:ynnqdmlqhf"
       ],
       "evidence": [
         {
@@ -807,8 +1061,10 @@
       "kind": "container",
       "contains": [
         "proc:4asyaa7zuz",
+        "proc:4fhr2dhzd4",
         "proc:66scufvqyc",
         "proc:7maa5cc5rb",
+        "proc:b4qrg7lywr",
         "proc:bqvpo7rmzq",
         "proc:duuh6moler",
         "proc:ervtndaw6w",
@@ -832,7 +1088,9 @@
         "proc:xxa3qowvzg",
         "proc:xzstmse4qo",
         "proc:y5c6r3bqah",
-        "proc:z2e42cpzve"
+        "proc:y6uojukge5",
+        "proc:z2e42cpzve",
+        "proc:z4vm72o5me"
       ],
       "evidence": [
         {
@@ -846,6 +1104,35 @@
     }
   ],
   "flows": [
+    {
+      "id": "flow:2lxu2xn644",
+      "identity": [
+        "flow",
+        "proc:rca6n3xjnb",
+        "proc:y6uojukge5",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:rca6n3xjnb",
+      "target": "proc:y6uojukge5",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls AdmAccountStore.List",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 83,
+          "end_line": 83,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:814a012dd4471606778bcdb7adff1c91b7c85fc745395d6ba3a25603b957d582",
+          "symbol": "database/admAccountStore.go::AdmAccountStore.List"
+        }
+      ]
+    },
     {
       "id": "flow:2ulcesxhki",
       "identity": [
@@ -914,23 +1201,21 @@
       ]
     },
     {
-      "id": "flow:57eoypfgyo",
+      "id": "flow:4vh5copv3d",
       "identity": [
         "flow",
-        "proc:nhnzsg6zn6",
-        "store:ctwgzvsuvh",
+        "store:2sxqfiik2d",
+        "proc:b4qrg7lywr",
         "sql"
       ],
-      "origin": "inferred",
-      "confidence": 0.7,
-      "rationale": "DB_DSN of service 'server' names host 'postgres' in docker-compose.yml; no call site was resolved in code",
-      "source": "proc:nhnzsg6zn6",
-      "target": "store:ctwgzvsuvh",
+      "origin": "observed",
+      "source": "store:2sxqfiik2d",
+      "target": "proc:b4qrg7lywr",
       "protocol": "sql",
-      "direction": "unknown",
+      "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
-      "purpose": "declared via DB_DSN",
+      "purpose": "Relation",
       "crosses_boundary": [
         "bnd:3sndb7dob5",
         "bnd:b2y3ilzjj4"
@@ -938,13 +1223,20 @@
       "controls": [],
       "evidence": [
         {
-          "path": "docker-compose.yml",
-          "start_line": 13,
-          "end_line": 13,
-          "detector": "config@0.5",
-          "content_hash": "sha256:4e87e855141ce847c9682a3ab8e9f16c681ac79d4480601cf4dc7fa169292825"
+          "path": "database/accountStore.go",
+          "start_line": 28,
+          "end_line": 28,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6f496af9fa45f2f0bc4c00b846698414cfc9632c636dbb5b79088e8f4c5fe0b4"
         }
-      ]
+      ],
+      "payload": {
+        "name": "Postgres: Token record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
     },
     {
       "id": "flow:5gwhg7gygu",
@@ -976,6 +1268,250 @@
           "content_hash": "sha256:f6809137772150b164a9589ec67a2112dc6883a1a64f07e3497d937c0287359c"
         }
       ]
+    },
+    {
+      "id": "flow:bcfh37rfz5",
+      "identity": [
+        "flow",
+        "proc:s25urlh3sd",
+        "proc:y6uojukge5",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:s25urlh3sd",
+      "target": "proc:y6uojukge5",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls AdmAccountStore.Create",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 96,
+          "end_line": 96,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:c3b12f40843b8180c7ee3e4911291ccf3692a19fbb7edd26900b891094647b92",
+          "symbol": "database/admAccountStore.go::AdmAccountStore.Create"
+        }
+      ]
+    },
+    {
+      "id": "flow:bnctz2jbgo",
+      "identity": [
+        "flow",
+        "proc:bqvpo7rmzq",
+        "proc:z4vm72o5me",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:bqvpo7rmzq",
+      "target": "proc:z4vm72o5me",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls AuthStore.GetAccountByEmail",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/authStore.go",
+          "start_line": 35,
+          "end_line": 35,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:828fb037418e1be59cdbf65caa56f48b53615095c5357e1ad0ce4c35b93b64bb",
+          "symbol": "database/authStore.go::AuthStore.GetAccountByEmail"
+        }
+      ]
+    },
+    {
+      "id": "flow:c7o5raawhb",
+      "identity": [
+        "flow",
+        "store:2sxqfiik2d",
+        "proc:z4vm72o5me",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:2sxqfiik2d",
+      "target": "proc:z4vm72o5me",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "NewSelect",
+      "crosses_boundary": [
+        "bnd:3sndb7dob5",
+        "bnd:b2y3ilzjj4"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/authStore.go",
+          "start_line": 58,
+          "end_line": 58,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6f496af9fa45f2f0bc4c00b846698414cfc9632c636dbb5b79088e8f4c5fe0b4"
+        }
+      ],
+      "payload": {
+        "name": "Postgres: Token record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:d4o7i6hxgm",
+      "identity": [
+        "flow",
+        "proc:xzstmse4qo",
+        "proc:y6uojukge5",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:xzstmse4qo",
+      "target": "proc:y6uojukge5",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls AdmAccountStore.Delete",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 154,
+          "end_line": 154,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:60d63d269970cbf2a83e924cf5a126015ea3cd2c260fb4c696aa46ead4a0fd82",
+          "symbol": "database/admAccountStore.go::AdmAccountStore.Delete"
+        }
+      ]
+    },
+    {
+      "id": "flow:egvvs3zsgq",
+      "identity": [
+        "flow",
+        "proc:y6uojukge5",
+        "store:6usb6zpafq",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:y6uojukge5",
+      "target": "store:6usb6zpafq",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "NewDelete",
+      "crosses_boundary": [
+        "bnd:3sndb7dob5",
+        "bnd:b2y3ilzjj4"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 113,
+          "end_line": 113,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0e9e3f5328343803ab45fcb11f3096a03836f5f15eab2f2789a5d36065758c0f"
+        },
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 146,
+          "end_line": 146,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0eef3ed06bec189d509aaff5c96b92eaf04a31431ce4384de401b4147cff10c5"
+        },
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 174,
+          "end_line": 174,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9da34194343c4edc79b13d21077f0c7ebae84b4ae8691aa135a2773994b52017"
+        }
+      ],
+      "payload": {
+        "name": "Postgres: Account record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:eyvee3yten",
+      "identity": [
+        "flow",
+        "proc:uihhiioayv",
+        "proc:y6uojukge5",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:uihhiioayv",
+      "target": "proc:y6uojukge5",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls AdmAccountStore.Update",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 145,
+          "end_line": 145,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:fc216b3dd9dfb91f3a65a20bfa12c35e13d9921b41d76236e544e341ff502bd4",
+          "symbol": "database/admAccountStore.go::AdmAccountStore.Update"
+        }
+      ]
+    },
+    {
+      "id": "flow:f6yetx7zap",
+      "identity": [
+        "flow",
+        "proc:y6uojukge5",
+        "store:2sxqfiik2d",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:y6uojukge5",
+      "target": "store:2sxqfiik2d",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "NewDelete",
+      "crosses_boundary": [
+        "bnd:3sndb7dob5",
+        "bnd:b2y3ilzjj4"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 160,
+          "end_line": 160,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9da34194343c4edc79b13d21077f0c7ebae84b4ae8691aa135a2773994b52017"
+        }
+      ],
+      "payload": {
+        "name": "Postgres: Token record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
     },
     {
       "id": "flow:gp3vxwjrjm",
@@ -1011,6 +1547,261 @@
       ]
     },
     {
+      "id": "flow:ijnlu23zlc",
+      "identity": [
+        "flow",
+        "proc:b4qrg7lywr",
+        "store:6usb6zpafq",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:b4qrg7lywr",
+      "target": "store:6usb6zpafq",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "NewDelete",
+      "crosses_boundary": [
+        "bnd:3sndb7dob5",
+        "bnd:b2y3ilzjj4"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/accountStore.go",
+          "start_line": 38,
+          "end_line": 38,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0eef3ed06bec189d509aaff5c96b92eaf04a31431ce4384de401b4147cff10c5"
+        },
+        {
+          "path": "database/accountStore.go",
+          "start_line": 67,
+          "end_line": 67,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9da34194343c4edc79b13d21077f0c7ebae84b4ae8691aa135a2773994b52017"
+        }
+      ],
+      "payload": {
+        "name": "Postgres: Account record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:iolbgjvef7",
+      "identity": [
+        "flow",
+        "proc:ibsdha7fh4",
+        "proc:z4vm72o5me",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:ibsdha7fh4",
+      "target": "proc:z4vm72o5me",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls AuthStore.DeleteToken",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/authStore.go",
+          "start_line": 81,
+          "end_line": 81,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:57027d5d9772857ddc73ea3f8dc55e6c168a371080c52915626d0928298297f5",
+          "symbol": "database/authStore.go::AuthStore.DeleteToken"
+        },
+        {
+          "path": "database/authStore.go",
+          "start_line": 56,
+          "end_line": 56,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:2cf5a615aa96cbb774cae142b0b41c98894ec82c1720a19ee60e3e2cb17e0bea",
+          "symbol": "database/authStore.go::AuthStore.GetToken"
+        }
+      ]
+    },
+    {
+      "id": "flow:iqzhl3amed",
+      "identity": [
+        "flow",
+        "store:6usb6zpafq",
+        "proc:y6uojukge5",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:6usb6zpafq",
+      "target": "proc:y6uojukge5",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "NewSelect",
+      "crosses_boundary": [
+        "bnd:3sndb7dob5",
+        "bnd:b2y3ilzjj4"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 85,
+          "end_line": 85,
+          "detector": "go@0.5",
+          "content_hash": "sha256:d01b8a5b59c5e5bfb6c24de6d9e6f2dcc8d1a1c4e4fa50803e27a756858e0e50"
+        },
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 97,
+          "end_line": 97,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0e909053763b768619cc1b97cfe9a28b950c854c7f583cd38da15d83cabdf890"
+        },
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 137,
+          "end_line": 137,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6f496af9fa45f2f0bc4c00b846698414cfc9632c636dbb5b79088e8f4c5fe0b4"
+        }
+      ],
+      "payload": {
+        "name": "Postgres: Account record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:jkkkoblwhu",
+      "identity": [
+        "flow",
+        "store:6usb6zpafq",
+        "proc:z4vm72o5me",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:6usb6zpafq",
+      "target": "proc:z4vm72o5me",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "NewSelect",
+      "crosses_boundary": [
+        "bnd:3sndb7dob5",
+        "bnd:b2y3ilzjj4"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/authStore.go",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6f496af9fa45f2f0bc4c00b846698414cfc9632c636dbb5b79088e8f4c5fe0b4"
+        },
+        {
+          "path": "database/authStore.go",
+          "start_line": 37,
+          "end_line": 37,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6f496af9fa45f2f0bc4c00b846698414cfc9632c636dbb5b79088e8f4c5fe0b4"
+        }
+      ],
+      "payload": {
+        "name": "Postgres: Account record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:jrismuuyfx",
+      "identity": [
+        "flow",
+        "proc:z4vm72o5me",
+        "store:6usb6zpafq",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:z4vm72o5me",
+      "target": "store:6usb6zpafq",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "NewUpdate",
+      "crosses_boundary": [
+        "bnd:3sndb7dob5",
+        "bnd:b2y3ilzjj4"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/authStore.go",
+          "start_line": 47,
+          "end_line": 47,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0eef3ed06bec189d509aaff5c96b92eaf04a31431ce4384de401b4147cff10c5"
+        }
+      ],
+      "payload": {
+        "name": "Postgres: Account record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:kzo56bettb",
+      "identity": [
+        "flow",
+        "store:6usb6zpafq",
+        "proc:b4qrg7lywr",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:6usb6zpafq",
+      "target": "proc:b4qrg7lywr",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "NewSelect",
+      "crosses_boundary": [
+        "bnd:3sndb7dob5",
+        "bnd:b2y3ilzjj4"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/accountStore.go",
+          "start_line": 28,
+          "end_line": 28,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6f496af9fa45f2f0bc4c00b846698414cfc9632c636dbb5b79088e8f4c5fe0b4"
+        }
+      ],
+      "payload": {
+        "name": "Postgres: Account record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
       "id": "flow:mawg2f3bvt",
       "identity": [
         "flow",
@@ -1044,6 +1835,96 @@
       ]
     },
     {
+      "id": "flow:mfu25sufxg",
+      "identity": [
+        "flow",
+        "proc:y5c6r3bqah",
+        "proc:b4qrg7lywr",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:y5c6r3bqah",
+      "target": "proc:b4qrg7lywr",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls AccountStore.UpdateToken",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/accountStore.go",
+          "start_line": 78,
+          "end_line": 78,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:93081f387c093dba67d5ccdaa66bca3b5aea35778eb3ea5df29d36976e3dfc35",
+          "symbol": "database/accountStore.go::AccountStore.UpdateToken"
+        }
+      ]
+    },
+    {
+      "id": "flow:mrbprhtq6r",
+      "identity": [
+        "flow",
+        "proc:wwi332ok5k",
+        "proc:z4vm72o5me",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:wwi332ok5k",
+      "target": "proc:z4vm72o5me",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls AuthStore.CreateOrUpdateToken",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/authStore.go",
+          "start_line": 66,
+          "end_line": 66,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:f3ca70cd99dbd5ca631127f2d7e8e67ef34f1fddf8c894c139766182d209c5e7",
+          "symbol": "database/authStore.go::AuthStore.CreateOrUpdateToken"
+        },
+        {
+          "path": "database/authStore.go",
+          "start_line": 81,
+          "end_line": 81,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:57027d5d9772857ddc73ea3f8dc55e6c168a371080c52915626d0928298297f5",
+          "symbol": "database/authStore.go::AuthStore.DeleteToken"
+        },
+        {
+          "path": "database/authStore.go",
+          "start_line": 25,
+          "end_line": 25,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:74c39257f81c0b577cdff5cbfcdfea9e2b95f53a713203596e0cb8ce8d67c3b2",
+          "symbol": "database/authStore.go::AuthStore.GetAccount"
+        },
+        {
+          "path": "database/authStore.go",
+          "start_line": 56,
+          "end_line": 56,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:2cf5a615aa96cbb774cae142b0b41c98894ec82c1720a19ee60e3e2cb17e0bea",
+          "symbol": "database/authStore.go::AuthStore.GetToken"
+        },
+        {
+          "path": "database/authStore.go",
+          "start_line": 46,
+          "end_line": 46,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:0596a8faa6148bd1d51834944537e0880f7f0f894d26aa875369d55a066a4fca",
+          "symbol": "database/authStore.go::AuthStore.UpdateAccount"
+        }
+      ]
+    },
+    {
       "id": "flow:mynhpuup3q",
       "identity": [
         "flow",
@@ -1071,6 +1952,35 @@
           "end_line": 81,
           "detector": "go@0.5",
           "content_hash": "sha256:b685a76d4a5b4cfc9f6871f14ba9c158ce95c08e8467893bed4f76b5d90c42a6"
+        }
+      ]
+    },
+    {
+      "id": "flow:oj675ck3hv",
+      "identity": [
+        "flow",
+        "proc:66scufvqyc",
+        "proc:b4qrg7lywr",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:66scufvqyc",
+      "target": "proc:b4qrg7lywr",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls AccountStore.DeleteToken",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/accountStore.go",
+          "start_line": 88,
+          "end_line": 88,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:0b60406a8f7d589ba39a4b9409dd6ad179ccaec30ca21123fe0b9b73428ccfcf",
+          "symbol": "database/accountStore.go::AccountStore.DeleteToken"
         }
       ]
     },
@@ -1138,6 +2048,66 @@
           "end_line": 41,
           "detector": "go@0.5",
           "content_hash": "sha256:a9a7dc1522ba486ee11734f44ebe7d76f8da4fa3013614cfb9ff5a0a301c11c2"
+        }
+      ]
+    },
+    {
+      "id": "flow:pwgtaczo3j",
+      "identity": [
+        "flow",
+        "proc:4asyaa7zuz",
+        "proc:4fhr2dhzd4",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:4asyaa7zuz",
+      "target": "proc:4fhr2dhzd4",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ProfileStore.Update",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/profileStore.go",
+          "start_line": 41,
+          "end_line": 41,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:e3cb4b12aa9bf2ee41c2b1288d6c09dadab2a767648b01dbf657514b7a1e42a6",
+          "symbol": "database/profileStore.go::ProfileStore.Update"
+        }
+      ]
+    },
+    {
+      "id": "flow:qmkjwj5f67",
+      "identity": [
+        "flow",
+        "proc:b4qrg7lywr",
+        "store:ynnqdmlqhf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:b4qrg7lywr",
+      "target": "store:ynnqdmlqhf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "NewDelete",
+      "crosses_boundary": [
+        "bnd:3sndb7dob5",
+        "bnd:b2y3ilzjj4"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/accountStore.go",
+          "start_line": 60,
+          "end_line": 60,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9da34194343c4edc79b13d21077f0c7ebae84b4ae8691aa135a2773994b52017"
         }
       ]
     },
@@ -1243,6 +2213,35 @@
       ]
     },
     {
+      "id": "flow:t2kyjf5x6k",
+      "identity": [
+        "flow",
+        "proc:xqpp5maxqb",
+        "proc:b4qrg7lywr",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:xqpp5maxqb",
+      "target": "proc:b4qrg7lywr",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls AccountStore.Update",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/accountStore.go",
+          "start_line": 37,
+          "end_line": 37,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:9f115a2d08d4ba7a26d403acf4b5ad1567be8c98a008af3e692ba7fffbb988c9",
+          "symbol": "database/accountStore.go::AccountStore.Update"
+        }
+      ]
+    },
+    {
       "id": "flow:tcuymjfyli",
       "identity": [
         "flow",
@@ -1274,6 +2273,58 @@
           "content_hash": "sha256:e5dc12cbaa4a722ecc85113fef9723523a84755016333aca0f1cac9f4b830729"
         }
       ]
+    },
+    {
+      "id": "flow:tjqjo7kc5h",
+      "identity": [
+        "flow",
+        "proc:b4qrg7lywr",
+        "store:2sxqfiik2d",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:b4qrg7lywr",
+      "target": "store:2sxqfiik2d",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "NewDelete",
+      "crosses_boundary": [
+        "bnd:3sndb7dob5",
+        "bnd:b2y3ilzjj4"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/accountStore.go",
+          "start_line": 53,
+          "end_line": 53,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9da34194343c4edc79b13d21077f0c7ebae84b4ae8691aa135a2773994b52017"
+        },
+        {
+          "path": "database/accountStore.go",
+          "start_line": 79,
+          "end_line": 79,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0eef3ed06bec189d509aaff5c96b92eaf04a31431ce4384de401b4147cff10c5"
+        },
+        {
+          "path": "database/accountStore.go",
+          "start_line": 89,
+          "end_line": 89,
+          "detector": "go@0.5",
+          "content_hash": "sha256:56111ba7601de0746a80ee6aebe31ffe8e0e370a4fd9f8b104a2d89f6427d512"
+        }
+      ],
+      "payload": {
+        "name": "Postgres: Token record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
     },
     {
       "id": "flow:u2osx3mfrr",
@@ -1341,6 +2392,35 @@
       ]
     },
     {
+      "id": "flow:vkeeh3d7me",
+      "identity": [
+        "flow",
+        "proc:w4k5mzeezm",
+        "proc:b4qrg7lywr",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:w4k5mzeezm",
+      "target": "proc:b4qrg7lywr",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls AccountStore.Delete",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/accountStore.go",
+          "start_line": 47,
+          "end_line": 47,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:17186841760bb2fe323d79861c368eea10f60a891b700c4d5d93c4a0b0a815c9",
+          "symbol": "database/accountStore.go::AccountStore.Delete"
+        }
+      ]
+    },
+    {
       "id": "flow:vp33l5t3pf",
       "identity": [
         "flow",
@@ -1374,6 +2454,103 @@
       ]
     },
     {
+      "id": "flow:vxkrahjr5p",
+      "identity": [
+        "flow",
+        "proc:z4vm72o5me",
+        "store:2sxqfiik2d",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:z4vm72o5me",
+      "target": "store:2sxqfiik2d",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "NewDelete",
+      "crosses_boundary": [
+        "bnd:3sndb7dob5",
+        "bnd:b2y3ilzjj4"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/authStore.go",
+          "start_line": 68,
+          "end_line": 68,
+          "detector": "go@0.5",
+          "content_hash": "sha256:d19f77d228bf659463b950efaea85da457854e057acab010321074d7aee2e3f1"
+        },
+        {
+          "path": "database/authStore.go",
+          "start_line": 73,
+          "end_line": 73,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0eef3ed06bec189d509aaff5c96b92eaf04a31431ce4384de401b4147cff10c5"
+        },
+        {
+          "path": "database/authStore.go",
+          "start_line": 82,
+          "end_line": 82,
+          "detector": "go@0.5",
+          "content_hash": "sha256:56111ba7601de0746a80ee6aebe31ffe8e0e370a4fd9f8b104a2d89f6427d512"
+        },
+        {
+          "path": "database/authStore.go",
+          "start_line": 91,
+          "end_line": 91,
+          "detector": "go@0.5",
+          "content_hash": "sha256:56111ba7601de0746a80ee6aebe31ffe8e0e370a4fd9f8b104a2d89f6427d512"
+        }
+      ],
+      "payload": {
+        "name": "Postgres: Token record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:wnqrfzq4wz",
+      "identity": [
+        "flow",
+        "proc:y6uojukge5",
+        "store:ynnqdmlqhf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:y6uojukge5",
+      "target": "store:ynnqdmlqhf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "NewDelete",
+      "crosses_boundary": [
+        "bnd:3sndb7dob5",
+        "bnd:b2y3ilzjj4"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 122,
+          "end_line": 122,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0e9e3f5328343803ab45fcb11f3096a03836f5f15eab2f2789a5d36065758c0f"
+        },
+        {
+          "path": "database/admAccountStore.go",
+          "start_line": 167,
+          "end_line": 167,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9da34194343c4edc79b13d21077f0c7ebae84b4ae8691aa135a2773994b52017"
+        }
+      ]
+    },
+    {
       "id": "flow:x4spr4ewit",
       "identity": [
         "flow",
@@ -1403,6 +2580,51 @@
           "end_line": 51,
           "detector": "go@0.5",
           "content_hash": "sha256:d3f07b664a4968fe492842420d979ed8b433ae995bf6453c94c1cb597ffc4f38"
+        }
+      ]
+    },
+    {
+      "id": "flow:xdosaxynss",
+      "identity": [
+        "flow",
+        "proc:szgmx7k6dq",
+        "proc:z4vm72o5me",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:szgmx7k6dq",
+      "target": "proc:z4vm72o5me",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls AuthStore.CreateOrUpdateToken",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/authStore.go",
+          "start_line": 66,
+          "end_line": 66,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:f3ca70cd99dbd5ca631127f2d7e8e67ef34f1fddf8c894c139766182d209c5e7",
+          "symbol": "database/authStore.go::AuthStore.CreateOrUpdateToken"
+        },
+        {
+          "path": "database/authStore.go",
+          "start_line": 25,
+          "end_line": 25,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:74c39257f81c0b577cdff5cbfcdfea9e2b95f53a713203596e0cb8ce8d67c3b2",
+          "symbol": "database/authStore.go::AuthStore.GetAccount"
+        },
+        {
+          "path": "database/authStore.go",
+          "start_line": 46,
+          "end_line": 46,
+          "detector": "synth@0.6.0",
+          "content_hash": "sha256:0596a8faa6148bd1d51834944537e0880f7f0f894d26aa875369d55a066a4fca",
+          "symbol": "database/authStore.go::AuthStore.UpdateAccount"
         }
       ]
     },
@@ -1471,6 +2693,75 @@
       ]
     },
     {
+      "id": "flow:ysolp6iko7",
+      "identity": [
+        "flow",
+        "proc:4fhr2dhzd4",
+        "store:ynnqdmlqhf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:4fhr2dhzd4",
+      "target": "store:ynnqdmlqhf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "NewInsert",
+      "crosses_boundary": [
+        "bnd:3sndb7dob5",
+        "bnd:b2y3ilzjj4"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/profileStore.go",
+          "start_line": 32,
+          "end_line": 32,
+          "detector": "go@0.5",
+          "content_hash": "sha256:243670e2b8d82f0ed0dba0a2e75ee16bbd610104137c2ca3d9b13324c9a7ff1e"
+        },
+        {
+          "path": "database/profileStore.go",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "go@0.5",
+          "content_hash": "sha256:0eef3ed06bec189d509aaff5c96b92eaf04a31431ce4384de401b4147cff10c5"
+        }
+      ]
+    },
+    {
+      "id": "flow:z4h3odvsjb",
+      "identity": [
+        "flow",
+        "store:ynnqdmlqhf",
+        "proc:4fhr2dhzd4",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ynnqdmlqhf",
+      "target": "proc:4fhr2dhzd4",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "NewSelect",
+      "crosses_boundary": [
+        "bnd:3sndb7dob5",
+        "bnd:b2y3ilzjj4"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "database/profileStore.go",
+          "start_line": 26,
+          "end_line": 26,
+          "detector": "go@0.5",
+          "content_hash": "sha256:6f496af9fa45f2f0bc4c00b846698414cfc9632c636dbb5b79088e8f4c5fe0b4"
+        }
+      ]
+    },
+    {
       "id": "flow:zecjghu2fm",
       "identity": [
         "flow",
@@ -1525,9 +2816,12 @@
         "ctl:mudlnt5pwi"
       ],
       "call_chain": [
-        "proc:lcxq6fur5a"
+        "proc:lcxq6fur5a",
+        "proc:4fhr2dhzd4"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:ynnqdmlqhf"
+      ],
       "evidence": [
         {
           "path": "api/app/profile.go",
@@ -1586,9 +2880,13 @@
       "exposure": "public",
       "controls": [],
       "call_chain": [
-        "proc:szgmx7k6dq"
+        "proc:szgmx7k6dq",
+        "proc:z4vm72o5me"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:2sxqfiik2d",
+        "store:6usb6zpafq"
+      ],
       "evidence": [
         {
           "path": "auth/pwdless/api.go",
@@ -1616,9 +2914,12 @@
       "exposure": "public",
       "controls": [],
       "call_chain": [
-        "proc:bqvpo7rmzq"
+        "proc:bqvpo7rmzq",
+        "proc:z4vm72o5me"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:6usb6zpafq"
+      ],
       "evidence": [
         {
           "path": "auth/pwdless/api.go",
@@ -1648,9 +2949,13 @@
         "ctl:ansmx5t2f2"
       ],
       "call_chain": [
-        "proc:wwi332ok5k"
+        "proc:wwi332ok5k",
+        "proc:z4vm72o5me"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:2sxqfiik2d",
+        "store:6usb6zpafq"
+      ],
       "evidence": [
         {
           "path": "auth/pwdless/api.go",
@@ -1680,9 +2985,12 @@
         "ctl:ansmx5t2f2"
       ],
       "call_chain": [
-        "proc:ibsdha7fh4"
+        "proc:ibsdha7fh4",
+        "proc:z4vm72o5me"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:2sxqfiik2d"
+      ],
       "evidence": [
         {
           "path": "auth/pwdless/api.go",
@@ -1743,9 +3051,12 @@
         "ctl:7aa2eydlfh"
       ],
       "call_chain": [
-        "proc:uihhiioayv"
+        "proc:uihhiioayv",
+        "proc:y6uojukge5"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:6usb6zpafq"
+      ],
       "evidence": [
         {
           "path": "api/admin/accounts.go",
@@ -1808,9 +3119,12 @@
         "ctl:mudlnt5pwi"
       ],
       "call_chain": [
-        "proc:4asyaa7zuz"
+        "proc:4asyaa7zuz",
+        "proc:4fhr2dhzd4"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:ynnqdmlqhf"
+      ],
       "evidence": [
         {
           "path": "api/app/profile.go",
@@ -1840,9 +3154,13 @@
         "ctl:mudlnt5pwi"
       ],
       "call_chain": [
-        "proc:y5c6r3bqah"
+        "proc:y5c6r3bqah",
+        "proc:b4qrg7lywr"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:2sxqfiik2d",
+        "store:6usb6zpafq"
+      ],
       "evidence": [
         {
           "path": "api/app/account.go",
@@ -1873,9 +3191,12 @@
         "ctl:7aa2eydlfh"
       ],
       "call_chain": [
-        "proc:rca6n3xjnb"
+        "proc:rca6n3xjnb",
+        "proc:y6uojukge5"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:6usb6zpafq"
+      ],
       "evidence": [
         {
           "path": "api/admin/accounts.go",
@@ -1905,9 +3226,13 @@
         "ctl:mudlnt5pwi"
       ],
       "call_chain": [
-        "proc:xqpp5maxqb"
+        "proc:xqpp5maxqb",
+        "proc:b4qrg7lywr"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:2sxqfiik2d",
+        "store:6usb6zpafq"
+      ],
       "evidence": [
         {
           "path": "api/app/account.go",
@@ -1938,9 +3263,12 @@
         "ctl:7aa2eydlfh"
       ],
       "call_chain": [
-        "proc:ervtndaw6w"
+        "proc:ervtndaw6w",
+        "proc:y6uojukge5"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:6usb6zpafq"
+      ],
       "evidence": [
         {
           "path": "api/admin/accounts.go",
@@ -1970,9 +3298,14 @@
         "ctl:mudlnt5pwi"
       ],
       "call_chain": [
-        "proc:w4k5mzeezm"
+        "proc:w4k5mzeezm",
+        "proc:b4qrg7lywr"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:2sxqfiik2d",
+        "store:6usb6zpafq",
+        "store:ynnqdmlqhf"
+      ],
       "evidence": [
         {
           "path": "api/app/account.go",
@@ -2003,9 +3336,13 @@
         "ctl:7aa2eydlfh"
       ],
       "call_chain": [
-        "proc:s25urlh3sd"
+        "proc:s25urlh3sd",
+        "proc:y6uojukge5"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:6usb6zpafq",
+        "store:ynnqdmlqhf"
+      ],
       "evidence": [
         {
           "path": "api/admin/accounts.go",
@@ -2035,9 +3372,13 @@
         "ctl:mudlnt5pwi"
       ],
       "call_chain": [
-        "proc:hca3v23iul"
+        "proc:hca3v23iul",
+        "proc:b4qrg7lywr"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:2sxqfiik2d",
+        "store:6usb6zpafq"
+      ],
       "evidence": [
         {
           "path": "api/app/account.go",
@@ -2068,9 +3409,14 @@
         "ctl:7aa2eydlfh"
       ],
       "call_chain": [
-        "proc:xzstmse4qo"
+        "proc:xzstmse4qo",
+        "proc:y6uojukge5"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:2sxqfiik2d",
+        "store:6usb6zpafq",
+        "store:ynnqdmlqhf"
+      ],
       "evidence": [
         {
           "path": "api/admin/accounts.go",
@@ -2100,9 +3446,13 @@
         "ctl:mudlnt5pwi"
       ],
       "call_chain": [
-        "proc:66scufvqyc"
+        "proc:66scufvqyc",
+        "proc:b4qrg7lywr"
       ],
-      "reaches": [],
+      "reaches": [
+        "store:2sxqfiik2d",
+        "store:6usb6zpafq"
+      ],
       "evidence": [
         {
           "path": "api/app/account.go",
@@ -2330,8 +3680,255 @@
       ]
     }
   ],
-  "schemas": [],
+  "schemas": [
+    {
+      "id": "sch:4rqfstvvsb",
+      "identity": [
+        "schema",
+        "auth/pwdless/account.go",
+        "Account"
+      ],
+      "origin": "observed",
+      "name": "Account",
+      "fields": [
+        {
+          "name": "ID",
+          "type": "int",
+          "data_class": "internal"
+        },
+        {
+          "name": "CreatedAt",
+          "type": "time.Time",
+          "data_class": "internal"
+        },
+        {
+          "name": "UpdatedAt",
+          "type": "time.Time",
+          "data_class": "internal"
+        },
+        {
+          "name": "LastLogin",
+          "type": "time.Time",
+          "data_class": "internal"
+        },
+        {
+          "name": "Email",
+          "type": "string",
+          "data_class": "pii"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "data_class": "internal"
+        },
+        {
+          "name": "Active",
+          "type": "bool",
+          "data_class": "internal"
+        },
+        {
+          "name": "Roles",
+          "type": "[]string",
+          "data_class": "internal"
+        },
+        {
+          "name": "Token",
+          "type": "[]jwt.Token",
+          "data_class": "credential"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "auth/pwdless/account.go",
+          "start_line": 15,
+          "end_line": 28,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9d9806f2ba7225a0dd267883e432feca2e00f8f5ffd40036f287696ea1c43cc9"
+        }
+      ]
+    },
+    {
+      "id": "sch:s7icx5y2pm",
+      "identity": [
+        "schema",
+        "models/profile.go",
+        "Profile"
+      ],
+      "origin": "observed",
+      "name": "Profile",
+      "fields": [
+        {
+          "name": "ID",
+          "type": "int",
+          "data_class": "internal"
+        },
+        {
+          "name": "AccountID",
+          "type": "int",
+          "data_class": "internal"
+        },
+        {
+          "name": "UpdatedAt",
+          "type": "time.Time",
+          "data_class": "internal"
+        },
+        {
+          "name": "Theme",
+          "type": "string",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "models/profile.go",
+          "start_line": 13,
+          "end_line": 20,
+          "detector": "go@0.5",
+          "content_hash": "sha256:8b1c3c0c621bc0bb96b8c6d93d66173268d6f866a431e6256833d06b203cbc7d"
+        }
+      ]
+    },
+    {
+      "id": "sch:z4atu67lf5",
+      "identity": [
+        "schema",
+        "auth/jwt/token.go",
+        "Token"
+      ],
+      "origin": "observed",
+      "name": "Token",
+      "fields": [
+        {
+          "name": "ID",
+          "type": "int",
+          "data_class": "internal"
+        },
+        {
+          "name": "CreatedAt",
+          "type": "time.Time",
+          "data_class": "internal"
+        },
+        {
+          "name": "UpdatedAt",
+          "type": "time.Time",
+          "data_class": "internal"
+        },
+        {
+          "name": "AccountID",
+          "type": "int",
+          "data_class": "internal"
+        },
+        {
+          "name": "Token",
+          "type": "string",
+          "data_class": "credential"
+        },
+        {
+          "name": "Expiry",
+          "type": "time.Time",
+          "data_class": "internal"
+        },
+        {
+          "name": "Mobile",
+          "type": "bool",
+          "data_class": "pii"
+        },
+        {
+          "name": "Identifier",
+          "type": "string",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "auth/jwt/token.go",
+          "start_line": 10,
+          "end_line": 21,
+          "detector": "go@0.5",
+          "content_hash": "sha256:c164178a11bfe546c49e0f6f148a2a6ca30b0c4c14e6a0fe305da54e4de3f989"
+        }
+      ]
+    }
+  ],
   "assets": [
+    {
+      "id": "asset:jz4nahgsoa",
+      "identity": [
+        "asset",
+        "data",
+        "pii"
+      ],
+      "origin": "observed",
+      "name": "Personal data (PII)",
+      "kind": "data",
+      "data_classes": [
+        "pii"
+      ],
+      "held_by": [
+        "store:2sxqfiik2d",
+        "store:6usb6zpafq"
+      ],
+      "processed_by": [
+        "proc:b4qrg7lywr",
+        "proc:y6uojukge5",
+        "proc:z4vm72o5me"
+      ],
+      "evidence": [
+        {
+          "path": "auth/pwdless/account.go",
+          "start_line": 15,
+          "end_line": 28,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9d9806f2ba7225a0dd267883e432feca2e00f8f5ffd40036f287696ea1c43cc9"
+        },
+        {
+          "path": "auth/jwt/token.go",
+          "start_line": 10,
+          "end_line": 21,
+          "detector": "go@0.5",
+          "content_hash": "sha256:c164178a11bfe546c49e0f6f148a2a6ca30b0c4c14e6a0fe305da54e4de3f989"
+        }
+      ]
+    },
+    {
+      "id": "asset:lfkdrxj2a2",
+      "identity": [
+        "asset",
+        "data",
+        "credential"
+      ],
+      "origin": "observed",
+      "name": "User credentials",
+      "kind": "data",
+      "data_classes": [
+        "credential"
+      ],
+      "held_by": [
+        "store:2sxqfiik2d",
+        "store:6usb6zpafq"
+      ],
+      "processed_by": [
+        "proc:b4qrg7lywr",
+        "proc:y6uojukge5",
+        "proc:z4vm72o5me"
+      ],
+      "evidence": [
+        {
+          "path": "auth/pwdless/account.go",
+          "start_line": 15,
+          "end_line": 28,
+          "detector": "go@0.5",
+          "content_hash": "sha256:9d9806f2ba7225a0dd267883e432feca2e00f8f5ffd40036f287696ea1c43cc9"
+        },
+        {
+          "path": "auth/jwt/token.go",
+          "start_line": 10,
+          "end_line": 21,
+          "detector": "go@0.5",
+          "content_hash": "sha256:c164178a11bfe546c49e0f6f148a2a6ca30b0c4c14e6a0fe305da54e4de3f989"
+        }
+      ]
+    },
     {
       "id": "asset:sap74m35qy",
       "identity": [
@@ -2413,14 +4010,16 @@
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 0 secret(s) and processes 0 data asset(s)",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 3 data store(s), holds 0 secret(s) and processes 2 data asset(s)",
       "name": "Insider with access to container: server",
       "access": "insider",
       "location": "bnd:b2y3ilzjj4",
       "entry": [
         "proc:4asyaa7zuz",
+        "proc:4fhr2dhzd4",
         "proc:66scufvqyc",
         "proc:7maa5cc5rb",
+        "proc:b4qrg7lywr",
         "proc:bqvpo7rmzq",
         "proc:duuh6moler",
         "proc:ervtndaw6w",
@@ -2436,7 +4035,9 @@
         "proc:wwi332ok5k",
         "proc:xqpp5maxqb",
         "proc:xzstmse4qo",
-        "proc:y5c6r3bqah"
+        "proc:y5c6r3bqah",
+        "proc:y6uojukge5",
+        "proc:z4vm72o5me"
       ],
       "passes_controls": [
         "authn",
@@ -2450,6 +4051,7 @@
       ],
       "goals": [
         "read data stores directly",
+        "read sensitive data it processes",
         "tamper with the workload's processing"
       ],
       "evidence": [
@@ -2505,9 +4107,33 @@
     },
     {
       "kind": "unknown_attribute",
-      "path": "docker-compose.yml",
-      "line": 13,
-      "detail": "Question: what is the authentication and encryption of the link to Postgres?"
+      "path": "database/accountStore.go",
+      "line": 28,
+      "detail": "Question: what is the authentication and encryption of the link to Postgres: Token?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "database/admAccountStore.go",
+      "line": 113,
+      "detail": "Question: what is the authentication and encryption of the link to Postgres: Account?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "database/accountStore.go",
+      "line": 60,
+      "detail": "Question: what is the authentication and encryption of the link to Postgres: Profile?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "auth/jwt/token.go",
+      "line": 10,
+      "detail": "Question: is Postgres: Token encrypted at rest? It holds credential, pii."
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "auth/pwdless/account.go",
+      "line": 15,
+      "detail": "Question: is Postgres: Account encrypted at rest? It holds credential, pii."
     }
   ]
 }

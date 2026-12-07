@@ -28,7 +28,8 @@ def norm_ep(label):
     label = re.sub(r"\s+", " ", label.strip())
     method, _, path = label.partition(" ")
     path = re.sub(r"<[^>]+>|\{[^}]+\}|:\w+", ":param", path)
-    return f"{method} {path.rstrip('/') or '/'}"
+    path = path.rstrip("/") or "/"
+    return f"{method} {'/*' if path == '*' else path}"      # the tool writes a bare catch-all as '*' 
 
 
 def _singular(s):

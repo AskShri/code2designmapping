@@ -1,6 +1,6 @@
 # code2design report: compose-react-express-mysql
 
-Commit `30f4b7f6a6c3`, code2design 0.6.0, IR 0.3.
+Commit `2fee7d3e736c`, code2design 0.6.0, IR 0.3.
 
 ## Threat model status
 
@@ -73,10 +73,10 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Package | Declared version | Ecosystem | Manifest | Role in the model |
 |---|---|---|---|---|
-| express | ^4.17.1 | npm | backend/package.json | - |
-| knex | ^0.95.11 | npm | backend/package.json | data store client (sql) |
+| express | ^4.22.3 | npm | backend/package.json | - |
+| knex | ^3.3.0 | npm | backend/package.json | data store client (sql) |
 | morgan | ^1.10.0 | npm | backend/package.json | - |
-| mysql2 | ^2.1.0 | npm | backend/package.json | - |
+| mysql2 | ^3.24.6 | npm | backend/package.json | - |
 | react | ^17.0.2 | npm | frontend/package.json | - |
 | react-dom | ^17.0.2 | npm | frontend/package.json | - |
 
@@ -91,7 +91,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Severity | CWE | Weakness | Location |
 |---|---|---|---|
-| high | CWE-798 | MYSQL_ROOT_PASSWORD_FILE set in compose service 'db' | compose.yaml:46 |
+| high | CWE-798 | MYSQL_ROOT_PASSWORD_FILE set in compose service 'db' | compose.yaml:47 |
 | high | CWE-798 | DATABASE_PASSWORD set in compose service 'backend' | compose.yaml:12 |
 | info | CWE-306 | no authentication control detected on GET / | backend/src/server.js:22 |
 
@@ -116,7 +116,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /healthz handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET / handler
-- **warning** `weakness-plaintext-credentials` CWE-798 MYSQL_ROOT_PASSWORD_FILE set in compose service 'db' (compose.yaml:46)
+- **warning** `weakness-plaintext-credentials` CWE-798 MYSQL_ROOT_PASSWORD_FILE set in compose service 'db' (compose.yaml:47)
 - **warning** `weakness-plaintext-credentials` CWE-798 DATABASE_PASSWORD set in compose service 'backend' (compose.yaml:12)
 - **info** `black-hole-or-miracle` process GET /healthz handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process healthcheck has only outputs; a detector may be missing

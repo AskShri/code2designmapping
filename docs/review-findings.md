@@ -109,3 +109,9 @@ An independent review produced 121 findings across the detectors, the core and t
 | Outputs | Node and edge budgets with an omitted-flows note; legend lists only used notations; manifest and atomic writes; `--force`, `--sarif-review`, `--source-root`; closed schema |
 
 Still open: AWS resource naming; Hapi; the Next.js `middleware.ts` matcher; multi-line GORM chains in gin; `.bind` handlers; Java and C# halves of one Go/Java/C# finding; base-class field merge for Nest, Java and Go; Stripe `construct_event` as webhook verification; render, lint and diff not yet fully on `blocking_controls`; the schema not shipped in the wheel (lint reports it); functional-route `nest()` prefixes; JAX-RS sub-resources; ASP.NET conventional routes.
+
+## Round 5: reach beyond the handler
+
+Scoring the nine new ground-truth samples showed that routes were found but most route-to-store links were missed. The causes were systematic, not per-framework: code that runs for a route without being its handler (guards, loaders, filters), handler references through nested objects, joined and associated tables, and two ORMs that were not modelled. `evaluation.md` lists each cause, its fix and the measured effect; tests are in `tests/test_round5_reach.py`. Re-running the tool on fresh clones also found two authentication misreadings (pass-through JWT middleware, a role-name validator), fixed with `test_passthrough_jwt_and_role_value_checks_are_not_auth`.
+
+Still open from this round: Fastify decorated objects and undici base URLs; Sequelize association accessors; next-auth adapters and Prisma `@@map`; GraphQL endpoints; OAuth providers from the ASP.NET authentication builder.

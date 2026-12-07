@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 17 source files, 0 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 26 processes, 5 data stores, 1 external entities, 1 trust boundaries, 32 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 27 processes, 5 data stores, 1 external entities, 1 trust boundaries, 35 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 3 threat-agent groups, 1 assets, 19 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 2 MISSING, 0 WEAK, 1 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -39,17 +39,17 @@ What the model was built from. The logical view comes from source code; the depl
 
 Detectors: config@0.5, py@0.5, synth@0.6.0
 
-Facts: control 7, dependencies 1, entry_point 19, router 4, router_mount 3, schema 17, store_access 25, weakness 1
+Facts: control 7, dependencies 1, entry_point 19, route_hook 1, router 4, router_mount 3, schema 17, store_access 50, weakness 1
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 26 |
+| processes | 27 |
 | entities | 1 |
 | stores | 5 |
 | boundaries | 1 |
-| flows | 32 |
+| flows | 35 |
 | entry_points | 19 |
 | controls | 4 |
 | weaknesses | 8 |
@@ -84,25 +84,25 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| GET /api/tags | unknown | none | SQLite: articles_article, SQLite: articles_tag |
-| GET /api/articles | unknown | none | - |
-| GET /api/user | unknown | IsAuthenticated | - |
-| POST /api/users/login | unknown | none | - |
-| DELETE /api/articles/{article_slug}/favorite | unknown | IsAuthenticated | SQLite: articles_article |
-| POST /api/articles/{article_slug}/favorite | unknown | IsAuthenticated | SQLite: articles_article |
-| POST /api/profiles/{username}/follow | unknown | IsAuthenticated | SQLite: profiles_profile |
-| POST /api/articles/{article_slug}/comments | unknown | IsAuthenticatedOrReadOnly | SQLite: articles_comment, SQLite: articles_article |
-| GET /api/articles/{pk} | unknown | none | - |
-| PATCH /api/user | unknown | IsAuthenticated | - |
-| GET /api/profiles/{username} | unknown | none | SQLite: profiles_profile |
-| GET /api/articles/{article_slug}/comments | unknown | none | SQLite: articles_comment, SQLite: articles_article |
-| PUT /api/user | unknown | IsAuthenticated | - |
-| DELETE /api/articles/{article_slug}/comments/{comment_pk} | unknown | IsAuthenticatedOrReadOnly | SQLite: articles_comment |
-| PUT /api/articles/{pk} | unknown | IsAuthenticatedOrReadOnly | - |
-| POST /api/articles | unknown | IsAuthenticatedOrReadOnly | - |
-| DELETE /api/profiles/{username}/follow | unknown | IsAuthenticated | SQLite: profiles_profile |
-| POST /api/users | unknown | none | - |
-| GET /api/articles/feed | unknown | IsAuthenticated | SQLite: articles_article |
+| GET /api/tags | unknown | none | SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
+| GET /api/articles | unknown | none | SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
+| GET /api/user | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: authentication_user |
+| POST /api/users/login | unknown | none | SQLite: authentication_user |
+| DELETE /api/articles/{article_slug}/favorite | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
+| POST /api/articles/{article_slug}/favorite | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
+| POST /api/profiles/{username}/follow | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: authentication_user |
+| POST /api/articles/{article_slug}/comments | unknown | IsAuthenticatedOrReadOnly | SQLite: articles_comment, SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user |
+| GET /api/articles/{pk} | unknown | none | SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
+| PATCH /api/user | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: authentication_user |
+| GET /api/profiles/{username} | unknown | none | SQLite: profiles_profile, SQLite: authentication_user |
+| GET /api/articles/{article_slug}/comments | unknown | none | SQLite: articles_comment, SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user |
+| PUT /api/user | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: authentication_user |
+| DELETE /api/articles/{article_slug}/comments/{comment_pk} | unknown | IsAuthenticatedOrReadOnly | SQLite: articles_comment, SQLite: authentication_user |
+| PUT /api/articles/{pk} | unknown | IsAuthenticatedOrReadOnly | SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
+| POST /api/articles | unknown | IsAuthenticatedOrReadOnly | SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
+| DELETE /api/profiles/{username}/follow | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: authentication_user |
+| POST /api/users | unknown | none | SQLite: authentication_user |
+| GET /api/articles/feed | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
 
 ### Weaknesses
 
@@ -155,6 +155,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **info** `black-hole-or-miracle` process GET /api/profiles/{username} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /api/articles handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /api/profiles/{username}/follow handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process views (apps/authentication) has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process DELETE /api/profiles/{username}/follow handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process views (apps/articles) has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process DELETE /api/articles/{article_slug}/comments/{comment_pk} handler has only inputs; a detector may be missing
@@ -171,15 +172,18 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **info** `black-hole-or-miracle` process POST /api/articles/{article_slug}/favorite handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET|POST /api/articles/{article_slug}/comments handler has only inputs; a detector may be missing
 - **info** `unknown-link-attributes` relations -> SQLite: articles_tag: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQLite: profiles_profile -> views (apps/authentication): authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: profiles_profile -> views (apps/profiles): authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` signals -> SQLite: profiles_profile: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: articles_article -> POST /api/articles/{article_slug}/favorite handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: authentication_user -> backends: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: articles_comment -> views (apps/articles): authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` serializers (apps/articles) -> SQLite: articles_comment: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQLite: profiles_profile -> views (apps/articles): authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: profiles_profile -> DELETE /api/profiles/{username}/follow handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: articles_article -> DELETE /api/articles/{article_slug}/favorite handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: profiles_profile -> POST /api/profiles/{username}/follow handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQLite: authentication_user -> views (apps/authentication): authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: articles_article -> views (apps/articles): authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` serializers (apps/articles) -> SQLite: articles_article: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: articles_tag -> relations: authentication=unknown, encryption=unknown
@@ -198,9 +202,9 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - `no_boundary_info` : no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary
 - `unknown_attribute` conduit/apps/articles/urls.py: Question: is TLS terminated in front of the HTTP listener of django-realworld? Inbound flows are marked encryption=unknown until answered.
 - `unknown_attribute` conduit/apps/articles/relations.py:11: Question: what is the authentication and encryption of the link to SQLite: articles_tag?
-- `unknown_attribute` conduit/apps/profiles/views.py:15: Question: what is the authentication and encryption of the link to SQLite: profiles_profile?
+- `unknown_attribute` conduit/apps/authentication/views.py:53: Question: what is the authentication and encryption of the link to SQLite: profiles_profile?
 - `unknown_attribute` conduit/apps/articles/views.py:185: Question: what is the authentication and encryption of the link to SQLite: articles_article?
 - `unknown_attribute` conduit/apps/authentication/backends.py:84: Question: what is the authentication and encryption of the link to SQLite: authentication_user?
-- `unknown_attribute` conduit/apps/articles/views.py:113: Question: what is the authentication and encryption of the link to SQLite: articles_comment?
+- `unknown_attribute` conduit/apps/articles/views.py:118: Question: what is the authentication and encryption of the link to SQLite: articles_comment?
 - `unknown_attribute` conduit/apps/profiles/models.py:6: Question: is SQLite: profiles_profile encrypted at rest? It holds pii.
 - `unknown_attribute` conduit/apps/authentication/models.py:56: Question: is SQLite: authentication_user encrypted at rest? It holds pii.

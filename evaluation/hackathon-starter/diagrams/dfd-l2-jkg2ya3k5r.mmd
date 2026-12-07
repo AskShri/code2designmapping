@@ -4,36 +4,40 @@ flowchart LR
   subgraph bnd_rfirrtwvda["repository: hackathon-starter"]
     proc_4wftvyfqav(["token-revocation"])
     proc_k7jjr4apeq(["controllers (+5)"])
-    proc_qfrmhnntgt(["hackathon-starter (+102)"])
+    proc_qfrmhnntgt(["hackathon-starter (+103)"])
     proc_rreipcwqbx(["passport"])
     proc_y3k3ai7ev6(["nodemailer"])
   end
-  ext_5wl6p63exk["Google identity provider"]
   ext_63wzgostuh["api.linkedin.com"]
+  ext_72r5ah2o2k["graph.facebook.com"]
+  ext_7nuyjj4r5r["api.twitter.com"]
   ext_c3a36622qn["Steam identity provider"]
+  ext_cko2m74tnx["api.github.com"]
   ext_gwedqcokmf["api.tumblr.com"]
+  ext_jgp2q3timn["www.googleapis.com"]
   ext_l2biskukaq["SMTP mail relay"]
-  ext_mf35rsr36h["GitHub identity provider"]
   ext_miziwfdicw["Unresolved HTTP target"]
   ext_oxze3tquf6["discord.com"]
+  ext_pbm532avbp["api.twitch.tv"]
   ext_pja6bq4qbq["graph.microsoft.com"]
   ext_qaajlcnhsd["api.steampowered.com"]
-  ext_si4fnyazwf["Facebook identity provider"]
   store_x3kis6s6op[("MongoDB: User")]
   proc_4wftvyfqav -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
   proc_k7jjr4apeq -->|"call"| proc_y3k3ai7ev6
   proc_qfrmhnntgt -->|"call"| proc_4wftvyfqav
   proc_qfrmhnntgt -->|"call"| proc_rreipcwqbx
   proc_qfrmhnntgt -->|"call"| proc_y3k3ai7ev6
-  proc_rreipcwqbx -.->|"⟨TLS auth:credentials⟩ https"| ext_5wl6p63exk
   proc_rreipcwqbx -->|"⟨TLS auth:?⟩ https"| ext_63wzgostuh
+  proc_rreipcwqbx -->|"⟨TLS auth:?⟩ https"| ext_72r5ah2o2k
+  proc_rreipcwqbx -->|"⟨TLS auth:?⟩ https"| ext_7nuyjj4r5r
   proc_rreipcwqbx -.->|"⟨TLS auth:credentials⟩ https"| ext_c3a36622qn
+  proc_rreipcwqbx -->|"⟨TLS auth:?⟩ https"| ext_cko2m74tnx
   proc_rreipcwqbx -->|"⟨TLS auth:?⟩ https"| ext_gwedqcokmf
-  proc_rreipcwqbx -.->|"⟨TLS auth:credentials⟩ https"| ext_mf35rsr36h
+  proc_rreipcwqbx -->|"⟨TLS auth:?⟩ https"| ext_jgp2q3timn
   proc_rreipcwqbx -->|"⟨TLS auth:?⟩ https"| ext_oxze3tquf6
+  proc_rreipcwqbx -->|"⟨TLS auth:?⟩ https"| ext_pbm532avbp
   proc_rreipcwqbx -->|"⟨TLS auth:?⟩ https"| ext_pja6bq4qbq
   proc_rreipcwqbx -->|"⟨plaintext auth:?⟩ http"| ext_qaajlcnhsd
-  proc_rreipcwqbx -.->|"⟨TLS auth:credentials⟩ https"| ext_si4fnyazwf
   proc_rreipcwqbx -->|"⟨TLS? auth:?⟩ mongo"| store_x3kis6s6op
   proc_y3k3ai7ev6 -->|"⟨TLS? auth:credentials⟩ smtp"| ext_l2biskukaq
   store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_rreipcwqbx

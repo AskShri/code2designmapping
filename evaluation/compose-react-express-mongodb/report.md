@@ -1,6 +1,6 @@
 # code2design report: compose-react-express-mongodb
 
-Commit `30f4b7f6a6c3`, code2design 0.6.0, IR 0.3.
+Commit `2fee7d3e736c`, code2design 0.6.0, IR 0.3.
 
 ## Threat model status
 
@@ -65,7 +65,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 - **http**: 2 entry points, 2 without a detected authentication control (0 of them published outside the deployment)
 - **listeners**: backend/server.js port 3000
 - **exit points carrying sensitive data**: none detected
-- **third-party dependencies**: 15 declared in backend/package.json, frontend/package.json; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
+- **third-party dependencies**: 14 declared in backend/package.json, frontend/package.json; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
 - **weaknesses**: 1 medium (see stride-table.md and findings.sarif)
 
 ### Third-party components
@@ -78,10 +78,9 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | body-parser | ^1.18.2 | npm | backend/package.json | - |
 | cookie-parser | ^1.4.4 | npm | backend/package.json | - |
 | cors | ^2.8.4 | npm | backend/package.json | - |
-| express | ^4.17.1 | npm | backend/package.json | - |
+| express | ^4.22.3 | npm | backend/package.json | - |
 | lodash | ^4.17.13 | npm | backend/package.json | - |
-| mongodb | ^3.0.7 | npm | backend/package.json | - |
-| mongoose | ^6.0.9 | npm | backend/package.json | data store client (mongodb) |
+| mongoose | ^9.12.2 | npm | backend/package.json | data store client (mongodb) |
 | simple-node-logger | ^18.12.23 | npm | backend/package.json | - |
 | validator | ^13.7.0 | npm | backend/package.json | - |
 | axios | ^0.24.0 | npm | frontend/package.json | - |

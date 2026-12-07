@@ -6,6 +6,8 @@ sequenceDiagram
   participant ctl_54e76zb6wz as authJwt.verifyToken
   participant ctl_gwbfyashcb as authJwt.isAdmin
   participant proc_6ix5egrajn as GET /api/test/admin handler
+  participant proc_cdl4updssw as authJwt
+  participant store_mftq653qte as MySQL - users
   ext_sga4qktkap->>ctl_wivfkbrhwv: GET /api/test/admin (cors)
   ctl_wivfkbrhwv->>ctl_54e76zb6wz: GET /api/test/admin (authn)
   opt authn fails
@@ -16,4 +18,6 @@ sequenceDiagram
     ctl_gwbfyashcb-->>ext_sga4qktkap: rejected
   end
   ctl_gwbfyashcb->>proc_6ix5egrajn: dispatch
+  proc_cdl4updssw->>store_mftq653qte: read
+  store_mftq653qte-->>proc_cdl4updssw: sql - MySQL - users record (credential,pii)
   proc_6ix5egrajn-->>ext_sga4qktkap: response

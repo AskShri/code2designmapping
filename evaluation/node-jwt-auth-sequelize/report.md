@@ -87,11 +87,11 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 |---|---|---|---|
 | POST /api/auth/signup | unknown | cors, verifySignUp.checkRolesExisted | MySQL: users, MySQL: roles |
 | GET /api/test/user | unknown | cors, authJwt.verifyToken | - |
-| GET /api/test/admin | unknown | cors, authJwt.verifyToken, authJwt.isAdmin | - |
+| GET /api/test/admin | unknown | cors, authJwt.verifyToken, authJwt.isAdmin | MySQL: users |
 | GET / | unknown | cors | - |
 | POST /api/auth/signin | unknown | cors | MySQL: users |
 | GET /api/test/all | unknown | cors | - |
-| GET /api/test/mod | unknown | cors, authJwt.verifyToken, authJwt.isModerator | - |
+| GET /api/test/mod | unknown | cors, authJwt.verifyToken, authJwt.isModerator | MySQL: users |
 
 ### Weaknesses
 

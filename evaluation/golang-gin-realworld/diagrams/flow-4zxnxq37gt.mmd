@@ -5,8 +5,13 @@ sequenceDiagram
   participant ctl_fvcxxu7lly as users.AuthMiddleware
   participant proc_uioeajjzir as DELETE /api/articles/{slug}/favorite handler
   participant proc_k4l4axmopg as models (k4l4)
+  participant proc_hmg6lls77t as middlewares
   participant store_oq4q2ydfq6 as SQLite - FavoriteModel
+  participant store_iav35ozifz as SQLite - ArticleUserModel
+  participant store_pmmghu5vhb as SQLite - article_tags
   participant store_dvzg2wjtrx as SQLite - ArticleModel
+  participant store_jnxnsdv5hq as SQLite - TagModel
+  participant store_cck43qyjgx as SQLite - UserModel
   ext_sga4qktkap->>ctl_fvcxxu7lly: DELETE /api/articles/{slug}/favorite (authn)
   opt authn fails
     ctl_fvcxxu7lly-->>ext_sga4qktkap: rejected
@@ -16,7 +21,19 @@ sequenceDiagram
   proc_k4l4axmopg->>store_oq4q2ydfq6: read
   store_oq4q2ydfq6-->>proc_k4l4axmopg: sql
   proc_k4l4axmopg->>store_oq4q2ydfq6: sql
+  proc_k4l4axmopg->>store_iav35ozifz: read
+  store_iav35ozifz-->>proc_k4l4axmopg: sql
+  proc_k4l4axmopg->>store_pmmghu5vhb: read
+  store_pmmghu5vhb-->>proc_k4l4axmopg: sql
   proc_k4l4axmopg->>store_dvzg2wjtrx: read
   store_dvzg2wjtrx-->>proc_k4l4axmopg: sql
+  proc_k4l4axmopg->>store_jnxnsdv5hq: read
+  store_jnxnsdv5hq-->>proc_k4l4axmopg: sql
+  proc_k4l4axmopg->>store_cck43qyjgx: read
+  store_cck43qyjgx-->>proc_k4l4axmopg: sql - SQLite - UserModel record (credential,pii)
+  proc_k4l4axmopg->>store_pmmghu5vhb: sql
+  proc_k4l4axmopg->>store_jnxnsdv5hq: sql
   proc_k4l4axmopg->>store_dvzg2wjtrx: sql
+  proc_hmg6lls77t->>store_cck43qyjgx: read
+  store_cck43qyjgx-->>proc_hmg6lls77t: sql - SQLite - UserModel record (credential,pii)
   proc_uioeajjzir-->>ext_sga4qktkap: response

@@ -7,10 +7,11 @@ sequenceDiagram
   participant proc_mopexnxc3u as GET /api/articles handler
   participant proc_75oobfqj4e as article (75oo)
   participant proc_2mvbznzwh6 as user (2mvb)
-  participant store_2puquqk3wg as SQLite - Article
-  participant store_cjwetcz3jn as SQLite - Tag
-  participant store_zud464dxbb as SQLite (table unresolved)
+  participant store_pmmghu5vhb as SQLite - article_tags
   participant store_slwfxwdsxt as SQLite - User
+  participant store_cjwetcz3jn as SQLite - Tag
+  participant store_2puquqk3wg as SQLite - Article
+  participant store_mzxhhwb6gk as SQLite - favorites
   participant store_g3bojxzjvx as SQLite - Follow
   ext_sga4qktkap->>ctl_735eh7xvz6: GET /api/articles (cors)
   ctl_735eh7xvz6->>ctl_ynpd6nbee7: GET /api/articles (authn)
@@ -20,22 +21,26 @@ sequenceDiagram
   ctl_ynpd6nbee7->>proc_mopexnxc3u: dispatch
   proc_mopexnxc3u->>proc_75oobfqj4e: call
   proc_75oobfqj4e->>proc_2mvbznzwh6: call
-  proc_75oobfqj4e->>store_2puquqk3wg: read
-  store_2puquqk3wg-->>proc_75oobfqj4e: sql
-  proc_75oobfqj4e->>store_2puquqk3wg: sql
-  proc_75oobfqj4e->>store_cjwetcz3jn: read
-  store_cjwetcz3jn-->>proc_75oobfqj4e: sql
-  proc_75oobfqj4e->>store_zud464dxbb: read
-  store_zud464dxbb-->>proc_75oobfqj4e: sql
+  proc_75oobfqj4e->>store_pmmghu5vhb: read
+  store_pmmghu5vhb-->>proc_75oobfqj4e: sql
   proc_75oobfqj4e->>store_slwfxwdsxt: read
   store_slwfxwdsxt-->>proc_75oobfqj4e: sql - SQLite - User record (credential,pii)
+  proc_75oobfqj4e->>store_cjwetcz3jn: read
+  store_cjwetcz3jn-->>proc_75oobfqj4e: sql
+  proc_75oobfqj4e->>store_2puquqk3wg: read
+  store_2puquqk3wg-->>proc_75oobfqj4e: sql
+  proc_75oobfqj4e->>store_mzxhhwb6gk: read
+  store_mzxhhwb6gk-->>proc_75oobfqj4e: sql
+  proc_75oobfqj4e->>store_2puquqk3wg: sql
+  proc_75oobfqj4e->>store_pmmghu5vhb: sql
   proc_75oobfqj4e->>store_g3bojxzjvx: read
   store_g3bojxzjvx-->>proc_75oobfqj4e: sql
+  proc_75oobfqj4e->>store_mzxhhwb6gk: sql
   proc_75oobfqj4e->>store_slwfxwdsxt: sql - SQLite - User record (credential,pii)
   proc_2mvbznzwh6->>store_slwfxwdsxt: read
   store_slwfxwdsxt-->>proc_2mvbznzwh6: sql - SQLite - User record (credential,pii)
-  proc_2mvbznzwh6->>store_slwfxwdsxt: sql - SQLite - User record (credential,pii)
   proc_2mvbznzwh6->>store_g3bojxzjvx: read
   store_g3bojxzjvx-->>proc_2mvbznzwh6: sql
+  proc_2mvbznzwh6->>store_slwfxwdsxt: sql - SQLite - User record (credential,pii)
   proc_2mvbznzwh6->>store_g3bojxzjvx: sql
   proc_mopexnxc3u-->>ext_sga4qktkap: response

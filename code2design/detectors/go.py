@@ -215,7 +215,7 @@ class _Repo:
                                 (sf.path, m.group(2), f"{m.group(3)}:{rm.group(1)}", sf.line_of_offset(m.end() + rm.start()), cm.group(1).split(".")[0]))
                             break
             for m in re.finditer(r"^type\s+(\w+)\s+struct\s*\{([^}]*)\}", sf.text, re.M | re.S):
-                if "gorm.Model" in m.group(2) or 'gorm:"' in m.group(2) or 'bson:"' in m.group(2):
+                if "gorm.Model" in m.group(2) or 'gorm:"' in m.group(2) or 'bson:"' in m.group(2) or 'bun:"' in m.group(2) or "bun.BaseModel" in m.group(2) or 'pg:"' in m.group(2):
                     self.models[m.group(1)] = (sf.path, sf.line_of_offset(m.start()), m.group(2), 'bson:"' in m.group(2) and 'gorm:"' not in m.group(2))
 
     def field_type(self, d, typ, field):
@@ -473,6 +473,21 @@ def _file(idx, sf, facts, repo):
         out = []
         for _, a in args:
             r = _mw_kind(a, imports)
+            if not r and re.match(r"^[\w.]+$", a.strip()) and not a.strip().startswith(("middleware.", "http.")):
+                # r.Use(rs.accountCtx): not a control, but its code runs for the routes registered in the same block
+                depth, lo = 0, line
+                while lo > 1:
+                    lo -= 1
+                    depth += lines[lo - 1].count("}") - lines[lo - 1].count("{")
+                    if depth < 0:
+                        break
+                depth, hi = 0, line
+                while hi < len(lines):
+                    depth += lines[hi].count("{") - lines[hi].count("}")
+                    hi += 1
+                    if depth < 0:
+                        break
+                facts.add("route_hook", DET, _ev(sf, line), file=sf.path, ref=a.strip()[:80], scope="block", span=(lo, hi))
             if r:
                 attrs = dict(scope="router", router=router, ordered=ordered) if router else dict(scope="route")
                 if router_file and router_file != sf.path:
@@ -481,6 +496,12 @@ def _file(idx, sf, facts, repo):
                     attrs["path_prefix"] = path_prefix
                 if r[2]:
                     attrs["conditional"] = True
+                    # a Skipper that only lets some HTTP methods through leaves the other methods guarded
+                    sk = re.search(r"\bSkipper\s*:\s*func[^{]*\{(.*)", a, re.S)
+                    skm = sorted(set(re.findall(r"Method\s*==\s*(?:\"(\w+)\"|http\.Method(\w+))", sk.group(1)))) if sk else []
+                    skm = [(x or y).upper() for x, y in skm]
+                    if skm and not re.search(r"Method\s*!=", sk.group(1)):
+                        attrs["skip_methods"] = skm
                 out.append(facts.add("control", DET, _ev(sf, line, end), file=sf.path, control_kind=r[0], name=r[1][:60], **attrs))
         return out
 
@@ -785,6 +806,37 @@ def _file(idx, sf, facts, repo):
         if m and SQL_KW.search(m.group(1)):
             facts.add("store_access", DET, _ev(sf, start), file=sf.path, technology=repo.sql_tech, operation=sql_operation(m.group(1)), logical_name=sql_table(m.group(1)), method="sql")
             continue
+        bm = re.search(r"\.New(Select|Insert|Update|Delete)\(\)", t) if "uptrace/bun" in pkg_text else None
+        if bm:                                    # bun: db.NewSelect().Model(x).Relation("Y")
+            operation = "read" if bm.group(1) == "Select" else "write"
+            sc = scope_of(start)
+            body = "\n".join(lines[sc[0] - 1:sc[1]]) if sc else t
+            models = []
+            for arg in re.findall(r"\.\s*Model\(\s*((?:\([^()]*\)|[^()])*)\)", t):
+                tm = re.search(r"\(\*(?:\w+\.)?(\w+)\)\(nil\)", arg) or re.search(r"&?\[?\]?(?:\w+\.)?([A-Z]\w*)\{", arg)
+                name = tm.group(1) if tm else None
+                if not name:
+                    var = arg.strip().lstrip("&*")
+                    vm = re.search(r"\bvar\s+" + re.escape(var) + r"\s+\[?\]?\*?(?:\w+\.)?(\w+)", body) or re.search(r"\b" + re.escape(var) + r"\s*:=\s*&?\[?\]?(?:\w+\.)?(\w+)\{", body) or \
+                         re.search(r"^\s*" + re.escape(var) + r"\s+\[?\]?\*?(?:\w+\.)?([A-Z]\w*)\s*$", body, re.M) or \
+                         (re.search(r"\b" + re.escape(var) + r"\s+\[?\]?\*?(?:\w+\.)?(\w+)", sc[4]) if sc and re.match(r"^\w+$", var) else None)
+                    name = vm.group(1) if vm else None
+                if name in repo.models and name not in models:
+                    models.append(name)
+            rel = []
+            for fld in re.findall(r"\.\s*Relation\(\s*\"(\w+)", t):
+                for own in models:
+                    fm = re.search(r"^\s*" + re.escape(fld) + r"\s+\[?\]?\*?(?:\w+\.)?(\w+)", repo.models[own][2], re.M)
+                    if fm and fm.group(1) in repo.models and fm.group(1) not in models:
+                        rel.append(fm.group(1))
+            tables = re.findall(r"\.\s*(?:Table|TableExpr|ModelTableExpr)\(\s*\"(\w+)", t)
+            if not models and not tables and ".Model(" not in t.replace(" ", ""):
+                continue                          # SELECT 1 and other table-less expressions (connection checks)
+            for mdl in models + [x for x in tables if x not in models] or [None]:
+                facts.add("store_access", DET, _ev(sf, start), file=sf.path, technology=repo.sql_tech, operation=operation, logical_name=mdl, method="New" + bm.group(1))
+            for mdl in dict.fromkeys(rel):
+                facts.add("store_access", DET, _ev(sf, start), file=sf.path, technology=repo.sql_tech, operation="read", logical_name=mdl, method="Relation")
+            continue
         if uses_gorm and re.search(r"\b(db|tx|DB|database|conn|query)\w*\b[^;]*\.(" + "|".join(GORM_OPS) + r")\(", t):
             ops = [o for o in re.findall(r"\.(\w+)\(", t) if o in GORM_OPS]
             kinds = [GORM_OPS[o] for o in ops if GORM_OPS[o]]
@@ -797,6 +849,7 @@ def _file(idx, sf, facts, repo):
             if not models:
                 for var in re.findall(r"&(\w+)\b", t) + re.findall(r"\((\w+)\)", t):
                     vm = re.search(r"\bvar\s+" + re.escape(var) + r"\s+\[?\]?\*?(?:\w+\.)?(\w+)", body) or re.search(r"\b" + re.escape(var) + r"\s*:=\s*&?\[?\]?(?:\w+\.)?(\w+)\{", body) or \
+                         re.search(r"^\s*" + re.escape(var) + r"\s+\[?\]?\*?(?:\w+\.)?([A-Z]\w*)\s*$", body, re.M) or \
                          (re.search(r"\b" + re.escape(var) + r"\s+\[?\]?\*?(?:\w+\.)?(\w+)", sc[4]) if sc else None)
                     if vm and vm.group(1) in repo.models:
                         models.append(vm.group(1))
@@ -804,8 +857,29 @@ def _file(idx, sf, facts, repo):
                 rm = re.search(r"^func\s+\(\s*\w+\s+\*?(\w+)\s*\)\s*" + re.escape(sc[2]) + r"\(", sf.text, re.M)
                 if rm and rm.group(1) in repo.models and re.search(r"\(\s*&?" + r"(?:self|\w)\w*\s*\)", t):
                     models.append(rm.group(1))
+            # Preload("Tags") / Association("Tags"): the related model's table and, for many2many, the join table
+            related = []
+            for kind_, fld in re.findall(r"\.\s*(Preload|Association)\(\s*\"(\w+)", t):
+                owners = [x for x in dict.fromkeys(models)] + [x for x in sorted(repo.models) if x not in models]
+                had_model = bool(models)
+                for own in owners:
+                    fm = re.search(r"^\s*" + re.escape(fld) + r"\s+\[?\]?\*?(?:\w+\.)?(\w+)([^\n]*)", repo.models[own][2], re.M)
+                    if not fm:
+                        continue
+                    rop = "write" if kind_ == "Association" and re.search(r"\.(Append|Replace|Delete|Clear)\(", t) else "read"
+                    if fm.group(1) in repo.models:
+                        related.append((fm.group(1), "read" if "many2many" in fm.group(2) else rop))
+                    jm = re.search(r"many2many:(\w+)", fm.group(2))
+                    if jm:
+                        related.append((jm.group(1), rop))
+                    if not had_model and own not in models:
+                        models.append(own)
+                    break
             for mdl in list(dict.fromkeys(models)) or [None]:
                 facts.add("store_access", DET, _ev(sf, start), file=sf.path, technology=repo.sql_tech, operation=operation, logical_name=mdl, method=ops[-1])
+            for rel, rop in dict.fromkeys(related):
+                if rel not in models:
+                    facts.add("store_access", DET, _ev(sf, start), file=sf.path, technology=repo.sql_tech, operation=rop, logical_name=rel, method="association")
             continue
         m = re.search(r"\b(\w+)\.(HGet|HSet|HGetAll|Get|Set|SetNX|Incr|Decr|Del|Expire|LPush|RPush|LRange|SAdd|SMembers|Publish|Subscribe)\(", t)
         if m and re.search(r"\b(redis|rdb|cache)\w*", m.group(1), re.I) and "redis" in pkg_text:

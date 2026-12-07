@@ -413,6 +413,27 @@ def _file(idx, sf, facts, repo):
             handler = dict(handler_ref=ref.group(1)) if ref and ref.group(1) not in ("async", "delegate") else dict(handler_span=(i, j))
             facts.add("entry_point", DET, _ev(sf, i, j), file=sf.path, protocol="http", method=m.group(2).upper(), path=m.group(3), router=recv, route_controls=ctl,
                       anonymous=bool(re.search(r"\.\s*AllowAnonymous\s*\(|\[\s*AllowAnonymous\b", stmt)) or anonymous_group(recv), **handler)
+        m = re.search(r"\b(\w+)\s*\.\s*MapIdentityApi<\s*[\w.]+\s*>\s*\(", l)
+        if m:                                     # ASP.NET Core Identity's built-in endpoints, relative to the receiver's prefix
+            recv = m.group(1)
+            if recv not in groups and f"minimal:{recv}" not in groups:
+                groups.add(f"minimal:{recv}")
+                facts.add("router", DET, _ev(sf, i), file=sf.path, local=recv, own_prefix="", root=True)
+            for verb, path, authed in (("POST", "/register", 0), ("POST", "/login", 0), ("POST", "/refresh", 0), ("GET", "/confirmEmail", 0), ("POST", "/resendConfirmationEmail", 0),
+                                       ("POST", "/forgotPassword", 0), ("POST", "/resetPassword", 0), ("POST", "/manage/2fa", 1), ("GET", "/manage/info", 1), ("POST", "/manage/info", 1)):
+                ctl = [facts.add("control", DET, _ev(sf, i), file=sf.path, control_kind="authn", name="MapIdentityApi.RequireAuthorization", scope="route")] if authed else []
+                facts.add("entry_point", DET, _ev(sf, i), file=sf.path, protocol="http", method=verb, path=path, router=recv, route_controls=ctl,
+                          anonymous=not authed, handler_span=(i, i))
+            facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation="write", logical_name="AspNetUsers", method="MapIdentityApi", package="Microsoft.AspNetCore.Identity")
+        m = re.search(r"\b(\w+)\s*\.\s*MapForwarder\(\s*\"([^\"]*)\"\s*,\s*\"(\w+)://([^\"/]+)", l)
+        if m:                                     # YARP: every method on the pattern is proxied to the destination
+            recv = m.group(1)
+            if recv not in groups and f"minimal:{recv}" not in groups:
+                groups.add(f"minimal:{recv}")
+                facts.add("router", DET, _ev(sf, i), file=sf.path, local=recv, own_prefix="", root=True)
+            facts.add("entry_point", DET, _ev(sf, i), file=sf.path, protocol="http", method="ANY", path="/" + m.group(2).lstrip("/"), router=recv, route_controls=[],
+                      anonymous=anonymous_group(recv), handler_span=(i, i))
+            facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol=m.group(3), operation="MapForwarder", sdk_service=None, host=m.group(4), entity_kind="system", package="Yarp.ReverseProxy")
         m = re.search(r"\.MapGrpcService<\s*([\w.]+)\s*>", l)
         if m:
             svc = m.group(1).split(".")[-1]
@@ -435,6 +456,12 @@ def _file(idx, sf, facts, repo):
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology="redis" if ftype != "IMemoryCache" else "memcached", operation="write" if re.match(r"(Set|Remove|StringSet|HashSet|KeyDelete|ListPush)", meth) else "read", logical_name=None, method=meth) if ftype != "IMemoryCache" else None
             elif ftype in ("HttpClient", "IHttpClientFactory") and re.match(r"(Get|Post|Put|Delete|Send|Patch)", meth):
                 um = re.search(r"\"(https?://[^\"]+)\"", l)
+                if not um:                        # a typed client: AddHttpClient<T>(c => c.BaseAddress = new("http://host"))
+                    if not hasattr(repo, "http_bases"):
+                        repo.http_bases = {bm.group(1): bm.group(2) for x in idx.files.values() if x.lang == "c_sharp"
+                                           for bm in re.finditer(r"AddHttpClient<\s*(?:\w+\s*,\s*)?(\w+)\s*>\s*\([^;]{0,400}?BaseAddress\s*=\s*new\s*(?:Uri\s*)?\(\s*\"(https?://[^\"]+)\"", x.text, re.S)}
+                    base = repo.http_bases.get(cls or "")
+                    um = re.search(r"\"(https?://[^\"]+)\"", f'"{base}"') if base else None
                 host, scheme = host_of_url(um.group(1)) if um else (None, None)
                 facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol=scheme or "unknown", operation=meth, sdk_service=None, host=host or "variable:HttpClient", entity_kind="system", package="HttpClient")
                 if scheme == "http" and host and not is_local(host):

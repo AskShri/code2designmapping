@@ -4,7 +4,12 @@ sequenceDiagram
   actor ext_sga4qktkap as HTTP client
   participant ctl_k5eptjmcdi as IsAuthenticated
   participant proc_xyskhh4hzi as DELETE /api/articles/{article_slug}/favorite ha...
+  participant proc_hi7cm7zwl7 as views (apps/articles)
+  participant proc_tvior4wcwp as backends
   participant store_vkcz6qda64 as SQLite - articles_article
+  participant store_p5paxv5bh3 as SQLite - profiles_profile
+  participant store_xtmonnto7q as SQLite - articles_tag
+  participant store_wiv72wsmmb as SQLite - authentication_user
   ext_sga4qktkap->>ctl_k5eptjmcdi: DELETE /api/articles/{article_slug}/favorite (authn)
   opt authn fails
     ctl_k5eptjmcdi-->>ext_sga4qktkap: rejected
@@ -12,4 +17,12 @@ sequenceDiagram
   ctl_k5eptjmcdi->>proc_xyskhh4hzi: dispatch
   proc_xyskhh4hzi->>store_vkcz6qda64: read
   store_vkcz6qda64-->>proc_xyskhh4hzi: sql
+  proc_hi7cm7zwl7->>store_p5paxv5bh3: read
+  store_p5paxv5bh3-->>proc_hi7cm7zwl7: sql - SQLite - profiles_profile record (pii)
+  proc_hi7cm7zwl7->>store_vkcz6qda64: read
+  store_vkcz6qda64-->>proc_hi7cm7zwl7: sql
+  proc_hi7cm7zwl7->>store_xtmonnto7q: read
+  store_xtmonnto7q-->>proc_hi7cm7zwl7: sql
+  proc_tvior4wcwp->>store_wiv72wsmmb: read
+  store_wiv72wsmmb-->>proc_tvior4wcwp: sql - SQLite - authentication_user record (pii)
   proc_xyskhh4hzi-->>ext_sga4qktkap: response

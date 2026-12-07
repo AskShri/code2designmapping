@@ -1,6 +1,6 @@
 # code2design report: spring-petclinic
 
-Commit `500158f73241`, code2design 0.6.0, IR 0.3.
+Commit `1a87d2987d2c`, code2design 0.6.0, IR 0.3.
 
 ## Threat model status
 
@@ -64,7 +64,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 
 - **http**: 17 entry points, 17 without a detected authentication control (0 of them published outside the deployment)
 - **exit points carrying sensitive data**: none detected
-- **third-party dependencies**: 30 declared in pom.xml; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
+- **third-party dependencies**: 24 declared in pom.xml; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
 - **weaknesses**: 3 high, 17 info (see stride-table.md and findings.sarif)
 
 ### Third-party components
@@ -84,17 +84,11 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | org.springframework.boot:spring-boot-devtools | - | maven | pom.xml | - |
 | org.springframework.boot:spring-boot-docker-compose | - | maven | pom.xml | - |
 | org.springframework.boot:spring-boot-starter-actuator | - | maven | pom.xml | - |
-| org.springframework.boot:spring-boot-starter-actuator-test | - | maven | pom.xml | - |
 | org.springframework.boot:spring-boot-starter-cache | - | maven | pom.xml | - |
-| org.springframework.boot:spring-boot-starter-cache-test | - | maven | pom.xml | - |
 | org.springframework.boot:spring-boot-starter-data-jpa | - | maven | pom.xml | - |
 | org.springframework.boot:spring-boot-starter-data-jpa-test | - | maven | pom.xml | - |
-| org.springframework.boot:spring-boot-starter-restclient | - | maven | pom.xml | - |
-| org.springframework.boot:spring-boot-starter-restclient-test | - | maven | pom.xml | - |
 | org.springframework.boot:spring-boot-starter-thymeleaf | - | maven | pom.xml | - |
-| org.springframework.boot:spring-boot-starter-thymeleaf-test | - | maven | pom.xml | - |
 | org.springframework.boot:spring-boot-starter-validation | - | maven | pom.xml | - |
-| org.springframework.boot:spring-boot-starter-validation-test | - | maven | pom.xml | - |
 | org.springframework.boot:spring-boot-starter-webmvc | - | maven | pom.xml | - |
 | org.springframework.boot:spring-boot-starter-webmvc-test | - | maven | pom.xml | - |
 | org.springframework.boot:spring-boot-testcontainers | - | maven | pom.xml | - |

@@ -4,11 +4,11 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 
 | Element | Type | STRIDE | Data classes | Boundary crossings | Existing controls / applies to | Notes |
 |---|---|---|---|---|---|---|
-| GET / handler -> Redis | Data flow | T I D | - | container: web1 | none | authentication=unknown, encryption=unknown: question for the team |
-| Redis -> GET / handler | Data flow | T I D | - | container: web1 | none | authentication=unknown, encryption=unknown: question for the team |
+| GET / handler -> Redis | Data flow | T I D | - | container: web1, container: redis | none | authentication=unknown, encryption=unknown: question for the team |
+| Redis -> GET / handler | Data flow | T I D | - | container: web1, container: redis | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET / handler | Data flow | T I D | - | container: web1, Internet | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client | External entity | S R | - | - | - | inbound caller: verify authentication on every entry point |
-| Redis | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
+| Redis | Data store | T R I D | - | in container: redis | encryption at rest: unknown |  |
 | GET / handler | Process | S T R I D E | - | - | none | entry point |
 | no authentication control detected on GET / | Weakness (info) | S E | - | - | ep:ihu4cujw3c | CWE-306 Entry point without a detected authentication control (review) at web/server.js:10 |
 

@@ -1,6 +1,42 @@
 [
   {
     "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:jz4nahgsoa",
+    "message": "Anonymous HTTP caller reaches Personal data (PII) with no control that stops it (row trace:juvqrkzocp)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:jz4nahgsoa",
+    "message": "Authenticated HTTP caller reaches Personal data (PII) with no control that stops it (row trace:tmmg2jtr3b)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:jz4nahgsoa",
+    "message": "Insider with access to container: server reaches Personal data (PII) with no control that stops it (row trace:fi7ps3qntw)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:lfkdrxj2a2",
+    "message": "Anonymous HTTP caller reaches User credentials with no control that stops it (row trace:qmuqz3mvqz)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:lfkdrxj2a2",
+    "message": "Authenticated HTTP caller reaches User credentials with no control that stops it (row trace:gkomxoc5gi)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:lfkdrxj2a2",
+    "message": "Insider with access to container: server reaches User credentials with no control that stops it (row trace:xjmvaqbst2)"
+  },
+  {
+    "severity": "warning",
     "rule": "unauthenticated-crossing",
     "id": "flow:5gwhg7gygu",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET * handler"
@@ -32,26 +68,8 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:4asyaa7zuz",
-    "message": "process PUT /api/profile handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:66scufvqyc",
-    "message": "process DELETE /api/account/token/{tokenID} handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
     "id": "proc:7maa5cc5rb",
     "message": "process GET * handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:bqvpo7rmzq",
-    "message": "process POST /auth/login handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -74,12 +92,6 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:ibsdha7fh4",
-    "message": "process POST /auth/logout handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
     "id": "proc:lcxq6fur5a",
     "message": "process GET /api/profile handler has only inputs; a detector may be missing"
   },
@@ -91,62 +103,92 @@
   },
   {
     "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:rca6n3xjnb",
-    "message": "process GET /admin/accounts handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:s25urlh3sd",
-    "message": "process POST /admin/accounts handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:szgmx7k6dq",
-    "message": "process POST /auth/token handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:uihhiioayv",
-    "message": "process PUT /admin/accounts/{accountID} handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:w4k5mzeezm",
-    "message": "process DELETE /api/account handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:wwi332ok5k",
-    "message": "process POST /auth/refresh handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:xqpp5maxqb",
-    "message": "process PUT /api/account handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:xzstmse4qo",
-    "message": "process DELETE /admin/accounts/{accountID} handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:y5c6r3bqah",
-    "message": "process PUT /api/account/token/{tokenID} handler has only inputs; a detector may be missing"
+    "rule": "unknown-link-attributes",
+    "id": "flow:4vh5copv3d",
+    "message": "Postgres: Token -> accountStore: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:57eoypfgyo",
-    "message": "admin -> Postgres: authentication=unknown, encryption=unknown"
+    "id": "flow:c7o5raawhb",
+    "message": "Postgres: Token -> authStore: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:egvvs3zsgq",
+    "message": "admAccountStore -> Postgres: Account: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:f6yetx7zap",
+    "message": "admAccountStore -> Postgres: Token: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:ijnlu23zlc",
+    "message": "accountStore -> Postgres: Account: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:iqzhl3amed",
+    "message": "Postgres: Account -> admAccountStore: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:jkkkoblwhu",
+    "message": "Postgres: Account -> authStore: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:jrismuuyfx",
+    "message": "authStore -> Postgres: Account: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:kzo56bettb",
+    "message": "Postgres: Account -> accountStore: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:qmkjwj5f67",
+    "message": "accountStore -> Postgres: Profile: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:tjqjo7kc5h",
+    "message": "accountStore -> Postgres: Token: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:vxkrahjr5p",
+    "message": "authStore -> Postgres: Token: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:wnqrfzq4wz",
+    "message": "admAccountStore -> Postgres: Profile: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:ysolp6iko7",
+    "message": "profileStore -> Postgres: Profile: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:z4h3odvsjb",
+    "message": "Postgres: Profile -> profileStore: authentication=unknown, encryption=unknown"
   }
 ]

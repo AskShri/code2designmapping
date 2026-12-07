@@ -113,6 +113,11 @@
   [
    "DELETE /api/articles/:param/comments/:param",
    "sqlite:*"
+  ],
+  [
+   "GET /api/user",
+   "sqlite:*"
   ]
- ]
+ ],
+ "notes": "GET /api/user reaches the users table through AuthMiddleware -> UpdateContextUserModel (users/middlewares.go:30-34)."
 }

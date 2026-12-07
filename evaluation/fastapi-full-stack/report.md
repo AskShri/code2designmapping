@@ -1,6 +1,6 @@
 # code2design report: fastapi-full-stack
 
-Commit `aabb90126964`, code2design 0.6.0, IR 0.3.
+Commit `a79cf1cd4c4b`, code2design 0.6.0, IR 0.3.
 
 ## Threat model status
 
@@ -75,7 +75,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Package | Declared version | Ecosystem | Manifest | Role in the model |
 |---|---|---|---|---|
-| @hookform/resolvers | ^6.0.1 | npm | frontend/package.json | - |
+| @hookform/resolvers | ^7.0.9 | npm | frontend/package.json | - |
 | @radix-ui/react-avatar | ^1.3.1 | npm | frontend/package.json | - |
 | @radix-ui/react-checkbox | ^1.4.1 | npm | frontend/package.json | - |
 | @radix-ui/react-dialog | ^1.3.1 | npm | frontend/package.json | - |
@@ -88,30 +88,30 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | @radix-ui/react-slot | ^1.2.4 | npm | frontend/package.json | - |
 | @radix-ui/react-tabs | ^1.2.1 | npm | frontend/package.json | - |
 | @radix-ui/react-tooltip | ^1.4.1 | npm | frontend/package.json | - |
-| @tailwindcss/vite | ^4.3.3 | npm | frontend/package.json | - |
-| @tanstack/react-query | ^5.105.0 | npm | frontend/package.json | - |
-| @tanstack/react-query-devtools | ^5.105.0 | npm | frontend/package.json | - |
+| @tailwindcss/vite | ^4.3.5 | npm | frontend/package.json | - |
+| @tanstack/react-query | ^5.108.4 | npm | frontend/package.json | - |
+| @tanstack/react-query-devtools | ^5.108.4 | npm | frontend/package.json | - |
 | @tanstack/react-router | ^1.170.46 | npm | frontend/package.json | - |
-| @tanstack/react-router-devtools | ^1.167.2 | npm | frontend/package.json | - |
+| @tanstack/react-router-devtools | ^1.167.4 | npm | frontend/package.json | - |
 | @tanstack/react-table | ^9.3.1 | npm | frontend/package.json | - |
 | axios | 1.20.0 | npm | frontend/package.json | - |
 | class-variance-authority | ^0.7.1 | npm | frontend/package.json | - |
 | clsx | ^2.1.1 | npm | frontend/package.json | - |
 | form-data | 4.0.6 | npm | frontend/package.json | - |
-| lucide-react | ^1.62.0 | npm | frontend/package.json | - |
+| lucide-react | ^1.81.0 | npm | frontend/package.json | - |
 | react | ^19.3.1 | npm | frontend/package.json | - |
 | react-dom | ^19.3.1 | npm | frontend/package.json | - |
 | react-error-boundary | ^6.1.6 | npm | frontend/package.json | - |
-| react-hook-form | ^7.91.0 | npm | frontend/package.json | - |
+| react-hook-form | ^7.92.0 | npm | frontend/package.json | - |
 | react-icons | ^5.7.0 | npm | frontend/package.json | - |
 | sonner | ^2.0.8 | npm | frontend/package.json | - |
-| tailwind-merge | ^3.7.0 | npm | frontend/package.json | - |
+| tailwind-merge | ^3.7.1 | npm | frontend/package.json | - |
 | tailwindcss | ^4.2.1 | npm | frontend/package.json | - |
 | zod | ^4.6.7 | npm | frontend/package.json | - |
 | @react-email/components | 1.0.12 | npm | packages/react-email/package.json | - |
 | react | ^19.3.1 | npm | packages/react-email/package.json | - |
 | react-dom | ^19.3.1 | npm | packages/react-email/package.json | - |
-| react-email | 6.11.3 | npm | packages/react-email/package.json | - |
+| react-email | 6.11.16 | npm | packages/react-email/package.json | - |
 
 ### Entry points
 

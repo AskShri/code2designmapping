@@ -11,7 +11,7 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "https://github.com/xesina/golang-echo-realworld-example-app.git"
+        "url": "https://github.com/xesina/golang-echo-realworld-example-app"
       }
     }
   ],
@@ -116,15 +116,10 @@
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:ynpd6nbee7",
-              "state": "proposed"
+              "mitigation": "ctl:itbtxjutk6",
+              "state": "implemented"
             }
           ]
-        },
-        {
-          "threat": "wk:2un4enkt6o",
-          "state": "exposed",
-          "mitigations": []
         }
       ],
       "tags": [
@@ -280,15 +275,10 @@
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:ynpd6nbee7",
-              "state": "proposed"
+              "mitigation": "ctl:itbtxjutk6",
+              "state": "implemented"
             }
           ]
-        },
-        {
-          "threat": "wk:rojefxtdjv",
-          "state": "exposed",
-          "mitigations": []
         }
       ],
       "tags": [
@@ -520,15 +510,10 @@
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:ynpd6nbee7",
-              "state": "proposed"
+              "mitigation": "ctl:itbtxjutk6",
+              "state": "implemented"
             }
           ]
-        },
-        {
-          "threat": "wk:m44maz6xfj",
-          "state": "exposed",
-          "mitigations": []
         }
       ],
       "tags": [
@@ -570,15 +555,10 @@
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:ynpd6nbee7",
-              "state": "proposed"
+              "mitigation": "ctl:itbtxjutk6",
+              "state": "implemented"
             }
           ]
-        },
-        {
-          "threat": "wk:wjko76emp2",
-          "state": "exposed",
-          "mitigations": []
         }
       ],
       "tags": [
@@ -793,15 +773,10 @@
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:ynpd6nbee7",
-              "state": "proposed"
+              "mitigation": "ctl:itbtxjutk6",
+              "state": "implemented"
             }
           ]
-        },
-        {
-          "threat": "wk:ijqsejuorv",
-          "state": "exposed",
-          "mitigations": []
         }
       ],
       "tags": [
@@ -843,15 +818,10 @@
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:ynpd6nbee7",
-              "state": "proposed"
+              "mitigation": "ctl:itbtxjutk6",
+              "state": "implemented"
             }
           ]
-        },
-        {
-          "threat": "wk:3bsvzu34k6",
-          "state": "exposed",
-          "mitigations": []
         }
       ],
       "tags": [
@@ -893,15 +863,10 @@
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:ynpd6nbee7",
-              "state": "proposed"
+              "mitigation": "ctl:itbtxjutk6",
+              "state": "implemented"
             }
           ]
-        },
-        {
-          "threat": "wk:h4zoipaphe",
-          "state": "exposed",
-          "mitigations": []
         }
       ],
       "tags": [
@@ -1425,6 +1390,64 @@
       }
     },
     {
+      "id": "store:mzxhhwb6gk",
+      "name": "SQLite: favorites",
+      "type": "datastore",
+      "parent": {
+        "trustZone": "tz-unplaced"
+      },
+      "assets": {
+        "processed": [],
+        "stored": []
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "store:mzxhhwb6gk-code",
+          "file": "store/article.go",
+          "line": 21
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "technology:sqlite"
+      ],
+      "attributes": {
+        "technology": "sqlite",
+        "encryption_at_rest": "unknown",
+        "data_classes": ""
+      }
+    },
+    {
+      "id": "store:pmmghu5vhb",
+      "name": "SQLite: article_tags",
+      "type": "datastore",
+      "parent": {
+        "trustZone": "tz-unplaced"
+      },
+      "assets": {
+        "processed": [],
+        "stored": []
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "store:pmmghu5vhb-code",
+          "file": "store/article.go",
+          "line": 21
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "technology:sqlite"
+      ],
+      "attributes": {
+        "technology": "sqlite",
+        "encryption_at_rest": "unknown",
+        "data_classes": ""
+      }
+    },
+    {
       "id": "store:slwfxwdsxt",
       "name": "SQLite: User",
       "type": "datastore",
@@ -1486,35 +1509,6 @@
         "encryption_at_rest": "unknown",
         "data_classes": ""
       }
-    },
-    {
-      "id": "store:zud464dxbb",
-      "name": "SQLite (table unresolved)",
-      "type": "datastore",
-      "parent": {
-        "trustZone": "tz-unplaced"
-      },
-      "assets": {
-        "processed": [],
-        "stored": []
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "store:zud464dxbb-code",
-          "file": "store/article.go",
-          "line": 124
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "technology:sqlite"
-      ],
-      "attributes": {
-        "technology": "sqlite",
-        "encryption_at_rest": "unknown",
-        "data_classes": ""
-      }
     }
   ],
   "dataflows": [
@@ -1554,6 +1548,25 @@
         "encryption": "none",
         "controls": "",
         "evidence": "store/article.go:252"
+      }
+    },
+    {
+      "id": "flow:35gajo2ccz",
+      "name": "association",
+      "source": "store:pmmghu5vhb",
+      "destination": "proc:75oobfqj4e",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "store/article.go:21"
       }
     },
     {
@@ -1636,7 +1649,7 @@
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "store/article.go:169"
+        "evidence": "store/article.go:21"
       }
     },
     {
@@ -1844,14 +1857,14 @@
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:ynpd6nbee7",
-              "state": "proposed"
+              "mitigation": "ctl:itbtxjutk6",
+              "state": "implemented"
             }
           ]
         }
       ],
       "attributes": {
-        "authentication": "unknown",
+        "authentication": "token",
         "encryption": "unknown",
         "controls": "middleware.CORSWithConfig, middleware.JWTWithConfig",
         "evidence": "handler/routes.go:42"
@@ -1927,14 +1940,14 @@
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:ynpd6nbee7",
-              "state": "proposed"
+              "mitigation": "ctl:itbtxjutk6",
+              "state": "implemented"
             }
           ]
         }
       ],
       "attributes": {
-        "authentication": "unknown",
+        "authentication": "token",
         "encryption": "unknown",
         "controls": "middleware.CORSWithConfig, middleware.JWTWithConfig",
         "evidence": "handler/routes.go:37"
@@ -2045,14 +2058,14 @@
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:ynpd6nbee7",
-              "state": "proposed"
+              "mitigation": "ctl:itbtxjutk6",
+              "state": "implemented"
             }
           ]
         }
       ],
       "attributes": {
-        "authentication": "unknown",
+        "authentication": "token",
         "encryption": "unknown",
         "controls": "middleware.CORSWithConfig, middleware.JWTWithConfig",
         "evidence": "handler/routes.go:38"
@@ -2254,6 +2267,25 @@
       }
     },
     {
+      "id": "flow:jvmttf4wzy",
+      "name": "association",
+      "source": "proc:75oobfqj4e",
+      "destination": "store:pmmghu5vhb",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "store/article.go:64"
+      }
+    },
+    {
       "id": "flow:k7k2fol536",
       "name": "Association",
       "source": "store:g3bojxzjvx",
@@ -2269,7 +2301,7 @@
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "store/user.go:60"
+        "evidence": "store/user.go:42"
       }
     },
     {
@@ -2496,14 +2528,14 @@
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:ynpd6nbee7",
-              "state": "proposed"
+              "mitigation": "ctl:itbtxjutk6",
+              "state": "implemented"
             }
           ]
         }
       ],
       "attributes": {
-        "authentication": "unknown",
+        "authentication": "token",
         "encryption": "unknown",
         "controls": "middleware.CORSWithConfig, middleware.JWTWithConfig",
         "evidence": "handler/routes.go:40"
@@ -2511,7 +2543,7 @@
     },
     {
       "id": "flow:n447tidbqa",
-      "name": "Find",
+      "name": "Count",
       "source": "store:cjwetcz3jn",
       "destination": "proc:75oobfqj4e",
       "bidirectional": false,
@@ -2525,26 +2557,7 @@
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "store/article.go:58"
-      }
-    },
-    {
-      "id": "flow:ou3hlzpx7l",
-      "name": "Count",
-      "source": "store:zud464dxbb",
-      "destination": "proc:75oobfqj4e",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:sql",
-        "origin:observed"
-      ],
-      "threats": [],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "store/article.go:124"
+        "evidence": "store/article.go:21"
       }
     },
     {
@@ -2711,14 +2724,14 @@
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:ynpd6nbee7",
-              "state": "proposed"
+              "mitigation": "ctl:itbtxjutk6",
+              "state": "implemented"
             }
           ]
         }
       ],
       "attributes": {
-        "authentication": "unknown",
+        "authentication": "token",
         "encryption": "unknown",
         "controls": "middleware.CORSWithConfig, middleware.JWTWithConfig",
         "evidence": "handler/routes.go:39"
@@ -2751,14 +2764,14 @@
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:ynpd6nbee7",
-              "state": "proposed"
+              "mitigation": "ctl:itbtxjutk6",
+              "state": "implemented"
             }
           ]
         }
       ],
       "attributes": {
-        "authentication": "unknown",
+        "authentication": "token",
         "encryption": "unknown",
         "controls": "middleware.CORSWithConfig, middleware.JWTWithConfig",
         "evidence": "handler/routes.go:35"
@@ -2827,6 +2840,25 @@
       }
     },
     {
+      "id": "flow:sgyeocnbgk",
+      "name": "association",
+      "source": "proc:75oobfqj4e",
+      "destination": "store:mzxhhwb6gk",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "store/article.go:297"
+      }
+    },
+    {
       "id": "flow:tosdspfsae",
       "name": "POST /api/articles/{slug}/favorite",
       "source": "ext:sga4qktkap",
@@ -2853,14 +2885,14 @@
           "state": "exposed",
           "mitigations": [
             {
-              "mitigation": "ctl:ynpd6nbee7",
-              "state": "proposed"
+              "mitigation": "ctl:itbtxjutk6",
+              "state": "implemented"
             }
           ]
         }
       ],
       "attributes": {
-        "authentication": "unknown",
+        "authentication": "token",
         "encryption": "unknown",
         "controls": "middleware.CORSWithConfig, middleware.JWTWithConfig",
         "evidence": "handler/routes.go:41"
@@ -2942,6 +2974,25 @@
         "encryption": "none",
         "controls": "",
         "evidence": "store/article.go:293"
+      }
+    },
+    {
+      "id": "flow:x6h7jcm4ud",
+      "name": "association",
+      "source": "store:mzxhhwb6gk",
+      "destination": "proc:75oobfqj4e",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "store/article.go:21"
       }
     },
     {
@@ -3033,56 +3084,6 @@
       ],
       "attributes": {
         "evidence": "main.go:32",
-        "likelihoodRated": false
-      }
-    },
-    {
-      "id": "wk:2un4enkt6o",
-      "name": "authentication on POST /api/articles/{slug}/comments depends on a conditionally registered control (middleware.JWTWithConfig)",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "handler/routes.go:39",
-        "likelihoodRated": false
-      }
-    },
-    {
-      "id": "wk:3bsvzu34k6",
-      "name": "authentication on POST /api/articles/{slug}/favorite depends on a conditionally registered control (middleware.JWTWithConfig)",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "handler/routes.go:41",
         "likelihoodRated": false
       }
     },
@@ -3212,56 +3213,6 @@
       }
     },
     {
-      "id": "wk:h4zoipaphe",
-      "name": "authentication on DELETE /api/articles/{slug}/favorite depends on a conditionally registered control (middleware.JWTWithConfig)",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "handler/routes.go:42",
-        "likelihoodRated": false
-      }
-    },
-    {
-      "id": "wk:ijqsejuorv",
-      "name": "authentication on DELETE /api/articles/{slug} depends on a conditionally registered control (middleware.JWTWithConfig)",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "handler/routes.go:38",
-        "likelihoodRated": false
-      }
-    },
-    {
       "id": "wk:lqz3cusngl",
       "name": "authentication on GET /api/articles/{slug} depends on a conditionally registered control (middleware.JWTWithConfig)",
       "description": "Entry point without a detected authentication control (review)",
@@ -3283,81 +3234,6 @@
       ],
       "attributes": {
         "evidence": "handler/routes.go:44",
-        "likelihoodRated": false
-      }
-    },
-    {
-      "id": "wk:m44maz6xfj",
-      "name": "authentication on PUT /api/articles/{slug} depends on a conditionally registered control (middleware.JWTWithConfig)",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "handler/routes.go:37",
-        "likelihoodRated": false
-      }
-    },
-    {
-      "id": "wk:rojefxtdjv",
-      "name": "authentication on POST /api/articles depends on a conditionally registered control (middleware.JWTWithConfig)",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "handler/routes.go:35",
-        "likelihoodRated": false
-      }
-    },
-    {
-      "id": "wk:wjko76emp2",
-      "name": "authentication on DELETE /api/articles/{slug}/comments/{id} depends on a conditionally registered control (middleware.JWTWithConfig)",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "handler/routes.go:40",
         "likelihoodRated": false
       }
     },
@@ -4918,6 +4794,16 @@
       "attributes": {
         "kind": "authn",
         "evidence": "handler/routes.go:15"
+      }
+    },
+    {
+      "id": "ctl:itbtxjutk6",
+      "name": "middleware.JWTWithConfig",
+      "description": "authn control, scope router",
+      "riskReduction": 60,
+      "attributes": {
+        "kind": "authn",
+        "evidence": "handler/routes.go:24"
       }
     },
     {

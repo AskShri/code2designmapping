@@ -1,6 +1,6 @@
 # code2design report: compose-nginx-flask-mongo
 
-Commit `30f4b7f6a6c3`, code2design 0.6.0, IR 0.3.
+Commit `2fee7d3e736c`, code2design 0.6.0, IR 0.3.
 
 ## Threat model status
 
@@ -74,8 +74,8 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Package | Declared version | Ecosystem | Manifest | Role in the model |
 |---|---|---|---|---|
-| flask | - | pypi | flask/requirements.txt | - |
-| pymongo | - | pypi | flask/requirements.txt | data store client (mongodb) |
+| Flask==3.1.3 | - | pypi | flask/requirements.txt | - |
+| pymongo==4.20.1 | - | pypi | flask/requirements.txt | - |
 
 ### Entry points
 

@@ -4,9 +4,19 @@ sequenceDiagram
   actor ext_sga4qktkap as HTTP client
   participant ctl_ansmx5t2f2 as jwt.AuthenticateRefreshJWT
   participant proc_wwi332ok5k as POST /auth/refresh handler
+  participant proc_z4vm72o5me as authStore
+  participant store_6usb6zpafq as Postgres - Account
+  participant store_2sxqfiik2d as Postgres - Token
   ext_sga4qktkap->>ctl_ansmx5t2f2: POST /auth/refresh (authn)
   opt authn fails
     ctl_ansmx5t2f2-->>ext_sga4qktkap: rejected
   end
   ctl_ansmx5t2f2->>proc_wwi332ok5k: dispatch
+  proc_wwi332ok5k->>proc_z4vm72o5me: call
+  proc_z4vm72o5me->>store_6usb6zpafq: read
+  store_6usb6zpafq-->>proc_z4vm72o5me: sql - Postgres - Account record (credential,pii)
+  proc_z4vm72o5me->>store_6usb6zpafq: sql - Postgres - Account record (credential,pii)
+  proc_z4vm72o5me->>store_2sxqfiik2d: read
+  store_2sxqfiik2d-->>proc_z4vm72o5me: sql - Postgres - Token record (credential,pii)
+  proc_z4vm72o5me->>store_2sxqfiik2d: sql - Postgres - Token record (credential,pii)
   proc_wwi332ok5k-->>ext_sga4qktkap: response

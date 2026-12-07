@@ -5,6 +5,7 @@ sequenceDiagram
   participant ctl_6shbmdddyn as helmet
   participant ctl_oisldm2ugi as cors
   participant proc_7xnhlbuudz as GET /api/articles handler
+  participant proc_4ug5u53ghe as user-middleware
   participant store_yhtoa6pgwu as Postgres - articles
   participant store_tvae56uepz as Postgres - users
   participant store_4knq4gwwpj as Postgres - favorites
@@ -23,4 +24,6 @@ sequenceDiagram
   store_djzdz5kkua-->>proc_7xnhlbuudz: sql
   proc_7xnhlbuudz->>store_th364fo75v: read
   store_th364fo75v-->>proc_7xnhlbuudz: sql
+  proc_4ug5u53ghe->>store_tvae56uepz: read
+  store_tvae56uepz-->>proc_4ug5u53ghe: sql
   proc_7xnhlbuudz-->>ext_sga4qktkap: response

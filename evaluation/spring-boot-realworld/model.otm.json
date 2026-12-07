@@ -11,7 +11,7 @@
       "id": "code",
       "type": "code",
       "repository": {
-        "url": "https://github.com/gothinkster/spring-boot-realworld-example-app.git"
+        "url": "https://github.com/gothinkster/spring-boot-realworld-example-app"
       }
     }
   ],
@@ -150,7 +150,7 @@
     },
     {
       "id": "proc:3ix7gcn2ug",
-      "name": "ANY /users/login handler",
+      "name": "POST /users/login handler",
       "type": "process",
       "parent": {
         "component": "proc:e5efcdrk42"
@@ -165,16 +165,6 @@
       ],
       "threats": [
         {
-          "threat": "stride:proc:3ix7gcn2ug:S",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:qrdqh6uv5g",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
           "threat": "stride:proc:3ix7gcn2ug:T",
           "state": "exposed",
           "mitigations": [
@@ -183,6 +173,11 @@
               "state": "implemented"
             }
           ]
+        },
+        {
+          "threat": "wk:m3xfrlblxe",
+          "state": "exposed",
+          "mitigations": []
         }
       ],
       "tags": [
@@ -835,7 +830,7 @@
     },
     {
       "id": "proc:nuz7g47gee",
-      "name": "ANY /users handler",
+      "name": "POST /users handler",
       "type": "process",
       "parent": {
         "component": "proc:e5efcdrk42"
@@ -850,16 +845,6 @@
       ],
       "threats": [
         {
-          "threat": "stride:proc:nuz7g47gee:S",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:qrdqh6uv5g",
-              "state": "implemented"
-            }
-          ]
-        },
-        {
           "threat": "stride:proc:nuz7g47gee:T",
           "state": "exposed",
           "mitigations": [
@@ -868,6 +853,11 @@
               "state": "implemented"
             }
           ]
+        },
+        {
+          "threat": "wk:vh35p7mmbe",
+          "state": "exposed",
+          "mitigations": []
         }
       ],
       "tags": [
@@ -1098,7 +1088,7 @@
           "representation": "code",
           "id": "store:2puquqk3wg-code",
           "file": "src/main/java/io/spring/application/ArticleQueryService.java",
-          "line": 103
+          "line": 31
         }
       ],
       "threats": [],
@@ -1126,8 +1116,8 @@
         {
           "representation": "code",
           "id": "store:cjwetcz3jn-code",
-          "file": "src/main/java/io/spring/application/TagsQueryService.java",
-          "line": 14
+          "file": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "line": 31
         }
       ],
       "threats": [],
@@ -1185,7 +1175,7 @@
           "representation": "code",
           "id": "store:gf4s7lyshx-code",
           "file": "src/main/java/io/spring/application/ArticleQueryService.java",
-          "line": 176
+          "line": 61
         }
       ],
       "threats": [],
@@ -1213,8 +1203,8 @@
         {
           "representation": "code",
           "id": "store:pmmghu5vhb-code",
-          "file": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
-          "line": 38
+          "file": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "line": 31
         }
       ],
       "threats": [],
@@ -1242,8 +1232,8 @@
         {
           "representation": "code",
           "id": "store:slwfxwdsxt-code",
-          "file": "src/main/java/io/spring/application/ProfileQueryService.java",
-          "line": 19
+          "file": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "line": 31
         }
       ],
       "threats": [],
@@ -1271,37 +1261,8 @@
         {
           "representation": "code",
           "id": "store:soasszmlvf-code",
-          "file": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java",
-          "line": 21
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "technology:sqlite"
-      ],
-      "attributes": {
-        "technology": "sqlite",
-        "encryption_at_rest": "unknown",
-        "data_classes": ""
-      }
-    },
-    {
-      "id": "store:zud464dxbb",
-      "name": "SQLite (table unresolved)",
-      "type": "datastore",
-      "parent": {
-        "trustZone": "tz-unplaced"
-      },
-      "assets": {
-        "processed": [],
-        "stored": []
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "store:zud464dxbb-code",
-          "file": "src/main/java/io/spring/application/ArticleQueryService.java",
-          "line": 31
+          "file": "src/main/java/io/spring/application/CommentQueryService.java",
+          "line": 24
         }
       ],
       "threats": [],
@@ -1433,25 +1394,6 @@
       }
     },
     {
-      "id": "flow:3nz52gocgy",
-      "name": "findById",
-      "source": "store:zud464dxbb",
-      "destination": "proc:xlxwmcrbmp",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:sql",
-        "origin:observed"
-      ],
-      "threats": [],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java:22"
-      }
-    },
-    {
       "id": "flow:3v5ypudpjb",
       "name": "findByEmail",
       "source": "store:slwfxwdsxt",
@@ -1540,7 +1482,7 @@
     },
     {
       "id": "flow:5disbwwt27",
-      "name": "ANY /users",
+      "name": "POST /users",
       "source": "ext:sga4qktkap",
       "destination": "proc:nuz7g47gee",
       "bidirectional": true,
@@ -1550,16 +1492,6 @@
         "origin:observed"
       ],
       "threats": [
-        {
-          "threat": "stride:flow:5disbwwt27:S",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:qrdqh6uv5g",
-              "state": "implemented"
-            }
-          ]
-        },
         {
           "threat": "stride:flow:5disbwwt27:T",
           "state": "exposed",
@@ -1572,10 +1504,29 @@
         }
       ],
       "attributes": {
-        "authentication": "credentials",
+        "authentication": "none",
         "encryption": "unknown",
-        "controls": "Spring Security authenticated(/**), Valid",
+        "controls": "Valid",
         "evidence": "src/main/java/io/spring/api/UsersApi.java:39"
+      }
+    },
+    {
+      "id": "flow:5obs4nghyf",
+      "name": "findByArticleId",
+      "source": "store:slwfxwdsxt",
+      "destination": "proc:5twkdeeqkx",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/main/java/io/spring/application/CommentQueryService.java:24"
       }
     },
     {
@@ -1595,25 +1546,6 @@
         "encryption": "none",
         "controls": "",
         "evidence": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java:34"
-      }
-    },
-    {
-      "id": "flow:64o2672jwn",
-      "name": "findArticles",
-      "source": "store:zud464dxbb",
-      "destination": "proc:xcnd5sa7wm",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:sql",
-        "origin:observed"
-      ],
-      "threats": [],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "src/main/java/io/spring/application/ArticleQueryService.java:31"
       }
     },
     {
@@ -1830,8 +1762,27 @@
       }
     },
     {
+      "id": "flow:cqjmk5e7hs",
+      "name": "findById",
+      "source": "store:2puquqk3wg",
+      "destination": "proc:xlxwmcrbmp",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java:22"
+      }
+    },
+    {
       "id": "flow:d4cao4hnff",
-      "name": "findTag",
+      "name": "findById",
       "source": "store:cjwetcz3jn",
       "destination": "proc:xlxwmcrbmp",
       "bidirectional": false,
@@ -1845,7 +1796,7 @@
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java:32"
+        "evidence": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java:22"
       }
     },
     {
@@ -2318,7 +2269,26 @@
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "src/main/java/io/spring/application/ArticleQueryService.java:103"
+        "evidence": "src/main/java/io/spring/application/ArticleQueryService.java:31"
+      }
+    },
+    {
+      "id": "flow:lhi4pnyrkk",
+      "name": "countArticle",
+      "source": "store:pmmghu5vhb",
+      "destination": "proc:xcnd5sa7wm",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/main/java/io/spring/application/ArticleQueryService.java:31"
       }
     },
     {
@@ -2398,8 +2368,27 @@
       }
     },
     {
+      "id": "flow:qf66gcmwtl",
+      "name": "findByArticleId",
+      "source": "store:soasszmlvf",
+      "destination": "proc:5twkdeeqkx",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/main/java/io/spring/application/CommentQueryService.java:24"
+      }
+    },
+    {
       "id": "flow:qfx6ab4ham",
-      "name": "ANY /users/login",
+      "name": "POST /users/login",
       "source": "ext:sga4qktkap",
       "destination": "proc:3ix7gcn2ug",
       "bidirectional": true,
@@ -2409,16 +2398,6 @@
         "origin:observed"
       ],
       "threats": [
-        {
-          "threat": "stride:flow:qfx6ab4ham:S",
-          "state": "exposed",
-          "mitigations": [
-            {
-              "mitigation": "ctl:qrdqh6uv5g",
-              "state": "implemented"
-            }
-          ]
-        },
         {
           "threat": "stride:flow:qfx6ab4ham:T",
           "state": "exposed",
@@ -2431,9 +2410,9 @@
         }
       ],
       "attributes": {
-        "authentication": "credentials",
+        "authentication": "none",
         "encryption": "unknown",
-        "controls": "Spring Security authenticated(/**), Valid",
+        "controls": "Valid",
         "evidence": "src/main/java/io/spring/api/UsersApi.java:47"
       }
     },
@@ -2487,6 +2466,25 @@
       }
     },
     {
+      "id": "flow:rqssvadtim",
+      "name": "countArticle",
+      "source": "store:cjwetcz3jn",
+      "destination": "proc:xcnd5sa7wm",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/main/java/io/spring/application/ArticleQueryService.java:31"
+      }
+    },
+    {
       "id": "flow:rsvuxs2clg",
       "name": "GET /tags",
       "source": "ext:sga4qktkap",
@@ -2503,6 +2501,25 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "src/main/java/io/spring/api/TagsApi.java:17"
+      }
+    },
+    {
+      "id": "flow:spok3yjqxj",
+      "name": "countArticle",
+      "source": "store:slwfxwdsxt",
+      "destination": "proc:xcnd5sa7wm",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/main/java/io/spring/application/ArticleQueryService.java:31"
       }
     },
     {
@@ -2619,6 +2636,25 @@
         "encryption": "none",
         "controls": "",
         "evidence": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java:48"
+      }
+    },
+    {
+      "id": "flow:ujvchxejyx",
+      "name": "findById",
+      "source": "store:pmmghu5vhb",
+      "destination": "proc:xlxwmcrbmp",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java:22"
       }
     },
     {
@@ -2781,7 +2817,7 @@
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
-        "evidence": "src/main/java/io/spring/application/ArticleQueryService.java:176"
+        "evidence": "src/main/java/io/spring/application/ArticleQueryService.java:61"
       }
     },
     {
@@ -2858,25 +2894,6 @@
         "encryption": "none",
         "controls": "",
         "evidence": "src/main/java/io/spring/application/CommentQueryService.java:23"
-      }
-    },
-    {
-      "id": "flow:yxcy77tvw2",
-      "name": "findByArticleId",
-      "source": "store:zud464dxbb",
-      "destination": "proc:5twkdeeqkx",
-      "bidirectional": false,
-      "assets": [],
-      "tags": [
-        "protocol:sql",
-        "origin:observed"
-      ],
-      "threats": [],
-      "attributes": {
-        "authentication": "unknown",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "src/main/java/io/spring/application/CommentQueryService.java:24"
       }
     },
     {
@@ -3075,6 +3092,31 @@
       }
     },
     {
+      "id": "wk:m3xfrlblxe",
+      "name": "no authentication control detected on POST /users/login",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "src/main/java/io/spring/api/UsersApi.java:47",
+        "likelihoodRated": false
+      }
+    },
+    {
       "id": "wk:pqlk6dapnj",
       "name": "no authentication control detected on GET /articles/{slug}/comments",
       "description": "Entry point without a detected authentication control (review)",
@@ -3176,6 +3218,31 @@
       }
     },
     {
+      "id": "wk:vh35p7mmbe",
+      "name": "no authentication control detected on POST /users",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "src/main/java/io/spring/api/UsersApi.java:39",
+        "likelihoodRated": false
+      }
+    },
+    {
       "id": "stride:proc:2chvupdrjz:S",
       "name": "Spoofing of DELETE /articles/{slug}/favorite handler",
       "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
@@ -3218,29 +3285,8 @@
       }
     },
     {
-      "id": "stride:proc:3ix7gcn2ug:S",
-      "name": "Spoofing of ANY /users/login handler",
-      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
-      "categories": [
-        "Spoofing"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
       "id": "stride:proc:3ix7gcn2ug:T",
-      "name": "Tampering of ANY /users/login handler",
+      "name": "Tampering of POST /users/login handler",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"
@@ -3491,29 +3537,8 @@
       }
     },
     {
-      "id": "stride:proc:nuz7g47gee:S",
-      "name": "Spoofing of ANY /users handler",
-      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
-      "categories": [
-        "Spoofing"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
       "id": "stride:proc:nuz7g47gee:T",
-      "name": "Tampering of ANY /users handler",
+      "name": "Tampering of POST /users handler",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"
@@ -3659,29 +3684,8 @@
       }
     },
     {
-      "id": "stride:flow:5disbwwt27:S",
-      "name": "Spoofing of ANY /users",
-      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
-      "categories": [
-        "Spoofing"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
       "id": "stride:flow:5disbwwt27:T",
-      "name": "Tampering of ANY /users",
+      "name": "Tampering of POST /users",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"
@@ -3890,29 +3894,8 @@
       }
     },
     {
-      "id": "stride:flow:qfx6ab4ham:S",
-      "name": "Spoofing of ANY /users/login",
-      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
-      "categories": [
-        "Spoofing"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 50,
-        "impactComment": "not rated: default impact"
-      },
-      "tags": [
-        "stride-per-element"
-      ],
-      "attributes": {
-        "likelihoodRated": false,
-        "impactRated": false
-      }
-    },
-    {
       "id": "stride:flow:qfx6ab4ham:T",
-      "name": "Tampering of ANY /users/login",
+      "name": "Tampering of POST /users/login",
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"

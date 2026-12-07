@@ -2,7 +2,7 @@
   "version": "0.3",
   "provenance": {
     "tool_version": "0.6.0",
-    "commit": "30f4b7f6a6c3b0c0ecf4d4efb0de203c48d11562",
+    "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
     "generated_from": "compose-flask-redis",
     "detectors": [
       "config@0.5",
@@ -18,10 +18,10 @@
       "out_of_scope_elements": []
     },
     "input_hashes": {
-      "Dockerfile": "sha256:8bc3758edd1fba6faf3c7ecd0dad7d231a5040514426c4c06d8c40079148428a",
+      "Dockerfile": "sha256:a38302c071a6afc9a35828088e01771737141d24202fcc797c0fff573be86b89",
       "app.py": "sha256:9c4073df84bb12a1f48bbf76a9f00e21d1ecfb6a3f2e03a2a5e3b18aadd6f4be",
-      "compose.yaml": "sha256:e74ce3a1493a0be8f7483acabe0c6902b045db48d2d174b267f2bad0083aa288",
-      "requirements.txt": "sha256:824df5f93c5972458475b034860dea893fab1df99efb15fc44a59a664161001e"
+      "compose.yaml": "sha256:e75a87d9907d43af1f8ad0b6d2d27192434da4d5f65ace1104c3f168249fb904",
+      "requirements.txt": "sha256:cd19394463eb6fa64edabc97ccda5d9d0bd823e0090ac2301ffbbc8633803507"
     },
     "path_prefix": "flask-redis/",
     "repository_url": "https://github.com/docker/awesome-compose"
@@ -144,6 +144,13 @@
           "end_line": 10,
           "detector": "py@0.5",
           "content_hash": "sha256:9a3a8c5b3b13b93bf1a4c70298ab6a1563b744ba78c8ba067033a20c00871803"
+        },
+        {
+          "path": "compose.yaml",
+          "start_line": 2,
+          "end_line": 2,
+          "detector": "config@0.5",
+          "content_hash": "sha256:ba77f9b04bf764c857b79c473e63e0b6dba0e02012941a43ee3e5114f3cc99a1"
         }
       ]
     }
@@ -171,6 +178,29 @@
           "end_line": 8,
           "detector": "py@0.5",
           "content_hash": "sha256:f9fe549604af4306b1f5fe2d75acfa0bc9a1f372c2011c7e3e71bed9516d1a94"
+        }
+      ]
+    },
+    {
+      "id": "bnd:raia233rwx",
+      "identity": [
+        "boundary",
+        "container",
+        "redis"
+      ],
+      "origin": "observed",
+      "name": "container: redis",
+      "kind": "container",
+      "contains": [
+        "store:uvgsvq5qlm"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 2,
+          "end_line": 2,
+          "detector": "config@0.5",
+          "content_hash": "sha256:ba77f9b04bf764c857b79c473e63e0b6dba0e02012941a43ee3e5114f3cc99a1"
         }
       ]
     },
@@ -218,6 +248,7 @@
       "encryption": "unknown",
       "purpose": "incr",
       "crosses_boundary": [
+        "bnd:raia233rwx",
         "bnd:u5rsisolmh"
       ],
       "controls": [],
@@ -279,6 +310,7 @@
       "encryption": "unknown",
       "purpose": "get",
       "crosses_boundary": [
+        "bnd:raia233rwx",
         "bnd:u5rsisolmh"
       ],
       "controls": [],

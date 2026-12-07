@@ -5,10 +5,14 @@ sequenceDiagram
   participant ctl_6shbmdddyn as helmet
   participant ctl_oisldm2ugi as cors
   participant proc_75mlolruyp as GET /api/tags handler
+  participant proc_4ug5u53ghe as user-middleware
   participant store_th364fo75v as Postgres - tags
+  participant store_tvae56uepz as Postgres - users
   ext_sga4qktkap->>ctl_6shbmdddyn: GET /api/tags (security_headers)
   ctl_6shbmdddyn->>ctl_oisldm2ugi: GET /api/tags (cors)
   ctl_oisldm2ugi->>proc_75mlolruyp: dispatch
   proc_75mlolruyp->>store_th364fo75v: read
   store_th364fo75v-->>proc_75mlolruyp: sql
+  proc_4ug5u53ghe->>store_tvae56uepz: read
+  store_tvae56uepz-->>proc_4ug5u53ghe: sql
   proc_75mlolruyp-->>ext_sga4qktkap: response

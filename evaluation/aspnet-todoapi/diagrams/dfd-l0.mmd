@@ -6,10 +6,12 @@ flowchart LR
   end
   ext_miziwfdicw["Unresolved HTTP target"]
   ext_sga4qktkap["HTTP client"]
+  ext_xr7vnejrp4["todoapi"]
   store_cklz4vfkdy[("SQLite: Todo")]
   store_vrbpidbu7n[("SQLite: AspNetUsers")]
   ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_x2wt4ta5i7
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  proc_x2wt4ta5i7 -->|"⟨plaintext auth:?⟩ http"| ext_xr7vnejrp4
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_cklz4vfkdy
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| store_vrbpidbu7n
   store_cklz4vfkdy -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
