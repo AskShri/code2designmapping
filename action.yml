@@ -54,12 +54,13 @@ runs:
         C2D_PR_BASE: ${{ github.event.pull_request.base.sha }}
         C2D_BEFORE: ${{ github.event.before }}
         C2D_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
-        C2D_TITLE: ${{ github.event.pull_request.number && format('Design delta for #{0}', github.event.pull_request.number) || format('Design delta for {0}', github.sha) }}
+        C2D_PR: ${{ github.event.pull_request.number }}
       run: |
         set -euo pipefail
         out="$RUNNER_TEMP/code2design"
         rm -rf "$out"; mkdir -p "$out"
         name="${C2D_NAME:-${GITHUB_REPOSITORY##*/}}"
+        if [ -n "$C2D_PR" ]; then title="Design delta for #$C2D_PR"; else title="Design delta for ${GITHUB_SHA:0:12}"; fi
         base="${C2D_BASE:-${C2D_PR_BASE:-$C2D_BEFORE}}"
         if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
           git fetch --quiet --depth=1 origin "$base" 2>/dev/null || true
@@ -77,7 +78,7 @@ runs:
         fi
         git worktree remove --force "$out/base-src"
         status=0
-        code2design diff "$out/base/model.ir.json" "$out/head/model.ir.json" --title "$C2D_TITLE" --fail-on-revisit > "$out/delta.md" || status=$?
+        code2design diff "$out/base/model.ir.json" "$out/head/model.ir.json" --title "$title" --fail-on-revisit > "$out/delta.md" || status=$?
         if [ "$status" -ne 0 ] && [ "$status" -ne 3 ]; then
           cat "$out/delta.md"; exit "$status"
         fi
