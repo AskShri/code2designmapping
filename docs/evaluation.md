@@ -1,6 +1,6 @@
 # Evaluation on 32 sample applications
 
-**Date:** 2026-12-07
+**Date:** 2026-12-10
 **Tool:** code2design 0.8.0 (IR 0.3)
 **Reproduce:** `python3 scripts/evaluate.py evaluation/samples.json && python3 scripts/write_evaluation_doc.py`
 (the sample repositories are public GitHub repositories, shallow-cloned at the paths in `evaluation/samples.json`; each sample's `report.md` records the commit analyzed).
@@ -24,42 +24,42 @@ The samples cover Express (JavaScript and TypeScript, Prisma, mongoose), NestJS 
 
 ## Results
 
-Totals: 32 samples, 554 entry points, 1378 flows, 89 external entities, 100 data stores, 302 weaknesses, 659 diagrams rendered with 0 failures, 0 lint errors, 0 expectation misses. Deterministic: 32/32. Schema-valid: 32/32. OTM-valid: 32/32. SARIF-valid: 32/32.
+Totals: 32 samples, 569 entry points, 1393 flows, 89 external entities, 100 data stores, 315 weaknesses, 674 diagrams rendered with 0 failures, 0 lint errors, 0 expectation misses. Deterministic: 32/32. Schema-valid: 32/32. OTM-valid: 32/32. SARIF-valid: 32/32.
 
 | Sample | Processes | Entities | Stores | Boundaries | Flows | Entry points | Controls | Weaknesses | Assets | Agents | Gaps | Deterministic | Schema | OTM | SARIF | Lint errors | Diagrams | Expectations | Time (s) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [orders-service-example](../evaluation/orders-service-example/report.md) | 9 | 2 | 2 | 4 | 10 | 2 | 3 | 0 | 3 | 5 | 5 | yes | ok | ok | ok | 0 | 7 ok / 0 fail | 6/6 | 0.13 |
-| [node-express-boilerplate](../evaluation/node-express-boilerplate/report.md) | 32 | 2 | 2 | 4 | 43 | 15 | 11 | 9 | 2 | 5 | 8 | yes | ok | ok | ok | 0 | 21 ok / 0 fail | 6/6 | 0.32 |
-| [node-express-realworld](../evaluation/node-express-realworld/report.md) | 31 | 1 | 4 | 1 | 48 | 20 | 4 | 9 | 3 | 3 | 6 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 3/3 | 0.3 |
-| [node-express-mongodb](../evaluation/node-express-mongodb/report.md) | 14 | 1 | 1 | 1 | 14 | 8 | 1 | 8 | 0 | 2 | 3 | yes | ok | ok | ok | 0 | 13 ok / 0 fail | 2/2 | 0.13 |
-| [hackathon-starter](../evaluation/hackathon-starter/report.md) | 118 | 29 | 3 | 1 | 223 | 102 | 12 | 70 | 24 | 4 | 47 | yes | ok | ok | ok | 0 | 47 ok / 0 fail | 10/10 | 2.15 |
-| [stripe-checkout-sample](../evaluation/stripe-checkout-sample/report.md) | 32 | 2 | 0 | 1 | 34 | 23 | 4 | 22 | 2 | 4 | 7 | yes | ok | ok | ok | 0 | 31 ok / 0 fail | 2/2 | 0.24 |
-| [microservices-demo](../evaluation/microservices-demo/report.md) | 62 | 9 | 3 | 15 | 71 | 33 | 0 | 19 | 1 | 17 | 13 | yes | ok | ok | ok | 0 | 47 ok / 0 fail | 2/2 | 1.59 |
-| [compose-react-express-mongodb](../evaluation/compose-react-express-mongodb/report.md) | 5 | 1 | 1 | 6 | 3 | 2 | 1 | 1 | 0 | 5 | 2 | yes | ok | ok | ok | 0 | 6 ok / 0 fail | 2/2 | 0.14 |
+| [orders-service-example](../evaluation/orders-service-example/report.md) | 9 | 2 | 2 | 4 | 10 | 2 | 3 | 0 | 3 | 5 | 5 | yes | ok | ok | ok | 0 | 7 ok / 0 fail | 6/6 | 0.15 |
+| [node-express-boilerplate](../evaluation/node-express-boilerplate/report.md) | 32 | 2 | 2 | 4 | 43 | 15 | 11 | 9 | 2 | 5 | 8 | yes | ok | ok | ok | 0 | 21 ok / 0 fail | 6/6 | 0.42 |
+| [node-express-realworld](../evaluation/node-express-realworld/report.md) | 31 | 1 | 4 | 1 | 48 | 20 | 4 | 9 | 3 | 3 | 10 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 3/3 | 0.69 |
+| [node-express-mongodb](../evaluation/node-express-mongodb/report.md) | 14 | 1 | 1 | 1 | 14 | 8 | 1 | 8 | 0 | 2 | 3 | yes | ok | ok | ok | 0 | 13 ok / 0 fail | 2/2 | 0.16 |
+| [hackathon-starter](../evaluation/hackathon-starter/report.md) | 118 | 29 | 3 | 1 | 223 | 102 | 12 | 70 | 24 | 4 | 47 | yes | ok | ok | ok | 0 | 47 ok / 0 fail | 10/10 | 1.5 |
+| [stripe-checkout-sample](../evaluation/stripe-checkout-sample/report.md) | 32 | 2 | 0 | 1 | 34 | 23 | 4 | 22 | 2 | 4 | 7 | yes | ok | ok | ok | 0 | 31 ok / 0 fail | 2/2 | 0.35 |
+| [microservices-demo](../evaluation/microservices-demo/report.md) | 62 | 9 | 3 | 15 | 71 | 33 | 0 | 19 | 1 | 17 | 13 | yes | ok | ok | ok | 0 | 47 ok / 0 fail | 2/2 | 1.17 |
+| [compose-react-express-mongodb](../evaluation/compose-react-express-mongodb/report.md) | 5 | 1 | 1 | 6 | 3 | 2 | 1 | 1 | 0 | 5 | 2 | yes | ok | ok | ok | 0 | 6 ok / 0 fail | 2/2 | 0.21 |
 | [compose-react-express-mysql](../evaluation/compose-react-express-mysql/report.md) | 6 | 2 | 1 | 7 | 4 | 2 | 1 | 3 | 1 | 6 | 4 | yes | ok | ok | ok | 0 | 6 ok / 0 fail | 2/2 | 0.13 |
-| [compose-nginx-nodejs-redis](../evaluation/compose-nginx-nodejs-redis/report.md) | 3 | 1 | 1 | 4 | 3 | 1 | 0 | 1 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.14 |
+| [compose-nginx-nodejs-redis](../evaluation/compose-nginx-nodejs-redis/report.md) | 3 | 1 | 1 | 4 | 3 | 1 | 0 | 1 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.13 |
 | [compose-flask](../evaluation/compose-flask/report.md) | 3 | 1 | 0 | 3 | 1 | 1 | 0 | 1 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 1/1 | 0.12 |
-| [compose-flask-redis](../evaluation/compose-flask-redis/report.md) | 3 | 1 | 1 | 3 | 3 | 1 | 0 | 2 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.11 |
-| [compose-nginx-flask-mongo](../evaluation/compose-nginx-flask-mongo/report.md) | 4 | 1 | 1 | 4 | 2 | 1 | 0 | 2 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.1 |
-| [compose-nginx-flask-mysql](../evaluation/compose-nginx-flask-mysql/report.md) | 4 | 1 | 1 | 6 | 4 | 1 | 0 | 2 | 0 | 4 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.15 |
-| [compose-fastapi](../evaluation/compose-fastapi/report.md) | 3 | 1 | 0 | 2 | 1 | 1 | 0 | 1 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 1/1 | 0.12 |
-| [compose-django](../evaluation/compose-django/report.md) | 5 | 1 | 0 | 3 | 2 | 2 | 1 | 1 | 1 | 3 | 1 | yes | ok | ok | ok | 0 | 6 ok / 0 fail | 1/1 | 0.13 |
-| [compose-nginx-wsgi-flask](../evaluation/compose-nginx-wsgi-flask/report.md) | 6 | 1 | 0 | 3 | 4 | 4 | 0 | 4 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 8 ok / 0 fail | 1/1 | 0.14 |
-| [spring-petclinic](../evaluation/spring-petclinic/report.md) | 29 | 1 | 7 | 1 | 70 | 21 | 3 | 20 | 1 | 2 | 10 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 1/1 | 0.33 |
-| [golang-gin-realworld](../evaluation/golang-gin-realworld/report.md) | 28 | 1 | 9 | 1 | 58 | 20 | 1 | 7 | 2 | 3 | 13 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 2/2 | 0.46 |
-| [nestjs-realworld](../evaluation/nestjs-realworld/report.md) | 33 | 1 | 5 | 1 | 55 | 22 | 3 | 9 | 2 | 3 | 8 | yes | ok | ok | ok | 0 | 30 ok / 0 fail | 2/2 | 0.23 |
-| [fastapi-full-stack](../evaluation/fastapi-full-stack/report.md) | 34 | 3 | 2 | 5 | 78 | 23 | 7 | 9 | 7 | 6 | 6 | yes | ok | ok | ok | 0 | 27 ok / 0 fail | 2/2 | 1.31 |
-| [flask-microblog](../evaluation/flask-microblog/report.md) | 40 | 3 | 8 | 1 | 84 | 35 | 4 | 10 | 4 | 4 | 13 | yes | ok | ok | ok | 0 | 40 ok / 0 fail | 2/2 | 0.34 |
-| [eshoponweb](../evaluation/eshoponweb/report.md) | 77 | 2 | 8 | 5 | 137 | 52 | 10 | 20 | 9 | 6 | 15 | yes | ok | ok | ok | 0 | 48 ok / 0 fail | 1/1 | 1.01 |
-| [django-realworld](../evaluation/django-realworld/report.md) | 30 | 1 | 5 | 1 | 38 | 22 | 5 | 10 | 1 | 3 | 9 | yes | ok | ok | ok | 0 | 26 ok / 0 fail | 1/1 | 0.27 |
-| [koa-knex-realworld](../evaluation/koa-knex-realworld/report.md) | 30 | 1 | 7 | 1 | 66 | 19 | 5 | 8 | 0 | 3 | 10 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 1/1 | 0.35 |
+| [compose-flask-redis](../evaluation/compose-flask-redis/report.md) | 3 | 1 | 1 | 3 | 3 | 1 | 0 | 2 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.12 |
+| [compose-nginx-flask-mongo](../evaluation/compose-nginx-flask-mongo/report.md) | 4 | 1 | 1 | 4 | 2 | 1 | 0 | 2 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.13 |
+| [compose-nginx-flask-mysql](../evaluation/compose-nginx-flask-mysql/report.md) | 4 | 1 | 1 | 6 | 4 | 1 | 0 | 2 | 0 | 4 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.2 |
+| [compose-fastapi](../evaluation/compose-fastapi/report.md) | 3 | 1 | 0 | 2 | 1 | 1 | 0 | 1 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 1/1 | 0.15 |
+| [compose-django](../evaluation/compose-django/report.md) | 5 | 1 | 0 | 3 | 2 | 2 | 1 | 1 | 1 | 3 | 1 | yes | ok | ok | ok | 0 | 6 ok / 0 fail | 1/1 | 0.15 |
+| [compose-nginx-wsgi-flask](../evaluation/compose-nginx-wsgi-flask/report.md) | 6 | 1 | 0 | 3 | 4 | 4 | 0 | 4 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 8 ok / 0 fail | 1/1 | 0.12 |
+| [spring-petclinic](../evaluation/spring-petclinic/report.md) | 42 | 1 | 7 | 1 | 83 | 34 | 3 | 33 | 1 | 2 | 10 | yes | ok | ok | ok | 0 | 38 ok / 0 fail | 1/1 | 0.29 |
+| [golang-gin-realworld](../evaluation/golang-gin-realworld/report.md) | 28 | 1 | 9 | 1 | 58 | 20 | 1 | 7 | 2 | 3 | 13 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 2/2 | 0.39 |
+| [nestjs-realworld](../evaluation/nestjs-realworld/report.md) | 35 | 1 | 5 | 1 | 57 | 24 | 3 | 9 | 2 | 3 | 8 | yes | ok | ok | ok | 0 | 32 ok / 0 fail | 2/2 | 0.28 |
+| [fastapi-full-stack](../evaluation/fastapi-full-stack/report.md) | 34 | 3 | 2 | 5 | 78 | 23 | 7 | 9 | 7 | 6 | 6 | yes | ok | ok | ok | 0 | 27 ok / 0 fail | 2/2 | 0.96 |
+| [flask-microblog](../evaluation/flask-microblog/report.md) | 40 | 3 | 8 | 1 | 84 | 35 | 4 | 10 | 4 | 4 | 13 | yes | ok | ok | ok | 0 | 40 ok / 0 fail | 2/2 | 0.44 |
+| [eshoponweb](../evaluation/eshoponweb/report.md) | 77 | 2 | 8 | 5 | 137 | 52 | 10 | 20 | 9 | 6 | 15 | yes | ok | ok | ok | 0 | 48 ok / 0 fail | 1/1 | 1.02 |
+| [django-realworld](../evaluation/django-realworld/report.md) | 30 | 1 | 5 | 1 | 38 | 22 | 5 | 10 | 1 | 3 | 9 | yes | ok | ok | ok | 0 | 26 ok / 0 fail | 1/1 | 0.26 |
+| [koa-knex-realworld](../evaluation/koa-knex-realworld/report.md) | 30 | 1 | 7 | 1 | 66 | 19 | 5 | 8 | 0 | 3 | 10 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 1/1 | 0.43 |
 | [spring-boot-realworld](../evaluation/spring-boot-realworld/report.md) | 34 | 1 | 7 | 1 | 84 | 22 | 7 | 10 | 1 | 3 | 9 | yes | ok | ok | ok | 0 | 26 ok / 0 fail | 1/1 | 0.35 |
-| [nextjs-taxonomy](../evaluation/nextjs-taxonomy/report.md) | 37 | 6 | 4 | 1 | 50 | 10 | 5 | 4 | 9 | 4 | 16 | yes | ok | ok | ok | 0 | 23 ok / 0 fail | 1/1 | 0.69 |
-| [golang-echo-realworld](../evaluation/golang-echo-realworld/report.md) | 33 | 1 | 7 | 1 | 58 | 20 | 4 | 7 | 2 | 3 | 10 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 1/1 | 0.38 |
-| [go-base-chi](../evaluation/go-base-chi/report.md) | 31 | 1 | 3 | 3 | 47 | 19 | 3 | 4 | 3 | 3 | 6 | yes | ok | ok | ok | 0 | 26 ok / 0 fail | 1/1 | 0.32 |
-| [node-jwt-auth-sequelize](../evaluation/node-jwt-auth-sequelize/report.md) | 17 | 1 | 3 | 1 | 18 | 7 | 5 | 6 | 3 | 3 | 7 | yes | ok | ok | ok | 0 | 13 ok / 0 fail | 1/1 | 0.17 |
+| [nextjs-taxonomy](../evaluation/nextjs-taxonomy/report.md) | 37 | 6 | 4 | 1 | 50 | 10 | 5 | 4 | 9 | 4 | 20 | yes | ok | ok | ok | 0 | 23 ok / 0 fail | 1/1 | 0.79 |
+| [golang-echo-realworld](../evaluation/golang-echo-realworld/report.md) | 33 | 1 | 7 | 1 | 58 | 20 | 4 | 7 | 2 | 3 | 10 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 1/1 | 0.49 |
+| [go-base-chi](../evaluation/go-base-chi/report.md) | 31 | 1 | 3 | 3 | 47 | 19 | 3 | 4 | 3 | 3 | 6 | yes | ok | ok | ok | 0 | 26 ok / 0 fail | 1/1 | 0.29 |
+| [node-jwt-auth-sequelize](../evaluation/node-jwt-auth-sequelize/report.md) | 17 | 1 | 3 | 1 | 18 | 7 | 5 | 6 | 3 | 3 | 7 | yes | ok | ok | ok | 0 | 13 ok / 0 fail | 1/1 | 0.23 |
 | [aspnet-todoapi](../evaluation/aspnet-todoapi/report.md) | 28 | 7 | 2 | 1 | 38 | 28 | 4 | 17 | 4 | 4 | 11 | yes | ok | ok | ok | 0 | 33 ok / 0 fail | 1/1 | 0.24 |
-| [fastify-example](../evaluation/fastify-example/report.md) | 26 | 2 | 2 | 2 | 27 | 15 | 4 | 6 | 1 | 5 | 10 | yes | ok | ok | ok | 0 | 20 ok / 0 fail | 1/1 | 0.2 |
+| [fastify-example](../evaluation/fastify-example/report.md) | 26 | 2 | 2 | 2 | 27 | 15 | 4 | 6 | 1 | 5 | 10 | yes | ok | ok | ok | 0 | 20 ok / 0 fail | 1/1 | 0.29 |
 
 ## Precision and recall against ground truth
 
@@ -72,9 +72,9 @@ P / R (predicted/true). Edges are reachability edges: the handler of an entry po
 | microservices-demo | 1.0 / 1.0 (21/21) | 1.0 / 1.0 (3/3) | n/a | 1.0 / 1.0 (3/3) | 0.83 / 1.0 (6/4) | 1.0 / 1.0 (38/38) | extra entities: Unresolved grpc target |
 | compose-react-express-mongodb | 1.0 / 1.0 (2/2) | n/a | n/a | 1.0 / 1.0 (1/1) | n/a | 1.0 / 1.0 (2/2) | - |
 | compose-flask-redis | 1.0 / 1.0 (1/1) | n/a | n/a | 1.0 / 1.0 (1/1) | n/a | 1.0 / 1.0 (1/1) | - |
-| spring-petclinic | 1.0 / 1.0 (17/17) | 1.0 / 1.0 (4/4) | n/a | 1.0 / 1.0 (7/7) | n/a | 1.0 / 1.0 (49/49) | - |
+| spring-petclinic | 0.57 / 1.0 (30/17) | 1.0 / 1.0 (4/4) | n/a | 1.0 / 1.0 (7/7) | n/a | 1.0 / 1.0 (49/49) | extra entry_points: DELETE /actuator/caches; extra entry_points: DELETE /actuator/caches/:param; extra entry_points: GET /actuator/beans |
 | golang-gin-realworld | 1.0 / 1.0 (19/19) | 1.0 / 1.0 (1/1) | 1.0 / 1.0 (12/12) | 1.0 / 1.0 (9/1) | n/a | 1.0 / 1.0 (69/19) | - |
-| nestjs-realworld | 1.0 / 1.0 (21/21) | 1.0 / 1.0 (1/1) | 1.0 / 1.0 (12/12) | 1.0 / 1.0 (5/5) | n/a | 1.0 / 1.0 (40/40) | - |
+| nestjs-realworld | 1.0 / 1.0 (21/21) | 0.33 / 1.0 (3/1) | 1.0 / 1.0 (12/12) | 1.0 / 1.0 (5/5) | n/a | 1.0 / 1.0 (40/40) | extra infrastructure: GET /docs-json; extra infrastructure: GET /docs-yaml |
 | fastapi-full-stack | 1.0 / 1.0 (22/22) | 1.0 / 1.0 (1/1) | 1.0 / 1.0 (17/17) | 1.0 / 1.0 (2/2) | 1.0 / 1.0 (2/2) | 1.0 / 1.0 (32/32) | - |
 | flask-microblog | 1.0 / 1.0 (35/35) | n/a | 1.0 / 1.0 (25/25) | 0.88 / 1.0 (8/7) | 1.0 / 1.0 (2/2) | n/a | extra stores: postgres:* |
 | django-realworld | 1.0 / 1.0 (22/22) | n/a / 0.0 (0/1) | 1.0 / 1.0 (13/13) | 1.0 / 1.0 (5/5) | n/a | 0.98 / 0.98 (58/58) | missed infrastructure: OPTIONS /*; missed edges: ('POST /api/users', 'sqlite:profiles_profile'); extra edges: ('GET /api/tags', 'sqlite:articles_article') |

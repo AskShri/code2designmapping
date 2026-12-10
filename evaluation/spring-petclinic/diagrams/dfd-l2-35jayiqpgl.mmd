@@ -4,6 +4,7 @@ flowchart LR
   subgraph bnd_rfirrtwvda["repository: spring-petclinic"]
     proc_2lkteat5ed(["src/main/java/org/springframework/samples/petclinic/owner..."])
     proc_6dqopaqd4p(["GET /owners/{ownerId}/pets/{petId}/visits/new handler"])
+    proc_bhwdsytmcl(["src/main/java/org/springframework/samples/petclinic/PetCl..."])
     proc_cn6mpowjht(["VetController"])
     proc_dn7t7zmyvw(["GET /owners/{ownerId}/pets/{petId}/edit handler"])
     proc_e26ftxwk46(["POST /owners/{ownerId}/pets/new handler"])
@@ -25,6 +26,7 @@ flowchart LR
   store_xf7bjv635y[("SQL database: visits")]
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: owners (pii)"| proc_2lkteat5ed
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_6dqopaqd4p
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_bhwdsytmcl
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_dn7t7zmyvw
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: pets (pii)"| proc_e26ftxwk46
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_hyo6xsksx4
@@ -57,14 +59,13 @@ flowchart LR
   store_bjv34o2afx -->|"⟨TLS? auth:?⟩ sql: SQL database: pets record (pii)"| proc_kfba2lmkw6
   store_bjv34o2afx -->|"⟨TLS? auth:?⟩ sql: SQL database: pets record (pii)"| proc_tvrjdixkww
   store_mezdmiqbdo -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| proc_2lkteat5ed
-  store_mezdmiqbdo -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| proc_kfba2lmkw6
   store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_2lkteat5ed
   store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_cn6mpowjht
   store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_oqvewco2xc
   store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_pdeklze6rc
   store_xf7bjv635y -->|"⟨TLS? auth:?⟩ sql"| proc_2lkteat5ed
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
-  note_omitted["5 lower-weight flows not drawn (edge budget 40); all are in model.ir.json"]
+  note_omitted["6 lower-weight flows not drawn (edge budget 40); all are in model.ir.json"]
   style note_omitted stroke-dasharray: 3 3,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]

@@ -1,13 +1,13 @@
 {
   "version": "0.3",
   "provenance": {
-    "tool_version": "0.7.0",
+    "tool_version": "0.8.0",
     "commit": "1a87d2987d2cb7bd4247859db286b068cad1c40c",
     "generated_from": "spring-petclinic",
     "detectors": [
       "config@0.5",
       "java@0.5",
-      "synth@0.7.0"
+      "synth@0.8.0"
     ],
     "scope": {
       "include": [
@@ -18,7 +18,6 @@
       "out_of_scope_elements": []
     },
     "input_hashes": {
-      "build.gradle": "sha256:f9bb7edd406ffdf9efcc5b978f34c71ddeb32c0dc195b7a98ceba17626d2aa58",
       "docker-compose.yml": "sha256:437efcc0637e3fc72101fc292aa55f71213d9ff36f7af00ddc0197fecd548633",
       "k8s/db.yml": "sha256:6897937059e8e88e467b4b09b6879ac332aae95e23ffffec656f34ba2b053da1",
       "k8s/petclinic.yml": "sha256:4068a7432bc61b2b3769d5e905e7ce37a79c7d73b4bc6e43199a1423bf3394bb",
@@ -58,7 +57,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -110,6 +109,31 @@
           "end_line": 149,
           "detector": "java@0.5",
           "content_hash": "sha256:3ff5a72357924802097694b06e1055d494c98aa7e07402603f55cc504f36210c"
+        }
+      ],
+      "parent": "proc:35jayiqpgl"
+    },
+    {
+      "id": "proc:7guuh7mb2q",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+        "GET /actuator/conditions"
+      ],
+      "origin": "observed",
+      "name": "GET /actuator/conditions handler",
+      "level": 2,
+      "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ],
       "parent": "proc:35jayiqpgl"
@@ -180,7 +204,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -232,6 +256,81 @@
           "end_line": 108,
           "detector": "java@0.5",
           "content_hash": "sha256:28a15c253bd2bda8ceb22ff383c30e28983c171094f19e639cb999bedddb7178"
+        }
+      ],
+      "parent": "proc:35jayiqpgl"
+    },
+    {
+      "id": "proc:e3usgnobae",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+        "GET /actuator/threaddump"
+      ],
+      "origin": "observed",
+      "name": "GET /actuator/threaddump handler",
+      "level": 2,
+      "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ],
+      "parent": "proc:35jayiqpgl"
+    },
+    {
+      "id": "proc:esm6ku6kah",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+        "DELETE /actuator/caches/{param}"
+      ],
+      "origin": "observed",
+      "name": "DELETE /actuator/caches/{param} handler",
+      "level": 2,
+      "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ],
+      "parent": "proc:35jayiqpgl"
+    },
+    {
+      "id": "proc:gve5ujm5qi",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+        "GET /actuator/beans"
+      ],
+      "origin": "observed",
+      "name": "GET /actuator/beans handler",
+      "level": 2,
+      "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ],
       "parent": "proc:35jayiqpgl"
@@ -337,6 +436,56 @@
       "parent": "proc:35jayiqpgl"
     },
     {
+      "id": "proc:j5crnr3p7e",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+        "GET /actuator/mappings"
+      ],
+      "origin": "observed",
+      "name": "GET /actuator/mappings handler",
+      "level": 2,
+      "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ],
+      "parent": "proc:35jayiqpgl"
+    },
+    {
+      "id": "proc:jtexdvbfzt",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+        "GET /actuator/scheduledtasks"
+      ],
+      "origin": "observed",
+      "name": "GET /actuator/scheduledtasks handler",
+      "level": 2,
+      "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ],
+      "parent": "proc:35jayiqpgl"
+    },
+    {
       "id": "proc:kfba2lmkw6",
       "identity": [
         "process",
@@ -352,7 +501,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -384,6 +533,56 @@
       "parent": "proc:35jayiqpgl"
     },
     {
+      "id": "proc:npa3y6li2x",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+        "GET /actuator/heapdump"
+      ],
+      "origin": "observed",
+      "name": "GET /actuator/heapdump handler",
+      "level": 2,
+      "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ],
+      "parent": "proc:35jayiqpgl"
+    },
+    {
+      "id": "proc:nxkpijgkur",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+        "GET /actuator/caches"
+      ],
+      "origin": "observed",
+      "name": "GET /actuator/caches handler",
+      "level": 2,
+      "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ],
+      "parent": "proc:35jayiqpgl"
+    },
+    {
       "id": "proc:oqvewco2xc",
       "identity": [
         "process",
@@ -399,7 +598,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -421,7 +620,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -498,6 +697,31 @@
           "end_line": 73,
           "detector": "java@0.5",
           "content_hash": "sha256:10a8557d89673331070e70f4cf21e9f1438101d163d6b668512b9474e4994578"
+        }
+      ],
+      "parent": "proc:35jayiqpgl"
+    },
+    {
+      "id": "proc:pruf267hmr",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+        "POST /actuator/loggers/{param}"
+      ],
+      "origin": "observed",
+      "name": "POST /actuator/loggers/{param} handler",
+      "level": 2,
+      "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ],
       "parent": "proc:35jayiqpgl"
@@ -643,7 +867,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -661,6 +885,106 @@
       ],
       "origin": "observed",
       "name": "GET /actuator handler",
+      "level": 2,
+      "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ],
+      "parent": "proc:35jayiqpgl"
+    },
+    {
+      "id": "proc:up22vnnyrs",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+        "GET /actuator/loggers"
+      ],
+      "origin": "observed",
+      "name": "GET /actuator/loggers handler",
+      "level": 2,
+      "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ],
+      "parent": "proc:35jayiqpgl"
+    },
+    {
+      "id": "proc:vazgrwhml3",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+        "GET /actuator/configprops"
+      ],
+      "origin": "observed",
+      "name": "GET /actuator/configprops handler",
+      "level": 2,
+      "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ],
+      "parent": "proc:35jayiqpgl"
+    },
+    {
+      "id": "proc:wvs4ddqrxn",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+        "DELETE /actuator/caches"
+      ],
+      "origin": "observed",
+      "name": "DELETE /actuator/caches handler",
+      "level": 2,
+      "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ],
+      "parent": "proc:35jayiqpgl"
+    },
+    {
+      "id": "proc:wx64bcmrdi",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+        "GET /actuator/env"
+      ],
+      "origin": "observed",
+      "name": "GET /actuator/env handler",
       "level": 2,
       "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
       "evidence": [
@@ -735,7 +1059,7 @@
           "path": "src/test/java/org/springframework/samples/petclinic/MySqlIntegrationTests.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:766e0153d3f7ec95c97e755b1ea7b1681566923b9299365fdc8399443ca20c1d"
         }
       ],
@@ -1227,22 +1551,31 @@
         "proc:35jayiqpgl",
         "proc:6dqopaqd4p",
         "proc:7bfzdsyqx2",
+        "proc:7guuh7mb2q",
         "proc:7x5is5wjoj",
         "proc:abclvja7es",
         "proc:cn6mpowjht",
         "proc:dn7t7zmyvw",
         "proc:e26ftxwk46",
+        "proc:e3usgnobae",
+        "proc:esm6ku6kah",
+        "proc:gve5ujm5qi",
         "proc:h7ljd6m2ba",
         "proc:hhbphwblmz",
         "proc:hyo6xsksx4",
         "proc:izhymxpels",
+        "proc:j5crnr3p7e",
+        "proc:jtexdvbfzt",
         "proc:kfba2lmkw6",
         "proc:mkspxqoxka",
+        "proc:npa3y6li2x",
+        "proc:nxkpijgkur",
         "proc:oqvewco2xc",
         "proc:otci6abcxf",
         "proc:otepc2ec77",
         "proc:p2il7b5r57",
         "proc:pdeklze6rc",
+        "proc:pruf267hmr",
         "proc:ptcghaqw3i",
         "proc:pwvh5qjgym",
         "proc:qzxpetbi75",
@@ -1250,6 +1583,10 @@
         "proc:soselntetz",
         "proc:tvrjdixkww",
         "proc:tyqlmtv3p2",
+        "proc:up22vnnyrs",
+        "proc:vazgrwhml3",
+        "proc:wvs4ddqrxn",
+        "proc:wx64bcmrdi",
         "proc:x2wt4ta5i7",
         "proc:ynngvfw3rn",
         "proc:yvv7kdjatx"
@@ -1259,13 +1596,43 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
     }
   ],
   "flows": [
+    {
+      "id": "flow:2ll4qjp3sz",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:esm6ku6kah",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:esm6ku6kah",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "DELETE /actuator/caches/{param}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
     {
       "id": "flow:2mvserycvo",
       "identity": [
@@ -1289,7 +1656,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
           "start_line": 64,
           "end_line": 64,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:214633fff26f02b62421e683113f4d0b1618eeaa202ae05c5c3dda2ad65ccdb7",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java::OwnerController.findOwner"
         }
@@ -1318,7 +1685,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 67,
           "end_line": 67,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:214633fff26f02b62421e683113f4d0b1618eeaa202ae05c5c3dda2ad65ccdb7",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findOwner"
         },
@@ -1326,7 +1693,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 75,
           "end_line": 75,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:87864e86425396cf2fcbbaddcd2acf79c106c2e256c10911f973a555ad16a15b",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findPet"
         },
@@ -1334,7 +1701,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 62,
           "end_line": 62,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:616f6b7600a036c31b000cd6af38c552b8de8f03c368ed8766f38b513a9f025c",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.populatePetTypes"
         }
@@ -1367,13 +1734,6 @@
           "end_line": 43,
           "detector": "java@0.5",
           "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
-        },
-        {
-          "path": "build.gradle",
-          "start_line": 43,
-          "end_line": 43,
-          "detector": "java@0.5",
-          "content_hash": "sha256:735d5bbab012eeb78e8c25db245ff670490c06a14a8428609d3020a8752f9313"
         }
       ]
     },
@@ -1663,6 +2023,36 @@
       ]
     },
     {
+      "id": "flow:6rase6pqa7",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:gve5ujm5qi",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:gve5ujm5qi",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /actuator/beans",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
       "id": "flow:6rr23snf6v",
       "identity": [
         "flow",
@@ -1685,7 +2075,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
           "start_line": 65,
           "end_line": 65,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:1691a7727b4838f1d9707df66932c27b075cb6f116d1a112d7ae63c6450f1b64",
           "symbol": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java::VetController.findPaginated"
         }
@@ -1936,13 +2326,6 @@
           "end_line": 43,
           "detector": "java@0.5",
           "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
-        },
-        {
-          "path": "build.gradle",
-          "start_line": 43,
-          "end_line": 43,
-          "detector": "java@0.5",
-          "content_hash": "sha256:735d5bbab012eeb78e8c25db245ff670490c06a14a8428609d3020a8752f9313"
         }
       ]
     },
@@ -2013,6 +2396,36 @@
       }
     },
     {
+      "id": "flow:b4ns3caq2b",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:wx64bcmrdi",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:wx64bcmrdi",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /actuator/env",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
       "id": "flow:bf3br2ppfy",
       "identity": [
         "flow",
@@ -2073,6 +2486,66 @@
       ]
     },
     {
+      "id": "flow:bxhz66pceq",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:wvs4ddqrxn",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:wvs4ddqrxn",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "DELETE /actuator/caches",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
+      "id": "flow:c6zytdla7b",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:e3usgnobae",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:e3usgnobae",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /actuator/threaddump",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
       "id": "flow:czohucykuf",
       "identity": [
         "flow",
@@ -2129,13 +2602,6 @@
           "end_line": 43,
           "detector": "java@0.5",
           "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
-        },
-        {
-          "path": "build.gradle",
-          "start_line": 43,
-          "end_line": 43,
-          "detector": "java@0.5",
-          "content_hash": "sha256:735d5bbab012eeb78e8c25db245ff670490c06a14a8428609d3020a8752f9313"
         }
       ]
     },
@@ -2162,7 +2628,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
           "start_line": 64,
           "end_line": 64,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:214633fff26f02b62421e683113f4d0b1618eeaa202ae05c5c3dda2ad65ccdb7",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java::OwnerController.findOwner"
         }
@@ -2191,7 +2657,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
           "start_line": 64,
           "end_line": 64,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:214633fff26f02b62421e683113f4d0b1618eeaa202ae05c5c3dda2ad65ccdb7",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java::OwnerController.findOwner"
         }
@@ -2320,6 +2786,36 @@
           "end_line": 77,
           "detector": "java@0.5",
           "content_hash": "sha256:5faaea39bfac6691b18f3973aed93d70977ff4f4e1dfd788858b50fae84111d1"
+        }
+      ]
+    },
+    {
+      "id": "flow:fw5iyvedz6",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:jtexdvbfzt",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:jtexdvbfzt",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /actuator/scheduledtasks",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ]
     },
@@ -2485,7 +2981,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 67,
           "end_line": 67,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:214633fff26f02b62421e683113f4d0b1618eeaa202ae05c5c3dda2ad65ccdb7",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findOwner"
         },
@@ -2493,7 +2989,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 75,
           "end_line": 75,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:87864e86425396cf2fcbbaddcd2acf79c106c2e256c10911f973a555ad16a15b",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findPet"
         },
@@ -2501,7 +2997,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 62,
           "end_line": 62,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:616f6b7600a036c31b000cd6af38c552b8de8f03c368ed8766f38b513a9f025c",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.populatePetTypes"
         }
@@ -2678,7 +3174,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 67,
           "end_line": 67,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:214633fff26f02b62421e683113f4d0b1618eeaa202ae05c5c3dda2ad65ccdb7",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findOwner"
         },
@@ -2686,7 +3182,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 75,
           "end_line": 75,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:87864e86425396cf2fcbbaddcd2acf79c106c2e256c10911f973a555ad16a15b",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findPet"
         },
@@ -2694,7 +3190,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 62,
           "end_line": 62,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:616f6b7600a036c31b000cd6af38c552b8de8f03c368ed8766f38b513a9f025c",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.populatePetTypes"
         }
@@ -2723,7 +3219,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 67,
           "end_line": 67,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:214633fff26f02b62421e683113f4d0b1618eeaa202ae05c5c3dda2ad65ccdb7",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findOwner"
         },
@@ -2731,7 +3227,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 75,
           "end_line": 75,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:87864e86425396cf2fcbbaddcd2acf79c106c2e256c10911f973a555ad16a15b",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.findPet"
         },
@@ -2739,7 +3235,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 62,
           "end_line": 62,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:616f6b7600a036c31b000cd6af38c552b8de8f03c368ed8766f38b513a9f025c",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.populatePetTypes"
         },
@@ -2747,7 +3243,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java",
           "start_line": 186,
           "end_line": 186,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:730b98e201e8c90d8c611028d3c24939e8cc4d17c14289ff4f9f27aa5fed0faf",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java::PetController.updatePetDetails"
         }
@@ -2790,6 +3286,36 @@
       }
     },
     {
+      "id": "flow:lrz62j7fmy",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:up22vnnyrs",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:up22vnnyrs",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /actuator/loggers",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
       "id": "flow:m5uldqw2i2",
       "identity": [
         "flow",
@@ -2816,6 +3342,66 @@
           "end_line": 32,
           "detector": "java@0.5",
           "content_hash": "sha256:f8dc027e717a6f550d7a16ef65b1e5317e5836e118a3a8b8167daf0448c34945"
+        }
+      ]
+    },
+    {
+      "id": "flow:mhc6wny65v",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:vazgrwhml3",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:vazgrwhml3",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /actuator/configprops",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
+      "id": "flow:mvsy3xxetb",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:pruf267hmr",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:pruf267hmr",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /actuator/loggers/{param}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ]
     },
@@ -2915,6 +3501,36 @@
           "end_line": 179,
           "detector": "java@0.5",
           "content_hash": "sha256:c5a21ac35403b80ccc7ea2101c3c5d5869335da5a0c80c0862813d0e85ec4751"
+        }
+      ]
+    },
+    {
+      "id": "flow:oc3kyz76cr",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:npa3y6li2x",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:npa3y6li2x",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /actuator/heapdump",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ]
     },
@@ -3073,7 +3689,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
           "start_line": 63,
           "end_line": 63,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:c29543e21821bbadada4a4bd380e3935489afce23811fa948c308f0eef641e88",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java::VisitController.loadPetWithVisit"
         }
@@ -3149,6 +3765,36 @@
       ]
     },
     {
+      "id": "flow:r5u4aibl2n",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:7guuh7mb2q",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:7guuh7mb2q",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /actuator/conditions",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
       "id": "flow:rbontdjhnv",
       "identity": [
         "flow",
@@ -3207,7 +3853,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
           "start_line": 141,
           "end_line": 141,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:2fc9ef60d70a50c9e4df719419c1d3dc69c5de79c5f756ad086fe69cb938aefb",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java::OwnerController.findPaginatedForOwnersLastName"
         }
@@ -3240,13 +3886,36 @@
           "end_line": 43,
           "detector": "java@0.5",
           "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
-        },
+        }
+      ]
+    },
+    {
+      "id": "flow:rzpos7ywfy",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:j5crnr3p7e",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:j5crnr3p7e",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /actuator/mappings",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
         {
-          "path": "build.gradle",
+          "path": "pom.xml",
           "start_line": 43,
           "end_line": 43,
           "detector": "java@0.5",
-          "content_hash": "sha256:735d5bbab012eeb78e8c25db245ff670490c06a14a8428609d3020a8752f9313"
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ]
     },
@@ -3592,7 +4261,7 @@
           "path": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java",
           "start_line": 63,
           "end_line": 63,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:c29543e21821bbadada4a4bd380e3935489afce23811fa948c308f0eef641e88",
           "symbol": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java::VisitController.loadPetWithVisit"
         }
@@ -3676,6 +4345,36 @@
           "pii"
         ]
       }
+    },
+    {
+      "id": "flow:zvv7dqh5ll",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:nxkpijgkur",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:nxkpijgkur",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /actuator/caches",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
     }
   ],
   "entry_points": [
@@ -3718,6 +4417,96 @@
       ]
     },
     {
+      "id": "ep:67slzpig2c",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/actuator/caches",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:nxkpijgkur",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/actuator/caches",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:nxkpijgkur"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
+      "id": "ep:6s5xd5ilxq",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/actuator/loggers",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:up22vnnyrs",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/actuator/loggers",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:up22vnnyrs"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
+      "id": "ep:6wdfvoi5oa",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/actuator/env",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:wx64bcmrdi",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/actuator/env",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:wx64bcmrdi"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
       "id": "ep:ajchwcuw6h",
       "identity": [
         "entry_point",
@@ -3744,16 +4533,69 @@
           "end_line": 43,
           "detector": "java@0.5",
           "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
-        },
-        {
-          "path": "build.gradle",
-          "start_line": 43,
-          "end_line": 43,
-          "detector": "java@0.5",
-          "content_hash": "sha256:735d5bbab012eeb78e8c25db245ff670490c06a14a8428609d3020a8752f9313"
         }
       ],
       "infrastructure": true
+    },
+    {
+      "id": "ep:aufgejb7jv",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/actuator/conditions",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:7guuh7mb2q",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/actuator/conditions",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:7guuh7mb2q"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
+      "id": "ep:b34a4zre57",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/actuator/configprops",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:vazgrwhml3",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/actuator/configprops",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:vazgrwhml3"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
     },
     {
       "id": "ep:dvk6sn73aa",
@@ -3820,16 +4662,39 @@
           "end_line": 43,
           "detector": "java@0.5",
           "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
-        },
-        {
-          "path": "build.gradle",
-          "start_line": 43,
-          "end_line": 43,
-          "detector": "java@0.5",
-          "content_hash": "sha256:735d5bbab012eeb78e8c25db245ff670490c06a14a8428609d3020a8752f9313"
         }
       ],
       "infrastructure": true
+    },
+    {
+      "id": "ep:fg7jcpdtzq",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/actuator/loggers/{param}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:pruf267hmr",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/actuator/loggers/{param}",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:pruf267hmr"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
     },
     {
       "id": "ep:gs3miwzfkm",
@@ -3858,13 +4723,6 @@
           "end_line": 43,
           "detector": "java@0.5",
           "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
-        },
-        {
-          "path": "build.gradle",
-          "start_line": 43,
-          "end_line": 43,
-          "detector": "java@0.5",
-          "content_hash": "sha256:735d5bbab012eeb78e8c25db245ff670490c06a14a8428609d3020a8752f9313"
         }
       ],
       "infrastructure": true
@@ -3930,6 +4788,36 @@
           "end_line": 26,
           "detector": "java@0.5",
           "content_hash": "sha256:704c437ed2f3b06bc56c9d02bfbe01fa9f880da1ef09dd7cae2ae2d4a02c4437"
+        }
+      ]
+    },
+    {
+      "id": "ep:jkhbjbac3s",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/actuator/caches/{param}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:esm6ku6kah",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/actuator/caches/{param}",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:esm6ku6kah"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ]
     },
@@ -4028,6 +4916,36 @@
           "end_line": 145,
           "detector": "java@0.5",
           "content_hash": "sha256:7cb3bb19d90b01122152e118bdae606696c69a593eea034af5852e77ef851606"
+        }
+      ]
+    },
+    {
+      "id": "ep:ltlzr6ycw2",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/actuator/scheduledtasks",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:jtexdvbfzt",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/actuator/scheduledtasks",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:jtexdvbfzt"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ]
     },
@@ -4134,6 +5052,96 @@
       ]
     },
     {
+      "id": "ep:nzqerehoyp",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/actuator/threaddump",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:e3usgnobae",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/actuator/threaddump",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:e3usgnobae"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
+      "id": "ep:oluqhjxk6b",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/actuator/heapdump",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:npa3y6li2x",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/actuator/heapdump",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:npa3y6li2x"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
+      "id": "ep:phjv7f5vxx",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/actuator/beans",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:gve5ujm5qi",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/actuator/beans",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:gve5ujm5qi"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
       "id": "ep:pudtvrm65y",
       "identity": [
         "entry_point",
@@ -4196,13 +5204,6 @@
           "end_line": 43,
           "detector": "java@0.5",
           "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
-        },
-        {
-          "path": "build.gradle",
-          "start_line": 43,
-          "end_line": 43,
-          "detector": "java@0.5",
-          "content_hash": "sha256:735d5bbab012eeb78e8c25db245ff670490c06a14a8428609d3020a8752f9313"
         }
       ],
       "infrastructure": true
@@ -4240,6 +5241,36 @@
           "end_line": 91,
           "detector": "java@0.5",
           "content_hash": "sha256:2250a8e7c71c5d7d2ff0361a9dd60c90700da6c18bfcd5696f47c57f082011f0"
+        }
+      ]
+    },
+    {
+      "id": "ep:scigqzyivq",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/actuator/mappings",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:j5crnr3p7e",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/actuator/mappings",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:j5crnr3p7e"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ]
     },
@@ -4314,6 +5345,36 @@
           "end_line": 140,
           "detector": "java@0.5",
           "content_hash": "sha256:4bbe6d10c5c28a3c3d799fbc05cd61612028fec93eb19dee1eb36f0b7f75dcd5"
+        }
+      ]
+    },
+    {
+      "id": "ep:uwhu3ydjlv",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/actuator/caches",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:wvs4ddqrxn",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/actuator/caches",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:wvs4ddqrxn"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ]
     },
@@ -4581,6 +5642,35 @@
       ]
     },
     {
+      "id": "wk:4fzmdlmpbz",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:scigqzyivq"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /actuator/mappings",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:scigqzyivq"
+      ],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
       "id": "wk:7rgzxkukye",
       "identity": [
         "weakness",
@@ -4606,6 +5696,64 @@
           "end_line": 90,
           "detector": "java@0.5",
           "content_hash": "sha256:0c1e975fa950e99cb23d8ef29c6c39bc57cef65712e307744ffba97c7789db80"
+        }
+      ]
+    },
+    {
+      "id": "wk:adk47qezc4",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:6wdfvoi5oa"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /actuator/env",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:6wdfvoi5oa"
+      ],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
+      "id": "wk:bt5eqonasf",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:oluqhjxk6b"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /actuator/heapdump",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:oluqhjxk6b"
+      ],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ]
     },
@@ -4667,6 +5815,64 @@
           "end_line": 19,
           "detector": "config@0.5",
           "content_hash": "sha256:65c08d650420388c1265e807b5b58311489e65c7aa3126cfae5c8e7a106ef1e1"
+        }
+      ]
+    },
+    {
+      "id": "wk:eke7oj7bgo",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:nzqerehoyp"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /actuator/threaddump",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:nzqerehoyp"
+      ],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
+      "id": "wk:hydg7ffoud",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:ltlzr6ycw2"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /actuator/scheduledtasks",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:ltlzr6ycw2"
+      ],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ]
     },
@@ -4758,6 +5964,35 @@
       ]
     },
     {
+      "id": "wk:lxav4zrhfk",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:jkhbjbac3s"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on DELETE /actuator/caches/{param}",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:jkhbjbac3s"
+      ],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
       "id": "wk:mdgfzpfd3g",
       "identity": [
         "weakness",
@@ -4783,6 +6018,64 @@
           "end_line": 78,
           "detector": "java@0.5",
           "content_hash": "sha256:59b1ae57391241db9f678c1bf99d0be5bd56834362b733c38cfc7b8b3f4c39c9"
+        }
+      ]
+    },
+    {
+      "id": "wk:nbxt3gmjww",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:b34a4zre57"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /actuator/configprops",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:b34a4zre57"
+      ],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
+      "id": "wk:nj373cqux5",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:6s5xd5ilxq"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /actuator/loggers",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:6s5xd5ilxq"
+      ],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ]
     },
@@ -4928,6 +6221,93 @@
           "end_line": 140,
           "detector": "java@0.5",
           "content_hash": "sha256:4bbe6d10c5c28a3c3d799fbc05cd61612028fec93eb19dee1eb36f0b7f75dcd5"
+        }
+      ]
+    },
+    {
+      "id": "wk:tpmwfd7hg5",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:67slzpig2c"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /actuator/caches",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:67slzpig2c"
+      ],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
+      "id": "wk:uf5jqwywmj",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:fg7jcpdtzq"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /actuator/loggers/{param}",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:fg7jcpdtzq"
+      ],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
+      "id": "wk:vrga4cwz4h",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:phjv7f5vxx"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /actuator/beans",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:phjv7f5vxx"
+      ],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ]
     },
@@ -5079,6 +6459,64 @@
           "end_line": 73,
           "detector": "java@0.5",
           "content_hash": "sha256:10a8557d89673331070e70f4cf21e9f1438101d163d6b668512b9474e4994578"
+        }
+      ]
+    },
+    {
+      "id": "wk:yrj5znr7jt",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:uwhu3ydjlv"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on DELETE /actuator/caches",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:uwhu3ydjlv"
+      ],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
+      "id": "wk:zkwetmkk2j",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:aufgejb7jv"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /actuator/conditions",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:aufgejb7jv"
+      ],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ]
     },
@@ -5305,7 +6743,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.9,
-      "rationale": "17 entry points are reachable from outside, 17 of them without a detected authentication control",
+      "rationale": "30 entry points are reachable from outside, 30 of them without a detected authentication control",
       "name": "Anonymous HTTP caller",
       "access": "anonymous",
       "entry": [
@@ -5342,29 +6780,29 @@
       "entry": [
         "proc:6dqopaqd4p",
         "proc:7bfzdsyqx2",
+        "proc:7guuh7mb2q",
         "proc:7x5is5wjoj",
         "proc:abclvja7es",
         "proc:cn6mpowjht",
         "proc:dn7t7zmyvw",
         "proc:e26ftxwk46",
+        "proc:e3usgnobae",
+        "proc:esm6ku6kah",
+        "proc:gve5ujm5qi",
         "proc:h7ljd6m2ba",
         "proc:hhbphwblmz",
         "proc:hyo6xsksx4",
         "proc:izhymxpels",
+        "proc:j5crnr3p7e",
+        "proc:jtexdvbfzt",
         "proc:kfba2lmkw6",
         "proc:mkspxqoxka",
+        "proc:npa3y6li2x",
+        "proc:nxkpijgkur",
         "proc:oqvewco2xc",
         "proc:otci6abcxf",
         "proc:otepc2ec77",
-        "proc:p2il7b5r57",
-        "proc:pdeklze6rc",
-        "proc:ptcghaqw3i",
-        "proc:pwvh5qjgym",
-        "proc:qzxpetbi75",
-        "proc:rj6qb2fpc4",
-        "proc:soselntetz",
-        "proc:tvrjdixkww",
-        "proc:tyqlmtv3p2"
+        "proc:p2il7b5r57"
       ],
       "passes_controls": [
         "authn",
@@ -5386,7 +6824,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.7.0",
+          "detector": "synth@0.8.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ],

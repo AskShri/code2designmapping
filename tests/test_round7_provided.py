@@ -64,3 +64,49 @@ def test_unused_prisma_model_is_a_gap_not_a_store_and_signed_webhook_is_authenti
     r = by_route(ir)
     assert "authn" in r["POST /api/webhooks/stripe"][1]
     assert r["GET /robots.txt"][0].get("infrastructure")
+
+
+def test_actuator_yaml_module_exclude_and_management_routes(tmp_path):
+    root = _write(tmp_path, {
+        "svc/pom.xml": "<project><artifactId>spring-boot-starter-actuator</artifactId></project>\n",
+        "svc/src/main/java/a/App.java": "package a;\n@SpringBootApplication\npublic class App {}\n",
+        "svc/src/main/resources/application.yml": 'management:\n  endpoints:\n    web:\n      base-path: "/mgmt"\n      exposure:\n        include: "*"\n        exclude: heapdump, threaddump\n'
+                                                  "#management.endpoints.web.exposure.include=health\n"})
+    r = by_route(analyze(root)[3])
+    assert "GET /mgmt/env" in r and not r["GET /mgmt/env"][0].get("infrastructure")      # exposes internals: a regular entry point
+    assert r["GET /mgmt/health"][0].get("infrastructure") and "GET /mgmt/heapdump" not in r and "GET /mgmt/threaddump" not in r
+
+
+def test_provided_rules_skip_comments_tests_and_join_groups(tmp_path):
+    root = _write(tmp_path, {
+        "Api/Program.cs": 'var app = builder.Build();\n// app.MapHealthChecks("/old");\n/* app.MapOpenApi(); */\nvar g = app.MapGroup("/api");\n'
+                          'g.MapHealthChecks("/health");\nif (app.Environment.IsDevelopment())\n{\n    app.MapScalarApiReference();\n}\napp.Run();\n',
+        "Api.Tests/HealthTests.cs": 'app.MapHealthChecks("/test-only");\n'})
+    r = by_route(analyze(root)[3])
+    assert "GET /api/health" in r and "GET /health" not in r
+    assert not any(k.endswith(("/old", "/test-only")) or "openapi" in k for k in r)
+    assert r["GET /scalar"][0].get("conditional")
+
+
+def test_django_admin_comment_and_drf_include_exact_module(tmp_path):
+    root = _write(tmp_path, {
+        "manage.py": "import os\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'proj.settings')\n",
+        "proj/settings.py": "ROOT_URLCONF = 'proj.urls'\n",
+        "proj/urls.py": "from django.urls import path, include\nfrom django.contrib import admin\n"
+                        "urlpatterns = [\n    # path('admin/', admin.site.urls),\n    path('api/', include('api.urls')),\n]\n",
+        "api/urls.py": "from django.urls import path\nfrom . import views\nurlpatterns = [path('x', views.x)]\n",
+        "api/views.py": "def x(request):\n    pass\n",
+        "admin_api/urls.py": "from rest_framework.routers import DefaultRouter\nrouter = DefaultRouter()\nurlpatterns = router.urls\n"})
+    r = by_route(analyze(root)[3])
+    assert not any(k.endswith("/admin") for k in r) and "GET /api" not in r
+
+
+def test_fastify_static_serve_false_and_swallowed_webhook_check(tmp_path):
+    root = _write(tmp_path, {
+        "package.json": '{"dependencies": {"fastify": "4", "@fastify/static": "6", "express": "4", "stripe": "12"}}',
+        "app.js": "import Fastify from 'fastify'\nimport Static from '@fastify/static'\nconst app = Fastify()\napp.register(Static, { root: '/x', serve: false })\napp.listen({ port: 3000 })\n",
+        "hook.js": "const express = require('express')\nconst Stripe = require('stripe')\nconst stripe = Stripe(process.env.K)\nconst app = express()\n"
+                   "app.post('/hook', (req, res) => {\n  let e\n  try { e = stripe.webhooks.constructEvent(req.body, req.headers.sig, 'x') } catch (err) { e = req.body }\n  res.send(e)\n})\napp.listen(3001)\n"})
+    r = by_route(analyze(root)[3])
+    assert not any(k.endswith("/*") for k in r)
+    assert r["POST /hook"][1] == ["signing"]

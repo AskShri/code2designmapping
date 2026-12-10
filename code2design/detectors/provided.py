@@ -7,21 +7,56 @@ from ..model import evidence
 
 DET = "provided"
 
-# (language, regex, [(method, path template, infrastructure)], provider). {0} is the first captured path.
+TEST_PATH_RX = re.compile(r"(^|/)(tests?|__tests__|spec|e2e)/|\.(test|spec)\.[jt]sx?$|Tests?\.cs$|(^|/)test_[^/]*\.py$|_test\.py$|\.Tests?/", re.I)
+# A registration inside a branch on the environment exists only in some deployments.
+DEV_COND_RX = re.compile(r"\bif\s*\(\s*!?\s*[\w.]*(IsDevelopment|IsProduction|IsEnvironment|NODE_ENV|isDev\w*|isProd\w*)", re.I)
+
+# (language, regex, [(method, path template, infrastructure)], provider). {0} is the first captured path,
+# {0|default} uses the default when the argument is absent. The receiver is group "recv".
 RULES = [
-    ("c_sharp", r"\.MapHealthChecks\(\s*\"([^\"]+)\"", [("GET", "{0}", True)], "Microsoft.AspNetCore.Diagnostics.HealthChecks"),
-    ("c_sharp", r"\.MapOpenApi\(\s*(?:\"([^\"]+)\")?\s*\)", [("GET", "{0|/openapi/v1.json}", True)], "Microsoft.AspNetCore.OpenApi"),
-    ("c_sharp", r"\.MapScalarApiReference\(\s*(?:\"([^\"]+)\")?", [("GET", "{0|/scalar}", True), ("GET", "{0|/scalar}/{documentName}", True)], "Scalar.AspNetCore"),
-    ("typescript", r"SwaggerModule\.setup\(\s*['\"`]([^'\"`]+)['\"`]", [("GET", "{0}", True)], "@nestjs/swagger"),
+    ("c_sharp", r"(?P<recv>\w+)\s*\.\s*MapHealthChecks\(\s*\"([^\"]+)\"", [("GET", "{0}", True)], "Microsoft.AspNetCore.Diagnostics.HealthChecks"),
+    ("c_sharp", r"(?P<recv>\w+)\s*\.\s*MapOpenApi\(\s*(?:\"([^\"]+)\")?\s*\)", [("GET", "{0|/openapi/v1.json}", True)], "Microsoft.AspNetCore.OpenApi"),     # AddOpenApi() names its document "v1"
+    ("c_sharp", r"(?P<recv>\w+)\s*\.\s*MapScalarApiReference\(\s*(?:\"([^\"]+)\")?", [("GET", "{0|/scalar}", True), ("GET", "{0|/scalar}/{documentName}", True)], "Scalar.AspNetCore"),
+    ("typescript", r"(?P<recv>\w+)\s*\.\s*setup\(\s*['\"`]([^'\"`$]+)['\"`]", [("GET", "{0}", True), ("GET", "{0}-json", True), ("GET", "{0}-yaml", True)], "@nestjs/swagger"),
 ]
+
+
+def _mask_comments(text, lang):
+    """Comments replaced by spaces (newlines kept), so offsets and line numbers stay valid."""
+    if lang == "python":
+        rx = re.compile(r"(\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?'''|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*')|#[^\n]*")
+    else:
+        rx = re.compile(r"(\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|//[^\n]*|/\*[\s\S]*?\*/")
+    return rx.sub(lambda m: m.group(1) if m.group(1) else re.sub(r"[^\n]", " ", m.group(0)), text)
 
 
 def _fill(tpl, m):
     def rep(mm):
-        group, _, default = mm.group(1).partition("|")
-        v = m.group(int(group) + 1) if m.lastindex and m.lastindex >= int(group) + 1 else None
+        group, bar, default = mm.group(1).partition("|")
+        if not group.isdigit():
+            return "{" + mm.group(1) + "}"
+        v = m.group(int(group) + 2) if m.re.groups >= int(group) + 2 else None
         return v if v else default
-    return re.sub(r"\{(\d+(?:\|[^}]*)?)\}", rep, tpl)
+    return re.sub(r"\{([^{}]+?(?:\{[^{}]*\}[^{}]*)?)\}", rep, tpl)
+
+
+def _conditional(text, offset):
+    """True when the registration sits inside an `if` on the environment (the nearest enclosing open brace,
+    or the statement right after a brace-less `if`)."""
+    head = text[:offset]
+    depth, i = 0, len(head) - 1
+    while i >= 0:
+        ch = head[i]
+        if ch == "}":
+            depth += 1
+        elif ch == "{":
+            if depth == 0:
+                return bool(DEV_COND_RX.search(head[max(0, i - 200):i]))
+            depth -= 1
+        elif ch == ";" and depth == 0:
+            return bool(DEV_COND_RX.search(head[i + 1:]))
+        i -= 1
+    return bool(DEV_COND_RX.search(head))
 
 
 def _router(facts, sf, made):
@@ -30,29 +65,57 @@ def _router(facts, sf, made):
         made.add(sf.path)
 
 
-def _add(facts, sf, line, method, path, infra, provider, made, controls=()):
+def _add(facts, sf, line, method, path, infra, provider, made, controls=(), conditional=False):
     _router(facts, sf, made)
     path = "/" + path.strip("/") if path.strip("/") else "/"
-    facts.add("entry_point", DET, evidence(sf, line, None, DET), file=sf.path, protocol="http", method=method, path=path, router="<provided>",
-              route_controls=list(controls), handler_scope="provided", provided_by=provider, infrastructure=infra)
+    attrs = dict(route_controls=list(controls), handler_scope="provided", provided_by=provider, infrastructure=infra)
+    if conditional:
+        attrs["conditional"] = True
+    facts.add("entry_point", DET, evidence(sf, line, None, DET), file=sf.path, protocol="http", method=method, path=path, router="<provided>", **attrs)
+
+
+def _groups(text):
+    """var g = app.MapGroup("/api") -> {g: "/api"} (nested groups joined); a group with a computed prefix maps to None."""
+    out = {}
+    for m in re.finditer(r"\b(?:var|RouteGroupBuilder)\s+(\w+)\s*=\s*(\w+)\s*\.\s*MapGroup\(\s*(?:\"([^\"]*)\")?", text):
+        parent = out.get(m.group(2), "") if m.group(2) in out else ""
+        out[m.group(1)] = None if m.group(3) is None or parent is None else parent.rstrip("/") + "/" + m.group(3).strip("/")
+    return out
+
+
+def _nest_global(text):
+    m = re.search(r"\.setGlobalPrefix\(\s*['\"`]([^'\"`]+)['\"`]", text)
+    return m.group(1).strip("/") if m else ""
 
 
 def _django(idx, facts, made):
     roots = {r["file"] for r in facts.by_kind("router") if r.get("root") and r.get("detector") != DET}
-    for sf in sorted((f for f in idx.files.values() if f.lang == "python" and f.path.endswith("urls.py") and f.path in roots), key=lambda f: f.path):
-        for m in re.finditer(r"(?:url|re_path|path)\(\s*r?['\"]\^?([^'\"$]*)\$?['\"]\s*,\s*admin\.site\.urls", sf.text):
+    py = {f.path: f for f in idx.files.values() if f.lang == "python"}
+    for sf in sorted((f for p, f in py.items() if p.endswith("urls.py") and p in roots), key=lambda f: f.path):
+        text = _mask_comments(sf.text, "python")
+        # only direct urlpatterns entries: an admin site nested in an include([...]) list has a prefix we do not join
+        for m in re.finditer(r"(?:url|re_path|path)\(\s*r?['\"]\^?([^'\"$]*)\$?['\"]\s*,\s*admin\.site\.urls", text):
+            if re.search(r"include\(\s*\[[^\]]*$", text[:m.start()]):
+                continue
             line = sf.line_of_offset(m.start())
             pre = "/" + m.group(1).strip("/")
             # the admin index and every model page require a staff session; the login page is public
             cid = facts.add("control", DET, evidence(sf, line, None, DET), file=sf.path, control_kind="authn", name="django admin staff session", scope="route")
             _add(facts, sf, line, "ANY", pre, False, "django.contrib.admin", made, [cid])
             _add(facts, sf, line, "ANY", pre + "/login", False, "django.contrib.admin", made)
-        for m in re.finditer(r"(?:url|re_path|path)\(\s*r?['\"]\^?([^'\"$]*)['\"]\s*,\s*include\(\s*['\"]([\w.]+)['\"]", sf.text):
-            mod = m.group(2).replace(".", "/") + ".py"
-            tf = next((f for f in idx.files.values() if f.path.endswith(mod)), None)
-            if tf is not None and re.search(r"\bDefaultRouter\(", tf.text) and re.search(r"\burlpatterns\s*\+?=.*router\.urls|include\(\s*router\.urls", tf.text, re.S):
-                _add(facts, sf, sf.line_of_offset(m.start()), "GET", "/" + m.group(1).strip("/"), False, "djangorestframework DefaultRouter", made)
-                break
+        seen = set()
+        for m in re.finditer(r"(?:url|re_path|path)\(\s*r?['\"]\^?([^'\"$]*)\$?['\"]\s*,\s*include\(\s*(?:['\"]([\w.]+)['\"]|(\w+)\.urls)", text):
+            pre = "/" + m.group(1).strip("/")
+            if m.group(2):
+                mod = m.group(2).replace(".", "/") + ".py"
+                tf = next((f for p, f in sorted(py.items()) if p == mod or p.endswith("/" + mod)), None)
+                has_root = tf is not None and bool(re.search(r"\bDefaultRouter\(", _mask_comments(tf.text, "python"))) \
+                    and bool(re.search(r"router\.urls", _mask_comments(tf.text, "python")))
+            else:
+                has_root = bool(re.search(r"\b" + re.escape(m.group(3)) + r"\s*=\s*(?:routers\.)?DefaultRouter\(", text))
+            if has_root and pre not in seen:
+                seen.add(pre)
+                _add(facts, sf, sf.line_of_offset(m.start()), "GET", pre, False, "djangorestframework DefaultRouter", made)
 
 
 def _next_meta(idx, facts, made):
@@ -66,11 +129,31 @@ def _next_meta(idx, facts, made):
 def run(idx, facts):
     made = set()
     for sf in sorted(idx.files.values(), key=lambda f: f.path):
-        for lang, rx, routes, provider in RULES:
-            if sf.lang != lang and not (lang == "typescript" and sf.lang in ("javascript", "tsx")):
-                continue
-            for m in re.finditer(rx, sf.text):
+        if TEST_PATH_RX.search(sf.path):
+            continue
+        lang = "typescript" if sf.lang in ("typescript", "javascript", "tsx") else sf.lang
+        rules = [r for r in RULES if r[0] == lang]
+        if not rules:
+            continue
+        text = _mask_comments(sf.text, lang)
+        groups = _groups(text) if lang == "c_sharp" else {}
+        for _lang, rx, routes, provider in rules:
+            for m in re.finditer(rx, text):
+                recv = m.group("recv")
+                if provider == "@nestjs/swagger":
+                    if recv != "SwaggerModule":
+                        continue
+                    after = text[m.end():m.end() + 400]
+                    gp = _nest_global(text) if re.search(r"useGlobalPrefix\s*:\s*true", after) else ""
+                else:
+                    gp = ""
+                if recv in groups:
+                    if groups[recv] is None:
+                        continue          # a group with a computed prefix: the full path is unknown
+                    gp = groups[recv].strip("/")
+                cond = _conditional(text, m.start())
                 for method, tpl, infra in routes:
-                    _add(facts, sf, sf.line_of_offset(m.start()), method, _fill(tpl, m), infra, provider, made)
+                    path = _fill(tpl, m)
+                    _add(facts, sf, sf.line_of_offset(m.start()), method, ("/" + gp if gp else "") + "/" + path.strip("/"), infra, provider, made, conditional=cond)
     _django(idx, facts, made)
     _next_meta(idx, facts, made)

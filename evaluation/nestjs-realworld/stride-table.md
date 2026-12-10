@@ -7,6 +7,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | MySQL: user | Data store | T R I D | credential, pii | in no boundary | encryption at rest: unknown | holds sensitive data: confirm encryption at rest, access control and retention |
 | HTTP client -> POST /api/profiles/{username}/follow handler | Data flow | T I D | - | repository: nestjs-realworld | AuthMiddleware | authentication=credentials, encryption=unknown: question for the team |
 | user.service -> MySQL: user | Data flow | T I D | credential, pii | repository: nestjs-realworld | none | authentication=unknown, encryption=unknown: question for the team |
+| HTTP client -> GET /docs-json handler | Data flow | T I D | - | repository: nestjs-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> DELETE /api/articles/{slug}/comments/{id} handler | Data flow | T I D | - | repository: nestjs-realworld | AuthMiddleware | authentication=credentials, encryption=unknown: question for the team |
 | HTTP client -> POST /api/articles/{slug}/favorite handler | Data flow | T I D | - | repository: nestjs-realworld | AuthMiddleware | authentication=credentials, encryption=unknown: question for the team |
 | HTTP client -> DELETE /api/users/{slug} handler | Data flow | T I D | - | repository: nestjs-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
@@ -28,6 +29,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> GET /api/articles/{slug}/comments handler | Data flow | T I D | - | repository: nestjs-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | article.service -> MySQL: comment | Data flow | T I D | - | repository: nestjs-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /api/articles handler | Data flow | T I D | - | repository: nestjs-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET /docs-yaml handler | Data flow | T I D | - | repository: nestjs-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> POST /api/articles handler | Data flow | T I D | - | repository: nestjs-realworld | AuthMiddleware | authentication=credentials, encryption=unknown: question for the team |
 | article.service -> MySQL: article | Data flow | T I D | - | repository: nestjs-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /api/articles/{slug}/comments handler | Data flow | T I D | - | repository: nestjs-realworld | AuthMiddleware | authentication=credentials, encryption=unknown: question for the team |

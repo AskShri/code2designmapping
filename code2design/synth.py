@@ -344,7 +344,7 @@ class Synth:
             svc_key = self.service_key(f)
             route_ctls = [facts.get(c) for c in ep.get("route_controls", [])]
             key = self._handler_key(ep)
-            infra = bool(ep.get("infrastructure")) or ep["method"] == "OPTIONS" or bool(proto == "http" and INFRA_PATH_RX.search(full)) or (proto == "grpc" and ("health" in full.lower() or "reflection" in full.lower()))
+            infra = bool(ep["infrastructure"]) if "infrastructure" in ep else ep["method"] == "OPTIONS" or bool(proto == "http" and INFRA_PATH_RX.search(full)) or (proto == "grpc" and ("health" in full.lower() or "reflection" in full.lower()))
             if ep.get("provided_by"):
                 key = None       # the handler is library code the application only enabled
             if infra and proto == "grpc" and ep.get("handler_scope") in ("file", "package"):
@@ -431,6 +431,8 @@ class Synth:
                 node["exposure"] = "internal"
             if infra:
                 node["infrastructure"] = True
+            if ep.get("conditional"):
+                node["conditional"] = True
             self.entry_points[eid] = node
             self.ep_of_fact[ep["id"]] = eid
             self.ep_facts[eid] = ep
@@ -618,7 +620,10 @@ class Synth:
         usage = [f for f in sorted(facts.by_kind("store_access"), key=lambda f: f["id"])]
         for fct in usage:
             if fct["operation"] == "model_definition":
-                if fct["file"].endswith(".prisma") and not any(u["operation"] != "model_definition" and u.get("logical_name") == fct.get("logical_name") for u in usage):
+                name = (fct.get("logical_name") or "").lower()
+                used = any(u["operation"] != "model_definition" and u["technology"] == fct["technology"]
+                           and (u.get("logical_name") or "").lower() in (name, "") for u in usage)
+                if fct["file"].endswith(".prisma") and name and not used:     # an access with no resolved model may be this one
                     # a Prisma model no code reads or writes is a schema entry, not a store the system uses
                     self.gaps.append(OrderedDict(kind="unresolved", path=fct["file"], line=fct["evidence"][0]["start_line"],
                                                  detail=f"Prisma model {fct.get('logical_name')} is defined but no code accesses it; not shown as a store"))

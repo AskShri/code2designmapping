@@ -282,42 +282,90 @@ def _read_rel(idx, rel):
         return None
 
 
+def _spring_props(text, yaml):
+    """Flat `a.b.c -> value` map from application.properties or a simple application.yml (comments skipped)."""
+    out, stack = {}, []
+    for raw in text.splitlines():
+        line = raw.split(" #")[0].rstrip() if yaml else raw.rstrip()
+        if not line.strip() or line.lstrip().startswith(("#", "!")) or line.strip() == "---":
+            continue
+        if not yaml:
+            m = re.match(r"\s*([\w.\-\[\]]+)\s*[=:]\s*(.*)$", line)
+            if m:
+                out.setdefault(m.group(1), m.group(2).strip())
+            continue
+        m = re.match(r"^(\s*)([\w.\-]+)\s*:\s*(.*)$", line)
+        if not m:
+            continue
+        ind = len(m.group(1))
+        while stack and stack[-1][0] >= ind:
+            stack.pop()
+        key = ".".join([k for _, k in stack] + [m.group(2)])
+        if m.group(3):
+            out.setdefault(key, m.group(3).strip())
+        else:
+            stack.append((ind, m.group(2)))
+    return {k: v.strip().strip("'\"") for k, v in out.items()}
+
+
+# Actuator endpoints that exist without extra beans or dependencies (Spring Boot 2.x/3.x), and whether each only
+# reports health or telemetry (infrastructure) or exposes internals (a management entry point).
+ACTUATOR_ENDPOINTS = {"health": True, "info": True, "metrics": True, "beans": False, "caches": False, "conditions": False,
+                      "configprops": False, "env": False, "heapdump": False, "loggers": False, "mappings": False,
+                      "scheduledtasks": False, "threaddump": False}
+ACTUATOR_EXTRA_METHODS = {"loggers": [("POST", "/:param")], "caches": [("DELETE", ""), ("DELETE", "/:param")]}
+
+
 def _provided(repo, facts):
     """Routes Spring Boot starters register themselves: Actuator endpoints (as exposed by the
-    management.* properties) and the DGS GraphiQL page and schema document."""
+    management.* properties of the application's module) and the DGS GraphiQL page and schema document."""
     idx = repo.idx
     app = next((sf for sf in sorted(repo.files, key=lambda f: f.path) if "@SpringBootApplication" in sf.text), None)
     if app is None:
         return
-    builds = {rel: _read_rel(idx, rel) for rel in ("pom.xml", "build.gradle", "build.gradle.kts")}
-    builds = {k: v for k, v in builds.items() if v}
-    props = ""
-    for rel in ("src/main/resources/application.properties", "src/main/resources/application.yml", "src/main/resources/application.yaml"):
-        props += _read_rel(idx, rel) or ""
+    mod = app.path.split("src/main/")[0] if "src/main/" in app.path else ""
+    builds = {}
+    for d in dict.fromkeys([mod, ""]):
+        for name in ("pom.xml", "build.gradle", "build.gradle.kts"):
+            t = _read_rel(idx, d + name)
+            if t:
+                builds[d + name] = t
+    props = {}
+    for name in ("application.properties", "application.yml", "application.yaml"):
+        t = _read_rel(idx, mod + "src/main/resources/" + name)
+        if t:
+            props.update({k: v for k, v in _spring_props(t, not name.endswith(".properties")).items() if k not in props})
+    listval = lambda k: [x for x in re.split(r"\s*,\s*", props.get(k, "").strip("[]")) if x]
     routes = []
     for rel, text in builds.items():
         lines = text.splitlines()
         m = re.search(r"spring-boot-starter-actuator", text)
-        if m:
+        if m and not any(r[3] == "spring-boot-starter-actuator" for r in routes):
             ln = text[:m.start()].count("\n") + 1
-            base = (re.search(r"management\.endpoints\.web\.base-path\s*[=:]\s*(\S+)", props) or [None, "/actuator"])[1].rstrip("/")
-            inc = re.search(r"management\.endpoints\.web\.exposure\.include\s*[=:]\s*['\"]?([^\s'\"]+)", props)
-            exposed = {"health"} if not inc else ({"health", "info", "metrics"} if inc.group(1) == "*" else set(inc.group(1).split(",")))
-            # Spring Boot 2.x and later expose only health over HTTP unless management.endpoints.web.exposure.include says otherwise
-            routes.append((base or "/", True, "spring-boot-starter-actuator", rel, lines, ln))
-            for e in sorted(exposed):
-                routes.append((f"{base}/{e}", e in ("health", "info", "metrics"), "spring-boot-starter-actuator", rel, lines, ln))
+            base = props.get("management.endpoints.web.base-path", "/actuator").rstrip("/")
+            inc = listval("management.endpoints.web.exposure.include") or ["health"]   # Boot 2+ default: only health over HTTP
+            exc = set(listval("management.endpoints.web.exposure.exclude"))
+            known = dict(ACTUATOR_ENDPOINTS)
+            if re.search(r"micrometer-registry-prometheus", " ".join(builds.values())):
+                known["prometheus"] = True
+            exposed = [e for e in (sorted(known) if "*" in inc else inc) if e not in exc and (e in known or "*" not in inc)]
+            routes.append(("GET", base or "/", True, "spring-boot-starter-actuator", rel, lines, ln))
+            for e in exposed:
+                infra = known.get(e, False)
+                routes.append(("GET", f"{base}/{e}", infra, "spring-boot-starter-actuator", rel, lines, ln))
+                for meth, suffix in ACTUATOR_EXTRA_METHODS.get(e, ()):
+                    routes.append((meth, f"{base}/{e}{suffix}", False, "spring-boot-starter-actuator", rel, lines, ln))
         m = re.search(r"graphql-dgs-spring-boot-starter", text)
-        if m and not re.search(r"dgs\.graphql\.graphiql\.enabled\s*[=:]\s*false", props):
+        if m and props.get("dgs.graphql.graphiql.enabled") != "false" and not any(r[3] == "graphql-dgs-spring-boot-starter" for r in routes):
             ln = text[:m.start()].count("\n") + 1
-            gp = (re.search(r"dgs\.graphql\.graphiql\.path\s*[=:]\s*(\S+)", props) or [None, "/graphiql"])[1]
-            sp = (re.search(r"dgs\.graphql\.schema-json\.path\s*[=:]\s*(\S+)", props) or [None, "/schema.json"])[1]
-            routes += [(gp, True, "graphql-dgs-spring-boot-starter", rel, lines, ln), (sp, True, "graphql-dgs-spring-boot-starter", rel, lines, ln)]
+            routes.append(("GET", props.get("dgs.graphql.graphiql.path", "/graphiql"), True, "graphql-dgs-spring-boot-starter", rel, lines, ln))
+            if props.get("dgs.graphql.schema-json.enabled") != "false":
+                routes.append(("GET", props.get("dgs.graphql.schema-json.path", "/schema.json"), True, "graphql-dgs-spring-boot-starter", rel, lines, ln))
     if not routes:
         return
     facts.add("router", DET, _ev(app, 1), file=app.path, local="<provided>", own_prefix="", root=True)
-    for path, infra, pkg, rel, lines, ln in routes:
-        facts.add("entry_point", DET, text_evidence(rel, lines, ln, None, DET), file=app.path, protocol="http", method="GET", path=path, router="<provided>",
+    for meth, path, infra, pkg, rel, lines, ln in routes:
+        facts.add("entry_point", DET, text_evidence(rel, lines, ln, None, DET), file=app.path, protocol="http", method=meth, path=path, router="<provided>",
                   route_controls=[], handler_scope="provided", provided_by=pkg, infrastructure=infra)
 
 

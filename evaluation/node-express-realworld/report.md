@@ -1,6 +1,6 @@
 # code2design report: node-express-realworld
 
-Commit `30b68e1e8814`, code2design 0.7.0, IR 0.3.
+Commit `30b68e1e8814`, code2design 0.8.0, IR 0.3.
 
 ## Threat model status
 
@@ -38,7 +38,7 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 37 |
 | (test files, not modelled) | 11 |
 
-Detectors: config@0.5, js@0.5, synth@0.7.0
+Detectors: config@0.5, js@0.5, synth@0.8.0
 
 Facts: app 1, boundary_hint 1, config_value 2, control 13, dependencies 1, entry_point 20, listener 1, module 1, router 7, router_mount 6, schema 12, store_access 36, weakness 1
 
@@ -57,7 +57,7 @@ Facts: app 1, boundary_hint 1, config_value 2, control 13, dependencies 1, entry
 | schemas | 11 |
 | assets | 3 |
 | threat_agents | 3 |
-| gaps | 6 |
+| gaps | 10 |
 
 ## Attack surface
 
@@ -182,9 +182,13 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 
 ## Gaps and questions
 
+- `unresolved` src/prisma/schema.prisma:11: Prisma model Article is defined but no code accesses it; not shown as a store
+- `unresolved` src/prisma/schema.prisma:26: Prisma model Comment is defined but no code accesses it; not shown as a store
+- `unresolved` src/prisma/schema.prisma:37: Prisma model Tag is defined but no code accesses it; not shown as a store
+- `unresolved` src/prisma/schema.prisma:43: Prisma model User is defined but no code accesses it; not shown as a store
 - `unknown_attribute` src/main.ts: Question: is TLS terminated in front of the HTTP listener of app? Inbound flows are marked encryption=unknown until answered.
 - `unknown_attribute` src/app/routes/article/article.service.ts:487: Question: what is the authentication and encryption of the link to Postgres: Comment?
 - `unknown_attribute` src/app/routes/profile/profile.service.ts:6: Question: what is the authentication and encryption of the link to Postgres: User?
 - `unknown_attribute` src/app/routes/article/article.service.ts:71: Question: what is the authentication and encryption of the link to Postgres: Article?
 - `unknown_attribute` src/app/routes/tag/tag.service.ts:16: Question: what is the authentication and encryption of the link to Postgres: Tag?
-- `unknown_attribute` src/prisma/schema.prisma:43: Question: is Postgres: User encrypted at rest? It holds credential, pii.
+- `unknown_attribute` src/app/routes/auth/auth.service.ts:10: Question: is Postgres: User encrypted at rest? It holds credential, pii.

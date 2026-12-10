@@ -1,6 +1,6 @@
 # code2design report: stripe-checkout-sample
 
-Commit `c834ba3ae155`, code2design 0.7.0, IR 0.3.
+Commit `c834ba3ae155`, code2design 0.8.0, IR 0.3.
 
 ## Threat model status
 
@@ -47,7 +47,7 @@ What the model was built from. The logical view comes from source code; the depl
 | no recognizer for .rb | 5 (not analyzed) |
 | syntax errors at lines 18 (server/nextjs/app/layout.tsx); code in these regions may be missing | 1 (not analyzed) |
 
-Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.7.0
+Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.8.0
 
 Facts: app 3, config_value 12, control 4, dependencies 6, entry_point 23, listener 4, module 5, outbound_call 29, router 8, schema 6, weakness 1
 

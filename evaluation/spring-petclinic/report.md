@@ -1,6 +1,6 @@
 # code2design report: spring-petclinic
 
-Commit `1a87d2987d2c`, code2design 0.7.0, IR 0.3.
+Commit `1a87d2987d2c`, code2design 0.8.0, IR 0.3.
 
 ## Threat model status
 
@@ -9,9 +9,9 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | Step | Done by the tool | Left to the team |
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
-| 2. Data gathering | 14 source files, 3 deployment descriptors and 2 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 29 processes, 7 data stores, 1 external entities, 1 trust boundaries, 70 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
-| 4. Attack model | 2 threat-agent groups, 1 assets, 17 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
+| 2. Data gathering | 14 source files, 3 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 42 processes, 7 data stores, 1 external entities, 1 trust boundaries, 83 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 4. Attack model | 2 threat-agent groups, 1 assets, 30 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 2 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
 ## Scope
@@ -26,7 +26,7 @@ What the model was built from. The logical view comes from source code; the depl
 |---|---|---|
 | Source code (logical view) | 14 | src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java, src/main/java/org/springframework/samples/petclinic/owner/Owner.java, src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java, src/main/java/org/springframework/samples/petclinic/owner/Pet.java ... |
 | Deployment descriptors (deployment view) | 3 | docker-compose.yml, k8s/db.yml, k8s/petclinic.yml |
-| Dependency manifests | 2 | build.gradle, pom.xml |
+| Dependency manifests | 1 | pom.xml |
 | Overrides (human decisions) | 0 | - |
 | Source files read, nothing recognized | 16 | src/main/java/org/springframework/samples/petclinic/PetClinicRuntimeHints.java, src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java, src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java, src/main/java/org/springframework/samples/petclinic/model/Person.java ... |
 
@@ -37,22 +37,22 @@ What the model was built from. The logical view comes from source code; the depl
 | java | 50 |
 | (test files, not modelled) | 20 |
 
-Detectors: config@0.5, java@0.5, synth@0.7.0
+Detectors: config@0.5, java@0.5, synth@0.8.0
 
-Facts: app 1, boundary_hint 4, call_edge 19, control 5, dependencies 1, entry_point 25, module 1, router 7, schema 4, service_host 2, store_access 56, weakness 3
+Facts: app 1, boundary_hint 4, call_edge 19, control 5, dependencies 1, entry_point 34, module 1, router 7, schema 4, service_host 2, store_access 56, weakness 3
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 29 |
+| processes | 42 |
 | entities | 1 |
 | stores | 7 |
 | boundaries | 1 |
-| flows | 70 |
-| entry_points | 21 |
+| flows | 83 |
+| entry_points | 34 |
 | controls | 3 |
-| weaknesses | 20 |
+| weaknesses | 33 |
 | schemas | 4 |
 | assets | 1 |
 | threat_agents | 2 |
@@ -62,10 +62,10 @@ Facts: app 1, boundary_hint 4, call_edge 19, control 5, dependencies 1, entry_po
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 17 entry points, 17 without a detected authentication control (0 of them published outside the deployment); 4 infrastructure entry points (health, preflight, docs) not counted
+- **http**: 30 entry points, 30 without a detected authentication control (0 of them published outside the deployment); 4 infrastructure entry points (health, preflight, docs) not counted
 - **exit points carrying sensitive data**: none detected
 - **third-party dependencies**: 24 declared in pom.xml; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
-- **weaknesses**: 3 high, 17 info (see stride-table.md and findings.sarif)
+- **weaknesses**: 3 high, 30 info (see stride-table.md and findings.sarif)
 
 ### Third-party components
 
@@ -103,23 +103,36 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
 | POST /owners/{ownerId}/edit | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| GET /actuator/caches | unknown | none | - |
+| GET /actuator/loggers | unknown | none | - |
+| GET /actuator/env | unknown | none | - |
 | GET /actuator/info (infrastructure) | unknown | none | - |
+| GET /actuator/conditions | unknown | none | - |
+| GET /actuator/configprops | unknown | none | - |
 | POST /owners/{ownerId}/pets/new | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /actuator (infrastructure) | unknown | none | - |
+| POST /actuator/loggers/{param} | unknown | none | - |
 | GET /actuator/health (infrastructure) | unknown | none | - |
 | GET /vets | unknown | none | SQL database: vet_specialties, SQL database: specialties, SQL database: vets |
 | GET / | unknown | none | - |
+| DELETE /actuator/caches/{param} | unknown | none | - |
 | GET /owners/find | unknown | none | - |
 | GET /oups | unknown | none | - |
 | POST /owners/{ownerId}/pets/{petId}/edit | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| GET /actuator/scheduledtasks | unknown | none | - |
 | GET /owners/new | unknown | none | - |
 | POST /owners/new | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits |
 | GET /owners/{ownerId}/edit | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| GET /actuator/threaddump | unknown | none | - |
+| GET /actuator/heapdump | unknown | none | - |
+| GET /actuator/beans | unknown | none | - |
 | GET /owners | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /actuator/metrics (infrastructure) | unknown | none | - |
 | GET /owners/{ownerId}/pets/{petId}/visits/new | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| GET /actuator/mappings | unknown | none | - |
 | POST /owners/{ownerId}/pets/{petId}/visits/new | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /owners/{ownerId}/pets/{petId}/edit | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+| DELETE /actuator/caches | unknown | none | - |
 | GET /vets.html | unknown | none | SQL database: vet_specialties, SQL database: specialties, SQL database: vets |
 | GET /owners/{ownerId} | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /owners/{ownerId}/pets/new | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
@@ -133,20 +146,33 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | high | CWE-798 | MYSQL_ALLOW_EMPTY_PASSWORD set in compose service 'mysql' | docker-compose.yml:8 |
 | info | CWE-306 | no authentication control detected on GET /oups | src/main/java/org/springframework/samples/petclinic/system/CrashController.java:31 |
 | info | CWE-306 | no authentication control detected on GET / | src/main/java/org/springframework/samples/petclinic/system/WelcomeController.java:25 |
+| info | CWE-306 | no authentication control detected on GET /actuator/mappings | pom.xml:43 |
 | info | CWE-306 | no authentication control detected on GET /owners/find | src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:89 |
+| info | CWE-306 | no authentication control detected on GET /actuator/env | pom.xml:43 |
+| info | CWE-306 | no authentication control detected on GET /actuator/heapdump | pom.xml:43 |
 | info | CWE-306 | no authentication control detected on GET /owners/{ownerId} | src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:178 |
+| info | CWE-306 | no authentication control detected on GET /actuator/threaddump | pom.xml:43 |
+| info | CWE-306 | no authentication control detected on GET /actuator/scheduledtasks | pom.xml:43 |
 | info | CWE-306 | no authentication control detected on GET /owners | src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:94 |
 | info | CWE-306 | no authentication control detected on POST /owners/{ownerId}/pets/{petId}/visits/new | src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:97 |
 | info | CWE-306 | no authentication control detected on GET /vets.html | src/main/java/org/springframework/samples/petclinic/vet/VetController.java:45 |
+| info | CWE-306 | no authentication control detected on DELETE /actuator/caches/{param} | pom.xml:43 |
 | info | CWE-306 | no authentication control detected on POST /owners/new | src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:77 |
+| info | CWE-306 | no authentication control detected on GET /actuator/configprops | pom.xml:43 |
+| info | CWE-306 | no authentication control detected on GET /actuator/loggers | pom.xml:43 |
 | info | CWE-306 | no authentication control detected on POST /owners/{ownerId}/pets/new | src/main/java/org/springframework/samples/petclinic/owner/PetController.java:107 |
 | info | CWE-306 | no authentication control detected on GET /owners/{ownerId}/pets/new | src/main/java/org/springframework/samples/petclinic/owner/PetController.java:100 |
 | info | CWE-306 | no authentication control detected on GET /owners/{ownerId}/pets/{petId}/visits/new | src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:90 |
 | info | CWE-306 | no authentication control detected on POST /owners/{ownerId}/edit | src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:153 |
 | info | CWE-306 | no authentication control detected on GET /owners/{ownerId}/pets/{petId}/edit | src/main/java/org/springframework/samples/petclinic/owner/PetController.java:139 |
+| info | CWE-306 | no authentication control detected on GET /actuator/caches | pom.xml:43 |
+| info | CWE-306 | no authentication control detected on POST /actuator/loggers/{param} | pom.xml:43 |
+| info | CWE-306 | no authentication control detected on GET /actuator/beans | pom.xml:43 |
 | info | CWE-306 | no authentication control detected on GET /owners/{ownerId}/edit | src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:148 |
 | info | CWE-306 | no authentication control detected on GET /owners/new | src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:72 |
 | info | CWE-306 | no authentication control detected on GET /vets | src/main/java/org/springframework/samples/petclinic/vet/VetController.java:72 |
+| info | CWE-306 | no authentication control detected on DELETE /actuator/caches | pom.xml:43 |
+| info | CWE-306 | no authentication control detected on GET /actuator/conditions | pom.xml:43 |
 | info | CWE-306 | no authentication control detected on POST /owners/{ownerId}/pets/{petId}/edit | src/main/java/org/springframework/samples/petclinic/owner/PetController.java:144 |
 
 ### External entities
@@ -169,49 +195,75 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd); 21 of 21 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd); 34 of 34 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
 ## Lint
 
 - **warning** `asset-without-control` Anonymous HTTP caller reaches Personal data (PII) with no control that stops it (row trace:juvqrkzocp)
 - **warning** `asset-without-control` Insider with access to repository: spring-petclinic reaches Personal data (PII) with no control that stops it (row trace:onha3idmra)
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> DELETE /actuator/caches/{param} handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/metrics handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /owners/{ownerId}/pets/{petId}/visits/new handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /owners/{ownerId}/edit handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/beans handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/{ownerId}/pets/{petId}/edit handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/info handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET / handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/env handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> DELETE /actuator/caches handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/threaddump handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/scheduledtasks handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /vets.html handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /owners/new handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/loggers handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /oups handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/configprops handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /actuator/loggers/{param} handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /owners/{ownerId}/pets/{petId}/edit handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/new handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/{ownerId} handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/heapdump handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/find handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /owners/{ownerId}/pets/new handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/{ownerId}/edit handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/conditions handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/health handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/mappings handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/{ownerId}/pets/new handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /vets handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/{ownerId}/pets/{petId}/visits/new handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/caches handler
 - **warning** `weakness-plaintext-credentials` CWE-798 POSTGRES_PASSWORD set in compose service 'postgres' (docker-compose.yml:19)
 - **warning** `weakness-plaintext-credentials` CWE-798 MYSQL_PASSWORD set in compose service 'mysql' (docker-compose.yml:10)
 - **warning** `weakness-plaintext-credentials` CWE-798 MYSQL_ALLOW_EMPTY_PASSWORD set in compose service 'mysql' (docker-compose.yml:8)
+- **info** `black-hole-or-miracle` process GET /actuator/conditions handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /actuator/metrics handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /owners/new handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process VetController has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /actuator/threaddump handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process DELETE /actuator/caches/{param} handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /actuator/beans handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /actuator/info handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /actuator/health handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /actuator/mappings handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /actuator/scheduledtasks handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process VisitController has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /oups handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /actuator/heapdump handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /actuator/caches handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process PetTypeFormatter has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process OwnerController has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /vets handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process POST /actuator/loggers/{param} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET / handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /owners/find handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /actuator handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /actuator/loggers handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /actuator/configprops handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process DELETE /actuator/caches handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /actuator/env handler has only inputs; a detector may be missing
 - **info** `unknown-link-attributes` SQL database: vet_specialties -> VetController: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL database: types -> PetController: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /owners/{ownerId}/pets/new handler -> SQL database: visits: authentication=unknown, encryption=unknown
@@ -227,34 +279,12 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **info** `unknown-link-attributes` POST /owners/{ownerId}/edit handler -> SQL database: visits: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL database: visits -> VisitController: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL database: specialties -> VetController: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: specialties -> GET /vets handler: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` POST /owners/{ownerId}/pets/{petId}/visits/new handler -> SQL database: owners: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: vets -> GET /vets handler: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` POST /owners/new handler -> SQL database: pets: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` POST /owners/new handler -> SQL database: owners: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: visits -> OwnerController: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` POST /owners/{ownerId}/edit handler -> SQL database: pets: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: owners -> PetController: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: types -> VisitController: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` PetController -> SQL database: visits: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` POST /owners/new handler -> SQL database: visits: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` PetController -> SQL database: owners: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: pets -> GET /owners/{ownerId} handler: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` POST /owners/{ownerId}/edit handler -> SQL database: owners: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: types -> OwnerController: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: types -> PetTypeFormatter: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: pets -> VisitController: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: types -> GET /owners/{ownerId} handler: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: visits -> GET /owners/{ownerId} handler: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` POST /owners/{ownerId}/pets/{petId}/visits/new handler -> SQL database: pets: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: vet_specialties -> GET /vets handler: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: owners -> GET /owners/{ownerId} handler: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: pets -> OwnerController: authentication=unknown, encryption=unknown
+- ... 23 more
 
 ## Inferred elements (dashed in diagrams)
 
 - repository: spring-petclinic (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
-- Anonymous HTTP caller (confidence 0.9): 17 entry points are reachable from outside, 17 of them without a detected authentication control
+- Anonymous HTTP caller (confidence 0.9): 30 entry points are reachable from outside, 30 of them without a detected authentication control
 - Insider with access to repository: spring-petclinic (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 7 data store(s), holds 0 secret(s) and processes 1 data asset(s)
 
 ## Gaps and questions

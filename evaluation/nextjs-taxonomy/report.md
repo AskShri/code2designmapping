@@ -1,6 +1,6 @@
 # code2design report: nextjs-taxonomy
 
-Commit `298a8857c712`, code2design 0.7.0, IR 0.3.
+Commit `298a8857c712`, code2design 0.8.0, IR 0.3.
 
 ## Threat model status
 
@@ -39,7 +39,7 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 29 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, js@0.5, provided, synth@0.7.0
+Detectors: config@0.5, js@0.5, provided, synth@0.8.0
 
 Facts: call_edge 18, config_value 6, control 6, dependencies 1, entry_point 10, module 1, outbound_call 14, router 8, schema 14, store_access 32
 
@@ -58,7 +58,7 @@ Facts: call_edge 18, config_value 6, control 6, dependencies 1, entry_point 10, 
 | schemas | 14 |
 | assets | 9 |
 | threat_agents | 4 |
-| gaps | 16 |
+| gaps | 20 |
 
 ## Attack surface
 
@@ -259,7 +259,11 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 10 L2 views (dfd-l2-*.mmd)
 
 ## Gaps and questions
 
+- `unresolved` prisma/schema.prisma:13: Prisma model accounts is defined but no code accesses it; not shown as a store
 - `unresolved` prisma/schema.prisma:35: Prisma model sessions is defined but no code accesses it; not shown as a store
+- `unresolved` prisma/schema.prisma:45: Prisma model users is defined but no code accesses it; not shown as a store
+- `unresolved` prisma/schema.prisma:66: Prisma model verification_tokens is defined but no code accesses it; not shown as a store
+- `unresolved` prisma/schema.prisma:75: Prisma model posts is defined but no code accesses it; not shown as a store
 - `unresolved` app/api/og/route.tsx:7: the target of an outbound call is built from a variable; the host is not resolvable statically
 - `no_boundary_info` : no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary
 - `unknown_attribute` app/api/posts/route.ts: Question: is TLS terminated in front of the HTTP listener of nextjs-taxonomy? Inbound flows are marked encryption=unknown until answered.
@@ -272,6 +276,6 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 10 L2 views (dfd-l2-*.mmd)
 - `unknown_attribute` app/api/auth/[...nextauth]/_route.ts:5: Question: what is the authentication and encryption of the link to MySQL: verification_tokens?
 - `unknown_attribute` pages/api/auth/[...nextauth].ts:6: Question: what is the authentication and encryption of the link to MySQL: accounts?
 - `unknown_attribute` lib/auth.ts:48: Question: what is the authentication of the link to Postmark API?
-- `unknown_attribute` prisma/schema.prisma:13: Question: is MySQL: accounts encrypted at rest? It holds credential.
-- `unknown_attribute` prisma/schema.prisma:45: Question: is MySQL: users encrypted at rest? It holds financial, pii.
-- `unknown_attribute` prisma/schema.prisma:66: Question: is MySQL: verification_tokens encrypted at rest? It holds credential.
+- `unknown_attribute` app/api/auth/[...nextauth]/_route.ts:5: Question: is MySQL: accounts encrypted at rest? It holds credential.
+- `unknown_attribute` app/api/auth/[...nextauth]/_route.ts:5: Question: is MySQL: users encrypted at rest? It holds financial, pii.
+- `unknown_attribute` app/api/auth/[...nextauth]/_route.ts:5: Question: is MySQL: verification_tokens encrypted at rest? It holds credential.

@@ -46,7 +46,7 @@ SDK_PKGS = {  # package -> (service name, host, kind)
     "googleapis": ("Google APIs", "www.googleapis.com", "system"), "@googlemaps/google-maps-services-js": ("Google Maps API", "maps.googleapis.com", "system"),
 }
 # SDK methods that run locally (no call to the provider): webhook signature verification
-LOCAL_SDK_OPS = {"stripe": ("webhooks.constructEvent", "webhooks.constructEventAsync", "webhooks.generateTestHeaderString", "webhooks.signature.verifyHeader"),
+LOCAL_SDK_OPS = {"stripe": ("webhooks.constructEvent", "webhooks.constructEventAsync", "webhooks.signature.verifyHeader"),
                  "svix": ("verify",), "@octokit/webhooks": ("verify", "verifyAndReceive")}
 IDP_RX = re.compile(r"^passport-(?P<p>[a-z0-9-]+)$")
 GRPC_PKGS = {"@grpc/grpc-js", "grpc"}
@@ -99,6 +99,18 @@ def _in_function(node):
     while p is not None:
         if p.type in FUNC_NODES + ("function_declaration", "method_definition", "generator_function_declaration"):
             return True
+        p = p.parent
+    return False
+
+
+def _swallowed(sf, node):
+    """True when `node` sits in a try whose catch neither rethrows nor returns: a failed check falls through."""
+    p = node.parent
+    while p is not None and p.type not in FUNC_NODES + ("function_declaration", "method_definition", "program"):
+        if p.type == "try_statement":
+            h = p.child_by_field_name("handler")
+            if h is not None and not re.search(r"\b(throw|return)\b|\.status\(\s*4\d\d|\.code\(\s*4\d\d|res\.sendStatus\(\s*4", sf.node_text(h)):
+                return True
         p = p.parent
     return False
 
@@ -2040,12 +2052,14 @@ class _JsFile:
             pre = (opt("routePrefix") or "/documentation").rstrip("/")
             routes = [(pre or "/", True), (pre + "/json", True), (pre + "/yaml", True), (pre + "/*", True)]
         elif pkg in ("@fastify/static", "fastify-static"):
+            if "serve" in pairs and sf.node_text(pairs["serve"]) == "false":
+                return          # serve: false only decorates reply.sendFile; no route is registered
             routes = [((opt("prefix") or "").rstrip("/") + "/*", False)]
-        elif pkg in ("@fastify/oauth2", "fastify-oauth2") and opt("startRedirectPath"):
+        elif pkg in ("@fastify/oauth2", "fastify-oauth2") and opt("startRedirectPath") and "${" not in opt("startRedirectPath"):
             routes = [(opt("startRedirectPath"), False)]
         for path, infra in routes:
             self.facts.add("entry_point", DET, self.ev(reg), file=sf.path, protocol="http", method="GET", path=path, router=owner,
-                           handler_scope="provided", provided_by=pkg, infrastructure=infra, order=_pos(sf, reg))
+                           handler_scope="provided", provided_by=pkg, infrastructure=infra, order=_pos(sf, reg), **({"conditional": True} if _in_condition(reg) else {}))
 
     def _export_is_fp(self, target):
         mod = _module(self.idx, target)
@@ -2715,8 +2729,11 @@ class _JsFile:
             op = ".".join(members)
             if op in LOCAL_SDK_OPS.get(self.sdk_locals[root], ()):      # verified locally (webhook signature), not a call to the provider
                 facts.add("control", DET, self.ev(n), file=sf.path, control_kind="signing", name=f"{self.sdk_locals[root]}:{op}"[:60], scope="handler", handler_file=sf.path)
-                # a signature check that throws on a bad signature rejects unsigned callers: it authenticates the sender
-                facts.add("control", DET, self.ev(n), file=sf.path, control_kind="authn", name=f"signature:{self.sdk_locals[root]}:{op}"[:60], scope="handler", handler_file=sf.path)
+                # a signature check that throws on a bad signature rejects unsigned callers: it authenticates the sender,
+                # unless a catch swallows the failure and carries on
+                if self.sdk_locals[root] != "@octokit/webhooks" or op == "verifyAndReceive":
+                    if not _swallowed(sf, n):
+                        facts.add("control", DET, self.ev(n), file=sf.path, control_kind="authn", name=f"signature:{self.sdk_locals[root]}:{op}"[:60], scope="handler", handler_file=sf.path)
                 return
             name, host, kind = SDK_PKGS[self.sdk_locals[root]]
             facts.add("outbound_call", DET, self.ev(n), file=sf.path, protocol="smtp" if "SMTP" in name else "https", operation=".".join(members)[:60], sdk_service=name, host=host, entity_kind=kind, package=self.sdk_locals[root])
