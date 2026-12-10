@@ -502,6 +502,10 @@ def _file(idx, sf, facts, repo):
                     skm = [(x or y).upper() for x, y in skm]
                     if skm and not re.search(r"Method\s*!=", sk.group(1)):
                         attrs["skip_methods"] = skm
+                        # `Method == "GET" && Path() != "/feed"`: the named paths are not skipped even for that method
+                        exc = re.findall(r"&&\s*\w+\.Path\(\)\s*!=\s*\"([^\"]+)\"", sk.group(1))
+                        if exc:
+                            attrs["skip_except_paths"] = sorted(set(exc))
                 out.append(facts.add("control", DET, _ev(sf, line, end), file=sf.path, control_kind=r[0], name=r[1][:60], **attrs))
         return out
 
@@ -574,7 +578,7 @@ def _file(idx, sf, facts, repo):
     while i < len(lines):
         t = lines[i]; start = i + 1
         while i + 1 < len(lines) and (lines[i + 1].lstrip().startswith(".") or t.rstrip().endswith((".", ",", "("))) and len(t) < 2000:
-            i += 1; t += " " + lines[i].strip()
+            i += 1; t = (t.rstrip() if t.rstrip().endswith(".") else t + " ") + lines[i].strip()
         stmts.append((start, t)); i += 1
 
     for i, l in enumerate(lines, 1):
@@ -594,6 +598,9 @@ def _file(idx, sf, facts, repo):
         for imp, (name, host, kind) in SDK_IMPORTS:
             if ('"' + imp) in s:
                 facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol="https", operation="sdk_import", sdk_service=name, host=host, entity_kind=kind, package=imp)
+        # mail sent over SMTP: net/smtp, go-mail, gomail
+        if re.search(r"\bsmtp\.SendMail\(|\.DialAndSend(?:WithContext)?\(", l) and re.search(r'"net/smtp"|go-mail"|gomail|go-simple-mail', sf.text):
+            facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol="smtp", operation="send", sdk_service="SMTP mail relay", host=None, entity_kind="system", package="smtp")
         for m in re.finditer(r"os\.Getenv\(\s*\"([A-Z0-9_]+)\"", l):
             if is_secret_name(m.group(1)):
                 facts.add("config_value", DET, _ev(sf, i), file=sf.path, name=m.group(1), data_class="secret")
@@ -859,9 +866,18 @@ def _file(idx, sf, facts, repo):
                     models.append(rm.group(1))
             # Preload("Tags") / Association("Tags"): the related model's table and, for many2many, the join table
             related = []
-            for kind_, fld in re.findall(r"\.\s*(Preload|Association)\(\s*\"(\w+)", t):
+            for kind_, fld, nested in re.findall(r"\.\s*(Preload|Association)\(\s*\"(\w+)((?:\.\w+)*)", t):
                 owners = [x for x in dict.fromkeys(models)] + [x for x in sorted(repo.models) if x not in models]
                 had_model = bool(models)
+                # Preload("Comments.User"): walk the path through the related models
+                cur = next((o for o in owners if re.search(r"^\s*" + re.escape(fld) + r"\s+\[?\]?\*?(?:\w+\.)?(\w+)", repo.models[o][2], re.M)), None)
+                for seg in [fld] + [x for x in nested.split(".") if x]:
+                    fm = re.search(r"^\s*" + re.escape(seg) + r"\s+\[?\]?\*?(?:\w+\.)?(\w+)", repo.models[cur][2], re.M) if cur in repo.models else None
+                    if not fm or fm.group(1) not in repo.models:
+                        break
+                    if seg != fld:
+                        related.append((fm.group(1), "read"))
+                    cur = fm.group(1)
                 for own in owners:
                     fm = re.search(r"^\s*" + re.escape(fld) + r"\s+\[?\]?\*?(?:\w+\.)?(\w+)([^\n]*)", repo.models[own][2], re.M)
                     if not fm:

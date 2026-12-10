@@ -1,6 +1,6 @@
 # code2design report: go-base-chi
 
-Commit `5f852fdb86c0`, code2design 0.9.0, IR 0.4.
+Commit `5f852fdb86c0`, code2design 0.10.0, IR 0.4.
 
 ## Threat model status
 
@@ -9,9 +9,9 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | Step | Done by the tool | Left to the team |
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
-| 2. Data gathering | 16 source files, 2 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 31 processes, 3 data stores, 1 external entities, 3 trust boundaries, 47 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
-| 4. Attack model | 3 threat-agent groups, 3 assets, 18 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
+| 2. Data gathering | 17 source files, 2 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 32 processes, 3 data stores, 2 external entities, 3 trust boundaries, 49 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 4. Attack model | 4 threat-agent groups, 3 assets, 18 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 6 MISSING, 0 WEAK, 2 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
 ## Scope
@@ -24,11 +24,11 @@ What the model was built from. The logical view comes from source code; the depl
 
 | Input | Files | Examples |
 |---|---|---|
-| Source code (logical view) | 16 | api/admin/accounts.go, api/admin/api.go, api/api.go, api/app/account.go ... |
+| Source code (logical view) | 17 | api/admin/accounts.go, api/admin/api.go, api/api.go, api/app/account.go ... |
 | Deployment descriptors (deployment view) | 2 | Dockerfile, docker-compose.yml |
 | Dependency manifests | 1 | go.mod |
 | Overrides (human decisions) | 0 | - |
-| Source files read, nothing recognized | 22 | api/admin/errors.go, api/app/errors.go, auth/authorize/errors.go, auth/authorize/roles.go ... |
+| Source files read, nothing recognized | 21 | api/admin/errors.go, api/app/errors.go, auth/authorize/errors.go, auth/authorize/roles.go ... |
 
 ## Coverage
 
@@ -37,26 +37,26 @@ What the model was built from. The logical view comes from source code; the depl
 | go | 39 |
 | (test files, not modelled) | 1 |
 
-Detectors: config@0.5, go@0.5, synth@0.9.0
+Detectors: config@0.5, go@0.5, synth@0.10.0
 
-Facts: app 9, boundary_hint 3, control 3, declared_link 1, dependencies 1, entry_point 19, module 1, route_hook 3, router 13, router_mount 12, schema 3, store_access 32, weakness 1
+Facts: app 9, boundary_hint 3, control 3, declared_link 1, dependencies 1, entry_point 19, module 1, outbound_call 1, route_hook 3, router 13, router_mount 12, schema 3, store_access 32, weakness 1
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 31 |
-| entities | 1 |
+| processes | 32 |
+| entities | 2 |
 | stores | 3 |
 | boundaries | 3 |
-| flows | 47 |
+| flows | 49 |
 | entry_points | 19 |
 | controls | 3 |
 | weaknesses | 4 |
 | schemas | 3 |
 | assets | 3 |
-| threat_agents | 3 |
-| gaps | 6 |
+| threat_agents | 4 |
+| gaps | 7 |
 
 ## Attack surface
 
@@ -153,7 +153,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | GET /api/profile | public | jwt.Authenticator | Postgres: Profile |
 | GET /healthz (infrastructure) | public | none | - |
 | POST /auth/token | public | none | Postgres: Token, Postgres: Account |
-| POST /auth/login | public | none | Postgres: Account |
+| POST /auth/login | public | none | SMTP mail relay, Postgres: Account |
 | POST /auth/refresh | public | jwt.AuthenticateRefreshJWT | Postgres: Token, Postgres: Account |
 | POST /auth/logout | public | jwt.AuthenticateRefreshJWT | Postgres: Token |
 | GET * | public | none | - |
@@ -183,6 +183,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entity | Kind | Host |
 |---|---|---|
+| SMTP mail relay | system | - |
 | HTTP client | system | - |
 
 ### Data stores
@@ -195,7 +196,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 4 L2 views (dfd-l2-*.mmd); 19 of 19 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd); 19 of 19 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
 ## Lint
 
@@ -223,6 +224,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 4 L2 views (dfd-l2-*.mmd);
 - **info** `unknown-link-attributes` accountStore -> Postgres: Account: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: Account -> admAccountStore: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: Account -> authStore: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` smtp -> SMTP mail relay: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` authStore -> Postgres: Account: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: Account -> accountStore: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` accountStore -> Postgres: Profile: authentication=unknown, encryption=unknown
@@ -235,6 +237,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 4 L2 views (dfd-l2-*.mmd);
 ## Inferred elements (dashed in diagrams)
 
 - Internet (confidence 0.8): 19 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone
+- Compromised external service (confidence 0.7): each of the 1 outbound dependencies is a potentially hostile responder
 - Anonymous HTTP caller (confidence 0.9): 18 entry points are reachable from outside, 3 of them without a detected authentication control
 - Insider with access to container: server (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 3 data store(s), holds 0 secret(s) and processes 2 data asset(s)
 - Authenticated HTTP caller (confidence 0.9): 15 entry points require authentication; a holder of valid credentials is a distinct agent
@@ -244,6 +247,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 4 L2 views (dfd-l2-*.mmd);
 - `unknown_attribute` api/app/profile.go: Question: is TLS terminated in front of the HTTP listener of server? Inbound flows are marked encryption=unknown until answered.
 - `unknown_attribute` database/accountStore.go:28: Question: what is the authentication and encryption of the link to Postgres: Token?
 - `unknown_attribute` database/admAccountStore.go:113: Question: what is the authentication and encryption of the link to Postgres: Account?
+- `unknown_attribute` email/smtp.go:62: Question: what is the authentication and encryption of the link to SMTP mail relay?
 - `unknown_attribute` database/accountStore.go:60: Question: what is the authentication and encryption of the link to Postgres: Profile?
 - `unknown_attribute` auth/jwt/token.go:10: Question: is Postgres: Token encrypted at rest? It holds credential, pii.
 - `unknown_attribute` auth/pwdless/account.go:15: Question: is Postgres: Account encrypted at rest? It holds credential, pii.

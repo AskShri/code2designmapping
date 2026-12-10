@@ -18,7 +18,7 @@ gt = [x for x in r if x.get("ground_truth")]
 head = f"""# Evaluation on {len(r)} sample applications
 
 **Date:** {datetime.date.today().isoformat()}
-**Tool:** code2design 0.9.0 (IR 0.4)
+**Tool:** code2design 0.10.0 (IR 0.4)
 **Reproduce:** `python3 scripts/evaluate.py evaluation/samples.json && python3 scripts/write_evaluation_doc.py`
 (the sample repositories are public GitHub repositories, shallow-cloned at the paths in `evaluation/samples.json`; each sample's `report.md` records the commit analyzed).
 
@@ -108,6 +108,20 @@ Per-sample outputs are committed under `evaluation/<sample>/` (model, OTM, SARIF
 * **microservices-demo, extra entity "Unresolved grpc target".** The product catalog service dials its tracing collector through a helper that receives the address as a parameter (`mustConnGRPC(ctx, &conn, addr)`), and the Java ad service ships a standalone client. Both are real outbound connections whose target is not knowable from the call site, so the tool reports them as unresolved targets with a gap rather than guessing. The ground truth lists only the application's own services.
 * **flask-microblog, extra store "Postgres (table unresolved)".** `PaginatedAPIMixin.to_collection_dict` runs `db.paginate(query)` on a query passed in by its callers. The access is real; its table depends on the caller, which the tool does not trace across call boundaries. It is shown as a separate store with a gap.
 
+## What changed in v0.10
+
+* **More provided routes**: Go `net/http/pprof` and `expvar` on the default mux, gin-contrib and chi profilers, the H2 console, springdoc, FastAPI's `/docs`, `/redoc` and OpenAPI document, Flask's `/static/*`.
+* **More webhook verifiers**: Twilio, Slack, Shopify, svix and Octokit in JavaScript, Twilio, Slack and svix in Python, and hand-written HMAC comparisons in every language. A boolean verifier counts as authentication only when a false result rejects the request.
+* **GraphQL resolvers in several files** all count toward the entry point's reach.
+* **Ground-truth leftovers closed**: Go query chains written over several lines, nested `Preload("Comments.User")`, SMTP mail sent from Go, an echo JWT Skipper with a path exception, knex query variables extended with joins later, Django signal receivers (`post_save` and friends), `serializer.save()` running the serializer's `create`/`update`, and `self.method()` in Python no longer resolving to a sibling subclass.
+* **The pull request action runs with commenting on** in this repository's CI.
+
+What remains:
+
+* Queries whose table is only known at run time (a mixin that selects from `cls`) show as a store named `*` (flask-microblog).
+* An outbound call whose address comes from configuration with no usable name shows as "Unresolved HTTP target" or "Unresolved grpc target" (aspnet-todoapi, nextjs-taxonomy, microservices-demo). The ground truth names the real target; the tool cannot from code alone.
+* The v0.10 additions have not had an independent review.
+
 ## What changed in v0.9
 
 * **IR 0.4.** Entry points carry `provided_by` (the package whose code handles a provided route); the report shows it. IR 0.2 and 0.3 files are still read.
@@ -116,12 +130,6 @@ Per-sample outputs are committed under `evaluation/<sample>/` (model, OTM, SARIF
 * **JavaScript GraphQL servers**: Apollo Server, GraphQL Yoga, express-graphql, graphql-http and mercurius are one entry point whose code is the resolver map.
 * **Pull request action** (`action.yml`): design delta in the job summary and an updated PR comment.
 * **Ground truth**: a status route is a health route (infrastructure); a CORS preflight answered by middleware is not listed.
-
-What remains:
-
-* GraphQL resolvers spread over several files: reach is taken from the main resolver file and a gap says so.
-* Webhook verifiers other than Stripe, svix, Octokit and go-github, and hand-written HMAC checks, are not recognised.
-* The echo feed route's optional authentication and a few reach edges (see the table above).
 
 ## What changed in v0.8
 

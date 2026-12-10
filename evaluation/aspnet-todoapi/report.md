@@ -1,6 +1,6 @@
 # code2design report: aspnet-todoapi
 
-Commit `307a1eadbbd7`, code2design 0.9.0, IR 0.4.
+Commit `307a1eadbbd7`, code2design 0.10.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | c_sharp | 33 |
 | (test files, not modelled) | 6 |
 
-Detectors: csharp@0.5, provided, synth@0.9.0
+Detectors: csharp@0.5, provided, synth@0.10.0
 
 Facts: app 2, config_value 1, control 6, entry_point 28, listener 2, outbound_call 14, route_hook 1, router 7, router_mount 4, schema 2, store_access 13, weakness 4
 

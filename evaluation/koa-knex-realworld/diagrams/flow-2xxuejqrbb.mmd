@@ -11,6 +11,7 @@ sequenceDiagram
   participant store_4knq4gwwpj as Postgres - favorites
   participant store_djzdz5kkua as Postgres - articles_tags
   participant store_th364fo75v as Postgres - tags
+  participant store_o5rne2ddh4 as Postgres - followers
   ext_sga4qktkap->>ctl_6shbmdddyn: GET /api/articles (security_headers)
   ctl_6shbmdddyn->>ctl_oisldm2ugi: GET /api/articles (cors)
   ctl_oisldm2ugi->>proc_7xnhlbuudz: dispatch
@@ -24,6 +25,8 @@ sequenceDiagram
   store_djzdz5kkua-->>proc_7xnhlbuudz: sql
   proc_7xnhlbuudz->>store_th364fo75v: read
   store_th364fo75v-->>proc_7xnhlbuudz: sql
+  proc_7xnhlbuudz->>store_o5rne2ddh4: read
+  store_o5rne2ddh4-->>proc_7xnhlbuudz: sql
   proc_4ug5u53ghe->>store_tvae56uepz: read
   store_tvae56uepz-->>proc_4ug5u53ghe: sql
   proc_7xnhlbuudz-->>ext_sga4qktkap: response

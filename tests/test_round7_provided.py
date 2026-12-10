@@ -203,3 +203,52 @@ def test_models_reached_through_statics_or_relations_stay_stores(tmp_path):
                   "app.get('/users', async (req, res) => res.json(await User.find()))\napp.post('/logout', async (req, res) => { await Session.removeByUser(req.body.id); res.end() })\napp.listen(3000)\n"})
     ir = analyze(root)[3]
     assert any("session" in s["name"].lower() for s in ir["stores"])
+
+
+def test_graphql_resolvers_in_several_files_all_count(tmp_path):
+    root = _write(tmp_path, {
+        "package.json": '{"dependencies": {"@apollo/server": "4", "pg": "8"}}',
+        "src/db.js": "const { Pool } = require('pg')\nmodule.exports = new Pool()\n",
+        "src/resolvers/users.js": "const pool = require('../db')\nmodule.exports = { Query: { users: async () => (await pool.query('SELECT * FROM users')).rows } }\n",
+        "src/resolvers/orders.js": "const pool = require('../db')\nmodule.exports = { Query: { orders: async () => (await pool.query('SELECT * FROM orders')).rows },\n"
+                                   "  Mutation: { add: async () => pool.query('INSERT INTO orders (id) VALUES (1)') } }\n",
+        "src/index.js": "const { ApolloServer } = require('@apollo/server')\nconst { startStandaloneServer } = require('@apollo/server/standalone')\n"
+                        "const server = new ApolloServer({ typeDefs: 'type Query { a: String }', resolvers: [require('./resolvers/users'), require('./resolvers/orders')] })\n"
+                        "startStandaloneServer(server, { listen: { port: 4000 } })\n"})
+    r = by_route(analyze(root)[3])
+    assert r["POST /"][2] == ["Postgres: orders", "Postgres: users"]
+
+
+def test_boolean_and_hmac_webhook_verifiers(tmp_path):
+    root = _write(tmp_path / "js", {
+        "package.json": '{"dependencies": {"express": "4", "twilio": "4"}}',
+        "app.js": "const express = require('express')\nconst crypto = require('crypto')\nconst twilio = require('twilio')\nconst app = express()\n"
+                  "app.post('/sms', (req, res) => {\n  if (!twilio.validateRequest(process.env.TOKEN, req.headers['x-twilio-signature'], 'https://x/sms', req.body)) {\n    return res.status(403).end()\n  }\n  res.send('ok')\n})\n"
+                  "app.post('/sms-unchecked', (req, res) => {\n  const ok = twilio.validateRequest(process.env.TOKEN, req.headers['x-twilio-signature'], 'https://x/sms', req.body)\n  console.log(ok)\n  res.send('ok')\n})\n"
+                  "app.post('/github', (req, res) => {\n  const sig = req.headers['x-hub-signature-256']\n  const mac = 'sha256=' + crypto.createHmac('sha256', process.env.S).update(req.rawBody).digest('hex')\n"
+                  "  const same = crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(mac))\n  if (!same) {\n    return res.sendStatus(401)\n  }\n  res.send('ok')\n})\napp.listen(3000)\n"})
+    ir = analyze(root)[3]
+    assert _kinds(ir, "POST /sms") == [("signing", False), ("authn", False)]
+    assert _kinds(ir, "POST /sms-unchecked") == [("signing", False)]
+    assert _kinds(ir, "POST /github") == [("signing", False), ("authn", False)]
+    root = _write(tmp_path / "py", {
+        "requirements.txt": "flask\n",
+        "server.py": "import hmac, hashlib, os\nfrom flask import Flask, request, abort\napp = Flask(__name__)\n\n@app.route('/hook', methods=['POST'])\ndef hook():\n"
+                     "    signature = request.headers.get('X-Hub-Signature-256', '')\n    mac = 'sha256=' + hmac.new(os.environ['S'].encode(), request.data, hashlib.sha256).hexdigest()\n"
+                     "    if not hmac.compare_digest(mac, signature):\n        abort(401)\n    return 'ok'\n"})
+    assert _kinds(analyze(root)[3], "POST /hook") == [("signing", False), ("authn", False)]
+
+
+def test_go_pprof_h2_console_and_springdoc_are_provided_routes(tmp_path):
+    root = _write(tmp_path / "go", {"go.mod": "module x\n\ngo 1.21\n",
+                                    "main.go": 'package main\nimport (\n\t"net/http"\n\t_ "net/http/pprof"\n)\nfunc main() {\n\thttp.HandleFunc("/x", func(w http.ResponseWriter, r *http.Request) {})\n\thttp.ListenAndServe(":8080", nil)\n}\n'})
+    r = by_route(analyze(root)[3])
+    assert "ANY /debug/pprof/*" in r and not r["ANY /debug/pprof/*"][0].get("infrastructure")
+    root = _write(tmp_path / "java", {
+        "pom.xml": "<project><dependencies><dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId></dependency>"
+                   "<dependency><artifactId>springdoc-openapi-starter-webmvc-ui</artifactId></dependency></dependencies></project>\n",
+        "src/main/resources/application.properties": "spring.h2.console.enabled=true\n",
+        "src/main/java/a/App.java": "package a;\n@SpringBootApplication\npublic class App {}\n"})
+    r = by_route(analyze(root)[3])
+    assert not r["ANY /h2-console/*"][0].get("infrastructure")
+    assert r["GET /v3/api-docs"][0].get("infrastructure") and r["GET /swagger-ui.html"][0].get("infrastructure")

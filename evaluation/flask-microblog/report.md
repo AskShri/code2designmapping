@@ -1,6 +1,6 @@
 # code2design report: flask-microblog
 
-Commit `a975ef648643`, code2design 0.9.0, IR 0.4.
+Commit `a975ef648643`, code2design 0.10.0, IR 0.4.
 
 ## Threat model status
 
@@ -10,8 +10,8 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 20 source files, 1 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 40 processes, 8 data stores, 3 external entities, 1 trust boundaries, 84 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
-| 4. Attack model | 4 threat-agent groups, 4 assets, 35 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
+| 3. System model | 41 processes, 8 data stores, 3 external entities, 1 trust boundaries, 85 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 4. Attack model | 4 threat-agent groups, 4 assets, 36 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 8 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
 ## Scope
@@ -37,22 +37,22 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 24 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, py@0.5, synth@0.9.0
+Detectors: config@0.5, provided, py@0.5, synth@0.10.0
 
-Facts: app 1, boundary_hint 1, config_value 2, control 24, dependencies 1, entry_point 35, outbound_call 7, router 6, router_mount 5, schema 27, store_access 72
+Facts: app 1, boundary_hint 1, config_value 2, control 24, dependencies 1, entry_point 36, outbound_call 7, router 7, router_mount 5, schema 27, store_access 72
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 40 |
+| processes | 41 |
 | entities | 3 |
 | stores | 8 |
 | boundaries | 1 |
-| flows | 84 |
-| entry_points | 35 |
+| flows | 85 |
+| entry_points | 36 |
 | controls | 4 |
-| weaknesses | 10 |
+| weaknesses | 11 |
 | schemas | 24 |
 | assets | 4 |
 | threat_agents | 4 |
@@ -62,10 +62,10 @@ Facts: app 1, boundary_hint 1, config_value 2, control 24, dependencies 1, entry
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 35 entry points, 10 without a detected authentication control (0 of them published outside the deployment)
+- **http**: 36 entry points, 11 without a detected authentication control (0 of them published outside the deployment)
 - **exit points carrying sensitive data**: SMTP mail relay
 - **third-party dependencies**: 54 declared in requirements.txt; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
-- **weaknesses**: 10 info (see stride-table.md and findings.sarif)
+- **weaknesses**: 11 info (see stride-table.md and findings.sarif)
 
 ### Third-party components
 
@@ -155,6 +155,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | POST /index | unknown | login_required | Postgres: post |
 | GET /auth/logout | unknown | none | - |
 | POST /follow/{username} | unknown | login_required | Postgres: user |
+| GET /static/* (provided by flask static folder) | unknown | none | - |
 | POST / | unknown | login_required | Postgres: post |
 | POST /send_message/{recipient} | unknown | login_required | Postgres: user, Postgres: message |
 | GET /edit_profile | unknown | login_required | - |
@@ -180,6 +181,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | info | CWE-306 | no authentication control detected on POST /auth/login | app/auth/routes.py:14 |
 | info | CWE-306 | no authentication control detected on GET /auth/login | app/auth/routes.py:14 |
 | info | CWE-306 | no authentication control detected on POST /auth/reset_password/{token} | app/auth/routes.py:72 |
+| info | CWE-306 | no authentication control detected on GET /static/* | app/__init__.py:32 |
 | info | CWE-306 | no authentication control detected on POST /auth/register | app/auth/routes.py:39 |
 | info | CWE-306 | no authentication control detected on GET /auth/register | app/auth/routes.py:39 |
 
@@ -206,7 +208,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd); 35 of 35 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd); 36 of 36 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
 ## Lint
 
@@ -218,6 +220,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - **warning** `asset-without-control` Authenticated HTTP caller reaches User credentials with no control that stops it (row trace:gkomxoc5gi)
 - **warning** `asset-without-control` Compromised external service reaches User credentials with no control that stops it (row trace:g7ldx56zby)
 - **warning** `asset-without-control` Insider with access to container: app reaches User credentials with no control that stops it (row trace:ij2nl2etwo)
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /static/* handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /auth/logout handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET|POST /auth/reset_password/{token} handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/users handler
@@ -235,6 +238,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - **info** `black-hole-or-miracle` process PUT /api/users/{id} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/users/{id}/followers handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /notifications handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /static/* handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/users handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/users/{id} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /user/{username}/popup handler has only inputs; a detector may be missing
@@ -286,7 +290,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 ## Inferred elements (dashed in diagrams)
 
 - Compromised external service (confidence 0.7): each of the 2 outbound dependencies is a potentially hostile responder
-- Anonymous HTTP caller (confidence 0.9): 35 entry points are reachable from outside, 10 of them without a detected authentication control
+- Anonymous HTTP caller (confidence 0.9): 36 entry points are reachable from outside, 11 of them without a detected authentication control
 - Authenticated HTTP caller (confidence 0.9): 25 entry points require authentication; a holder of valid credentials is a distinct agent
 - Insider with access to container: app (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 8 data store(s), holds 2 secret(s) and processes 2 data asset(s)
 

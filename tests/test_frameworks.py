@@ -36,7 +36,8 @@ def test_flask_blueprint_prefix_methods_and_auth():
 def test_fastapi_dependency_aliases_and_sqlmodel():
     ir = model(fx("fastapi_app"))
     r = by_route(ir)
-    assert set(r) == {"GET /api/v1/items", "GET /api/v1/items/public"}
+    assert {k for k, v in r.items() if not v[0].get("provided_by")} == {"GET /api/v1/items", "GET /api/v1/items/public"}
+    assert {k for k, v in r.items() if v[0].get("provided_by")} == {"GET /openapi.json", "GET /docs", "GET /docs/oauth2-redirect", "GET /redoc"}
     assert r["GET /api/v1/items"][1] == ["authn"]
     assert r["GET /api/v1/items/public"][1] == []
     assert r["GET /api/v1/items"][2] == ["Postgres: item"]       # engine from the psycopg dependency

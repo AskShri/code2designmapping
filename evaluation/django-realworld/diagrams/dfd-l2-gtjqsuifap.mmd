@@ -37,10 +37,13 @@ flowchart LR
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (LoginAPIView.post)"| proc_ouwl2rgwdq
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_rxtbrjemed
   proc_33wzzzoyv2 -->|"⟨TLS? auth:?⟩ sql"| store_xtmonnto7q
+  proc_7kn34biatd -->|"call"| proc_puzpe4bj26
   proc_bwai5ky2wd -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| store_p5paxv5bh3
-  proc_puzpe4bj26 -->|"call"| proc_33wzzzoyv2
+  proc_jgzpnwagx6 -->|"call"| proc_s47gxcq36p
   proc_puzpe4bj26 -->|"⟨TLS? auth:?⟩ sql"| store_summary
   proc_puzpe4bj26 -->|"⟨TLS? auth:?⟩ sql"| store_vkcz6qda64
+  proc_s47gxcq36p -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| store_p5paxv5bh3
+  proc_s47gxcq36p -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| store_summary
   store_p5paxv5bh3 -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_e5dupbg4ja
   store_p5paxv5bh3 -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_ehkyszchfj
   store_p5paxv5bh3 -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_h4k4tm2sto
@@ -48,7 +51,6 @@ flowchart LR
   store_p5paxv5bh3 -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_usxrzltcja
   store_summary -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_ehkyszchfj
   store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_hi7cm7zwl7
-  store_summary -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_s47gxcq36p
   store_summary -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_tvior4wcwp
   store_vkcz6qda64 -->|"⟨TLS? auth:?⟩ sql"| proc_7kn34biatd
   store_vkcz6qda64 -->|"⟨TLS? auth:?⟩ sql"| proc_hi7cm7zwl7

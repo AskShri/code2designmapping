@@ -1,6 +1,6 @@
 # code2design report: golang-echo-realworld
 
-Commit `e578590b51e9`, code2design 0.9.0, IR 0.4.
+Commit `e578590b51e9`, code2design 0.10.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,9 +37,9 @@ What the model was built from. The logical view comes from source code; the depl
 | go | 24 |
 | (test files, not modelled) | 3 |
 
-Detectors: config@0.5, go@0.5, synth@0.9.0
+Detectors: config@0.5, go@0.5, synth@0.10.0
 
-Facts: app 3, boundary_hint 1, control 4, dependencies 1, entry_point 20, listener 1, module 1, router 10, router_mount 9, schema 5, store_access 78
+Facts: app 3, boundary_hint 1, control 4, dependencies 1, entry_point 20, listener 1, module 1, router 10, router_mount 9, schema 5, store_access 99
 
 ## Model
 
@@ -52,7 +52,7 @@ Facts: app 3, boundary_hint 1, control 4, dependencies 1, entry_point 20, listen
 | flows | 58 |
 | entry_points | 20 |
 | controls | 4 |
-| weaknesses | 7 |
+| weaknesses | 6 |
 | schemas | 5 |
 | assets | 2 |
 | threat_agents | 3 |
@@ -62,11 +62,11 @@ Facts: app 3, boundary_hint 1, control 4, dependencies 1, entry_point 20, listen
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 19 entry points, 3 without a detected authentication control (0 of them published outside the deployment), 4 guarded by conditionally registered middleware; 1 infrastructure entry points (health, preflight, docs) not counted
+- **http**: 19 entry points, 3 without a detected authentication control (0 of them published outside the deployment), 3 guarded by conditionally registered middleware; 1 infrastructure entry points (health, preflight, docs) not counted
 - **listeners**: main.go port "127.0.0.1:8585"
 - **exit points carrying sensitive data**: none detected
 - **third-party dependencies**: 37 declared in go.mod; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
-- **weaknesses**: 7 info (see stride-table.md and findings.sarif)
+- **weaknesses**: 6 info (see stride-table.md and findings.sarif)
 
 ### Third-party components
 
@@ -124,7 +124,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | POST /api/users/login | unknown | middleware.CORSWithConfig | SQLite: User |
 | POST /api/profiles/{username}/follow | unknown | middleware.CORSWithConfig, jwtMiddleware | SQLite: Follow, SQLite: User |
 | GET /swagger/* (infrastructure) | unknown | middleware.CORSWithConfig | - |
-| GET /api/articles/{slug}/comments | unknown | middleware.CORSWithConfig, middleware.JWTWithConfig (conditional) | SQLite: Article, SQLite: Comment |
+| GET /api/articles/{slug}/comments | unknown | middleware.CORSWithConfig, middleware.JWTWithConfig (conditional) | SQLite: Article, SQLite: User, SQLite: Comment |
 | GET /api/profiles/{username} | unknown | middleware.CORSWithConfig, jwtMiddleware | SQLite: Follow, SQLite: User |
 | GET /api/articles/{slug} | unknown | middleware.CORSWithConfig, middleware.JWTWithConfig (conditional) | SQLite: Article, SQLite: Tag, SQLite: favorites, SQLite: article_tags, SQLite: User |
 | PUT /api/user | unknown | middleware.CORSWithConfig, jwtMiddleware | SQLite: User |
@@ -135,7 +135,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | DELETE /api/profiles/{username}/follow | unknown | middleware.CORSWithConfig, jwtMiddleware | SQLite: Follow, SQLite: User |
 | POST /api/users | unknown | middleware.CORSWithConfig | SQLite: User |
 | PUT /api/articles/{slug} | unknown | middleware.CORSWithConfig, middleware.JWTWithConfig | SQLite: Article, SQLite: Tag, SQLite: favorites, SQLite: article_tags, SQLite: User |
-| GET /api/articles/feed | unknown | middleware.CORSWithConfig, middleware.JWTWithConfig (conditional) | SQLite: Article, SQLite: Follow, SQLite: User |
+| GET /api/articles/feed | unknown | middleware.CORSWithConfig, middleware.JWTWithConfig | SQLite: Article, SQLite: Tag, SQLite: Follow, SQLite: favorites, SQLite: article_tags (+1) |
 
 ### Weaknesses
 
@@ -143,7 +143,6 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 |---|---|---|---|
 | info | CWE-306 | authentication on GET /api/articles depends on a conditionally registered control (middleware.JWTWithConfig) | handler/routes.go:43 |
 | info | CWE-306 | no authentication control detected on POST /api/users/login | handler/routes.go:13 |
-| info | CWE-306 | authentication on GET /api/articles/feed depends on a conditionally registered control (middleware.JWTWithConfig) | handler/routes.go:36 |
 | info | CWE-306 | no authentication control detected on GET /api/tags | handler/routes.go:48 |
 | info | CWE-306 | no authentication control detected on POST /api/users | handler/routes.go:12 |
 | info | CWE-306 | authentication on GET /api/articles/{slug} depends on a conditionally registered control (middleware.JWTWithConfig) | handler/routes.go:44 |
@@ -200,15 +199,14 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - **info** `unknown-link-attributes` SQLite: Tag -> article: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` article -> SQLite: Article: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: Article -> article: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` HTTP client -> GET /api/articles/feed handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: User -> user: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` article -> SQLite: favorites: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: favorites -> article: authentication=unknown, encryption=unknown
 
 ## Inferred elements (dashed in diagrams)
 
-- Anonymous HTTP caller (confidence 0.9): 19 entry points are reachable from outside, 7 of them without a detected authentication control
-- Authenticated HTTP caller (confidence 0.9): 12 entry points require authentication; a holder of valid credentials is a distinct agent
+- Anonymous HTTP caller (confidence 0.9): 19 entry points are reachable from outside, 6 of them without a detected authentication control
+- Authenticated HTTP caller (confidence 0.9): 13 entry points require authentication; a holder of valid credentials is a distinct agent
 - Insider with access to container: app (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 7 data store(s), holds 0 secret(s) and processes 2 data asset(s)
 
 ## Gaps and questions

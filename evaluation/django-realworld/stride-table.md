@@ -27,11 +27,13 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> POST /api/profiles/{username}/follow handler | Data flow | T I D | - | repository: django-realworld | IsAuthenticated | authentication=session_id, encryption=unknown: question for the team |
 | serializers (apps/articles) -> SQLite: articles_comment | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /api/users/login handler | Data flow | T I D | internal | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| serializers (apps/authentication) -> SQLite: authentication_user | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> ANY /admin/login handler | Data flow | T I D | - | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /api handler | Data flow | T I D | - | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQLite: profiles_profile -> views (apps/articles) | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: profiles_profile -> DELETE /api/profiles/{username}/follow handler | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: articles_article -> DELETE /api/articles/{article_slug}/favorite handler | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
+| serializers (apps/authentication) -> SQLite: profiles_profile | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /api/articles handler | Data flow | T I D | internal | repository: django-realworld | IsAuthenticatedOrReadOnly | authentication=session_id, encryption=unknown: question for the team |
 | SQLite: profiles_profile -> POST /api/profiles/{username}/follow handler | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /api/profiles/{username} handler | Data flow | T I D | - | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
@@ -40,7 +42,6 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> GET /api/articles handler | Data flow | T I D | - | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | serializers (apps/articles) -> SQLite: articles_article | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: articles_tag -> relations | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
-| SQLite: authentication_user -> serializers (apps/authentication) | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: articles_tag -> views (apps/articles) | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> DELETE /api/profiles/{username}/follow handler | Data flow | T I D | - | repository: django-realworld | IsAuthenticated | authentication=session_id, encryption=unknown: question for the team |
 | HTTP client -> ANY /admin handler | Data flow | T I D | - | repository: django-realworld | django admin staff session | authentication=session_id, encryption=unknown: question for the team |

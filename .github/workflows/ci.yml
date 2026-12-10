@@ -48,13 +48,16 @@ jobs:
   action:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Run the pull request action on the example (no comment)
+      - name: Run the pull request action on the example and post the design delta comment
         uses: ./
         with:
           path: examples/orders-service/app
           name: orders-service
-          comment: "false"
+          comment: "true"

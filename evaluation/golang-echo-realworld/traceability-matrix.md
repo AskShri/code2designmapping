@@ -10,8 +10,8 @@ Control status: **MISSING** no control on the path stops this agent; **WEAK** a 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | T1xA1 | Anonymous HTTP caller | unauthorized_external | Personal data (PII) | GET /api/articles/{slug} (http, unknown); also via 4 more entry points with no control that stops this agent | HTTP client -> GET /api/articles/{slug} handler -> article (75oo) -> SQLite: User | MISSING | - | - | C1 middleware.CORSWithConfig, C4 middleware.JWTWithConfig | CWE-306 | no blocking control on the weakest path: potential attack path |
 | T1xA2 | Anonymous HTTP caller | unauthorized_external | User credentials | GET /api/articles/{slug} (http, unknown); also via 4 more entry points with no control that stops this agent | HTTP client -> GET /api/articles/{slug} handler -> article (75oo) -> SQLite: User | MISSING | - | - | C1 middleware.CORSWithConfig, C4 middleware.JWTWithConfig | CWE-306 | no blocking control on the weakest path: potential attack path |
-| T2xA1 | Authenticated HTTP caller | authorized_external | Personal data (PII) | POST /api/articles/{slug}/comments (http, unknown); also via 14 more entry points with no control that stops this agent | HTTP client -> POST /api/articles/{slug}/comments handler -> article (75oo) -> SQLite: User | MISSING (authorization not detected) | - | C3 middleware.JWTWithConfig | C1 middleware.CORSWithConfig | - | authentication only: no authorization control detected on the path (check object- and function-level access) |
-| T2xA2 | Authenticated HTTP caller | authorized_external | User credentials | POST /api/articles/{slug}/comments (http, unknown); also via 14 more entry points with no control that stops this agent | HTTP client -> POST /api/articles/{slug}/comments handler -> article (75oo) -> SQLite: User | MISSING (authorization not detected) | - | C3 middleware.JWTWithConfig | C1 middleware.CORSWithConfig | - | authentication only: no authorization control detected on the path (check object- and function-level access) |
+| T2xA1 | Authenticated HTTP caller | authorized_external | Personal data (PII) | POST /api/articles/{slug}/comments (http, unknown); also via 15 more entry points with no control that stops this agent | HTTP client -> POST /api/articles/{slug}/comments handler -> article (75oo) -> SQLite: User | MISSING (authorization not detected) | - | C3 middleware.JWTWithConfig | C1 middleware.CORSWithConfig | - | authentication only: no authorization control detected on the path (check object- and function-level access) |
+| T2xA2 | Authenticated HTTP caller | authorized_external | User credentials | POST /api/articles/{slug}/comments (http, unknown); also via 15 more entry points with no control that stops this agent | HTTP client -> POST /api/articles/{slug}/comments handler -> article (75oo) -> SQLite: User | MISSING (authorization not detected) | - | C3 middleware.JWTWithConfig | C1 middleware.CORSWithConfig | - | authentication only: no authorization control detected on the path (check object- and function-level access) |
 | T3xA1 | Insider with access to container: app | authorized_internal | Personal data (PII) | inside the boundary (process or container access) | user (2mvb) -> SQLite: User | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
 | T3xA2 | Insider with access to container: app | authorized_internal | User credentials | inside the boundary (process or container access) | user (2mvb) -> SQLite: User | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
 
@@ -21,8 +21,8 @@ Entry points an unauthenticated caller can use with no blocking control on the w
 
 | Asset | Entry points |
 |---|---|
-| A1 Personal data (PII) | GET /api/articles, GET /api/articles/feed, GET /api/articles/{slug}, POST /api/users, POST /api/users/login |
-| A2 User credentials | GET /api/articles, GET /api/articles/feed, GET /api/articles/{slug}, POST /api/users, POST /api/users/login |
+| A1 Personal data (PII) | GET /api/articles, GET /api/articles/{slug}, GET /api/articles/{slug}/comments, POST /api/users, POST /api/users/login |
+| A2 User credentials | GET /api/articles, GET /api/articles/{slug}, GET /api/articles/{slug}/comments, POST /api/users, POST /api/users/login |
 
 ## Threat agent profiles
 

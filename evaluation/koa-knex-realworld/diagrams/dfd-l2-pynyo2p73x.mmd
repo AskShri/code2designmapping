@@ -23,7 +23,7 @@ flowchart LR
     proc_znpabykvak(["POST /api/users/login handler"])
   end
   ext_sga4qktkap["HTTP client"]
-  store_djzdz5kkua[("Postgres: articles_tags")]
+  store_o5rne2ddh4[("Postgres: followers")]
   store_summary[("other data stores (+3)")]
   store_th364fo75v[("Postgres: tags")]
   store_tvae56uepz[("Postgres: users")]
@@ -47,8 +47,7 @@ flowchart LR
   ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_vlr7xsf6sy
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_zefwasl2zh
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_znpabykvak
-  proc_2rv6gae5vw -->|"⟨TLS? auth:?⟩ sql"| store_summary
-  proc_e6zfvaap7v -->|"⟨TLS? auth:?⟩ sql"| store_djzdz5kkua
+  proc_2rv6gae5vw -->|"⟨TLS? auth:?⟩ sql"| store_o5rne2ddh4
   proc_e6zfvaap7v -->|"⟨TLS? auth:?⟩ sql"| store_summary
   proc_e6zfvaap7v -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
   proc_htr3fjghdk -->|"⟨TLS? auth:?⟩ sql"| store_summary
@@ -57,17 +56,18 @@ flowchart LR
   proc_jbhjs7fth4 -->|"⟨TLS? auth:?⟩ sql"| store_summary
   proc_ra46w7fmvg -->|"⟨TLS? auth:?⟩ sql"| store_summary
   proc_ra46w7fmvg -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
-  proc_rfxfoxkoko -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  proc_rfxfoxkoko -->|"⟨TLS? auth:?⟩ sql"| store_o5rne2ddh4
   proc_sqvnvh5z3v -->|"⟨TLS? auth:?⟩ sql"| store_summary
-  proc_upanpps3by -->|"⟨TLS? auth:?⟩ sql"| store_djzdz5kkua
+  proc_upanpps3by -->|"⟨TLS? auth:?⟩ sql"| store_summary
   proc_upanpps3by -->|"⟨TLS? auth:?⟩ sql"| store_th364fo75v
   proc_upanpps3by -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
-  proc_vlr7xsf6sy -->|"⟨TLS? auth:?⟩ sql"| store_djzdz5kkua
+  proc_vlr7xsf6sy -->|"⟨TLS? auth:?⟩ sql"| store_summary
   proc_vlr7xsf6sy -->|"⟨TLS? auth:?⟩ sql"| store_th364fo75v
   proc_vlr7xsf6sy -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
   proc_zefwasl2zh -->|"⟨TLS? auth:?⟩ sql"| store_tvae56uepz
+  store_o5rne2ddh4 -->|"⟨TLS? auth:?⟩ sql"| proc_53w2bbdvme
   store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_53w2bbdvme
-  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_dzxvwh3l67
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_7xnhlbuudz
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   note_omitted["14 lower-weight flows not drawn (edge budget 40); all are in model.ir.json"]
   style note_omitted stroke-dasharray: 3 3,fill:none

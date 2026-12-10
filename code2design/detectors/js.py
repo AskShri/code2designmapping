@@ -1022,6 +1022,7 @@ class _JsFile:
         self.grpc_locals = {nm for nm, spec in b.items() if spec in GRPC_PKGS}
         self.model_locals = {}      # local -> (logical name, technology)
         self.store_pkg = {nm: spec for nm, spec in b.items() if spec in STORE_PKGS}
+        self.knex_queries = set()
         self.code_locals, self.code_classes = set(), {}     # imports that are project code; imported project classes -> (file, class)
         self._chains_done = set()
         self.instance_locals = {}   # local -> (logical name, technology) for model instances (doc.save())
@@ -1313,6 +1314,9 @@ class _JsFile:
                 continue          # an instance of a project class (a controller or service) is not a store client
             if root in self.store_locals and local not in self.store_locals:
                 self.store_locals[local] = self.store_locals[root]
+                if self.store_pkg.get(root) == "knex" and v.type == "call_expression":
+                    self.store_pkg[local] = "knex"          # let q = db("articles").select(..); q = q.leftJoin("followers", ..)
+                    self.knex_queries.add(local)
             elif root in self.sdk_locals and local not in self.sdk_locals:
                 self.sdk_locals[local] = self.sdk_locals[root]
             elif root in self.client_locals:
@@ -2640,7 +2644,8 @@ class _JsFile:
         if not names and head_args is None:
             return
         operation = "write" if any(nm in KNEX_WRITES for nm in names) else "read"
-        self.facts.add("store_access", DET, self.ev(outer), file=sf.path, technology=tech, operation=operation, logical_name=table, method=names[-1] if names else "select")
+        if not (root in self.knex_queries and table is None and head_args is None):   # a query variable extended later: only its joins are new
+            self.facts.add("store_access", DET, self.ev(outer), file=sf.path, technology=tech, operation=operation, logical_name=table, method=names[-1] if names else "select")
         for nm, a in links:                       # joined tables are read by the same query
             if re.fullmatch(r"(inner|left|right|full|leftOuter|rightOuter|fullOuter|cross)?[jJ]oin", nm) and a and a[0].type == "string":
                 jt = (_str(sf, a[0]) or "").split()[0]

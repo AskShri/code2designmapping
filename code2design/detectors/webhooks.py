@@ -20,6 +20,24 @@ RULES = {
     "c_sharp": [(r"\bEventUtility\.ConstructEvent(?:Async)?\(", "stripe:EventUtility.ConstructEvent", "throws"),
                 (r"\bEventUtility\.ValidateSignature\(", "stripe:EventUtility.ValidateSignature", "throws")],
 }
+JS_RULES = [(r"\b(?:twilio\.)?validateRequest(?:WithBody)?\(", "twilio:validateRequest", "bool", r"twilio"),
+            (r"\bverifySlackRequest\(", "slack:verifySlackRequest", "throws", r"@slack/"),
+            (r"\bwebhooks\.validate\(", "shopify:webhooks.validate", "bool", r"@shopify/"),
+            (r"\b\w+\.verify\(", "svix:Webhook.verify", "throws", r"['\"]svix['\"]"),
+            (r"\b\w+\.verifyAndReceive\(", "github:webhooks.verifyAndReceive", "throws", r"@octokit/webhooks"),
+            (r"\b\w+\.verify\(", "github:webhooks.verify", "bool", r"@octokit/webhooks(?!-methods)"),
+            (r"\btimingSafeEqual\(", "hmac signature check", "bool", r"createHmac\(")]
+for _l in ("javascript", "typescript", "tsx"):
+    RULES[_l] = JS_RULES
+RULES["python"] += [(r"\bRequestValidator\([^)]*\)\s*\.validate\(|\bvalidator\.validate\(", "twilio:RequestValidator.validate", "bool", r"\btwilio\b"),
+                    (r"\.is_valid(?:_request)?\(", "slack:SignatureVerifier.is_valid", "bool", r"slack_sdk|slackeventsapi|SignatureVerifier"),
+                    (r"\.verify\(", "svix:Webhook.verify", "throws", r"\bsvix\b"),
+                    (r"\bhmac\.compare_digest\(", "hmac signature check", "bool", r"\bhmac\.new\(")]
+RULES["go"] += [(r"\bhmac\.Equal\(", "hmac signature check", "bool", r"\bhmac\.New\(")]
+RULES["java"] += [(r"\bMessageDigest\.isEqual\(", "hmac signature check", "bool", r"\bMac\.getInstance\(")]
+RULES["c_sharp"] += [(r"\bCryptographicOperations\.FixedTimeEquals\(", "hmac signature check", "bool", r"\bHMACSHA\d+")]
+# a hand-written HMAC comparison is a webhook check only when it compares a signature taken from the request
+SIG_NEAR_RX = re.compile(r"signature|x-hub|hmac|x-[\w-]*-sig", re.I)
 REJECTS_RX = re.compile(r"\b(return|raise|throw|abort|panic)\b|\b4\d\d\b|Status(BadRequest|Unauthorized|Forbidden)|BadRequest\(|Unauthorized\(|Forbid\(|http\.Error|\bFatal")
 SECRET_RX = re.compile(r"secret|getenv|environ|process\.env|Configuration\[", re.I)
 
@@ -108,6 +126,52 @@ def _enforced(text, start, end, lang, style):
     return ok if seen else True
 
 
+def _block_after(text, if_start, lang):
+    """Body of the `if` statement that starts at `if_start`: indented lines (Python) or the brace block."""
+    if lang == "python":
+        lines = text[if_start:].splitlines()
+        whole = text.splitlines()[text[:if_start].count("\n")]
+        ind = len(whole) - len(whole.lstrip())
+        head = lines[0].split(":", 1)[-1] if ":" in lines[0] else ""
+        blk = [head]
+        for ln in lines[1:]:
+            if ln.strip() and len(ln) - len(ln.lstrip()) <= ind:
+                break
+            blk.append(ln)
+        return "\n".join(blk)
+    o = text.find("{", if_start)
+    nl = text.find("\n", if_start)
+    if o == -1 or (nl != -1 and o > nl + 1 and "{" not in text[nl:nl + 20]):
+        return text[if_start:nl if nl != -1 else len(text)]       # brace-less `if (!ok) return ...;`
+    return _block(text, o)
+
+
+def _bool_enforced(text, start, end, lang):
+    """A verifier that returns true/false protects the route only when a false result rejects the request."""
+    line_start = text.rfind("\n", 0, start) + 1
+    stmt_end = text.find("\n", end)
+    stmt_end = len(text) if stmt_end == -1 else stmt_end
+    stmt = text[line_start:stmt_end]
+    neg = r"(!\s*(?:await\s+)?[\w.$]*\(?|\bnot\s+(?:await\s+)?)"
+    before = text[line_start:start]
+    if re.search(r"\b(if|elif)\b", before):
+        negated = bool(re.search(r"(!\s*(?:await\s+)?[\w.$(]*|\bnot\s+(?:await\s+)?[\w.(]*)$", before)) or bool(re.search(r"(==\s*false|!=\s*true|is\s+False|==\s*False)", stmt, re.I))
+        body = _block_after(text, line_start + re.search(r"\b(if|elif)\b", before).start(), lang)
+        if negated:
+            return bool(REJECTS_RX.search(body))
+        # `if valid { handle } else { reject }` or the code after the block rejects only inside it: accept when an else rejects
+        after = text[line_start + len(stmt):][:len(body) + 400]
+        em = re.search(r"\belse\b", after[len(body) - len(stmt) if len(body) > len(stmt) else 0:])
+        return bool(em) and bool(REJECTS_RX.search(after[after.find("else"):][:300]))
+    vm = re.match(r"\s*(?:const|let|var|final|bool|boolean|auto)?\s*([A-Za-z_]\w*)\s*(?::\s*\w+)?\s*:?=\s*(?:await\s+)?(?:new\s+)?[\w.$]*(?:\([^()]*\)\s*\.)?$", before)
+    if not vm:
+        return False
+    v = re.escape(vm.group(1))
+    tail = text[stmt_end:stmt_end + 500]
+    im = re.search(r"\b(if|elif)\b[^\n]*(!\s*" + v + r"\b|\bnot\s+" + v + r"\b|\b" + v + r"\s*(==\s*(false|False)|is\s+False|!=\s*true))", tail)
+    return bool(im) and bool(REJECTS_RX.search(_block_after(text, stmt_end + im.start(), lang)))
+
+
 def _conditional(text, start, lang):
     """True when the call runs only inside an `if` on a configured secret (so unsigned requests pass otherwise)."""
     if lang == "python":
@@ -150,11 +214,22 @@ def run(idx, facts):
             continue
         text = _mask_comments(sf.text, sf.lang)
         code = _no_strings(text)
-        for rx, name, style in rules:
+        seen = set()
+        for rule in rules:
+            rx, name, style = rule[:3]
+            if len(rule) > 3 and not re.search(rule[3], sf.text):
+                continue                   # the SDK (or the HMAC construction) this rule belongs to is not used in the file
             for m in re.finditer(rx, text):
-                ev = evidence(sf, sf.line_of_offset(m.start()), None, DET)
+                line = sf.line_of_offset(m.start())
+                if line in seen:
+                    continue
+                if name == "hmac signature check" and not SIG_NEAR_RX.search("\n".join(sf.text.splitlines()[max(0, line - 16):line])):
+                    continue
+                seen.add(line)
+                ev = evidence(sf, line, None, DET)
                 facts.add("control", DET, ev, file=sf.path, control_kind="signing", name=name, scope="handler", handler_file=sf.path)
-                if _enforced(code, m.start(), m.end(), sf.lang, style):
+                ok = _bool_enforced(code, m.start(), m.end(), sf.lang, ) if style == "bool" else _enforced(code, m.start(), m.end(), "c_sharp" if sf.lang in ("javascript", "typescript", "tsx") else sf.lang, style)
+                if ok:
                     # verified only when a secret is configured: the route accepts unsigned requests otherwise
                     facts.add("control", DET, ev, file=sf.path, control_kind="authn", name="signature:" + name, scope="handler", handler_file=sf.path,
                               **({"conditional": True} if _conditional(code, m.start(), sf.lang) else {}))

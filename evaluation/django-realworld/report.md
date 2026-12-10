@@ -1,6 +1,6 @@
 # code2design report: django-realworld
 
-Commit `29c9d42831fa`, code2design 0.9.0, IR 0.4.
+Commit `29c9d42831fa`, code2design 0.10.0, IR 0.4.
 
 ## Threat model status
 
@@ -10,9 +10,9 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 17 source files, 0 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 30 processes, 5 data stores, 1 external entities, 1 trust boundaries, 38 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 30 processes, 5 data stores, 1 external entities, 1 trust boundaries, 41 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 3 threat-agent groups, 1 assets, 22 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
-| 5. Risk analysis | not performed by the tool: 2 MISSING, 0 WEAK, 1 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
+| 5. Risk analysis | not performed by the tool: 3 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
 ## Scope
 
@@ -37,9 +37,9 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 34 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, provided, py@0.5, synth@0.9.0
+Detectors: config@0.5, provided, py@0.5, synth@0.10.0
 
-Facts: control 8, dependencies 1, entry_point 22, route_hook 1, router 5, router_mount 3, schema 17, store_access 50, weakness 1
+Facts: call_edge 5, control 8, dependencies 1, entry_point 22, route_hook 1, router 5, router_mount 3, schema 17, store_access 51, weakness 1
 
 ## Model
 
@@ -49,7 +49,7 @@ Facts: control 8, dependencies 1, entry_point 22, route_hook 1, router 5, router
 | entities | 1 |
 | stores | 5 |
 | boundaries | 1 |
-| flows | 38 |
+| flows | 41 |
 | entry_points | 22 |
 | controls | 5 |
 | weaknesses | 10 |
@@ -84,7 +84,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| GET /api/tags | unknown | none | SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
+| GET /api/tags | unknown | none | SQLite: authentication_user, SQLite: articles_tag |
 | GET /api (provided by djangorestframework DefaultRouter) | unknown | none | SQLite: authentication_user |
 | GET /api/articles | unknown | none | SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
 | GET /api/user | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: authentication_user |
@@ -104,7 +104,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | PUT /api/articles/{pk} | unknown | IsAuthenticatedOrReadOnly | SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
 | POST /api/articles | unknown | IsAuthenticatedOrReadOnly | SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
 | DELETE /api/profiles/{username}/follow | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: authentication_user |
-| POST /api/users | unknown | none | SQLite: authentication_user |
+| POST /api/users | unknown | none | SQLite: profiles_profile, SQLite: authentication_user |
 | GET /api/articles/feed | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
 
 ### Weaknesses
@@ -144,6 +144,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 
 ## Lint
 
+- **warning** `asset-without-control` Anonymous HTTP caller reaches Personal data (PII) with no control that stops it (row trace:juvqrkzocp)
 - **warning** `asset-without-control` Authenticated HTTP caller reaches Personal data (PII) with no control that stops it (row trace:tmmg2jtr3b)
 - **warning** `asset-without-control` Insider with access to repository: django-realworld reaches Personal data (PII) with no control that stops it (row trace:onha3idmra)
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles/{pk} handler
@@ -161,20 +162,15 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **info** `black-hole-or-miracle` process GET /api/articles/{pk} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process signals has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/profiles/{username} handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /api/articles handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /api/profiles/{username}/follow handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process views (apps/authentication) has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ANY /admin/login handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process DELETE /api/profiles/{username}/follow handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process views (apps/articles) has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process DELETE /api/articles/{article_slug}/comments/{comment_pk} handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /api/users handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /api/users/login handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process serializers (apps/articles) has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/tags handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process serializers (apps/authentication) has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process PUT /api/articles/{pk} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process backends has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process views (apps/profiles) has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/articles/feed handler has only inputs; a detector may be missing
@@ -189,15 +185,16 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **info** `unknown-link-attributes` SQLite: authentication_user -> backends: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: articles_comment -> views (apps/articles): authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` serializers (apps/articles) -> SQLite: articles_comment: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` serializers (apps/authentication) -> SQLite: authentication_user: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: profiles_profile -> views (apps/articles): authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: profiles_profile -> DELETE /api/profiles/{username}/follow handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: articles_article -> DELETE /api/articles/{article_slug}/favorite handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` serializers (apps/authentication) -> SQLite: profiles_profile: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: profiles_profile -> POST /api/profiles/{username}/follow handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: authentication_user -> views (apps/authentication): authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: articles_article -> views (apps/articles): authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` serializers (apps/articles) -> SQLite: articles_article: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: articles_tag -> relations: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQLite: authentication_user -> serializers (apps/authentication): authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: articles_tag -> views (apps/articles): authentication=unknown, encryption=unknown
 
 ## Inferred elements (dashed in diagrams)

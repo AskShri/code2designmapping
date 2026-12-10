@@ -1,6 +1,6 @@
 # code2design report: node-jwt-auth-sequelize
 
-Commit `6aa349e1df06`, code2design 0.9.0, IR 0.4.
+Commit `6aa349e1df06`, code2design 0.10.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | javascript | 13 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, js@0.5, synth@0.9.0
+Detectors: config@0.5, js@0.5, synth@0.10.0
 
 Facts: app 1, control 7, dependencies 1, entry_point 7, listener 1, module 1, router 3, router_mount 2, schema 13, store_access 26, weakness 2
 

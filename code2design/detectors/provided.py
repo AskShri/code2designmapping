@@ -36,7 +36,9 @@ def _major(idx, pkg):
 
 def _mask_comments(text, lang):
     """Comments replaced by spaces (newlines kept), so offsets and line numbers stay valid."""
-    if lang == "python":
+    if lang == "go":
+        rx = re.compile(r"(\"(?:\\.|[^\"\\\n])*\"|`[^`]*`)|//[^\n]*|/\*[\s\S]*?\*/")
+    elif lang == "python":
         rx = re.compile(r"(\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?'''|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*')|#[^\n]*")
     else:
         rx = re.compile(r"(\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|//[^\n]*|/\*[\s\S]*?\*/")
@@ -131,6 +133,93 @@ def _django(idx, facts, made):
                 _add(facts, sf, sf.line_of_offset(m.start()), "GET", pre, False, "djangorestframework DefaultRouter", made)
 
 
+def _go_debug(idx, facts, made):
+    """Go: a blank import of net/http/pprof or expvar registers debug handlers on http.DefaultServeMux; they are
+    served when the program listens with the default mux (`http.ListenAndServe(addr, nil)`). gin-contrib/pprof
+    and chi's Profiler mount the same handlers on the router."""
+    gos = [sf for sf in sorted(idx.files.values(), key=lambda f: f.path) if sf.lang == "go" and not TEST_PATH_RX.search(sf.path) and not sf.path.endswith("_test.go")]
+    default_mux = any(re.search(r"\bListenAndServe(?:TLS)?\([^\n]*,\s*nil\s*\)|\bHandler\s*:\s*nil\b|http\.Serve\([^\n]*,\s*nil\s*\)", _mask_comments(sf.text, "go")) for sf in gos)
+    for sf in gos:
+        text = _mask_comments(sf.text, "go")
+        for rx, path, provider, needs_default in (
+                (r"_\s+\"net/http/pprof\"", "/debug/pprof/*", "net/http/pprof", True),
+                (r"_\s+\"expvar\"", "/debug/vars", "expvar", True),
+                (r"\bpprof\.Register\(", "/debug/pprof/*", "gin-contrib/pprof", False),
+                (r"\bmiddleware\.Profiler\(\)", None, "chi middleware.Profiler", False)):
+            m = re.search(rx, text)
+            if not m or (needs_default and not default_mux):
+                continue
+            if path is None:
+                pm = re.search(r"\.Mount\(\s*\"([^\"]+)\"\s*,\s*middleware\.Profiler\(\)", text)
+                if not pm:
+                    continue
+                path = pm.group(1).rstrip("/") + "/*"
+            _add(facts, sf, sf.line_of_offset(m.start()), "ANY" if path.endswith("*") else "GET", path, False, provider, made)
+
+
+def _fastapi_docs(idx, facts, made):
+    """FastAPI serves the OpenAPI document, Swagger UI and ReDoc unless their URL arguments are None."""
+    consts = {}
+    def const(name):
+        if name not in consts:
+            consts[name] = None
+            for f in idx.files.values():
+                m = re.search(r"^\s*" + re.escape(name) + r"\s*(?::\s*[\w\[\], |.]+)?\s*=\s*['\"]([^'\"]*)['\"]", f.text, re.M) if f.lang == "python" else None
+                if m:
+                    consts[name] = m.group(1); break
+        return consts[name]
+    def value(args, key, default):
+        m = re.search(r"\b" + key + r"\s*=\s*(None\b|f?['\"][^'\"]*['\"]|[\w.]+)", args)
+        if not m:
+            return default
+        v = m.group(1)
+        if v == "None":
+            return None
+        if v[0] in "'\"" or v[:2] in ("f'", 'f"'):
+            lit = v.lstrip("f")[1:-1]
+            out = re.sub(r"\{([\w.]+)\}", lambda mm: const(mm.group(1).split(".")[-1]) or "\0", lit)
+            return None if "\0" in out else out
+        return const(v.split(".")[-1])
+    for sf in sorted((f for f in idx.files.values() if f.lang == "python" and not TEST_PATH_RX.search(f.path)), key=lambda f: f.path):
+        text = _mask_comments(sf.text, "python")
+        for m in re.finditer(r"=\s*FastAPI\(", text):
+            depth, i = 0, m.end() - 1
+            while i < len(text):
+                depth += {"(": 1, ")": -1}.get(text[i], 0)
+                if depth == 0:
+                    break
+                i += 1
+            args = text[m.end():i]
+            line = sf.line_of_offset(m.start())
+            spec = value(args, "openapi_url", "/openapi.json")
+            if not spec:
+                continue                 # no schema document: FastAPI serves no docs pages either (or the URL is computed)
+            _add(facts, sf, line, "GET", spec, True, "fastapi", made)
+            docs, redoc = value(args, "docs_url", "/docs"), value(args, "redoc_url", "/redoc")
+            if docs:
+                _add(facts, sf, line, "GET", docs, True, "fastapi", made)
+                _add(facts, sf, line, "GET", docs.rstrip("/") + "/oauth2-redirect", True, "fastapi", made)
+            if redoc:
+                _add(facts, sf, line, "GET", redoc, True, "fastapi", made)
+
+
+def _flask_static(idx, facts, made):
+    """Flask serves <app dir>/static at /static/<path> when that folder exists (or static_folder names another)."""
+    import os
+    for sf in sorted((f for f in idx.files.values() if f.lang == "python" and not TEST_PATH_RX.search(f.path)), key=lambda f: f.path):
+        text = _mask_comments(sf.text, "python")
+        m = re.search(r"=\s*Flask\(([^)]*)\)", text)
+        if not m or "static_folder=None" in m.group(1).replace(" ", ""):
+            continue
+        fm = re.search(r"static_folder\s*=\s*['\"]([^'\"]+)", m.group(1))
+        um = re.search(r"static_url_path\s*=\s*['\"]([^'\"]*)", m.group(1))
+        folder = fm.group(1) if fm else "static"
+        if not os.path.isdir(os.path.join(idx.root, os.path.dirname(sf.path), folder)):
+            continue
+        url = um.group(1) if um else "/" + os.path.basename(folder.rstrip("/"))
+        _add(facts, sf, sf.line_of_offset(m.start()), "GET", url.rstrip("/") + "/*", False, "flask static folder", made)
+
+
 def _next_meta(idx, facts, made):
     """Next.js app router metadata files: app/robots.ts and app/sitemap.ts are served as /robots.txt and /sitemap.xml."""
     for sf in sorted(idx.files.values(), key=lambda f: f.path):
@@ -171,4 +260,7 @@ def run(idx, facts):
                     path = _fill(tpl, m)
                     _add(facts, sf, sf.line_of_offset(m.start()), method, ("/" + gp if gp else "") + "/" + path.strip("/"), infra, provider, made, conditional=cond)
     _django(idx, facts, made)
+    _go_debug(idx, facts, made)
+    _fastapi_docs(idx, facts, made)
+    _flask_static(idx, facts, made)
     _next_meta(idx, facts, made)

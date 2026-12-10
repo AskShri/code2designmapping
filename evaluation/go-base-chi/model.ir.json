@@ -1,13 +1,13 @@
 {
   "version": "0.4",
   "provenance": {
-    "tool_version": "0.9.0",
+    "tool_version": "0.10.0",
     "commit": "5f852fdb86c05bb2dac20627dc99135abd819e3a",
     "generated_from": "go-base-chi",
     "detectors": [
       "config@0.5",
       "go@0.5",
-      "synth@0.9.0"
+      "synth@0.10.0"
     ],
     "scope": {
       "include": [
@@ -35,6 +35,7 @@
       "database/authStore.go": "sha256:3b0793736d5c9bf168f182247957f6fc422f982ab46e2539149607943fabe468",
       "database/profileStore.go": "sha256:04ec2fe77708069a0778965de8c8e3acd093bf12d83235a287f7fe610d0fa3d2",
       "docker-compose.yml": "sha256:711d0ef16d27006dacefb8678b7e0f761390648150d81c93dc4cd152b604097c",
+      "email/smtp.go": "sha256:30969680fbba5d6e5fd7a7e535e15eb257919f924479cd0d7623e4792af7dba0",
       "go.mod": "sha256:ff347788b50a2730cdd6ad27f99768509d5e391bf2742db879143fcc3bf7649b",
       "models/profile.go": "sha256:14bebd7c70397f3b9b1cd64f6fbba3ee98e6c5dd4137e90b0708fe646ab82dc8"
     },
@@ -83,7 +84,7 @@
           "path": "database/profileStore.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:fe342589032f3634686a362f105454853e83ac3ad9fb6c686335901f2d92cec9"
         }
       ],
@@ -140,6 +141,28 @@
       "parent": "proc:qfrmhnntgt"
     },
     {
+      "id": "proc:akip44ltkc",
+      "identity": [
+        "process",
+        "module",
+        "email/smtp.go"
+      ],
+      "origin": "observed",
+      "name": "smtp",
+      "level": 2,
+      "module": "email/smtp.go",
+      "evidence": [
+        {
+          "path": "email/smtp.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.10.0",
+          "content_hash": "sha256:4deced8e39501887a3506797648f370dd7920dd6a6dea9df59d6ba9617472269"
+        }
+      ],
+      "parent": "proc:z2e42cpzve"
+    },
+    {
       "id": "proc:b4qrg7lywr",
       "identity": [
         "process",
@@ -155,7 +178,7 @@
           "path": "database/accountStore.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:fe342589032f3634686a362f105454853e83ac3ad9fb6c686335901f2d92cec9"
         }
       ],
@@ -327,7 +350,7 @@
           "path": "api/admin/accounts.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:586c148aaed0ce0ed008fa1e30b1243b45e7b2e1bd325b3c97a6f17a5a45bcda"
         }
       ],
@@ -349,7 +372,7 @@
           "path": "database/accountStore.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:fe342589032f3634686a362f105454853e83ac3ad9fb6c686335901f2d92cec9"
         }
       ],
@@ -371,7 +394,7 @@
           "path": "api/api.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:8560a05b464c4d328a97c7041c1711891b4a8921d95c91bc7856658730f57c1a"
         }
       ],
@@ -518,7 +541,7 @@
           "path": "models/profile.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:33f04bebdf86f1f796975531b23a2d7fdfc46a8810fd89d58f652e8280ff290e"
         }
       ],
@@ -565,7 +588,7 @@
           "path": "logging/logger.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:09c9716e04680abe193b6565e3afc43340e77b754652bdfd566d0a49a262e944"
         }
       ],
@@ -657,7 +680,7 @@
           "path": "auth/authorize/errors.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:b7c7798fab5e98d38c7272baf8803897cbd16a9efb8c782a090227d9867aa14f"
         }
       ],
@@ -729,7 +752,7 @@
           "path": "database/admAccountStore.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:fe342589032f3634686a362f105454853e83ac3ad9fb6c686335901f2d92cec9"
         }
       ],
@@ -751,7 +774,7 @@
           "path": "email/mailer.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:bcef634c44a9924ea756c476088d02f777f80b06a6b6521487502e13c78ec404"
         }
       ],
@@ -773,7 +796,7 @@
           "path": "database/authStore.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:fe342589032f3634686a362f105454853e83ac3ad9fb6c686335901f2d92cec9"
         }
       ],
@@ -781,6 +804,27 @@
     }
   ],
   "entities": [
+    {
+      "id": "ext:l2biskukaq",
+      "identity": [
+        "external",
+        "SMTP mail relay",
+        "outbound"
+      ],
+      "origin": "observed",
+      "name": "SMTP mail relay",
+      "kind": "system",
+      "sdk_service": "SMTP mail relay",
+      "evidence": [
+        {
+          "path": "email/smtp.go",
+          "start_line": 62,
+          "end_line": 62,
+          "detector": "go@0.5",
+          "content_hash": "sha256:cb84dc778392a6a85367384c3237ec8271181a0861bad79919832581476711d9"
+        }
+      ]
+    },
     {
       "id": "ext:sga4qktkap",
       "identity": [
@@ -1064,6 +1108,7 @@
         "proc:4fhr2dhzd4",
         "proc:66scufvqyc",
         "proc:7maa5cc5rb",
+        "proc:akip44ltkc",
         "proc:b4qrg7lywr",
         "proc:bqvpo7rmzq",
         "proc:duuh6moler",
@@ -1127,7 +1172,7 @@
           "path": "database/admAccountStore.go",
           "start_line": 83,
           "end_line": 83,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:814a012dd4471606778bcdb7adff1c91b7c85fc745395d6ba3a25603b957d582",
           "symbol": "database/admAccountStore.go::AdmAccountStore.List"
         }
@@ -1292,7 +1337,7 @@
           "path": "database/admAccountStore.go",
           "start_line": 96,
           "end_line": 96,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:c3b12f40843b8180c7ee3e4911291ccf3692a19fbb7edd26900b891094647b92",
           "symbol": "database/admAccountStore.go::AdmAccountStore.Create"
         }
@@ -1321,7 +1366,7 @@
           "path": "database/authStore.go",
           "start_line": 35,
           "end_line": 35,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:828fb037418e1be59cdbf65caa56f48b53615095c5357e1ad0ce4c35b93b64bb",
           "symbol": "database/authStore.go::AuthStore.GetAccountByEmail"
         }
@@ -1388,7 +1433,7 @@
           "path": "database/admAccountStore.go",
           "start_line": 154,
           "end_line": 154,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:60d63d269970cbf2a83e924cf5a126015ea3cd2c260fb4c696aa46ead4a0fd82",
           "symbol": "database/admAccountStore.go::AdmAccountStore.Delete"
         }
@@ -1469,7 +1514,7 @@
           "path": "database/admAccountStore.go",
           "start_line": 145,
           "end_line": 145,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:fc216b3dd9dfb91f3a65a20bfa12c35e13d9921b41d76236e544e341ff502bd4",
           "symbol": "database/admAccountStore.go::AdmAccountStore.Update"
         }
@@ -1614,7 +1659,7 @@
           "path": "database/authStore.go",
           "start_line": 81,
           "end_line": 81,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:57027d5d9772857ddc73ea3f8dc55e6c168a371080c52915626d0928298297f5",
           "symbol": "database/authStore.go::AuthStore.DeleteToken"
         },
@@ -1622,7 +1667,7 @@
           "path": "database/authStore.go",
           "start_line": 56,
           "end_line": 56,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:2cf5a615aa96cbb774cae142b0b41c98894ec82c1720a19ee60e3e2cb17e0bea",
           "symbol": "database/authStore.go::AuthStore.GetToken"
         }
@@ -1724,6 +1769,36 @@
           "pii"
         ]
       }
+    },
+    {
+      "id": "flow:jqqqtmhm2a",
+      "identity": [
+        "flow",
+        "proc:akip44ltkc",
+        "ext:l2biskukaq",
+        "smtp"
+      ],
+      "origin": "observed",
+      "source": "proc:akip44ltkc",
+      "target": "ext:l2biskukaq",
+      "protocol": "smtp",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "send",
+      "crosses_boundary": [
+        "bnd:b2y3ilzjj4"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "email/smtp.go",
+          "start_line": 62,
+          "end_line": 62,
+          "detector": "go@0.5",
+          "content_hash": "sha256:cb84dc778392a6a85367384c3237ec8271181a0861bad79919832581476711d9"
+        }
+      ]
     },
     {
       "id": "flow:jrismuuyfx",
@@ -1857,7 +1932,7 @@
           "path": "database/accountStore.go",
           "start_line": 78,
           "end_line": 78,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:93081f387c093dba67d5ccdaa66bca3b5aea35778eb3ea5df29d36976e3dfc35",
           "symbol": "database/accountStore.go::AccountStore.UpdateToken"
         }
@@ -1886,7 +1961,7 @@
           "path": "database/authStore.go",
           "start_line": 66,
           "end_line": 66,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:f3ca70cd99dbd5ca631127f2d7e8e67ef34f1fddf8c894c139766182d209c5e7",
           "symbol": "database/authStore.go::AuthStore.CreateOrUpdateToken"
         },
@@ -1894,7 +1969,7 @@
           "path": "database/authStore.go",
           "start_line": 81,
           "end_line": 81,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:57027d5d9772857ddc73ea3f8dc55e6c168a371080c52915626d0928298297f5",
           "symbol": "database/authStore.go::AuthStore.DeleteToken"
         },
@@ -1902,7 +1977,7 @@
           "path": "database/authStore.go",
           "start_line": 25,
           "end_line": 25,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:74c39257f81c0b577cdff5cbfcdfea9e2b95f53a713203596e0cb8ce8d67c3b2",
           "symbol": "database/authStore.go::AuthStore.GetAccount"
         },
@@ -1910,7 +1985,7 @@
           "path": "database/authStore.go",
           "start_line": 56,
           "end_line": 56,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:2cf5a615aa96cbb774cae142b0b41c98894ec82c1720a19ee60e3e2cb17e0bea",
           "symbol": "database/authStore.go::AuthStore.GetToken"
         },
@@ -1918,7 +1993,7 @@
           "path": "database/authStore.go",
           "start_line": 46,
           "end_line": 46,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:0596a8faa6148bd1d51834944537e0880f7f0f894d26aa875369d55a066a4fca",
           "symbol": "database/authStore.go::AuthStore.UpdateAccount"
         }
@@ -1956,6 +2031,35 @@
       ]
     },
     {
+      "id": "flow:nzdpeox4xm",
+      "identity": [
+        "flow",
+        "proc:bqvpo7rmzq",
+        "proc:akip44ltkc",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:bqvpo7rmzq",
+      "target": "proc:akip44ltkc",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls SMTPMailer.Send",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "email/smtp.go",
+          "start_line": 50,
+          "end_line": 50,
+          "detector": "synth@0.10.0",
+          "content_hash": "sha256:080b369cfa4135f9e2970f5dd3934bb4dc956dfab54959ad7d5564cb46ca33f5",
+          "symbol": "email/smtp.go::SMTPMailer.Send"
+        }
+      ]
+    },
+    {
       "id": "flow:oj675ck3hv",
       "identity": [
         "flow",
@@ -1978,7 +2082,7 @@
           "path": "database/accountStore.go",
           "start_line": 88,
           "end_line": 88,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:0b60406a8f7d589ba39a4b9409dd6ad179ccaec30ca21123fe0b9b73428ccfcf",
           "symbol": "database/accountStore.go::AccountStore.DeleteToken"
         }
@@ -2074,7 +2178,7 @@
           "path": "database/profileStore.go",
           "start_line": 41,
           "end_line": 41,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:e3cb4b12aa9bf2ee41c2b1288d6c09dadab2a767648b01dbf657514b7a1e42a6",
           "symbol": "database/profileStore.go::ProfileStore.Update"
         }
@@ -2235,7 +2339,7 @@
           "path": "database/accountStore.go",
           "start_line": 37,
           "end_line": 37,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:9f115a2d08d4ba7a26d403acf4b5ad1567be8c98a008af3e692ba7fffbb988c9",
           "symbol": "database/accountStore.go::AccountStore.Update"
         }
@@ -2414,7 +2518,7 @@
           "path": "database/accountStore.go",
           "start_line": 47,
           "end_line": 47,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:17186841760bb2fe323d79861c368eea10f60a891b700c4d5d93c4a0b0a815c9",
           "symbol": "database/accountStore.go::AccountStore.Delete"
         }
@@ -2606,7 +2710,7 @@
           "path": "database/authStore.go",
           "start_line": 66,
           "end_line": 66,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:f3ca70cd99dbd5ca631127f2d7e8e67ef34f1fddf8c894c139766182d209c5e7",
           "symbol": "database/authStore.go::AuthStore.CreateOrUpdateToken"
         },
@@ -2614,7 +2718,7 @@
           "path": "database/authStore.go",
           "start_line": 25,
           "end_line": 25,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:74c39257f81c0b577cdff5cbfcdfea9e2b95f53a713203596e0cb8ce8d67c3b2",
           "symbol": "database/authStore.go::AuthStore.GetAccount"
         },
@@ -2622,7 +2726,7 @@
           "path": "database/authStore.go",
           "start_line": 46,
           "end_line": 46,
-          "detector": "synth@0.9.0",
+          "detector": "synth@0.10.0",
           "content_hash": "sha256:0596a8faa6148bd1d51834944537e0880f7f0f894d26aa875369d55a066a4fca",
           "symbol": "database/authStore.go::AuthStore.UpdateAccount"
         }
@@ -2915,9 +3019,11 @@
       "controls": [],
       "call_chain": [
         "proc:bqvpo7rmzq",
-        "proc:z4vm72o5me"
+        "proc:z4vm72o5me",
+        "proc:akip44ltkc"
       ],
       "reaches": [
+        "ext:l2biskukaq",
         "store:6usb6zpafq"
       ],
       "evidence": [
@@ -3972,6 +4078,37 @@
   ],
   "threat_agents": [
     {
+      "id": "agent:2othu56gpm",
+      "identity": [
+        "agent",
+        "third_party",
+        "outbound"
+      ],
+      "origin": "inferred",
+      "confidence": 0.7,
+      "rationale": "each of the 1 outbound dependencies is a potentially hostile responder",
+      "name": "Compromised external service",
+      "access": "third_party",
+      "entry": [
+        "ext:l2biskukaq"
+      ],
+      "passes_controls": [],
+      "goals": [
+        "return malicious responses",
+        "harvest data sent to it"
+      ],
+      "evidence": [
+        {
+          "path": "email/smtp.go",
+          "start_line": 62,
+          "end_line": 62,
+          "detector": "go@0.5",
+          "content_hash": "sha256:cb84dc778392a6a85367384c3237ec8271181a0861bad79919832581476711d9"
+        }
+      ],
+      "canonical_class": "third_party_dependency"
+    },
+    {
       "id": "agent:iz42vhqvjp",
       "identity": [
         "agent",
@@ -4019,6 +4156,7 @@
         "proc:4fhr2dhzd4",
         "proc:66scufvqyc",
         "proc:7maa5cc5rb",
+        "proc:akip44ltkc",
         "proc:b4qrg7lywr",
         "proc:bqvpo7rmzq",
         "proc:duuh6moler",
@@ -4052,7 +4190,8 @@
       "goals": [
         "read data stores directly",
         "read sensitive data it processes",
-        "tamper with the workload's processing"
+        "tamper with the workload's processing",
+        "abuse its outbound access"
       ],
       "evidence": [
         {
@@ -4116,6 +4255,12 @@
       "path": "database/admAccountStore.go",
       "line": 113,
       "detail": "Question: what is the authentication and encryption of the link to Postgres: Account?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "email/smtp.go",
+      "line": 62,
+      "detail": "Question: what is the authentication and encryption of the link to SMTP mail relay?"
     },
     {
       "kind": "unknown_attribute",

@@ -4,6 +4,10 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 
 | Element | Type | STRIDE | Data classes | Boundary crossings | Existing controls / applies to | Notes |
 |---|---|---|---|---|---|---|
+| HTTP client -> GET /redoc handler | Data flow | T I D | - | Internet, container: api | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET /docs/oauth2-redirect handler | Data flow | T I D | - | Internet, container: api | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET /docs handler | Data flow | T I D | - | Internet, container: api | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET /openapi.json handler | Data flow | T I D | - | Internet, container: api | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET / handler | Data flow | T I D | - | Internet, container: api | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client | External entity | S R | - | - | - | inbound caller: verify authentication on every entry point |
 | GET / handler | Process | S T R I D E | - | - | none | entry point |

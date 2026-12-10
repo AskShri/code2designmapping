@@ -1,6 +1,6 @@
 # code2design report: koa-knex-realworld
 
-Commit `602e234139c4`, code2design 0.9.0, IR 0.4.
+Commit `602e234139c4`, code2design 0.10.0, IR 0.4.
 
 ## Threat model status
 
@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 14 source files, 0 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 30 processes, 7 data stores, 1 external entities, 1 trust boundaries, 66 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 30 processes, 7 data stores, 1 external entities, 1 trust boundaries, 67 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 3 threat-agent groups, 0 assets, 19 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 0 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -37,9 +37,9 @@ What the model was built from. The logical view comes from source code; the depl
 | javascript | 35 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, js@0.5, synth@0.9.0
+Detectors: config@0.5, js@0.5, synth@0.10.0
 
-Facts: app 1, control 14, dependencies 1, entry_point 19, listener 1, module 1, route_hook 8, router 7, router_mount 6, store_access 55, unresolved 1, weakness 1
+Facts: app 1, control 14, dependencies 1, entry_point 19, listener 1, module 1, route_hook 8, router 7, router_mount 6, store_access 60, unresolved 1, weakness 1
 
 ## Model
 
@@ -49,7 +49,7 @@ Facts: app 1, control 14, dependencies 1, entry_point 19, listener 1, module 1, 
 | entities | 1 |
 | stores | 7 |
 | boundaries | 1 |
-| flows | 66 |
+| flows | 67 |
 | entry_points | 19 |
 | controls | 5 |
 | weaknesses | 8 |
@@ -113,7 +113,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 |---|---|---|---|
 | GET /api/tags | unknown | helmet, cors | Postgres: tags, Postgres: users |
 | POST /api/articles/{slug}/favorite | unknown | helmet, cors, auth | Postgres: favorites, Postgres: articles_tags, Postgres: followers, Postgres: tags, Postgres: users (+1) |
-| GET /api/articles | unknown | helmet, cors | Postgres: favorites, Postgres: articles_tags, Postgres: tags, Postgres: users, Postgres: articles |
+| GET /api/articles | unknown | helmet, cors | Postgres: favorites, Postgres: articles_tags, Postgres: followers, Postgres: tags, Postgres: users (+1) |
 | DELETE /api/articles/{slug}/favorite | unknown | helmet, cors, auth | Postgres: favorites, Postgres: articles_tags, Postgres: followers, Postgres: tags, Postgres: users (+1) |
 | GET /api/user | unknown | helmet, cors, auth | Postgres: users |
 | DELETE /api/articles/{slug}/comments/{comment} | unknown | helmet, cors, auth | Postgres: favorites, Postgres: articles_tags, Postgres: followers, Postgres: comments, Postgres: tags (+2) |
@@ -198,6 +198,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 3 L2 views (dfd-l2-*.mmd);
 - **info** `unknown-link-attributes` DELETE /api/articles/{slug}/favorite handler -> Postgres: favorites: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` DELETE /api/articles/{slug}/favorite handler -> Postgres: articles: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: articles_tags -> GET /api/articles handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: followers -> GET /api/articles handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /api/articles/{slug}/comments handler -> Postgres: comments: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: articles_tags -> GET /api/articles/feed handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: tags -> GET /api/articles/feed handler: authentication=unknown, encryption=unknown

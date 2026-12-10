@@ -6,8 +6,8 @@ sequenceDiagram
   participant proc_k4l4axmopg as models (k4l4)
   participant store_oq4q2ydfq6 as SQLite - FavoriteModel
   participant store_iav35ozifz as SQLite - ArticleUserModel
-  participant store_jnxnsdv5hq as SQLite - TagModel
   participant store_cck43qyjgx as SQLite - UserModel
+  participant store_jnxnsdv5hq as SQLite - TagModel
   ext_sga4qktkap->>proc_aqvuumy7eu: GET /api/articles
   proc_aqvuumy7eu->>proc_k4l4axmopg: call
   proc_k4l4axmopg->>store_oq4q2ydfq6: read
@@ -15,9 +15,9 @@ sequenceDiagram
   proc_k4l4axmopg->>store_oq4q2ydfq6: sql
   proc_k4l4axmopg->>store_iav35ozifz: read
   store_iav35ozifz-->>proc_k4l4axmopg: sql
-  proc_k4l4axmopg->>store_jnxnsdv5hq: read
-  store_jnxnsdv5hq-->>proc_k4l4axmopg: sql
   proc_k4l4axmopg->>store_cck43qyjgx: read
   store_cck43qyjgx-->>proc_k4l4axmopg: sql - SQLite - UserModel record (credential,pii)
+  proc_k4l4axmopg->>store_jnxnsdv5hq: read
+  store_jnxnsdv5hq-->>proc_k4l4axmopg: sql
   proc_k4l4axmopg->>store_jnxnsdv5hq: sql
   proc_aqvuumy7eu-->>ext_sga4qktkap: response

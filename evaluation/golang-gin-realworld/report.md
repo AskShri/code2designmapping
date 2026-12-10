@@ -1,6 +1,6 @@
 # code2design report: golang-gin-realworld
 
-Commit `de2be2ab8832`, code2design 0.9.0, IR 0.4.
+Commit `de2be2ab8832`, code2design 0.10.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,9 +37,9 @@ What the model was built from. The logical view comes from source code; the depl
 | go | 21 |
 | (test files, not modelled) | 4 |
 
-Detectors: config@0.5, go@0.5, synth@0.9.0
+Detectors: config@0.5, go@0.5, synth@0.10.0
 
-Facts: app 1, control 1, dependencies 1, entry_point 27, listener 1, module 1, router 10, router_mount 9, schema 7, store_access 50
+Facts: app 1, control 1, dependencies 1, entry_point 27, listener 1, module 1, router 10, router_mount 9, schema 7, store_access 55
 
 ## Model
 
@@ -124,9 +124,9 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | GET /api/user | unknown | users.AuthMiddleware | SQLite: UserModel |
 | POST /api/users/login | unknown | none | SQLite: UserModel |
 | POST /api/profiles/{username}/follow | unknown | users.AuthMiddleware | SQLite: FollowModel, SQLite: UserModel |
-| GET /api/articles/{slug}/comments | unknown | none | SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags, SQLite: CommentModel |
+| GET /api/articles/{slug}/comments | unknown | none | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags (+1) |
 | GET /api/profiles/{username} | unknown | none | SQLite: UserModel |
-| GET /api/articles/{slug} | unknown | none | SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags |
+| GET /api/articles/{slug} | unknown | none | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags |
 | PUT /api/user | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite (table unresolved) |
 | DELETE /api/articles/{slug} | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags |
 | POST /api/articles | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: TagModel, SQLite (table unresolved) |

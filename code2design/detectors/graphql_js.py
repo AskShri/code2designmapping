@@ -100,7 +100,6 @@ def run(idx, facts):
             facts.add("router", DET, ev, file=sf.path, local="<graphql>", own_prefix="", root=True)
             routers.add((sf.path, "<graphql>"))
         facts.add("entry_point", DET, ev, file=sf.path, protocol="http", method="POST", path=path, router=router, route_controls=[],
-                  handler_scope="file", handler_file=resolvers[0] if resolvers else sf.path, api_style="graphql", resolvers=len(resolvers))
+                  handler_scope="file", handler_file=resolvers[0] if resolvers else sf.path, api_style="graphql", resolvers=len(resolvers),
+                  **({"handler_files": resolvers[1:]} if len(resolvers) > 1 else {}))
         routed.add((sf.path, path.rstrip("/") or "/"))
-        if len(resolvers) > 1:
-            facts.add("unresolved", DET, ev, file=sf.path, detail=f"GraphQL resolvers are spread over {len(resolvers)} files; reach is taken from {resolvers[0]} only")

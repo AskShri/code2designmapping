@@ -3,6 +3,12 @@
     "severity": "warning",
     "rule": "asset-without-control",
     "id": "asset:jz4nahgsoa",
+    "message": "Anonymous HTTP caller reaches Personal data (PII) with no control that stops it (row trace:juvqrkzocp)"
+  },
+  {
+    "severity": "warning",
+    "rule": "asset-without-control",
+    "id": "asset:jz4nahgsoa",
     "message": "Authenticated HTTP caller reaches Personal data (PII) with no control that stops it (row trace:tmmg2jtr3b)"
   },
   {
@@ -104,12 +110,6 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:d5xbsv7iap",
-    "message": "process POST /api/articles handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
     "id": "proc:e5dupbg4ja",
     "message": "process POST /api/profiles/{username}/follow handler has only inputs; a detector may be missing"
   },
@@ -146,20 +146,8 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:jgzpnwagx6",
-    "message": "process POST /api/users handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
     "id": "proc:ouwl2rgwdq",
     "message": "process POST /api/users/login handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:puzpe4bj26",
-    "message": "process serializers (apps/articles) has only outputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -172,18 +160,6 @@
     "rule": "black-hole-or-miracle",
     "id": "proc:rxtbrjemed",
     "message": "process GET /api handler has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:s47gxcq36p",
-    "message": "process serializers (apps/authentication) has only inputs; a detector may be missing"
-  },
-  {
-    "severity": "info",
-    "rule": "black-hole-or-miracle",
-    "id": "proc:tnarbi2eez",
-    "message": "process PUT /api/articles/{pk} handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -272,6 +248,12 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:munznphtio",
+    "message": "serializers (apps/authentication) -> SQLite: authentication_user: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:ofovy5edhm",
     "message": "SQLite: profiles_profile -> views (apps/articles): authentication=unknown, encryption=unknown"
   },
@@ -286,6 +268,12 @@
     "rule": "unknown-link-attributes",
     "id": "flow:rr4iiv64qz",
     "message": "SQLite: articles_article -> DELETE /api/articles/{article_slug}/favorite handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:s34w6fcxk3",
+    "message": "serializers (apps/authentication) -> SQLite: profiles_profile: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -316,12 +304,6 @@
     "rule": "unknown-link-attributes",
     "id": "flow:xihlhaa55v",
     "message": "SQLite: articles_tag -> relations: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:xwbx7yrptv",
-    "message": "SQLite: authentication_user -> serializers (apps/authentication): authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",

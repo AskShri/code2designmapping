@@ -1,6 +1,6 @@
 # code2design report: fastapi-full-stack
 
-Commit `a79cf1cd4c4b`, code2design 0.9.0, IR 0.4.
+Commit `a79cf1cd4c4b`, code2design 0.10.0, IR 0.4.
 
 ## Threat model status
 
@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 23 source files, 5 deployment descriptors and 4 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 34 processes, 2 data stores, 3 external entities, 5 trust boundaries, 78 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 38 processes, 2 data stores, 3 external entities, 5 trust boundaries, 82 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 5 threat-agent groups, 7 assets, 22 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 15 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -39,20 +39,20 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 38 |
 | (test files, not modelled) | 27 |
 
-Detectors: config@0.5, js@0.5, py@0.5, synth@0.9.0
+Detectors: config@0.5, js@0.5, provided, py@0.5, synth@0.10.0
 
-Facts: app 1, boundary_hint 16, call_edge 40, config_value 4, control 25, declared_link 4, dependencies 2, entry_point 23, module 4, outbound_call 5, router 7, router_mount 6, schema 32, store_access 33, store_relation 1, weakness 4
+Facts: app 1, boundary_hint 16, call_edge 40, config_value 4, control 25, declared_link 4, dependencies 2, entry_point 27, module 4, outbound_call 5, router 8, router_mount 6, schema 32, store_access 33, store_relation 1, weakness 4
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 34 |
+| processes | 38 |
 | entities | 3 |
 | stores | 2 |
 | boundaries | 5 |
-| flows | 78 |
-| entry_points | 23 |
+| flows | 82 |
+| entry_points | 27 |
 | controls | 7 |
 | weaknesses | 9 |
 | schemas | 32 |
@@ -64,7 +64,7 @@ Facts: app 1, boundary_hint 16, call_edge 40, config_value 4, control 25, declar
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 22 entry points, 5 without a detected authentication control (5 of them published outside the deployment); 1 infrastructure entry points (health, preflight, docs) not counted
+- **http**: 22 entry points, 5 without a detected authentication control (5 of them published outside the deployment); 5 infrastructure entry points (health, preflight, docs) not counted
 - **exit points carrying sensitive data**: SMTP mail relay
 - **third-party dependencies**: 37 declared in frontend/package.json, packages/react-email/package.json; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
 - **weaknesses**: 4 high, 5 info (see stride-table.md and findings.sarif)
@@ -119,6 +119,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 |---|---|---|---|
 | GET /api/v1/utils/health-check (infrastructure) | public | CORSMiddleware | - |
 | POST /api/v1/utils/test-email | public | CORSMiddleware, get_current_active_superuser | SMTP mail relay, Postgres: user |
+| GET /docs (infrastructure) (provided by fastapi) | public | none | - |
 | PUT /api/v1/items/{id} | public | CORSMiddleware, get_current_user | Postgres: item, Postgres: user |
 | DELETE /api/v1/items/{id} | public | CORSMiddleware, get_current_user | Postgres: item, Postgres: user |
 | POST /api/v1/login/test-token | public | CORSMiddleware, get_current_user | Postgres: user |
@@ -128,8 +129,10 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | DELETE /api/v1/users/me | public | CORSMiddleware, get_current_user | Postgres: item, Postgres: user |
 | POST /api/v1/private/users | public | CORSMiddleware | Postgres: user |
 | GET /api/v1/users/me | public | CORSMiddleware, get_current_user | Postgres: user |
+| GET /docs/oauth2-redirect (infrastructure) (provided by fastapi) | public | none | - |
 | GET /api/v1/users | public | CORSMiddleware, get_current_active_superuser | Postgres: user |
 | POST /api/v1/items | public | CORSMiddleware, get_current_user | Postgres: item, Postgres: user |
+| GET /api/v1/openapi.json (infrastructure) (provided by fastapi) | public | none | - |
 | DELETE /api/v1/users/{user_id} | public | CORSMiddleware, get_current_active_superuser, get_current_user | Postgres: item, Postgres: user |
 | PATCH /api/v1/users/{user_id} | public | CORSMiddleware, get_current_active_superuser | Postgres: user |
 | PATCH /api/v1/users/me/password | public | CORSMiddleware, get_current_user | Postgres: user |
@@ -137,6 +140,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | POST /api/v1/reset-password | public | CORSMiddleware | Postgres: user |
 | POST /api/v1/password-recovery-html-content/{email} | public | CORSMiddleware, get_current_active_superuser | Postgres: user |
 | PATCH /api/v1/users/me | public | CORSMiddleware, get_current_user | Postgres: user |
+| GET /redoc (infrastructure) (provided by fastapi) | public | none | - |
 | POST /api/v1/users | public | CORSMiddleware, get_current_active_superuser | SMTP mail relay, Postgres: user |
 | POST /api/v1/login/access-token | public | CORSMiddleware | Postgres: user |
 | POST /api/v1/password-recovery/{email} | public | CORSMiddleware | SMTP mail relay, Postgres: user |
@@ -172,7 +176,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd); 23 of 23 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd); 27 of 27 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
 ## Lint
 
@@ -191,9 +195,13 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **warning** `asset-without-control` Insider with access to container: playwright reaches Secret SENTRY_DSN with no control that stops it (row trace:mc6jr7653p)
 - **warning** `asset-without-control` Insider with access to container: playwright reaches Secret SMTP_PASSWORD with no control that stops it (row trace:k5je2cp2qh)
 - **warning** `asset-without-control` Insider with access to container: playwright reaches Secret SECRET_KEY with no control that stops it (row trace:vn7tit7shj)
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /docs handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/v1/private/users handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /docs/oauth2-redirect handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /redoc handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/v1/utils/health-check handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/v1/login/access-token handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/v1/openapi.json handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/v1/users/signup handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/v1/reset-password handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/v1/password-recovery/{email} handler
@@ -201,9 +209,13 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **warning** `weakness-plaintext-credentials` CWE-798 SECRET_KEY committed in .env (.env:6)
 - **warning** `weakness-plaintext-credentials` CWE-798 hard-coded token_type (backend/app/models.py:116)
 - **warning** `weakness-plaintext-credentials` CWE-798 FIRST_SUPERUSER_PASSWORD committed in .env (.env:8)
+- **info** `black-hole-or-miracle` process GET /docs/oauth2-redirect handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/v1/utils/health-check handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process app has only outputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /redoc handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /docs handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process deps has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /api/v1/openapi.json handler has only inputs; a detector may be missing
 - **info** `unknown-link-attributes` PATCH /api/v1/users/me/password handler -> Postgres: user: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: user -> db: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: user -> GET /api/v1/users/{user_id} handler: authentication=unknown, encryption=unknown
@@ -233,7 +245,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 
 ## Inferred elements (dashed in diagrams)
 
-- Internet (confidence 0.8): 23 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone
+- Internet (confidence 0.8): 27 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone
 - repository: fastapi-full-stack (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
 - playwright -> backend (confidence 0.7): PLAYWRIGHT_BASE_URL of service 'playwright' names host 'backend' in compose.override.yml; no call site was resolved in code
 - Compromised external service (confidence 0.7): each of the 2 outbound dependencies is a potentially hostile responder

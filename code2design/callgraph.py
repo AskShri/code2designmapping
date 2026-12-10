@@ -803,6 +803,8 @@ class CallGraph:
             if cls:
                 k = self.function_at(f, f"{cls}.{members[0]}")
                 if k: return [k]
+                if sf.lang == "python":   # self.get_queryset() inherited from a framework base is not a sibling subclass's method
+                    return self._class_method(f, cls, members[0])
                 for b, _g in self.classes.classes.get((f, cls), {}).get("bases", ()):
                     hits = self.type_method(sf, b, members[0])
                     if hits: return hits

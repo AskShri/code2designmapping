@@ -6,6 +6,7 @@ flowchart LR
     proc_qcbj3oswym(["database (+4)"])
     proc_qfrmhnntgt(["server (+8)"])
     proc_xxa3qowvzg(["auth (+4)"])
+    proc_z2e42cpzve(["email (+1)"])
   end
   subgraph bnd_3sndb7dob5["container: postgres"]
     store_2sxqfiik2d[("Postgres: Token · A1 PII, A2 Credential")]
@@ -15,12 +16,15 @@ flowchart LR
   subgraph bnd_62k6ejkhnu["Internet"]
     ext_sga4qktkap["HTTP client"]
   end
-  agent_T1>"T1 Anonymous HTTP caller - unauthorized external"]
+  ext_l2biskukaq["SMTP mail relay"]
+  agent_T1>"T1 Compromised external service - third party dependency"]
   style agent_T1 stroke-dasharray: 5 5
-  agent_T2>"T2 Insider with access to container: server - authorized internal"]
+  agent_T2>"T2 Anonymous HTTP caller - unauthorized external"]
   style agent_T2 stroke-dasharray: 5 5
-  agent_T3>"T3 Authenticated HTTP caller - authorized external"]
+  agent_T3>"T3 Insider with access to container: server - authorized internal"]
   style agent_T3 stroke-dasharray: 5 5
+  agent_T4>"T4 Authenticated HTTP caller - authorized external"]
+  style agent_T4 stroke-dasharray: 5 5
   controls_key["Blocking controls: C1 authorize.RequiresRole (authz, 6 entry points), C2 jwt.AuthenticateRefreshJWT (authn, 2 entry points), C3 jwt.Authenticator (authn, 13 entry points)"]
   style controls_key fill:none,stroke-dasharray: 3 3
   ext_sga4qktkap -->|"⟨C1 authz⟩ ⟨C3 authn⟩ ⟨TLS? auth:token⟩ http"| proc_nhnzsg6zn6
@@ -32,16 +36,20 @@ flowchart LR
   proc_qcbj3oswym -->|"⟨TLS? auth:?⟩ sql"| store_ynnqdmlqhf
   proc_qfrmhnntgt -->|"call"| proc_qcbj3oswym
   proc_xxa3qowvzg -->|"call"| proc_qcbj3oswym
+  proc_xxa3qowvzg -->|"call"| proc_z2e42cpzve
+  proc_z2e42cpzve -->|"⟨TLS? auth:?⟩ smtp"| ext_l2biskukaq
   store_2sxqfiik2d -->|"⟨TLS? auth:?⟩ sql: Postgres: Token record (credential,pii)"| proc_qcbj3oswym
   store_6usb6zpafq -->|"⟨TLS? auth:?⟩ sql: Postgres: Account record (credential,pii)"| proc_qcbj3oswym
   store_ynnqdmlqhf -->|"⟨TLS? auth:?⟩ sql"| proc_qcbj3oswym
-  agent_T1 -.->|"missing control: A1,A2"| ext_sga4qktkap
-  agent_T2 -.->|"missing control: A1,A2"| proc_nhnzsg6zn6
-  agent_T2 -.->|"missing control: A1,A2"| proc_qcbj3oswym
-  agent_T2 -.->|"missing control: A1,A2"| proc_qfrmhnntgt
-  agent_T2 -.->|"missing control: A1,A2"| proc_xxa3qowvzg
-  agent_T3 -.->|"missing control: A1,A2"| ext_sga4qktkap
-  linkStyle 12,13,14,15,16,17 stroke-width:4px
+  agent_T1 -.->|"starts here"| ext_l2biskukaq
+  agent_T2 -.->|"missing control: A1,A2"| ext_sga4qktkap
+  agent_T3 -.->|"missing control: A1,A2"| proc_nhnzsg6zn6
+  agent_T3 -.->|"missing control: A1,A2"| proc_qcbj3oswym
+  agent_T3 -.->|"missing control: A1,A2"| proc_qfrmhnntgt
+  agent_T3 -.->|"missing control: A1,A2"| proc_xxa3qowvzg
+  agent_T3 -.->|"missing control: A1,A2"| proc_z2e42cpzve
+  agent_T4 -.->|"missing control: A1,A2"| ext_sga4qktkap
+  linkStyle 15,16,17,18,19,20,21 stroke-width:4px
   style bnd_b2y3ilzjj4 stroke-dasharray: 8 4,fill:none
   style bnd_3sndb7dob5 stroke-dasharray: 8 4,fill:none
   style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none

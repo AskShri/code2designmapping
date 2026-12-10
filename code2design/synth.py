@@ -357,7 +357,7 @@ class Synth:
                                              detail=f"the handler '{ep.get('handler_ref') or ep.get('handler_symbol')}' of {label} in {f} could not be resolved; what it reaches is not modelled"))
             hctl = handler_controls.get(key, []) if key and len(key) == 2 else []
             ordered = list(ctl_facts) + route_ctls + hctl
-            ordered = [dict(c, conditional=False) if c.get("conditional") and c.get("skip_methods") and ep["method"].upper() not in c["skip_methods"] else c
+            ordered = [dict(c, conditional=False) if c.get("conditional") and c.get("skip_methods") and (ep["method"].upper() not in c["skip_methods"] or full.rstrip("/") in [x.rstrip("/") for x in c.get("skip_except_paths", ())]) else c
                        for c in ordered]         # skipped only for the listed methods: unconditional for this one
             if ep.get("anonymous"):
                 # [AllowAnonymous], AllowAny, @Public: inherited guards no longer apply; a guard on the route itself still does
@@ -562,6 +562,12 @@ class Synth:
                 if eid in self.reach:
                     for r in cg.reach(k):
                         if r not in self.reach[eid]:
+                            self.reach[eid].append(r)
+        for eid, ep in sorted(self.ep_facts.items()):       # a handler spread over several files (GraphQL resolver maps)
+            for f in ep.get("handler_files", ()):
+                for k in sorted(k for k in cg.functions if k[0] == f):
+                    for r in cg.reach(k, 6):
+                        if eid in self.reach and r not in self.reach[eid]:
                             self.reach[eid].append(r)
         self.reach_set = {eid: set(keys) for eid, keys in self.reach.items()}
         for eid, key in self.handler_key.items():     # scoped handlers own every function of their scope

@@ -32,7 +32,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | SQLite: Tag -> article (75oo) | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | article (75oo) -> SQLite: Article | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: Article -> article (75oo) | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
-| HTTP client -> GET /api/articles/feed handler | Data flow | T I D | - | container: app | middleware.CORSWithConfig, middleware.JWTWithConfig | authentication=unknown, encryption=unknown: question for the team |
+| HTTP client -> GET /api/articles/feed handler | Data flow | T I D | - | container: app | middleware.CORSWithConfig, middleware.JWTWithConfig | authentication=token, encryption=unknown: question for the team |
 | HTTP client -> PUT /api/user handler | Data flow | T I D | - | container: app | middleware.CORSWithConfig, jwtMiddleware | authentication=token, encryption=unknown: question for the team |
 | HTTP client -> POST /api/articles/{slug}/comments handler | Data flow | T I D | - | container: app | middleware.CORSWithConfig, middleware.JWTWithConfig | authentication=token, encryption=unknown: question for the team |
 | HTTP client -> POST /api/articles handler | Data flow | T I D | - | container: app | middleware.CORSWithConfig, middleware.JWTWithConfig | authentication=token, encryption=unknown: question for the team |
@@ -71,7 +71,6 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | PUT /api/user handler | Process | S T R I D E | - | - | middleware.CORSWithConfig, jwtMiddleware | entry point |
 | authentication on GET /api/articles depends on a conditionally registered control (middleware.JWTWithConfig) | Weakness (info) | S E | - | - | ep:2xxuejqrbb | CWE-306 Entry point without a detected authentication control (review) at handler/routes.go:43 |
 | no authentication control detected on POST /api/users/login | Weakness (info) | S E | - | - | ep:al3ovfgwzc | CWE-306 Entry point without a detected authentication control (review) at handler/routes.go:13 |
-| authentication on GET /api/articles/feed depends on a conditionally registered control (middleware.JWTWithConfig) | Weakness (info) | S E | - | - | ep:yuab26ezyk | CWE-306 Entry point without a detected authentication control (review) at handler/routes.go:36 |
 | no authentication control detected on GET /api/tags | Weakness (info) | S E | - | - | ep:2jyt2tdcor | CWE-306 Entry point without a detected authentication control (review) at handler/routes.go:48 |
 | no authentication control detected on POST /api/users | Weakness (info) | S E | - | - | ep:xdkawybe2a | CWE-306 Entry point without a detected authentication control (review) at handler/routes.go:12 |
 | authentication on GET /api/articles/{slug} depends on a conditionally registered control (middleware.JWTWithConfig) | Weakness (info) | S E | - | - | ep:kju3rn7hxf | CWE-306 Entry point without a detected authentication control (review) at handler/routes.go:44 |

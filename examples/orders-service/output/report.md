@@ -1,6 +1,6 @@
 # code2design report: orders-service
 
-Commit `24d7ae35ccec`, code2design 0.9.0, IR 0.4.
+Commit `24d7ae35ccec`, code2design 0.10.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 8 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, js@0.5, synth@0.9.0
+Detectors: config@0.5, js@0.5, synth@0.10.0
 
 Facts: app 1, boundary_hint 4, config_value 1, control 3, declared_link 2, dependencies 1, entry_point 2, listener 1, module 1, outbound_call 2, router 2, router_mount 1, schema 3, store_access 8
 

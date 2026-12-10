@@ -154,3 +154,20 @@ A code review of the v0.9 change confirmed nine issues, each with a repro; all a
 * GraphQL: mounts are matched within their own call, `yoga.graphqlEndpoint` resolves, a route the JS detector already lists is not repeated, and the resolver file is taken from the server's own package (Apollo Client `typePolicies` are ignored).
 * EF Core: a `Remove` is not a save, and a child that code also accesses directly is not an owned row.
 * Action: a new branch or manual run compares with the previous commit, a branch name works as `base-ref`, fork pull requests skip the comment, a failed comment is a warning, stale worktrees are pruned, the artifact name is an input.
+
+## Round 9 (v0.10): ground-truth leftovers
+
+No independent review yet. Found by comparing the tool with the ground truth sample by sample.
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | A Go query chain split over lines after a trailing dot was not seen as one GORM call | Continuation lines are joined without a space after a dot |
+| 2 | `Preload("Comments.User")` reached only the first relation | The dotted path is walked through the related models |
+| 3 | Mail sent from Go was not an outbound call | `smtp.SendMail` and `DialAndSend` are an SMTP relay |
+| 4 | An echo JWT Skipper with `c.Path() != "/x"` made that path's guard conditional | The excepted paths keep the guard |
+| 5 | A knex query held in a variable and extended later lost its joins | Query variables are followed; only the joins are added |
+| 6 | Django signal receivers were not connected to the save that fires them | A write of the sender carries the receiver's store accesses |
+| 7 | `serializer.save()` did not reach the serializer's `create`/`update` | A call edge from the view to those methods |
+| 8 | `objects.create_user()` was a read | `create_*` manager methods are writes |
+| 9 | `self.get_queryset()` inherited from a framework base resolved to a sibling subclass | Python `self.` calls resolve to the class or its repository bases only |
+

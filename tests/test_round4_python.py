@@ -270,7 +270,7 @@ def test_pymongo_database_and_collection_aliases():
 def test_http_clients_bound_by_with_and_base_url():
     _idx, facts, _cg, ir = analyze(fx("http_with_clients"))
     r = by_route(ir)
-    assert {k: v[2] for k, v in r.items()} == {"GET /price/{item_id}": ["prices.example.com"], "GET /geo": ["geo.example.net"], "GET /rates": ["rates.example.com"],
+    assert {k: v[2] for k, v in r.items() if not v[0].get("provided_by")} == {"GET /price/{item_id}": ["prices.example.com"], "GET /geo": ["geo.example.net"], "GET /rates": ["rates.example.com"],
                                                "GET /fx": ["fx.example.org"], "GET /control": ["control.example.org"]}
     assert ir["stores"] == []
     assert not [f for f in facts.by_kind("store_access") if f.get("method") == "get"]

@@ -19,6 +19,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | DELETE /api/articles/{slug}/favorite handler -> Postgres: favorites | Data flow | T I D | - | repository: koa-knex-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | DELETE /api/articles/{slug}/favorite handler -> Postgres: articles | Data flow | T I D | - | repository: koa-knex-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | Postgres: articles_tags -> GET /api/articles handler | Data flow | T I D | - | repository: koa-knex-realworld | none | authentication=unknown, encryption=unknown: question for the team |
+| Postgres: followers -> GET /api/articles handler | Data flow | T I D | - | repository: koa-knex-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | POST /api/articles/{slug}/comments handler -> Postgres: comments | Data flow | T I D | - | repository: koa-knex-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | Postgres: articles_tags -> GET /api/articles/feed handler | Data flow | T I D | - | repository: koa-knex-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | Postgres: tags -> GET /api/articles/feed handler | Data flow | T I D | - | repository: koa-knex-realworld | none | authentication=unknown, encryption=unknown: question for the team |

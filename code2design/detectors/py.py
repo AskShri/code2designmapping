@@ -460,6 +460,17 @@ def run(idx, facts):
     # a DRF view's serializer_class reads (and saves) the serializer's model and those of its nested serializers
     for sf in repo.files:
         for sm in re.finditer(r"^[ \t]+serializer_class\s*=\s*(\w+)", sf.text, re.M):
+            # serializer.save() in this view runs the serializer's own create()/update()
+            target = next(((p2, f2) for p2, f2 in idx.files.items() if p2.endswith(".py") and re.search(r"^class\s+" + sm.group(1) + r"\b", f2.text, re.M)), None)
+            if target:
+                cm = re.search(r"^class\s+" + sm.group(1) + r"\b.*?(?=^\S|\Z)", target[1].text, re.M | re.S)
+                defs = [d for d in ("create", "update") if cm and re.search(r"^[ \t]+def\s+" + d + r"\(", cm.group(0), re.M)]
+                end = re.search(r"^\S", sf.text[sm.end():], re.M)
+                body_end = sm.end() + end.start() if end else len(sf.text)
+                for sv in re.finditer(r"\bserializer\.save\(", sf.text[sm.end():body_end]):
+                    ln = sf.line_of_offset(sm.end() + sv.start())
+                    for d in defs:
+                        facts.add("call_edge", DET, _ev(sf, ln), file=sf.path, line=ln, target_file=target[0], target_symbol=f"{sm.group(1)}.{d}")
             todo, seen, mods = [sm.group(1)], set(), []
             while todo:
                 n = todo.pop()
@@ -1824,7 +1835,7 @@ class _PyFile:
             logical, _f, _s, _e, kind = repo.models[parts[0]][:5]
             chain = parts[1:]
             if chain[0] in ("query", "objects", "select", "find", "find_one", "get", "get_or_none", "filter", "create", "insert", "insert_many", "update", "delete", "get_or_create", "bulk_create", "all", "count", "search", "reindex", "aggregate") or op in ("search",):
-                write = any(c in ("create", "insert", "insert_many", "update", "delete", "get_or_create", "bulk_create", "update_or_create", "bulk_update", "save", "remove") for c in chain)
+                write = any(c in ("create", "insert", "insert_many", "update", "delete", "get_or_create", "bulk_create", "update_or_create", "bulk_update", "save", "remove") or c.startswith("create_") for c in chain)
                 self._emit_store(n, repo.tech if kind == "sql" else "mongodb", "write" if write else "read", logical, ".".join(chain)[:40])
                 return
         if op in ("first_or_404", "get_or_404", "one_or_404", "paginate") and self._models_in(argtext):

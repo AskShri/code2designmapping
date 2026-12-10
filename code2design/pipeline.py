@@ -1,4 +1,5 @@
 """The pipeline as one function, used by the CLI, the evaluation harness and the tests."""
+import re
 from .index import RepoIndex
 from .callgraph import ClassIndex, CallGraph
 from .model import FactStore
@@ -14,11 +15,65 @@ def analyze(root, name=None, include=None, exclude=None):
     for det in ALL:
         det(idx, facts)
     _expand_relations(facts)
+    _expand_signals(idx, facts)
     edges = [(f["file"], f["line"], f["target_file"], f["target_symbol"]) for f in facts.by_kind("call_edge")]
     cg = CallGraph(idx, idx.classes, extra_edges=edges)
     idx.callgraph = cg
     ir = Synth(idx, facts, cg, name=name, scope={"include": include, "exclude": exclude}).build()
     return idx, facts, cg, ir
+
+
+_SIGNAL_RX = re.compile(r"^@receiver\(\s*\[?\s*((?:(?:pre|post)_(?:save|delete)\s*,?\s*)+)\]?\s*,\s*sender\s*=\s*([\w.]+)\s*[,)]", re.M)
+
+
+def _expand_signals(idx, facts):
+    """Django model signals: what a @receiver(post_save, sender=User) function reads or writes happens on every
+    save of a User, so each write of the sender carries the receiver's own store accesses."""
+    hooks = {}                              # sender model -> [(kind, file, first line, last line)]
+    for path, sf in idx.files.items():
+        if not path.endswith(".py") or "@receiver(" not in sf.text:
+            continue
+        lines = sf.text.split("\n")
+        for m in _SIGNAL_RX.finditer(sf.text):
+            start = sf.text.count("\n", 0, m.start()) + 1
+            i = start
+            while i < len(lines) and not lines[i].startswith("def "):
+                i += 1
+            end = i + 1
+            while end < len(lines) and (not lines[end].strip() or lines[end][:1] in " \t"):
+                end += 1
+            kinds = {"delete" if "delete" in k else "save" for k in re.findall(r"\w+", m.group(1))}
+            for k in sorted(kinds):
+                hooks.setdefault(m.group(2).split(".")[-1], []).append((k, path, i + 1, end))
+    if not hooks:
+        return
+    accesses = list(facts.by_kind("store_access"))
+    for a in accesses:                      # facts name the table; the signal names the model class
+        ev = a["evidence"][0] if a.get("evidence") else None
+        if a["operation"] != "model_definition" or not ev or ev["path"] not in idx.files:
+            continue
+        lines = idx.files[ev["path"]].text.split("\n")
+        for j in range(min(ev["start_line"], len(lines)) - 1, -1, -1):
+            cm = re.match(r"class\s+(\w+)", lines[j])
+            if cm:
+                if cm.group(1) in hooks and a.get("logical_name") and a["logical_name"] != cm.group(1):
+                    hooks.setdefault(a["logical_name"], []).extend(hooks[cm.group(1)])
+                break
+    for a in accesses:
+        name = a.get("logical_name")
+        if a["operation"] != "write" or name not in hooks or a.get("via"):
+            continue
+        deleting = (a.get("method") or "").lower() in ("delete", "remove", "destroy")
+        for kind, path, lo, hi in hooks[name]:
+            if (kind == "delete") != deleting:
+                continue
+            for b in accesses:
+                ev = b["evidence"][0] if b.get("evidence") else None
+                if not ev or ev["path"] != path or not lo <= ev["start_line"] <= hi or b["operation"] not in ("read", "write") or b.get("logical_name") in (None, name):
+                    continue
+                attrs = {k: v for k, v in a.items() if k not in ("id", "kind", "detector", "evidence")}
+                attrs.update(logical_name=b["logical_name"], operation=b["operation"], technology=b.get("technology", a.get("technology")), via="signal")
+                facts.add("store_access", a["detector"], a["evidence"], **attrs)
 
 
 def _expand_relations(facts):

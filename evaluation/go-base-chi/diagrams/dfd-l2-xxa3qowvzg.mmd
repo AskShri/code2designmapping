@@ -7,6 +7,7 @@ flowchart LR
     proc_qcbj3oswym(["database (+4)"])
     proc_szgmx7k6dq(["POST /auth/token handler"])
     proc_wwi332ok5k(["POST /auth/refresh handler"])
+    proc_z2e42cpzve(["email (+1)"])
   end
   subgraph bnd_62k6ejkhnu["Internet"]
     ext_sga4qktkap["HTTP client"]
@@ -16,6 +17,7 @@ flowchart LR
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_szgmx7k6dq
   ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_wwi332ok5k
   proc_bqvpo7rmzq -->|"call"| proc_qcbj3oswym
+  proc_bqvpo7rmzq -->|"call"| proc_z2e42cpzve
   proc_ibsdha7fh4 -->|"call"| proc_qcbj3oswym
   proc_szgmx7k6dq -->|"call"| proc_qcbj3oswym
   proc_wwi332ok5k -->|"call"| proc_qcbj3oswym

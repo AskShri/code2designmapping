@@ -16,6 +16,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | Postgres: user -> GET/POST /send_message/{recipient} handler | Data flow | T I D | credential, pii | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | Postgres: user -> GET /api/users/{id}/following handler | Data flow | T I D | credential, pii | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> DELETE /api/tokens handler | Data flow | T I D | - | container: app | token_auth.login_required | authentication=token, encryption=unknown: question for the team |
+| HTTP client -> GET /static/* handler | Data flow | T I D | - | container: app | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | Postgres: user -> models | Data flow | T I D | credential, pii | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | tests -> Postgres: post | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | Postgres: user -> GET /user/{username} handler | Data flow | T I D | credential, pii | container: app | none | authentication=unknown, encryption=unknown: question for the team |
@@ -106,6 +107,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | GET /api/users/{id}/followers handler | Process | S T R I D E | - | - | token_auth.login_required | entry point |
 | GET /notifications handler | Process | S T R I D E | - | - | login_required | entry point |
 | GET\|POST /auth/register handler | Process | S T R I D E | - | - | none | entry point |
+| GET /static/* handler | Process | S T R I D E | - | - | none | entry point |
 | GET\|POST /send_message/{recipient} handler | Process | S T R I D E | - | - | login_required | entry point |
 | GET /api/users handler | Process | S T R I D E | - | - | token_auth.login_required | entry point |
 | app | Process | S T R I D E | - | - | n/a (internal) |  |
@@ -125,6 +127,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | no authentication control detected on POST /auth/login | Weakness (info) | S E | - | - | ep:a2ptl52ygd | CWE-306 Entry point without a detected authentication control (review) at app/auth/routes.py:14 |
 | no authentication control detected on GET /auth/login | Weakness (info) | S E | - | - | ep:3qbnkf6gbk | CWE-306 Entry point without a detected authentication control (review) at app/auth/routes.py:14 |
 | no authentication control detected on POST /auth/reset_password/{token} | Weakness (info) | S E | - | - | ep:z6fkdbqj2s | CWE-306 Entry point without a detected authentication control (review) at app/auth/routes.py:72 |
+| no authentication control detected on GET /static/* | Weakness (info) | S E | - | - | ep:ubz62ijrgf | CWE-306 Entry point without a detected authentication control (review) at app/__init__.py:32 |
 | no authentication control detected on POST /auth/register | Weakness (info) | S E | - | - | ep:3tvhl5jtxp | CWE-306 Entry point without a detected authentication control (review) at app/auth/routes.py:39 |
 | no authentication control detected on GET /auth/register | Weakness (info) | S E | - | - | ep:zg3mytg3uz | CWE-306 Entry point without a detected authentication control (review) at app/auth/routes.py:39 |
 

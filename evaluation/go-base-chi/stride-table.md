@@ -18,6 +18,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | accountStore -> Postgres: Account | Data flow | T I D | credential, pii | container: postgres, container: server | none | authentication=unknown, encryption=unknown: question for the team |
 | Postgres: Account -> admAccountStore | Data flow | T I D | credential, pii | container: postgres, container: server | none | authentication=unknown, encryption=unknown: question for the team |
 | Postgres: Account -> authStore | Data flow | T I D | credential, pii | container: postgres, container: server | none | authentication=unknown, encryption=unknown: question for the team |
+| smtp -> SMTP mail relay | Data flow | T I D | - | container: server | none | authentication=unknown, encryption=unknown: question for the team |
 | authStore -> Postgres: Account | Data flow | T I D | credential, pii | container: postgres, container: server | none | authentication=unknown, encryption=unknown: question for the team |
 | Postgres: Account -> accountStore | Data flow | T I D | credential, pii | container: postgres, container: server | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /auth/refresh handler | Data flow | T I D | - | Internet, container: server | jwt.AuthenticateRefreshJWT | authentication=token, encryption=unknown: question for the team |
@@ -41,12 +42,14 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | profileStore -> Postgres: Profile | Data flow | T I D | - | container: postgres, container: server | none | authentication=unknown, encryption=unknown: question for the team |
 | Postgres: Profile -> profileStore | Data flow | T I D | - | container: postgres, container: server | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> DELETE /admin/accounts/{accountID} handler | Data flow | T I D | - | Internet, container: server | jwt.Authenticator, authorize.RequiresRole | authentication=token, encryption=unknown: question for the team |
+| SMTP mail relay | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
 | HTTP client | External entity | S R | - | - | - | inbound caller: verify authentication on every entry point |
 | Postgres: Profile | Data store | T R I D | - | in container: postgres | encryption at rest: unknown |  |
 | PUT /api/profile handler | Process | S T R I D E | - | - | jwt.Authenticator | entry point |
 | profileStore | Process | S T R I D E | - | - | n/a (internal) |  |
 | DELETE /api/account/token/{tokenID} handler | Process | S T R I D E | - | - | jwt.Authenticator | entry point |
 | GET * handler | Process | S T R I D E | - | - | none | entry point |
+| smtp | Process | S T R I D E | - | - | n/a (internal) |  |
 | accountStore | Process | S T R I D E | - | - | n/a (internal) |  |
 | POST /auth/login handler | Process | S T R I D E | - | - | none | entry point |
 | GET /admin handler | Process | S T R I D E | - | - | jwt.Authenticator, authorize.RequiresRole | entry point |
