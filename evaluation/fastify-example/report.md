@@ -1,6 +1,6 @@
 # code2design report: fastify-example
 
-Commit `d87b6586d09d`, code2design 0.8.0, IR 0.3.
+Commit `d87b6586d09d`, code2design 0.9.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | javascript | 23 |
 | (test files, not modelled) | 5 |
 
-Detectors: config@0.5, js@0.5, synth@0.8.0
+Detectors: config@0.5, js@0.5, synth@0.9.0
 
 Facts: app 1, boundary_hint 1, call_edge 2, control 8, dependencies 1, entry_point 17, listener 1, module 1, outbound_call 1, route_hook 1, router 10, router_mount 9, schema 4, store_access 13, weakness 1
 
@@ -102,23 +102,23 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| GET /documentation/* (infrastructure) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
+| GET /documentation/* (infrastructure) (provided by @fastify/swagger-ui) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
 | POST /_app/redirect | unknown | @fastify/cors, authorize, csrfProtection | api.github.com, Elasticsearch: fastify-app-shortened-url |
 | GET /_app | unknown | @fastify/cors, @fastify/helmet | Elasticsearch: fastify-app-rate-limit |
 | GET * | unknown | @fastify/cors | Elasticsearch: fastify-app-shortened-url, Elasticsearch: fastify-app-rate-limit |
 | PUT /_app/redirect | unknown | @fastify/cors, authorize, csrfProtection | api.github.com, Elasticsearch: fastify-app-shortened-url |
-| GET /documentation/initOAuth (infrastructure) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
+| GET /documentation/initOAuth (infrastructure) (provided by @fastify/swagger-ui) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
 | GET /_app/login/github/callback | unknown | @fastify/cors, @fastify/helmet | api.github.com, Elasticsearch: fastify-app-rate-limit |
 | GET /_app/status (infrastructure) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
-| GET /documentation/uiConfig (infrastructure) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
+| GET /documentation/uiConfig (infrastructure) (provided by @fastify/swagger-ui) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
 | DELETE /_app/redirect | unknown | @fastify/cors, authorize, csrfProtection | api.github.com, Elasticsearch: fastify-app-shortened-url |
-| GET /documentation/json (infrastructure) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
-| GET /documentation (infrastructure) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
+| GET /documentation/json (infrastructure) (provided by @fastify/swagger-ui) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
+| GET /documentation (infrastructure) (provided by @fastify/swagger-ui) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
 | GET /_app/refresh | unknown | @fastify/cors, authorize | api.github.com, Elasticsearch: fastify-app-rate-limit |
-| GET /documentation/yaml (infrastructure) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
+| GET /documentation/yaml (infrastructure) (provided by @fastify/swagger-ui) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
 | GET /_app/redirects | unknown | @fastify/cors, authorize, csrfProtection | api.github.com, Elasticsearch: fastify-app-shortened-url |
-| GET /_app/public/* | unknown | @fastify/cors, @fastify/helmet | Elasticsearch: fastify-app-rate-limit |
-| GET /_app/login/github | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
+| GET /_app/public/* (provided by @fastify/static) | unknown | @fastify/cors, @fastify/helmet | Elasticsearch: fastify-app-rate-limit |
+| GET /_app/login/github (provided by @fastify/oauth2) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
 
 ### Weaknesses
 

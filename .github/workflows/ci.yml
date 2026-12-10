@@ -44,3 +44,17 @@ jobs:
       - run: npm install && npm install --no-save playwright@1.48.2 && npx playwright install --with-deps chromium
       - run: code2design analyze examples/orders-service/app --out /tmp/orders --name orders-service
       - run: node scripts/check-mermaid.js /tmp/orders/diagrams
+
+  action:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run the pull request action on the example (no comment)
+        uses: ./
+        with:
+          path: examples/orders-service/app
+          name: orders-service
+          comment: "false"

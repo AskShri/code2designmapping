@@ -1,6 +1,6 @@
 # code2design report: compose-flask
 
-Commit `2fee7d3e736c`, code2design 0.8.0, IR 0.3.
+Commit `2fee7d3e736c`, code2design 0.9.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 1 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, py@0.5, synth@0.8.0
+Detectors: config@0.5, py@0.5, synth@0.9.0
 
 Facts: app 1, boundary_hint 2, dependencies 1, entry_point 1, listener 1, router 1
 

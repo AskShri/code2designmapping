@@ -53,14 +53,14 @@ def test_unused_prisma_model_is_a_gap_not_a_store_and_signed_webhook_is_authenti
         "package.json": '{"dependencies": {"next": "13", "@prisma/client": "5", "stripe": "12"}}',
         "prisma/schema.prisma": 'datasource db {\n  provider = "postgresql"\n}\nmodel User {\n  id String @id\n}\nmodel Session {\n  id String @id\n}\n',
         "lib/db.ts": "import { PrismaClient } from '@prisma/client'\nexport const db = new PrismaClient()\n",
-        "app/api/users/route.ts": "import { db } from '@/lib/db'\nexport async function GET() { return Response.json(await db.user.findMany()) }\n",
+        "app/api/users/route.ts": "import { db } from '../../../lib/db'\nexport async function GET() { return Response.json(await db.user.findMany()) }\n",
         "app/api/webhooks/stripe/route.ts": "import Stripe from 'stripe'\nconst stripe = new Stripe(process.env.STRIPE_KEY)\n"
             "export async function POST(req) {\n  const event = stripe.webhooks.constructEvent(await req.text(), req.headers.get('Stripe-Signature'), process.env.WH)\n  return new Response(null)\n}\n",
         "app/robots.ts": "export default function robots() { return { rules: [] } }\n"})
     ir = analyze(root)[3]
     names = {s["name"] for s in ir["stores"]}
     assert not any("session" in n.lower() for n in names)
-    assert any("Prisma model" in g.get("detail", "") and "session" in g["detail"].lower() for g in ir["gaps"])
+    assert any("not shown as a store" in g.get("detail", "") and "session" in g["detail"].lower() for g in ir["gaps"])
     r = by_route(ir)
     assert "authn" in r["POST /api/webhooks/stripe"][1]
     assert r["GET /robots.txt"][0].get("infrastructure")
@@ -110,3 +110,49 @@ def test_fastify_static_serve_false_and_swallowed_webhook_check(tmp_path):
     r = by_route(analyze(root)[3])
     assert not any(k.endswith("/*") for k in r)
     assert r["POST /hook"][1] == ["signing"]
+
+
+def test_unused_model_rule_needs_a_used_sibling_and_ef_aggregates_reach_children(tmp_path):
+    root = _write(tmp_path, {
+        "package.json": '{"dependencies": {"express": "4", "mongoose": "7"}}',
+        "models.js": "const mongoose = require('mongoose')\nexports.User = mongoose.model('User', new mongoose.Schema({ name: String }))\n"
+                     "exports.Audit = mongoose.model('Audit', new mongoose.Schema({ at: Date }))\n",
+        "app.js": "const express = require('express')\nconst { User } = require('./models')\nconst app = express()\n"
+                  "app.get('/users', async (req, res) => res.json(await User.find()))\napp.listen(3000)\n"})
+    ir = analyze(root)[3]
+    names = " ".join(s["name"].lower() for s in ir["stores"])
+    assert "user" in names and "audit" not in names
+    assert any("Audit" in g["detail"] and "not shown as a store" in g["detail"] for g in ir["gaps"])
+
+
+def test_webhook_signature_checks_in_python_and_go(tmp_path):
+    root = _write(tmp_path, {
+        "requirements.txt": "flask\nstripe\n",
+        "server.py": "import os, stripe\nfrom flask import Flask, request\napp = Flask(__name__)\n\n"
+                     "@app.route('/hook', methods=['POST'])\ndef hook():\n    try:\n        event = stripe.Webhook.construct_event(request.data, request.headers['Stripe-Signature'], 'whsec')\n"
+                     "    except Exception as e:\n        return 'bad', 400\n    return 'ok'\n\n"
+                     "@app.route('/maybe', methods=['POST'])\ndef maybe():\n    secret = os.getenv('WH')\n    if secret:\n        event = stripe.Webhook.construct_event(request.data, 's', secret)\n    return 'ok'\n\n"
+                     "@app.route('/loose', methods=['POST'])\ndef loose():\n    try:\n        event = stripe.Webhook.construct_event(request.data, 's', 'x')\n    except Exception:\n        event = None\n    resp = 'ok'\n    return resp\n"})
+    ir = analyze(root)[3]
+    r = by_route(ir)
+    ctl = {c["id"]: c for c in ir["controls"]}
+    assert r["POST /hook"][1] == ["signing", "authn"]
+    assert [ctl[c].get("conditional") for c in r["POST /maybe"][0]["controls"] if ctl[c]["kind"] == "authn"] == [True]
+    assert r["POST /loose"][1] == ["signing"]
+
+
+def test_apollo_and_yoga_graphql_endpoints_reach_what_resolvers_reach(tmp_path):
+    root = _write(tmp_path / "a", {
+        "package.json": '{"dependencies": {"express": "4", "@apollo/server": "4", "pg": "8"}}',
+        "resolvers.js": "const { Pool } = require('pg')\nconst pool = new Pool()\nmodule.exports = {\n  Query: {\n    users: async () => (await pool.query('SELECT * FROM users')).rows,\n  },\n"
+                        "  Mutation: {\n    addUser: async (_, a) => pool.query('INSERT INTO users (name) VALUES ($1)', [a.name]),\n  },\n}\n",
+        "server.js": "const express = require('express')\nconst { ApolloServer } = require('@apollo/server')\nconst { expressMiddleware } = require('@apollo/server/express4')\n"
+                     "const resolvers = require('./resolvers')\nconst app = express()\nconst server = new ApolloServer({ typeDefs: 'type Query { users: [String] }', resolvers })\n"
+                     "app.use('/api/graphql', express.json(), expressMiddleware(server))\napp.listen(4000)\n"})
+    r = by_route(analyze(root)[3])
+    assert r["POST /api/graphql"][2] == ["Postgres: users"]
+    root = _write(tmp_path / "b", {
+        "package.json": '{"dependencies": {"graphql-yoga": "5"}}',
+        "main.ts": "import { createServer } from 'node:http'\nimport { createYoga, createSchema } from 'graphql-yoga'\n"
+                   "const yoga = createYoga({ schema: createSchema({ typeDefs: 'type Query { a: String }', resolvers: { Query: { a: () => 'x' } } }) })\ncreateServer(yoga).listen(4000)\n"})
+    assert "POST /graphql" in by_route(analyze(root)[3])

@@ -244,10 +244,36 @@ class _Repo:
         self.razor = "MapRazorPages" in text
 
 
+def _aggregates(idx, repo, facts):
+    """EF Core: an entity that owns a collection of another entity is saved together with those rows, and a
+    query that Include()s the collection reads them too."""
+    alltext = None
+    for ent, (f, line, _set) in sorted(repo.entities.items()):
+        ef = idx.type_file(idx.files[f], ent)
+        info = idx.classes.classes.get((ef, ent)) if ef else None
+        if not info:
+            continue
+        esf = idx.files[ef]
+        body = "\n".join(esf.text.splitlines()[info["start"] - 1:info["end"]])
+        for child in sorted(repo.entities):
+            if child == ent:
+                continue
+            props = re.findall(r"\b(?:I?List|ICollection|IReadOnlyCollection|IReadOnlyList|IEnumerable|HashSet)<\s*" + re.escape(child) + r"\s*>\??\s+(\w+)", body)
+            if not props:
+                continue
+            ln = info["start"] + next((i for i, l in enumerate(body.splitlines()) if re.search(r"<\s*" + re.escape(child) + r"\s*>", l)), 0)
+            facts.add("store_relation", DET, _ev(esf, ln), file=ef, source=ent, target=child, load="cascade_save")
+            if alltext is None:
+                alltext = "\n".join(sf.text for sf in repo.files)
+            if any(re.search(r"\.Include\(\s*\w+\s*=>\s*\w+\." + re.escape(p.lstrip("_")) + r"\b", alltext, re.I) for p in props):
+                facts.add("store_relation", DET, _ev(esf, ln), file=ef, source=ent, target=child, load="eager")
+
+
 def run(idx, facts):
     repo = _Repo(idx)
     if not repo.files:
         return
+    _aggregates(idx, repo, facts)
     for ent, (f, line, setname) in sorted(repo.entities.items()):
         facts.add("store_access", DET, _ev(idx.files[f], line), file=f, technology=repo.tech, operation="model_definition", logical_name=ent)
         ef = idx.type_file(idx.files[f], ent)

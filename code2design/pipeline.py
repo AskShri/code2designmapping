@@ -23,8 +23,9 @@ def analyze(root, name=None, include=None, exclude=None):
 
 def _expand_relations(facts):
     """A read of a table whose ORM mapping loads related tables eagerly is a read of those tables too; a delete
-    of a row whose mapping cascades is a delete of the related rows."""
-    rels = {"eager": {}, "cascade_delete": {}}
+    of a row whose mapping cascades is a delete of the related rows; a save of an aggregate root saves the child
+    rows it owns."""
+    rels = {"eager": {}, "cascade_delete": {}, "cascade_save": {}}
     for r in facts.by_kind("store_relation"):
         rel = rels.get(r["load"])
         if rel is not None and r["target"] not in rel.setdefault(r["source"], []):
@@ -36,6 +37,8 @@ def _expand_relations(facts):
             rel = rels["eager"]
         elif a["operation"] == "write" and a.get("method") in ("delete", "remove", "destroy"):
             rel = rels["cascade_delete"]
+        elif a["operation"] == "write" and a.get("logical_name") in rels["cascade_save"]:
+            rel = rels["cascade_save"]       # an aggregate root is saved with the child rows it owns
         else:
             continue
         if a.get("logical_name") not in rel:

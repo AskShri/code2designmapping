@@ -1,6 +1,6 @@
 # code2design report: django-realworld
 
-Commit `29c9d42831fa`, code2design 0.8.0, IR 0.3.
+Commit `29c9d42831fa`, code2design 0.9.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 34 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, provided, py@0.5, synth@0.8.0
+Detectors: config@0.5, provided, py@0.5, synth@0.9.0
 
 Facts: control 8, dependencies 1, entry_point 22, route_hook 1, router 5, router_mount 3, schema 17, store_access 50, weakness 1
 
@@ -85,11 +85,11 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
 | GET /api/tags | unknown | none | SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
-| GET /api | unknown | none | SQLite: authentication_user |
+| GET /api (provided by djangorestframework DefaultRouter) | unknown | none | SQLite: authentication_user |
 | GET /api/articles | unknown | none | SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
 | GET /api/user | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: authentication_user |
 | POST /api/users/login | unknown | none | SQLite: authentication_user |
-| ANY /admin/login | unknown | none | SQLite: authentication_user |
+| ANY /admin/login (provided by django.contrib.admin) | unknown | none | SQLite: authentication_user |
 | DELETE /api/articles/{article_slug}/favorite | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
 | POST /api/articles/{article_slug}/favorite | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |
 | POST /api/profiles/{username}/follow | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: authentication_user |
@@ -98,7 +98,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | PATCH /api/user | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: authentication_user |
 | GET /api/profiles/{username} | unknown | none | SQLite: profiles_profile, SQLite: authentication_user |
 | GET /api/articles/{article_slug}/comments | unknown | none | SQLite: articles_comment, SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user |
-| ANY /admin | unknown | django admin staff session | SQLite: authentication_user |
+| ANY /admin (provided by django.contrib.admin) | unknown | django admin staff session | SQLite: authentication_user |
 | PUT /api/user | unknown | IsAuthenticated | SQLite: profiles_profile, SQLite: authentication_user |
 | DELETE /api/articles/{article_slug}/comments/{comment_pk} | unknown | IsAuthenticatedOrReadOnly | SQLite: articles_comment, SQLite: authentication_user |
 | PUT /api/articles/{pk} | unknown | IsAuthenticatedOrReadOnly | SQLite: profiles_profile, SQLite: articles_article, SQLite: authentication_user, SQLite: articles_tag |

@@ -1,6 +1,6 @@
 # code2design report: spring-boot-realworld
 
-Commit `ee17e31aafe7`, code2design 0.8.0, IR 0.3.
+Commit `ee17e31aafe7`, code2design 0.9.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | java | 116 |
 | (test files, not modelled) | 23 |
 
-Detectors: java@0.5, synth@0.8.0
+Detectors: java@0.5, synth@0.9.0
 
 Facts: app 1, config_value 1, control 8, entry_point 22, route_hook 29, router 10, store_access 94, weakness 2
 
@@ -79,7 +79,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 | GET /user | unknown | Spring Security authenticated(/**) | SQLite: users |
 | GET /articles | unknown | none | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_favorites, SQLite: article_tags (+1) |
 | DELETE /profiles/{username}/follow | unknown | Spring Security authenticated(/**) | SQLite: follows, SQLite: users |
-| GET /graphiql (infrastructure) | unknown | none | SQLite: users |
+| GET /graphiql (infrastructure) (provided by graphql-dgs-spring-boot-starter) | unknown | none | SQLite: users |
 | POST /users/login | unknown | Valid | SQLite: users |
 | POST /users | unknown | Valid | SQLite: users |
 | GET /articles/{slug}/comments | unknown | none | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_tags, SQLite: users (+1) |
@@ -87,7 +87,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 | GET /articles/feed | unknown | Spring Security authenticated(/articles/feed) | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_favorites, SQLite: article_tags (+1) |
 | DELETE /articles/{slug}/comments/{id} | unknown | Spring Security authenticated(/**) | SQLite: articles, SQLite: tags, SQLite: article_tags, SQLite: users, SQLite: comments |
 | POST /profiles/{username}/follow | unknown | Spring Security authenticated(/**) | SQLite: follows, SQLite: users |
-| ANY /schema.json (infrastructure) | unknown | Spring Security authenticated(/**) | SQLite: users |
+| ANY /schema.json (infrastructure) (provided by graphql-dgs-spring-boot-starter) | unknown | Spring Security authenticated(/**) | SQLite: users |
 | DELETE /articles/{slug}/favorite | unknown | Spring Security authenticated(/**) | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_favorites, SQLite: article_tags (+1) |
 | GET /articles/{slug} | unknown | none | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_favorites, SQLite: article_tags (+1) |
 | GET /profiles/{username} | unknown | none | SQLite: follows, SQLite: users |

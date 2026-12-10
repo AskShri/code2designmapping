@@ -23,13 +23,35 @@ code2design analyze path/to/repo --out .code2design          # reads path/to/rep
 code2design diff base/model.ir.json head/model.ir.json        # design delta for a pull request
 code2design verify .code2design/model.ir.json --repo path/to/repo
 code2design export .code2design/model.ir.json --format sarif --source-root path/to/repo  # or otm
-python -m pytest                                              # 276 tests: frameworks, determinism, ID stability, standards, overrides, threat-model alignment
+python -m pytest                                              # 279 tests: frameworks, determinism, ID stability, standards, overrides, threat-model alignment
 python scripts/evaluate.py evaluation/samples.json            # 32-sample evaluation (expects the clones listed there)
 ```
 
 Outputs: `model.ir.json`, `model.otm.json`, `findings.sarif`, `report.md` (threat-model status, scope, inputs, coverage, attack surface, third-party components, weaknesses, lint, gaps and questions), `stride-table.md`, `traceability-matrix.md` / `.json` / `.csv`, `diagrams/threat-model.mmd`, `diagrams/*.mmd` (L0, L1, one L2 per L1 process with modelled flows, sequence diagrams for up to 40 entry points; the report names any left out), `facts.jsonl`, `lint.json`.
 
 Evaluation ([docs/evaluation.md](docs/evaluation.md)): 32 open-source applications in five languages. All runs are deterministic across hash seeds, schema-valid, OTM- and SARIF-valid, free of lint errors, and every diagram renders. On 19 ground-truth samples, each checked by two independent readers, entry points, authentication, data stores and reachability edges are at 1.0 recall on 13; on the other six, reachability edges are 0.83 to 0.99 and the misses are mostly routes that frameworks and plugins add themselves.
+
+## Pull request action
+
+`action.yml` runs the tool on a pull request: it analyzes the base and the head, writes the design delta to the job summary, uploads the head model, and (optionally) keeps one comment on the pull request up to date.
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: write        # only for the comment
+jobs:
+  design:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0       # the base commit must be available
+      - uses: AskShri/code2designmapping@main
+        with:
+          path: .              # directory to analyze
+          comment: "true"      # "false" writes the job summary only
+          fail-on-revisit: "false"
+```
 
 ## Intended uses
 

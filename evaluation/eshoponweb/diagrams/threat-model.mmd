@@ -14,11 +14,13 @@ flowchart LR
   end
   subgraph bnd_agjyyz7jmo["container: sqlserver"]
     store_4sxghcjkne[("SQL Server: Basket")]
+    store_7qlztwwe4i[("SQL Server: BasketItem · A5 Financial")]
     store_fwdgr4gezx[("SQL Server: CatalogType")]
     store_ghai53qfrs[("SQL Server: CatalogItem · A5 Financial")]
     store_hbntbeoonr[("SQL Server: AspNetUsers · A3 PII, A4 Credential")]
     store_s7pw5swiz2[("SQL Server: CatalogBrand")]
     store_yhr5uxtyjy[("SQL Server: Order · A3 PII")]
+    store_ztfkpqfjwc[("SQL Server: OrderItem · A5 Financial")]
   end
   subgraph bnd_62k6ejkhnu["Internet"]
     ext_sga4qktkap["HTTP client"]
@@ -45,11 +47,14 @@ flowchart LR
   proc_5323mf7rkn -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| store_hbntbeoonr
   proc_5323mf7rkn -->|"⟨TLS? auth:?⟩ sql"| store_s7pw5swiz2
   proc_jzki2nlsx2 -->|"⟨TLS? auth:?⟩ sql"| store_4sxghcjkne
+  proc_jzki2nlsx2 -->|"⟨TLS? auth:?⟩ sql: SQL Server: BasketItem record (financial)"| store_7qlztwwe4i
   proc_jzki2nlsx2 -->|"⟨TLS? auth:?⟩ sql: SQL Server: Order record (pii)"| store_yhr5uxtyjy
+  proc_jzki2nlsx2 -->|"⟨TLS? auth:?⟩ sql: SQL Server: OrderItem record (financial)"| store_ztfkpqfjwc
   proc_kcsx4oeyfi -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
   proc_ry42e3kdkg -->|"call"| proc_5323mf7rkn
   proc_ry42e3kdkg -->|"call"| proc_jzki2nlsx2
   proc_ry42e3kdkg -->|"⟨TLS? auth:?⟩ sql"| store_4sxghcjkne
+  proc_ry42e3kdkg -->|"⟨TLS? auth:?⟩ sql: SQL Server: BasketItem record (financial)"| store_7qlztwwe4i
   proc_ry42e3kdkg -->|"⟨TLS? auth:?⟩ sql: SQL Server: CatalogItem record (financial)"| store_ghai53qfrs
   proc_ry42e3kdkg -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| store_hbntbeoonr
   proc_us7c35x5j6 -->|"call"| proc_5323mf7rkn
@@ -57,6 +62,8 @@ flowchart LR
   proc_us7c35x5j6 -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| store_hbntbeoonr
   store_4sxghcjkne -->|"⟨TLS? auth:?⟩ sql"| proc_jzki2nlsx2
   store_4sxghcjkne -->|"⟨TLS? auth:?⟩ sql"| proc_ry42e3kdkg
+  store_7qlztwwe4i -->|"⟨TLS? auth:?⟩ sql: SQL Server: BasketItem record (financial)"| proc_jzki2nlsx2
+  store_7qlztwwe4i -->|"⟨TLS? auth:?⟩ sql: SQL Server: BasketItem record (financial)"| proc_ry42e3kdkg
   store_fwdgr4gezx -->|"⟨TLS? auth:?⟩ sql"| proc_5323mf7rkn
   store_fwdgr4gezx -->|"⟨TLS? auth:?⟩ sql"| proc_ry42e3kdkg
   store_fwdgr4gezx -->|"⟨TLS? auth:?⟩ sql"| proc_us7c35x5j6
@@ -70,6 +77,7 @@ flowchart LR
   store_s7pw5swiz2 -->|"⟨TLS? auth:?⟩ sql"| proc_ry42e3kdkg
   store_s7pw5swiz2 -->|"⟨TLS? auth:?⟩ sql"| proc_us7c35x5j6
   store_yhr5uxtyjy -->|"⟨TLS? auth:?⟩ sql: SQL Server: Order record (pii)"| proc_ry42e3kdkg
+  store_ztfkpqfjwc -->|"⟨TLS? auth:?⟩ sql: SQL Server: OrderItem record (financial)"| proc_ry42e3kdkg
   agent_T1 -.->|"missing control: A3,A4,A5"| proc_ry42e3kdkg
   agent_T2 -.->|"starts here"| ext_miziwfdicw
   agent_T3 -.->|"missing control: A3,A4,A5"| ext_sga4qktkap
@@ -78,7 +86,7 @@ flowchart LR
   agent_T4 -.->|"missing control: A3,A4,A5"| proc_kcsx4oeyfi
   agent_T5 -.->|"missing control: A3,A4,A5"| ext_sga4qktkap
   agent_T6 -.->|"missing control: A3,A4,A5"| proc_us7c35x5j6
-  linkStyle 32,34,35,36,37,38,39 stroke-width:4px
+  linkStyle 38,40,41,42,43,44,45 stroke-width:4px
   style bnd_lr4tcacvvd stroke-dasharray: 8 4,fill:none
   style bnd_wewlnfj6py stroke-dasharray: 8 4,fill:none
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none

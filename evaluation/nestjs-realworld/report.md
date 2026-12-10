@@ -1,6 +1,6 @@
 # code2design report: nestjs-realworld
 
-Commit `c1c2cc4e448b`, code2design 0.8.0, IR 0.3.
+Commit `c1c2cc4e448b`, code2design 0.9.0, IR 0.4.
 
 ## Threat model status
 
@@ -38,7 +38,7 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 35 |
 | (test files, not modelled) | 1 |
 
-Detectors: config@0.5, js@0.5, nest@0.5, provided, synth@0.8.0
+Detectors: config@0.5, js@0.5, nest@0.5, provided, synth@0.9.0
 
 Facts: app 1, control 3, dependencies 1, entry_point 23, global_prefix 1, listener 1, module 1, router 6, schema 5, store_access 70, store_relation 1
 
@@ -114,8 +114,8 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | GET /api/articles/{slug}/comments | unknown | none | MySQL: comment, MySQL: article |
 | GET /api/profiles/{username} | unknown | none | MySQL: user, MySQL: follows |
 | GET /api/articles/{slug} | unknown | none | MySQL: comment, MySQL: article |
-| GET /docs-json (infrastructure) | unknown | none | - |
-| GET /docs (infrastructure) | unknown | none | - |
+| GET /docs-json (infrastructure) (provided by @nestjs/swagger) | unknown | none | - |
+| GET /docs (infrastructure) (provided by @nestjs/swagger) | unknown | none | - |
 | PUT /api/user | unknown | AuthMiddleware | MySQL: user |
 | DELETE /api/articles/{slug} | unknown | AuthMiddleware | MySQL: user, MySQL: article |
 | POST /api/articles | unknown | AuthMiddleware | MySQL: user, MySQL: article |

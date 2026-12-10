@@ -1,6 +1,6 @@
 # code2design report: spring-petclinic
 
-Commit `1a87d2987d2c`, code2design 0.8.0, IR 0.3.
+Commit `1a87d2987d2c`, code2design 0.9.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | java | 50 |
 | (test files, not modelled) | 20 |
 
-Detectors: config@0.5, java@0.5, synth@0.8.0
+Detectors: config@0.5, java@0.5, synth@0.9.0
 
 Facts: app 1, boundary_hint 4, call_edge 19, control 5, dependencies 1, entry_point 34, module 1, router 7, schema 4, service_host 2, store_access 56, weakness 3
 
@@ -103,36 +103,36 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
 | POST /owners/{ownerId}/edit | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
-| GET /actuator/caches | unknown | none | - |
-| GET /actuator/loggers | unknown | none | - |
-| GET /actuator/env | unknown | none | - |
-| GET /actuator/info (infrastructure) | unknown | none | - |
-| GET /actuator/conditions | unknown | none | - |
-| GET /actuator/configprops | unknown | none | - |
+| GET /actuator/caches (provided by spring-boot-starter-actuator) | unknown | none | - |
+| GET /actuator/loggers (provided by spring-boot-starter-actuator) | unknown | none | - |
+| GET /actuator/env (provided by spring-boot-starter-actuator) | unknown | none | - |
+| GET /actuator/info (infrastructure) (provided by spring-boot-starter-actuator) | unknown | none | - |
+| GET /actuator/conditions (provided by spring-boot-starter-actuator) | unknown | none | - |
+| GET /actuator/configprops (provided by spring-boot-starter-actuator) | unknown | none | - |
 | POST /owners/{ownerId}/pets/new | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
-| GET /actuator (infrastructure) | unknown | none | - |
-| POST /actuator/loggers/{param} | unknown | none | - |
-| GET /actuator/health (infrastructure) | unknown | none | - |
+| GET /actuator (infrastructure) (provided by spring-boot-starter-actuator) | unknown | none | - |
+| POST /actuator/loggers/{param} (provided by spring-boot-starter-actuator) | unknown | none | - |
+| GET /actuator/health (infrastructure) (provided by spring-boot-starter-actuator) | unknown | none | - |
 | GET /vets | unknown | none | SQL database: vet_specialties, SQL database: specialties, SQL database: vets |
 | GET / | unknown | none | - |
-| DELETE /actuator/caches/{param} | unknown | none | - |
+| DELETE /actuator/caches/{param} (provided by spring-boot-starter-actuator) | unknown | none | - |
 | GET /owners/find | unknown | none | - |
 | GET /oups | unknown | none | - |
 | POST /owners/{ownerId}/pets/{petId}/edit | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
-| GET /actuator/scheduledtasks | unknown | none | - |
-| GET /actuator/sbom | unknown | none | - |
+| GET /actuator/scheduledtasks (provided by spring-boot-starter-actuator) | unknown | none | - |
+| GET /actuator/sbom (provided by spring-boot-starter-actuator) | unknown | none | - |
 | GET /owners/new | unknown | none | - |
 | POST /owners/new | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits |
 | GET /owners/{ownerId}/edit | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
-| GET /actuator/threaddump | unknown | none | - |
-| GET /actuator/beans | unknown | none | - |
+| GET /actuator/threaddump (provided by spring-boot-starter-actuator) | unknown | none | - |
+| GET /actuator/beans (provided by spring-boot-starter-actuator) | unknown | none | - |
 | GET /owners | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
-| GET /actuator/metrics (infrastructure) | unknown | none | - |
+| GET /actuator/metrics (infrastructure) (provided by spring-boot-starter-actuator) | unknown | none | - |
 | GET /owners/{ownerId}/pets/{petId}/visits/new | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
-| GET /actuator/mappings | unknown | none | - |
+| GET /actuator/mappings (provided by spring-boot-starter-actuator) | unknown | none | - |
 | POST /owners/{ownerId}/pets/{petId}/visits/new | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /owners/{ownerId}/pets/{petId}/edit | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
-| DELETE /actuator/caches | unknown | none | - |
+| DELETE /actuator/caches (provided by spring-boot-starter-actuator) | unknown | none | - |
 | GET /vets.html | unknown | none | SQL database: vet_specialties, SQL database: specialties, SQL database: vets |
 | GET /owners/{ownerId} | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /owners/{ownerId}/pets/new | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |

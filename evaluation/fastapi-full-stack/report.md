@@ -1,6 +1,6 @@
 # code2design report: fastapi-full-stack
 
-Commit `a79cf1cd4c4b`, code2design 0.8.0, IR 0.3.
+Commit `a79cf1cd4c4b`, code2design 0.9.0, IR 0.4.
 
 ## Threat model status
 
@@ -39,7 +39,7 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 38 |
 | (test files, not modelled) | 27 |
 
-Detectors: config@0.5, js@0.5, py@0.5, synth@0.8.0
+Detectors: config@0.5, js@0.5, py@0.5, synth@0.9.0
 
 Facts: app 1, boundary_hint 16, call_edge 40, config_value 4, control 25, declared_link 4, dependencies 2, entry_point 23, module 4, outbound_call 5, router 7, router_mount 6, schema 32, store_access 33, store_relation 1, weakness 4
 

@@ -103,6 +103,18 @@ def _in_function(node):
     return False
 
 
+def _secret_condition(sf, node):
+    """True when `node` runs only if a secret is configured (`if (process.env.WEBHOOK_SECRET) { verify }`)."""
+    p = node.parent
+    while p is not None and p.type not in FUNC_NODES + ("function_declaration", "method_definition", "program"):
+        if p.type == "if_statement":
+            c = p.child_by_field_name("condition")
+            if c is not None and re.search(r"secret|process\.env|config", sf.node_text(c), re.I):
+                return True
+        p = p.parent
+    return False
+
+
 def _swallowed(sf, node):
     """True when `node` sits in a try whose catch neither rethrows nor returns: a failed check falls through."""
     p = node.parent
@@ -2733,7 +2745,8 @@ class _JsFile:
                 # unless a catch swallows the failure and carries on
                 if self.sdk_locals[root] != "@octokit/webhooks" or op == "verifyAndReceive":
                     if not _swallowed(sf, n):
-                        facts.add("control", DET, self.ev(n), file=sf.path, control_kind="authn", name=f"signature:{self.sdk_locals[root]}:{op}"[:60], scope="handler", handler_file=sf.path)
+                        facts.add("control", DET, self.ev(n), file=sf.path, control_kind="authn", name=f"signature:{self.sdk_locals[root]}:{op}"[:60], scope="handler", handler_file=sf.path,
+                                  **({"conditional": True} if _secret_condition(sf, n) else {}))
                 return
             name, host, kind = SDK_PKGS[self.sdk_locals[root]]
             facts.add("outbound_call", DET, self.ev(n), file=sf.path, protocol="smtp" if "SMTP" in name else "https", operation=".".join(members)[:60], sdk_service=name, host=host, entity_kind=kind, package=self.sdk_locals[root])

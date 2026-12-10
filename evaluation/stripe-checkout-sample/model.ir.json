@@ -1,7 +1,7 @@
 {
-  "version": "0.3",
+  "version": "0.4",
   "provenance": {
-    "tool_version": "0.8.0",
+    "tool_version": "0.9.0",
     "commit": "c834ba3ae155bd77a6aeb5879b58edd6a944af00",
     "generated_from": "stripe-checkout-sample",
     "detectors": [
@@ -11,7 +11,8 @@
       "java@0.5",
       "js@0.5",
       "py@0.5",
-      "synth@0.8.0"
+      "synth@0.9.0",
+      "webhooks"
     ],
     "scope": {
       "include": [
@@ -59,7 +60,7 @@
           "path": "server/python/server.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.8.0",
+          "detector": "synth@0.9.0",
           "content_hash": "sha256:df2a910024a0051cfca99e5dc2cd42f42f075cfe3c1b9b847adbe83f5d1929ed"
         }
       ],
@@ -106,7 +107,7 @@
           "path": "server/go/server.go",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.8.0",
+          "detector": "synth@0.9.0",
           "content_hash": "sha256:512843855fcc92a51c810b1b58e0731c01eac9a6a23c157bfa02aad71edffbe7"
         }
       ],
@@ -228,7 +229,7 @@
           "path": "server/node/server.js",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.8.0",
+          "detector": "synth@0.9.0",
           "content_hash": "sha256:e065a49059e493d4d1f938d91ecf94649080e5ade71de72a4958e3edbe7cf0c4"
         }
       ],
@@ -400,7 +401,7 @@
           "path": "server/dotnet/Configuration/StripeOptions.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.8.0",
+          "detector": "synth@0.9.0",
           "content_hash": "sha256:51248561aa002f16a57cb8bc44416dc7fcd204fe067993aa2844e9e6d225a1a1"
         }
       ],
@@ -597,7 +598,7 @@
           "path": "server/java/src/main/java/com/stripe/sample/Server.java",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.8.0",
+          "detector": "synth@0.9.0",
           "content_hash": "sha256:4d8cdf9a3b98b2e084a8842c1c9e9299716a4b2ff1034488037bee484d58e558"
         }
       ],
@@ -644,7 +645,7 @@
           "path": "client/html/index.js",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.8.0",
+          "detector": "synth@0.9.0",
           "content_hash": "sha256:d25ee383ffc9224deac2a492255f6c876329cfbef94a9516cf3849c59d5fdb09"
         }
       ],
@@ -715,7 +716,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.8.0",
+          "detector": "synth@0.9.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
@@ -736,7 +737,7 @@
           "path": "server/nextjs/app/api/checkout-session/route.ts",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.8.0",
+          "detector": "synth@0.9.0",
           "content_hash": "sha256:6f00a6afe6bb6d64cac6fbfe093704a68f316c842f3dba03065690bccf3a0f55"
         }
       ],
@@ -808,7 +809,7 @@
           "path": "server/python/server.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.8.0",
+          "detector": "synth@0.9.0",
           "content_hash": "sha256:df2a910024a0051cfca99e5dc2cd42f42f075cfe3c1b9b847adbe83f5d1929ed"
         }
       ],
@@ -960,7 +961,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.8.0",
+          "detector": "synth@0.9.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
@@ -980,13 +981,16 @@
       "target": "proc:gub5kpyefq",
       "protocol": "http",
       "direction": "request_response",
-      "authentication": "none",
+      "authentication": "credentials",
       "encryption": "unknown",
       "purpose": "POST /webhook",
       "crosses_boundary": [
         "bnd:rfirrtwvda"
       ],
-      "controls": [],
+      "controls": [
+        "ctl:u4hj3nvdh7",
+        "ctl:4gjqkhxiwr"
+      ],
       "evidence": [
         {
           "path": "server/dotnet/Program.cs",
@@ -1010,7 +1014,7 @@
       "target": "proc:ydiyz5vg75",
       "protocol": "http",
       "direction": "request_response",
-      "authentication": "credentials",
+      "authentication": "unknown",
       "encryption": "unknown",
       "purpose": "POST /webhook",
       "payload": {
@@ -1025,7 +1029,7 @@
       ],
       "controls": [
         "ctl:fi7ojrftd2",
-        "ctl:ywu4aurcw2"
+        "ctl:nnjnj4bb7l"
       ],
       "evidence": [
         {
@@ -1050,7 +1054,7 @@
       "target": "proc:arqpozp6hp",
       "protocol": "http",
       "direction": "request_response",
-      "authentication": "credentials",
+      "authentication": "unknown",
       "encryption": "unknown",
       "purpose": "POST /api/webhook",
       "crosses_boundary": [
@@ -1058,7 +1062,7 @@
       ],
       "controls": [
         "ctl:kqdayefmbj",
-        "ctl:7hf273ldlr"
+        "ctl:ksjkbdakhe"
       ],
       "evidence": [
         {
@@ -1277,13 +1281,16 @@
       "target": "proc:nvu2ichc5z",
       "protocol": "http",
       "direction": "request_response",
-      "authentication": "none",
+      "authentication": "credentials",
       "encryption": "unknown",
       "purpose": "ANY /webhook",
       "crosses_boundary": [
         "bnd:rfirrtwvda"
       ],
-      "controls": [],
+      "controls": [
+        "ctl:ee27dzerzm",
+        "ctl:l5yatmy2d7"
+      ],
       "evidence": [
         {
           "path": "server/go/server.go",
@@ -1734,13 +1741,16 @@
       "target": "proc:fgwfwe57ka",
       "protocol": "http",
       "direction": "request_response",
-      "authentication": "none",
+      "authentication": "unknown",
       "encryption": "unknown",
       "purpose": "POST /webhook",
       "crosses_boundary": [
         "bnd:rfirrtwvda"
       ],
-      "controls": [],
+      "controls": [
+        "ctl:x4xqun2k22",
+        "ctl:nya4m5x3ck"
+      ],
       "evidence": [
         {
           "path": "server/python/server.py",
@@ -2048,7 +2058,7 @@
       "exposure": "unknown",
       "controls": [
         "ctl:fi7ojrftd2",
-        "ctl:ywu4aurcw2"
+        "ctl:nnjnj4bb7l"
       ],
       "call_chain": [
         "proc:ydiyz5vg75"
@@ -2207,7 +2217,10 @@
       "method": "ANY",
       "path": "/webhook",
       "exposure": "unknown",
-      "controls": [],
+      "controls": [
+        "ctl:ee27dzerzm",
+        "ctl:l5yatmy2d7"
+      ],
       "call_chain": [
         "proc:nvu2ichc5z"
       ],
@@ -2271,7 +2284,10 @@
       "method": "POST",
       "path": "/webhook",
       "exposure": "unknown",
-      "controls": [],
+      "controls": [
+        "ctl:u4hj3nvdh7",
+        "ctl:4gjqkhxiwr"
+      ],
       "call_chain": [
         "proc:gub5kpyefq"
       ],
@@ -2303,7 +2319,7 @@
       "exposure": "unknown",
       "controls": [
         "ctl:kqdayefmbj",
-        "ctl:7hf273ldlr"
+        "ctl:ksjkbdakhe"
       ],
       "call_chain": [
         "proc:arqpozp6hp"
@@ -2497,7 +2513,10 @@
       "method": "POST",
       "path": "/webhook",
       "exposure": "unknown",
-      "controls": [],
+      "controls": [
+        "ctl:x4xqun2k22",
+        "ctl:nya4m5x3ck"
+      ],
       "call_chain": [
         "proc:fgwfwe57ka"
       ],
@@ -2763,27 +2782,52 @@
   ],
   "controls": [
     {
-      "id": "ctl:7hf273ldlr",
+      "id": "ctl:4gjqkhxiwr",
       "identity": [
         "control",
         "authn",
-        "server/nextjs/app/api/webhook/route.ts",
-        "signature:stripe:webhooks.constructEvent"
+        "server/dotnet/Program.cs",
+        "signature:stripe:EventUtility.ConstructEvent"
       ],
       "origin": "observed",
       "kind": "authn",
-      "name": "signature:stripe:webhooks.constructEvent",
+      "name": "signature:stripe:EventUtility.ConstructEvent",
       "scope": "handler",
       "applies_to": [
-        "ep:jfjo6exjii"
+        "ep:if5vje5h4z"
       ],
       "evidence": [
         {
-          "path": "server/nextjs/app/api/webhook/route.ts",
-          "start_line": 13,
-          "end_line": 13,
-          "detector": "js@0.5",
-          "content_hash": "sha256:2fa7497aaebc1357db95337c070b78b3fc513e1f58063ce65e28adf03ea1cf20"
+          "path": "server/dotnet/Program.cs",
+          "start_line": 96,
+          "end_line": 96,
+          "detector": "webhooks",
+          "content_hash": "sha256:20bf8dfaa60a54092ba243f6984782058f75a3281e0c97954c786bf9e945728d"
+        }
+      ]
+    },
+    {
+      "id": "ctl:ee27dzerzm",
+      "identity": [
+        "control",
+        "signing",
+        "server/go/server.go",
+        "stripe:webhook.ConstructEvent"
+      ],
+      "origin": "observed",
+      "kind": "signing",
+      "name": "stripe:webhook.ConstructEvent",
+      "scope": "handler",
+      "applies_to": [
+        "ep:dxyetfoabt"
+      ],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 147,
+          "end_line": 147,
+          "detector": "webhooks",
+          "content_hash": "sha256:d61efc1d76b4816a51e790bb3a3c3aeb0b278ebdd916f65e0bdc88c84646a016"
         }
       ]
     },
@@ -2838,12 +2882,65 @@
       ]
     },
     {
-      "id": "ctl:ywu4aurcw2",
+      "id": "ctl:ksjkbdakhe",
+      "identity": [
+        "control",
+        "authn",
+        "server/nextjs/app/api/webhook/route.ts",
+        "signature:stripe:webhooks.constructEvent",
+        "conditional"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "signature:stripe:webhooks.constructEvent",
+      "scope": "handler",
+      "applies_to": [
+        "ep:jfjo6exjii"
+      ],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/webhook/route.ts",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2fa7497aaebc1357db95337c070b78b3fc513e1f58063ce65e28adf03ea1cf20"
+        }
+      ],
+      "conditional": true
+    },
+    {
+      "id": "ctl:l5yatmy2d7",
+      "identity": [
+        "control",
+        "authn",
+        "server/go/server.go",
+        "signature:stripe:webhook.ConstructEvent"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "signature:stripe:webhook.ConstructEvent",
+      "scope": "handler",
+      "applies_to": [
+        "ep:dxyetfoabt"
+      ],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 147,
+          "end_line": 147,
+          "detector": "webhooks",
+          "content_hash": "sha256:d61efc1d76b4816a51e790bb3a3c3aeb0b278ebdd916f65e0bdc88c84646a016"
+        }
+      ]
+    },
+    {
+      "id": "ctl:nnjnj4bb7l",
       "identity": [
         "control",
         "authn",
         "server/node/server.js",
-        "signature:stripe:webhooks.constructEvent"
+        "signature:stripe:webhooks.constructEvent",
+        "conditional"
       ],
       "origin": "observed",
       "kind": "authn",
@@ -2859,6 +2956,84 @@
           "end_line": 99,
           "detector": "js@0.5",
           "content_hash": "sha256:2fa7497aaebc1357db95337c070b78b3fc513e1f58063ce65e28adf03ea1cf20"
+        }
+      ],
+      "conditional": true
+    },
+    {
+      "id": "ctl:nya4m5x3ck",
+      "identity": [
+        "control",
+        "authn",
+        "server/python/server.py",
+        "signature:stripe:Webhook.construct_event",
+        "conditional"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "signature:stripe:Webhook.construct_event",
+      "scope": "handler",
+      "applies_to": [
+        "ep:rswuiq4bnm"
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 99,
+          "end_line": 99,
+          "detector": "webhooks",
+          "content_hash": "sha256:885bceea9f41cc2322a070e5c7def1f3a4b6165274869c69c472f03e4dff100e"
+        }
+      ],
+      "conditional": true
+    },
+    {
+      "id": "ctl:u4hj3nvdh7",
+      "identity": [
+        "control",
+        "signing",
+        "server/dotnet/Program.cs",
+        "stripe:EventUtility.ConstructEvent"
+      ],
+      "origin": "observed",
+      "kind": "signing",
+      "name": "stripe:EventUtility.ConstructEvent",
+      "scope": "handler",
+      "applies_to": [
+        "ep:if5vje5h4z"
+      ],
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 96,
+          "end_line": 96,
+          "detector": "webhooks",
+          "content_hash": "sha256:20bf8dfaa60a54092ba243f6984782058f75a3281e0c97954c786bf9e945728d"
+        }
+      ]
+    },
+    {
+      "id": "ctl:x4xqun2k22",
+      "identity": [
+        "control",
+        "signing",
+        "server/python/server.py",
+        "stripe:Webhook.construct_event"
+      ],
+      "origin": "observed",
+      "kind": "signing",
+      "name": "stripe:Webhook.construct_event",
+      "scope": "handler",
+      "applies_to": [
+        "ep:rswuiq4bnm"
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 99,
+          "end_line": 99,
+          "detector": "webhooks",
+          "content_hash": "sha256:885bceea9f41cc2322a070e5c7def1f3a4b6165274869c69c472f03e4dff100e"
         }
       ]
     }
@@ -2954,35 +3129,6 @@
       ]
     },
     {
-      "id": "wk:5aepkli33p",
-      "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:if5vje5h4z"
-      ],
-      "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on POST /webhook",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
-      ],
-      "applies_to": [
-        "ep:if5vje5h4z"
-      ],
-      "evidence": [
-        {
-          "path": "server/dotnet/Program.cs",
-          "start_line": 90,
-          "end_line": 118,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:08f2b02924d5ad71c24bb364e83f2d93393679ad6b78f2e11837cfe19fd2d287"
-        }
-      ]
-    },
-    {
       "id": "wk:6nwlkpkzsu",
       "identity": [
         "weakness",
@@ -3041,35 +3187,6 @@
       ]
     },
     {
-      "id": "wk:bq72yswuxr",
-      "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:dxyetfoabt"
-      ],
-      "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on ANY /webhook",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
-      ],
-      "applies_to": [
-        "ep:dxyetfoabt"
-      ],
-      "evidence": [
-        {
-          "path": "server/go/server.go",
-          "start_line": 46,
-          "end_line": 46,
-          "detector": "go@0.5",
-          "content_hash": "sha256:5ee8bf12d80388c5a46446dbe207760ed59e70a77d8ca2e1abbb360ff0e13466"
-        }
-      ]
-    },
-    {
       "id": "wk:btq7i5uokw",
       "identity": [
         "weakness",
@@ -3124,35 +3241,6 @@
           "end_line": 37,
           "detector": "py@0.5",
           "content_hash": "sha256:37fe7f30efe30d761f278a93c8b1b9375e0407fd912facae7e0260e7ac29e398"
-        }
-      ]
-    },
-    {
-      "id": "wk:ekv5k43hf7",
-      "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:rswuiq4bnm"
-      ],
-      "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on POST /webhook",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
-      ],
-      "applies_to": [
-        "ep:rswuiq4bnm"
-      ],
-      "evidence": [
-        {
-          "path": "server/python/server.py",
-          "start_line": 88,
-          "end_line": 89,
-          "detector": "py@0.5",
-          "content_hash": "sha256:b21447d2a137e9b311897ea1b8321784c8c325447580fa2e3e13ed5b351d58de"
         }
       ]
     },
@@ -3914,7 +4002,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.8.0",
+          "detector": "synth@0.9.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ],

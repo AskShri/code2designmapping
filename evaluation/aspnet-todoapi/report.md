@@ -1,6 +1,6 @@
 # code2design report: aspnet-todoapi
 
-Commit `307a1eadbbd7`, code2design 0.8.0, IR 0.3.
+Commit `307a1eadbbd7`, code2design 0.9.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | c_sharp | 33 |
 | (test files, not modelled) | 6 |
 
-Detectors: csharp@0.5, provided, synth@0.8.0
+Detectors: csharp@0.5, provided, synth@0.9.0
 
 Facts: app 2, config_value 1, control 6, entry_point 28, listener 2, outbound_call 14, route_hook 1, router 7, router_mount 4, schema 2, store_access 13, weakness 4
 
@@ -72,13 +72,13 @@ Entry points are where a threat agent first touches the system; exit points are 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
 | POST /todos | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |
-| GET /scalar/{documentName} (infrastructure) | unknown | none | - |
-| ANY /health (infrastructure) | unknown | none | - |
+| GET /scalar/{documentName} (infrastructure) (provided by Scalar.AspNetCore) | unknown | none | - |
+| ANY /health (infrastructure) (provided by Microsoft.AspNetCore.Diagnostics.HealthChecks) | unknown | none | - |
 | POST /auth/register | unknown | none | todoapi |
 | POST /users/token/{provider} | unknown | none | SQLite: AspNetUsers |
 | GET /users/confirmEmail | unknown | none | SQLite: AspNetUsers |
 | POST /auth/login | unknown | none | todoapi |
-| ANY /alive (infrastructure) | unknown | none | - |
+| ANY /alive (infrastructure) (provided by Microsoft.AspNetCore.Diagnostics.HealthChecks) | unknown | none | - |
 | GET /todos | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |
 | DELETE /todos/{id} | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |
 | POST /users/manage/info | unknown | MapIdentityApi.RequireAuthorization | SQLite: AspNetUsers |
@@ -92,10 +92,10 @@ Entry points are where a threat agent first touches the system; exit points are 
 | POST /users/manage/2fa | unknown | MapIdentityApi.RequireAuthorization | SQLite: AspNetUsers |
 | POST /users/refresh | unknown | none | SQLite: AspNetUsers |
 | GET /users/manage/info | unknown | MapIdentityApi.RequireAuthorization | SQLite: AspNetUsers |
-| GET /openapi/v1.json (infrastructure) | unknown | none | - |
+| GET /openapi/v1.json (infrastructure) (provided by Microsoft.AspNetCore.OpenApi) | unknown | none | - |
 | GET /auth/signin/{provider} | unknown | none | todoapi |
 | POST /users/resetPassword | unknown | none | SQLite: AspNetUsers |
-| GET /scalar (infrastructure) | unknown | none | - |
+| GET /scalar (infrastructure) (provided by Scalar.AspNetCore) | unknown | none | - |
 | POST /users/register | unknown | none | SQLite: AspNetUsers |
 | ANY / | unknown | none | - |
 | PUT /todos/{id} | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |

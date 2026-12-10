@@ -18,7 +18,7 @@ gt = [x for x in r if x.get("ground_truth")]
 head = f"""# Evaluation on {len(r)} sample applications
 
 **Date:** {datetime.date.today().isoformat()}
-**Tool:** code2design 0.8.0 (IR 0.3)
+**Tool:** code2design 0.9.0 (IR 0.4)
 **Reproduce:** `python3 scripts/evaluate.py evaluation/samples.json && python3 scripts/write_evaluation_doc.py`
 (the sample repositories are public GitHub repositories, shallow-cloned at the paths in `evaluation/samples.json`; each sample's `report.md` records the commit analyzed).
 
@@ -108,17 +108,28 @@ Per-sample outputs are committed under `evaluation/<sample>/` (model, OTM, SARIF
 * **microservices-demo, extra entity "Unresolved grpc target".** The product catalog service dials its tracing collector through a helper that receives the address as a parameter (`mustConnGRPC(ctx, &conn, addr)`), and the Java ad service ships a standalone client. Both are real outbound connections whose target is not knowable from the call site, so the tool reports them as unresolved targets with a gap rather than guessing. The ground truth lists only the application's own services.
 * **flask-microblog, extra store "Postgres (table unresolved)".** `PaginatedAPIMixin.to_collection_dict` runs `db.paginate(query)` on a query passed in by its callers. The access is real; its table depends on the caller, which the tool does not trace across call boundaries. It is shown as a separate store with a gap.
 
+## What changed in v0.9
+
+* **IR 0.4.** Entry points carry `provided_by` (the package whose code handles a provided route); the report shows it. IR 0.2 and 0.3 files are still read.
+* **Unused models, every ORM.** A model no code reads or writes is a gap, not a store, when another model from the same detector is reached (proof that accesses are visible). EF Core aggregates are followed: saving an entity saves the child rows it owns, and an `Include` reads them.
+* **Signed webhooks in Python, Go, Java and C#** (Stripe and go-github verifiers). A verification whose failure is ignored is only `signing`; one that runs only when a secret is configured is a conditional `authn`, as in the Stripe sample servers.
+* **JavaScript GraphQL servers**: Apollo Server, GraphQL Yoga, express-graphql, graphql-http and mercurius are one entry point whose code is the resolver map.
+* **Pull request action** (`action.yml`): design delta in the job summary and an updated PR comment.
+* **Ground truth**: a status route is a health route (infrastructure); a CORS preflight answered by middleware is not listed.
+
+What remains:
+
+* GraphQL resolvers spread over several files: reach is taken from the main resolver file and a gap says so.
+* Webhook verifiers other than Stripe, svix, Octokit and go-github, and hand-written HMAC checks, are not recognised.
+* The echo feed route's optional authentication and a few reach edges (see the table above).
+
 ## What changed in v0.8
 
 * **Provided routes.** Routes a framework or plugin registers because the application enabled it are entry points with `provided_by` set and no application handler: Spring Actuator (as `management.endpoints.web.exposure.include` exposes it) and DGS GraphiQL and schema; Fastify Swagger UI, static files and OAuth start; ASP.NET health checks, OpenAPI and Scalar; the Nest Swagger page (not under the global prefix); the Django admin site (its index requires a staff session, its login page does not) and the DRF API root; Next.js `app/robots.ts`. Documentation, health and metadata routes are infrastructure; admin sites, OAuth start, static files and API roots are regular entry points and get the authentication check.
 * **Unused Prisma models.** A Prisma model no code reads or writes is reported as a gap, not drawn as a store.
 * **Signed webhooks.** A signature verification that throws on a bad signature (Stripe `constructEvent`, svix, Octokit webhooks) adds an `authn` control next to the `signing` control.
 
-What remains:
-
-* Django's CORS preflight (`OPTIONS *`) is handled by middleware; the tool does not list automatic protocol responses as entry points, the ground truth does.
-* Fastify's `/_app/status` is an application route that the path rule marks as infrastructure; the ground truth counts it as a regular entry point.
-* JavaScript GraphQL servers (Apollo, Yoga) are not entry points yet. The echo feed route's optional authentication is unchanged.
+A code review and a second reader working from the pinned library sources then checked every provided route (`review-findings.md`, Round 7).
 
 ## What changed in v0.7
 

@@ -748,7 +748,7 @@ class View:
                 out.append(f"| ... {len(comps) - 120} more | | | | |")
         out += ["", "### Entry points", "", "| Entry point | Exposure | Controls (registration order) | Reaches |", "|---|---|---|---|"]
         for ep in ir["entry_points"][:80]:
-            out.append("| " + " | ".join(cell(x) for x in [f"{ep['method']} {ep['path']}" + (" (infrastructure)" if ep.get("infrastructure") else ""), ep["exposure"],
+            out.append("| " + " | ".join(cell(x) for x in [f"{ep['method']} {ep['path']}" + (" (infrastructure)" if ep.get("infrastructure") else "") + (f" (provided by {ep['provided_by']})" if ep.get("provided_by") else ""), ep["exposure"],
                                                          ", ".join(self.ctl[c]["name"] + (" (conditional)" if self.ctl[c].get("conditional") else "") for c in ep["controls"]) or "none",
                                                          self._names([x for x in ep.get("reaches", []) if x not in self.procs], 5)]) + " |")
         if len(ir["entry_points"]) > 80:

@@ -1,6 +1,6 @@
 # code2design report: compose-django
 
-Commit `2fee7d3e736c`, code2design 0.8.0, IR 0.3.
+Commit `2fee7d3e736c`, code2design 0.9.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 5 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, provided, py@0.5, synth@0.8.0
+Detectors: config@0.5, provided, py@0.5, synth@0.9.0
 
 Facts: boundary_hint 2, config_value 1, control 1, dependencies 1, entry_point 2, router 2
 
@@ -80,8 +80,8 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| ANY /admin/login | public | none | - |
-| ANY /admin | public | django admin staff session | - |
+| ANY /admin/login (provided by django.contrib.admin) | public | none | - |
+| ANY /admin (provided by django.contrib.admin) | public | django admin staff session | - |
 
 ### Weaknesses
 

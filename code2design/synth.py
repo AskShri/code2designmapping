@@ -433,6 +433,8 @@ class Synth:
                 node["infrastructure"] = True
             if ep.get("conditional"):
                 node["conditional"] = True
+            if ep.get("provided_by"):
+                node["provided_by"] = ep["provided_by"]
             self.entry_points[eid] = node
             self.ep_of_fact[ep["id"]] = eid
             self.ep_facts[eid] = ep
@@ -618,15 +620,20 @@ class Synth:
         facts = self.facts
         self._declared()
         usage = [f for f in sorted(facts.by_kind("store_access"), key=lambda f: f["id"])]
+        norm0 = lambda n: re.sub(r"(ies|es|s)$", "", re.sub(r"[^a-z0-9]", "", (n or "").lower()))
+        accessed = {norm0(u.get("logical_name")) for u in usage if u["operation"] not in USAGE_SKIP}
+        # the unused-model rule needs proof that accesses to this kind of model are visible here: another model
+        # from the same detector that code does reach
+        sees = {d["detector"] for d in usage if d["operation"] == "model_definition" and norm0(d.get("logical_name")) in accessed - {""}}
         for fct in usage:
             if fct["operation"] == "model_definition":
-                name = (fct.get("logical_name") or "").lower()
-                used = any(u["operation"] != "model_definition" and u["technology"] == fct["technology"]
-                           and (u.get("logical_name") or "").lower() in (name, "") for u in usage)
-                if fct["file"].endswith(".prisma") and name and not used:     # an access with no resolved model may be this one
-                    # a Prisma model no code reads or writes is a schema entry, not a store the system uses
+                norm = lambda n: re.sub(r"(ies|es|s)$", "", re.sub(r"[^a-z0-9]", "", (n or "").lower()))    # Tutorial ~ tutorials
+                name = norm(fct.get("logical_name"))
+                used = any(u["operation"] not in USAGE_SKIP and norm(u.get("logical_name")) in (name, "") for u in usage)
+                if name and not used and fct["detector"] in sees:     # an access with no resolved model may be this one
+                    # a model no code reads or writes is a schema entry, not a store the system uses
                     self.gaps.append(OrderedDict(kind="unresolved", path=fct["file"], line=fct["evidence"][0]["start_line"],
-                                                 detail=f"Prisma model {fct.get('logical_name')} is defined but no code accesses it; not shown as a store"))
+                                                 detail=f"model {fct.get('logical_name')} is defined but no code accesses it; not shown as a store"))
                     continue
                 self.store_for(fct["technology"], fct.get("logical_name"), fct["evidence"][0])
         for fct in usage:

@@ -5,7 +5,6 @@
   "POST /_app/redirect",
   "DELETE /_app/redirect",
   "GET /_app/redirects",
-  "GET /_app/status",
   "GET /_app/login/github",
   "GET /_app/login/github/callback",
   "GET /_app",
@@ -16,7 +15,8 @@
   "GET /documentation",
   "GET /documentation/json",
   "GET /documentation/yaml",
-  "GET /documentation/*", "GET /documentation/uiConfig", "GET /documentation/initOAuth"
+  "GET /documentation/*", "GET /documentation/uiConfig", "GET /documentation/initOAuth",
+  "GET /_app/status"
  ],
  "authenticated": [
   "GET /_app/refresh",
@@ -68,10 +68,6 @@
   [
    "GET /_app/redirects",
    "elasticsearch:fastify-app-shortened-url"
-  ],
-  [
-   "GET /_app/status",
-   "elasticsearch:fastify-app-rate-limit"
   ],
   [
    "GET /_app/login/github",

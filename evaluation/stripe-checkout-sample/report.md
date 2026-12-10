@@ -1,6 +1,6 @@
 # code2design report: stripe-checkout-sample
 
-Commit `c834ba3ae155`, code2design 0.8.0, IR 0.3.
+Commit `c834ba3ae155`, code2design 0.9.0, IR 0.4.
 
 ## Threat model status
 
@@ -47,9 +47,9 @@ What the model was built from. The logical view comes from source code; the depl
 | no recognizer for .rb | 5 (not analyzed) |
 | syntax errors at lines 18 (server/nextjs/app/layout.tsx); code in these regions may be missing | 1 (not analyzed) |
 
-Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.8.0
+Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.9.0, webhooks
 
-Facts: app 3, config_value 12, control 4, dependencies 6, entry_point 23, listener 4, module 5, outbound_call 29, router 8, schema 6, weakness 1
+Facts: app 3, config_value 12, control 12, dependencies 6, entry_point 23, listener 4, module 5, outbound_call 29, router 8, schema 6, weakness 1
 
 ## Model
 
@@ -61,8 +61,8 @@ Facts: app 3, config_value 12, control 4, dependencies 6, entry_point 23, listen
 | boundaries | 1 |
 | flows | 34 |
 | entry_points | 23 |
-| controls | 4 |
-| weaknesses | 22 |
+| controls | 10 |
+| weaknesses | 19 |
 | schemas | 5 |
 | assets | 2 |
 | threat_agents | 4 |
@@ -72,11 +72,11 @@ Facts: app 3, config_value 12, control 4, dependencies 6, entry_point 23, listen
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 23 entry points, 21 without a detected authentication control (0 of them published outside the deployment)
+- **http**: 23 entry points, 18 without a detected authentication control (0 of them published outside the deployment), 3 guarded by conditionally registered middleware
 - **listeners**: server/dotnet/Program.cs port ?, server/go/server.go port "0.0.0.0:4242", server/node/server.js port 4242, server/python/server.py port 4242
 - **exit points carrying sensitive data**: none detected
 - **third-party dependencies**: 23 declared in client/react-cra/package.json, server/go/go.mod, server/java/pom.xml, server/nextjs/package.json, server/node/package.json, server/python/requirements.txt; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
-- **weaknesses**: 1 medium, 21 info (see stride-table.md and findings.sarif)
+- **weaknesses**: 1 medium, 18 info (see stride-table.md and findings.sarif)
 
 ### Third-party components
 
@@ -112,21 +112,21 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| POST /webhook | unknown | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent | - |
+| POST /webhook | unknown | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent (conditional) | - |
 | GET /checkout-session | unknown | none | Stripe API |
 | ANY /config | unknown | none | - |
 | GET /config | unknown | none | Stripe API |
 | GET /api/checkout-session | unknown | none | Stripe API |
-| ANY /webhook | unknown | none | - |
+| ANY /webhook | unknown | stripe:webhook.ConstructEvent, signature:stripe:webhook.ConstructEvent | - |
 | POST /create-checkout-session | unknown | none | Stripe API |
-| POST /webhook | unknown | none | - |
-| POST /api/webhook | unknown | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent | - |
+| POST /webhook | unknown | stripe:EventUtility.ConstructEvent, signature:stripe:EventUtility.ConstructEvent | - |
+| POST /api/webhook | unknown | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent (conditional) | - |
 | POST /api/create-checkout-session | unknown | none | Stripe API |
 | GET /checkout-session | unknown | none | Stripe API |
 | GET /config | unknown | none | - |
 | POST /create-checkout-session | unknown | none | Stripe API |
 | GET /config | unknown | none | Stripe API |
-| POST /webhook | unknown | none | Stripe API |
+| POST /webhook | unknown | stripe:Webhook.construct_event, signature:stripe:Webhook.construct_event (conditional) | Stripe API |
 | GET / | unknown | none | - |
 | ANY /create-checkout-session | unknown | none | - |
 | GET /api/config | unknown | none | Stripe API |
@@ -143,13 +143,10 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | medium | CWE-489 | debug=True on the application server | server/python/server.py:119 |
 | info | CWE-306 | no authentication control detected on GET /config | server/node/server.js:43 |
 | info | CWE-306 | no authentication control detected on POST /api/create-checkout-session | server/nextjs/app/api/create-checkout-session/route.ts:4 |
-| info | CWE-306 | no authentication control detected on POST /webhook | server/dotnet/Program.cs:90 |
 | info | CWE-306 | no authentication control detected on ANY /create-checkout-session | server/go/server.go:45 |
 | info | CWE-306 | no authentication control detected on GET /api/checkout-session | server/nextjs/app/api/checkout-session/route.ts:4 |
-| info | CWE-306 | no authentication control detected on ANY /webhook | server/go/server.go:46 |
 | info | CWE-306 | no authentication control detected on ANY /config | server/go/server.go:43 |
 | info | CWE-306 | no authentication control detected on GET / | server/python/server.py:36 |
-| info | CWE-306 | no authentication control detected on POST /webhook | server/python/server.py:88 |
 | info | CWE-306 | no authentication control detected on GET /checkout-session | server/python/server.py:51 |
 | info | CWE-306 | no authentication control detected on ANY / | server/go/server.go:42 |
 | info | CWE-306 | no authentication control detected on GET / | server/node/server.js:38 |
@@ -183,13 +180,11 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd);
 
 - **warning** `asset-without-control` Compromised external service reaches Secret STRIPE_SECRET_KEY with no control that stops it (row trace:a43nsdytqb)
 - **warning** `asset-without-control` Compromised external service reaches Secret STRIPE_WEBHOOK_SECRET with no control that stops it (row trace:lwgtxkzxvi)
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /webhook handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /create-checkout-session handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /create-checkout-session handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY /create-checkout-session handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/checkout-session handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /config handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY /webhook handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/config handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET / handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY /config handler
@@ -199,7 +194,6 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd);
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /config handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY /checkout-session handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /checkout-session handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /webhook handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /config handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/create-checkout-session handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /checkout-session handler
@@ -219,7 +213,10 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd);
 - **info** `black-hole-or-miracle` process POST /webhook handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ANY /checkout-session handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process python has only outputs; a detector may be missing
+- **info** `unknown-link-attributes` HTTP client -> POST /webhook handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` HTTP client -> POST /api/webhook handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` GET /api/checkout-session handler -> Stripe API: authentication=unknown, encryption=tls
+- **info** `unknown-link-attributes` HTTP client -> POST /webhook handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /api/create-checkout-session handler -> Stripe API: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` GET /api/config handler -> Stripe API: authentication=unknown, encryption=tls
 
