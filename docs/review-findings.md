@@ -144,3 +144,13 @@ A code review of the v0.8 change and a second reader working from the pinned lib
 * Code review, 12 confirmed findings, all fixed: unused-Prisma check dropped models read through an unresolved client; Actuator `*` listed only health, info and metrics, ignored `exclude`, nested YAML, spaced lists, quotes, comments and module subfolders; provided rules matched comments and test files, lost `MapGroup` prefixes and ignored environment conditions; Django admin matched comments and nested includes; the DRF include matched the wrong module by suffix; Fastify static with `serve: false` produced a route; webhook `authn` was given for the test-header helper, swallowed failures and Octokit `verify`.
 * Library sources: Actuator in Boot 4.2.0 does not expose `heapdump` or `shutdown` with `*` (access defaults to NONE) and adds `sbom`; DGS `/schema.json` answers every method; ASP.NET `MapHealthChecks` maps every method and here only in Development; `@fastify/swagger-ui` 1.2.0 also serves `uiConfig` and `initOAuth`; `@nestjs/swagger` 4.4.0 serves `/docs-json` and no YAML document. Ground truth updated for these.
 * Kept as designed: HEAD twins and the DRF/Django trailing slash (`/api/`, `/admin/login/`) are not separate entries, because the vocabulary ignores trailing slashes and lists one entry per GET route.
+
+## Round 8 (v0.9)
+
+A code review of the v0.9 change confirmed nine issues, each with a repro; all are fixed and covered by tests.
+
+* The unused-model rule dropped stores reached in ways no access fact shows (Mongoose statics and `populate`, Django related managers, SQLAlchemy relationship appends, JPA `persist` and cascades, EF Core `Set<T>()`). A model is now dropped only when its name appears nowhere else in the code; a Prisma model only when no `client.model.operation(` call names it.
+* Webhook checks: a Go error that is discarded or only logged, a second `catch` that carries on, and reject words inside log strings no longer count as authentication; the "conditional" flag needs the call to sit inside the `if` on the secret.
+* GraphQL: mounts are matched within their own call, `yoga.graphqlEndpoint` resolves, a route the JS detector already lists is not repeated, and the resolver file is taken from the server's own package (Apollo Client `typePolicies` are ignored).
+* EF Core: a `Remove` is not a save, and a child that code also accesses directly is not an owned row.
+* Action: a new branch or manual run compares with the previous commit, a branch name works as `base-ref`, fork pull requests skip the comment, a failed comment is a warning, stale worktrees are pruned, the artifact name is an input.

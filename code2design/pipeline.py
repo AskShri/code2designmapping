@@ -32,12 +32,15 @@ def _expand_relations(facts):
             rel[r["source"]].append(r["target"])
     if not any(rels.values()):
         return
+    # a child that code also reads or writes directly is an entity of its own, not a row owned by its parent
+    direct = {a.get("logical_name") for a in facts.by_kind("store_access") if a["operation"] in ("read", "write")}
+    rels["cascade_save"] = {src: [t for t in ts if t not in direct] for src, ts in rels["cascade_save"].items()}
     for a in list(facts.by_kind("store_access")):
         if a["operation"] == "read" and a.get("method") not in ("createQueryBuilder", "query"):   # a query builder loads no eager relation
             rel = rels["eager"]
-        elif a["operation"] == "write" and a.get("method") in ("delete", "remove", "destroy"):
+        elif a["operation"] == "write" and (a.get("method") or "").lower() in ("delete", "remove", "destroy"):
             rel = rels["cascade_delete"]
-        elif a["operation"] == "write" and a.get("logical_name") in rels["cascade_save"]:
+        elif a["operation"] == "write" and a.get("logical_name") in rels["cascade_save"] and not (a.get("method") or "").lower().startswith(("remove", "delete", "destroy")):
             rel = rels["cascade_save"]       # an aggregate root is saved with the child rows it owns
         else:
             continue

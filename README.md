@@ -23,7 +23,7 @@ code2design analyze path/to/repo --out .code2design          # reads path/to/rep
 code2design diff base/model.ir.json head/model.ir.json        # design delta for a pull request
 code2design verify .code2design/model.ir.json --repo path/to/repo
 code2design export .code2design/model.ir.json --format sarif --source-root path/to/repo  # or otm
-python -m pytest                                              # 279 tests: frameworks, determinism, ID stability, standards, overrides, threat-model alignment
+python -m pytest                                              # 282 tests: frameworks, determinism, ID stability, standards, overrides, threat-model alignment
 python scripts/evaluate.py evaluation/samples.json            # 32-sample evaluation (expects the clones listed there)
 ```
 

@@ -39,7 +39,7 @@ What the model was built from. The logical view comes from source code; the depl
 
 Detectors: config@0.5, csharp@0.5, provided, synth@0.9.0
 
-Facts: app 2, boundary_hint 7, call_edge 2, config_value 4, control 21, entry_point 53, listener 2, outbound_call 6, router 25, schema 8, store_access 131, store_relation 4, weakness 3
+Facts: app 2, boundary_hint 7, call_edge 2, config_value 4, control 21, entry_point 53, listener 2, outbound_call 6, router 25, schema 8, store_access 129, store_relation 4, weakness 3
 
 ## Model
 

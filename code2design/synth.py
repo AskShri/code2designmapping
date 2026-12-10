@@ -616,6 +616,31 @@ class Synth:
         if value == "no" or st["encryption_at_rest"] == "unknown":
             st["encryption_at_rest"] = value
 
+    def _model_referenced(self, fct):
+        """True when code may still use a model that has no resolved access: its name appears in another source
+        file, or again in its own file (a relation, a static, a related manager). A Prisma model is used only
+        through the client, so for it only a `client.model.operation(` call counts."""
+        tok = re.split(r"[^A-Za-z0-9]+", fct.get("logical_name") or "")[-1]
+        tok = re.sub(r"(ies|es|s)$", "", tok.lower())
+        if len(tok) < 3:
+            return True
+        if fct["file"].endswith(".prisma"):
+            model = tok                   # the client property is the model name, which @@map may differ from
+            try:
+                with open(os.path.join(self.idx.root, fct["file"]), encoding="utf-8", errors="replace") as fh:
+                    m = re.match(r"\s*model\s+(\w+)", fh.read().splitlines()[fct["evidence"][0]["start_line"] - 1])
+                    model = m.group(1) if m else tok
+            except (OSError, IndexError):
+                pass
+            rx = re.compile(r"\.\s*" + re.escape(model[:1].lower() + model[1:]) + r"\s*\.\s*(find|create|update|delete|upsert|count|aggregate|groupBy)")
+            return any(rx.search(sf.text) for sf in self.idx.files.values())
+        rx = re.compile(r"(?<![A-Za-z0-9])" + re.escape(tok), re.I)
+        for path, sf in self.idx.files.items():
+            n = len(rx.findall(sf.text))
+            if n and (path != fct["file"] or n > 2):
+                return True
+        return False
+
     def _stores(self):
         facts = self.facts
         self._declared()
@@ -630,7 +655,7 @@ class Synth:
                 norm = lambda n: re.sub(r"(ies|es|s)$", "", re.sub(r"[^a-z0-9]", "", (n or "").lower()))    # Tutorial ~ tutorials
                 name = norm(fct.get("logical_name"))
                 used = any(u["operation"] not in USAGE_SKIP and norm(u.get("logical_name")) in (name, "") for u in usage)
-                if name and not used and fct["detector"] in sees:     # an access with no resolved model may be this one
+                if name and not used and fct["detector"] in sees and not self._model_referenced(fct):     # an access with no resolved model may be this one
                     # a model no code reads or writes is a schema entry, not a store the system uses
                     self.gaps.append(OrderedDict(kind="unresolved", path=fct["file"], line=fct["evidence"][0]["start_line"],
                                                  detail=f"model {fct.get('logical_name')} is defined but no code accesses it; not shown as a store"))

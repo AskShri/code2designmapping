@@ -156,3 +156,50 @@ def test_apollo_and_yoga_graphql_endpoints_reach_what_resolvers_reach(tmp_path):
         "main.ts": "import { createServer } from 'node:http'\nimport { createYoga, createSchema } from 'graphql-yoga'\n"
                    "const yoga = createYoga({ schema: createSchema({ typeDefs: 'type Query { a: String }', resolvers: { Query: { a: () => 'x' } } }) })\ncreateServer(yoga).listen(4000)\n"})
     assert "POST /graphql" in by_route(analyze(root)[3])
+
+
+def _kinds(ir, route):
+    ctl = {c["id"]: c for c in ir["controls"]}
+    return [(ctl[c]["kind"], bool(ctl[c].get("conditional"))) for c in by_route(ir)[route][0]["controls"]]
+
+
+def test_webhook_checks_whose_failure_is_not_rejected_are_not_authentication(tmp_path):
+    go = ('package main\nimport (\n\t"encoding/json"\n\t"net/http"\n\t"github.com/stripe/stripe-go/v76/webhook"\n)\n'
+          'func ignored(w http.ResponseWriter, r *http.Request) {\n\tevent, _ := webhook.ConstructEvent(nil, "s", "k")\n\tvar x map[string]any\n'
+          '\terr := json.Unmarshal(event.Data.Raw, &x)\n\tif err != nil {\n\t\thttp.Error(w, "bad", 400)\n\t\treturn\n\t}\n}\n'
+          'func logged(w http.ResponseWriter, r *http.Request) {\n\tevent, err := webhook.ConstructEvent(nil, "s", "k")\n\tif err != nil {\n\t\tprintln("bad signature")\n\t}\n\t_ = event\n\treturn\n}\n'
+          'func guarded(w http.ResponseWriter, r *http.Request) {\n\tsecret := "k"\n\tif secret == "" {\n\t\thttp.Error(w, "no secret", 500)\n\t\treturn\n\t}\n'
+          '\tevent, err := webhook.ConstructEvent(nil, "s", secret)\n\tif err != nil {\n\t\thttp.Error(w, "bad", 400)\n\t\treturn\n\t}\n\t_ = event\n}\n'
+          'func main() {\n\thttp.HandleFunc("/ignored", ignored)\n\thttp.HandleFunc("/logged", logged)\n\thttp.HandleFunc("/guarded", guarded)\n\thttp.ListenAndServe(":8080", nil)\n}\n')
+    root = _write(tmp_path / "go", {"go.mod": "module x\n\ngo 1.21\n", "main.go": go})
+    ir = analyze(root)[3]
+    assert _kinds(ir, "ANY /ignored") == [("signing", False)] and _kinds(ir, "ANY /logged") == [("signing", False)]
+    assert _kinds(ir, "ANY /guarded") == [("signing", False), ("authn", False)]      # a guard above the call is not a condition around it
+    cs = ('var app = WebApplication.Create(args);\napp.MapPost("/hook", async (HttpContext ctx) =>\n{\n    try\n    {\n        var e = EventUtility.ConstructEvent("b", "s", "k");\n    }\n'
+          '    catch (JsonException)\n    {\n        return Results.BadRequest();\n    }\n    catch (StripeException ex)\n    {\n        app.Logger.LogWarning("Unauthorized webhook, continuing");\n    }\n    return Results.Ok();\n});\napp.Run();\n')
+    root = _write(tmp_path / "cs", {"Api/Program.cs": cs})
+    assert _kinds(analyze(root)[3], "POST /hook") == [("signing", False)]
+
+
+def test_graphql_mounts_without_semicolons_and_client_type_policies(tmp_path):
+    root = _write(tmp_path, {
+        "package.json": '{"dependencies": {"express": "4", "graphql-yoga": "5", "pg": "8"}}',
+        "client/src/apollo.js": "import { InMemoryCache } from '@apollo/client'\nexport const cache = new InMemoryCache({ typePolicies: { Query: { fields: {} }, Mutation: { fields: {} } } })\n",
+        "server/resolvers.js": "const { Pool } = require('pg')\nconst pool = new Pool()\nmodule.exports = { Query: { items: async () => (await pool.query('SELECT * FROM items')).rows } }\n",
+        "server/index.js": "const express = require('express')\nconst { createYoga, createSchema } = require('graphql-yoga')\nconst resolvers = require('./resolvers')\nconst health = (req, res) => res.send('ok')\n"
+                           "const yoga = createYoga({ schema: createSchema({ typeDefs: 'type Query { items: [String] }', resolvers }) })\nconst app = express()\n"
+                           "app.use('/health', health)\napp.use(yoga.graphqlEndpoint, yoga)\napp.listen(4000)\n"})
+    r = by_route(analyze(root)[3])
+    assert r["POST /graphql"][2] == ["Postgres: items"] and "POST /health" not in r
+
+
+def test_models_reached_through_statics_or_relations_stay_stores(tmp_path):
+    root = _write(tmp_path, {
+        "package.json": '{"dependencies": {"express": "4", "mongoose": "7"}}',
+        "models/User.js": "const mongoose = require('mongoose')\nmodule.exports = mongoose.model('User', new mongoose.Schema({ name: String }))\n",
+        "models/Session.js": "const mongoose = require('mongoose')\nconst schema = new mongoose.Schema({ user: String })\n"
+                             "schema.statics.removeByUser = function (id) { return this.deleteMany({ user: id }) }\nmodule.exports = mongoose.model('Session', schema)\n",
+        "app.js": "const express = require('express')\nconst User = require('./models/User')\nconst Session = require('./models/Session')\nconst app = express()\n"
+                  "app.get('/users', async (req, res) => res.json(await User.find()))\napp.post('/logout', async (req, res) => { await Session.removeByUser(req.body.id); res.end() })\napp.listen(3000)\n"})
+    ir = analyze(root)[3]
+    assert any("session" in s["name"].lower() for s in ir["stores"])

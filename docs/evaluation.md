@@ -29,37 +29,37 @@ Totals: 32 samples, 570 entry points, 1402 flows, 89 external entities, 100 data
 | Sample | Processes | Entities | Stores | Boundaries | Flows | Entry points | Controls | Weaknesses | Assets | Agents | Gaps | Deterministic | Schema | OTM | SARIF | Lint errors | Diagrams | Expectations | Time (s) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | [orders-service-example](../evaluation/orders-service-example/report.md) | 9 | 2 | 2 | 4 | 10 | 2 | 3 | 0 | 3 | 5 | 5 | yes | ok | ok | ok | 0 | 7 ok / 0 fail | 6/6 | 0.13 |
-| [node-express-boilerplate](../evaluation/node-express-boilerplate/report.md) | 32 | 2 | 2 | 4 | 43 | 15 | 11 | 9 | 2 | 5 | 8 | yes | ok | ok | ok | 0 | 21 ok / 0 fail | 6/6 | 0.31 |
-| [node-express-realworld](../evaluation/node-express-realworld/report.md) | 31 | 1 | 4 | 1 | 48 | 20 | 4 | 9 | 3 | 3 | 6 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 3/3 | 0.27 |
-| [node-express-mongodb](../evaluation/node-express-mongodb/report.md) | 14 | 1 | 1 | 1 | 14 | 8 | 1 | 8 | 0 | 2 | 3 | yes | ok | ok | ok | 0 | 13 ok / 0 fail | 2/2 | 0.16 |
-| [hackathon-starter](../evaluation/hackathon-starter/report.md) | 118 | 29 | 3 | 1 | 223 | 102 | 12 | 70 | 24 | 4 | 47 | yes | ok | ok | ok | 0 | 47 ok / 0 fail | 10/10 | 1.33 |
-| [stripe-checkout-sample](../evaluation/stripe-checkout-sample/report.md) | 32 | 2 | 0 | 1 | 34 | 23 | 10 | 19 | 2 | 4 | 7 | yes | ok | ok | ok | 0 | 31 ok / 0 fail | 2/2 | 0.21 |
-| [microservices-demo](../evaluation/microservices-demo/report.md) | 62 | 9 | 3 | 15 | 71 | 33 | 0 | 19 | 1 | 17 | 13 | yes | ok | ok | ok | 0 | 47 ok / 0 fail | 2/2 | 1.32 |
-| [compose-react-express-mongodb](../evaluation/compose-react-express-mongodb/report.md) | 5 | 1 | 1 | 6 | 3 | 2 | 1 | 1 | 0 | 5 | 2 | yes | ok | ok | ok | 0 | 6 ok / 0 fail | 2/2 | 0.14 |
-| [compose-react-express-mysql](../evaluation/compose-react-express-mysql/report.md) | 6 | 2 | 1 | 7 | 4 | 2 | 1 | 3 | 1 | 6 | 4 | yes | ok | ok | ok | 0 | 6 ok / 0 fail | 2/2 | 0.14 |
+| [node-express-boilerplate](../evaluation/node-express-boilerplate/report.md) | 32 | 2 | 2 | 4 | 43 | 15 | 11 | 9 | 2 | 5 | 8 | yes | ok | ok | ok | 0 | 21 ok / 0 fail | 6/6 | 0.43 |
+| [node-express-realworld](../evaluation/node-express-realworld/report.md) | 31 | 1 | 4 | 1 | 48 | 20 | 4 | 9 | 3 | 3 | 6 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 3/3 | 0.26 |
+| [node-express-mongodb](../evaluation/node-express-mongodb/report.md) | 14 | 1 | 1 | 1 | 14 | 8 | 1 | 8 | 0 | 2 | 3 | yes | ok | ok | ok | 0 | 13 ok / 0 fail | 2/2 | 0.13 |
+| [hackathon-starter](../evaluation/hackathon-starter/report.md) | 118 | 29 | 3 | 1 | 223 | 102 | 12 | 70 | 24 | 4 | 47 | yes | ok | ok | ok | 0 | 47 ok / 0 fail | 10/10 | 1.44 |
+| [stripe-checkout-sample](../evaluation/stripe-checkout-sample/report.md) | 32 | 2 | 0 | 1 | 34 | 23 | 10 | 19 | 2 | 4 | 7 | yes | ok | ok | ok | 0 | 31 ok / 0 fail | 2/2 | 0.26 |
+| [microservices-demo](../evaluation/microservices-demo/report.md) | 62 | 9 | 3 | 15 | 71 | 33 | 0 | 19 | 1 | 17 | 13 | yes | ok | ok | ok | 0 | 47 ok / 0 fail | 2/2 | 1.28 |
+| [compose-react-express-mongodb](../evaluation/compose-react-express-mongodb/report.md) | 5 | 1 | 1 | 6 | 3 | 2 | 1 | 1 | 0 | 5 | 2 | yes | ok | ok | ok | 0 | 6 ok / 0 fail | 2/2 | 0.13 |
+| [compose-react-express-mysql](../evaluation/compose-react-express-mysql/report.md) | 6 | 2 | 1 | 7 | 4 | 2 | 1 | 3 | 1 | 6 | 4 | yes | ok | ok | ok | 0 | 6 ok / 0 fail | 2/2 | 0.16 |
 | [compose-nginx-nodejs-redis](../evaluation/compose-nginx-nodejs-redis/report.md) | 3 | 1 | 1 | 4 | 3 | 1 | 0 | 1 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.11 |
-| [compose-flask](../evaluation/compose-flask/report.md) | 3 | 1 | 0 | 3 | 1 | 1 | 0 | 1 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 1/1 | 0.11 |
-| [compose-flask-redis](../evaluation/compose-flask-redis/report.md) | 3 | 1 | 1 | 3 | 3 | 1 | 0 | 2 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.1 |
-| [compose-nginx-flask-mongo](../evaluation/compose-nginx-flask-mongo/report.md) | 4 | 1 | 1 | 4 | 2 | 1 | 0 | 2 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.1 |
-| [compose-nginx-flask-mysql](../evaluation/compose-nginx-flask-mysql/report.md) | 4 | 1 | 1 | 6 | 4 | 1 | 0 | 2 | 0 | 4 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.13 |
-| [compose-fastapi](../evaluation/compose-fastapi/report.md) | 3 | 1 | 0 | 2 | 1 | 1 | 0 | 1 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 1/1 | 0.13 |
-| [compose-django](../evaluation/compose-django/report.md) | 5 | 1 | 0 | 3 | 2 | 2 | 1 | 1 | 1 | 3 | 1 | yes | ok | ok | ok | 0 | 6 ok / 0 fail | 1/1 | 0.14 |
-| [compose-nginx-wsgi-flask](../evaluation/compose-nginx-wsgi-flask/report.md) | 6 | 1 | 0 | 3 | 4 | 4 | 0 | 4 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 8 ok / 0 fail | 1/1 | 0.11 |
-| [spring-petclinic](../evaluation/spring-petclinic/report.md) | 42 | 1 | 7 | 1 | 83 | 34 | 3 | 33 | 1 | 2 | 10 | yes | ok | ok | ok | 0 | 38 ok / 0 fail | 1/1 | 0.34 |
-| [golang-gin-realworld](../evaluation/golang-gin-realworld/report.md) | 28 | 1 | 9 | 1 | 58 | 20 | 1 | 7 | 2 | 3 | 13 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 2/2 | 0.35 |
-| [nestjs-realworld](../evaluation/nestjs-realworld/report.md) | 34 | 1 | 5 | 1 | 56 | 23 | 3 | 9 | 2 | 3 | 8 | yes | ok | ok | ok | 0 | 31 ok / 0 fail | 2/2 | 0.35 |
-| [fastapi-full-stack](../evaluation/fastapi-full-stack/report.md) | 34 | 3 | 2 | 5 | 78 | 23 | 7 | 9 | 7 | 6 | 6 | yes | ok | ok | ok | 0 | 27 ok / 0 fail | 2/2 | 0.98 |
-| [flask-microblog](../evaluation/flask-microblog/report.md) | 40 | 3 | 8 | 1 | 84 | 35 | 4 | 10 | 4 | 4 | 13 | yes | ok | ok | ok | 0 | 40 ok / 0 fail | 2/2 | 0.31 |
-| [eshoponweb](../evaluation/eshoponweb/report.md) | 77 | 2 | 8 | 5 | 145 | 52 | 10 | 20 | 9 | 6 | 15 | yes | ok | ok | ok | 0 | 48 ok / 0 fail | 1/1 | 0.71 |
-| [django-realworld](../evaluation/django-realworld/report.md) | 30 | 1 | 5 | 1 | 38 | 22 | 5 | 10 | 1 | 3 | 9 | yes | ok | ok | ok | 0 | 26 ok / 0 fail | 1/1 | 0.25 |
-| [koa-knex-realworld](../evaluation/koa-knex-realworld/report.md) | 30 | 1 | 7 | 1 | 66 | 19 | 5 | 8 | 0 | 3 | 10 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 1/1 | 0.33 |
-| [spring-boot-realworld](../evaluation/spring-boot-realworld/report.md) | 34 | 1 | 7 | 1 | 84 | 22 | 7 | 10 | 1 | 3 | 9 | yes | ok | ok | ok | 0 | 26 ok / 0 fail | 1/1 | 0.32 |
-| [nextjs-taxonomy](../evaluation/nextjs-taxonomy/report.md) | 37 | 6 | 4 | 1 | 50 | 10 | 5 | 4 | 9 | 4 | 16 | yes | ok | ok | ok | 0 | 23 ok / 0 fail | 1/1 | 0.55 |
-| [golang-echo-realworld](../evaluation/golang-echo-realworld/report.md) | 33 | 1 | 7 | 1 | 58 | 20 | 4 | 7 | 2 | 3 | 10 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 1/1 | 0.34 |
-| [go-base-chi](../evaluation/go-base-chi/report.md) | 31 | 1 | 3 | 3 | 47 | 19 | 3 | 4 | 3 | 3 | 6 | yes | ok | ok | ok | 0 | 26 ok / 0 fail | 1/1 | 0.32 |
-| [node-jwt-auth-sequelize](../evaluation/node-jwt-auth-sequelize/report.md) | 17 | 1 | 3 | 1 | 18 | 7 | 5 | 6 | 3 | 3 | 7 | yes | ok | ok | ok | 0 | 13 ok / 0 fail | 1/1 | 0.15 |
-| [aspnet-todoapi](../evaluation/aspnet-todoapi/report.md) | 28 | 7 | 2 | 1 | 38 | 28 | 4 | 17 | 4 | 4 | 11 | yes | ok | ok | ok | 0 | 33 ok / 0 fail | 1/1 | 0.28 |
-| [fastify-example](../evaluation/fastify-example/report.md) | 28 | 2 | 2 | 2 | 29 | 17 | 4 | 6 | 1 | 5 | 10 | yes | ok | ok | ok | 0 | 22 ok / 0 fail | 1/1 | 0.19 |
+| [compose-flask](../evaluation/compose-flask/report.md) | 3 | 1 | 0 | 3 | 1 | 1 | 0 | 1 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 1/1 | 0.15 |
+| [compose-flask-redis](../evaluation/compose-flask-redis/report.md) | 3 | 1 | 1 | 3 | 3 | 1 | 0 | 2 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.11 |
+| [compose-nginx-flask-mongo](../evaluation/compose-nginx-flask-mongo/report.md) | 4 | 1 | 1 | 4 | 2 | 1 | 0 | 2 | 0 | 2 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.14 |
+| [compose-nginx-flask-mysql](../evaluation/compose-nginx-flask-mysql/report.md) | 4 | 1 | 1 | 6 | 4 | 1 | 0 | 2 | 0 | 4 | 2 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 2/2 | 0.12 |
+| [compose-fastapi](../evaluation/compose-fastapi/report.md) | 3 | 1 | 0 | 2 | 1 | 1 | 0 | 1 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 5 ok / 0 fail | 1/1 | 0.11 |
+| [compose-django](../evaluation/compose-django/report.md) | 5 | 1 | 0 | 3 | 2 | 2 | 1 | 1 | 1 | 3 | 1 | yes | ok | ok | ok | 0 | 6 ok / 0 fail | 1/1 | 0.15 |
+| [compose-nginx-wsgi-flask](../evaluation/compose-nginx-wsgi-flask/report.md) | 6 | 1 | 0 | 3 | 4 | 4 | 0 | 4 | 0 | 2 | 1 | yes | ok | ok | ok | 0 | 8 ok / 0 fail | 1/1 | 0.12 |
+| [spring-petclinic](../evaluation/spring-petclinic/report.md) | 42 | 1 | 7 | 1 | 83 | 34 | 3 | 33 | 1 | 2 | 10 | yes | ok | ok | ok | 0 | 38 ok / 0 fail | 1/1 | 0.26 |
+| [golang-gin-realworld](../evaluation/golang-gin-realworld/report.md) | 28 | 1 | 9 | 1 | 58 | 20 | 1 | 7 | 2 | 3 | 13 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 2/2 | 0.39 |
+| [nestjs-realworld](../evaluation/nestjs-realworld/report.md) | 34 | 1 | 5 | 1 | 56 | 23 | 3 | 9 | 2 | 3 | 8 | yes | ok | ok | ok | 0 | 31 ok / 0 fail | 2/2 | 0.28 |
+| [fastapi-full-stack](../evaluation/fastapi-full-stack/report.md) | 34 | 3 | 2 | 5 | 78 | 23 | 7 | 9 | 7 | 6 | 6 | yes | ok | ok | ok | 0 | 27 ok / 0 fail | 2/2 | 0.96 |
+| [flask-microblog](../evaluation/flask-microblog/report.md) | 40 | 3 | 8 | 1 | 84 | 35 | 4 | 10 | 4 | 4 | 13 | yes | ok | ok | ok | 0 | 40 ok / 0 fail | 2/2 | 0.38 |
+| [eshoponweb](../evaluation/eshoponweb/report.md) | 77 | 2 | 8 | 5 | 145 | 52 | 10 | 20 | 9 | 6 | 15 | yes | ok | ok | ok | 0 | 48 ok / 0 fail | 1/1 | 0.66 |
+| [django-realworld](../evaluation/django-realworld/report.md) | 30 | 1 | 5 | 1 | 38 | 22 | 5 | 10 | 1 | 3 | 9 | yes | ok | ok | ok | 0 | 26 ok / 0 fail | 1/1 | 0.34 |
+| [koa-knex-realworld](../evaluation/koa-knex-realworld/report.md) | 30 | 1 | 7 | 1 | 66 | 19 | 5 | 8 | 0 | 3 | 10 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 1/1 | 0.29 |
+| [spring-boot-realworld](../evaluation/spring-boot-realworld/report.md) | 34 | 1 | 7 | 1 | 84 | 22 | 7 | 10 | 1 | 3 | 9 | yes | ok | ok | ok | 0 | 26 ok / 0 fail | 1/1 | 0.34 |
+| [nextjs-taxonomy](../evaluation/nextjs-taxonomy/report.md) | 37 | 6 | 4 | 1 | 50 | 10 | 5 | 4 | 9 | 4 | 16 | yes | ok | ok | ok | 0 | 23 ok / 0 fail | 1/1 | 0.54 |
+| [golang-echo-realworld](../evaluation/golang-echo-realworld/report.md) | 33 | 1 | 7 | 1 | 58 | 20 | 4 | 7 | 2 | 3 | 10 | yes | ok | ok | ok | 0 | 25 ok / 0 fail | 1/1 | 0.36 |
+| [go-base-chi](../evaluation/go-base-chi/report.md) | 31 | 1 | 3 | 3 | 47 | 19 | 3 | 4 | 3 | 3 | 6 | yes | ok | ok | ok | 0 | 26 ok / 0 fail | 1/1 | 0.28 |
+| [node-jwt-auth-sequelize](../evaluation/node-jwt-auth-sequelize/report.md) | 17 | 1 | 3 | 1 | 18 | 7 | 5 | 6 | 3 | 3 | 7 | yes | ok | ok | ok | 0 | 13 ok / 0 fail | 1/1 | 0.18 |
+| [aspnet-todoapi](../evaluation/aspnet-todoapi/report.md) | 28 | 7 | 2 | 1 | 38 | 28 | 4 | 17 | 4 | 4 | 11 | yes | ok | ok | ok | 0 | 33 ok / 0 fail | 1/1 | 0.24 |
+| [fastify-example](../evaluation/fastify-example/report.md) | 28 | 2 | 2 | 2 | 29 | 17 | 4 | 6 | 1 | 5 | 10 | yes | ok | ok | ok | 0 | 22 ok / 0 fail | 1/1 | 0.25 |
 
 ## Precision and recall against ground truth
 
