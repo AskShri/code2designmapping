@@ -5,7 +5,7 @@ from ..model import evidence, LOCAL_HOSTS, PLACEHOLDER_RX
 SQL_TABLE_RX = re.compile(r"\b(?:FROM|INTO|UPDATE|JOIN|TABLE)\s+(?:IF\s+(?:NOT\s+)?EXISTS\s+)?[`\"'\[]?([A-Za-z_][A-Za-z0-9_.]*)", re.I)
 SQL_COLUMNS_RX = [re.compile(r"INSERT\s+INTO\s+[`\"']?([A-Za-z_][\w.]*)[`\"']?\s*\(([^)]*)\)", re.I),
                   re.compile(r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?[`\"']?([A-Za-z_][\w.]*)[`\"']?\s*\(([^;]*)\)", re.I | re.S)]
-SQL_KEYWORDS = {"select", "set", "where", "values", "dual", "information_schema", "the", "a", "exists"}
+SQL_KEYWORDS = {"select", "set", "where", "values", "dual", "information_schema", "the", "a", "exists", "null"}
 URL_RX = re.compile(r"\b(https?)://([A-Za-z0-9.-]+\.[A-Za-z]{2,}|localhost|\d+\.\d+\.\d+\.\d+|[a-z][a-z0-9-]*)(?::\d+)?")
 
 
@@ -17,10 +17,43 @@ def sql_operation(sql):
     return "unknown"
 
 
+def _not_a_table(sql, kw, start, name_end):
+    """True when `FROM x` / `JOIN x` at this match names no table: a FROM inside a function's parentheses
+    (EXTRACT(MONTH FROM d), TRIM(BOTH ' ' FROM s), SUBSTRING(s FROM 2)), IS [NOT] DISTINCT FROM, or a
+    set-returning function call (FROM unnest(:ids), FROM generate_series(..))."""
+    kw = kw.upper()
+    if kw not in ("FROM", "JOIN"):
+        return False
+    if re.match(r"\s*\(", sql[name_end:]):
+        return True
+    if kw == "FROM":
+        before = sql[:start]
+        if re.search(r"\bIS\s+(?:NOT\s+)?DISTINCT\s+$", before, re.I):
+            return True
+        depth, open_at = 0, None
+        for i in range(len(before) - 1, -1, -1):
+            c = before[i]
+            if c == ")":
+                depth += 1
+            elif c == "(":
+                if depth == 0:
+                    open_at = i
+                    break
+                depth -= 1
+        if open_at is not None and re.search(r"\w\s*$", before[:open_at]) and not re.search(r"\b(?:SELECT|DELETE)\b", before[open_at:], re.I) \
+                and not re.search(r"\b(?:AS|IN|EXISTS|ANY|ALL|SOME|LATERAL)\s*$", before[:open_at], re.I):
+            return True
+    return False
+
+
 def sql_table(sql):
-    m = SQL_TABLE_RX.search(sql or "")
-    if m and m.group(1).lower() not in SQL_KEYWORDS:
-        return m.group(1).split(".")[-1]
+    sql = sql or ""
+    for m in SQL_TABLE_RX.finditer(sql):
+        if _not_a_table(sql, m.group(0).split()[0], m.start(), m.end()):
+            continue
+        if m.group(1).lower() not in SQL_KEYWORDS:
+            return m.group(1).split(".")[-1]
+        return None
     return None
 
 
@@ -41,7 +74,7 @@ def sql_tables(sql):
         out[im.group(1)] = "write"
     for m in re.finditer(r"\b(FROM|JOIN|INTO|UPDATE)\s+[`\"\[]?([A-Za-z_][\w.]*)", sql, re.I):
         t = m.group(2).split(".")[-1]
-        if t.lower() in SQL_KEYWORDS or t.lower() in ctes:
+        if t.lower() in SQL_KEYWORDS or t.lower() in ctes or _not_a_table(sql, m.group(1), m.start(), m.end()):
             continue
         if m.group(1).upper() in ("INTO", "UPDATE") or (m.group(1).upper() == "FROM" and re.search(r"\bDELETE\s+$", sql[:m.start()], re.I)):
             out[t] = "write"
@@ -51,8 +84,15 @@ def sql_tables(sql):
 
 
 def named_sql_files(root, skip=("node_modules", ".git", "vendor", "migrations", "test", "tests")):
-    """{query name: (relative path, line, sql)} from .sql files that name each statement with a `-- name: x` comment
-    (aiosql, PugSQL, yesql, sqlc). Dashes become underscores and the operator suffix (`!`, `<!`, `*!`, `^`, `$`) is dropped."""
+    """{query name: (relative path, line, sql)}: the first statement of each name (see named_sql_queries)."""
+    return {k: v[0] for k, v in named_sql_queries(root, skip).items()}
+
+
+def named_sql_queries(root, skip=("node_modules", ".git", "vendor", "migrations", "test", "tests")):
+    """{query name: [(relative path, line, sql), ..]} from .sql files that name each statement with a
+    `-- name: x` (aiosql, yesql, sqlc) or `-- :name x :one` (PugSQL) comment. Every file that defines a name
+    is kept: separate loaders often reuse a name. Dashes become underscores and the operator suffix
+    (`!`, `<!`, `*!`, `^`, `$`) is dropped."""
     import os
     out = {}
     for d, dirs, files in os.walk(root):
@@ -64,11 +104,11 @@ def named_sql_files(root, skip=("node_modules", ".git", "vendor", "migrations", 
                 text = open(os.path.join(d, f), encoding="utf-8", errors="replace").read()
             except OSError:
                 continue
-            marks = list(re.finditer(r"^--\s*:?name:\s*([\w-]+)[^\n]*$", text, re.M))
+            marks = list(re.finditer(r"^--\s*(?:name:\s*|:name(?::\s*|\s+))([\w-]+)[^\n]*$", text, re.M))
             for i, m in enumerate(marks):
                 body = text[m.end():marks[i + 1].start() if i + 1 < len(marks) else len(text)]
                 body = re.sub(r"--[^\n]*", "", body)
-                out.setdefault(m.group(1).replace("-", "_"), (os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/"), text[:m.start()].count("\n") + 1, body))
+                out.setdefault(m.group(1).replace("-", "_"), []).append((os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/"), text[:m.start()].count("\n") + 1, body))
     return out
 
 

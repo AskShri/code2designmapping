@@ -705,13 +705,30 @@ class CallGraph:
             span = self.functions.get(k)
             if span and k[1] != "<module>":
                 src = "\n".join(csf.lines[span[0] - 1:min(span[1], line)])
-                am = re.search(r"(?<![\w.])" + re.escape(name) + r"\s*:\s*(?:Optional\[\s*)?([A-Z]\w*)\b", src)
+                am = re.search(r"(?<![\w.])" + re.escape(name) + r"\s*:\s*(?:(?:typing\.)?(?:Optional|Annotated)\[\s*)?([A-Z]\w*)\b", src)
                 if am and self._class_of(csf, am.group(1)):
                     ctor = am.group(1)
+                elif am and members:
+                    # a type alias: ItemRepo = Annotated[ItemRepository, Depends(...)], here or imported
+                    c = self._annotated_alias(csf, am.group(1))
+                    return self._class_method(c[0], c[1], members[0]) if c else None
         if not ctor or not members:
             return None
         c = self._class_of(csf, ctor) if csf is not None else None
         return self._class_method(c[0], c[1], members[0]) if c else None
+
+    def _annotated_alias(self, sf, alias):
+        """(file, class) a module-level `Alias = Annotated[Cls, ...]` names, in this file or the one it is imported from."""
+        texts = [sf]
+        if alias in sf.bindings:
+            tf, _sym = self.idx.resolve_symbol(sf, sf.bindings[alias])
+            if tf and tf in self.idx.files:
+                texts.append(self.idx.files[tf])
+        for tsf in texts:
+            m = re.search(r"^" + re.escape(alias) + r"\s*(?::\s*\w+\s*)?=\s*(?:typing\.)?Annotated\[\s*([A-Z]\w*)\b", tsf.text, re.M)
+            if m:
+                return self._class_of(tsf, m.group(1))
+        return None
 
     # ------------------------------------------------------------ lookup
     def enclosing(self, file, line):

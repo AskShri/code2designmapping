@@ -45,7 +45,8 @@ def test_fetch_of_a_bundled_file_and_url_passed_by_callers(tmp_path):
         "src/og.js": "const font = fetch(new URL('./assets/Inter.ttf', import.meta.url)).then(r => r.arrayBuffer());\nexport default font;\n"})
     idx, facts, cg, ir = analyze(root)
     hosts = {f.get("host") for f in facts.by_kind("outbound_call")}
-    assert hosts == {"localhost"}                     # the callers' URL, with the env var's default; the bundled font is no call
+    # the callers' URL; a loopback default does not replace the env var (round 13); the bundled font is no call
+    assert hosts == {"env:REACT_APP_API_BASE_URL"}
     assert not any("Unresolved" in n for n in _entities(ir))
 
 

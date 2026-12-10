@@ -45,8 +45,8 @@ def test_questions_name_each_change_and_its_line(tmp_path):
     assert "No signature check was found" in q[0]
     # a new external system, with what it receives and how
     assert "New external system **api.shipfast.example** (src/hooks/routes.ts:10). It receives pii data. Encryption in transit: none." in text
-    # data crossing a trust boundary, once per source and not once per flow
-    assert text.count("across a trust boundary") == 1 and "Postgres: orders, Postgres: shipments" in text
+    # data crossing a trust boundary inside the deployment: one question per set of boundaries, not one per flow
+    assert text.count("across a trust boundary") == 1 and "handler to Postgres: orders; POST /webhooks/shipping handler to Postgres: shipments" in text
     # a login without an authorization check, a new store, a new weakness, missing validation
     assert "[controls] New entry point `DELETE /orders/{id}` requires a login but no authorization check was found" in text
     assert "[assets] New data store **Postgres: shipments**" in text

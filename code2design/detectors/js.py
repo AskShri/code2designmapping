@@ -340,6 +340,107 @@ def _module(idx, path):
     return cache[path]
 
 
+_ROUTER_CTOR_RX = re.compile(r"^(?:express\.Router|Router|KoaRouter|[\w.]+\.Router|require\(['\"](?:@koa/router|koa-router)['\"]\))$")
+_APP_CTOR_RX = re.compile(r"^(?:express|fastify|Fastify|polka|Koa|Hono|restify\.createServer|require\(['\"](?:express|fastify|polka)['\"]\))$")
+
+
+def _ctor_kind(sf, v):
+    """'router' for Router() / express.Router() / new Router(), 'app' for express() / new Koa(), else None."""
+    v = _unwrap(v)
+    while v is not None and v.type == "await_expression" and v.named_children:
+        v = _unwrap(v.named_children[0])
+    inner = v
+    while inner is not None and inner.type == "call_expression":     # Router().use(a).get(...): the innermost call
+        f_ = inner.child_by_field_name("function")
+        obj = _unwrap(f_.child_by_field_name("object")) if f_ is not None and f_.type == "member_expression" else None
+        if obj is not None and obj.type in ("call_expression", "new_expression"):
+            inner = obj
+        else:
+            break
+    if inner is None or inner.type not in ("call_expression", "new_expression"):
+        return None
+    c = inner.child_by_field_name("constructor") if inner.type == "new_expression" else inner.child_by_field_name("function")
+    ct = re.sub(r"\s+", "", sf.node_text(c)) if c is not None else ""
+    if _ROUTER_CTOR_RX.match(ct):
+        return "router"
+    return "app" if _APP_CTOR_RX.match(ct) else None
+
+
+def _innermost_fn(node):
+    p = node.parent
+    while p is not None and p.type not in FUNC_ALL:
+        p = p.parent
+    return p
+
+
+def _factory_routers(idx, path):
+    """Router objects built inside functions of a file (router factories: `export function adminRoutes() {
+    const router = Router(); ...; return router }`): {(fn start, fn end): (local, key)}. The key is the local
+    name, or `local@line` when several functions of the file build a router under the same local name, so
+    that each factory's router (and the routes registered on it) stays apart."""
+    cache = idx.__dict__.setdefault("_js_factory_routers", {})
+    if path in cache:
+        return cache[path]
+    sf, found = idx.files.get(path), []
+    if sf is not None and sf.lang in JS_LANGS:
+        for d in walk(sf.tree.root_node):
+            if d.type != "variable_declarator":
+                continue
+            nm = d.child_by_field_name("name")
+            if nm is None or nm.type != "identifier" or _ctor_kind(sf, d.child_by_field_name("value")) != "router":
+                continue
+            found.append((_innermost_fn(d), sf.node_text(nm), sf.line(d)))   # fn None: a module-level router
+    counts = {}
+    for _fn, local, _line in found:     # a module-level router of the same name counts too: it keeps the plain name
+        counts[local] = counts.get(local, 0) + 1
+    out = {}
+    for fn, local, line in found:
+        if fn is None:
+            continue
+        out.setdefault((fn.start_byte, fn.end_byte), (local, f"{local}@{line}" if counts[local] > 1 else local))
+    cache[path] = out
+    return out
+
+
+def _odm_of(idx, f):
+    """The ODM a model-defining file uses: 'dynamodb' (dynamoose), 'mongodb' (mongoose), else None. A file that
+    defines its models on a connection imported from a project module (`import { db } from '../db'`, db.ts calling
+    mongoose.createConnection) takes the ODM of that module."""
+    def direct(x, text):
+        vals = x.bindings.values()
+        if "dynamoose" in vals:
+            return "dynamodb"
+        return "mongodb" if "mongoose" in vals or (text and "mongoose" in x.text) else None
+    t = direct(f, True)
+    if t:
+        return t
+    hops = set()
+    for spec in f.bindings.values():
+        tgt = idx.resolve(f, spec)
+        if tgt and tgt != f.path and tgt in idx.files and idx.files[tgt].lang in JS_LANGS:
+            t2 = direct(idx.files[tgt], False)   # the imported module must bind the ODM itself
+            if t2:
+                hops.add(t2)
+    return hops.pop() if len(hops) == 1 else None
+
+
+def _factory_shape(idx, path, fn):
+    """What calling the function `fn` (in file `path`) gives: ('router', child_local) when its body builds a
+    router (child_local None for an anonymous or app object), else None (a middleware factory)."""
+    fn = _unwrap(fn)
+    sf = idx.files.get(path) if path else None
+    if fn is None or sf is None or fn.type not in FUNC_ALL:
+        return None
+    hit = _factory_routers(idx, path).get((fn.start_byte, fn.end_byte))
+    if hit:
+        return "router", hit[1]
+    body = fn.child_by_field_name("body")
+    for c in walk(body) if body is not None else ():
+        if c.type in ("call_expression", "new_expression") and _innermost_fn(c) is fn and _ctor_kind(sf, c):
+            return "router", None
+    return None
+
+
 def _imported_value(idx, sf, local, member=None):
     """(module file, syntax node) that an imported local (or local.member) stands for, else (target, None).
     A named import is looked up by its own name first, then as the default export."""
@@ -838,7 +939,10 @@ def _url_text(idx, sf, node, depth=0):
     if t == "binary_expression" and sf.node_text(node.child_by_field_name("operator") or node).strip() in ("||", "??"):
         # process.env.API_URL || 'http://localhost:8080/api': the default names the intended target
         left, right = _url_text(idx, sf, node.child_by_field_name("left"), depth + 1), _url_text(idx, sf, node.child_by_field_name("right"), depth + 1)
-        if right is not None and host_of_url(right)[0] and (left is None or left.startswith("${")):
+        # a loopback default (`|| 'http://localhost:4001'`) is the developer's local fallback, not the deployed
+        # target: keep the env/variable text so compose resolution or the env host still applies
+        rh = host_of_url(right)[0] if right is not None else None
+        if rh and not is_local(rh) and (left is None or left.startswith("${")):
             return right
         return left if left is not None else right
     if t in ("identifier", "shorthand_property_identifier"):
@@ -1201,7 +1305,7 @@ class _JsFile:
 
     def _models(self):
         sf, idx = self.sf, self.idx
-        mongoose_here = "mongoose" in sf.bindings.values()
+        mongoose_here = "mongoose" in sf.bindings.values() or _odm_of(idx, sf) == "mongodb"   # db.model() on an imported mongoose connection
         for n in self.calls:
             fn = n.child_by_field_name("function"); args = n.child_by_field_name("arguments")
             if fn is None or args is None or not args.named_child_count:
@@ -1215,12 +1319,14 @@ class _JsFile:
                 self.model_locals[m_init.group(1)] = (name, self._sql_engine())
                 self.facts.add("store_access", DET, self.ev(n), file=sf.path, technology=self._sql_engine(), operation="model_definition", logical_name=name)
                 continue
-            if ftxt not in ("mongoose.model", "model", "sequelize.define", "db.define", "db.model", "connection.model"):
+            if ftxt not in ("mongoose.model", "dynamoose.model", "model", "sequelize.define", "db.define", "db.model", "connection.model"):
                 continue
             name = _str(sf, args.named_children[0])
             if not name:
                 continue
             tech = "mongodb" if (mongoose_here or ftxt.startswith("mongoose")) and "define" not in ftxt else "sql"
+            if ftxt.startswith("dynamoose") or (ftxt == "model" and "dynamoose" in sf.bindings.values()):
+                tech = "dynamodb"
             if "define" in ftxt:
                 opts = _obj_entries(sf, a[2]) if len(a) >= 3 and a[2].type == "object" else {}
                 name = (_str(sf, opts["tableName"]) if "tableName" in opts else None) or name
@@ -1241,11 +1347,13 @@ class _JsFile:
             ttext = idx.files[tgt].text
             m = re.search(r"(?:mongoose\.)?model\(\s*['\"](\w+)['\"]", ttext)
             uses_mongoose = "mongoose" in ttext
+            uses_dynamoose = "dynamoose" in idx.files[tgt].bindings.values()
             agg = self._aggregated_model(tgt, local)
             if agg:
                 self.model_locals[local] = agg
             elif m or uses_mongoose or "sequelize" in ttext.lower():
-                self.model_locals[local] = (m.group(1) if m and len(re.findall(r"\bmodel\(\s*['\"]", ttext)) == 1 else local, "mongodb" if uses_mongoose else self._sql_engine(tgt))
+                self.model_locals[local] = (m.group(1) if m and len(re.findall(r"\bmodel\(\s*['\"]", ttext)) == 1 else local,
+                                            "mongodb" if uses_mongoose else ("dynamodb" if uses_dynamoose else self._sql_engine(tgt)))
         # const User = db.user, where db is a models/index.js aggregator: db.user = require('./user.model')(sequelize, Sequelize)
         for d in self.declarators:
             nm, v = d.child_by_field_name("name"), _unwrap(d.child_by_field_name("value"))
@@ -1644,6 +1752,13 @@ class _JsFile:
                 local = sf.node_text(p.child_by_field_name("name"))
             elif is_router and p is not None and (p.type == "export_statement" or (p.type == "assignment_expression" and sf.node_text(p.child_by_field_name("left")).startswith("module.exports"))):
                 local = "__default__"
+            if is_router and local and p.type == "variable_declarator":
+                fnode = _innermost_fn(p)       # several factories of this file build a `router` each: keep them apart
+                hit = _factory_routers(self.idx, sf.path).get((fnode.start_byte, fnode.end_byte)) if fnode is not None else None
+                if hit and hit[0] == local and hit[1] != local:
+                    self._plugin_fns[(fnode.start_byte, fnode.end_byte)] = (local, hit[1])
+                    self.router_locals.add(local)
+                    local = hit[1]
             if not local or local in declared:
                 continue
             declared[local] = is_app
@@ -1715,7 +1830,8 @@ class _JsFile:
             self.router_locals.add(local)
             # a parameter typed as the application itself (`{ app }: { app: express.Application }`) is the server's root
             typed_app = bool(re.search(r"\b" + re.escape(local) + r"\s*\??\s*:\s*(?:express\.)?(?:Application|Express)\b", self.sf.text))
-            self.facts.add("router", DET, self.ev(node), file=self.sf.path, local=local, own_prefix="", root=typed_app)
+            extra = {"root_unless_mounted": True} if typed_app else {}
+            self.facts.add("router", DET, self.ev(node), file=self.sf.path, local=local, own_prefix="", root=typed_app, **extra)
 
     def _is_routerish(self, root):
         if root in self.app_locals or root in self.router_locals or root in ("Router",):
@@ -1805,10 +1921,72 @@ class _JsFile:
                 return (self.idx.files[tgt], v) if v is not None and v.type in FUNC_ALL else None
         return None
 
+    def _twilio_options(self, node):
+        """The whole argument text of twilio.webhook(..) (over several lines), with an identifier argument replaced by
+        the object it is bound to; None when an identifier cannot be resolved (its `validate` setting is unknown)."""
+        al = node.child_by_field_name("arguments")
+        if al is None:
+            return ""
+        parts = []
+        for a in al.named_children:
+            if a.type == "member_expression" and re.match(r"process\s*\.\s*env\b", self.sf.node_text(a)):
+                parts.append(self.sf.node_text(a)); continue          # the auth token from the environment
+            if a.type not in ("identifier", "member_expression"):
+                parts.append(self.sf.node_text(a)); continue
+            vsf, v = self._bound_value(self.sf, a, 0)
+            if v is None:
+                prop = a.child_by_field_name("property") if a.type == "member_expression" else None
+                if prop is not None and re.search(r"(?i)token|secret|key$", self.sf.node_text(prop)):
+                    parts.append(self.sf.node_text(a)); continue      # config.authToken: the token, not the options
+                return None
+            parts.append(vsf.node_text(v))
+        return ", ".join(parts)
+
+    def _bound_value(self, sf, node, depth):
+        """-> (file, value node) an identifier or a member chain (config.twilio) is bound to, following local
+        declarations, imports and object-literal properties; (None, None) when it cannot be resolved."""
+        node = _unwrap(node)
+        if node is None or depth > 4:
+            return None, None
+        if node.type == "identifier":
+            found, v = _scope_decl(sf, sf.node_text(node), node)
+            vsf = sf
+            if not found:
+                tgt, v = _imported_value(self.idx, sf, sf.node_text(node))
+                vsf = self.idx.files.get(tgt) if tgt else None
+            v = _unwrap(v) if v is not None else None
+            if v is None or vsf is None:
+                return None, None
+            if v.type == "identifier" or (v.type == "member_expression" and not re.match(r"process\s*\.\s*env\b", vsf.node_text(v))):
+                return self._bound_value(vsf, v, depth + 1)
+            return vsf, v
+        if node.type == "member_expression":
+            obj, prop = node.child_by_field_name("object"), node.child_by_field_name("property")
+            if obj is None or prop is None:
+                return None, None
+            osf, ov = self._bound_value(sf, obj, depth + 1)
+            if ov is None or ov.type != "object":
+                return None, None
+            name = sf.node_text(prop)
+            for ch in ov.named_children:
+                if ch.type == "pair":
+                    k = ch.child_by_field_name("key")
+                    if k is not None and osf.node_text(k).strip("'\"`") == name:
+                        val = _unwrap(ch.child_by_field_name("value"))
+                        if val is not None and (val.type == "identifier" or (val.type == "member_expression" and not re.match(r"process\s*\.\s*env\b", osf.node_text(val)))):
+                            return self._bound_value(osf, val, depth + 1)
+                        return (osf, val) if val is not None else (None, None)
+            return None, None
+        return None, None
+
     def _control(self, node, text, scope, router=None, path_prefix=None, ordered=True, order=None, kind=None):
         text = text.split("\n")[0][:80]
         name = text.split("(")[0]
         args = text[len(name):].strip("()") if "(" in text else ""
+        if name == "twilio.webhook" and node.type == "call_expression" and not kind:
+            args = self._twilio_options(node)
+            if args is None:
+                return None
         kind = kind or classify_control(name, args)
         if not kind:
             return None
@@ -1996,13 +2174,26 @@ class _JsFile:
                         self._mount(a, owner, prefixes, tfile, None)
                         continue
                 if cf is not None and cf.type == "identifier" and not _args(a.child_by_field_name("arguments")):
-                    ftgt = self.resolve_local(sf.node_text(cf))         # app.use('/api', routes()): an imported router factory
-                    if ftgt and self._file_is_router(ftgt) and not classify_control(sf.node_text(cf)):
-                        self._mount(a, owner, prefixes, ftgt, None); continue
+                    # app.use('/api', routes()): a router factory, judged by the called function's own body (a file
+                    # may hold middleware factories next to a router factory), and mounted as that function's router
+                    cname = sf.node_text(cf)
+                    found, fnode = _scope_decl(sf, cname, cf)
+                    ffile = sf.path if found else None
+                    if not found:
+                        ffile, fnode = _imported_value(self.idx, sf, cname)
+                    fnode = _unwrap(fnode)
+                    if fnode is not None and fnode.type in FUNC_ALL and ffile:
+                        shape = _factory_shape(self.idx, ffile, fnode)
+                        if shape:
+                            self._mount(a, owner, prefixes, ffile, shape[1]); continue
+                    elif not found:
+                        ftgt = self.resolve_local(cname)                 # the function is not resolvable: the old file-level test
+                        if ftgt and self._file_is_router(ftgt) and not classify_control(cname):
+                            self._mount(a, owner, prefixes, ftgt, None); continue
             if a.type == "identifier":
                 target = self.resolve_local(at)
                 if at in self.router_locals and not target:
-                    self._mount(a, owner, prefixes, sf.path, at); continue
+                    self._mount(a, owner, prefixes, sf.path, self._owner_of(a, at)); continue
                 if target:
                     shape = self._export_shape(target, at)
                     if shape == "router" or (shape is None and (self._file_is_router(target) or (raw and re.search(r"rout", at, re.I) and not classify_control(at)))):
@@ -2527,12 +2718,17 @@ class _JsFile:
                 if not hasattr(self.idx, "_orm_model_names"):
                     self.idx._orm_model_names = {}
                     for f in sorted(self.idx.files.values(), key=lambda f: f.path):
-                        if f.lang in JS_LANGS:
-                            for mm in re.finditer(r"\bmodel(?:<[^>]*>)?\(\s*['\"](\w+)['\"]", f.text):
-                                self.idx._orm_model_names.setdefault(mm.group(1).lower(), mm.group(1))
+                        if f.lang not in JS_LANGS:
+                            continue
+                        # the technology is the ODM the defining file uses; a model() call of anything else is not guessed
+                        tech_ = _odm_of(self.idx, f)
+                        if not tech_:
+                            continue
+                        for mm in re.finditer(r"\bmodel(?:<[^>]*>)?\(\s*['\"](\w+)['\"]", f.text):
+                            self.idx._orm_model_names.setdefault(mm.group(1).lower(), (mm.group(1), tech_))
                 hit_ = self.idx._orm_model_names.get(am.group(1).lower())
                 if hit_:
-                    self.model_locals[alias] = (hit_, "mongodb")
+                    self.model_locals[alias] = hit_
             if root == "this" and len(members) >= 2 and members[0] in self.model_locals:
                 root, members = members[0], members[1:]
         if root is None or root in ("this",):
@@ -2791,18 +2987,40 @@ class _JsFile:
         if nm is None:
             return None
         fname, urls = sf.node_text(nm), []
-        for c in walk(sf.tree.root_node):
-            if c.type != "call_expression" or sf.node_text(c.child_by_field_name("function") or c) != fname:
-                continue
-            args = c.child_by_field_name("arguments")
-            a = _unwrap(args.named_children[0]) if args is not None and args.named_children else None
-            if a is None or a.type != "object":
-                return None
-            e = _obj_entries(sf, a)
-            u = _url_text(self.idx, sf, e[m.group(2)]) if m.group(2) in e else None
-            if u is None:
-                return None
-            urls.append(u)
+        # the callers: this file's, plus (for an exported helper) those of every file importing it, by any local name
+        callers = [(sf, {fname}, set())]
+        mod = _module(self.idx, sf.path)
+        if mod is not None and any(_same(_unwrap(mod.value(k)), fn) for k in list(mod.exports)):
+            for osf in self.idx.files.values():
+                if osf is sf or osf.lang not in JS_LANGS or not osf.bindings:
+                    continue
+                direct, ns = set(), set()
+                for local, spec in osf.bindings.items():
+                    if self.idx.resolve(osf, spec) != sf.path:
+                        continue
+                    f, v = _imported_value(self.idx, osf, local)
+                    if f == sf.path and _same(_unwrap(v), fn):
+                        direct.add(local)
+                    elif re.search(r"\b" + re.escape(local) + r"\s*\.\s*" + re.escape(fname) + r"\b", osf.text):
+                        ns.add(local)
+                if direct or ns:
+                    callers.append((osf, direct, ns))
+        for csf, direct, ns in callers:
+            for c in walk(csf.tree.root_node):
+                if c.type != "call_expression":
+                    continue
+                ctext = re.sub(r"\s+", "", csf.node_text(c.child_by_field_name("function") or c))
+                if ctext not in direct and not (ctext.partition(".")[2] == fname and ctext.partition(".")[0] in ns):
+                    continue
+                args = c.child_by_field_name("arguments")
+                a = _unwrap(args.named_children[0]) if args is not None and args.named_children else None
+                if a is None or a.type != "object":
+                    return None
+                e = _obj_entries(csf, a)
+                u = _url_text(self.idx, csf, e[m.group(2)]) if m.group(2) in e else None
+                if u is None:
+                    return None
+                urls.append(u)
         hosts = {host_of_url(u)[0] or _env_host(u) for u in urls}
         return urls[0] if urls and len(hosts) == 1 and None not in hosts else None
 

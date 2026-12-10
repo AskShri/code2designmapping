@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0       # the base commit must be available
+          fetch-depth: 0       # recommended; a shallow checkout fetches the base itself
       - uses: AskShri/code2designmapping@v0.11.0   # a release tag, or a commit SHA
         with:
           path: .              # directory to analyze
@@ -53,7 +53,7 @@ jobs:
           fail-on-revisit: "false"
 ```
 
-The comment leads with the threat-model revisit triggers and the questions the change raises (a new entry point without authentication, a login without an authorization check, data newly crossing a trust boundary, a new external system or data store), each with its file and line. Inputs, outputs and notes for monorepos and forks: [docs/action.md](docs/action.md). A workflow to copy: [examples/workflows/design-delta.yml](examples/workflows/design-delta.yml).
+The comment leads with the threat-model revisit triggers and the questions the change raises (a new entry point without authentication, a login without an authorization check, data newly crossing a trust boundary, a new external system or data store), each naming the elements it concerns and their file and line where there is one. Inputs, outputs and notes for monorepos and forks: [docs/action.md](docs/action.md). A workflow to copy: [examples/workflows/design-delta.yml](examples/workflows/design-delta.yml).
 
 ## Intended uses
 

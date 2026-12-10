@@ -225,6 +225,7 @@ def revisit_section(base, head):
 
 WRITE_METHODS = ("POST", "PUT", "PATCH", "DELETE")
 MAX_QUESTIONS = 12
+QUESTION_ORDER = ("weakness", "control", "entry", "external", "crossing", "store", "asset", "validation", "exposure")
 
 
 def questions(base, head):
@@ -258,28 +259,42 @@ def questions(base, head):
         if e.get("infrastructure"):
             if e.get("exposure") == "public" and not k & set(BLOCKING_KINDS):
                 when = " It is registered only in some environments." if e.get("conditional") else ""
-                out.append((2, i, f"[attack surface] {label(e)}" + (f", provided by {e['provided_by']}," if e.get("provided_by") else "") + f" is public{at(e)}.{when} Should it be reachable in production?"))
+                out.append((2, "entry", i, f"[attack surface] {label(e)}" + (f", provided by {e['provided_by']}," if e.get("provided_by") else "") + f" is public{at(e)}.{when} Should it be reachable in production?"))
             continue
-        if e.get("exposure") == "public" and not k & set(BLOCKING_KINDS):
+        # unknown exposure (no deployment descriptor places the route) is not internal: still ask, one rank lower
+        if e.get("exposure") != "internal" and not k & set(BLOCKING_KINDS):
             hook = re.search(r"webhook|callback|/hooks?(/|$)", e["path"], re.I) and "signing" not in k
             ask = "No signature check was found: how is the sender verified?" if hook else "Is that intended, and what limits what an anonymous caller can do?"
-            out.append((0, i, f"[attack surface] New entry point {label(e)} can be called without authentication{at(e)}.{reach} {ask}"))
+            public = e.get("exposure") == "public"
+            note = "" if public else " Its exposure is unknown: no deployment descriptor shows whether it is reachable from outside."
+            out.append((0 if public else 1, "entry", i, f"[attack surface] New entry point {label(e)} can be called without authentication{at(e)}.{note}{reach} {ask}"))
         elif "authn" in k and "authz" not in k and (sens or e["method"] in WRITE_METHODS):
-            out.append((1, i, f"[controls] New entry point {label(e)} requires a login but no authorization check was found{at(e)}.{reach} Can a signed-in user act on another user's data?"))
+            out.append((1, "entry", i, f"[controls] New entry point {label(e)} requires a login but no authorization check was found{at(e)}.{reach} Can a signed-in user act on another user's data?"))
         if e["method"] in ("POST", "PUT", "PATCH") and ids and "input_validation" not in k:
             unvalidated.append(label(e))
     if unvalidated:
         more = f" and {len(unvalidated) - 5} more" if len(unvalidated) > 5 else ""
-        out.append((2, "~validation", f"[controls] No input validation was found on {', '.join(unvalidated[:5])}{more}. What checks the request before it is stored?"))
+        out.append((2, "validation", "~validation", f"[controls] No input validation was found on {', '.join(unvalidated[:5])}{more}. What checks the request before it is stored?"))
+    now_known = []
     for i in sorted(set(be) & set(he)):
         lost = sorted((bctl[c]["kind"], bctl[c]["name"]) for c in be[i].get("controls", []) if c in bctl and c not in he[i].get("controls", [])
                       and bctl[c]["kind"] not in kinds(he[i], hctl))
         for kind, name in lost:
-            out.append((0 if kind in BLOCKING_KINDS else 1, i + kind, f"[controls] {label(he[i])} no longer has {name} ({kind.replace('_', ' ')}){at(he[i])}. What protects it now?"))
-        if be[i].get("exposure") != he[i].get("exposure") and he[i].get("exposure") == "public":
-            out.append((0, i + "~exp", f"[attack surface] {label(he[i])} is now public (was {be[i].get('exposure')}){at(he[i])}. Are its controls enough for callers from outside?"))
+            out.append((0 if kind in BLOCKING_KINDS else 1, "control", i + kind, f"[controls] {label(he[i])} no longer has {name} ({kind.replace('_', ' ')}){at(he[i])}. What protects it now?"))
+        was = be[i].get("exposure")
+        if was != he[i].get("exposure") and he[i].get("exposure") == "public":
+            if was in (None, "unknown"):     # the model learned the exposure (e.g. a descriptor was added): a refinement, asked once
+                now_known.append(he[i])
+            else:
+                out.append((0, "exposure", i + "~exp", f"[attack surface] {label(he[i])} is now public (was {was}){at(he[i])}. Are its controls enough for callers from outside?"))
+    if now_known:
+        shown = ", ".join(label(e) for e in now_known[:4]) + (" and more" if len(now_known) > 4 else "")
+        n = len(now_known)
+        out.append((2, "exposure", "~exp-known", f"[attack surface] Exposure is now known: {n} {'route is' if n == 1 else 'routes are'} public ({shown}), previously unknown. "
+                                                 f"Are {'its' if n == 1 else 'their'} controls enough for callers from outside?"))
     bx, hx = by_id(base, "entities"), by_id(head, "entities")
     bf, hf = by_id(base, "flows"), by_id(head, "flows")
+    bb = by_id(base, "boundaries")
     new_ext = {i for i in set(hx) - set(bx) if hx[i]["identity"][-1] == "outbound"}
     for i in sorted(new_ext):
         fl = [f for f in hf.values() if f["target"] == i]
@@ -287,7 +302,7 @@ def questions(base, head):
         enc = sorted({f.get("encryption", "unknown") for f in fl})
         sent = f" It receives {', '.join(classes)} data." if classes else ""
         chan = f" Encryption in transit: {', '.join(enc)}." if fl else ""
-        out.append((0 if set(classes) & set(SENSITIVE_CLASSES) and enc != ["yes"] else 1, i,
+        out.append((0 if set(classes) & set(SENSITIVE_CLASSES) and enc != ["tls"] else 1, "external", i,
                     f"[attack surface] New external system **{hx[i]['name']}**{at(hx[i])}.{sent}{chan} Which credential is used, and what happens if it is unavailable or answers with hostile data?"))
     inbound = {i for i, x in hx.items() if x["identity"][-1] == "inbound"}
     crossing = {}
@@ -295,37 +310,54 @@ def questions(base, head):
         f = hf[i]
         # the caller's side of a new entry point and a new external system are asked about above
         if f.get("crosses_boundary") and f["target"] not in new_ext and f["source"] not in inbound and (i not in bf or not bf[i].get("crosses_boundary")) and f.get("protocol") != "in_process":
-            crossing.setdefault(f["source"], []).append(f)
-    for src, fl in sorted(crossing.items()):
+            if f["source"] in hx or f["target"] in hx:
+                crossing.setdefault(("ext", f["source"]), []).append(f)
+            else:   # between the app's own processes and stores: one question per set of boundaries crossed
+                crossing.setdefault(("own", tuple(sorted(f["crosses_boundary"]))), []).append(f)
+    for (scope, grp), fl in sorted(crossing.items()):
         classes = sorted({c for f in fl for c in (f.get("payload") or {}).get("data_classes", [])})
         enc = sorted({f.get("encryption", "unknown") for f in fl})
         auth = sorted({f.get("authentication", "unknown") for f in fl})
         bnd = ", ".join(sorted({names.get(b, b) for f in fl for b in f["crosses_boundary"]}))
-        dsts = list(dict.fromkeys(names.get(f["target"], f["target"]) for f in fl))
-        to = ", ".join(dsts[:4]) + (f" and {len(dsts) - 4} more" if len(dsts) > 4 else "")
         what = (", ".join(classes) + " data") if classes else "Data"
-        out.append((0 if set(classes) & set(SENSITIVE_CLASSES) and enc != ["yes"] else 1, fl[0]["id"],
-                    f"[attack surface] {what} now flows from {names.get(src, src)} to {to} across a trust boundary ({bnd}){at(fl[0])}. "
-                    f"Encryption in transit: {', '.join(enc)}; authentication: {', '.join(auth)}. Is that enough for this boundary?"))
+        tail = f"Encryption in transit: {', '.join(enc)}; authentication: {', '.join(auth)}. Is that enough for this boundary?"
+        if scope == "ext":
+            dsts = list(dict.fromkeys(names.get(f["target"], f["target"]) for f in fl))
+            to = ", ".join(dsts[:4]) + (f" and {len(dsts) - 4} more" if len(dsts) > 4 else "")
+            out.append((0 if set(classes) & set(SENSITIVE_CLASSES) and enc != ["tls"] else 1, "crossing", fl[0]["id"],
+                        f"[attack surface] {what} now flows from {names.get(grp, grp)} to {to} across a trust boundary ({bnd}){at(fl[0])}. {tail}"))
+            continue
+        # inside the deployment: below the authn/authz questions, and lower still when the boundaries already existed
+        rank = 2 if all(b in bb for b in grp) else 1
+        if len(fl) == 1:
+            f = fl[0]
+            text = f"{what} now flows from {names.get(f['source'], f['source'])} to {names.get(f['target'], f['target'])} across a trust boundary ({bnd}){at(f)}."
+        else:
+            pairs = [f"{names.get(f['source'], f['source'])} to {names.get(f['target'], f['target'])}" for f in fl]
+            text = (f"{what} now flows across a trust boundary ({bnd}) in {len(fl)} new flows between the app's own processes and data stores: "
+                    + "; ".join(pairs[:4]) + (f" and {len(pairs) - 4} more" if len(pairs) > 4 else "") + ".")
+        out.append((rank, "crossing", fl[0]["id"], f"[attack surface] {text} {tail}"))
     bs = by_id(base, "stores")
     for i in sorted(set(hst) - set(bs)):
         st = hst[i]
         holds = f" holding {', '.join(st['data_classes'])} data" if st.get("data_classes") else ""
-        out.append((1, i, f"[assets] New data store **{st['name']}**{holds}{at(st)}. Who can reach it directly, and is it encrypted at rest (currently {st.get('encryption_at_rest', 'unknown')})?"))
-    for line in asset_questions(base, head):
-        out.append((1, "~asset" + line, "[assets] " + line[2:]))
+        out.append((1, "store", i, f"[assets] New data store **{st['name']}**{holds}{at(st)}. Who can reach it directly, and is it encrypted at rest (currently {st.get('encryption_at_rest', 'unknown')})?"))
+    for line in asset_questions(base, head, cap=None):
+        out.append((1, "asset", "~asset" + line, "[assets] " + line[2:]))
     bw = {w["id"] for w in base.get("weaknesses", [])}
     for w in sorted(head.get("weaknesses", []), key=lambda w: w["id"]):
         if w["id"] not in bw and w.get("severity") in ("high", "medium"):
-            out.append((0 if w["severity"] == "high" else 1, w["id"], f"[controls] New weakness: {w['name']}{at(w)}. Is it accepted, or should it be fixed before this merges?"))
-    out.sort(key=lambda x: (x[0], x[1]))
-    lines = [f"{n}. {t}" for n, (_r, _k, t) in enumerate(out[:MAX_QUESTIONS], 1)]
+            out.append((0 if w["severity"] == "high" else 1, "weakness", w["id"], f"[controls] New weakness: {w['name']}{at(w)}. Is it accepted, or should it be fixed before this merges?"))
+    # within a rank: new weaknesses and lost controls first, then new attack surface, then changes of the model's knowledge
+    out.sort(key=lambda x: (x[0], QUESTION_ORDER.index(x[1]), x[2]))
+    lines = [f"{n}. {t}" for n, (_r, _c, _k, t) in enumerate(out[:MAX_QUESTIONS], 1)]
     if len(out) > MAX_QUESTIONS:
-        lines.append(f"\n{len(out) - MAX_QUESTIONS} more questions of lower priority are not listed.")
+        lower = out[MAX_QUESTIONS][0] > out[MAX_QUESTIONS - 1][0]
+        lines.append(f"\n{len(out) - MAX_QUESTIONS} more questions{' of lower priority' if lower else ''} are not listed.")
     return lines
 
 
-def asset_questions(base, head):
+def asset_questions(base, head, cap=10):
     """For new assets and stores newly holding sensitive data: the questions Black Duck asks of an asset."""
     from .model import SENSITIVE_CLASSES
     out = []
@@ -335,10 +367,14 @@ def asset_questions(base, head):
         if a["id"] not in {x["id"] for x in base.get("assets", [])}:
             out.append(f"- New asset **{a['name']}**: held by {', '.join(names.get(x, x) for x in a['held_by']) or 'nothing modelled'}; who may read or change it, and how is that enforced?")
     for st in sorted(head.get("stores", []), key=lambda s: s["id"]):
-        new = set(st["data_classes"]) - set(bs.get(st["id"], {}).get("data_classes", []))
+        if st["id"] not in bs:
+            continue        # a new store is asked about as a new data store, with its data classes
+        new = set(st["data_classes"]) - set(bs[st["id"]].get("data_classes", []))
         if new & set(SENSITIVE_CLASSES):
             out.append(f"- **{st['name']}** now holds {', '.join(sorted(new))}: is it encrypted at rest (currently {st['encryption_at_rest']}), and who can reach it directly?")
-    return out[:10] + ([f"- ... {len(out) - 10} more"] if len(out) > 10 else [])
+    if cap is None or len(out) <= cap:
+        return out
+    return out[:cap] + [f"- ... {len(out) - cap} more"]
 
 
 def markdown(base, head, title="Design delta"):

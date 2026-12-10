@@ -31,8 +31,13 @@ class Routing:
             self.routers.setdefault((r["file"], r["local"]), r)
         self.mounts = sorted(facts.by_kind("router_mount"), key=lambda m: (m["file"], m["evidence"][0]["start_line"], m["id"]))
         self.global_prefix = {}
+        self.mvc_prefix = {}          # scope "mvc_controllers": an MVC convention prefix, only for routers marked mvc_controller
+        self.module_prefix = {}       # module_dir set: the prefix applies only to routers in that directory
         for g in sorted(facts.by_kind("global_prefix"), key=lambda g: g["id"]):
-            self.global_prefix.setdefault(service_of(g["file"]), g["prefix"])
+            if g.get("module_dir") is not None and g.get("scope") != "mvc_controllers":
+                self.module_prefix.setdefault(service_of(g["file"]), {}).setdefault(g["module_dir"], g["prefix"])
+                continue
+            (self.mvc_prefix if g.get("scope") == "mvc_controllers" else self.global_prefix).setdefault(service_of(g["file"]), g["prefix"])
         self.router_controls = {}
         self.service_controls = {}
         for c in facts.by_kind("control"):
@@ -40,6 +45,14 @@ class Routing:
                 self.router_controls.setdefault((c.get("router_file") or c["file"], c.get("router")), []).append(c)
             elif c["scope"] == "service":
                 self.service_controls.setdefault(service_of(c["file"]), []).append(c)
+
+    def _gp(self, path):
+        """The global prefix for a route defined in `path`: the one of the innermost module directory that holds it
+        (several applications in one service), else the service-wide one."""
+        svc = self.service_of(path)
+        mods = self.module_prefix.get(svc) or {}
+        best = max((d for d in mods if path.startswith(d)), key=len, default=None)
+        return mods[best] if best is not None else self.global_prefix.get(svc, "")
 
     def _mounts_of(self, key):
         exact = [m for m in self.mounts if m["child_file"] == key[0] and m["child_local"] == key[1] and (m["file"], m["parent"]) != key]
@@ -51,12 +64,16 @@ class Routing:
         """-> (base prefix of `key`, [(router key, (line, pos) before which controls apply, base prefix)], rooted)."""
         r = self.routers.get(key)
         own = (r or {}).get("own_prefix") or ""
+        if r and r["root"] and r.get("root_unless_mounted") and self._mounts_of(key):
+            r = dict(r, root=False)      # a typed `app` parameter that a caller passes a (mounted) sub-app to
         if (r and r["root"]) or depth > 8 or key in seen:
-            base = own if (r and r.get("no_global_prefix")) else join_path(self.global_prefix.get(self.service_of(key[0]), ""), own)
+            base = own if (r and r.get("no_global_prefix")) else join_path(self._gp(key[0]), own)
+            if r and r.get("mvc_controller") and not r.get("no_global_prefix"):
+                base = join_path(self._gp(key[0]), self.mvc_prefix.get(self.service_of(key[0]), ""), own)
             return base, [(key, before_line, base)], bool(r and r["root"])
         ms = self._mounts_of(key)
         if not ms:
-            base = join_path(self.global_prefix.get(self.service_of(key[0]), ""), own)
+            base = join_path(self._gp(key[0]), own)
             return base, [(key, before_line, base)], False
         m = ms[0]
         pbase, pctx, rooted = self._chain((m["file"], m["parent"]), (m["evidence"][0]["start_line"], _pos(m)), depth + 1, seen | {key})
@@ -82,7 +99,7 @@ class Routing:
                     if not (full == want or full.startswith(want.rstrip("/") + "/")):
                         continue
                 out.append(c)
-        gp = self.global_prefix.get(self.service_of(ep["file"]), "")
+        gp = self._gp(ep["file"])
         for c in self.service_controls.get(self.service_of(ep["file"]), ()):
             if c.get("path_prefix") and not full.startswith(norm_path(c["path_prefix"])):
                 continue

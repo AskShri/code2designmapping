@@ -43,6 +43,43 @@ CLIENT_ANN_RX = re.compile(r"@(FeignClient|HttpExchange)\b\s*(?:\(((?:[^()]|\([^
 MYBATIS_SQL_RX = re.compile(r"@(Select|Insert|Update|Delete)\s*\(\s*(?:value\s*=\s*)?\{?\s*((?:\"(?:[^\"\\]|\\.)*\"\s*\+?\s*,?\s*)+)")
 
 
+_ANN_NAME_RX = re.compile(r"@[\w.]+")
+
+
+def _strip_annotations(line):
+    """Remove every `@Name` and `@Name(...)` from a line, skipping a balanced argument list (strings and nested calls of
+    any depth included). An argument list that does not close on the line is dropped up to the end of the line."""
+    out, i, n = [], 0, len(line)
+    while i < n:
+        m = _ANN_NAME_RX.match(line, i) if line[i] == "@" else None
+        if not m:
+            out.append(line[i]); i += 1; continue
+        i = m.end()
+        k = i
+        while k < n and line[k] in " \t":
+            k += 1
+        if k < n and line[k] == "(":
+            depth, q = 0, None
+            while k < n:
+                ch = line[k]
+                if q:
+                    if ch == "\\":
+                        k += 1
+                    elif ch == q:
+                        q = None
+                elif ch in "\"'":
+                    q = ch
+                elif ch == "(":
+                    depth += 1
+                elif ch == ")":
+                    depth -= 1
+                    if depth == 0:
+                        k += 1; break
+                k += 1
+            i = k
+    return "".join(out)
+
+
 def _ev(sf, s, e=None, symbol=None):
     return evidence(sf, s, e, DET, symbol)
 
@@ -322,11 +359,18 @@ ACTUATOR_EXTRA_METHODS = {"loggers": [("POST", "/:param")], "caches": [("DELETE"
 def _provided(repo, facts):
     """Routes Spring Boot starters register themselves: Actuator endpoints (as exposed by the
     management.* properties of the application's module) and the DGS GraphiQL page and schema document."""
+    apps = {}            # one application per module: each has its own build file, properties and context path
+    for sf in sorted(repo.files, key=lambda f: f.path):
+        if "@SpringBootApplication" in sf.text and not re.search(r"(?:^|/)src/(?:test|it|integrationTest)\w*/", sf.path):
+            apps.setdefault(sf.path.split("src/main/")[0] if "src/main/" in sf.path else "", sf)
+    for mod, app in apps.items():
+        # several applications: each context path covers only its own module, whether or not the modules are
+        # deployed as separate services
+        _provided_app(repo, facts, app, mod, scoped=len(apps) > 1)
+
+
+def _provided_app(repo, facts, app, mod, scoped=False):
     idx = repo.idx
-    app = next((sf for sf in sorted(repo.files, key=lambda f: f.path) if "@SpringBootApplication" in sf.text), None)
-    if app is None:
-        return
-    mod = app.path.split("src/main/")[0] if "src/main/" in app.path else ""
     builds = {}
     for d in dict.fromkeys([mod, ""]):
         for name in ("pom.xml", "build.gradle", "build.gradle.kts"):
@@ -341,12 +385,13 @@ def _provided(repo, facts):
     listval = lambda k: [x for x in re.split(r"\s*,\s*", props.get(k, "").strip("[]")) if x]
     cp = str(props.get("server.servlet.context-path", props.get("server.servlet.contextPath", ""))).strip().strip("'\"")
     if re.fullmatch(r"/[\w/.-]+", cp):          # every route of the application, its own and the starters', sits under it
-        facts.add("global_prefix", DET, _ev(app, 1), file=app.path, prefix=cp.rstrip("/"))
-    routes, conditional = [], set()
+        facts.add("global_prefix", DET, _ev(app, 1), file=app.path, prefix=cp.rstrip("/"), **({"module_dir": mod} if scoped else {}))
+    routes, conditional, mgmt_router, done = [], set(), None, set()
     for rel, text in builds.items():
         lines = text.splitlines()
         m = re.search(r"spring-boot-starter-actuator", text)
-        if m and not any(r[3] == "spring-boot-starter-actuator" for r in routes):
+        if m and "actuator" not in done:
+            done.add("actuator")
             ln = text[:m.start()].count("\n") + 1
             base = props.get("management.endpoints.web.base-path", "/actuator").rstrip("/")
             inc = listval("management.endpoints.web.exposure.include") or ["health"]   # Boot 2+ default: only health over HTTP
@@ -361,7 +406,14 @@ def _provided(repo, facts):
             if re.search(r"micrometer-registry-prometheus", " ".join(builds.values())):
                 known["prometheus"] = True
             exposed = [e for e in (sorted(known) if "*" in inc else inc) if e not in exc and (e in known or "*" not in inc)]
-            routes.append(("GET", base or "/", True, "spring-boot-starter-actuator", rel, lines, ln))
+            mport = str(props.get("management.server.port", props.get("management.port", ""))).strip()
+            if mport == "-1":             # the management endpoints are not served over HTTP at all
+                exposed, base = [], None
+            elif mport and mport != str(props.get("server.port", "8080")).strip():
+                # a separate management server: its own child context, outside server.servlet.context-path
+                mgmt_router = props.get("management.server.base-path", props.get("management.server.servlet.context-path", "")).rstrip("/")
+            if base is not None:
+                routes.append(("GET", base or "/", True, "spring-boot-starter-actuator", rel, lines, ln))
             for e in exposed:
                 infra = known.get(e, False)
                 routes.append(("GET", f"{base}/{e}", infra, "spring-boot-starter-actuator", rel, lines, ln))
@@ -386,7 +438,10 @@ def _provided(repo, facts):
         m = re.search(r"(?m)^(?!.*\btest\w*\b).*com\.h2database|<artifactId>h2</artifactId>(?![^<]*(?:<(?!/dependency>)[^<]*)*<scope>\s*test)", btext)
         h2 = str(props.get("spring.h2.console.enabled", "")).strip().lower()
         devtools = h2 == "" and "spring-boot-devtools" in btext      # devtools turns the console on while it is on the classpath
-        if m and (h2 == "true" or devtools) and not any(r[3] == "h2 console" for r in routes):
+        # H2ConsoleAutoConfiguration is @ConditionalOnWebApplication(type = SERVLET): a WebFlux application has no console
+        allb = " ".join(builds.values())
+        reactive = re.search(r"webflux", allb) and not re.search(r"spring-boot-starter-web\b(?!flux)|spring-boot-starter-jersey|webmvc|servlet-api|spring-boot-starter-(?:tomcat|jetty|undertow)\b", allb)
+        if m and not reactive and (h2 == "true" or devtools) and not any(r[3] == "h2 console" for r in routes):
             ln = btext[:m.start()].count("\n") + 1      # a database console in the application: a management entry point
             routes.append(("ANY", props.get("spring.h2.console.path", "/h2-console").rstrip("/") + "/*", False, "h2 console", rel, lines, ln))
             if devtools:
@@ -400,8 +455,11 @@ def _provided(repo, facts):
     if not routes:
         return
     facts.add("router", DET, _ev(app, 1), file=app.path, local="<provided>", own_prefix="", root=True)
+    if mgmt_router is not None:
+        facts.add("router", DET, _ev(app, 1), file=app.path, local="<management>", own_prefix=mgmt_router, root=True, no_global_prefix=True)
     for meth, path, infra, pkg, rel, lines, ln in routes:
-        facts.add("entry_point", DET, text_evidence(rel, lines, ln, None, DET), file=app.path, protocol="http", method=meth, path=path, router="<provided>",
+        router = "<management>" if mgmt_router is not None and pkg == "spring-boot-starter-actuator" else "<provided>"
+        facts.add("entry_point", DET, text_evidence(rel, lines, ln, None, DET), file=app.path, protocol="http", method=meth, path=path, router=router,
                   route_controls=[], handler_scope="provided", provided_by=pkg, infrastructure=infra, **({"conditional": True} if path in conditional else {}))
 
 
@@ -546,17 +604,29 @@ def _lazy_loads(sf, facts, repo):
     for ent, fields in sorted(repo.lazy.items()):
         if ent not in text or sf.path == repo.entities.get(ent, (0, ""))[1]:
             continue
-        names = set(re.findall(r"\b" + re.escape(ent) + r"\s+(\w+)\s*[,)=;:]", text))
-        if not names:
+        # declarations of the entity type: (offset, name, managed). A @RequestBody / @ModelAttribute parameter is built by
+        # the request binder and a `new Ent(..)` local by the code: neither is attached to a persistence context
+        decls = []
+        for d in re.finditer(r"\b" + re.escape(ent) + r"\s+(\w+)\s*([,)=;:])", text):
+            before = text[max(0, d.start() - 200):d.start()]
+            bound = re.search(r"@(?:RequestBody|ModelAttribute|RequestPart)\b(?:\s*\([^()]*\))?\s*(?:@[\w.]+(?:\s*\([^()]*\))?\s*)*(?:final\s+)?$", before)
+            new = d.group(2) == "=" and re.match(r"\s*new\s+" + re.escape(ent) + r"\b", text[d.end():])
+            decls.append((d.start(), d.group(1), not (bound or new)))
+        if not decls:
             continue
+        seen = set()
         for field, targets in sorted(fields.items()):
             getter = "get" + field[0].upper() + field[1:]
             for m in re.finditer(r"(?<![\w.])(\w+)\s*\.\s*" + getter + r"\s*\(\s*\)", text):
-                if m.group(1) not in names:
+                decl = [x for x in decls if x[1] == m.group(1) and x[0] < m.start()]
+                if not decl or not decl[-1][2]:       # not an entity variable, or the nearest declaration is a detached one
                     continue
                 line = sf.line_of_offset(m.start())
                 for t in targets:
                     name = t[6:] if t.startswith("table:") else repo.table(t)
+                    if (line, name) in seen:
+                        continue
+                    seen.add((line, name))
                     facts.add("store_access", DET, _ev(sf, line), file=sf.path, technology=repo.tech, operation="read", logical_name=name, method=getter, via="jpa_lazy")
 
 
@@ -619,7 +689,7 @@ def _file(idx, sf, facts, repo):
         inline = None
         while i < len(lines) and (lines[i].lstrip().startswith("@") or depth > 0 or not lines[i].strip()):
             if depth == 0 and lines[i].lstrip().startswith("@"):
-                rest = re.sub(r"@[\w.]+(\s*\((?:[^()]|\([^()]*\))*\))?", "", lines[i])
+                rest = _strip_annotations(lines[i])
                 if re.search(r"\b(class|interface|record|enum)\b|\w\s*\(", rest):     # @GetMapping("/x") public String x() { on one line
                     block.append(lines[i][:len(lines[i]) - len(rest.lstrip())] if lines[i].endswith(rest.lstrip()) else lines[i])
                     inline = rest
@@ -657,7 +727,7 @@ def _file(idx, sf, facts, repo):
                     class_controls.setdefault(cls, []).append((kind, name, line_no, fam))
             i += 1
             continue
-        sm = re.search(r"\b(\w+)\s*\(", re.sub(r"@\w+(\([^()]*\))?", "", decl))
+        sm = re.search(r"\b(\w+)\s*\(", _strip_annotations(decl))
         cls = next((c for s, e, c in sorted(classes, key=lambda x: x[1] - x[0]) if s <= i + 1 <= e), None)
         if sm and cls:
             method = sm.group(1)
@@ -801,10 +871,14 @@ def _file(idx, sf, facts, repo):
             arg = (m.group(1) or m.group(2) or "").strip()
             host = arg.strip('"').split(":")[0] if arg.startswith('"') else None
             if host is None:
-                env = re.search(r"System\.getenv\(\s*\"([A-Z0-9_]+(?:_ADDR|_HOST|_URL|_ENDPOINT|_TARGET))\"", text)
+                getenv = r"System\.getenv(?:\(\s*|\(\s*\)\s*\.getOrDefault\(\s*)\"([A-Z0-9_]+"
+                env = (re.match(r"^\w+$", arg) and re.search(r"\b(?:String\s+)?" + re.escape(arg) + r"\s*=\s*(?:Objects\.requireNonNullElse\(\s*)?" + getenv + r")\"", text)) or \
+                    re.search(getenv + r"(?:_ADDR|_HOST|_URL|_ENDPOINT|_TARGET))\"", text)
                 host = ("env:" + env.group(1)) if env else "variable:" + arg[:30]
-                # the address is a variable whose only value in this file defaults to the local machine (a test client's main)
-                if not env and re.match(r"^\w+$", arg) and re.search(r"\bString\s+" + re.escape(arg) + r"\s*=[^;]*\"(localhost|127\.0\.0\.1)\"", text):
+                # the address is a variable whose only value in this file defaults to the local machine (a test client's main);
+                # the fallback of a configuration lookup, getOrDefault("X_HOST", "localhost") or getProperty(.., "localhost"), is not that
+                lm = re.match(r"^\w+$", arg) and re.search(r"\bString\s+" + re.escape(arg) + r"\s*=([^;]*)\"(localhost|127\.0\.0\.1)\"", text)
+                if not env and lm and not re.search(r"getenv|getProperty|getOrDefault|\.get\w*\(\s*\"", lm.group(1)):
                     host = "localhost"
             if not is_local(host):
                 facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol="grpc", operation="grpc channel", sdk_service=None, host=host, entity_kind="system", package="grpc", insecure=".usePlaintext()" in text)

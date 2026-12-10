@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0       # the base commit must be available
+          fetch-depth: 0       # recommended; a shallow checkout fetches the base itself
       - uses: AskShri/code2designmapping@v0.11.0     # a release tag; pin a commit SHA for stricter supply-chain control
         with:
           path: .              # directory to analyze, relative to the repository root

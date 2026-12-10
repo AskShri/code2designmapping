@@ -10,7 +10,7 @@ import os
 import re
 from ..model import classify_control, is_csrf_exemption, is_optional_control, is_secret_name, evidence, BLOCKING_KINDS
 from ..index import walk
-from .common import manifest_engine, sql_operation, sql_table, sql_tables, named_sql_files, sql_schema, is_local, looks_like_secret_literal, grpc_service_name
+from .common import manifest_engine, sql_operation, sql_table, sql_tables, named_sql_queries, sql_schema, is_local, looks_like_secret_literal, grpc_service_name
 
 DET = "py@0.5"
 STORE_PKGS = {"psycopg2": "postgres", "psycopg": "postgres", "asyncpg": "postgres", "aiopg": "postgres", "pymysql": "mysql", "mysql.connector": "mysql", "mysql": "mysql", "MySQLdb": "mysql", "aiomysql": "mysql", "sqlite3": "sqlite", "aiosqlite": "sqlite", "pyodbc": "mssql", "pymongo": "mongodb", "motor": "mongodb", "mongoengine": "mongodb", "flask_pymongo": "mongodb", "flask_mongoengine": "mongodb", "redis": "redis", "aioredis": "redis", "flask_caching": "unknown", "pymemcache": "memcached", "elasticsearch": "elasticsearch", "kafka": "kafka", "confluent_kafka": "kafka", "aiokafka": "kafka", "pika": "rabbitmq", "aio_pika": "rabbitmq", "kombu": "rabbitmq", "celery": "unknown", "sqlalchemy": "unknown", "flask_sqlalchemy": "unknown", "sqlmodel": "unknown", "peewee": "unknown", "tortoise": "unknown", "django.db": "unknown", "databases": "unknown", "langchain_google_alloydb_pg": "postgres", "langchain_postgres": "postgres", "pgvector": "postgres", "chromadb": "unknown", "pinecone": "unknown", "qdrant_client": "unknown", "weaviate": "unknown"}
@@ -216,6 +216,39 @@ SQL_EXPR_HELPERS = {"func", "select", "col", "text", "and_", "or_", "not_", "ins
 SQL_STATEMENT_BUILDERS = {"select", "func", "col", "text", "and_", "or_", "not_", "literal", "column", "case", "cast", "desc", "asc", "exists", "insert", "update", "delete", "join", "outerjoin", "union"}
 
 
+def _named_sql_scope(args):
+    """The file or directory an aiosql/PugSQL loader reads: the last path segment of the last string literal of
+    its first argument (SQL / "users.sql" -> users.sql; Path(__file__).parent / "sql" -> sql), else None."""
+    depth, first = 0, ""
+    for ch in args:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+            if depth < 0:
+                break
+        elif ch == "," and depth == 0:
+            break
+        first += ch
+    lits = re.findall(r"[rbuf]*['\"]([^'\"]*)['\"]", first)
+    segs = [x for x in (lits[-1].replace("\\", "/").split("/") if lits else []) if x and x != "."]
+    return segs[-1] if segs else None
+
+
+def _in_named_sql_scope(path, scope, ns):
+    """True when the .sql file at `path` is one a loader of `scope` exposes under namespace `ns`."""
+    parts = path.split("/")
+    if scope is None:
+        base = 0
+    elif scope.endswith(".sql"):
+        return parts[-1] == scope and not ns
+    elif scope in parts[:-1]:
+        base = len(parts) - 1 - parts[:-1][::-1].index(scope)
+    else:
+        return False
+    return parts[base:-1] == ns if scope is not None else (not ns or parts[-1 - len(ns):-1] == ns)
+
+
 def _balanced(text, start, limit=1200):
     """The expression starting at `start`: up to the end of line once brackets balance."""
     depth, i = 0, start
@@ -240,6 +273,7 @@ class _Repo:
         self.files = [sf for sf in idx.files.values() if sf.lang == "python" and not sf.is_test]
         self.models = {}       # class name -> (logical table name, file, line, end, kind)
         self.schemas = {}      # class name -> (file, line, end)
+        self.config_schemas = set()  # schema classes that are settings or TypedDicts, never a parsed request body
         self.dep_alias = {}    # alias name -> (dependency function name, annotated type, file)
         self.alias_scopes = {} # alias name -> scopes text of `Annotated[T, Security(f, scopes=[...])]`
         self.schemes = {}      # (file, name) -> enforcing?  for `name = OAuth2PasswordBearer(...)` and the like
@@ -385,6 +419,16 @@ class _Repo:
                 if cls in self.models and self.models[cls][1] == f or SCHEMA_BASES.search(info_of[key]["header"]) or any(b[1] in self.schemas for b in bases[key]):
                     info = info_of[key]
                     self.schemas[cls] = (f, info["start"], info["end"]); changed = True
+        # schema classes that are configuration or plain typing (pydantic BaseSettings, TypedDict), not a parsed request body
+        self.config_schemas = set()
+        changed = True
+        while changed:
+            changed = False
+            for key in sorted(info_of):
+                cls = key[1]
+                if cls in self.schemas and cls not in self.config_schemas and (
+                        re.search(r"\b(BaseSettings|TypedDict)\b", info_of[key]["header"]) or any(b[1] in self.config_schemas for b in bases[key])):
+                    self.config_schemas.add(cls); changed = True
 
     @staticmethod
     def _depth(key, bases, seen=()):
@@ -480,16 +524,27 @@ def run(idx, facts):
     for tgt, line, cls in repo.drf_auth:
         facts.add("route_hook", DET, _ev(tgt, line), file=tgt.path, ref=f"{cls}.authenticate", scope="use")
     # aiosql / PugSQL: queries = aiosql.from_path("sql", ..); queries.get_user(conn) runs the statement named get_user
-    loaders = sorted({m.group(1) for sf in repo.files for m in re.finditer(r"\b(\w+)\s*=\s*(?:aiosql\.from_(?:path|str)|pugsql\.module)\(", sf.text)})
+    # Each loader only sees the file or directory it was given; a directory's subdirectories are namespaces
+    # (queries.users.get_user). A name that stays ambiguous names no table.
+    loaders = {}
+    for sf in repo.files:
+        for m in re.finditer(r"\b(\w+)\s*=\s*(?:aiosql\.from_(path|str)|pugsql\.module)\(", sf.text):
+            loaders.setdefault(m.group(1), set()).add(_named_sql_scope(_balanced(sf.text, m.end() - 1)[1:]) if m.group(2) != "str" else None)
     if loaders:
-        named = named_sql_files(idx.root)
-        call_rx = re.compile(r"\b(?:" + "|".join(map(re.escape, loaders)) + r")\.(\w+)\(")
+        named = named_sql_queries(idx.root)
+        call_rx = re.compile(r"\b(" + "|".join(map(re.escape, sorted(loaders))) + r")((?:\.\w+)*?)\.(\w+)\(")
         for sf in repo.files:
             for m in call_rx.finditer(sf.text) if named else ():
-                if m.group(1) in named:
-                    ln = sf.line_of_offset(m.start())
-                    for table, op in sql_tables(named[m.group(1)][2]):
-                        facts.add("store_access", DET, _ev(sf, ln), file=sf.path, technology=repo.tech, operation=op if op in ("read", "write") else "read", logical_name=table, method="named sql")
+                if m.group(3) not in named:
+                    continue
+                ns = [x for x in m.group(2).split(".") if x]
+                cands = [q for q in named[m.group(3)] if any(_in_named_sql_scope(q[0], scope, ns) for scope in loaders[m.group(1)])]
+                found = {tuple(sql_tables(q[2])) for q in cands}
+                if len(found) != 1:
+                    continue
+                ln = sf.line_of_offset(m.start())
+                for table, op in found.pop():
+                    facts.add("store_access", DET, _ev(sf, ln), file=sf.path, technology=repo.tech, operation=op if op in ("read", "write") else "read", logical_name=table, method="named sql")
     # a DRF view's serializer_class reads (and saves) the serializer's model and those of its nested serializers
     for sf in repo.files:
         for sm in re.finditer(r"^[ \t]+serializer_class\s*=\s*(\w+)", sf.text, re.M):
@@ -1034,6 +1089,18 @@ class _PyFile:
                 continue
             params = sf.node_text(fn.child_by_field_name("parameters")) if fn.child_by_field_name("parameters") is not None else ""
             payload_types = sorted({t for t in re.findall(r":\s*(?:Annotated\[\s*)?([A-Z]\w*)", params) if t in repo.schemas and t not in repo.dep_alias})
+            # a handler parameter typed with a request schema (pydantic BaseModel, SQLModel, ninja Schema)
+            # is parsed and validated by the framework before the handler runs (422 on failure)
+            # a parameter injected by the framework (`= Depends(fn)`, `= Security(fn)`, Annotated[T, Depends(fn)]) is the
+            # dependency's return value, not the request body, so its type says nothing about validating the input
+            pnode = fn.child_by_field_name("parameters")
+            body_params = [sf.node_text(p) for p in (pnode.named_children if pnode is not None else [])]
+            body_params = [p for p in body_params if not re.search(r"\b(Depends|Security)\s*\(", p)]
+            body_types = {t for p in body_params for t in re.findall(r":\s*(?:Annotated\[\s*)?([A-Z]\w*)", p)}
+            validated = [t for t in payload_types if t not in repo.models and t in body_types and t not in repo.config_schemas]
+            if validated:
+                facts.add("control", DET, _ev(sf, fline), file=sf.path, control_kind="input_validation", name=f"{validated[0]} (request schema)"[:60],
+                          scope="handler", handler_file=sf.path, handler_symbol=symbol)
             body_text = sf.node_text(fn)
             payload_types += sorted({t for t in re.findall(r"\b([A-Z]\w*Form)\(", body_text) if t in repo.schemas})
             for local, path, methods, d, args, rpos in routes:
@@ -1450,6 +1517,22 @@ class _PyFile:
             out = self._own_models(node, argtext, body)
         return list(dict.fromkeys(out))
 
+    def _model_defines(self, model, method):
+        """True when the model class or one of its repository base classes defines `method`."""
+        repo, C = self.repo, self.idx.classes.classes
+        todo, seen = [(repo.models[model][1], model)], set()
+        while todo:
+            key = todo.pop(0)
+            if key in seen or key not in C or key[0] not in self.idx.files:
+                continue
+            seen.add(key)
+            info = C[key]
+            body = "\n".join(self.idx.files[key[0]].lines[info["start"] - 1:info["end"]])
+            if re.search(r"^[ \t]+(?:async\s+)?def\s+" + re.escape(method) + r"\s*\(", body, re.M):
+                return True
+            todo += [k for k in (repo.resolve_base(key[0], b) for b, _g in info["bases"]) if k]
+        return False
+
     def _own_models(self, node, argtext, body):
         """Inside a model's own method: `session.add(self)`, `select(cls)`, `self.<relationship>.select()`.
         `self` and `cls` are the enclosing model, or for a mixin every model that inherits it; a relationship
@@ -1463,8 +1546,8 @@ class _PyFile:
         else:
             owners = sorted(m for m, v in repo.models.items()
                             if any((b[0] if isinstance(b, (tuple, list)) else b).split(".")[-1] == cls for b in C.classes.get((v[1], m), {}).get("bases", ())))
-        if not owners:
-            return []
+        if len(owners) != 1:
+            return []      # a mixin or abstract base shared by several models: `self` is whichever model the caller holds
         exprs = [argtext or ""]
         for var in dict.fromkeys(re.findall(r"\b([a-z_]\w*)\b", argtext or "")):
             for m in re.finditer(r"^\s*" + re.escape(var) + r"\s*(?::\s*[\w.\[\] |]+)?=\s*", body, re.M):
@@ -1962,6 +2045,14 @@ class _PyFile:
             for mdl in self._models_for_args(n, parts[0]):
                 self._emit_store(n, repo.tech if repo.models[mdl][4] == "sql" else "mongodb", "write", repo.models[mdl][0], op)
             return
+        # SQLAlchemy: comment = Comment(..); comment.save() runs a save() the model inherits from a CRUD mixin or
+        # abstract base; that method cannot tell which model it holds, so the caller's object names the table
+        if op in ("save", "delete") and len(parts) == 2 and not nargs and parts[0] not in ("self", "cls") and repo.models:
+            mdls = [m for m in self._models_for_args(n, parts[0]) if repo.models[m][4] == "sql" and self._model_defines(m, op)]
+            for mdl in mdls:
+                self._emit_store(n, repo.tech, "write", repo.models[mdl][0], op)
+            if mdls:
+                return
         # (d) raw drivers and typed clients
         generic = parts[0] in ("db", "cursor", "cur", "conn", "connection", "redis_client", "r", "rdb", "cache", "client", "collection", "mongo", "pool", "engine", "table", "bucket", "vector_store", "vectorstore", "store", "retriever")
         sa_root = sf.bindings.get(root, "").split(":")[0].startswith(("sqlalchemy", "sqlmodel")) or root in ("db", "sa", "sqlalchemy")

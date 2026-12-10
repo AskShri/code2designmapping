@@ -171,12 +171,14 @@ def _env_for(text, var, depth=0):
     return _env_for(text, m.group(1), depth + 1) if m and m.group(1).split(".")[-1] != base else None
 
 
-def _env_through_callers(text, var):
+def _env_through_callers(text, var, func):
     """`func connect(ctx, conn, addr string) { grpc.NewClient(addr) }`: the env var behind the argument
-    its callers pass, when every caller's argument comes from the same one."""
-    if not re.match(r"^\w+$", var or ""):
+    the callers of `func` (the function that holds the call) pass, when every caller's argument comes from the same one."""
+    if not re.match(r"^\w+$", var or "") or not func:
         return None
     for m in re.finditer(r"^func\s+(?:\([^)]*\)\s*)?(\w+)\(([^)]*)\)", text, re.M):
+        if m.group(1) != func:
+            continue
         names = [p.strip().split(" ")[0] for p in m.group(2).split(",")]
         if var not in names:
             continue
@@ -187,10 +189,26 @@ def _env_through_callers(text, var):
             args = [a.strip() for a in c.group(1).split(",")]
             if len(args) != len(names) or args == names:
                 continue
-            envs.add(_env_for(text, args[pos]))
+            direct = re.fullmatch(r"os\.Getenv\(\s*\"([A-Z0-9_]+)\"\s*\)", args[pos])
+            envs.add(direct.group(1) if direct else _env_for(text, args[pos]))
         if len(envs) == 1 and None not in envs:
             return envs.pop()
     return None
+
+
+def _dial_env(text, pkg_text, arg, fh):
+    """The env var behind a dial argument, looked up where the argument is bound: a parameter of the enclosing
+    function through its callers, a local variable in that function's body; only other names (fields,
+    package-level variables) across the package, never through another function's same-named local."""
+    if fh is not None and re.fullmatch(r"\w+", arg):
+        params = [p.strip().split(" ")[0] for p in fh.group(4).split(",") if p.strip()]
+        if arg in params:
+            return _env_through_callers(pkg_text, arg, fh.group(3))
+        nxt = _FUNC_HDR.search(text, fh.end())
+        body = text[fh.start():nxt.start() if nxt else len(text)]
+        if re.search(r"\b" + re.escape(arg) + r"\s*(?:,\s*\w+\s*)?:=|\bvar\s+" + re.escape(arg) + r"\b", body):
+            return _env_for(body, arg)
+    return _env_for(pkg_text, arg) or _env_through_callers(pkg_text, arg, fh.group(3) if fh else None)
 
 
 _FUNC_HDR = re.compile(r"^func\s+(?:\(\s*(?:(\w+)\s+)?\*?(\w+)(?:\[[^\]]*\])?\s*\)\s*)?(\w+)\(([^)]*)\)\s*([^{\n]*)\{", re.M)
@@ -655,7 +673,10 @@ def _file(idx, sf, facts, repo):
             host = arg.strip('"').split(":")[0] if arg.startswith('"') else None
             sdk = None
             if host is None:
-                env = _env_for(pkg_text, arg) or _env_through_callers(pkg_text, arg)
+                fh = None
+                for fh in _FUNC_HDR.finditer(sf.text, 0, lo):
+                    pass
+                env = _dial_env(sf.text, pkg_text, arg, fh)
                 host = ("env:" + env) if env else "variable:" + arg[:30]
                 if env and re.search(r"COLLECTOR|OTEL|OTLP", env) and "go.opentelemetry.io/otel/exporters/otlp" in pkg_text:
                     sdk, host = "OTLP collector", None        # the connection handed to the OTLP exporter

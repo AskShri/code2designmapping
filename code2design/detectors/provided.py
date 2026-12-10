@@ -59,19 +59,38 @@ def _conditional(text, offset):
     """True when the registration sits inside an `if` on the environment (the nearest enclosing open brace,
     or the statement right after a brace-less `if`)."""
     head = text[:offset]
-    depth, i = 0, len(head) - 1
+
+    def env_if(seg):
+        """`seg` ends with an `if (<environment test> ...)` (or its `else`) and nothing after it."""
+        last = None
+        for m in DEV_COND_RX.finditer(seg):
+            last = m
+        if last is None:
+            return False
+        rest = seg[last.end():]
+        if not re.search(r"[;{}]", rest):
+            return bool(re.search(r"\)\s*(?:[\w.]+\s*)?$", rest))       # `if (...)` then the call's receiver
+        return bool(re.fullmatch(r"[^;{}]*\)\s*\{[^{}]*\}\s*else\s*(?:[\w.]+\s*)?", rest))     # if (env) { ... } else { <here> }     # if (env) { ... } else { <here> }
+    depth, i, boundary = 0, len(head) - 1, None
     while i >= 0:
         ch = head[i]
         if ch == "}":
+            if depth == 0 and boundary is None:
+                boundary = i
             depth += 1
         elif ch == "{":
             if depth == 0:
-                return bool(DEV_COND_RX.search(head[max(0, i - 200):i]))
-            depth -= 1
-        elif ch == ";" and depth == 0:
-            return bool(DEV_COND_RX.search(head[i + 1:]))
+                if boundary is None:
+                    boundary = i
+                if env_if(head[max(0, i - 200):i]):
+                    return True               # an enclosing block guarded by the environment
+            else:
+                depth -= 1
+        elif ch == ";" and depth == 0 and boundary is None:
+            boundary = i
         i -= 1
-    return bool(DEV_COND_RX.search(head))
+    # a brace-less `if (env.IsDevelopment()) app.UseSwagger();`: the condition right before the call
+    return env_if(head[(boundary + 1) if boundary is not None else 0:])
 
 
 def _router(facts, sf, made):
