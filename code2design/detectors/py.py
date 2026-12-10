@@ -1446,7 +1446,43 @@ class _PyFile:
                     out.append(t)
                 elif t in self.repo.dep_alias and self.repo.dep_alias[t][1] in self.repo.models:
                     out.append(self.repo.dep_alias[t][1])
+        if not out:
+            out = self._own_models(node, argtext, body)
         return list(dict.fromkeys(out))
+
+    def _own_models(self, node, argtext, body):
+        """Inside a model's own method: `session.add(self)`, `select(cls)`, `self.<relationship>.select()`.
+        `self` and `cls` are the enclosing model, or for a mixin every model that inherits it; a relationship
+        attribute is the model it points to."""
+        sf, repo, C = self.sf, self.repo, self.idx.classes
+        cls = C.class_at(sf.path, sf.line(node))
+        if not cls:
+            return []
+        if cls in repo.models and repo.models[cls][1] == sf.path:
+            owners = [cls]
+        else:
+            owners = sorted(m for m, v in repo.models.items()
+                            if any((b[0] if isinstance(b, (tuple, list)) else b).split(".")[-1] == cls for b in C.classes.get((v[1], m), {}).get("bases", ())))
+        if not owners:
+            return []
+        exprs = [argtext or ""]
+        for var in dict.fromkeys(re.findall(r"\b([a-z_]\w*)\b", argtext or "")):
+            for m in re.finditer(r"^\s*" + re.escape(var) + r"\s*(?::\s*[\w.\[\] |]+)?=\s*", body, re.M):
+                exprs.append(_balanced(body, m.end()))
+        text = " ".join(exprs)
+        out = []
+        for rel in re.findall(r"\bself\.(\w+)\.select\(", text):
+            for o in owners:
+                v = repo.models[o]
+                cbody = "\n".join(self.idx.files[v[1]].lines[v[2] - 1:v[3]])
+                rm = re.search(r"^\s*" + re.escape(rel) + r"\s*:\s*[\w.]*Mapped\[\s*(?:[Ll]ist\[\s*)?['\"]?(\w+)", cbody, re.M)
+                if rm and rm.group(1) in repo.models:
+                    out.append(rm.group(1))
+        if out:
+            return out
+        if re.search(r"(?<![\w.])(self|cls)\b(?!\s*\.)", text):
+            return owners
+        return []
 
     def _returned_models(self, fname):
         """Models named in the return annotation of a function defined here or imported: def f(...) -> User | None."""
@@ -1638,6 +1674,9 @@ class _PyFile:
             if addr is None:
                 m = re.search(r"['\"]([A-Z0-9_]+)['\"]", a0) if re.search(r"(environ|getenv)", a0) else None
                 addr = ("env:" + m.group(1)) if m else ("env:" + self.env_of_var[a0] if a0 in self.env_of_var else None)
+            lead = re.match(r"\s*[rf]?['\"]([^'\"]+)['\"]\s*\+", a0)
+            if addr is None and lead and is_local(lead.group(1).split(":")[0]):
+                return              # 'localhost:' + port: a local test client
             if addr is None:
                 addr = "variable:" + a0[:40]
             host = addr if addr.startswith(("env:", "variable:")) else (addr[1:addr.index("]")] if addr.startswith("[") and "]" in addr else addr.split(":")[0])

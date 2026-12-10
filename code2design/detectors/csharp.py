@@ -668,6 +668,11 @@ def _file(idx, sf, facts, repo):
                     if not hasattr(repo, "http_bases"):
                         repo.http_bases = {bm.group(1): bm.group(2) for x in idx.files.values() if x.lang == "c_sharp"
                                            for bm in re.finditer(r"AddHttpClient<\s*(?:\w+\s*,\s*)?(\w+)\s*>\s*\([^;]{0,400}?BaseAddress\s*=\s*new\s*(?:Uri\s*)?\(\s*\"(https?://[^\"]+)\"", x.text, re.S)}
+                        # Blazor WebAssembly: BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) is the page's own origin
+                        repo.http_self = {bm.group(1) for x in idx.files.values() if x.lang == "c_sharp"
+                                          for bm in re.finditer(r"AddHttpClient<\s*(?:\w+\s*,\s*)?(\w+)\s*>\s*\([^;]{0,400}?BaseAddress\s*=\s*new\s*(?:Uri\s*)?\(\s*[\w.]*HostEnvironment\s*\.\s*BaseAddress", x.text, re.S)}
+                    if (cls or "") in repo.http_self and (cls or "") not in repo.http_bases and not re.search(r"\"https?://", l):
+                        continue             # a call to the server that served the page: same origin, not an outbound dependency
                     base = repo.http_bases.get(cls or "")
                     um = re.search(r"\"(https?://[^\"]+)\"", f'"{base}"') if base else None
                 host, scheme = host_of_url(um.group(1)) if um else (None, None)

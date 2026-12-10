@@ -171,6 +171,28 @@ def _env_for(text, var, depth=0):
     return _env_for(text, m.group(1), depth + 1) if m and m.group(1).split(".")[-1] != base else None
 
 
+def _env_through_callers(text, var):
+    """`func connect(ctx, conn, addr string) { grpc.NewClient(addr) }`: the env var behind the argument
+    its callers pass, when every caller's argument comes from the same one."""
+    if not re.match(r"^\w+$", var or ""):
+        return None
+    for m in re.finditer(r"^func\s+(?:\([^)]*\)\s*)?(\w+)\(([^)]*)\)", text, re.M):
+        names = [p.strip().split(" ")[0] for p in m.group(2).split(",")]
+        if var not in names:
+            continue
+        pos, envs = names.index(var), set()
+        for c in re.finditer(r"(?<!func )\b" + re.escape(m.group(1)) + r"\(([^()]*(?:\([^()]*\)[^()]*)*)\)", text):
+            if text[max(0, c.start() - 5):c.start()] == "func ":
+                continue
+            args = [a.strip() for a in c.group(1).split(",")]
+            if len(args) != len(names) or args == names:
+                continue
+            envs.add(_env_for(text, args[pos]))
+        if len(envs) == 1 and None not in envs:
+            return envs.pop()
+    return None
+
+
 _FUNC_HDR = re.compile(r"^func\s+(?:\(\s*(?:(\w+)\s+)?\*?(\w+)(?:\[[^\]]*\])?\s*\)\s*)?(\w+)\(([^)]*)\)\s*([^{\n]*)\{", re.M)
 
 
@@ -631,11 +653,14 @@ def _file(idx, sf, facts, repo):
         if m and not re.search(r"\bpb\.New\w+Client\(", pkg_text):
             arg = m.group(1).strip()
             host = arg.strip('"').split(":")[0] if arg.startswith('"') else None
+            sdk = None
             if host is None:
-                env = _env_for(pkg_text, arg)
+                env = _env_for(pkg_text, arg) or _env_through_callers(pkg_text, arg)
                 host = ("env:" + env) if env else "variable:" + arg[:30]
-            if not is_local(host):
-                facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol="grpc", operation="grpc dial", sdk_service=None, host=host, entity_kind="system", package="grpc", insecure="insecure" in pkg_text)
+                if env and re.search(r"COLLECTOR|OTEL|OTLP", env) and "go.opentelemetry.io/otel/exporters/otlp" in pkg_text:
+                    sdk, host = "OTLP collector", None        # the connection handed to the OTLP exporter
+            if sdk or not is_local(host):
+                facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol="grpc", operation="grpc dial", sdk_service=sdk, host=host, entity_kind="system", package="grpc", insecure="insecure" in pkg_text)
         if "insecure.NewCredentials()" in l or "grpc.WithInsecure()" in l:
             facts.add("weakness", DET, _ev(sf, i), file=sf.path, weakness_kind="unencrypted_transport", name="gRPC client with insecure credentials")
         # ---- outbound HTTP

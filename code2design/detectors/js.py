@@ -815,7 +815,7 @@ def _url_text(idx, sf, node, depth=0):
     """Best static text of a URL expression: literals and constants are substituted, `process.env.X` and
     other dynamic parts are kept as `${...}`. None when the expression names nothing static (a parameter)."""
     node = _unwrap(node)
-    if node is None or depth > 5:
+    if node is None or depth > 9:
         return None
     t = node.type
 
@@ -835,6 +835,12 @@ def _url_text(idx, sf, node, depth=0):
         return out
     if t == "binary_expression" and sf.node_text(node.child_by_field_name("operator") or node).strip() == "+":
         return part(node.child_by_field_name("left")) + part(node.child_by_field_name("right"))
+    if t == "binary_expression" and sf.node_text(node.child_by_field_name("operator") or node).strip() in ("||", "??"):
+        # process.env.API_URL || 'http://localhost:8080/api': the default names the intended target
+        left, right = _url_text(idx, sf, node.child_by_field_name("left"), depth + 1), _url_text(idx, sf, node.child_by_field_name("right"), depth + 1)
+        if right is not None and host_of_url(right)[0] and (left is None or left.startswith("${")):
+            return right
+        return left if left is not None else right
     if t in ("identifier", "shorthand_property_identifier"):
         name = sf.node_text(node)
         found, v = _scope_decl(sf, name, node)
@@ -2764,6 +2770,42 @@ class _JsFile:
         return None
 
     # ------------------------------------------------------------------ outbound
+    def _url_from_callers(self, n, a0):
+        """fetch(options.url) inside `const request = (options) => ...`: the URL each caller in this file
+        passes as `request({ url: BASE + '/x' })`. Returned when every caller names the same host."""
+        sf = self.sf
+        m = re.match(r"\s*(\w+)\s*\.\s*(url|uri|href)\s*$", sf.node_text(a0))
+        if not m:
+            return None
+        fn = n.parent
+        while fn is not None and fn.type not in ("arrow_function", "function_declaration", "function_expression", "function", "method_definition"):
+            fn = fn.parent
+        if fn is None:
+            return None
+        params = fn.child_by_field_name("parameters") or fn.child_by_field_name("parameter")
+        if params is None or not re.search(r"(?<![\w.])" + re.escape(m.group(1)) + r"\b", sf.node_text(params)):
+            return None
+        nm = fn.child_by_field_name("name")
+        if nm is None and fn.parent is not None and fn.parent.type == "variable_declarator":
+            nm = fn.parent.child_by_field_name("name")
+        if nm is None:
+            return None
+        fname, urls = sf.node_text(nm), []
+        for c in walk(sf.tree.root_node):
+            if c.type != "call_expression" or sf.node_text(c.child_by_field_name("function") or c) != fname:
+                continue
+            args = c.child_by_field_name("arguments")
+            a = _unwrap(args.named_children[0]) if args is not None and args.named_children else None
+            if a is None or a.type != "object":
+                return None
+            e = _obj_entries(sf, a)
+            u = _url_text(self.idx, sf, e[m.group(2)]) if m.group(2) in e else None
+            if u is None:
+                return None
+            urls.append(u)
+        hosts = {host_of_url(u)[0] or _env_host(u) for u in urls}
+        return urls[0] if urls and len(hosts) == 1 and None not in hosts else None
+
     def _outbound(self, n, ftxt, root, members, nargs):
         sf, facts = self.sf, self.facts
         if root is None:
@@ -2776,7 +2818,12 @@ class _JsFile:
             if a0 is None:
                 return
             idx = self.idx
+            if is_fetch and re.match(r"\s*new\s+URL\([^)]*\bimport\.meta\.url\s*\)", sf.node_text(a0)):
+                return   # fetch(new URL('./font.ttf', import.meta.url)): a file bundled with the module, not a remote call
             url = _url_text(idx, sf, a0) if _unwrap(a0) is None or _unwrap(a0).type != "object" else None
+            if url is None or not (host_of_url(url)[0] or _env_host(url)):
+                via = self._url_from_callers(n, a0)
+                url = via if via is not None else url
             if url is None and _unwrap(a0) is not None and _unwrap(a0).type == "object":
                 e = _obj_entries(sf, _unwrap(a0))
                 for k in ("url", "uri", "baseURL", "hostname", "host"):

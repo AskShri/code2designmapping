@@ -803,6 +803,9 @@ def _file(idx, sf, facts, repo):
             if host is None:
                 env = re.search(r"System\.getenv\(\s*\"([A-Z0-9_]+(?:_ADDR|_HOST|_URL|_ENDPOINT|_TARGET))\"", text)
                 host = ("env:" + env.group(1)) if env else "variable:" + arg[:30]
+                # the address is a variable whose only value in this file defaults to the local machine (a test client's main)
+                if not env and re.match(r"^\w+$", arg) and re.search(r"\bString\s+" + re.escape(arg) + r"\s*=[^;]*\"(localhost|127\.0\.0\.1)\"", text):
+                    host = "localhost"
             if not is_local(host):
                 facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol="grpc", operation="grpc channel", sdk_service=None, host=host, entity_kind="system", package="grpc", insecure=".usePlaintext()" in text)
         if ".usePlaintext()" in l:
