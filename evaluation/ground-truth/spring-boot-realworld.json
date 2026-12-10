@@ -1,0 +1,383 @@
+{
+ "entry_points": [
+  "GET /articles",
+  "GET /articles/feed",
+  "POST /articles",
+  "GET /articles/:param",
+  "PUT /articles/:param",
+  "DELETE /articles/:param",
+  "POST /articles/:param/favorite",
+  "DELETE /articles/:param/favorite",
+  "GET /articles/:param/comments",
+  "POST /articles/:param/comments",
+  "DELETE /articles/:param/comments/:param",
+  "GET /profiles/:param",
+  "POST /profiles/:param/follow",
+  "DELETE /profiles/:param/follow",
+  "GET /tags",
+  "POST /users",
+  "POST /users/login",
+  "GET /user",
+  "PUT /user",
+  "POST /graphql"
+ ],
+ "infrastructure": [
+  "GET /graphiql",
+  "ANY /schema.json"
+ ],
+ "authenticated": [
+  "GET /articles/feed",
+  "POST /articles",
+  "PUT /articles/:param",
+  "DELETE /articles/:param",
+  "POST /articles/:param/favorite",
+  "DELETE /articles/:param/favorite",
+  "POST /articles/:param/comments",
+  "DELETE /articles/:param/comments/:param",
+  "POST /profiles/:param/follow",
+  "DELETE /profiles/:param/follow",
+  "GET /user",
+  "PUT /user"
+ ],
+ "stores": [
+  "sqlite:articles",
+  "sqlite:tags",
+  "sqlite:article_tags",
+  "sqlite:article_favorites",
+  "sqlite:users",
+  "sqlite:follows",
+  "sqlite:comments"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "GET /articles",
+   "sqlite:articles"
+  ],
+  [
+   "GET /articles",
+   "sqlite:tags"
+  ],
+  [
+   "GET /articles",
+   "sqlite:article_tags"
+  ],
+  [
+   "GET /articles",
+   "sqlite:article_favorites"
+  ],
+  [
+   "GET /articles",
+   "sqlite:users"
+  ],
+  [
+   "GET /articles",
+   "sqlite:follows"
+  ],
+  [
+   "GET /articles/feed",
+   "sqlite:articles"
+  ],
+  [
+   "GET /articles/feed",
+   "sqlite:tags"
+  ],
+  [
+   "GET /articles/feed",
+   "sqlite:article_tags"
+  ],
+  [
+   "GET /articles/feed",
+   "sqlite:article_favorites"
+  ],
+  [
+   "GET /articles/feed",
+   "sqlite:users"
+  ],
+  [
+   "GET /articles/feed",
+   "sqlite:follows"
+  ],
+  [
+   "POST /articles",
+   "sqlite:articles"
+  ],
+  [
+   "POST /articles",
+   "sqlite:tags"
+  ],
+  [
+   "POST /articles",
+   "sqlite:article_tags"
+  ],
+  [
+   "POST /articles",
+   "sqlite:article_favorites"
+  ],
+  [
+   "POST /articles",
+   "sqlite:users"
+  ],
+  [
+   "POST /articles",
+   "sqlite:follows"
+  ],
+  [
+   "GET /articles/:param",
+   "sqlite:articles"
+  ],
+  [
+   "GET /articles/:param",
+   "sqlite:tags"
+  ],
+  [
+   "GET /articles/:param",
+   "sqlite:article_tags"
+  ],
+  [
+   "GET /articles/:param",
+   "sqlite:article_favorites"
+  ],
+  [
+   "GET /articles/:param",
+   "sqlite:users"
+  ],
+  [
+   "GET /articles/:param",
+   "sqlite:follows"
+  ],
+  [
+   "PUT /articles/:param",
+   "sqlite:articles"
+  ],
+  [
+   "PUT /articles/:param",
+   "sqlite:tags"
+  ],
+  [
+   "PUT /articles/:param",
+   "sqlite:article_tags"
+  ],
+  [
+   "PUT /articles/:param",
+   "sqlite:article_favorites"
+  ],
+  [
+   "PUT /articles/:param",
+   "sqlite:users"
+  ],
+  [
+   "PUT /articles/:param",
+   "sqlite:follows"
+  ],
+  [
+   "DELETE /articles/:param",
+   "sqlite:articles"
+  ],
+  [
+   "DELETE /articles/:param",
+   "sqlite:tags"
+  ],
+  [
+   "DELETE /articles/:param",
+   "sqlite:article_tags"
+  ],
+  [
+   "DELETE /articles/:param",
+   "sqlite:users"
+  ],
+  [
+   "POST /articles/:param/favorite",
+   "sqlite:articles"
+  ],
+  [
+   "POST /articles/:param/favorite",
+   "sqlite:tags"
+  ],
+  [
+   "POST /articles/:param/favorite",
+   "sqlite:article_tags"
+  ],
+  [
+   "POST /articles/:param/favorite",
+   "sqlite:article_favorites"
+  ],
+  [
+   "POST /articles/:param/favorite",
+   "sqlite:users"
+  ],
+  [
+   "POST /articles/:param/favorite",
+   "sqlite:follows"
+  ],
+  [
+   "DELETE /articles/:param/favorite",
+   "sqlite:articles"
+  ],
+  [
+   "DELETE /articles/:param/favorite",
+   "sqlite:tags"
+  ],
+  [
+   "DELETE /articles/:param/favorite",
+   "sqlite:article_tags"
+  ],
+  [
+   "DELETE /articles/:param/favorite",
+   "sqlite:article_favorites"
+  ],
+  [
+   "DELETE /articles/:param/favorite",
+   "sqlite:users"
+  ],
+  [
+   "DELETE /articles/:param/favorite",
+   "sqlite:follows"
+  ],
+  [
+   "GET /articles/:param/comments",
+   "sqlite:articles"
+  ],
+  [
+   "GET /articles/:param/comments",
+   "sqlite:tags"
+  ],
+  [
+   "GET /articles/:param/comments",
+   "sqlite:article_tags"
+  ],
+  [
+   "GET /articles/:param/comments",
+   "sqlite:comments"
+  ],
+  [
+   "GET /articles/:param/comments",
+   "sqlite:users"
+  ],
+  [
+   "GET /articles/:param/comments",
+   "sqlite:follows"
+  ],
+  [
+   "POST /articles/:param/comments",
+   "sqlite:articles"
+  ],
+  [
+   "POST /articles/:param/comments",
+   "sqlite:tags"
+  ],
+  [
+   "POST /articles/:param/comments",
+   "sqlite:article_tags"
+  ],
+  [
+   "POST /articles/:param/comments",
+   "sqlite:comments"
+  ],
+  [
+   "POST /articles/:param/comments",
+   "sqlite:users"
+  ],
+  [
+   "POST /articles/:param/comments",
+   "sqlite:follows"
+  ],
+  [
+   "DELETE /articles/:param/comments/:param",
+   "sqlite:articles"
+  ],
+  [
+   "DELETE /articles/:param/comments/:param",
+   "sqlite:tags"
+  ],
+  [
+   "DELETE /articles/:param/comments/:param",
+   "sqlite:article_tags"
+  ],
+  [
+   "DELETE /articles/:param/comments/:param",
+   "sqlite:comments"
+  ],
+  [
+   "DELETE /articles/:param/comments/:param",
+   "sqlite:users"
+  ],
+  [
+   "GET /profiles/:param",
+   "sqlite:users"
+  ],
+  [
+   "GET /profiles/:param",
+   "sqlite:follows"
+  ],
+  [
+   "POST /profiles/:param/follow",
+   "sqlite:users"
+  ],
+  [
+   "POST /profiles/:param/follow",
+   "sqlite:follows"
+  ],
+  [
+   "DELETE /profiles/:param/follow",
+   "sqlite:users"
+  ],
+  [
+   "DELETE /profiles/:param/follow",
+   "sqlite:follows"
+  ],
+  [
+   "GET /tags",
+   "sqlite:tags"
+  ],
+  [
+   "GET /tags",
+   "sqlite:users"
+  ],
+  [
+   "POST /users",
+   "sqlite:users"
+  ],
+  [
+   "POST /users/login",
+   "sqlite:users"
+  ],
+  [
+   "GET /user",
+   "sqlite:users"
+  ],
+  [
+   "PUT /user",
+   "sqlite:users"
+  ],
+  [
+   "POST /graphql",
+   "sqlite:articles"
+  ],
+  [
+   "POST /graphql",
+   "sqlite:tags"
+  ],
+  [
+   "POST /graphql",
+   "sqlite:article_tags"
+  ],
+  [
+   "POST /graphql",
+   "sqlite:article_favorites"
+  ],
+  [
+   "POST /graphql",
+   "sqlite:users"
+  ],
+  [
+   "POST /graphql",
+   "sqlite:follows"
+  ],
+  [
+   "POST /graphql",
+   "sqlite:comments"
+  ]
+ ],
+ "notes": "Independently verified against source; no changes. Routes: class+method mappings in src/main/java/io/spring/api/*.java (ArticleApi.java:28/35/44/65, ArticleFavoriteApi.java:22/29/39, ArticlesApi.java:22/28/40/48, CommentsApi.java:33/40/53/67, CurrentUserApi.java:24/31/40, ProfileApi.java:22/28/37/51, TagsApi.java:12/17, UsersApi.java:39/47); no context-path in application.properties. Auth: WebSecurityConfig.java:48-62 (OPTIONS, /graphiql, /graphql permitAll; GET /articles/feed authenticated; POST /users,/users/login permitAll; GET /articles/**,/profiles/**,/tags permitAll; anyRequest authenticated -> 401 via HttpStatusEntryPoint at :43). POST /graphql not counted: filter chain permits it, mutations reject anonymous only via GraphQL error (SecurityUtil). /graphql is served by DGS DgsRestController (graphql-dgs-spring-boot-starter 4.9.21, build.gradle:39); kept as POST (the controller requires a request body), though in DGS 4.x the mapping may not restrict method. /graphiql and /schema.json are DGS defaults (docs tooling) -> infrastructure. Stores: sqlite from application.properties spring.datasource.url=jdbc:sqlite:dev.db; table names from resources/mapper/*.xml and db/migration/V1__create_tables.sql. users edge on every route from JwtTokenFilter.java:33 userRepository.findById (UserMapper.xml findById). ArticleMapper.xml selectArticle joins articles/article_tags/tags (used by articleRepository.findBySlug in PUT/DELETE article, favorite, comments routes). ArticleReadService.xml joins users and article_favorites; ArticleQueryService.fillExtraInfo reads article_favorites and follows. DuplicatedArticleValidator (NewArticleParam.java:18) calls articleQueryService.findBySlug. CommentReadService.xml joins comments+users; CommentQueryService reads follows. DELETE article (ArticleApi.java:65-79) and DELETE comment (CommentsApi.java:67-85) never call query services, AuthorizationService is pure -> no favorites/follows edges. No outbound HTTP clients (grep for RestTemplate/WebClient/URL found none); image.default is only a stored string; JWT is local (DefaultJwtService)."
+}

@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "code2design",
+          "version": "0.12.0",
+          "semanticVersion": "0.12.0",
+          "informationUri": "https://github.com/AskShri/code2designmapping",
+          "rules": [
+            {
+              "id": "c2d/plaintext_credentials",
+              "name": "PlaintextCredentials",
+              "shortDescription": {
+                "text": "Hard-coded or committed credentials"
+              },
+              "fullDescription": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it."
+              },
+              "help": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\nRemediation: Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\nCWE-798: https://cwe.mitre.org/data/definitions/798.html",
+                "markdown": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\n**Remediation.** Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\n[CWE-798](https://cwe.mitre.org/data/definitions/798.html)"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-798",
+                  "external/cwe/cwe-798",
+                  "STRIDE:SIE"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "798",
+                    "index": 0,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            }
+          ],
+          "supportedTaxonomies": [
+            {
+              "name": "CWE",
+              "index": 0
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "SRCROOT": {
+          "description": {
+            "text": "Root of the repository checkout"
+          }
+        }
+      },
+      "taxonomies": [
+        {
+          "name": "CWE",
+          "organization": "MITRE",
+          "informationUri": "https://cwe.mitre.org/",
+          "shortDescription": {
+            "text": "Common Weakness Enumeration"
+          },
+          "taxa": [
+            {
+              "id": "798",
+              "name": "Hard-coded or committed credentials",
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html"
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "POSTGRES_PASSWORD committed in .env (CWE-798). Applies to: fastapi-full-stack."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".env",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 17,
+                  "endLine": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "901e1c28a8994fe8:1",
+            "c2dWeaknessId/v1": "wk:3bqz5b654s"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:x2wt4ta5i7"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SECRET_KEY committed in .env (CWE-798). Applies to: fastapi-full-stack."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".env",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 6,
+                  "endLine": 6
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "60190faad9fbf76d:1",
+            "c2dWeaknessId/v1": "wk:l7khc4cbyw"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:x2wt4ta5i7"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "hard-coded token_type (CWE-798). Applies to: backend."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "backend/app/models.py",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 116,
+                  "endLine": 116
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "99f5cee7b769967c:1",
+            "c2dWeaknessId/v1": "wk:vorlzimtdt"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:mkjr3pfrsr"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "FIRST_SUPERUSER_PASSWORD committed in .env (CWE-798). Applies to: fastapi-full-stack."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".env",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 8,
+                  "endLine": 8
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7a3438d9538dcd8c:1",
+            "c2dWeaknessId/v1": "wk:w3hgrwjhhp"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:x2wt4ta5i7"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        }
+      ],
+      "versionControlProvenance": [
+        {
+          "repositoryUri": "https://github.com/fastapi/full-stack-fastapi-template",
+          "revisionId": "a79cf1cd4c4b3884b24a9361844726736ae423fb",
+          "mappedTo": {
+            "uriBaseId": "SRCROOT"
+          }
+        }
+      ]
+    }
+  ]
+}

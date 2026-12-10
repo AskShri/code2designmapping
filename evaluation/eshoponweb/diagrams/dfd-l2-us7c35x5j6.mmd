@@ -1,0 +1,81 @@
+%% L2 - eshoppublicapi
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_wewlnfj6py["container: eshoppublicapi"]
+    proc_2lm4kw52yw(["GET /api/catalog-items handler"])
+    proc_5csirimgwx(["DeleteCatalogItemEndpoint"])
+    proc_6wlrfquxyp(["DELETE /api/catalog-items/{catalogItemId} handler"])
+    proc_bafk6wxyra(["GET /api/catalog-brands handler"])
+    proc_c3mdangvjb(["UpdateCatalogItemEndpoint"])
+    proc_c5u2lto5z4(["CatalogBrandListEndpoint"])
+    proc_e7tjrs7i3l(["POST /api/authenticate handler"])
+    proc_eplq2vns3b(["CatalogItemGetByIdEndpoint"])
+    proc_koiw7fy4wu(["GET /api/catalog-items/{catalogItemId} handler"])
+    proc_lzxyptjyqk(["CreateCatalogItemEndpoint"])
+    proc_nd6gvcajml(["GET /api/catalog-types handler"])
+    proc_pwvfyyhmrd(["CatalogItemListPagedEndpoint"])
+    proc_qmuqw7cboc(["PUT /api/catalog-items handler"])
+    proc_xtgx2v7274(["POST /api/catalog-items handler"])
+    proc_z3zfkfhxp6(["CatalogTypeListEndpoint"])
+  end
+  subgraph bnd_rfirrtwvda["repository: eshoponweb"]
+    proc_5323mf7rkn(["Infrastructure (+4)"])
+  end
+  subgraph bnd_agjyyz7jmo["container: sqlserver"]
+    store_dxgim6ne35[("SQL Server: AspNetUserRoles")]
+    store_fwdgr4gezx[("SQL Server: CatalogType")]
+    store_ghai53qfrs[("SQL Server: CatalogItem")]
+    store_hbntbeoonr[("SQL Server: AspNetUsers")]
+    store_rhgf2fevly[("SQL Server: AspNetUserClaims")]
+    store_rm6p7yzy43[("SQL Server: AspNetRoleClaims")]
+    store_s7pw5swiz2[("SQL Server: CatalogBrand")]
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  store_summary[("other data stores (+2)")]
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_2lm4kw52yw
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_6wlrfquxyp
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_bafk6wxyra
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_e7tjrs7i3l
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_koiw7fy4wu
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_nd6gvcajml
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_qmuqw7cboc
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_xtgx2v7274
+  proc_2lm4kw52yw -->|"call"| proc_pwvfyyhmrd
+  proc_5csirimgwx -->|"⟨TLS? auth:?⟩ sql: SQL Server: CatalogItem record (financial)"| store_ghai53qfrs
+  proc_6wlrfquxyp -->|"call"| proc_5csirimgwx
+  proc_bafk6wxyra -->|"call"| proc_c5u2lto5z4
+  proc_c3mdangvjb -->|"⟨TLS? auth:?⟩ sql: SQL Server: CatalogItem record (financial)"| store_ghai53qfrs
+  proc_e7tjrs7i3l -->|"call"| proc_5323mf7rkn
+  proc_e7tjrs7i3l -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| store_hbntbeoonr
+  proc_koiw7fy4wu -->|"call"| proc_eplq2vns3b
+  proc_lzxyptjyqk -->|"⟨TLS? auth:?⟩ sql: SQL Server: CatalogItem record (financial)"| store_ghai53qfrs
+  proc_nd6gvcajml -->|"call"| proc_z3zfkfhxp6
+  proc_qmuqw7cboc -->|"call"| proc_c3mdangvjb
+  proc_xtgx2v7274 -->|"call"| proc_lzxyptjyqk
+  store_dxgim6ne35 -->|"⟨TLS? auth:?⟩ sql"| proc_e7tjrs7i3l
+  store_fwdgr4gezx -->|"⟨TLS? auth:?⟩ sql"| proc_z3zfkfhxp6
+  store_ghai53qfrs -->|"⟨TLS? auth:?⟩ sql: SQL Server: CatalogItem record (financial)"| proc_5csirimgwx
+  store_ghai53qfrs -->|"⟨TLS? auth:?⟩ sql: SQL Server: CatalogItem record (financial)"| proc_c3mdangvjb
+  store_ghai53qfrs -->|"⟨TLS? auth:?⟩ sql: SQL Server: CatalogItem record (financial)"| proc_eplq2vns3b
+  store_ghai53qfrs -->|"⟨TLS? auth:?⟩ sql: SQL Server: CatalogItem record (financial)"| proc_lzxyptjyqk
+  store_ghai53qfrs -->|"⟨TLS? auth:?⟩ sql: SQL Server: CatalogItem record (financial)"| proc_pwvfyyhmrd
+  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_e7tjrs7i3l
+  store_rhgf2fevly -->|"⟨TLS? auth:?⟩ sql"| proc_e7tjrs7i3l
+  store_rm6p7yzy43 -->|"⟨TLS? auth:?⟩ sql"| proc_e7tjrs7i3l
+  store_s7pw5swiz2 -->|"⟨TLS? auth:?⟩ sql"| proc_c5u2lto5z4
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_e7tjrs7i3l
+  style bnd_wewlnfj6py stroke-dasharray: 8 4,fill:none
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  style bnd_agjyyz7jmo stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,12 @@
+%% Control flow: GET /
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_twu6bjniwq as morgan
+  participant proc_n76uwene7g as GET / handler
+  participant store_hxhbxcitka as MySQL
+  ext_sga4qktkap->>ctl_twu6bjniwq: GET / (audit_log)
+  ctl_twu6bjniwq->>proc_n76uwene7g: dispatch
+  proc_n76uwene7g->>store_hxhbxcitka: read
+  store_hxhbxcitka-->>proc_n76uwene7g: sql
+  proc_n76uwene7g-->>ext_sga4qktkap: response

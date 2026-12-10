@@ -1,0 +1,509 @@
+{
+ "holdout-fastapi-realworld": {
+  "entry_points": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 19,
+   "truth": 19,
+   "missed": [
+    "DELETE /api/articles/:param",
+    "DELETE /api/articles/:param/comments/:param",
+    "DELETE /api/articles/:param/favorite",
+    "DELETE /api/profiles/:param/follow",
+    "GET /api/articles",
+    "GET /api/articles/:param",
+    "GET /api/articles/:param/comments",
+    "GET /api/articles/feed",
+    "GET /api/profiles/:param",
+    "GET /api/tags",
+    "GET /api/user",
+    "POST /api/articles",
+    "POST /api/articles/:param/comments",
+    "POST /api/articles/:param/favorite",
+    "POST /api/profiles/:param/follow"
+   ],
+   "spurious": [
+    "DELETE /articles/:param",
+    "DELETE /articles/:param/comments/:param",
+    "DELETE /articles/:param/favorite",
+    "DELETE /profiles/:param/follow",
+    "GET /articles",
+    "GET /articles/:param",
+    "GET /articles/:param/comments",
+    "GET /articles/feed",
+    "GET /profiles/:param",
+    "GET /tags",
+    "GET /user",
+    "POST /articles",
+    "POST /articles/:param/comments",
+    "POST /articles/:param/favorite",
+    "POST /profiles/:param/follow"
+   ]
+  },
+  "infrastructure": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 4,
+   "missed": [
+    "GET /docs",
+    "GET /docs/oauth2-redirect",
+    "GET /openapi.json",
+    "GET /redoc"
+   ],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 16,
+   "truth": 12,
+   "missed": [
+    "DELETE /api/articles/:param",
+    "DELETE /api/articles/:param/comments/:param",
+    "DELETE /api/articles/:param/favorite",
+    "DELETE /api/profiles/:param/follow",
+    "GET /api/articles/feed",
+    "GET /api/user",
+    "POST /api/articles",
+    "POST /api/articles/:param/comments",
+    "POST /api/articles/:param/favorite",
+    "POST /api/profiles/:param/follow",
+    "PUT /api/articles/:param",
+    "PUT /api/user"
+   ],
+   "spurious": [
+    "DELETE /articles/:param",
+    "DELETE /articles/:param/comments/:param",
+    "DELETE /articles/:param/favorite",
+    "DELETE /profiles/:param/follow",
+    "GET /articles",
+    "GET /articles/:param",
+    "GET /articles/:param/comments",
+    "GET /articles/feed",
+    "GET /profiles/:param",
+    "GET /user",
+    "POST /articles",
+    "POST /articles/:param/comments",
+    "POST /articles/:param/favorite",
+    "POST /profiles/:param/follow",
+    "PUT /articles/:param"
+   ]
+  },
+  "stores": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 1,
+   "truth": 7,
+   "missed": [
+    "postgres:articles",
+    "postgres:articles_to_tags",
+    "postgres:commentaries",
+    "postgres:favorites",
+    "postgres:followers_to_followings",
+    "postgres:tags",
+    "postgres:users"
+   ],
+   "spurious": [
+    "postgres:*"
+   ]
+  },
+  "entities": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 80,
+   "missed": [
+    "('DELETE /api/articles/:param', 'postgres:articles')",
+    "('DELETE /api/articles/:param', 'postgres:articles_to_tags')",
+    "('DELETE /api/articles/:param', 'postgres:favorites')",
+    "('DELETE /api/articles/:param', 'postgres:followers_to_followings')",
+    "('DELETE /api/articles/:param', 'postgres:tags')",
+    "('DELETE /api/articles/:param', 'postgres:users')",
+    "('DELETE /api/articles/:param/comments/:param', 'postgres:articles')",
+    "('DELETE /api/articles/:param/comments/:param', 'postgres:articles_to_tags')",
+    "('DELETE /api/articles/:param/comments/:param', 'postgres:commentaries')",
+    "('DELETE /api/articles/:param/comments/:param', 'postgres:favorites')",
+    "('DELETE /api/articles/:param/comments/:param', 'postgres:followers_to_followings')",
+    "('DELETE /api/articles/:param/comments/:param', 'postgres:tags')",
+    "('DELETE /api/articles/:param/comments/:param', 'postgres:users')",
+    "('DELETE /api/articles/:param/favorite', 'postgres:articles')",
+    "('DELETE /api/articles/:param/favorite', 'postgres:articles_to_tags')"
+   ],
+   "spurious": []
+  }
+ },
+ "holdout-bulletproof-nodejs": {
+  "entry_points": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 4,
+   "truth": 9,
+   "missed": [
+    "GET /api/dash/*",
+    "GET /api/dash/api",
+    "GET /api/users/me",
+    "POST /api/auth/logout",
+    "POST /api/auth/signin",
+    "POST /api/auth/signup",
+    "POST /api/dash/api/jobs/create",
+    "POST /api/dash/api/jobs/delete",
+    "POST /api/dash/api/jobs/requeue"
+   ],
+   "spurious": [
+    "GET /users/me",
+    "POST /auth/logout",
+    "POST /auth/signin",
+    "POST /auth/signup"
+   ]
+  },
+  "infrastructure": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 2,
+   "truth": 2,
+   "missed": [],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 2,
+   "truth": 7,
+   "missed": [
+    "GET /api/dash/*",
+    "GET /api/dash/api",
+    "GET /api/users/me",
+    "POST /api/auth/logout",
+    "POST /api/dash/api/jobs/create",
+    "POST /api/dash/api/jobs/delete",
+    "POST /api/dash/api/jobs/requeue"
+   ],
+   "spurious": [
+    "GET /users/me",
+    "POST /auth/logout"
+   ]
+  },
+  "stores": {
+   "precision": 1.0,
+   "recall": 0.5,
+   "predicted": 1,
+   "truth": 2,
+   "missed": [
+    "mongodb:agendajobs"
+   ],
+   "spurious": []
+  },
+  "entities": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 1,
+   "truth": 1,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 8,
+   "missed": [
+    "('GET /api/dash/api', 'mongodb:agendajobs')",
+    "('GET /api/users/me', 'mongodb:users')",
+    "('POST /api/auth/signin', 'mongodb:users')",
+    "('POST /api/auth/signup', 'Mailgun')",
+    "('POST /api/auth/signup', 'mongodb:users')",
+    "('POST /api/dash/api/jobs/create', 'mongodb:agendajobs')",
+    "('POST /api/dash/api/jobs/delete', 'mongodb:agendajobs')",
+    "('POST /api/dash/api/jobs/requeue', 'mongodb:agendajobs')"
+   ],
+   "spurious": []
+  }
+ },
+ "holdout-go-clean-arch": {
+  "entry_points": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 4,
+   "truth": 4,
+   "missed": [],
+   "spurious": []
+  },
+  "infrastructure": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "stores": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 1,
+   "truth": 2,
+   "missed": [
+    "mysql:article",
+    "mysql:author"
+   ],
+   "spurious": [
+    "mysql:*"
+   ]
+  },
+  "entities": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 7,
+   "missed": [
+    "('DELETE /articles/:param', 'mysql:article')",
+    "('GET /articles', 'mysql:article')",
+    "('GET /articles', 'mysql:author')",
+    "('GET /articles/:param', 'mysql:article')",
+    "('GET /articles/:param', 'mysql:author')",
+    "('POST /articles', 'mysql:article')",
+    "('POST /articles', 'mysql:author')"
+   ],
+   "spurious": []
+  }
+ },
+ "holdout-spring-polls": {
+  "entry_points": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 12,
+   "truth": 12,
+   "missed": [],
+   "spurious": []
+  },
+  "infrastructure": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 3,
+   "truth": 3,
+   "missed": [],
+   "spurious": []
+  },
+  "stores": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 6,
+   "truth": 6,
+   "missed": [],
+   "spurious": []
+  },
+  "entities": {
+   "precision": 0.0,
+   "recall": null,
+   "predicted": 1,
+   "truth": 0,
+   "missed": [],
+   "spurious": [
+    "Unresolved HTTP target"
+   ]
+  },
+  "edges": {
+   "precision": 0.97,
+   "recall": 0.6,
+   "predicted": 34,
+   "truth": 55,
+   "missed": [
+    "('GET /api/polls', 'mysql:roles')",
+    "('GET /api/polls', 'mysql:user_roles')",
+    "('GET /api/polls/:param', 'mysql:roles')",
+    "('GET /api/polls/:param', 'mysql:user_roles')",
+    "('GET /api/user/checkEmailAvailability', 'mysql:roles')",
+    "('GET /api/user/checkEmailAvailability', 'mysql:user_roles')",
+    "('GET /api/user/checkUsernameAvailability', 'mysql:roles')",
+    "('GET /api/user/checkUsernameAvailability', 'mysql:user_roles')",
+    "('GET /api/user/me', 'mysql:roles')",
+    "('GET /api/user/me', 'mysql:user_roles')",
+    "('GET /api/users/:param', 'mysql:roles')",
+    "('GET /api/users/:param', 'mysql:user_roles')",
+    "('GET /api/users/:param/polls', 'mysql:roles')",
+    "('GET /api/users/:param/polls', 'mysql:user_roles')",
+    "('GET /api/users/:param/votes', 'mysql:roles')"
+   ],
+   "spurious": [
+    "('GET /api/users/:param', 'mysql:choices')"
+   ]
+  }
+ },
+ "holdout-aspnetcore-realworld": {
+  "entry_points": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 19,
+   "truth": 19,
+   "missed": [
+    "DELETE /api/articles/:param",
+    "DELETE /api/articles/:param/comments/:param",
+    "DELETE /api/articles/:param/favorite",
+    "DELETE /api/profiles/:param/follow",
+    "GET /api/articles",
+    "GET /api/articles/:param",
+    "GET /api/articles/:param/comments",
+    "GET /api/articles/feed",
+    "GET /api/profiles/:param",
+    "GET /api/tags",
+    "GET /api/user",
+    "POST /api/articles",
+    "POST /api/articles/:param/comments",
+    "POST /api/articles/:param/favorite",
+    "POST /api/profiles/:param/follow"
+   ],
+   "spurious": [
+    "DELETE /articles/:param",
+    "DELETE /articles/:param/comments/:param",
+    "DELETE /articles/:param/favorite",
+    "DELETE /profiles/:param/follow",
+    "GET /articles",
+    "GET /articles/:param",
+    "GET /articles/:param/comments",
+    "GET /articles/feed",
+    "GET /profiles/:param",
+    "GET /tags",
+    "GET /user",
+    "POST /articles",
+    "POST /articles/:param/comments",
+    "POST /articles/:param/favorite",
+    "POST /profiles/:param/follow"
+   ]
+  },
+  "infrastructure": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 4,
+   "missed": [
+    "GET /swagger",
+    "GET /swagger/*",
+    "GET /swagger/:param/swagger.json",
+    "GET /swagger/index.html"
+   ],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 12,
+   "truth": 12,
+   "missed": [
+    "DELETE /api/articles/:param",
+    "DELETE /api/articles/:param/comments/:param",
+    "DELETE /api/articles/:param/favorite",
+    "DELETE /api/profiles/:param/follow",
+    "GET /api/articles/feed",
+    "GET /api/user",
+    "POST /api/articles",
+    "POST /api/articles/:param/comments",
+    "POST /api/articles/:param/favorite",
+    "POST /api/profiles/:param/follow",
+    "PUT /api/articles/:param",
+    "PUT /api/user"
+   ],
+   "spurious": [
+    "DELETE /articles/:param",
+    "DELETE /articles/:param/comments/:param",
+    "DELETE /articles/:param/favorite",
+    "DELETE /profiles/:param/follow",
+    "GET /articles/feed",
+    "GET /user",
+    "POST /articles",
+    "POST /articles/:param/comments",
+    "POST /articles/:param/favorite",
+    "POST /profiles/:param/follow",
+    "PUT /articles/:param",
+    "PUT /user"
+   ]
+  },
+  "stores": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 7,
+   "truth": 7,
+   "missed": [],
+   "spurious": []
+  },
+  "entities": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 77,
+   "truth": 53,
+   "missed": [
+    "('DELETE /api/articles/:param', '*:articles')",
+    "('DELETE /api/articles/:param', '*:persons')",
+    "('DELETE /api/articles/:param/comments/:param', '*:articles')",
+    "('DELETE /api/articles/:param/comments/:param', '*:comments')",
+    "('DELETE /api/articles/:param/comments/:param', '*:persons')",
+    "('DELETE /api/articles/:param/favorite', '*:articlefavorites')",
+    "('DELETE /api/articles/:param/favorite', '*:articles')",
+    "('DELETE /api/articles/:param/favorite', '*:articletags')",
+    "('DELETE /api/articles/:param/favorite', '*:persons')",
+    "('DELETE /api/profiles/:param/follow', '*:followedpeople')",
+    "('DELETE /api/profiles/:param/follow', '*:persons')",
+    "('GET /api/articles', '*:articlefavorites')",
+    "('GET /api/articles', '*:articles')",
+    "('GET /api/articles', '*:articletags')",
+    "('GET /api/articles', '*:followedpeople')"
+   ],
+   "spurious": [
+    "('DELETE /articles/:param', 'sql:articlefavorite')",
+    "('DELETE /articles/:param', 'sql:articletag')",
+    "('DELETE /articles/:param', 'sql:comment')",
+    "('DELETE /articles/:param', 'sql:followedpeople')",
+    "('DELETE /articles/:param', 'sql:person')",
+    "('DELETE /articles/:param', 'sql:tag')",
+    "('DELETE /articles/:param/comments/:param', 'sql:articlefavorite')",
+    "('DELETE /articles/:param/comments/:param', 'sql:articletag')",
+    "('DELETE /articles/:param/comments/:param', 'sql:comment')",
+    "('DELETE /articles/:param/comments/:param', 'sql:followedpeople')",
+    "('DELETE /articles/:param/comments/:param', 'sql:person')",
+    "('DELETE /articles/:param/comments/:param', 'sql:tag')",
+    "('DELETE /articles/:param/favorite', 'sql:articlefavorite')",
+    "('DELETE /articles/:param/favorite', 'sql:articletag')",
+    "('DELETE /articles/:param/favorite', 'sql:comment')"
+   ]
+  }
+ }
+}

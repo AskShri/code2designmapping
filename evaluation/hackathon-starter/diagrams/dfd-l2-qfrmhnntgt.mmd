@@ -1,0 +1,81 @@
+%% L2 - hackathon-starter
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: hackathon-starter"]
+    proc_53lusrg4ss(["GET /api/pubchem handler .. GET /api/tvmaze handler (+7)"])
+    proc_5yscxtypes(["GET /auth/linkedin/ca... .. GET /auth/steam/callb... (+7)"])
+    proc_7w4wjppxky(["GET /auth/tumblr handler .. GET /contact handler (+7)"])
+    proc_fwu7uh4ozj(["GET / handler .. GET /account/webauthn... (+7)"])
+    proc_g6gmtula3x(["GET /api/twilio handler .. GET /auth/facebook ha... (+7)"])
+    proc_gxfqnaj72v(["POST /ai/ai-agent/res... .. POST /api/twilio handler (+7)"])
+    proc_jkg2ya3k5r(["config (+3)"])
+    proc_johoclxlpm(["GET /api/here-maps ha... .. GET /api/paypal/succe... (+7)"])
+    proc_k7jjr4apeq(["controllers (+5)"])
+    proc_pey5ssebzc(["GET /forgot handler .. GET /logout handler (+7)"])
+    proc_s2vmjrycke(["POST /login/webauthn-... .. app (+5)"])
+    proc_tarfubap7b(["GET /reset/{token} ha... .. POST /account/delete... (+7)"])
+    proc_viehk26fsk(["GET /ai handler .. GET /api/chart handler (+7)"])
+    proc_wfmwns3mfn(["GET /api/facebook han... .. GET /api/google/sheet... (+7)"])
+    proc_zfvfwvhw6j(["GET /auth/facebook/ca... .. GET /auth/linkedin ha... (+7)"])
+    proc_zpob7cllle(["POST /api/upload handler .. POST /login/2fa/totp... (+7)"])
+    proc_zurbufnrjr(["POST /account/logout-... .. POST /ai/ai-agent/cha... (+7)"])
+  end
+  ext_l2biskukaq["SMTP mail relay"]
+  ext_sga4qktkap["HTTP client"]
+  ext_summary["other external services (+12)"]
+  ext_uuhu7borqt["api.sandbox.paypal.com"]
+  ext_vesqsavqxy["openlibrary.org"]
+  store_3ufptbo5k3[("MongoDB (collection unresolved)")]
+  store_x3kis6s6op[("MongoDB: User")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (getStripe)"| proc_53lusrg4ss
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http<br/>http: request fields"| proc_5yscxtypes
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_7w4wjppxky
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_fwu7uh4ozj
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (getWikipedia)"| proc_g6gmtula3x
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (postLLMClassifier)<br/>http: request fields (postRagAsk)<br/>..."| proc_gxfqnaj72v
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_johoclxlpm
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_pey5ssebzc
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (postLoginStart) (pii)<br/>http: request fields (postLoginVerify) (credential)<br/>http: request fields (postReset) (credential)<br/>..."| proc_s2vmjrycke
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (postTotpSetup)"| proc_tarfubap7b
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_viehk26fsk
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (getGiphy)"| proc_wfmwns3mfn
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_zfvfwvhw6j
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (postContact) (+1) (pii)<br/>http: request fields (postForgot) (pii)<br/>..."| proc_zpob7cllle
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (postAIAgentChat)<br/>http: request fields (postRegisterVerify) (credential)<br/>..."| proc_zurbufnrjr
+  proc_53lusrg4ss -->|"⟨TLS auth:?⟩ https"| ext_summary
+  proc_53lusrg4ss -->|"call"| proc_k7jjr4apeq
+  proc_fwu7uh4ozj -->|"call"| proc_jkg2ya3k5r
+  proc_g6gmtula3x -->|"call"| proc_k7jjr4apeq
+  proc_gxfqnaj72v -->|"⟨TLS auth:?⟩ https"| ext_summary
+  proc_gxfqnaj72v -->|"call"| proc_k7jjr4apeq
+  proc_johoclxlpm -->|"⟨TLS auth:?⟩ https"| ext_uuhu7borqt
+  proc_johoclxlpm -->|"⟨TLS auth:?⟩ https"| ext_vesqsavqxy
+  proc_johoclxlpm -->|"call"| proc_k7jjr4apeq
+  proc_pey5ssebzc -->|"⟨TLS? auth:?⟩ mongo"| store_x3kis6s6op
+  proc_s2vmjrycke -->|"call"| proc_jkg2ya3k5r
+  proc_s2vmjrycke -->|"call"| proc_k7jjr4apeq
+  proc_s2vmjrycke -->|"⟨TLS? auth:?⟩ mongo"| store_3ufptbo5k3
+  proc_s2vmjrycke -->|"⟨TLS? auth:?⟩ mongo: from request fields (postLoginVerify) (credent...<br/>mongo: from request fields (postReset) (credential)<br/>mongo: from request fields (postSignup) (credential,pii)"| store_x3kis6s6op
+  proc_tarfubap7b -->|"⟨TLS? auth:?⟩ mongo"| store_x3kis6s6op
+  proc_wfmwns3mfn -->|"⟨TLS auth:?⟩ https"| ext_summary
+  proc_wfmwns3mfn -->|"call"| proc_k7jjr4apeq
+  proc_zpob7cllle -->|"⟨TLS? auth:?⟩ smtp: from request fields (postForgot) (pii)<br/>smtp: from request fields (postLogin) (pii)"| ext_l2biskukaq
+  proc_zpob7cllle -->|"call"| proc_jkg2ya3k5r
+  proc_zpob7cllle -->|"call"| proc_k7jjr4apeq
+  proc_zpob7cllle -->|"⟨TLS? auth:?⟩ mongo<br/>mongo: from request fields (postForgot) (pii)<br/>mongo: from request fields (postLogin) (credential,pii)"| store_x3kis6s6op
+  store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_pey5ssebzc
+  store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_s2vmjrycke
+  store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_tarfubap7b
+  store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_zpob7cllle
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  note_omitted["10 lower-weight flows not drawn (edge budget 40); all are in model.ir.json"]
+  style note_omitted stroke-dasharray: 3 3,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

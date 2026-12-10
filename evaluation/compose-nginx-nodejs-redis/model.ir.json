@@ -1,0 +1,506 @@
+{
+  "version": "0.4",
+  "provenance": {
+    "tool_version": "0.12.0",
+    "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+    "generated_from": "compose-nginx-nodejs-redis",
+    "detectors": [
+      "config@0.5",
+      "js@0.5",
+      "synth@0.12.0"
+    ],
+    "scope": {
+      "include": [
+        "**"
+      ],
+      "exclude": [],
+      "depth": 2,
+      "out_of_scope_elements": []
+    },
+    "input_hashes": {
+      "compose.yaml": "sha256:e0c47793777d5872a0b96d4fcb2bff53f78a73e40c560665ae7f895fc5bfa0c2",
+      "nginx/Dockerfile": "sha256:6253ec7eec2b96d1e8489e2460c02b852b804b5daf541bde314f2256376841d5",
+      "web/Dockerfile": "sha256:dadaa2c099474d2947d52935d720af6d0bf6014ddc54842609d46d9e4662cb68",
+      "web/package.json": "sha256:654fb8b03a3e60ff6299becce547f0bd261454e26674f2e4be5ca5fd3735c0d7",
+      "web/server.js": "sha256:4615f3d7e22f81462e84d4e8c77f54b277b691b50cf0aef0d7e125d3522d1b03"
+    },
+    "path_prefix": "nginx-nodejs-redis/",
+    "repository_url": "https://github.com/docker/awesome-compose"
+  },
+  "processes": [
+    {
+      "id": "proc:i7xcqr2gmt",
+      "identity": [
+        "process",
+        "handler",
+        "web",
+        "inline",
+        "web/server.js",
+        "GET /"
+      ],
+      "origin": "observed",
+      "name": "GET / handler",
+      "level": 2,
+      "module": "web/server.js",
+      "evidence": [
+        {
+          "path": "web/server.js",
+          "start_line": 10,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:bd8afa4a73d631e4d2c28aff06b661bb831df0e0303e4ffa21fd9ee718af6733"
+        }
+      ],
+      "parent": "proc:lpwj6k4mjs"
+    },
+    {
+      "id": "proc:lpwj6k4mjs",
+      "identity": [
+        "process",
+        "L1",
+        "web"
+      ],
+      "origin": "observed",
+      "name": "web1",
+      "level": 1,
+      "module": "web",
+      "evidence": [
+        {
+          "path": "web/server.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:5aa319000a1c36539610e190f71b6a5a1d42bb9565301e48e271cb7cb5c312db"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "compose-nginx-nodejs-redis",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "ext:sga4qktkap",
+      "identity": [
+        "external",
+        "http-client",
+        "inbound"
+      ],
+      "origin": "observed",
+      "name": "HTTP client",
+      "kind": "system",
+      "evidence": [
+        {
+          "path": "web/server.js",
+          "start_line": 10,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:bd8afa4a73d631e4d2c28aff06b661bb831df0e0303e4ffa21fd9ee718af6733"
+        }
+      ]
+    }
+  ],
+  "stores": [
+    {
+      "id": "store:uvgsvq5qlm",
+      "identity": [
+        "store",
+        "redis",
+        ""
+      ],
+      "origin": "observed",
+      "name": "Redis",
+      "technology": "redis",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "web/server.js",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:c1121f0ed0fc5d86d801b55274db1d00a6186e05da7d51d4e175c13db3b5ccf6"
+        },
+        {
+          "path": "web/server.js",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "js@0.5",
+          "content_hash": "sha256:ce047eca2d8ad8714ac957f2ed0e6a1d94ddab2f0a252b1ea4a12e2c76719642"
+        },
+        {
+          "path": "compose.yaml",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "config@0.5",
+          "content_hash": "sha256:ba77f9b04bf764c857b79c473e63e0b6dba0e02012941a43ee3e5114f3cc99a1"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "bnd:4pueguv7xi",
+      "identity": [
+        "boundary",
+        "container",
+        "web1"
+      ],
+      "origin": "observed",
+      "name": "container: web1",
+      "kind": "container",
+      "contains": [
+        "proc:i7xcqr2gmt",
+        "proc:lpwj6k4mjs"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "config@0.5",
+          "content_hash": "sha256:ff51f5ed031c820238ea1844e8427b6ba605a333d12a7032a19479e6a7081203"
+        }
+      ]
+    },
+    {
+      "id": "bnd:62k6ejkhnu",
+      "identity": [
+        "boundary",
+        "internet",
+        "inbound"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "1 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
+      "name": "Internet",
+      "kind": "internet",
+      "contains": [
+        "ext:sga4qktkap"
+      ],
+      "evidence": [
+        {
+          "path": "web/server.js",
+          "start_line": 10,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:bd8afa4a73d631e4d2c28aff06b661bb831df0e0303e4ffa21fd9ee718af6733"
+        }
+      ]
+    },
+    {
+      "id": "bnd:raia233rwx",
+      "identity": [
+        "boundary",
+        "container",
+        "redis"
+      ],
+      "origin": "observed",
+      "name": "container: redis",
+      "kind": "container",
+      "contains": [
+        "store:uvgsvq5qlm"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "config@0.5",
+          "content_hash": "sha256:ba77f9b04bf764c857b79c473e63e0b6dba0e02012941a43ee3e5114f3cc99a1"
+        }
+      ]
+    },
+    {
+      "id": "bnd:rfirrtwvda",
+      "identity": [
+        "boundary",
+        "repository"
+      ],
+      "origin": "inferred",
+      "confidence": 0.5,
+      "rationale": "no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary",
+      "name": "repository: compose-nginx-nodejs-redis",
+      "kind": "repository",
+      "contains": [
+        "proc:x2wt4ta5i7"
+      ],
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow:3ouyczdkik",
+      "identity": [
+        "flow",
+        "proc:i7xcqr2gmt",
+        "store:uvgsvq5qlm",
+        "redis"
+      ],
+      "origin": "observed",
+      "source": "proc:i7xcqr2gmt",
+      "target": "store:uvgsvq5qlm",
+      "protocol": "redis",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "set",
+      "crosses_boundary": [
+        "bnd:4pueguv7xi",
+        "bnd:raia233rwx"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "web/server.js",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "js@0.5",
+          "content_hash": "sha256:ce047eca2d8ad8714ac957f2ed0e6a1d94ddab2f0a252b1ea4a12e2c76719642"
+        }
+      ]
+    },
+    {
+      "id": "flow:erv7rffvki",
+      "identity": [
+        "flow",
+        "store:uvgsvq5qlm",
+        "proc:i7xcqr2gmt",
+        "redis"
+      ],
+      "origin": "observed",
+      "source": "store:uvgsvq5qlm",
+      "target": "proc:i7xcqr2gmt",
+      "protocol": "redis",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "get",
+      "crosses_boundary": [
+        "bnd:4pueguv7xi",
+        "bnd:raia233rwx"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "web/server.js",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:c1121f0ed0fc5d86d801b55274db1d00a6186e05da7d51d4e175c13db3b5ccf6"
+        }
+      ]
+    },
+    {
+      "id": "flow:j4gmgvdt3q",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:i7xcqr2gmt",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:i7xcqr2gmt",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /",
+      "crosses_boundary": [
+        "bnd:4pueguv7xi",
+        "bnd:62k6ejkhnu"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "web/server.js",
+          "start_line": 10,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:bd8afa4a73d631e4d2c28aff06b661bb831df0e0303e4ffa21fd9ee718af6733"
+        }
+      ]
+    }
+  ],
+  "entry_points": [
+    {
+      "id": "ep:ihu4cujw3c",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/",
+        "web"
+      ],
+      "origin": "observed",
+      "process": "proc:i7xcqr2gmt",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/",
+      "exposure": "public",
+      "controls": [],
+      "call_chain": [
+        "proc:i7xcqr2gmt"
+      ],
+      "reaches": [
+        "store:uvgsvq5qlm"
+      ],
+      "evidence": [
+        {
+          "path": "web/server.js",
+          "start_line": 10,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:bd8afa4a73d631e4d2c28aff06b661bb831df0e0303e4ffa21fd9ee718af6733"
+        }
+      ]
+    }
+  ],
+  "controls": [],
+  "weaknesses": [
+    {
+      "id": "wk:brjex7mmr2",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:ihu4cujw3c"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:ihu4cujw3c"
+      ],
+      "evidence": [
+        {
+          "path": "web/server.js",
+          "start_line": 10,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:bd8afa4a73d631e4d2c28aff06b661bb831df0e0303e4ffa21fd9ee718af6733"
+        }
+      ]
+    }
+  ],
+  "schemas": [],
+  "assets": [],
+  "threat_agents": [
+    {
+      "id": "agent:iz42vhqvjp",
+      "identity": [
+        "agent",
+        "anonymous",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "1 entry points are reachable from outside, 1 of them without a detected authentication control",
+      "name": "Anonymous HTTP caller",
+      "access": "anonymous",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [],
+      "goals": [
+        "reach data or functions without authenticating"
+      ],
+      "evidence": [
+        {
+          "path": "web/server.js",
+          "start_line": 10,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:bd8afa4a73d631e4d2c28aff06b661bb831df0e0303e4ffa21fd9ee718af6733"
+        }
+      ],
+      "canonical_class": "unauthorized_external"
+    },
+    {
+      "id": "agent:lqafey6l6b",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:4pueguv7xi"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 0 secret(s) and processes 0 data asset(s)",
+      "name": "Insider with access to container: web1",
+      "access": "insider",
+      "location": "bnd:4pueguv7xi",
+      "entry": [
+        "proc:i7xcqr2gmt"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "read data stores directly",
+        "tamper with the workload's processing"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "config@0.5",
+          "content_hash": "sha256:ff51f5ed031c820238ea1844e8427b6ba605a333d12a7032a19479e6a7081203"
+        }
+      ],
+      "canonical_class": "authorized_internal"
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "unknown_attribute",
+      "path": "web/server.js",
+      "detail": "Question: is TLS terminated in front of the HTTP listener of web1? Inbound flows are marked encryption=unknown until answered."
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "web/server.js",
+      "line": 18,
+      "detail": "Question: what is the authentication and encryption of the link to Redis?"
+    }
+  ]
+}

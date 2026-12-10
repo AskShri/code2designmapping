@@ -1,0 +1,719 @@
+{
+  "version": "0.4",
+  "provenance": {
+    "tool_version": "0.12.0",
+    "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+    "generated_from": "compose-fastapi",
+    "detectors": [
+      "config@0.5",
+      "provided",
+      "py@0.5",
+      "synth@0.12.0"
+    ],
+    "scope": {
+      "include": [
+        "**"
+      ],
+      "exclude": [],
+      "depth": 2,
+      "out_of_scope_elements": []
+    },
+    "input_hashes": {
+      "Dockerfile": "sha256:0cfbe8f791e48002264f2f518cfdf6c1277cb0bb2cf5bea20bbc1a6c1ec64228",
+      "app/main.py": "sha256:395ddf6d587af652c461faf2b95ad9d826463d9fa6ae2a787133ef7aaf8d742d",
+      "compose.yaml": "sha256:5ae758b99292899ad396ec1f193f2da700bbd36af1b10cca8bf899b5459324c0",
+      "requirements.txt": "sha256:87478f3fc193b07a0fab5e849abc3f40e026a4d5ed45838547bce50e88896d94"
+    },
+    "path_prefix": "fastapi/",
+    "repository_url": "https://github.com/docker/awesome-compose"
+  },
+  "processes": [
+    {
+      "id": "proc:eje6brbrq6",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "app/main.py",
+        "GET /docs/oauth2-redirect"
+      ],
+      "origin": "observed",
+      "name": "GET /docs/oauth2-redirect handler",
+      "level": 2,
+      "module": "app/main.py",
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "provided",
+          "content_hash": "sha256:27cafac75b3a8ec29581d35e69cbb7e4cbc6eb8c802cc60aa67b4cb8e2abc3f0"
+        }
+      ],
+      "parent": "proc:qfrmhnntgt"
+    },
+    {
+      "id": "proc:qfrmhnntgt",
+      "identity": [
+        "process",
+        "L1",
+        "."
+      ],
+      "origin": "observed",
+      "name": "api",
+      "level": 1,
+      "module": ".",
+      "evidence": [
+        {
+          "path": "app/__init__.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:ry2yhp7pqf",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "app/main.py",
+        "hello_world"
+      ],
+      "origin": "observed",
+      "name": "GET / handler",
+      "level": 2,
+      "module": "app/main.py",
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 6,
+          "end_line": 7,
+          "detector": "py@0.5",
+          "content_hash": "sha256:1dbbc85584f54b1a0f0822fe7b1afc99fa63c6cca2b7d3ba96553f3186a6d51e"
+        }
+      ],
+      "parent": "proc:qfrmhnntgt"
+    },
+    {
+      "id": "proc:ulm4ljztbo",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "app/main.py",
+        "GET /openapi.json"
+      ],
+      "origin": "observed",
+      "name": "GET /openapi.json handler",
+      "level": 2,
+      "module": "app/main.py",
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "provided",
+          "content_hash": "sha256:27cafac75b3a8ec29581d35e69cbb7e4cbc6eb8c802cc60aa67b4cb8e2abc3f0"
+        }
+      ],
+      "parent": "proc:qfrmhnntgt"
+    },
+    {
+      "id": "proc:v4jkyzecoc",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "app/main.py",
+        "GET /redoc"
+      ],
+      "origin": "observed",
+      "name": "GET /redoc handler",
+      "level": 2,
+      "module": "app/main.py",
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "provided",
+          "content_hash": "sha256:27cafac75b3a8ec29581d35e69cbb7e4cbc6eb8c802cc60aa67b4cb8e2abc3f0"
+        }
+      ],
+      "parent": "proc:qfrmhnntgt"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "compose-fastapi",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    },
+    {
+      "id": "proc:ys77dcqj4u",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "app/main.py",
+        "GET /docs"
+      ],
+      "origin": "observed",
+      "name": "GET /docs handler",
+      "level": 2,
+      "module": "app/main.py",
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "provided",
+          "content_hash": "sha256:27cafac75b3a8ec29581d35e69cbb7e4cbc6eb8c802cc60aa67b4cb8e2abc3f0"
+        }
+      ],
+      "parent": "proc:qfrmhnntgt"
+    }
+  ],
+  "entities": [
+    {
+      "id": "ext:sga4qktkap",
+      "identity": [
+        "external",
+        "http-client",
+        "inbound"
+      ],
+      "origin": "observed",
+      "name": "HTTP client",
+      "kind": "system",
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "provided",
+          "content_hash": "sha256:27cafac75b3a8ec29581d35e69cbb7e4cbc6eb8c802cc60aa67b4cb8e2abc3f0"
+        },
+        {
+          "path": "app/main.py",
+          "start_line": 6,
+          "end_line": 7,
+          "detector": "py@0.5",
+          "content_hash": "sha256:1dbbc85584f54b1a0f0822fe7b1afc99fa63c6cca2b7d3ba96553f3186a6d51e"
+        }
+      ]
+    }
+  ],
+  "stores": [],
+  "boundaries": [
+    {
+      "id": "bnd:62k6ejkhnu",
+      "identity": [
+        "boundary",
+        "internet",
+        "inbound"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "5 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
+      "name": "Internet",
+      "kind": "internet",
+      "contains": [
+        "ext:sga4qktkap"
+      ],
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 6,
+          "end_line": 7,
+          "detector": "py@0.5",
+          "content_hash": "sha256:1dbbc85584f54b1a0f0822fe7b1afc99fa63c6cca2b7d3ba96553f3186a6d51e"
+        }
+      ]
+    },
+    {
+      "id": "bnd:uvq3irjstn",
+      "identity": [
+        "boundary",
+        "container",
+        "api"
+      ],
+      "origin": "observed",
+      "name": "container: api",
+      "kind": "container",
+      "contains": [
+        "proc:eje6brbrq6",
+        "proc:qfrmhnntgt",
+        "proc:ry2yhp7pqf",
+        "proc:ulm4ljztbo",
+        "proc:v4jkyzecoc",
+        "proc:x2wt4ta5i7",
+        "proc:ys77dcqj4u"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 2,
+          "end_line": 2,
+          "detector": "config@0.5",
+          "content_hash": "sha256:d212c3feb6897bfce4c7b5654f64124e9d1f1e6bb14127122bbe0e578f0a2c6e"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow:dwauek2jiz",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:v4jkyzecoc",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:v4jkyzecoc",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /redoc",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:uvq3irjstn"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "provided",
+          "content_hash": "sha256:27cafac75b3a8ec29581d35e69cbb7e4cbc6eb8c802cc60aa67b4cb8e2abc3f0"
+        }
+      ]
+    },
+    {
+      "id": "flow:jtfjwg234y",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:eje6brbrq6",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:eje6brbrq6",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /docs/oauth2-redirect",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:uvq3irjstn"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "provided",
+          "content_hash": "sha256:27cafac75b3a8ec29581d35e69cbb7e4cbc6eb8c802cc60aa67b4cb8e2abc3f0"
+        }
+      ]
+    },
+    {
+      "id": "flow:sldkfrtswh",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:ys77dcqj4u",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:ys77dcqj4u",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /docs",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:uvq3irjstn"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "provided",
+          "content_hash": "sha256:27cafac75b3a8ec29581d35e69cbb7e4cbc6eb8c802cc60aa67b4cb8e2abc3f0"
+        }
+      ]
+    },
+    {
+      "id": "flow:tkyw6ch5cv",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:ulm4ljztbo",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:ulm4ljztbo",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /openapi.json",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:uvq3irjstn"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "provided",
+          "content_hash": "sha256:27cafac75b3a8ec29581d35e69cbb7e4cbc6eb8c802cc60aa67b4cb8e2abc3f0"
+        }
+      ]
+    },
+    {
+      "id": "flow:xk2vowckl4",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:ry2yhp7pqf",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:ry2yhp7pqf",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:uvq3irjstn"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 6,
+          "end_line": 7,
+          "detector": "py@0.5",
+          "content_hash": "sha256:1dbbc85584f54b1a0f0822fe7b1afc99fa63c6cca2b7d3ba96553f3186a6d51e"
+        }
+      ]
+    }
+  ],
+  "entry_points": [
+    {
+      "id": "ep:cwwdrnbakz",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/openapi.json",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:ulm4ljztbo",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/openapi.json",
+      "exposure": "public",
+      "controls": [],
+      "call_chain": [
+        "proc:ulm4ljztbo"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "provided",
+          "content_hash": "sha256:27cafac75b3a8ec29581d35e69cbb7e4cbc6eb8c802cc60aa67b4cb8e2abc3f0"
+        }
+      ],
+      "infrastructure": true,
+      "provided_by": "fastapi"
+    },
+    {
+      "id": "ep:fsnly2t3fi",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/redoc",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:v4jkyzecoc",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/redoc",
+      "exposure": "public",
+      "controls": [],
+      "call_chain": [
+        "proc:v4jkyzecoc"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "provided",
+          "content_hash": "sha256:27cafac75b3a8ec29581d35e69cbb7e4cbc6eb8c802cc60aa67b4cb8e2abc3f0"
+        }
+      ],
+      "infrastructure": true,
+      "provided_by": "fastapi"
+    },
+    {
+      "id": "ep:hbmzosj3vq",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/docs/oauth2-redirect",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:eje6brbrq6",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/docs/oauth2-redirect",
+      "exposure": "public",
+      "controls": [],
+      "call_chain": [
+        "proc:eje6brbrq6"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "provided",
+          "content_hash": "sha256:27cafac75b3a8ec29581d35e69cbb7e4cbc6eb8c802cc60aa67b4cb8e2abc3f0"
+        }
+      ],
+      "infrastructure": true,
+      "provided_by": "fastapi"
+    },
+    {
+      "id": "ep:jig5kz4ss7",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:ry2yhp7pqf",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/",
+      "exposure": "public",
+      "controls": [],
+      "call_chain": [
+        "proc:ry2yhp7pqf"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 6,
+          "end_line": 7,
+          "detector": "py@0.5",
+          "content_hash": "sha256:1dbbc85584f54b1a0f0822fe7b1afc99fa63c6cca2b7d3ba96553f3186a6d51e"
+        }
+      ]
+    },
+    {
+      "id": "ep:phsh52a73b",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/docs",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:ys77dcqj4u",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/docs",
+      "exposure": "public",
+      "controls": [],
+      "call_chain": [
+        "proc:ys77dcqj4u"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "provided",
+          "content_hash": "sha256:27cafac75b3a8ec29581d35e69cbb7e4cbc6eb8c802cc60aa67b4cb8e2abc3f0"
+        }
+      ],
+      "infrastructure": true,
+      "provided_by": "fastapi"
+    }
+  ],
+  "controls": [],
+  "weaknesses": [
+    {
+      "id": "wk:2wvfx7hm72",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:jig5kz4ss7"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:jig5kz4ss7"
+      ],
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 6,
+          "end_line": 7,
+          "detector": "py@0.5",
+          "content_hash": "sha256:1dbbc85584f54b1a0f0822fe7b1afc99fa63c6cca2b7d3ba96553f3186a6d51e"
+        }
+      ]
+    }
+  ],
+  "schemas": [],
+  "assets": [],
+  "threat_agents": [
+    {
+      "id": "agent:iz42vhqvjp",
+      "identity": [
+        "agent",
+        "anonymous",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "1 entry points are reachable from outside, 1 of them without a detected authentication control",
+      "name": "Anonymous HTTP caller",
+      "access": "anonymous",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [],
+      "goals": [
+        "reach data or functions without authenticating"
+      ],
+      "evidence": [
+        {
+          "path": "app/main.py",
+          "start_line": 3,
+          "end_line": 3,
+          "detector": "provided",
+          "content_hash": "sha256:27cafac75b3a8ec29581d35e69cbb7e4cbc6eb8c802cc60aa67b4cb8e2abc3f0"
+        }
+      ],
+      "canonical_class": "unauthorized_external"
+    },
+    {
+      "id": "agent:owfpatbt35",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:uvq3irjstn"
+      ],
+      "origin": "inferred",
+      "confidence": 0.5,
+      "rationale": "one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic",
+      "name": "Insider with access to container: api",
+      "access": "insider",
+      "location": "bnd:uvq3irjstn",
+      "entry": [
+        "proc:eje6brbrq6",
+        "proc:ry2yhp7pqf",
+        "proc:ulm4ljztbo",
+        "proc:v4jkyzecoc",
+        "proc:ys77dcqj4u"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "tamper with the workload's processing"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 2,
+          "end_line": 2,
+          "detector": "config@0.5",
+          "content_hash": "sha256:d212c3feb6897bfce4c7b5654f64124e9d1f1e6bb14127122bbe0e578f0a2c6e"
+        }
+      ],
+      "canonical_class": "authorized_internal"
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "unknown_attribute",
+      "path": "app/main.py",
+      "detail": "Question: is TLS terminated in front of the HTTP listener of api? Inbound flows are marked encryption=unknown until answered."
+    }
+  ]
+}

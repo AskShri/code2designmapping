@@ -1,0 +1,82 @@
+%% L2 - routes
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: koa-knex-realworld"]
+    proc_2rv6gae5vw(["DELETE /api/profiles/{username}/follow handler"])
+    proc_53w2bbdvme(["GET /api/articles/feed handler"])
+    proc_75mlolruyp(["GET /api/tags handler"])
+    proc_7xnhlbuudz(["GET /api/articles handler"])
+    proc_dzxvwh3l67(["GET /api/articles/{slug}/comments handler"])
+    proc_e6zfvaap7v(["DELETE /api/articles/{slug} handler"])
+    proc_exzhb5p7a4(["GET /api/profiles/{username} handler"])
+    proc_gpmr5ic76n(["GET /api/articles/{slug} handler"])
+    proc_htr3fjghdk(["DELETE /api/articles/{slug}/favorite handler"])
+    proc_i5mxs7wkhz(["PUT /api/user handler"])
+    proc_jbhjs7fth4(["DELETE /api/articles/{slug}/comments/{comment} handler"])
+    proc_qkpo7lkezd(["GET /api/user handler"])
+    proc_ra46w7fmvg(["POST /api/articles/{slug}/favorite handler"])
+    proc_rfxfoxkoko(["POST /api/profiles/{username}/follow handler"])
+    proc_sqvnvh5z3v(["POST /api/articles/{slug}/comments handler"])
+    proc_upanpps3by(["PUT /api/articles/{slug} handler"])
+    proc_vlr7xsf6sy(["POST /api/articles handler"])
+    proc_zefwasl2zh(["POST /api/users handler"])
+    proc_znpabykvak(["POST /api/users/login handler"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_o5rne2ddh4[("Postgres: followers")]
+  store_summary[("other data stores (+3)")]
+  store_th364fo75v[("Postgres: tags")]
+  store_tvae56uepz[("Postgres: users")]
+  store_yhtoa6pgwu[("Postgres: articles")]
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_2rv6gae5vw
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_53w2bbdvme
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_75mlolruyp
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_7xnhlbuudz
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_dzxvwh3l67
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_e6zfvaap7v
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_exzhb5p7a4
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_gpmr5ic76n
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_htr3fjghdk
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_i5mxs7wkhz
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_jbhjs7fth4
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_qkpo7lkezd
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_ra46w7fmvg
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_rfxfoxkoko
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_sqvnvh5z3v
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_upanpps3by
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_vlr7xsf6sy
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_zefwasl2zh
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_znpabykvak
+  proc_2rv6gae5vw -->|"⟨TLS? auth:?⟩ sql"| store_o5rne2ddh4
+  proc_e6zfvaap7v -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  proc_e6zfvaap7v -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
+  proc_htr3fjghdk -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  proc_htr3fjghdk -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
+  proc_i5mxs7wkhz -->|"⟨TLS? auth:?⟩ sql"| store_tvae56uepz
+  proc_jbhjs7fth4 -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  proc_ra46w7fmvg -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  proc_ra46w7fmvg -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
+  proc_rfxfoxkoko -->|"⟨TLS? auth:?⟩ sql"| store_o5rne2ddh4
+  proc_sqvnvh5z3v -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  proc_upanpps3by -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  proc_upanpps3by -->|"⟨TLS? auth:?⟩ sql"| store_th364fo75v
+  proc_upanpps3by -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
+  proc_vlr7xsf6sy -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  proc_vlr7xsf6sy -->|"⟨TLS? auth:?⟩ sql"| store_th364fo75v
+  proc_vlr7xsf6sy -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
+  proc_zefwasl2zh -->|"⟨TLS? auth:?⟩ sql"| store_tvae56uepz
+  store_o5rne2ddh4 -->|"⟨TLS? auth:?⟩ sql"| proc_53w2bbdvme
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_53w2bbdvme
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_7xnhlbuudz
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  note_omitted["14 lower-weight flows not drawn (edge budget 40); all are in model.ir.json"]
+  style note_omitted stroke-dasharray: 3 3,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

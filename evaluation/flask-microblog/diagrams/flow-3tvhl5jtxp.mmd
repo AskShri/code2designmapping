@@ -1,0 +1,9 @@
+%% Control flow: POST /auth/register
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_jvxeg2zft2 as GET/POST /auth/register handler
+  participant store_tvae56uepz as Postgres - user
+  ext_sga4qktkap->>proc_jvxeg2zft2: POST /auth/register
+  proc_jvxeg2zft2->>store_tvae56uepz: sql - from RegistrationForm (credential,pii)
+  proc_jvxeg2zft2-->>ext_sga4qktkap: response

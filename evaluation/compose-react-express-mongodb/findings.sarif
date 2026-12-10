@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "code2design",
+          "version": "0.12.0",
+          "semanticVersion": "0.12.0",
+          "informationUri": "https://github.com/AskShri/code2designmapping",
+          "rules": [
+            {
+              "id": "c2d/permissive_cors",
+              "name": "PermissiveCors",
+              "shortDescription": {
+                "text": "Permissive cross-origin policy"
+              },
+              "fullDescription": {
+                "text": "The cross-origin policy allows any origin, possibly with credentials, so any web page can call the API from a victim's browser."
+              },
+              "help": {
+                "text": "The cross-origin policy allows any origin, possibly with credentials, so any web page can call the API from a victim's browser.\n\nRemediation: Restrict allowed origins to a known list and never combine a wildcard origin with credentials.\n\nCWE-942: https://cwe.mitre.org/data/definitions/942.html",
+                "markdown": "The cross-origin policy allows any origin, possibly with credentials, so any web page can call the API from a victim's browser.\n\n**Remediation.** Restrict allowed origins to a known list and never combine a wildcard origin with credentials.\n\n[CWE-942](https://cwe.mitre.org/data/definitions/942.html)"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/942.html",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-942",
+                  "external/cwe/cwe-942",
+                  "STRIDE:I"
+                ],
+                "precision": "medium",
+                "security-severity": "5.0"
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "942",
+                    "index": 0,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            }
+          ],
+          "supportedTaxonomies": [
+            {
+              "name": "CWE",
+              "index": 0
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "SRCROOT": {
+          "description": {
+            "text": "Root of the repository checkout"
+          }
+        }
+      },
+      "taxonomies": [
+        {
+          "name": "CWE",
+          "organization": "MITRE",
+          "informationUri": "https://cwe.mitre.org/",
+          "shortDescription": {
+            "text": "Common Weakness Enumeration"
+          },
+          "taxa": [
+            {
+              "id": "942",
+              "name": "Permissive cross-origin policy",
+              "helpUri": "https://cwe.mitre.org/data/definitions/942.html"
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "c2d/permissive_cors",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "cors() with default or wildcard origin (CWE-942). Applies to: backend."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "react-express-mongodb/backend/server.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 18,
+                  "endLine": 18
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "dd3f1bf754452453:1",
+            "c2dWeaknessId/v1": "wk:pn4remmnjh"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:mkjr3pfrsr"
+            ],
+            "stride": [
+              "I"
+            ]
+          }
+        }
+      ],
+      "versionControlProvenance": [
+        {
+          "repositoryUri": "https://github.com/docker/awesome-compose",
+          "revisionId": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+          "mappedTo": {
+            "uriBaseId": "SRCROOT"
+          }
+        }
+      ]
+    }
+  ]
+}

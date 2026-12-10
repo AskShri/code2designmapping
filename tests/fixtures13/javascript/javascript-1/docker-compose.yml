@@ -1,0 +1,10 @@
+services:
+  orders:
+    build: ./orders
+    ports: ["3000:3000"]
+    environment:
+      - PAYMENTS_URL=http://payments:4001
+      - INVENTORY_URL=http://inventory.internal.example.com
+  payments:
+    build: ./payments
+    ports: ["4001:4001"]

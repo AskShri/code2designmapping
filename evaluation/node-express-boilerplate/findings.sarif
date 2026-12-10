@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "code2design",
+          "version": "0.12.0",
+          "semanticVersion": "0.12.0",
+          "informationUri": "https://github.com/AskShri/code2designmapping",
+          "rules": [
+            {
+              "id": "c2d/permissive_cors",
+              "name": "PermissiveCors",
+              "shortDescription": {
+                "text": "Permissive cross-origin policy"
+              },
+              "fullDescription": {
+                "text": "The cross-origin policy allows any origin, possibly with credentials, so any web page can call the API from a victim's browser."
+              },
+              "help": {
+                "text": "The cross-origin policy allows any origin, possibly with credentials, so any web page can call the API from a victim's browser.\n\nRemediation: Restrict allowed origins to a known list and never combine a wildcard origin with credentials.\n\nCWE-942: https://cwe.mitre.org/data/definitions/942.html",
+                "markdown": "The cross-origin policy allows any origin, possibly with credentials, so any web page can call the API from a victim's browser.\n\n**Remediation.** Restrict allowed origins to a known list and never combine a wildcard origin with credentials.\n\n[CWE-942](https://cwe.mitre.org/data/definitions/942.html)"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/942.html",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-942",
+                  "external/cwe/cwe-942",
+                  "STRIDE:I"
+                ],
+                "precision": "medium",
+                "security-severity": "5.0"
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "942",
+                    "index": 1,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "c2d/plaintext_credentials",
+              "name": "PlaintextCredentials",
+              "shortDescription": {
+                "text": "Hard-coded or committed credentials"
+              },
+              "fullDescription": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it."
+              },
+              "help": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\nRemediation: Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\nCWE-798: https://cwe.mitre.org/data/definitions/798.html",
+                "markdown": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\n**Remediation.** Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\n[CWE-798](https://cwe.mitre.org/data/definitions/798.html)"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-798",
+                  "external/cwe/cwe-798",
+                  "STRIDE:SIE"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "798",
+                    "index": 0,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            }
+          ],
+          "supportedTaxonomies": [
+            {
+              "name": "CWE",
+              "index": 0
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "SRCROOT": {
+          "description": {
+            "text": "Root of the repository checkout"
+          }
+        }
+      },
+      "taxonomies": [
+        {
+          "name": "CWE",
+          "organization": "MITRE",
+          "informationUri": "https://cwe.mitre.org/",
+          "shortDescription": {
+            "text": "Common Weakness Enumeration"
+          },
+          "taxa": [
+            {
+              "id": "798",
+              "name": "Hard-coded or committed credentials",
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html"
+            },
+            {
+              "id": "942",
+              "name": "Permissive cross-origin policy",
+              "helpUri": "https://cwe.mitre.org/data/definitions/942.html"
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "c2d/permissive_cors",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "cors() with default or wildcard origin (CWE-942). Applies to: node-app."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/app.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 41,
+                  "endLine": 41
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1804f7a08aa967dc:1",
+            "c2dWeaknessId/v1": "wk:c3upixif7u"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:qfrmhnntgt"
+            ],
+            "stride": [
+              "I"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "hard-coded RESET_PASSWORD literal (CWE-798). Applies to: config."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/config/tokens.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 4,
+                  "endLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "5401376dc3e23e48:1",
+            "c2dWeaknessId/v1": "wk:njbaap3rlq"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:u6cwarejdb"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        }
+      ],
+      "versionControlProvenance": [
+        {
+          "repositoryUri": "https://github.com/hagopj13/node-express-boilerplate",
+          "revisionId": "179ae84efec61b14206d0305d941daed6c6d07f9",
+          "mappedTo": {
+            "uriBaseId": "SRCROOT"
+          }
+        }
+      ]
+    }
+  ]
+}

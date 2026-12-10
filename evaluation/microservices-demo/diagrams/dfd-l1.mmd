@@ -1,0 +1,115 @@
+%% L1 component view - microservices-demo
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_yy7r6ylpud["container: frontend"]
+    proc_itmllrnkl4(["frontend (+14)"])
+  end
+  subgraph bnd_frkw6dgzr7["container: cartservice"]
+    proc_6szydlmwb4(["cartservice (+5)"])
+  end
+  subgraph bnd_3nvgex5y4a["container: productcatalogservice"]
+    proc_o3iuqswuye(["productcatalogservice (+3)"])
+  end
+  subgraph bnd_fpjzao3hbx["container: shippingservice"]
+    proc_oncwdvr7g3(["shippingservice (+2)"])
+  end
+  subgraph bnd_c76yxdhq2j["container: recommendationservice"]
+    proc_jtr2sudiig(["recommendationservice (+2)"])
+  end
+  subgraph bnd_njyecf7fkf["container: checkoutservice"]
+    proc_bnbkbzdihu(["checkoutservice (+2)"])
+  end
+  subgraph bnd_owyzrxhpvm["container: emailservice"]
+    proc_rglwblfhhl(["emailservice (+2)"])
+  end
+  subgraph bnd_7n55q7x47r["container: shoppingassistantservice"]
+    proc_akjpgqrrcj(["shoppingassistantservice (+2)"])
+  end
+  subgraph bnd_blo2xu3bom["container: paymentservice"]
+    proc_t4o55ayhsh(["paymentservice (+1)"])
+  end
+  subgraph bnd_fxo55nvvpf["container: adservice"]
+    proc_sgfyrl4exz(["adservice (+1)"])
+  end
+  subgraph bnd_seoeqgkskf["container: currencyservice"]
+    proc_xdhze24det(["currencyservice (+1)"])
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  subgraph bnd_csk6vn7y5l["container: redis-cart"]
+    store_uvgsvq5qlm[("Redis")]
+  end
+  subgraph bnd_k2ytjpuxdg["container: loadgenerator"]
+    proc_3l6lb7a7pw(["loadgenerator"])
+  end
+  ext_3nnzcvcul3["Internal HTTP client"]
+  ext_5glqr7zsb5["OTLP collector"]
+  ext_e2lwbbcouh["Google Gemini API"]
+  ext_nrwrq4kokz["Service at $PACKAGING_SERVICE_URL"]
+  ext_vpmyo25x2y["Google Cloud APIs"]
+  ext_wnxd2gtvsa["Google Cloud Profiler"]
+  store_ctwgzvsuvh[("Postgres")]
+  store_f3254knbfs[("SQL database: CartItems")]
+  ext_3nnzcvcul3 -->|"⟨TLS? auth:none⟩ http"| proc_6szydlmwb4
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_itmllrnkl4
+  proc_3l6lb7a7pw -.->|"⟨TLS? auth:?⟩ unknown"| proc_itmllrnkl4
+  proc_6szydlmwb4 -->|"⟨TLS? auth:?⟩ sql"| store_ctwgzvsuvh
+  proc_6szydlmwb4 -->|"⟨TLS? auth:?⟩ sql"| store_f3254knbfs
+  proc_6szydlmwb4 -->|"⟨TLS? auth:?⟩ redis"| store_uvgsvq5qlm
+  proc_akjpgqrrcj -->|"⟨TLS auth:?⟩ https"| ext_e2lwbbcouh
+  proc_akjpgqrrcj -->|"⟨TLS auth:?⟩ https"| ext_vpmyo25x2y
+  proc_bnbkbzdihu -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_bnbkbzdihu -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_6szydlmwb4
+  proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_o3iuqswuye
+  proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_oncwdvr7g3
+  proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_rglwblfhhl
+  proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_t4o55ayhsh
+  proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_xdhze24det
+  proc_itmllrnkl4 -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_itmllrnkl4 -->|"⟨TLS? auth:?⟩ unknown"| ext_nrwrq4kokz
+  proc_itmllrnkl4 -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_6szydlmwb4
+  proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ http"| proc_akjpgqrrcj
+  proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_bnbkbzdihu
+  proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_jtr2sudiig
+  proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_o3iuqswuye
+  proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_oncwdvr7g3
+  proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_sgfyrl4exz
+  proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_xdhze24det
+  proc_jtr2sudiig -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_jtr2sudiig -->|"⟨plaintext auth:?⟩ grpc"| proc_o3iuqswuye
+  proc_o3iuqswuye -->|"⟨plaintext auth:?⟩ grpc"| ext_5glqr7zsb5
+  proc_o3iuqswuye -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_oncwdvr7g3 -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_rglwblfhhl -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  store_ctwgzvsuvh -->|"⟨TLS? auth:?⟩ sql"| proc_6szydlmwb4
+  store_ctwgzvsuvh -->|"⟨TLS? auth:?⟩ sql"| proc_akjpgqrrcj
+  store_ctwgzvsuvh -->|"⟨TLS? auth:?⟩ sql"| proc_o3iuqswuye
+  store_f3254knbfs -->|"⟨TLS? auth:?⟩ sql"| proc_6szydlmwb4
+  store_uvgsvq5qlm -->|"⟨TLS? auth:?⟩ redis"| proc_6szydlmwb4
+  style bnd_yy7r6ylpud stroke-dasharray: 8 4,fill:none
+  style bnd_frkw6dgzr7 stroke-dasharray: 8 4,fill:none
+  style bnd_3nvgex5y4a stroke-dasharray: 8 4,fill:none
+  style bnd_fpjzao3hbx stroke-dasharray: 8 4,fill:none
+  style bnd_c76yxdhq2j stroke-dasharray: 8 4,fill:none
+  style bnd_njyecf7fkf stroke-dasharray: 8 4,fill:none
+  style bnd_owyzrxhpvm stroke-dasharray: 8 4,fill:none
+  style bnd_7n55q7x47r stroke-dasharray: 8 4,fill:none
+  style bnd_blo2xu3bom stroke-dasharray: 8 4,fill:none
+  style bnd_fxo55nvvpf stroke-dasharray: 8 4,fill:none
+  style bnd_seoeqgkskf stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  style bnd_csk6vn7y5l stroke-dasharray: 8 4,fill:none
+  style bnd_k2ytjpuxdg stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_f["dashed arrow: inferred flow"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

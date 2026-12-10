@@ -1,0 +1,23 @@
+%% Control flow: DELETE /api/v1/items/{id}
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_wd5aciiryx as CORSMiddleware
+  participant ctl_vfl3unjyef as get_current_user
+  participant proc_6nowu3xhcz as DELETE /api/v1/items/{id} handler
+  participant proc_y2oca677vj as deps
+  participant store_qxjued45lx as Postgres - item
+  participant store_tvae56uepz as Postgres - user
+  ext_sga4qktkap->>ctl_wd5aciiryx: DELETE /api/v1/items/{id} (cors)
+  ctl_wd5aciiryx->>ctl_vfl3unjyef: DELETE /api/v1/items/{id} (authn)
+  opt authn fails
+    ctl_vfl3unjyef-->>ext_sga4qktkap: rejected
+  end
+  ctl_vfl3unjyef->>proc_6nowu3xhcz: dispatch
+  proc_6nowu3xhcz->>proc_y2oca677vj: call
+  proc_6nowu3xhcz->>store_qxjued45lx: read
+  store_qxjued45lx-->>proc_6nowu3xhcz: sql
+  proc_6nowu3xhcz->>store_qxjued45lx: sql
+  proc_y2oca677vj->>store_tvae56uepz: read
+  store_tvae56uepz-->>proc_y2oca677vj: sql - Postgres - user record (credential,pii)
+  proc_6nowu3xhcz-->>ext_sga4qktkap: response

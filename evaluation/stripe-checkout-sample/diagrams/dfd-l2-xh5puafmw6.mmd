@@ -1,0 +1,26 @@
+%% L2 - nextjs
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: stripe-checkout-sample"]
+    proc_arqpozp6hp(["POST /api/webhook handler"])
+    proc_go4xjp5gsf(["POST /api/create-checkout-session handler"])
+    proc_lgzibcnabk(["GET /api/config handler"])
+    proc_uqcs42w5zf(["GET /api/checkout-session handler"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  ext_slqdx4hifp["Stripe API"]
+  ext_sga4qktkap -->|"⟨TLS? auth:?⟩ http"| proc_arqpozp6hp
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_go4xjp5gsf
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_lgzibcnabk
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_uqcs42w5zf
+  proc_go4xjp5gsf -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
+  proc_lgzibcnabk -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
+  proc_uqcs42w5zf -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

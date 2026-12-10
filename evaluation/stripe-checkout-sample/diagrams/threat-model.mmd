@@ -1,0 +1,51 @@
+%% Threat model - stripe-checkout-sample
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: stripe-checkout-sample"]
+    proc_3yoob36mel(["python (3yoo) · A1 Secret, A2 Secret"])
+    proc_6peg6ns2yh(["go · A1 Secret, A2 Secret"])
+    proc_du3yifa2g3(["node · A1 Secret, A2 Secret"])
+    proc_klv52ksg5m(["dotnet · A1 Secret, A2 Secret"])
+    proc_xh5puafmw6(["nextjs · A1 Secret, A2 Secret"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  ext_slqdx4hifp["Stripe API"]
+  agent_T1>"T1 Compromised external service - third party dependency"]
+  style agent_T1 stroke-dasharray: 5 5
+  agent_T2>"T2 Anonymous HTTP caller - unauthorized external"]
+  style agent_T2 stroke-dasharray: 5 5
+  agent_T3>"T3 Insider with access to repository: stripe-checkout-sample - authorized internal"]
+  style agent_T3 stroke-dasharray: 5 5
+  agent_T4>"T4 Authenticated HTTP caller - authorized external"]
+  style agent_T4 stroke-dasharray: 5 5
+  controls_key["Blocking controls: C1 signature:stripe:EventUtility.ConstructEvent (authn, 1 entry points), C5 signature:stripe:webhooks.constructEvent (authn, 1 entry points), C6 signature:stripe:webhook.ConstructEvent (authn, 1 entry points), C7 signature:stripe:webhooks.constructEvent (authn, 1 entry points), C8 signature:stripe:Webhook.construct_event (authn, 1 entry points)"]
+  style controls_key fill:none,stroke-dasharray: 3 3
+  ext_sga4qktkap -->|"⟨C8 authn⟩ ⟨TLS? auth:none⟩ http<br/>http: request fields (create_checkout_session)<br/>http: request fields (get_checkout_session)"| proc_3yoob36mel
+  ext_sga4qktkap -->|"⟨C6 authn⟩ ⟨TLS? auth:none⟩ http"| proc_6peg6ns2yh
+  ext_sga4qktkap -->|"⟨C7 authn⟩ ⟨TLS? auth:none⟩ http<br/>http: request fields (GET /checkout-session)<br/>http: request fields (POST /create-checkout-session)<br/>..."| proc_du3yifa2g3
+  ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨TLS? auth:none⟩ http"| proc_klv52ksg5m
+  ext_sga4qktkap -->|"⟨C5 authn⟩ ⟨TLS? auth:none⟩ http"| proc_xh5puafmw6
+  proc_3yoob36mel -->|"⟨TLS auth:credentials⟩ https"| ext_slqdx4hifp
+  proc_du3yifa2g3 -->|"⟨TLS auth:credentials⟩ https"| ext_slqdx4hifp
+  proc_xh5puafmw6 -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
+  agent_T1 -.->|"missing control: A1,A2"| ext_slqdx4hifp
+  agent_T2 -.->|"starts here"| ext_sga4qktkap
+  agent_T3 -.->|"starts here"| proc_3yoob36mel
+  agent_T3 -.->|"starts here"| proc_6peg6ns2yh
+  agent_T3 -.->|"starts here"| proc_du3yifa2g3
+  agent_T3 -.->|"starts here"| proc_klv52ksg5m
+  agent_T3 -.->|"starts here"| proc_xh5puafmw6
+  agent_T4 -.->|"starts here"| ext_sga4qktkap
+  linkStyle 8 stroke-width:4px
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_k["thick line: see its label"]
+    lg_a>"Threat agent group (dashed: inferred)"]
+    lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]
+    lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

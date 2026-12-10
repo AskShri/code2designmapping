@@ -1,0 +1,68 @@
+%% Threat model - flask-microblog
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_ycbot7mf4h["container: app"]
+    proc_ksolnyteft(["auth (+6)"])
+    proc_qfrmhnntgt(["app (qfrm) · A1 Secret, A4 Secret"])
+  end
+  ext_77pfc4anjp["api.cognitive.microsofttranslator.com"]
+  ext_l2biskukaq["SMTP mail relay"]
+  ext_sga4qktkap["HTTP client"]
+  store_5tztetcxc7[("Postgres: task")]
+  store_ec5chz4iwz[("Postgres: post")]
+  store_fngxh5bbyu[("Redis: rq:*")]
+  store_i7jsjm575z[("Elasticsearch")]
+  store_kuwedioo2t[("Postgres: notification")]
+  store_tvae56uepz[("Postgres: user · A2 PII, A3 Credential")]
+  store_ywqpbbusfu[("Postgres: message")]
+  agent_T1>"T1 Compromised external service - third party dependency"]
+  style agent_T1 stroke-dasharray: 5 5
+  agent_T2>"T2 Anonymous HTTP caller - unauthorized external"]
+  style agent_T2 stroke-dasharray: 5 5
+  agent_T3>"T3 Authenticated HTTP caller - authorized external"]
+  style agent_T3 stroke-dasharray: 5 5
+  agent_T4>"T4 Insider with access to container: app - authorized internal"]
+  style agent_T4 stroke-dasharray: 5 5
+  controls_key["Blocking controls: C1 token_auth.login_required (authn, 5 entry points), C2 basic_auth.login_required (authn, 1 entry points), C3 login_required (authn, 18 entry points), C4 token_auth.login_required (authn, 1 entry points)"]
+  style controls_key fill:none,stroke-dasharray: 3 3
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: RegistrationForm (credential,pii)<br/>http: ResetPasswordForm (credential)<br/>..."| proc_ksolnyteft
+  ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨C2 authn⟩ ⟨C3 authn⟩ ⟨TLS? auth:none⟩ http<br/>http: EditProfileForm (pii)<br/>http: EmptyForm<br/>..."| proc_qfrmhnntgt
+  proc_ksolnyteft -->|"call"| proc_qfrmhnntgt
+  proc_ksolnyteft -->|"⟨TLS? auth:?⟩ sql: from RegistrationForm (credential,pii)"| store_tvae56uepz
+  proc_qfrmhnntgt -->|"⟨TLS auth:?⟩ https"| ext_77pfc4anjp
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ smtp<br/>smtp: from ResetPasswordRequestForm (pii)"| ext_l2biskukaq
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_5tztetcxc7
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_ec5chz4iwz
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ redis"| store_fngxh5bbyu
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ https"| store_i7jsjm575z
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_kuwedioo2t
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| store_tvae56uepz
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_ywqpbbusfu
+  store_5tztetcxc7 -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
+  store_ec5chz4iwz -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
+  store_i7jsjm575z -->|"⟨TLS? auth:?⟩ https"| proc_qfrmhnntgt
+  store_kuwedioo2t -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_ksolnyteft
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_qfrmhnntgt
+  store_ywqpbbusfu -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
+  agent_T1 -.->|"missing control: A2,A3"| ext_77pfc4anjp
+  agent_T1 -.->|"missing control: A2,A3"| ext_l2biskukaq
+  agent_T2 -.->|"missing control: A2,A3"| ext_sga4qktkap
+  agent_T3 -.->|"missing control: A2,A3"| ext_sga4qktkap
+  agent_T4 -.->|"missing control: A2,A3"| proc_ksolnyteft
+  agent_T4 -.->|"missing control: A2,A3"| proc_qfrmhnntgt
+  linkStyle 20,21,22,23,24,25 stroke-width:4px
+  style bnd_ycbot7mf4h stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_k["thick line: see its label"]
+    lg_n["(+N): N elements collapsed into this one"]
+    lg_a>"Threat agent group (dashed: inferred)"]
+    lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]
+    lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

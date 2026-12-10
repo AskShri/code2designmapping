@@ -1,0 +1,397 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "code2design",
+          "version": "0.12.0",
+          "semanticVersion": "0.12.0",
+          "informationUri": "https://github.com/AskShri/code2designmapping",
+          "rules": [
+            {
+              "id": "c2d/plaintext_credentials",
+              "name": "PlaintextCredentials",
+              "shortDescription": {
+                "text": "Hard-coded or committed credentials"
+              },
+              "fullDescription": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it."
+              },
+              "help": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\nRemediation: Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\nCWE-798: https://cwe.mitre.org/data/definitions/798.html",
+                "markdown": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\n**Remediation.** Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\n[CWE-798](https://cwe.mitre.org/data/definitions/798.html)"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-798",
+                  "external/cwe/cwe-798",
+                  "STRIDE:SIE"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "798",
+                    "index": 1,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "c2d/unencrypted_transport",
+              "name": "UnencryptedTransport",
+              "shortDescription": {
+                "text": "Cleartext transport to a non-local host"
+              },
+              "fullDescription": {
+                "text": "A request to a non-local host uses a cleartext protocol (http://, ws://, plain SMTP). Data and credentials on the link can be read or changed in transit."
+              },
+              "help": {
+                "text": "A request to a non-local host uses a cleartext protocol (http://, ws://, plain SMTP). Data and credentials on the link can be read or changed in transit.\n\nRemediation: Use the TLS variant of the protocol (https://, wss://, SMTP with STARTTLS) and reject downgrades.\n\nCWE-319: https://cwe.mitre.org/data/definitions/319.html",
+                "markdown": "A request to a non-local host uses a cleartext protocol (http://, ws://, plain SMTP). Data and credentials on the link can be read or changed in transit.\n\n**Remediation.** Use the TLS variant of the protocol (https://, wss://, SMTP with STARTTLS) and reject downgrades.\n\n[CWE-319](https://cwe.mitre.org/data/definitions/319.html)"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/319.html",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-319",
+                  "external/cwe/cwe-319",
+                  "STRIDE:TI"
+                ],
+                "precision": "medium",
+                "security-severity": "5.0"
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "319",
+                    "index": 0,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            }
+          ],
+          "supportedTaxonomies": [
+            {
+              "name": "CWE",
+              "index": 0
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "SRCROOT": {
+          "description": {
+            "text": "Root of the repository checkout"
+          }
+        }
+      },
+      "taxonomies": [
+        {
+          "name": "CWE",
+          "organization": "MITRE",
+          "informationUri": "https://cwe.mitre.org/",
+          "shortDescription": {
+            "text": "Common Weakness Enumeration"
+          },
+          "taxa": [
+            {
+              "id": "319",
+              "name": "Cleartext transport to a non-local host",
+              "helpUri": "https://cwe.mitre.org/data/definitions/319.html"
+            },
+            {
+              "id": "798",
+              "name": "Hard-coded or committed credentials",
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html"
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "c2d/unencrypted_transport",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "grpc.insecure_channel (CWE-319). Applies to: recommendation_server."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/recommendationservice/recommendation_server.py",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 135,
+                  "endLine": 135
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "d3c6dd9dfbdc2d15:1",
+            "c2dWeaknessId/v1": "wk:2iuojmq6vq"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:npaxwryfhd"
+            ],
+            "stride": [
+              "T",
+              "I"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/unencrypted_transport",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "gRPC client with insecure credentials (CWE-319). Applies to: frontend."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/frontend/main.go",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 230,
+                  "endLine": 230
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "5ca02bf9f8c33b2c:1",
+            "c2dWeaknessId/v1": "wk:4zcwv5g4ma"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:s53a6esviq"
+            ],
+            "stride": [
+              "T",
+              "I"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "ALLOYDB_SECRET_NAME literal in Deployment shoppingassistantservice (CWE-798). Applies to: microservices-demo."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "kustomize/components/shopping-assistant/shoppingassistantservice.yaml",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 61,
+                  "endLine": 61
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4932f70cee6d377c:1",
+            "c2dWeaknessId/v1": "wk:7vm6wskjov"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:x2wt4ta5i7"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/unencrypted_transport",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "gRPC client with insecure credentials (CWE-319). Applies to: checkoutservice."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/checkoutservice/main.go",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 215,
+                  "endLine": 215
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "5ca02bf9f8c33b2c:1",
+            "c2dWeaknessId/v1": "wk:alc6zzfe5v"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:3a2tuduotc"
+            ],
+            "stride": [
+              "T",
+              "I"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/unencrypted_transport",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "gRPC client with insecure credentials (CWE-319). Applies to: productcatalogservice."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/productcatalogservice/server.go",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 212,
+                  "endLine": 212
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "5ca02bf9f8c33b2c:1",
+            "c2dWeaknessId/v1": "wk:nrxmsckwdk"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:bd4eson57f"
+            ],
+            "stride": [
+              "T",
+              "I"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/unencrypted_transport",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "gRPC channel usePlaintext() (CWE-319). Applies to: adservice."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/adservice/src/main/java/hipstershop/AdServiceClient.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 45,
+                  "endLine": 45
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4e10827a3292ebe4:1",
+            "c2dWeaknessId/v1": "wk:qrdg22xkwf"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:sgfyrl4exz"
+            ],
+            "stride": [
+              "T",
+              "I"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "GOOGLE_API_KEY literal in Deployment shoppingassistantservice (CWE-798). Applies to: microservices-demo."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "kustomize/components/shopping-assistant/shoppingassistantservice.yaml",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 51,
+                  "endLine": 51
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "68be7f0d4ec2d309:1",
+            "c2dWeaknessId/v1": "wk:zaz3g6owxi"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:x2wt4ta5i7"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        }
+      ],
+      "versionControlProvenance": [
+        {
+          "repositoryUri": "https://github.com/googlecloudplatform/microservices-demo",
+          "revisionId": "c7cb6d5bfd6ea3aed768634ebbcb98cb7a523712",
+          "mappedTo": {
+            "uriBaseId": "SRCROOT"
+          }
+        }
+      ]
+    }
+  ]
+}

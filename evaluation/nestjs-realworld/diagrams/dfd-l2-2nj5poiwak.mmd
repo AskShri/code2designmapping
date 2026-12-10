@@ -1,0 +1,60 @@
+%% L2 - article
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: nestjs-realworld"]
+    proc_24uxx4bzvg(["DELETE /api/articles/{slug} handler"])
+    proc_4txdm5sice(["GET /api/articles/{slug} handler"])
+    proc_5xp3ydrnbb(["DELETE /api/articles/{slug}/favorite handler"])
+    proc_7vcvcbilz6(["article.service"])
+    proc_7xhyewnmqx(["DELETE /api/articles/{slug}/comments/{id} handler"])
+    proc_gvhl2cbgd3(["GET /api/articles handler"])
+    proc_nsmkxpxjf3(["POST /api/articles/{slug}/comments handler"])
+    proc_pl6ezdih7e(["GET /api/articles/{slug}/comments handler"])
+    proc_uuz5hndi5g(["GET /api/articles/feed handler"])
+    proc_wnzudsbx6i(["PUT /api/articles/{slug} handler"])
+    proc_xdpnnn2cxs(["POST /api/articles/{slug}/favorite handler"])
+    proc_z4ebk24qqg(["POST /api/articles handler"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_fl5io5fd7z[("MySQL: comment")]
+  store_mftq653qte[("MySQL: user")]
+  store_ta2srbelhd[("MySQL: article")]
+  store_vpkm3wcqot[("MySQL: follows")]
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_24uxx4bzvg
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_4txdm5sice
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_5xp3ydrnbb
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_7xhyewnmqx
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_gvhl2cbgd3
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_nsmkxpxjf3
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_pl6ezdih7e
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_uuz5hndi5g
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_wnzudsbx6i
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_xdpnnn2cxs
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_z4ebk24qqg
+  proc_24uxx4bzvg -->|"call"| proc_7vcvcbilz6
+  proc_4txdm5sice -->|"call"| proc_7vcvcbilz6
+  proc_5xp3ydrnbb -->|"call"| proc_7vcvcbilz6
+  proc_7vcvcbilz6 -->|"⟨TLS? auth:?⟩ sql"| store_fl5io5fd7z
+  proc_7vcvcbilz6 -->|"⟨TLS? auth:?⟩ sql: MySQL: user record (credential,pii)"| store_mftq653qte
+  proc_7vcvcbilz6 -->|"⟨TLS? auth:?⟩ sql"| store_ta2srbelhd
+  proc_7xhyewnmqx -->|"call"| proc_7vcvcbilz6
+  proc_gvhl2cbgd3 -->|"call"| proc_7vcvcbilz6
+  proc_nsmkxpxjf3 -->|"call"| proc_7vcvcbilz6
+  proc_pl6ezdih7e -->|"call"| proc_7vcvcbilz6
+  proc_uuz5hndi5g -->|"call"| proc_7vcvcbilz6
+  proc_wnzudsbx6i -->|"call"| proc_7vcvcbilz6
+  proc_xdpnnn2cxs -->|"call"| proc_7vcvcbilz6
+  proc_z4ebk24qqg -->|"call"| proc_7vcvcbilz6
+  store_fl5io5fd7z -->|"⟨TLS? auth:?⟩ sql"| proc_7vcvcbilz6
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: user record (credential,pii)"| proc_7vcvcbilz6
+  store_ta2srbelhd -->|"⟨TLS? auth:?⟩ sql"| proc_7vcvcbilz6
+  store_vpkm3wcqot -->|"⟨TLS? auth:?⟩ sql"| proc_7vcvcbilz6
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

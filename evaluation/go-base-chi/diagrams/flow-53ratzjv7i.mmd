@@ -1,0 +1,17 @@
+%% Control flow: GET /api/profile
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_mudlnt5pwi as jwt.Authenticator
+  participant proc_lcxq6fur5a as GET /api/profile handler
+  participant proc_4fhr2dhzd4 as profileStore
+  participant store_ynnqdmlqhf as Postgres - Profile
+  ext_sga4qktkap->>ctl_mudlnt5pwi: GET /api/profile (authn)
+  opt authn fails
+    ctl_mudlnt5pwi-->>ext_sga4qktkap: rejected
+  end
+  ctl_mudlnt5pwi->>proc_lcxq6fur5a: dispatch
+  proc_4fhr2dhzd4->>store_ynnqdmlqhf: read
+  store_ynnqdmlqhf-->>proc_4fhr2dhzd4: sql
+  proc_4fhr2dhzd4->>store_ynnqdmlqhf: sql
+  proc_lcxq6fur5a-->>ext_sga4qktkap: response

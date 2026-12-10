@@ -1,0 +1,10 @@
+%% Control flow: GET /api/checkout-session
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_uqcs42w5zf as GET /api/checkout-session handler
+  participant ext_slqdx4hifp as Stripe API
+  ext_sga4qktkap->>proc_uqcs42w5zf: GET /api/checkout-session
+  proc_uqcs42w5zf->>ext_slqdx4hifp: https
+  ext_slqdx4hifp-->>proc_uqcs42w5zf: response
+  proc_uqcs42w5zf-->>ext_sga4qktkap: response

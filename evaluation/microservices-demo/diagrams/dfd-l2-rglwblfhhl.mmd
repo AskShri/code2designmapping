@@ -1,0 +1,24 @@
+%% L2 - emailservice
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_njyecf7fkf["container: checkoutservice"]
+    proc_bnbkbzdihu(["checkoutservice (+2)"])
+  end
+  subgraph bnd_owyzrxhpvm["container: emailservice"]
+    proc_jjlodvz2gr(["gRPC EmailService handler"])
+    proc_tys5kxrzoz(["email_server"])
+  end
+  ext_5glqr7zsb5["OTLP collector"]
+  proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_jjlodvz2gr
+  proc_tys5kxrzoz -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  style bnd_njyecf7fkf stroke-dasharray: 8 4,fill:none
+  style bnd_owyzrxhpvm stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_f["dashed arrow: inferred flow"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

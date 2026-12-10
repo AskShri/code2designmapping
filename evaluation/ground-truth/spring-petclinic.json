@@ -1,0 +1,254 @@
+{
+  "entry_points": [
+    "GET /",
+    "GET /oups",
+    "GET /vets.html",
+    "GET /vets",
+    "GET /owners/new",
+    "POST /owners/new",
+    "GET /owners/find",
+    "GET /owners",
+    "GET /owners/:param/edit",
+    "POST /owners/:param/edit",
+    "GET /owners/:param",
+    "GET /owners/:param/pets/new",
+    "POST /owners/:param/pets/new",
+    "GET /owners/:param/pets/:param/edit",
+    "POST /owners/:param/pets/:param/edit",
+    "GET /owners/:param/pets/:param/visits/new",
+    "POST /owners/:param/pets/:param/visits/new",
+    "GET /actuator/beans",
+    "GET /actuator/caches",
+    "DELETE /actuator/caches",
+    "DELETE /actuator/caches/:param",
+    "GET /actuator/conditions",
+    "GET /actuator/configprops",
+    "GET /actuator/env",
+    "GET /actuator/loggers",
+    "POST /actuator/loggers/:param",
+    "GET /actuator/mappings",
+    "GET /actuator/sbom",
+    "GET /actuator/scheduledtasks",
+    "GET /actuator/threaddump",
+    "ANY /h2-console/*"
+  ],
+  "infrastructure": [
+    "GET /actuator",
+    "GET /actuator/health",
+    "GET /actuator/info",
+    "GET /actuator/metrics"
+  ],
+  "authenticated": [],
+  "stores": [
+    "*:owners",
+    "*:pets",
+    "*:visits",
+    "*:types",
+    "*:vets",
+    "*:specialties",
+    "*:vet_specialties"
+  ],
+  "entities": [],
+  "edges": [
+    [
+      "POST /owners/new",
+      "*:owners"
+    ],
+    [
+      "GET /owners",
+      "*:owners"
+    ],
+    [
+      "GET /owners/:param/edit",
+      "*:owners"
+    ],
+    [
+      "POST /owners/:param/edit",
+      "*:owners"
+    ],
+    [
+      "GET /owners/:param",
+      "*:owners"
+    ],
+    [
+      "GET /owners/:param/pets/new",
+      "*:owners"
+    ],
+    [
+      "POST /owners/:param/pets/new",
+      "*:owners"
+    ],
+    [
+      "GET /owners/:param/pets/:param/edit",
+      "*:owners"
+    ],
+    [
+      "POST /owners/:param/pets/:param/edit",
+      "*:owners"
+    ],
+    [
+      "GET /owners/:param/pets/:param/visits/new",
+      "*:owners"
+    ],
+    [
+      "POST /owners/:param/pets/:param/visits/new",
+      "*:owners"
+    ],
+    [
+      "GET /owners/:param/pets/new",
+      "*:types"
+    ],
+    [
+      "POST /owners/:param/pets/new",
+      "*:types"
+    ],
+    [
+      "GET /owners/:param/pets/:param/edit",
+      "*:types"
+    ],
+    [
+      "POST /owners/:param/pets/:param/edit",
+      "*:types"
+    ],
+    [
+      "GET /vets.html",
+      "*:vets"
+    ],
+    [
+      "GET /vets",
+      "*:vets"
+    ],
+    [
+      "GET /owners/:param/edit",
+      "*:pets"
+    ],
+    [
+      "GET /owners/:param/edit",
+      "*:visits"
+    ],
+    [
+      "GET /owners/:param/edit",
+      "*:types"
+    ],
+    [
+      "POST /owners/:param/pets/:param/edit",
+      "*:pets"
+    ],
+    [
+      "POST /owners/:param/pets/:param/edit",
+      "*:visits"
+    ],
+    [
+      "POST /owners/:param/edit",
+      "*:pets"
+    ],
+    [
+      "POST /owners/:param/edit",
+      "*:visits"
+    ],
+    [
+      "POST /owners/:param/edit",
+      "*:types"
+    ],
+    [
+      "GET /owners",
+      "*:pets"
+    ],
+    [
+      "GET /owners",
+      "*:visits"
+    ],
+    [
+      "GET /owners",
+      "*:types"
+    ],
+    [
+      "GET /owners/:param/pets/:param/edit",
+      "*:pets"
+    ],
+    [
+      "GET /owners/:param/pets/:param/edit",
+      "*:visits"
+    ],
+    [
+      "GET /owners/:param/pets/new",
+      "*:pets"
+    ],
+    [
+      "GET /owners/:param/pets/new",
+      "*:visits"
+    ],
+    [
+      "POST /owners/:param/pets/:param/visits/new",
+      "*:pets"
+    ],
+    [
+      "POST /owners/:param/pets/:param/visits/new",
+      "*:visits"
+    ],
+    [
+      "POST /owners/:param/pets/:param/visits/new",
+      "*:types"
+    ],
+    [
+      "GET /owners/:param/pets/:param/visits/new",
+      "*:pets"
+    ],
+    [
+      "GET /owners/:param/pets/:param/visits/new",
+      "*:visits"
+    ],
+    [
+      "GET /owners/:param/pets/:param/visits/new",
+      "*:types"
+    ],
+    [
+      "POST /owners/new",
+      "*:pets"
+    ],
+    [
+      "POST /owners/new",
+      "*:visits"
+    ],
+    [
+      "POST /owners/:param/pets/new",
+      "*:pets"
+    ],
+    [
+      "POST /owners/:param/pets/new",
+      "*:visits"
+    ],
+    [
+      "GET /owners/:param",
+      "*:pets"
+    ],
+    [
+      "GET /owners/:param",
+      "*:visits"
+    ],
+    [
+      "GET /owners/:param",
+      "*:types"
+    ],
+    [
+      "GET /vets.html",
+      "*:specialties"
+    ],
+    [
+      "GET /vets",
+      "*:specialties"
+    ],
+    [
+      "GET /vets",
+      "*:vet_specialties"
+    ],
+    [
+      "GET /vets.html",
+      "*:vet_specialties"
+    ]
+  ],
+  "notes_audit": [
+    "vet_specialties join table read by the eager ManyToMany at vet/Vet.java:47-49",
+    "ANY /h2-console/* exists only when spring-boot-devtools is on the classpath (pom.xml:115 with H2 at pom.xml:76): devtools sets spring.h2.console.enabled=true. The tool marks it conditional."
+  ]
+}

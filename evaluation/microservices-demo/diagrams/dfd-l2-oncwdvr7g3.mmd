@@ -1,0 +1,29 @@
+%% L2 - shippingservice
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_yy7r6ylpud["container: frontend"]
+    proc_itmllrnkl4(["frontend (+14)"])
+  end
+  subgraph bnd_fpjzao3hbx["container: shippingservice"]
+    proc_jtwqmccuid(["gRPC ShippingService handler"])
+    proc_txxhqj2in2(["shippingservice (txxh)"])
+  end
+  subgraph bnd_njyecf7fkf["container: checkoutservice"]
+    proc_bnbkbzdihu(["checkoutservice (+2)"])
+  end
+  ext_wnxd2gtvsa["Google Cloud Profiler"]
+  proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_jtwqmccuid
+  proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_jtwqmccuid
+  proc_txxhqj2in2 -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  style bnd_yy7r6ylpud stroke-dasharray: 8 4,fill:none
+  style bnd_fpjzao3hbx stroke-dasharray: 8 4,fill:none
+  style bnd_njyecf7fkf stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_f["dashed arrow: inferred flow"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

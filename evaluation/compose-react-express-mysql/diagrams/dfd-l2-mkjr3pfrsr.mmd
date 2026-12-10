@@ -1,0 +1,31 @@
+%% L2 - backend
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_pgxplny3dl["network: private"]
+    subgraph bnd_li56z6okmf["container: db"]
+      store_hxhbxcitka[("MySQL")]
+    end
+  end
+  subgraph bnd_j3ktzp2k6o["container: backend"]
+    proc_elzvu7g7ze(["healthcheck"])
+    proc_n76uwene7g(["GET / handler"])
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  ext_miziwfdicw["Unresolved HTTP target"]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_n76uwene7g
+  proc_elzvu7g7ze -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
+  store_hxhbxcitka -->|"⟨TLS? auth:?⟩ sql"| proc_n76uwene7g
+  style bnd_li56z6okmf stroke-dasharray: 8 4,fill:none
+  style bnd_pgxplny3dl stroke-dasharray: 8 4,fill:none
+  style bnd_j3ktzp2k6o stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,62 @@
+%% Threat model - fastapi-full-stack
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_j3ktzp2k6o["container: backend"]
+    proc_mkjr3pfrsr(["backend · A1 Priv. function, A2 Secret, A5 Secret, A6 Sec..."])
+  end
+  subgraph bnd_li56z6okmf["container: db"]
+    store_qxjued45lx[("Postgres: item")]
+    store_tvae56uepz[("Postgres: user · A3 PII, A4 Credential")]
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  subgraph bnd_u3vw7t5il3["container: playwright"]
+    proc_5dsfoqvwny(["playwright"])
+  end
+  ext_l2biskukaq["SMTP mail relay"]
+  ext_lhns7pymnw["Sentry"]
+  agent_T1>"T1 Compromised external service - third party dependency"]
+  style agent_T1 stroke-dasharray: 5 5
+  agent_T2>"T2 Insider with access to container: backend - authorized internal"]
+  style agent_T2 stroke-dasharray: 5 5
+  agent_T3>"T3 Anonymous HTTP caller - unauthorized external"]
+  style agent_T3 stroke-dasharray: 5 5
+  agent_T4>"T4 Insider with access to repository: fastapi-full-stack (x2) - authorized internal"]
+  style agent_T4 stroke-dasharray: 5 5
+  agent_T5>"T5 Authenticated HTTP caller - authorized external"]
+  style agent_T5 stroke-dasharray: 5 5
+  controls_key["Blocking controls: C12 get_current_active_superuser (authz, 1 entry points), C13 get_current_active_superuser (authz, 4 entry points), C14 get_current_user (authn, 5 entry points), C4 get_current_user (authn, 6 entry points), C6 get_current_active_superuser (authz, 1 entry points), C9 get_current_user (authn, 1 entry points)"]
+  style controls_key fill:none,stroke-dasharray: 3 3
+  ext_sga4qktkap -->|"⟨C12 authz⟩ ⟨C13 authz⟩ ⟨C14 authn⟩ ⟨TLS? auth:none⟩ http<br/>http: ItemCreate (+1)<br/>http: ItemPublic<br/>..."| proc_mkjr3pfrsr
+  proc_5dsfoqvwny -.->|"⟨TLS? auth:?⟩ unknown"| proc_mkjr3pfrsr
+  proc_mkjr3pfrsr -->|"⟨TLS? auth:?⟩ smtp: from UserCreate (credential,pii)"| ext_l2biskukaq
+  proc_mkjr3pfrsr -->|"⟨TLS auth:?⟩ https"| ext_lhns7pymnw
+  proc_mkjr3pfrsr -->|"⟨TLS? auth:?⟩ sql"| store_qxjued45lx
+  proc_mkjr3pfrsr -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)<br/>sql: from Message (credential)<br/>sql: from PrivateUserCreate (credential,pii)<br/>..."| store_tvae56uepz
+  store_qxjued45lx -->|"⟨TLS? auth:?⟩ sql"| proc_mkjr3pfrsr
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_mkjr3pfrsr
+  agent_T1 -.->|"missing control: A1,A3,A4"| ext_l2biskukaq
+  agent_T1 -.->|"missing control: A1,A3,A4"| ext_lhns7pymnw
+  agent_T2 -.->|"missing control: A3,A4"| proc_mkjr3pfrsr
+  agent_T3 -.->|"missing control: A1,A3,A4"| ext_sga4qktkap
+  agent_T4 -.->|"missing control: A2,A5,A6,A7"| proc_5dsfoqvwny
+  agent_T5 -.->|"missing control: A1,A3,A4"| ext_sga4qktkap
+  linkStyle 8,9,10,11,12,13 stroke-width:4px
+  style bnd_j3ktzp2k6o stroke-dasharray: 8 4,fill:none
+  style bnd_li56z6okmf stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  style bnd_u3vw7t5il3 stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_f["dashed arrow: inferred flow"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_k["thick line: see its label"]
+    lg_a>"Threat agent group (dashed: inferred)"]
+    lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]
+    lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

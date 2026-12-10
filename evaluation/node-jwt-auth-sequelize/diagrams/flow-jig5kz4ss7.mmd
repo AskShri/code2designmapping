@@ -1,0 +1,9 @@
+%% Control flow: GET /
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_wivfkbrhwv as cors
+  participant proc_5ow474hlxo as GET / handler
+  ext_sga4qktkap->>ctl_wivfkbrhwv: GET / (cors)
+  ctl_wivfkbrhwv->>proc_5ow474hlxo: dispatch
+  proc_5ow474hlxo-->>ext_sga4qktkap: response

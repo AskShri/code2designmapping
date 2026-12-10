@@ -1,0 +1,73 @@
+%% L2 - handler
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_ycbot7mf4h["container: app"]
+    proc_3zxjicw73c(["POST /api/articles/{slug}/comments handler"])
+    proc_44ruuoeb3u(["GET /api/articles/{slug} handler"])
+    proc_5v4dr2cie2(["GET /api/tags handler"])
+    proc_67y3zi3u46(["store (+2)"])
+    proc_6cijuxomgi(["POST /api/articles handler"])
+    proc_7ihqxq57yk(["GET /api/articles/{slug}/comments handler"])
+    proc_bivyygklqj(["GET /api/profiles/{username} handler"])
+    proc_cd6rugcl4k(["PUT /api/articles/{slug} handler"])
+    proc_fbt7thcbcc(["DELETE /api/articles/{slug}/comments/{id} handler"])
+    proc_h3m4bg2ghh(["POST /api/users handler"])
+    proc_h5grk2lnub(["POST /api/users/login handler"])
+    proc_jwylx73hku(["DELETE /api/profiles/{username}/follow handler"])
+    proc_k44unk5scw(["DELETE /api/articles/{slug} handler"])
+    proc_kjlyrwowyd(["POST /api/articles/{slug}/favorite handler"])
+    proc_krhhbma64n(["DELETE /api/articles/{slug}/favorite handler"])
+    proc_mopexnxc3u(["GET /api/articles handler"])
+    proc_v3kls3ywbi(["POST /api/profiles/{username}/follow handler"])
+    proc_x7phhny7ob(["GET /api/user handler"])
+    proc_xl5jkfcq72(["GET /api/articles/feed handler"])
+    proc_zw67zqpuu3(["PUT /api/user handler"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_3zxjicw73c
+  ext_sga4qktkap -->|"⟨TLS? auth:?⟩ http"| proc_44ruuoeb3u
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_5v4dr2cie2
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_6cijuxomgi
+  ext_sga4qktkap -->|"⟨TLS? auth:?⟩ http"| proc_7ihqxq57yk
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_bivyygklqj
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_cd6rugcl4k
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_fbt7thcbcc
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_h3m4bg2ghh
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_h5grk2lnub
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_jwylx73hku
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_k44unk5scw
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_kjlyrwowyd
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_krhhbma64n
+  ext_sga4qktkap -->|"⟨TLS? auth:?⟩ http"| proc_mopexnxc3u
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_v3kls3ywbi
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_x7phhny7ob
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_xl5jkfcq72
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_zw67zqpuu3
+  proc_3zxjicw73c -->|"call"| proc_67y3zi3u46
+  proc_44ruuoeb3u -->|"call"| proc_67y3zi3u46
+  proc_5v4dr2cie2 -->|"call"| proc_67y3zi3u46
+  proc_6cijuxomgi -->|"call"| proc_67y3zi3u46
+  proc_7ihqxq57yk -->|"call"| proc_67y3zi3u46
+  proc_bivyygklqj -->|"call"| proc_67y3zi3u46
+  proc_cd6rugcl4k -->|"call"| proc_67y3zi3u46
+  proc_fbt7thcbcc -->|"call"| proc_67y3zi3u46
+  proc_h3m4bg2ghh -->|"call"| proc_67y3zi3u46
+  proc_h5grk2lnub -->|"call"| proc_67y3zi3u46
+  proc_jwylx73hku -->|"call"| proc_67y3zi3u46
+  proc_k44unk5scw -->|"call"| proc_67y3zi3u46
+  proc_kjlyrwowyd -->|"call"| proc_67y3zi3u46
+  proc_krhhbma64n -->|"call"| proc_67y3zi3u46
+  proc_mopexnxc3u -->|"call"| proc_67y3zi3u46
+  proc_v3kls3ywbi -->|"call"| proc_67y3zi3u46
+  proc_x7phhny7ob -->|"call"| proc_67y3zi3u46
+  proc_xl5jkfcq72 -->|"call"| proc_67y3zi3u46
+  proc_zw67zqpuu3 -->|"call"| proc_67y3zi3u46
+  style bnd_ycbot7mf4h stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

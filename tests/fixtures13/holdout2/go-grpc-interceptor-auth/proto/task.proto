@@ -1,0 +1,6 @@
+syntax = "proto3";
+package grpc.v1;
+option go_package = "example.com/gi/proto";
+service TaskService { rpc GetTask (Req) returns (Resp); }
+message Req { string id = 1; }
+message Resp { string id = 1; }

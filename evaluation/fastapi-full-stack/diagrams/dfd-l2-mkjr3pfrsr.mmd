@@ -1,0 +1,92 @@
+%% L2 - backend
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_j3ktzp2k6o["container: backend"]
+    proc_27wlq2v7jo(["GET /api/v1/items/{id} handler"])
+    proc_4d5uhznewf(["GET /api/v1/items handler"])
+    proc_545lm2fp34(["POST /api/v1/utils/test-email handler"])
+    proc_6nowu3xhcz(["DELETE /api/v1/items/{id} handler"])
+    proc_csahibcnk5(["utils"])
+    proc_kz3zufltpc(["POST /api/v1/login/access-token handler"])
+    proc_mji73ecoay(["app"])
+    proc_mkjr3pfrsr(["backend (+27)"])
+    proc_o3bfrhhwmi(["POST /api/v1/login/test-token handler"])
+    proc_rrqf6e5oau(["db"])
+    proc_rzxjy3vdf3(["POST /api/v1/items handler"])
+    proc_skn33hvzo5(["POST /api/v1/private/users handler"])
+    proc_t3qiqsmzm3(["crud"])
+    proc_t6xmtvvbt5(["POST /api/v1/password-recovery/{email} handler"])
+    proc_t6ysgwydsf(["backend/app/api/routes/users.py (+10)"])
+    proc_ts34joskgz(["PUT /api/v1/items/{id} handler"])
+    proc_xiuemsrsh2(["POST /api/v1/password-recovery-html-content/{email} handler"])
+    proc_xjevllwsgc(["POST /api/v1/reset-password handler"])
+    proc_y2oca677vj(["deps"])
+  end
+  subgraph bnd_li56z6okmf["container: db"]
+    store_qxjued45lx[("Postgres: item")]
+    store_tvae56uepz[("Postgres: user")]
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  subgraph bnd_u3vw7t5il3["container: playwright"]
+    proc_5dsfoqvwny(["playwright"])
+  end
+  ext_l2biskukaq["SMTP mail relay"]
+  ext_lhns7pymnw["Sentry"]
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: ItemPublic"| proc_27wlq2v7jo
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: ItemPublic (+1)"| proc_4d5uhznewf
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: Message"| proc_545lm2fp34
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: Message"| proc_6nowu3xhcz
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: Token (credential)"| proc_kz3zufltpc
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: UserPublic (pii)"| proc_o3bfrhhwmi
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: ItemCreate (+1)"| proc_rzxjy3vdf3
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: PrivateUserCreate (+1) (credential,pii)"| proc_skn33hvzo5
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: Message"| proc_t6xmtvvbt5
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: Message<br/>http: Message (+1) (credential)<br/>http: UserCreate (+1) (credential,pii)<br/>..."| proc_t6ysgwydsf
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: ItemPublic (+1)"| proc_ts34joskgz
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_xiuemsrsh2
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: Message (+2) (credential,pii)"| proc_xjevllwsgc
+  proc_27wlq2v7jo -->|"call"| proc_y2oca677vj
+  proc_4d5uhznewf -->|"call"| proc_y2oca677vj
+  proc_545lm2fp34 -->|"call"| proc_csahibcnk5
+  proc_545lm2fp34 -->|"call"| proc_y2oca677vj
+  proc_5dsfoqvwny -.->|"⟨TLS? auth:?⟩ unknown"| proc_mkjr3pfrsr
+  proc_6nowu3xhcz -->|"call"| proc_y2oca677vj
+  proc_6nowu3xhcz -->|"⟨TLS? auth:?⟩ sql"| store_qxjued45lx
+  proc_csahibcnk5 -->|"⟨TLS? auth:?⟩ smtp: from UserCreate (credential,pii)"| ext_l2biskukaq
+  proc_kz3zufltpc -->|"call"| proc_t3qiqsmzm3
+  proc_mji73ecoay -->|"⟨TLS auth:?⟩ https"| ext_lhns7pymnw
+  proc_o3bfrhhwmi -->|"call"| proc_y2oca677vj
+  proc_rrqf6e5oau -->|"call"| proc_t3qiqsmzm3
+  proc_rzxjy3vdf3 -->|"call"| proc_y2oca677vj
+  proc_rzxjy3vdf3 -->|"⟨TLS? auth:?⟩ sql"| store_qxjued45lx
+  proc_skn33hvzo5 -->|"⟨TLS? auth:?⟩ sql: from PrivateUserCreate (credential,pii)"| store_tvae56uepz
+  proc_t3qiqsmzm3 -->|"⟨TLS? auth:?⟩ sql"| store_qxjued45lx
+  proc_t3qiqsmzm3 -->|"⟨TLS? auth:?⟩ sql: from Message (credential)"| store_tvae56uepz
+  proc_t6xmtvvbt5 -->|"call"| proc_csahibcnk5
+  proc_t6xmtvvbt5 -->|"call"| proc_t3qiqsmzm3
+  proc_t6ysgwydsf -->|"call"| proc_csahibcnk5
+  proc_t6ysgwydsf -->|"call"| proc_t3qiqsmzm3
+  proc_t6ysgwydsf -->|"call"| proc_y2oca677vj
+  proc_t6ysgwydsf -->|"⟨TLS? auth:?⟩ sql"| store_qxjued45lx
+  proc_t6ysgwydsf -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)<br/>sql: from Message (credential)<br/>sql: from UserPublic (pii)"| store_tvae56uepz
+  proc_ts34joskgz -->|"call"| proc_y2oca677vj
+  proc_ts34joskgz -->|"⟨TLS? auth:?⟩ sql"| store_qxjued45lx
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_t6ysgwydsf
+  style bnd_j3ktzp2k6o stroke-dasharray: 8 4,fill:none
+  style bnd_li56z6okmf stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  style bnd_u3vw7t5il3 stroke-dasharray: 8 4,fill:none
+  note_omitted["10 lower-weight flows not drawn (edge budget 40); all are in model.ir.json"]
+  style note_omitted stroke-dasharray: 3 3,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_f["dashed arrow: inferred flow"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

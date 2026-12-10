@@ -1,0 +1,134 @@
+name: code2design
+description: Design delta for a pull request - new entry points, stores, external systems and changed controls, from the code.
+branding:
+  icon: git-pull-request
+  color: blue
+
+inputs:
+  path:
+    description: Directory to analyze, relative to the repository root.
+    default: "."
+  name:
+    description: System name shown in the report. Defaults to the repository name.
+    default: ""
+  base-ref:
+    description: Git ref to compare against. Defaults to the pull request base, or the previous commit on a push or a manual run.
+    default: ""
+  comment:
+    description: 'Post the design delta as a pull request comment and keep it updated ("true" or "false"). Needs the pull-requests write permission.' 
+    default: "true"
+  fail-on-revisit:
+    description: Fail the job when the change triggers a threat-model revisit ("true" or "false").
+    default: "false"
+  artifact-name:
+    description: Name of the uploaded artifact (the head model and the delta). Change it when the action runs more than once in a workflow.
+    default: code2design-model
+  python-version:
+    description: Python version used to run the tool.
+    default: "3.12"
+  github-token:
+    description: Token used to post the comment.
+    default: ${{ github.token }}
+
+outputs:
+  delta:
+    description: Path of the Markdown design delta.
+    value: ${{ steps.diff.outputs.delta }}
+  revisit:
+    description: '"true" when a threat-model revisit trigger fired.'
+    value: ${{ steps.diff.outputs.revisit }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install code2design
+      shell: bash
+      run: python -m pip install --quiet "$GITHUB_ACTION_PATH"
+    - name: Analyze base and head
+      id: diff
+      shell: bash
+      env:
+        C2D_PATH: ${{ inputs.path }}
+        C2D_NAME: ${{ inputs.name }}
+        C2D_BASE: ${{ inputs.base-ref }}
+        C2D_PR_BASE: ${{ github.event.pull_request.base.sha }}
+        C2D_BEFORE: ${{ github.event.before }}
+        C2D_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        C2D_PR: ${{ github.event.pull_request.number }}
+      run: |
+        set -euo pipefail
+        out="$RUNNER_TEMP/code2design"
+        rm -rf "$out"; mkdir -p "$out"
+        name="${C2D_NAME:-${GITHUB_REPOSITORY##*/}}"
+        if [ -n "$C2D_PR" ]; then title="Design delta for #$C2D_PR"; else title="Design delta for ${GITHUB_SHA:0:12}"; fi
+        want="${C2D_BASE:-${C2D_PR_BASE:-$C2D_BEFORE}}"
+        case "$want" in ""|0000000000000000000000000000000000000000) want="" ;; esac
+        resolve() { git rev-parse --verify --quiet "$1^{commit}" 2>/dev/null || true; }
+        base=""
+        if [ -n "$want" ]; then
+          base="$(resolve "$want")"
+          [ -n "$base" ] || base="$(resolve "origin/$want")"
+          if [ -z "$base" ] && git fetch --quiet --depth=1 origin "$want" 2>/dev/null; then base="$(resolve FETCH_HEAD)"; fi
+          if [ -z "$base" ]; then
+            echo "::error::code2design: base '$want' is not available. Check out with fetch-depth: 0 or set base-ref."
+            exit 1
+          fi
+        else
+          base="$(resolve HEAD^)"       # a new branch or a manual run: compare with the previous commit, if there is one
+        fi
+        git worktree prune
+        if [ -n "$base" ]; then git worktree add --quiet --detach "$out/base-src" "$base"; fi
+        code2design analyze "$C2D_PATH" --out "$out/head" --name "$name" --repo-url "$C2D_REPO_URL" --force > /dev/null
+        if [ -d "$out/base-src/$C2D_PATH" ]; then
+          code2design analyze "$out/base-src/$C2D_PATH" --out "$out/base" --name "$name" --repo-url "$C2D_REPO_URL" --force > /dev/null
+        else
+          mkdir -p "$out/empty" && code2design analyze "$out/empty" --out "$out/base" --name "$name" --force > /dev/null
+        fi
+        if [ -n "$base" ]; then git worktree remove --force "$out/base-src"; fi
+        status=0
+        code2design diff "$out/base/model.ir.json" "$out/head/model.ir.json" --title "$title" --fail-on-revisit > "$out/delta.md" || status=$?
+        if [ "$status" -ne 0 ] && [ "$status" -ne 3 ]; then
+          cat "$out/delta.md"; exit "$status"
+        fi
+        cat "$out/delta.md" >> "$GITHUB_STEP_SUMMARY"
+        echo "delta=$out/delta.md" >> "$GITHUB_OUTPUT"
+        echo "revisit=$([ "$status" -eq 3 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+    - name: Comment on the pull request
+      if: ${{ inputs.comment == 'true' && github.event.pull_request.number && !github.event.pull_request.head.repo.fork }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+        DELTA: ${{ steps.diff.outputs.delta }}
+      run: |
+        set -euo pipefail
+        marker="<!-- code2design-delta -->"
+        body="$RUNNER_TEMP/code2design/comment.md"
+        { echo "$marker"; cat "$DELTA"; } > "$body"
+        if [ "$(wc -c < "$body")" -gt 60000 ]; then      # GitHub rejects comments over 65536 characters
+          { head -c 58000 "$body" | sed '$d'; echo; echo "_The delta is longer than a comment allows. The full text is in the job summary and in the uploaded artifact._"; } > "$body.cut"
+          mv "$body.cut" "$body"
+        fi
+        id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate --jq ".[] | select(.body | startswith(\"$marker\")) | .id" 2>/dev/null | head -n 1 || true)"
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$body" > /dev/null || warn=1
+        else
+          gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$body" > /dev/null || warn=1
+        fi
+        if [ -n "${warn:-}" ]; then echo "::warning::code2design: could not post the comment (the token needs the pull-requests write permission). The delta is in the job summary."; fi
+    - name: Upload the model
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: |
+          ${{ runner.temp }}/code2design/head
+          ${{ runner.temp }}/code2design/delta.md
+    - name: Fail on a threat-model revisit
+      if: ${{ inputs.fail-on-revisit == 'true' && steps.diff.outputs.revisit == 'true' }}
+      shell: bash
+      run: |
+        echo "::error::code2design: this change triggers a threat-model revisit (see the design delta)."
+        exit 1

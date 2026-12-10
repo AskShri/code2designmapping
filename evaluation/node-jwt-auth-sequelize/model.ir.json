@@ -1,0 +1,2458 @@
+{
+  "version": "0.4",
+  "provenance": {
+    "tool_version": "0.12.0",
+    "commit": "6aa349e1df0692440f398f321150450be77847f1",
+    "generated_from": "node-jwt-auth-sequelize",
+    "detectors": [
+      "config@0.5",
+      "js@0.5",
+      "synth@0.12.0"
+    ],
+    "scope": {
+      "include": [
+        "**"
+      ],
+      "exclude": [],
+      "depth": 2,
+      "out_of_scope_elements": []
+    },
+    "input_hashes": {
+      "app/config/auth.config.js": "sha256:d44fdeffe7c5cec6d5a83022053b008ce3e6bd7127d3d5ffc14ce9a9f5c7ae23",
+      "app/config/db.config.js": "sha256:814a3295a38fd0413c87e83ec1a47f55a317ffe009ad5de11519e37415952ec3",
+      "app/controllers/auth.controller.js": "sha256:0fc5955d75d9349da0ebfa8ef37f29e9fe168717f52124c17ac99489c85b3333",
+      "app/middleware/authJwt.js": "sha256:eadb3440b44126c22d7bd1cd664d174a2925b99fefb63399c3c1c781f91adbcf",
+      "app/middleware/verifySignUp.js": "sha256:e05c802b19512ab29b25216683c2858a6e63e82ed9384d7a672bd5f51e5898fe",
+      "app/models/index.js": "sha256:2c2d718c165a715a48ca0e172acad7780f9cd4404bd246ea2c4cbdd3fdd197c1",
+      "app/models/role.model.js": "sha256:a073ee9dafc3cdbbd0d9a39e54854b098fdf8bca243dc7a461181af92d1a4e4b",
+      "app/models/user.model.js": "sha256:cf3591648616ec856f338856d852a1e86476797bfa10dedfcf7929a22aac2894",
+      "app/routes/auth.routes.js": "sha256:8f5c788f09a496e5e944d39164f0f1f435f18c42e155e038283dc9952b87afbb",
+      "app/routes/user.routes.js": "sha256:dd78bba1d44197f38aa9e94b29e1c621fe38aed31311ed723061a20fa44495f2",
+      "package.json": "sha256:9ae7d755b89cf35eea311baece978c793ebe0089d6549b9925903f3495d67374",
+      "server.js": "sha256:901e23f037817ef44af1643e59daa8fbd5974c58e59c7078a8c995f2b03108f7"
+    },
+    "path_prefix": "",
+    "repository_url": "https://github.com/bezkoder/node-js-jwt-auth"
+  },
+  "processes": [
+    {
+      "id": "proc:2tsgf6rbt6",
+      "identity": [
+        "process",
+        "L1",
+        "app/models"
+      ],
+      "origin": "observed",
+      "name": "models",
+      "level": 1,
+      "module": "app/models",
+      "evidence": [
+        {
+          "path": "app/models/index.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:2273253769353b6ac716628dc50927da79fa6d635b1cc1c5d5c8406e4f39ad21"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:4vkd5c5gy5",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "app/controllers/user.controller.js",
+        "moderatorBoard"
+      ],
+      "origin": "observed",
+      "name": "GET /api/test/mod handler",
+      "level": 2,
+      "module": "app/routes/user.routes.js",
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "js@0.5",
+          "content_hash": "sha256:23abf52b6f49b5dd224e440072554d1e21c8ae1fff9d5d8b641f463644fc916c"
+        }
+      ],
+      "parent": "proc:vytucns77r"
+    },
+    {
+      "id": "proc:5ow474hlxo",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "inline",
+        "server.js",
+        "GET /"
+      ],
+      "origin": "observed",
+      "name": "GET / handler",
+      "level": 2,
+      "module": "server.js",
+      "evidence": [
+        {
+          "path": "server.js",
+          "start_line": 30,
+          "end_line": 32,
+          "detector": "js@0.5",
+          "content_hash": "sha256:83b1788cc30001b696a69d3512e250b99fc42ebe0936b1e463aff59a8596a159"
+        }
+      ],
+      "parent": "proc:qfrmhnntgt"
+    },
+    {
+      "id": "proc:6ix5egrajn",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "app/controllers/user.controller.js",
+        "adminBoard"
+      ],
+      "origin": "observed",
+      "name": "GET /api/test/admin handler",
+      "level": 2,
+      "module": "app/routes/user.routes.js",
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "js@0.5",
+          "content_hash": "sha256:23abf52b6f49b5dd224e440072554d1e21c8ae1fff9d5d8b641f463644fc916c"
+        }
+      ],
+      "parent": "proc:vytucns77r"
+    },
+    {
+      "id": "proc:bz43446v5u",
+      "identity": [
+        "process",
+        "L1",
+        "app/controllers"
+      ],
+      "origin": "observed",
+      "name": "controllers",
+      "level": 1,
+      "module": "app/controllers",
+      "evidence": [
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:c04dc5d7015ad80caa442751969d01f26591c8ead8e6761e40bc6038d49af1be"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:cdl4updssw",
+      "identity": [
+        "process",
+        "module",
+        "app/middleware/authJwt.js"
+      ],
+      "origin": "observed",
+      "name": "authJwt",
+      "level": 2,
+      "module": "app/middleware/authJwt.js",
+      "evidence": [
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:4114ba9b028ced12cc31d40b86ffd8bb1e0ddd7b49dc27f595b8e8b553495a1e"
+        }
+      ],
+      "parent": "proc:m5jg5rfb37"
+    },
+    {
+      "id": "proc:jqaxhglyf3",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "app/controllers/auth.controller.js",
+        "signup"
+      ],
+      "origin": "observed",
+      "name": "POST /api/auth/signup handler",
+      "level": 2,
+      "module": "app/routes/auth.routes.js",
+      "evidence": [
+        {
+          "path": "app/routes/auth.routes.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8294e8694f15260b80e4d2397c72bd30abdd9d6375002e81bbdf57d160f406cc"
+        }
+      ],
+      "parent": "proc:vytucns77r"
+    },
+    {
+      "id": "proc:kycahwvhgw",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "app/controllers/user.controller.js",
+        "userBoard"
+      ],
+      "origin": "observed",
+      "name": "GET /api/test/user handler",
+      "level": 2,
+      "module": "app/routes/user.routes.js",
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "js@0.5",
+          "content_hash": "sha256:23abf52b6f49b5dd224e440072554d1e21c8ae1fff9d5d8b641f463644fc916c"
+        }
+      ],
+      "parent": "proc:vytucns77r"
+    },
+    {
+      "id": "proc:m5jg5rfb37",
+      "identity": [
+        "process",
+        "L1",
+        "app/middleware"
+      ],
+      "origin": "observed",
+      "name": "middleware",
+      "level": 1,
+      "module": "app/middleware",
+      "evidence": [
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:4114ba9b028ced12cc31d40b86ffd8bb1e0ddd7b49dc27f595b8e8b553495a1e"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:qfrmhnntgt",
+      "identity": [
+        "process",
+        "L1",
+        "."
+      ],
+      "origin": "observed",
+      "name": "node-jwt-auth-sequelize",
+      "level": 1,
+      "module": ".",
+      "evidence": [
+        {
+          "path": "server.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:a114ba8585270b16d29ba0c0b190e3d07ada2f860167b912383d4c8ff56b8cc6"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:qgzzdqulwb",
+      "identity": [
+        "process",
+        "module",
+        "server.js"
+      ],
+      "origin": "observed",
+      "name": "server",
+      "level": 2,
+      "module": "server.js",
+      "evidence": [
+        {
+          "path": "server.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:a114ba8585270b16d29ba0c0b190e3d07ada2f860167b912383d4c8ff56b8cc6"
+        }
+      ],
+      "parent": "proc:qfrmhnntgt"
+    },
+    {
+      "id": "proc:rqunhuwi3t",
+      "identity": [
+        "process",
+        "L1",
+        "app/config"
+      ],
+      "origin": "observed",
+      "name": "config",
+      "level": 1,
+      "module": "app/config",
+      "evidence": [
+        {
+          "path": "app/config/auth.config.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:c95f6bedc3093e156a34529d8c92c2513166e0530a89d780212869a7102f9c29"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:ttw3oxbyd5",
+      "identity": [
+        "process",
+        "module",
+        "app/middleware/verifySignUp.js"
+      ],
+      "origin": "observed",
+      "name": "verifySignUp",
+      "level": 2,
+      "module": "app/middleware/verifySignUp.js",
+      "evidence": [
+        {
+          "path": "app/middleware/verifySignUp.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:c04dc5d7015ad80caa442751969d01f26591c8ead8e6761e40bc6038d49af1be"
+        }
+      ],
+      "parent": "proc:m5jg5rfb37"
+    },
+    {
+      "id": "proc:vytucns77r",
+      "identity": [
+        "process",
+        "L1",
+        "app/routes"
+      ],
+      "origin": "observed",
+      "name": "routes",
+      "level": 1,
+      "module": "app/routes",
+      "evidence": [
+        {
+          "path": "app/routes/auth.routes.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:74e0c104cece3a4ccd2d8cd5f03d9a88a7e4fb556586f4ab3f16221bdb0e9dbb"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "node-jwt-auth-sequelize",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": "package.json",
+          "start_line": 2,
+          "end_line": 2,
+          "detector": "config@0.5",
+          "content_hash": "sha256:4004118cacc89ac71023b1ed1f198cfb1f84ea3cb27c73191b9ff5948f66694c"
+        }
+      ]
+    },
+    {
+      "id": "proc:xczn6dzy6a",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "app/controllers/auth.controller.js",
+        "signin"
+      ],
+      "origin": "observed",
+      "name": "POST /api/auth/signin handler",
+      "level": 2,
+      "module": "app/routes/auth.routes.js",
+      "evidence": [
+        {
+          "path": "app/routes/auth.routes.js",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f1506a61392a50955ee68b817f88a4aae2dfae34b9c8d121a11ed610b75ce7c0"
+        }
+      ],
+      "parent": "proc:vytucns77r"
+    },
+    {
+      "id": "proc:zj3tifeyy4",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "app/controllers/user.controller.js",
+        "allAccess"
+      ],
+      "origin": "observed",
+      "name": "GET /api/test/all handler",
+      "level": 2,
+      "module": "app/routes/user.routes.js",
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b12a187507f10830a4286314f88488dcb33ed40adf34147d2eba0044dcfb63b2"
+        }
+      ],
+      "parent": "proc:vytucns77r"
+    }
+  ],
+  "entities": [
+    {
+      "id": "ext:sga4qktkap",
+      "identity": [
+        "external",
+        "http-client",
+        "inbound"
+      ],
+      "origin": "observed",
+      "name": "HTTP client",
+      "kind": "system",
+      "evidence": [
+        {
+          "path": "app/routes/auth.routes.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8294e8694f15260b80e4d2397c72bd30abdd9d6375002e81bbdf57d160f406cc"
+        },
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "js@0.5",
+          "content_hash": "sha256:23abf52b6f49b5dd224e440072554d1e21c8ae1fff9d5d8b641f463644fc916c"
+        },
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "js@0.5",
+          "content_hash": "sha256:23abf52b6f49b5dd224e440072554d1e21c8ae1fff9d5d8b641f463644fc916c"
+        }
+      ]
+    }
+  ],
+  "stores": [
+    {
+      "id": "store:gjcyihjzh7",
+      "identity": [
+        "store",
+        "mysql",
+        "user_role"
+      ],
+      "origin": "observed",
+      "name": "MySQL: user_roles",
+      "technology": "mysql",
+      "logical_name": "user_roles",
+      "data_classes": [
+        "credential",
+        "pii"
+      ],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1eb7b55aefe9c3b1fd6b3d27d3b31ae13d1e84005789f8adca5e073efa92a6f7"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 33,
+          "end_line": 33,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f1560434ba4f49cb434efbe93ba8bf798eec07b0c41b491a5026a79162a578a4"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 75,
+          "end_line": 75,
+          "detector": "js@0.5",
+          "content_hash": "sha256:33d4369fd8723d75347c87c7f1a050d2f1c08242061226f809be774b58f10b4a"
+        },
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "js@0.5",
+          "content_hash": "sha256:33d4369fd8723d75347c87c7f1a050d2f1c08242061226f809be774b58f10b4a"
+        },
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:33d4369fd8723d75347c87c7f1a050d2f1c08242061226f809be774b58f10b4a"
+        },
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 65,
+          "end_line": 65,
+          "detector": "js@0.5",
+          "content_hash": "sha256:33d4369fd8723d75347c87c7f1a050d2f1c08242061226f809be774b58f10b4a"
+        }
+      ]
+    },
+    {
+      "id": "store:mftq653qte",
+      "identity": [
+        "store",
+        "mysql",
+        "user"
+      ],
+      "origin": "observed",
+      "name": "MySQL: users",
+      "technology": "mysql",
+      "logical_name": "users",
+      "data_classes": [
+        "credential",
+        "pii"
+      ],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "app/models/user.model.js",
+          "start_line": 2,
+          "end_line": 2,
+          "detector": "js@0.5",
+          "content_hash": "sha256:9c97d7c346bbf982972366e98652b4f98580e53c98ce2d6e08f3eebcdd502dd2"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:7adfa266431cd643406658bf8dc056a498a85980a965eabea7da96456dc803c8"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "js@0.5",
+          "content_hash": "sha256:7af3ee41fd52ba78dbe261cba701376f41de85bb07178cb00bf42a69561ea4e5"
+        },
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "js@0.5",
+          "content_hash": "sha256:08f49d8bbe3d67956a075d4aea7c7925c22e2b058ee6a989211cf138d024a90e"
+        },
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 47,
+          "end_line": 47,
+          "detector": "js@0.5",
+          "content_hash": "sha256:08f49d8bbe3d67956a075d4aea7c7925c22e2b058ee6a989211cf138d024a90e"
+        },
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 64,
+          "end_line": 64,
+          "detector": "js@0.5",
+          "content_hash": "sha256:08f49d8bbe3d67956a075d4aea7c7925c22e2b058ee6a989211cf138d024a90e"
+        }
+      ]
+    },
+    {
+      "id": "store:sdxeu7f3xi",
+      "identity": [
+        "store",
+        "mysql",
+        "role"
+      ],
+      "origin": "observed",
+      "name": "MySQL: roles",
+      "technology": "mysql",
+      "logical_name": "roles",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "app/models/role.model.js",
+          "start_line": 2,
+          "end_line": 2,
+          "detector": "js@0.5",
+          "content_hash": "sha256:0459e0d9ff5ca735410d3c72201c4545cefaf7cc3aab921550ca98459432c340"
+        },
+        {
+          "path": "server.js",
+          "start_line": 45,
+          "end_line": 45,
+          "detector": "js@0.5",
+          "content_hash": "sha256:c194a2a8a41bac2abf9fd3ac18297790f9bacb290e40552816b4179f8d29f820"
+        },
+        {
+          "path": "server.js",
+          "start_line": 50,
+          "end_line": 50,
+          "detector": "js@0.5",
+          "content_hash": "sha256:c194a2a8a41bac2abf9fd3ac18297790f9bacb290e40552816b4179f8d29f820"
+        },
+        {
+          "path": "server.js",
+          "start_line": 55,
+          "end_line": 55,
+          "detector": "js@0.5",
+          "content_hash": "sha256:c194a2a8a41bac2abf9fd3ac18297790f9bacb290e40552816b4179f8d29f820"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:ce5af25539d3e0b622fb766a3707c3e6123a444750184c5bd4c9f18398164946"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1eb7b55aefe9c3b1fd6b3d27d3b31ae13d1e84005789f8adca5e073efa92a6f7"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "bnd:rfirrtwvda",
+      "identity": [
+        "boundary",
+        "repository"
+      ],
+      "origin": "inferred",
+      "confidence": 0.5,
+      "rationale": "no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary",
+      "name": "repository: node-jwt-auth-sequelize",
+      "kind": "repository",
+      "contains": [
+        "proc:2tsgf6rbt6",
+        "proc:4vkd5c5gy5",
+        "proc:5ow474hlxo",
+        "proc:6ix5egrajn",
+        "proc:bz43446v5u",
+        "proc:cdl4updssw",
+        "proc:jqaxhglyf3",
+        "proc:kycahwvhgw",
+        "proc:m5jg5rfb37",
+        "proc:qfrmhnntgt",
+        "proc:qgzzdqulwb",
+        "proc:rqunhuwi3t",
+        "proc:ttw3oxbyd5",
+        "proc:vytucns77r",
+        "proc:x2wt4ta5i7",
+        "proc:xczn6dzy6a",
+        "proc:zj3tifeyy4"
+      ],
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow:2cby5fkc3m",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:6ix5egrajn",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:6ix5egrajn",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "GET /api/test/admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:wivfkbrhwv",
+        "ctl:54e76zb6wz",
+        "ctl:gwbfyashcb"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "js@0.5",
+          "content_hash": "sha256:23abf52b6f49b5dd224e440072554d1e21c8ae1fff9d5d8b641f463644fc916c"
+        }
+      ]
+    },
+    {
+      "id": "flow:3folklbsrq",
+      "identity": [
+        "flow",
+        "store:sdxeu7f3xi",
+        "proc:jqaxhglyf3",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:sdxeu7f3xi",
+      "target": "proc:jqaxhglyf3",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findAll",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:ce5af25539d3e0b622fb766a3707c3e6123a444750184c5bd4c9f18398164946"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1eb7b55aefe9c3b1fd6b3d27d3b31ae13d1e84005789f8adca5e073efa92a6f7"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 33,
+          "end_line": 33,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f1560434ba4f49cb434efbe93ba8bf798eec07b0c41b491a5026a79162a578a4"
+        }
+      ]
+    },
+    {
+      "id": "flow:5qjb7v4nf4",
+      "identity": [
+        "flow",
+        "store:mftq653qte",
+        "proc:ttw3oxbyd5",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:mftq653qte",
+      "target": "proc:ttw3oxbyd5",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findOne",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/middleware/verifySignUp.js",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "js@0.5",
+          "content_hash": "sha256:7af3ee41fd52ba78dbe261cba701376f41de85bb07178cb00bf42a69561ea4e5"
+        },
+        {
+          "path": "app/middleware/verifySignUp.js",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "js@0.5",
+          "content_hash": "sha256:7af3ee41fd52ba78dbe261cba701376f41de85bb07178cb00bf42a69561ea4e5"
+        }
+      ],
+      "payload": {
+        "name": "MySQL: users record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:6p7bpxs7nj",
+      "identity": [
+        "flow",
+        "proc:jqaxhglyf3",
+        "store:mftq653qte",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:jqaxhglyf3",
+      "target": "store:mftq653qte",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "create",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:7adfa266431cd643406658bf8dc056a498a85980a965eabea7da96456dc803c8"
+        }
+      ],
+      "payload": {
+        "name": "from request fields (signup)",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:7rrr3ladgg",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:xczn6dzy6a",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:xczn6dzy6a",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /api/auth/signin",
+      "payload": {
+        "schema_ref": "sch:czufiwthuw",
+        "name": "request fields (signin)",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/auth.routes.js",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f1506a61392a50955ee68b817f88a4aae2dfae34b9c8d121a11ed610b75ce7c0"
+        }
+      ]
+    },
+    {
+      "id": "flow:bgrn64c3g5",
+      "identity": [
+        "flow",
+        "proc:jqaxhglyf3",
+        "store:gjcyihjzh7",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:jqaxhglyf3",
+      "target": "store:gjcyihjzh7",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "setRoles",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1eb7b55aefe9c3b1fd6b3d27d3b31ae13d1e84005789f8adca5e073efa92a6f7"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 33,
+          "end_line": 33,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f1560434ba4f49cb434efbe93ba8bf798eec07b0c41b491a5026a79162a578a4"
+        }
+      ],
+      "payload": {
+        "name": "from request fields (signup)",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:czzg37aso7",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:4vkd5c5gy5",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:4vkd5c5gy5",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "GET /api/test/mod",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:wivfkbrhwv",
+        "ctl:54e76zb6wz",
+        "ctl:6cfd7ouexn"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "js@0.5",
+          "content_hash": "sha256:23abf52b6f49b5dd224e440072554d1e21c8ae1fff9d5d8b641f463644fc916c"
+        }
+      ]
+    },
+    {
+      "id": "flow:egcvnfzkvw",
+      "identity": [
+        "flow",
+        "store:sdxeu7f3xi",
+        "proc:xczn6dzy6a",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:sdxeu7f3xi",
+      "target": "proc:xczn6dzy6a",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "getRoles",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 75,
+          "end_line": 75,
+          "detector": "js@0.5",
+          "content_hash": "sha256:33d4369fd8723d75347c87c7f1a050d2f1c08242061226f809be774b58f10b4a"
+        }
+      ]
+    },
+    {
+      "id": "flow:izfcxifzao",
+      "identity": [
+        "flow",
+        "store:gjcyihjzh7",
+        "proc:cdl4updssw",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:gjcyihjzh7",
+      "target": "proc:cdl4updssw",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "getRoles",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "js@0.5",
+          "content_hash": "sha256:33d4369fd8723d75347c87c7f1a050d2f1c08242061226f809be774b58f10b4a"
+        },
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:33d4369fd8723d75347c87c7f1a050d2f1c08242061226f809be774b58f10b4a"
+        },
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 65,
+          "end_line": 65,
+          "detector": "js@0.5",
+          "content_hash": "sha256:33d4369fd8723d75347c87c7f1a050d2f1c08242061226f809be774b58f10b4a"
+        }
+      ],
+      "payload": {
+        "name": "MySQL: user_roles record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:nno6qyphvb",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:kycahwvhgw",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:kycahwvhgw",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "token",
+      "encryption": "unknown",
+      "purpose": "GET /api/test/user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:wivfkbrhwv",
+        "ctl:54e76zb6wz"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "js@0.5",
+          "content_hash": "sha256:23abf52b6f49b5dd224e440072554d1e21c8ae1fff9d5d8b641f463644fc916c"
+        }
+      ]
+    },
+    {
+      "id": "flow:p4mc6n2eh2",
+      "identity": [
+        "flow",
+        "store:gjcyihjzh7",
+        "proc:xczn6dzy6a",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:gjcyihjzh7",
+      "target": "proc:xczn6dzy6a",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "getRoles",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 75,
+          "end_line": 75,
+          "detector": "js@0.5",
+          "content_hash": "sha256:33d4369fd8723d75347c87c7f1a050d2f1c08242061226f809be774b58f10b4a"
+        }
+      ],
+      "payload": {
+        "name": "MySQL: user_roles record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:p5tpccf4nl",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:5ow474hlxo",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:5ow474hlxo",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "evidence": [
+        {
+          "path": "server.js",
+          "start_line": 30,
+          "end_line": 32,
+          "detector": "js@0.5",
+          "content_hash": "sha256:83b1788cc30001b696a69d3512e250b99fc42ebe0936b1e463aff59a8596a159"
+        }
+      ]
+    },
+    {
+      "id": "flow:paiwrorzgm",
+      "identity": [
+        "flow",
+        "proc:qgzzdqulwb",
+        "store:sdxeu7f3xi",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:qgzzdqulwb",
+      "target": "store:sdxeu7f3xi",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "create",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server.js",
+          "start_line": 45,
+          "end_line": 45,
+          "detector": "js@0.5",
+          "content_hash": "sha256:c194a2a8a41bac2abf9fd3ac18297790f9bacb290e40552816b4179f8d29f820"
+        },
+        {
+          "path": "server.js",
+          "start_line": 50,
+          "end_line": 50,
+          "detector": "js@0.5",
+          "content_hash": "sha256:c194a2a8a41bac2abf9fd3ac18297790f9bacb290e40552816b4179f8d29f820"
+        },
+        {
+          "path": "server.js",
+          "start_line": 55,
+          "end_line": 55,
+          "detector": "js@0.5",
+          "content_hash": "sha256:c194a2a8a41bac2abf9fd3ac18297790f9bacb290e40552816b4179f8d29f820"
+        }
+      ]
+    },
+    {
+      "id": "flow:qmbrpoinc4",
+      "identity": [
+        "flow",
+        "store:mftq653qte",
+        "proc:xczn6dzy6a",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:mftq653qte",
+      "target": "proc:xczn6dzy6a",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findOne",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "js@0.5",
+          "content_hash": "sha256:7af3ee41fd52ba78dbe261cba701376f41de85bb07178cb00bf42a69561ea4e5"
+        }
+      ],
+      "payload": {
+        "name": "MySQL: users record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:sdeyfqexig",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:jqaxhglyf3",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:jqaxhglyf3",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /api/auth/signup",
+      "payload": {
+        "schema_ref": "sch:oabri6zm63",
+        "name": "request fields (signup)",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:wivfkbrhwv",
+        "ctl:ru4mclbyc4"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/auth.routes.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8294e8694f15260b80e4d2397c72bd30abdd9d6375002e81bbdf57d160f406cc"
+        }
+      ]
+    },
+    {
+      "id": "flow:tie44kh44p",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:zj3tifeyy4",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:zj3tifeyy4",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api/test/all",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b12a187507f10830a4286314f88488dcb33ed40adf34147d2eba0044dcfb63b2"
+        }
+      ]
+    },
+    {
+      "id": "flow:trlqgw342x",
+      "identity": [
+        "flow",
+        "store:sdxeu7f3xi",
+        "proc:cdl4updssw",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:sdxeu7f3xi",
+      "target": "proc:cdl4updssw",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "getRoles",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "js@0.5",
+          "content_hash": "sha256:33d4369fd8723d75347c87c7f1a050d2f1c08242061226f809be774b58f10b4a"
+        },
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:33d4369fd8723d75347c87c7f1a050d2f1c08242061226f809be774b58f10b4a"
+        },
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 65,
+          "end_line": 65,
+          "detector": "js@0.5",
+          "content_hash": "sha256:33d4369fd8723d75347c87c7f1a050d2f1c08242061226f809be774b58f10b4a"
+        }
+      ]
+    },
+    {
+      "id": "flow:wtr7h2ek3w",
+      "identity": [
+        "flow",
+        "store:mftq653qte",
+        "proc:cdl4updssw",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:mftq653qte",
+      "target": "proc:cdl4updssw",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findByPk",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "js@0.5",
+          "content_hash": "sha256:08f49d8bbe3d67956a075d4aea7c7925c22e2b058ee6a989211cf138d024a90e"
+        },
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 47,
+          "end_line": 47,
+          "detector": "js@0.5",
+          "content_hash": "sha256:08f49d8bbe3d67956a075d4aea7c7925c22e2b058ee6a989211cf138d024a90e"
+        },
+        {
+          "path": "app/middleware/authJwt.js",
+          "start_line": 64,
+          "end_line": 64,
+          "detector": "js@0.5",
+          "content_hash": "sha256:08f49d8bbe3d67956a075d4aea7c7925c22e2b058ee6a989211cf138d024a90e"
+        }
+      ],
+      "payload": {
+        "name": "MySQL: users record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    }
+  ],
+  "entry_points": [
+    {
+      "id": "ep:2jxbhipr3d",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/auth/signup",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:jqaxhglyf3",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/auth/signup",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:wivfkbrhwv",
+        "ctl:ru4mclbyc4"
+      ],
+      "call_chain": [
+        "proc:jqaxhglyf3"
+      ],
+      "reaches": [
+        "store:gjcyihjzh7",
+        "store:mftq653qte",
+        "store:sdxeu7f3xi"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/auth.routes.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8294e8694f15260b80e4d2397c72bd30abdd9d6375002e81bbdf57d160f406cc"
+        }
+      ]
+    },
+    {
+      "id": "ep:c5wln3a4bh",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/test/user",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:kycahwvhgw",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/test/user",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:wivfkbrhwv",
+        "ctl:54e76zb6wz"
+      ],
+      "call_chain": [
+        "proc:kycahwvhgw"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "js@0.5",
+          "content_hash": "sha256:23abf52b6f49b5dd224e440072554d1e21c8ae1fff9d5d8b641f463644fc916c"
+        }
+      ]
+    },
+    {
+      "id": "ep:idig55mc2b",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/test/admin",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:6ix5egrajn",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/test/admin",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:wivfkbrhwv",
+        "ctl:54e76zb6wz",
+        "ctl:gwbfyashcb"
+      ],
+      "call_chain": [
+        "proc:6ix5egrajn",
+        "proc:cdl4updssw"
+      ],
+      "reaches": [
+        "store:gjcyihjzh7",
+        "store:mftq653qte",
+        "store:sdxeu7f3xi"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "js@0.5",
+          "content_hash": "sha256:23abf52b6f49b5dd224e440072554d1e21c8ae1fff9d5d8b641f463644fc916c"
+        }
+      ]
+    },
+    {
+      "id": "ep:jig5kz4ss7",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:5ow474hlxo",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "call_chain": [
+        "proc:5ow474hlxo"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "server.js",
+          "start_line": 30,
+          "end_line": 32,
+          "detector": "js@0.5",
+          "content_hash": "sha256:83b1788cc30001b696a69d3512e250b99fc42ebe0936b1e463aff59a8596a159"
+        }
+      ]
+    },
+    {
+      "id": "ep:k336ro6qry",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/auth/signin",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:xczn6dzy6a",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/auth/signin",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "call_chain": [
+        "proc:xczn6dzy6a"
+      ],
+      "reaches": [
+        "store:gjcyihjzh7",
+        "store:mftq653qte",
+        "store:sdxeu7f3xi"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/auth.routes.js",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f1506a61392a50955ee68b817f88a4aae2dfae34b9c8d121a11ed610b75ce7c0"
+        }
+      ]
+    },
+    {
+      "id": "ep:raecl54xjb",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/test/all",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:zj3tifeyy4",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/test/all",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:wivfkbrhwv"
+      ],
+      "call_chain": [
+        "proc:zj3tifeyy4"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b12a187507f10830a4286314f88488dcb33ed40adf34147d2eba0044dcfb63b2"
+        }
+      ]
+    },
+    {
+      "id": "ep:xvmamkwj4a",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/test/mod",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:4vkd5c5gy5",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/test/mod",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:wivfkbrhwv",
+        "ctl:54e76zb6wz",
+        "ctl:6cfd7ouexn"
+      ],
+      "call_chain": [
+        "proc:4vkd5c5gy5",
+        "proc:cdl4updssw"
+      ],
+      "reaches": [
+        "store:gjcyihjzh7",
+        "store:mftq653qte",
+        "store:sdxeu7f3xi"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "js@0.5",
+          "content_hash": "sha256:23abf52b6f49b5dd224e440072554d1e21c8ae1fff9d5d8b641f463644fc916c"
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "ctl:54e76zb6wz",
+      "identity": [
+        "control",
+        "authn",
+        "app/routes/user.routes.js",
+        "authJwt.verifyToken"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "authJwt.verifyToken",
+      "scope": "route",
+      "applies_to": [
+        "ep:c5wln3a4bh",
+        "ep:idig55mc2b",
+        "ep:xvmamkwj4a"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 17,
+          "end_line": 17,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2088fc3ad13acac220a434d63839afb045d43de299f754e795b432ff07431b0d"
+        },
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 23,
+          "end_line": 23,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6e06973373042abf797708e3124402b76fc8c2f523d003f232bae3a68a4de481"
+        },
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "js@0.5",
+          "content_hash": "sha256:630ffcc4012fea33e2a2d225de902eec0a0f89959a8355b026eb70e0f31ed7b1"
+        }
+      ]
+    },
+    {
+      "id": "ctl:6cfd7ouexn",
+      "identity": [
+        "control",
+        "authn",
+        "app/routes/user.routes.js",
+        "authJwt.isModerator"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "authJwt.isModerator",
+      "scope": "route",
+      "applies_to": [
+        "ep:xvmamkwj4a"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 23,
+          "end_line": 23,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6e06973373042abf797708e3124402b76fc8c2f523d003f232bae3a68a4de481"
+        }
+      ]
+    },
+    {
+      "id": "ctl:gwbfyashcb",
+      "identity": [
+        "control",
+        "authz",
+        "app/routes/user.routes.js",
+        "authJwt.isAdmin"
+      ],
+      "origin": "observed",
+      "kind": "authz",
+      "name": "authJwt.isAdmin",
+      "scope": "route",
+      "applies_to": [
+        "ep:idig55mc2b"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "js@0.5",
+          "content_hash": "sha256:630ffcc4012fea33e2a2d225de902eec0a0f89959a8355b026eb70e0f31ed7b1"
+        }
+      ]
+    },
+    {
+      "id": "ctl:ru4mclbyc4",
+      "identity": [
+        "control",
+        "input_validation",
+        "app/routes/auth.routes.js",
+        "verifySignUp.checkRolesExisted"
+      ],
+      "origin": "observed",
+      "kind": "input_validation",
+      "name": "verifySignUp.checkRolesExisted",
+      "scope": "route",
+      "applies_to": [
+        "ep:2jxbhipr3d"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/auth.routes.js",
+          "start_line": 17,
+          "end_line": 17,
+          "detector": "js@0.5",
+          "content_hash": "sha256:ecabfeed7431fbeee78f3572dd86d8a86689aa59d31822411416cd18b5beea6b"
+        }
+      ]
+    },
+    {
+      "id": "ctl:wivfkbrhwv",
+      "identity": [
+        "control",
+        "cors",
+        "server.js",
+        "cors"
+      ],
+      "origin": "observed",
+      "kind": "cors",
+      "name": "cors",
+      "scope": "router",
+      "applies_to": [
+        "ep:2jxbhipr3d",
+        "ep:c5wln3a4bh",
+        "ep:idig55mc2b",
+        "ep:jig5kz4ss7",
+        "ep:k336ro6qry",
+        "ep:raecl54xjb",
+        "ep:xvmamkwj4a"
+      ],
+      "evidence": [
+        {
+          "path": "server.js",
+          "start_line": 10,
+          "end_line": 10,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f5a206de7f00d1950f21f52cc582a3193542bc3257d87a5f25d4e1b880a6ecb9"
+        }
+      ]
+    }
+  ],
+  "weaknesses": [
+    {
+      "id": "wk:23ipbz6lvb",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:raecl54xjb"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /api/test/all",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:raecl54xjb"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b12a187507f10830a4286314f88488dcb33ed40adf34147d2eba0044dcfb63b2"
+        }
+      ]
+    },
+    {
+      "id": "wk:2s543retcb",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:2jxbhipr3d"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /api/auth/signup",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:2jxbhipr3d"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/auth.routes.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8294e8694f15260b80e4d2397c72bd30abdd9d6375002e81bbdf57d160f406cc"
+        }
+      ]
+    },
+    {
+      "id": "wk:2wvfx7hm72",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:jig5kz4ss7"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:jig5kz4ss7"
+      ],
+      "evidence": [
+        {
+          "path": "server.js",
+          "start_line": 30,
+          "end_line": 32,
+          "detector": "js@0.5",
+          "content_hash": "sha256:83b1788cc30001b696a69d3512e250b99fc42ebe0936b1e463aff59a8596a159"
+        }
+      ]
+    },
+    {
+      "id": "wk:dap4q6jdq5",
+      "identity": [
+        "weakness",
+        "plaintext_credentials",
+        "app/config/auth.config.js",
+        "hard-coded secret literal",
+        "1"
+      ],
+      "origin": "observed",
+      "kind": "plaintext_credentials",
+      "name": "hard-coded secret literal",
+      "severity": "high",
+      "cwe": "CWE-798",
+      "stride": [
+        "S",
+        "I",
+        "E"
+      ],
+      "applies_to": [
+        "proc:rqunhuwi3t"
+      ],
+      "evidence": [
+        {
+          "path": "app/config/auth.config.js",
+          "start_line": 2,
+          "end_line": 2,
+          "detector": "js@0.5",
+          "content_hash": "sha256:4504244b78acaa0f4b0bf5ed57b595e760268acba0ea152cc5aeadcd331556f0"
+        }
+      ]
+    },
+    {
+      "id": "wk:tma3jnqcb7",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:k336ro6qry"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /api/auth/signin",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:k336ro6qry"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/auth.routes.js",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f1506a61392a50955ee68b817f88a4aae2dfae34b9c8d121a11ed610b75ce7c0"
+        }
+      ]
+    },
+    {
+      "id": "wk:xact3b4gxy",
+      "identity": [
+        "weakness",
+        "plaintext_credentials",
+        "app/config/db.config.js",
+        "hard-coded PASSWORD literal",
+        "1"
+      ],
+      "origin": "observed",
+      "kind": "plaintext_credentials",
+      "name": "hard-coded PASSWORD literal",
+      "severity": "high",
+      "cwe": "CWE-798",
+      "stride": [
+        "S",
+        "I",
+        "E"
+      ],
+      "applies_to": [
+        "proc:rqunhuwi3t"
+      ],
+      "evidence": [
+        {
+          "path": "app/config/db.config.js",
+          "start_line": 4,
+          "end_line": 4,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1cdf03af693c5e33af01cb5b1716aa2295c9dade9e2fa5cb95839f62bcc2c75f"
+        }
+      ]
+    }
+  ],
+  "schemas": [
+    {
+      "id": "sch:czufiwthuw",
+      "identity": [
+        "schema",
+        "app/controllers/auth.controller.js",
+        "request fields",
+        "signin"
+      ],
+      "origin": "observed",
+      "name": "request fields (signin)",
+      "fields": [
+        {
+          "name": "username",
+          "type": "request",
+          "data_class": "pii"
+        },
+        {
+          "name": "password",
+          "type": "request",
+          "data_class": "credential"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 46,
+          "end_line": 46,
+          "detector": "js@0.5",
+          "content_hash": "sha256:49d398ed7412687c5eea622a7e3d0af4e392ad9eb7148a45e8da7685f5809323"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 55,
+          "end_line": 55,
+          "detector": "js@0.5",
+          "content_hash": "sha256:dd2436614e7446a2d884fe61548ce0b9ffa0d2415e44bc4678a2749b2ba0b99b"
+        }
+      ]
+    },
+    {
+      "id": "sch:ij2diyhzzq",
+      "identity": [
+        "schema",
+        "app/middleware/verifySignUp.js",
+        "request fields",
+        "checkDuplicateUsernameOrEmail"
+      ],
+      "origin": "observed",
+      "name": "request fields (checkDuplicateUsernameOrEmail)",
+      "fields": [
+        {
+          "name": "username",
+          "type": "request",
+          "data_class": "pii"
+        },
+        {
+          "name": "email",
+          "type": "request",
+          "data_class": "pii"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/middleware/verifySignUp.js",
+          "start_line": 9,
+          "end_line": 9,
+          "detector": "js@0.5",
+          "content_hash": "sha256:49d398ed7412687c5eea622a7e3d0af4e392ad9eb7148a45e8da7685f5809323"
+        },
+        {
+          "path": "app/middleware/verifySignUp.js",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2ffdb006e69522f521e4b4fea6b5323256c0b18e8cbe62f23aa0222f7f5425d6"
+        }
+      ]
+    },
+    {
+      "id": "sch:oabri6zm63",
+      "identity": [
+        "schema",
+        "app/controllers/auth.controller.js",
+        "request fields",
+        "signup"
+      ],
+      "origin": "observed",
+      "name": "request fields (signup)",
+      "fields": [
+        {
+          "name": "username",
+          "type": "request",
+          "data_class": "pii"
+        },
+        {
+          "name": "email",
+          "type": "request",
+          "data_class": "pii"
+        },
+        {
+          "name": "password",
+          "type": "request",
+          "data_class": "credential"
+        },
+        {
+          "name": "roles",
+          "type": "request",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "js@0.5",
+          "content_hash": "sha256:24b708a6468723c6cb17d18ac8066d21aeec80a965590c9163dd03c004290d6d"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "js@0.5",
+          "content_hash": "sha256:38dee5552f1a5081748f1e66c7c08b83c27fe451688e66a546b30602f6d4d4d1"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 16,
+          "end_line": 16,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b72117574b431cded4d737c4c2150b8b7fd9c68e10b161ec94625d4da1d86661"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b54d93ddce8ec83dfca505fcc67b6c926d18b0d45317b923786d9e8f8b0a178b"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 23,
+          "end_line": 23,
+          "detector": "js@0.5",
+          "content_hash": "sha256:53605e67a8f52735fe35756b80eb5db097e0909a686f09730272dc0f747bcf33"
+        }
+      ]
+    },
+    {
+      "id": "sch:oieiiqzwya",
+      "identity": [
+        "schema",
+        "app/middleware/verifySignUp.js",
+        "request fields",
+        "checkRolesExisted"
+      ],
+      "origin": "observed",
+      "name": "request fields (checkRolesExisted)",
+      "fields": [
+        {
+          "name": "roles",
+          "type": "request",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "app/middleware/verifySignUp.js",
+          "start_line": 38,
+          "end_line": 38,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b54d93ddce8ec83dfca505fcc67b6c926d18b0d45317b923786d9e8f8b0a178b"
+        },
+        {
+          "path": "app/middleware/verifySignUp.js",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "js@0.5",
+          "content_hash": "sha256:3d4c4628a7fcbae628109ec872df97d0f8e7790905d23309f77a3f3e540a539f"
+        },
+        {
+          "path": "app/middleware/verifySignUp.js",
+          "start_line": 40,
+          "end_line": 40,
+          "detector": "js@0.5",
+          "content_hash": "sha256:94699d9dbc6a50149a8fa0d900e9f689130ded41b23488863a345d0538d5a0b9"
+        },
+        {
+          "path": "app/middleware/verifySignUp.js",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "js@0.5",
+          "content_hash": "sha256:c4b946ed0e0ed76c1aae47c84bb5a3e2791dd03ac5afdcb0a0ed1ee127d20918"
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "asset:jikpvebeqx",
+      "identity": [
+        "asset",
+        "privileged_function",
+        "app/routes",
+        "authJwt.isAdmin"
+      ],
+      "origin": "observed",
+      "name": "Functions guarded by authJwt.isAdmin in routes",
+      "kind": "privileged_function",
+      "data_classes": [
+        "internal"
+      ],
+      "held_by": [
+        "proc:6ix5egrajn"
+      ],
+      "processed_by": [
+        "proc:6ix5egrajn"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/user.routes.js",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "js@0.5",
+          "content_hash": "sha256:630ffcc4012fea33e2a2d225de902eec0a0f89959a8355b026eb70e0f31ed7b1"
+        }
+      ]
+    },
+    {
+      "id": "asset:jz4nahgsoa",
+      "identity": [
+        "asset",
+        "data",
+        "pii"
+      ],
+      "origin": "observed",
+      "name": "Personal data (PII)",
+      "kind": "data",
+      "data_classes": [
+        "pii"
+      ],
+      "held_by": [
+        "store:gjcyihjzh7",
+        "store:mftq653qte"
+      ],
+      "processed_by": [
+        "proc:cdl4updssw",
+        "proc:jqaxhglyf3",
+        "proc:ttw3oxbyd5",
+        "proc:xczn6dzy6a"
+      ],
+      "evidence": [
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 46,
+          "end_line": 46,
+          "detector": "js@0.5",
+          "content_hash": "sha256:49d398ed7412687c5eea622a7e3d0af4e392ad9eb7148a45e8da7685f5809323"
+        },
+        {
+          "path": "app/middleware/verifySignUp.js",
+          "start_line": 9,
+          "end_line": 9,
+          "detector": "js@0.5",
+          "content_hash": "sha256:49d398ed7412687c5eea622a7e3d0af4e392ad9eb7148a45e8da7685f5809323"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "js@0.5",
+          "content_hash": "sha256:24b708a6468723c6cb17d18ac8066d21aeec80a965590c9163dd03c004290d6d"
+        }
+      ]
+    },
+    {
+      "id": "asset:lfkdrxj2a2",
+      "identity": [
+        "asset",
+        "data",
+        "credential"
+      ],
+      "origin": "observed",
+      "name": "User credentials",
+      "kind": "data",
+      "data_classes": [
+        "credential"
+      ],
+      "held_by": [
+        "store:gjcyihjzh7",
+        "store:mftq653qte"
+      ],
+      "processed_by": [
+        "proc:cdl4updssw",
+        "proc:jqaxhglyf3",
+        "proc:ttw3oxbyd5",
+        "proc:xczn6dzy6a"
+      ],
+      "evidence": [
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 46,
+          "end_line": 46,
+          "detector": "js@0.5",
+          "content_hash": "sha256:49d398ed7412687c5eea622a7e3d0af4e392ad9eb7148a45e8da7685f5809323"
+        },
+        {
+          "path": "app/controllers/auth.controller.js",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "js@0.5",
+          "content_hash": "sha256:24b708a6468723c6cb17d18ac8066d21aeec80a965590c9163dd03c004290d6d"
+        }
+      ]
+    }
+  ],
+  "threat_agents": [
+    {
+      "id": "agent:iz42vhqvjp",
+      "identity": [
+        "agent",
+        "anonymous",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "7 entry points are reachable from outside, 4 of them without a detected authentication control",
+      "name": "Anonymous HTTP caller",
+      "access": "anonymous",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [],
+      "goals": [
+        "reach data or functions without authenticating"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/auth.routes.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8294e8694f15260b80e4d2397c72bd30abdd9d6375002e81bbdf57d160f406cc"
+        }
+      ],
+      "canonical_class": "unauthorized_external"
+    },
+    {
+      "id": "agent:olrewnbpsd",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:rfirrtwvda"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 3 data store(s), holds 0 secret(s) and processes 2 data asset(s)",
+      "name": "Insider with access to repository: node-jwt-auth-sequelize",
+      "access": "insider",
+      "location": "bnd:rfirrtwvda",
+      "entry": [
+        "proc:4vkd5c5gy5",
+        "proc:5ow474hlxo",
+        "proc:6ix5egrajn",
+        "proc:cdl4updssw",
+        "proc:jqaxhglyf3",
+        "proc:kycahwvhgw",
+        "proc:qgzzdqulwb",
+        "proc:ttw3oxbyd5",
+        "proc:xczn6dzy6a",
+        "proc:zj3tifeyy4"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "read data stores directly",
+        "read sensitive data it processes",
+        "tamper with the workload's processing"
+      ],
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ],
+      "canonical_class": "authorized_internal"
+    },
+    {
+      "id": "agent:ro6hlangl4",
+      "identity": [
+        "agent",
+        "authenticated",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "3 entry points require authentication; a holder of valid credentials is a distinct agent",
+      "name": "Authenticated HTTP caller",
+      "access": "authenticated",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [
+        "authn"
+      ],
+      "goals": [
+        "access other users' data",
+        "use functions beyond their role"
+      ],
+      "evidence": [
+        {
+          "path": "app/routes/auth.routes.js",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8294e8694f15260b80e4d2397c72bd30abdd9d6375002e81bbdf57d160f406cc"
+        }
+      ],
+      "canonical_class": "authorized_external"
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "no_boundary_info",
+      "detail": "no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "server.js",
+      "detail": "Question: is TLS terminated in front of the HTTP listener of node-jwt-auth-sequelize? Inbound flows are marked encryption=unknown until answered."
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "app/controllers/auth.controller.js",
+      "line": 20,
+      "detail": "Question: what is the authentication and encryption of the link to MySQL: roles?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "app/middleware/verifySignUp.js",
+      "line": 7,
+      "detail": "Question: what is the authentication and encryption of the link to MySQL: users?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "app/controllers/auth.controller.js",
+      "line": 27,
+      "detail": "Question: what is the authentication and encryption of the link to MySQL: user_roles?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "app/controllers/auth.controller.js",
+      "line": 27,
+      "detail": "Question: is MySQL: user_roles encrypted at rest? It holds credential, pii."
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "app/models/user.model.js",
+      "line": 2,
+      "detail": "Question: is MySQL: users encrypted at rest? It holds credential, pii."
+    }
+  ]
+}

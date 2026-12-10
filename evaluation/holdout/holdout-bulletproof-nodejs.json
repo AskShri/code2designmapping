@@ -1,0 +1,44 @@
+{
+  "entry_points": [
+    "POST /api/auth/signup",
+    "POST /api/auth/signin",
+    "POST /api/auth/logout",
+    "GET /api/users/me",
+    "GET /api/dash/*",
+    "GET /api/dash/api",
+    "POST /api/dash/api/jobs/requeue",
+    "POST /api/dash/api/jobs/delete",
+    "POST /api/dash/api/jobs/create"
+  ],
+  "infrastructure": [
+    "GET /status",
+    "HEAD /status"
+  ],
+  "authenticated": [
+    "POST /api/auth/logout",
+    "GET /api/users/me",
+    "GET /api/dash/*",
+    "GET /api/dash/api",
+    "POST /api/dash/api/jobs/requeue",
+    "POST /api/dash/api/jobs/delete",
+    "POST /api/dash/api/jobs/create"
+  ],
+  "stores": [
+    "mongodb:users",
+    "mongodb:agendajobs"
+  ],
+  "entities": [
+    "Mailgun"
+  ],
+  "edges": [
+    ["POST /api/auth/signup", "mongodb:users"],
+    ["POST /api/auth/signup", "Mailgun"],
+    ["POST /api/auth/signin", "mongodb:users"],
+    ["GET /api/users/me", "mongodb:users"],
+    ["GET /api/dash/api", "mongodb:agendajobs"],
+    ["POST /api/dash/api/jobs/requeue", "mongodb:agendajobs"],
+    ["POST /api/dash/api/jobs/delete", "mongodb:agendajobs"],
+    ["POST /api/dash/api/jobs/create", "mongodb:agendajobs"]
+  ],
+  "notes": "Express 4 + mongoose + agenda. Prefix: src/loaders/express.ts:35 app.use(config.api.prefix, routes()) with prefix '/api' (src/config/index.ts:57); src/api/index.ts:9-11 mounts auth, user, agendash routers; src/api/routes/auth.ts:12 '/auth' (signup :14, signin :37, logout :69), src/api/routes/user.ts:6 '/users' (me :8), src/api/routes/agendash.ts:12 '/dash'. Health: src/loaders/express.ts:11 GET /status and :14 an explicitly registered HEAD /status (listed because the app registers it itself, not an automatic HEAD twin). Auth: middlewares.isAuth = express-jwt with no credentialsRequired:false, so enforcing (src/api/middlewares/isAuth.ts:27-33) on logout (auth.ts:69) and users/me (user.ts:8); signup/signin are public. /api/dash is behind express-basic-auth with challenge (agendash.ts:13-18, hard-coded credentials config/index.ts:49-52), so every Agendash route is authenticated (HTTP Basic, not JWT). Agendash routes are provided by the agendash@2.1.1 express middleware (package-lock.json:1643): express.static on '/' (dashboard UI, listed as GET /api/dash/*), GET /api, POST /api/jobs/requeue, POST /api/jobs/delete, POST /api/jobs/create; these were written from memory of the library because node_modules is not installed -- not verified against library source. Agendash is a management UI exposing internals so it is under entry_points per README v0.8. Stores: mongoose model 'User' (src/models/user.ts:31) -> collection 'users'; MongoDB via mongoose.connect (src/loaders/mongoose.ts:6). Agenda jobs collection: src/loaders/agenda.ts:7 uses config.agenda.dbCollection = env AGENDA_DB_COLLECTION (config/index.ts:41), which is not set in .env.example, so Agenda's default 'agendaJobs' applies (lower-cased agendajobs); the name is deployment-configurable. Edges: signup -> userModel.create (src/services/auth.ts:44) and mailer.SendWelcomeEmail -> Mailgun client messages.create (auth.ts:56, src/services/mailer.ts:23, client built in src/loaders/dependencyInjector.ts:15-20); the signUp event subscriber (src/subscribers/user.ts:36-55) is an empty TODO. signin -> userModel.findOne (auth.ts:77); the onUserSignIn subscriber (subscribers/user.ts:20-27, would update users) is never dispatched by SignIn, so it adds nothing. users/me -> attachCurrentUser UserModel.findById (src/api/middlewares/attachCurrentUser.ts:16). logout touches no store (auth.ts:69-79). The background Agenda job 'send-email' (src/loaders/jobs.ts:6, src/jobs/emailSequence.ts:12) reaches Mailgun and the agenda collection but is not an HTTP entry point and nothing in the route handlers schedules it synchronously; no edge from POST /api/dash/api/jobs/create to Mailgun (job runs asynchronously in the worker). OpticMiddleware (express.ts:38-40, @useoptic/express-middleware 0.0.5) is a traffic-capturing middleware enabled outside production; it registers no route and is not counted as an entity. cors() is global middleware with no explicit OPTIONS route (express.ts:25). 404 and error handlers are not routes."
+}

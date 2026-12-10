@@ -1,0 +1,8 @@
+const express = require('express')
+const { ApolloServer } = require('@apollo/server')
+const { expressMiddleware } = require('@apollo/server/express4')
+const resolvers = require('./src/resolvers')
+const app = express()
+const server = new ApolloServer({ typeDefs: '', resolvers })
+app.use('/graphql', express.json(), expressMiddleware(server))
+app.listen(4000)

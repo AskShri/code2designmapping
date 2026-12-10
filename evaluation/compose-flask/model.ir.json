@@ -1,0 +1,374 @@
+{
+  "version": "0.4",
+  "provenance": {
+    "tool_version": "0.12.0",
+    "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+    "generated_from": "compose-flask",
+    "detectors": [
+      "config@0.5",
+      "py@0.5",
+      "synth@0.12.0"
+    ],
+    "scope": {
+      "include": [
+        "**"
+      ],
+      "exclude": [],
+      "depth": 2,
+      "out_of_scope_elements": []
+    },
+    "input_hashes": {
+      "app/Dockerfile": "sha256:bed7b5c9ae4ae655eff6b6fef25e48b7c60ae3fc9b68cbe1292dbc865940dfb5",
+      "app/app.py": "sha256:9f1f837182dcaae5eaeaa143f50d279368c02840d1a0d32fc312b3ae52836076",
+      "app/requirements.txt": "sha256:35fde835d2cdf4ccbfb67738c7e5d2f8829fd441d3cbcb34b1f4c948a0a11cd4",
+      "compose.yaml": "sha256:fde394cc26eaf6fe5eced283ffae125c2b6fb587ee5f3562fce7fe89f44bf68d"
+    },
+    "path_prefix": "flask/",
+    "repository_url": "https://github.com/docker/awesome-compose"
+  },
+  "processes": [
+    {
+      "id": "proc:hegebthfvh",
+      "identity": [
+        "process",
+        "handler",
+        "app",
+        "fn",
+        "app/app.py",
+        "hello"
+      ],
+      "origin": "observed",
+      "name": "GET / handler",
+      "level": 2,
+      "module": "app/app.py",
+      "evidence": [
+        {
+          "path": "app/app.py",
+          "start_line": 4,
+          "end_line": 5,
+          "detector": "py@0.5",
+          "content_hash": "sha256:f9fe549604af4306b1f5fe2d75acfa0bc9a1f372c2011c7e3e71bed9516d1a94"
+        }
+      ],
+      "parent": "proc:zu2t74wone"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "compose-flask",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    },
+    {
+      "id": "proc:zu2t74wone",
+      "identity": [
+        "process",
+        "L1",
+        "app"
+      ],
+      "origin": "observed",
+      "name": "web",
+      "level": 1,
+      "module": "app",
+      "evidence": [
+        {
+          "path": "app/app.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:9f925aab96267e07ca503b9da858ca38ccdc5b69bf7a1545bf166b7cf3ebd2c5"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    }
+  ],
+  "entities": [
+    {
+      "id": "ext:sga4qktkap",
+      "identity": [
+        "external",
+        "http-client",
+        "inbound"
+      ],
+      "origin": "observed",
+      "name": "HTTP client",
+      "kind": "system",
+      "evidence": [
+        {
+          "path": "app/app.py",
+          "start_line": 4,
+          "end_line": 5,
+          "detector": "py@0.5",
+          "content_hash": "sha256:f9fe549604af4306b1f5fe2d75acfa0bc9a1f372c2011c7e3e71bed9516d1a94"
+        }
+      ]
+    }
+  ],
+  "stores": [],
+  "boundaries": [
+    {
+      "id": "bnd:62k6ejkhnu",
+      "identity": [
+        "boundary",
+        "internet",
+        "inbound"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "1 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
+      "name": "Internet",
+      "kind": "internet",
+      "contains": [
+        "ext:sga4qktkap"
+      ],
+      "evidence": [
+        {
+          "path": "app/app.py",
+          "start_line": 4,
+          "end_line": 5,
+          "detector": "py@0.5",
+          "content_hash": "sha256:f9fe549604af4306b1f5fe2d75acfa0bc9a1f372c2011c7e3e71bed9516d1a94"
+        }
+      ]
+    },
+    {
+      "id": "bnd:rfirrtwvda",
+      "identity": [
+        "boundary",
+        "repository"
+      ],
+      "origin": "inferred",
+      "confidence": 0.5,
+      "rationale": "no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary",
+      "name": "repository: compose-flask",
+      "kind": "repository",
+      "contains": [
+        "proc:x2wt4ta5i7"
+      ],
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    },
+    {
+      "id": "bnd:u5rsisolmh",
+      "identity": [
+        "boundary",
+        "container",
+        "web"
+      ],
+      "origin": "observed",
+      "name": "container: web",
+      "kind": "container",
+      "contains": [
+        "proc:hegebthfvh",
+        "proc:zu2t74wone"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 2,
+          "end_line": 2,
+          "detector": "config@0.5",
+          "content_hash": "sha256:b6c89748ac042d122e362548aef0dd4dea7e3b69db7d5b850b1e9dc833fdd119"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow:vq3eabobdf",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:hegebthfvh",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:hegebthfvh",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:u5rsisolmh"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "app/app.py",
+          "start_line": 4,
+          "end_line": 5,
+          "detector": "py@0.5",
+          "content_hash": "sha256:f9fe549604af4306b1f5fe2d75acfa0bc9a1f372c2011c7e3e71bed9516d1a94"
+        }
+      ]
+    }
+  ],
+  "entry_points": [
+    {
+      "id": "ep:bvfubx2g5n",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/",
+        "app"
+      ],
+      "origin": "observed",
+      "process": "proc:hegebthfvh",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/",
+      "exposure": "public",
+      "controls": [],
+      "call_chain": [
+        "proc:hegebthfvh"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "app/app.py",
+          "start_line": 4,
+          "end_line": 5,
+          "detector": "py@0.5",
+          "content_hash": "sha256:f9fe549604af4306b1f5fe2d75acfa0bc9a1f372c2011c7e3e71bed9516d1a94"
+        }
+      ]
+    }
+  ],
+  "controls": [],
+  "weaknesses": [
+    {
+      "id": "wk:wit7fjzp44",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:bvfubx2g5n"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:bvfubx2g5n"
+      ],
+      "evidence": [
+        {
+          "path": "app/app.py",
+          "start_line": 4,
+          "end_line": 5,
+          "detector": "py@0.5",
+          "content_hash": "sha256:f9fe549604af4306b1f5fe2d75acfa0bc9a1f372c2011c7e3e71bed9516d1a94"
+        }
+      ]
+    }
+  ],
+  "schemas": [],
+  "assets": [],
+  "threat_agents": [
+    {
+      "id": "agent:a3swkjnwca",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:u5rsisolmh"
+      ],
+      "origin": "inferred",
+      "confidence": 0.5,
+      "rationale": "one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic",
+      "name": "Insider with access to container: web",
+      "access": "insider",
+      "location": "bnd:u5rsisolmh",
+      "entry": [
+        "proc:hegebthfvh"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "tamper with the workload's processing"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 2,
+          "end_line": 2,
+          "detector": "config@0.5",
+          "content_hash": "sha256:b6c89748ac042d122e362548aef0dd4dea7e3b69db7d5b850b1e9dc833fdd119"
+        }
+      ],
+      "canonical_class": "authorized_internal"
+    },
+    {
+      "id": "agent:iz42vhqvjp",
+      "identity": [
+        "agent",
+        "anonymous",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "1 entry points are reachable from outside, 1 of them without a detected authentication control",
+      "name": "Anonymous HTTP caller",
+      "access": "anonymous",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [],
+      "goals": [
+        "reach data or functions without authenticating"
+      ],
+      "evidence": [
+        {
+          "path": "app/app.py",
+          "start_line": 4,
+          "end_line": 5,
+          "detector": "py@0.5",
+          "content_hash": "sha256:f9fe549604af4306b1f5fe2d75acfa0bc9a1f372c2011c7e3e71bed9516d1a94"
+        }
+      ],
+      "canonical_class": "unauthorized_external"
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "unknown_attribute",
+      "path": "app/app.py",
+      "detail": "Question: is TLS terminated in front of the HTTP listener of web? Inbound flows are marked encryption=unknown until answered."
+    }
+  ]
+}

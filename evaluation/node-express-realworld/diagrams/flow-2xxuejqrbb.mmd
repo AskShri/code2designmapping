@@ -1,0 +1,15 @@
+%% Control flow: GET /api/articles
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_jsdy26yudp as cors
+  participant proc_jm3ccyymqb as GET /api/articles handler
+  participant proc_lyrmnuyccw as article.service
+  participant store_yhtoa6pgwu as Postgres - Article
+  ext_sga4qktkap->>ctl_jsdy26yudp: GET /api/articles (cors)
+  ctl_jsdy26yudp->>proc_jm3ccyymqb: dispatch
+  proc_jm3ccyymqb->>proc_lyrmnuyccw: call
+  proc_lyrmnuyccw->>store_yhtoa6pgwu: read
+  store_yhtoa6pgwu-->>proc_lyrmnuyccw: sql
+  proc_lyrmnuyccw->>store_yhtoa6pgwu: sql
+  proc_jm3ccyymqb-->>ext_sga4qktkap: response

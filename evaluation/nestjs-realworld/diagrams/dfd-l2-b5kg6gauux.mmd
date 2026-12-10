@@ -1,0 +1,21 @@
+%% L2 - tag
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: nestjs-realworld"]
+    proc_r5q7ctd7k7(["GET /api/tags handler"])
+    proc_xpdjhhzc7h(["tag.service"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_if72rnkr3g[("MySQL: tag")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_r5q7ctd7k7
+  proc_r5q7ctd7k7 -->|"call"| proc_xpdjhhzc7h
+  store_if72rnkr3g -->|"⟨TLS? auth:?⟩ sql"| proc_xpdjhhzc7h
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

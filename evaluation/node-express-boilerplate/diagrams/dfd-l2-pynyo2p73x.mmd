@@ -1,0 +1,61 @@
+%% L2 - routes
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_wbcaoy3p2d["network: node-network"]
+    subgraph bnd_4tjp4yui4o["container: node-app"]
+      proc_5ku4zvic6o(["POST /v1/auth/reset-password handler"])
+      proc_77uln5jc7p(["POST /v1/users handler"])
+      proc_7patxbru37(["POST /v1/auth/register handler"])
+      proc_a6w25vcgzn(["POST /v1/auth/login handler"])
+      proc_djnf44jr6g(["POST /v1/auth/forgot-password handler"])
+      proc_grisimehmi(["GET /v1/users/{userId} handler"])
+      proc_o4eunemrpa(["GET /v1/users handler"])
+      proc_oozugt7tgk(["POST /v1/auth/logout handler"])
+      proc_pgsfqynmjk(["POST /v1/auth/refresh-tokens handler"])
+      proc_psabszb6gc(["services (+4)"])
+      proc_puxnsrclyz(["POST /v1/auth/send-verification-email handler"])
+      proc_rd6q2otsgg(["DELETE /v1/users/{userId} handler"])
+      proc_t3eb6t43kv(["PATCH /v1/users/{userId} handler"])
+      proc_uvcfn5mlau(["POST /v1/auth/verify-email handler"])
+    end
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (resetPassword) (+2) (credential)"| proc_5ku4zvic6o
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: createUser.body (credential,pii)"| proc_77uln5jc7p
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: register.body (credential,pii)"| proc_7patxbru37
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (login) (+1) (credential,pii)"| proc_a6w25vcgzn
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (forgotPassword) (+1) (pii)"| proc_djnf44jr6g
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: getUser.params"| proc_grisimehmi
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: getUsers.query"| proc_o4eunemrpa
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (logout) (+1) (credential)"| proc_oozugt7tgk
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (refreshTokens) (+1) (credential)"| proc_pgsfqynmjk
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_puxnsrclyz
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: deleteUser.params"| proc_rd6q2otsgg
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: updateUser.params (+1) (credential,pii)"| proc_t3eb6t43kv
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (verifyEmail) (+1) (credential)"| proc_uvcfn5mlau
+  proc_5ku4zvic6o -->|"call"| proc_psabszb6gc
+  proc_77uln5jc7p -->|"call"| proc_psabszb6gc
+  proc_7patxbru37 -->|"call"| proc_psabszb6gc
+  proc_a6w25vcgzn -->|"call"| proc_psabszb6gc
+  proc_djnf44jr6g -->|"call"| proc_psabszb6gc
+  proc_grisimehmi -->|"call"| proc_psabszb6gc
+  proc_o4eunemrpa -->|"call"| proc_psabszb6gc
+  proc_oozugt7tgk -->|"call"| proc_psabszb6gc
+  proc_pgsfqynmjk -->|"call"| proc_psabszb6gc
+  proc_puxnsrclyz -->|"call"| proc_psabszb6gc
+  proc_rd6q2otsgg -->|"call"| proc_psabszb6gc
+  proc_t3eb6t43kv -->|"call"| proc_psabszb6gc
+  proc_uvcfn5mlau -->|"call"| proc_psabszb6gc
+  style bnd_4tjp4yui4o stroke-dasharray: 8 4,fill:none
+  style bnd_wbcaoy3p2d stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

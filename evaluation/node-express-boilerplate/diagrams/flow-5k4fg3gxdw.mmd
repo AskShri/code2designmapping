@@ -1,0 +1,35 @@
+%% Control flow: GET /v1/users/{userId}
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_rxmd5bib3v as morgan.successHandler (conditional)
+  participant ctl_a2fjdapvk6 as morgan.errorHandler (conditional)
+  participant ctl_zmlkrsmolk as helmet
+  participant ctl_jfkrjjsffy as xss
+  participant ctl_6tgt7475ww as mongoSanitize
+  participant ctl_djyghqkaci as cors
+  participant ctl_3vbu2e5he7 as auth
+  participant ctl_vipbkviikf as validate
+  participant proc_grisimehmi as GET /v1/users/{userId} handler
+  participant proc_pdhtew2ivt as user.service
+  participant proc_icbpdxkx7e as passport
+  participant store_x3kis6s6op as MongoDB - User
+  ext_sga4qktkap->>ctl_rxmd5bib3v: GET /v1/users/{userId} (audit_log)
+  ctl_rxmd5bib3v->>ctl_a2fjdapvk6: GET /v1/users/{userId} (audit_log)
+  ctl_a2fjdapvk6->>ctl_zmlkrsmolk: GET /v1/users/{userId} (security_headers)
+  ctl_zmlkrsmolk->>ctl_jfkrjjsffy: GET /v1/users/{userId} (input_validation)
+  ctl_jfkrjjsffy->>ctl_6tgt7475ww: GET /v1/users/{userId} (input_validation)
+  ctl_6tgt7475ww->>ctl_djyghqkaci: GET /v1/users/{userId} (cors)
+  ctl_djyghqkaci->>ctl_3vbu2e5he7: GET /v1/users/{userId} (authn)
+  opt authn fails
+    ctl_3vbu2e5he7-->>ext_sga4qktkap: rejected
+  end
+  ctl_3vbu2e5he7->>ctl_vipbkviikf: GET /v1/users/{userId} (input_validation)
+  ctl_vipbkviikf->>proc_grisimehmi: dispatch
+  proc_grisimehmi->>proc_pdhtew2ivt: call
+  proc_pdhtew2ivt->>store_x3kis6s6op: mongo - from createUser.body (+3) (credential,pii)
+  proc_pdhtew2ivt->>store_x3kis6s6op: read
+  store_x3kis6s6op-->>proc_pdhtew2ivt: mongo - MongoDB - User record (credential,pii)
+  proc_icbpdxkx7e->>store_x3kis6s6op: read
+  store_x3kis6s6op-->>proc_icbpdxkx7e: mongo - MongoDB - User record (credential,pii)
+  proc_grisimehmi-->>ext_sga4qktkap: response

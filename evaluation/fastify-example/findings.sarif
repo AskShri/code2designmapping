@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "code2design",
+          "version": "0.12.0",
+          "semanticVersion": "0.12.0",
+          "informationUri": "https://github.com/AskShri/code2designmapping",
+          "rules": [
+            {
+              "id": "c2d/tls_verification_disabled",
+              "name": "TlsVerificationDisabled",
+              "shortDescription": {
+                "text": "TLS certificate verification disabled"
+              },
+              "fullDescription": {
+                "text": "An outbound connection disables TLS certificate verification, so a network attacker can impersonate the remote service and read or change the traffic."
+              },
+              "help": {
+                "text": "An outbound connection disables TLS certificate verification, so a network attacker can impersonate the remote service and read or change the traffic.\n\nRemediation: Remove the option that disables verification (`verify=False`, `rejectUnauthorized: false`, `InsecureSkipVerify`). For private certificate authorities, configure the CA bundle instead.\n\nCWE-295: https://cwe.mitre.org/data/definitions/295.html",
+                "markdown": "An outbound connection disables TLS certificate verification, so a network attacker can impersonate the remote service and read or change the traffic.\n\n**Remediation.** Remove the option that disables verification (`verify=False`, `rejectUnauthorized: false`, `InsecureSkipVerify`). For private certificate authorities, configure the CA bundle instead.\n\n[CWE-295](https://cwe.mitre.org/data/definitions/295.html)"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/295.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-295",
+                  "external/cwe/cwe-295",
+                  "STRIDE:STI"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "295",
+                    "index": 0,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            }
+          ],
+          "supportedTaxonomies": [
+            {
+              "name": "CWE",
+              "index": 0
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "SRCROOT": {
+          "description": {
+            "text": "Root of the repository checkout"
+          }
+        }
+      },
+      "taxonomies": [
+        {
+          "name": "CWE",
+          "organization": "MITRE",
+          "informationUri": "https://cwe.mitre.org/",
+          "shortDescription": {
+            "text": "Common Weakness Enumeration"
+          },
+          "taxa": [
+            {
+              "id": "295",
+              "name": "TLS certificate verification disabled",
+              "helpUri": "https://cwe.mitre.org/data/definitions/295.html"
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "c2d/tls_verification_disabled",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "rejectUnauthorized: false (CWE-295). Applies to: scripts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/prepare-elasticsearch.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 15,
+                  "endLine": 15
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "b0d6bc797b55d151:1",
+            "c2dWeaknessId/v1": "wk:frmzo5mggd"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:uih5ishvrj"
+            ],
+            "stride": [
+              "S",
+              "T",
+              "I"
+            ]
+          }
+        }
+      ],
+      "versionControlProvenance": [
+        {
+          "repositoryUri": "https://github.com/delvedor/fastify-example",
+          "revisionId": "d87b6586d09d8b083e97f994969e9f0eeec6fcb2",
+          "mappedTo": {
+            "uriBaseId": "SRCROOT"
+          }
+        }
+      ]
+    }
+  ]
+}

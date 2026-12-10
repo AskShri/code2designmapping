@@ -1,0 +1,19 @@
+%% L2 - email
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_b2y3ilzjj4["container: server"]
+    proc_akip44ltkc(["smtp"])
+    proc_xxa3qowvzg(["auth (+4)"])
+  end
+  ext_l2biskukaq["SMTP mail relay"]
+  proc_akip44ltkc -->|"⟨TLS? auth:?⟩ smtp"| ext_l2biskukaq
+  proc_xxa3qowvzg -->|"call"| proc_akip44ltkc
+  style bnd_b2y3ilzjj4 stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

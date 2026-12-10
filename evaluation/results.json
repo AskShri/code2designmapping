@@ -1,0 +1,2118 @@
+[
+  {
+    "name": "orders-service-example",
+    "path": "/home/user/code2designmapping/examples/orders-service/app",
+    "elapsed": 0.15,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 2,
+        "truth": 2,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 2,
+        "truth": 2,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 2,
+        "truth": 2,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 1,
+        "truth": 1,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 5,
+        "truth": 5,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 11,
+    "mermaid_files": 7,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 9,
+      "entities": 2,
+      "stores": 2,
+      "boundaries": 4,
+      "flows": 10,
+      "entry_points": 2,
+      "controls": 3,
+      "weaknesses": 0,
+      "schemas": 3,
+      "assets": 3,
+      "threat_agents": 5,
+      "gaps": 5
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entitie:Stripe",
+      "store:Postgres",
+      "store:Redis",
+      "control:requireJwt",
+      "control:rateLimit",
+      "entry_points>=2 (got 2)"
+    ],
+    "expect_misses": [],
+    "notes": "The hand-modelled example; prototype output should match the hand-made IR closely."
+  },
+  {
+    "name": "node-express-boilerplate",
+    "path": "/home/user/hagopj13/node-express-boilerplate",
+    "elapsed": 0.38,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 13,
+        "truth": 13,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 2,
+        "truth": 2,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 6,
+        "truth": 6,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 2,
+        "truth": 2,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 1,
+        "truth": 1,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 22,
+        "truth": 22,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 18,
+    "mermaid_files": 21,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 32,
+      "entities": 2,
+      "stores": 2,
+      "boundaries": 4,
+      "flows": 43,
+      "entry_points": 15,
+      "controls": 11,
+      "weaknesses": 9,
+      "schemas": 21,
+      "assets": 2,
+      "threat_agents": 5,
+      "gaps": 8
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entitie:SMTP",
+      "store:MongoDB",
+      "control:auth",
+      "control:validate",
+      "control:authLimiter",
+      "entry_points>=8 (got 15)"
+    ],
+    "expect_misses": [],
+    "notes": "Express + mongoose + passport-jwt + joi + express-rate-limit on /v1/auth + nodemailer."
+  },
+  {
+    "name": "node-express-realworld",
+    "path": "/home/user/gothinkster/node-express-realworld-example-app",
+    "elapsed": 0.27,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": null,
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 15,
+    "mermaid_files": 25,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 31,
+      "entities": 1,
+      "stores": 4,
+      "boundaries": 1,
+      "flows": 48,
+      "entry_points": 20,
+      "controls": 4,
+      "weaknesses": 9,
+      "schemas": 11,
+      "assets": 3,
+      "threat_agents": 3,
+      "gaps": 6
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "store:Postgres",
+      "control:auth",
+      "entry_points>=15 (got 20)"
+    ],
+    "expect_misses": [],
+    "notes": "Express + Prisma (postgres datasource) + express-jwt auth.required/auth.optional."
+  },
+  {
+    "name": "node-express-mongodb",
+    "path": "/home/user/bezkoder/node-express-mongodb",
+    "elapsed": 0.14,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": null,
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 8,
+    "mermaid_files": 13,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 14,
+      "entities": 1,
+      "stores": 1,
+      "boundaries": 1,
+      "flows": 14,
+      "entry_points": 8,
+      "controls": 1,
+      "weaknesses": 8,
+      "schemas": 2,
+      "assets": 0,
+      "threat_agents": 2,
+      "gaps": 3
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "store:MongoDB",
+      "entry_points>=5 (got 8)"
+    ],
+    "expect_misses": [],
+    "notes": "Express + mongoose CRUD, routes registered via module.exports = app => { router.get(...); app.use('/api/tutorials', router) }."
+  },
+  {
+    "name": "hackathon-starter",
+    "path": "/home/user/sahat/hackathon-starter",
+    "elapsed": 1.66,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": null,
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 145,
+    "mermaid_files": 47,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 118,
+      "entities": 29,
+      "stores": 3,
+      "boundaries": 1,
+      "flows": 223,
+      "entry_points": 102,
+      "controls": 12,
+      "weaknesses": 70,
+      "schemas": 29,
+      "assets": 24,
+      "threat_agents": 4,
+      "gaps": 47
+    },
+    "unsupported": [
+      "front-end asset, not analyzed: 3 file(s), e.g. public/js/cookieconsent-bundle.js, public/js/main.js, public/js/theme.js"
+    ],
+    "expect_hits": [
+      "entitie:SMTP",
+      "entitie:Stripe",
+      "entitie:Twilio",
+      "entitie:GitHub",
+      "entitie:Google",
+      "store:MongoDB",
+      "control:isAuthenticated",
+      "control:lusca",
+      "control:Limiter",
+      "entry_points>=60 (got 102)"
+    ],
+    "expect_misses": [],
+    "notes": "Large Express app: mongoose, passport with many OAuth providers, lusca csrf, express-rate-limit, nodemailer, stripe, twilio, octokit, many API calls in controllers/api.js."
+  },
+  {
+    "name": "stripe-checkout-sample",
+    "path": "/home/user/stripe-samples/checkout-one-time-payments",
+    "elapsed": 0.28,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": null,
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 21,
+    "mermaid_files": 31,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 32,
+      "entities": 2,
+      "stores": 0,
+      "boundaries": 1,
+      "flows": 34,
+      "entry_points": 23,
+      "controls": 10,
+      "weaknesses": 19,
+      "schemas": 5,
+      "assets": 2,
+      "threat_agents": 4,
+      "gaps": 7
+    },
+    "unsupported": [
+      "front-end asset, not analyzed: 1 file(s), e.g. server/php/public/script.js",
+      "no recognizer for .php: 4 file(s), e.g. server/php/public/create-checkout-session.php, server/php/public/get-checkout-session.php, server/php/public/shared.php",
+      "no recognizer for .rb: 5 file(s), e.g. server/ruby/server.rb, spec/capybara_support.rb, spec/client_and_server_spec.rb",
+      "syntax errors at lines 18 (server/nextjs/app/layout.tsx); code in these regions may be missing: 1 file(s), e.g. server/nextjs/app/layout.tsx"
+    ],
+    "expect_hits": [
+      "entitie:Stripe",
+      "entry_points>=3 (got 23)"
+    ],
+    "expect_misses": [],
+    "notes": "Polyglot sample: server/node and server/python are analyzable; go, java, dotnet, php, ruby servers must appear as unsupported gaps."
+  },
+  {
+    "name": "microservices-demo",
+    "path": "/home/user/googlecloudplatform/microservices-demo",
+    "elapsed": 1.48,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 21,
+        "truth": 21,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 4,
+        "truth": 4,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 3,
+        "truth": 3,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 5,
+        "truth": 4,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 38,
+        "truth": 38,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 30,
+    "mermaid_files": 48,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 61,
+      "entities": 8,
+      "stores": 3,
+      "boundaries": 15,
+      "flows": 69,
+      "entry_points": 34,
+      "controls": 0,
+      "weaknesses": 18,
+      "schemas": 1,
+      "assets": 1,
+      "threat_agents": 17,
+      "gaps": 11
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entitie:Gemini",
+      "entry_points>=2 (got 34)"
+    ],
+    "expect_misses": [],
+    "notes": "Online Boutique: Go/C#/Java (unsupported), Node (currency, payment gRPC servers), Python (email, recommendation gRPC; shoppingassistant Flask + Gemini + AlloyDB). Kubernetes manifests give boundaries and service hosts."
+  },
+  {
+    "name": "compose-react-express-mongodb",
+    "path": "/home/user/docker/awesome-compose/react-express-mongodb",
+    "elapsed": 0.16,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 2,
+        "truth": 2,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 1,
+        "truth": 1,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 2,
+        "truth": 2,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 2,
+    "mermaid_files": 6,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 5,
+      "entities": 1,
+      "stores": 1,
+      "boundaries": 6,
+      "flows": 3,
+      "entry_points": 2,
+      "controls": 1,
+      "weaknesses": 1,
+      "schemas": 1,
+      "assets": 0,
+      "threat_agents": 5,
+      "gaps": 2
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "store:MongoDB",
+      "entry_points>=2 (got 2)"
+    ],
+    "expect_misses": [],
+    "notes": "Compose: frontend + backend (Express + mongoose) + mongo; two routes in backend/routes/index.js."
+  },
+  {
+    "name": "compose-react-express-mysql",
+    "path": "/home/user/docker/awesome-compose/react-express-mysql",
+    "elapsed": 0.15,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": null,
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 4,
+    "mermaid_files": 6,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 6,
+      "entities": 2,
+      "stores": 1,
+      "boundaries": 7,
+      "flows": 4,
+      "entry_points": 2,
+      "controls": 1,
+      "weaknesses": 3,
+      "schemas": 0,
+      "assets": 1,
+      "threat_agents": 6,
+      "gaps": 4
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "store:MySQL",
+      "entry_points>=1 (got 2)"
+    ],
+    "expect_misses": [],
+    "notes": "Compose: frontend + backend (Express + mysql) + db."
+  },
+  {
+    "name": "compose-nginx-nodejs-redis",
+    "path": "/home/user/docker/awesome-compose/nginx-nodejs-redis",
+    "elapsed": 0.13,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": null,
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 1,
+    "mermaid_files": 5,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 3,
+      "entities": 1,
+      "stores": 1,
+      "boundaries": 4,
+      "flows": 3,
+      "entry_points": 1,
+      "controls": 0,
+      "weaknesses": 1,
+      "schemas": 0,
+      "assets": 0,
+      "threat_agents": 2,
+      "gaps": 2
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "store:Redis",
+      "entry_points>=1 (got 1)"
+    ],
+    "expect_misses": [],
+    "notes": "Compose: nginx + two node web replicas + redis."
+  },
+  {
+    "name": "compose-flask",
+    "path": "/home/user/docker/awesome-compose/flask",
+    "elapsed": 0.13,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": null,
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 1,
+    "mermaid_files": 5,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 3,
+      "entities": 1,
+      "stores": 0,
+      "boundaries": 3,
+      "flows": 1,
+      "entry_points": 1,
+      "controls": 0,
+      "weaknesses": 1,
+      "schemas": 0,
+      "assets": 0,
+      "threat_agents": 2,
+      "gaps": 1
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entry_points>=1 (got 1)"
+    ],
+    "expect_misses": [],
+    "notes": "Minimal Flask app, no store; the repository boundary should be the only one besides the compose service."
+  },
+  {
+    "name": "compose-flask-redis",
+    "path": "/home/user/docker/awesome-compose/flask-redis",
+    "elapsed": 0.13,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 1,
+        "truth": 1,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 1,
+        "truth": 1,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 1,
+        "truth": 1,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 2,
+    "mermaid_files": 5,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 3,
+      "entities": 1,
+      "stores": 1,
+      "boundaries": 3,
+      "flows": 3,
+      "entry_points": 1,
+      "controls": 0,
+      "weaknesses": 2,
+      "schemas": 0,
+      "assets": 0,
+      "threat_agents": 2,
+      "gaps": 2
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "store:Redis",
+      "entry_points>=1 (got 1)"
+    ],
+    "expect_misses": [],
+    "notes": "Flask + redis."
+  },
+  {
+    "name": "compose-nginx-flask-mongo",
+    "path": "/home/user/docker/awesome-compose/nginx-flask-mongo",
+    "elapsed": 0.13,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": null,
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 2,
+    "mermaid_files": 5,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 4,
+      "entities": 1,
+      "stores": 1,
+      "boundaries": 4,
+      "flows": 2,
+      "entry_points": 1,
+      "controls": 0,
+      "weaknesses": 2,
+      "schemas": 0,
+      "assets": 0,
+      "threat_agents": 2,
+      "gaps": 2
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "store:MongoDB",
+      "entry_points>=1 (got 1)"
+    ],
+    "expect_misses": [],
+    "notes": "Flask + pymongo behind nginx."
+  },
+  {
+    "name": "compose-nginx-flask-mysql",
+    "path": "/home/user/docker/awesome-compose/nginx-flask-mysql",
+    "elapsed": 0.14,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": null,
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 2,
+    "mermaid_files": 5,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 4,
+      "entities": 1,
+      "stores": 1,
+      "boundaries": 6,
+      "flows": 4,
+      "entry_points": 1,
+      "controls": 0,
+      "weaknesses": 2,
+      "schemas": 1,
+      "assets": 0,
+      "threat_agents": 4,
+      "gaps": 2
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "store:MySQL",
+      "entry_points>=1 (got 1)"
+    ],
+    "expect_misses": [],
+    "notes": "Flask + mysql-connector behind nginx; compose sets DB password via secrets file."
+  },
+  {
+    "name": "compose-fastapi",
+    "path": "/home/user/docker/awesome-compose/fastapi",
+    "elapsed": 0.13,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": null,
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 5,
+    "mermaid_files": 9,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 7,
+      "entities": 1,
+      "stores": 0,
+      "boundaries": 2,
+      "flows": 5,
+      "entry_points": 5,
+      "controls": 0,
+      "weaknesses": 1,
+      "schemas": 0,
+      "assets": 0,
+      "threat_agents": 2,
+      "gaps": 1
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entry_points>=1 (got 5)"
+    ],
+    "expect_misses": [],
+    "notes": "Minimal FastAPI app."
+  },
+  {
+    "name": "compose-django",
+    "path": "/home/user/docker/awesome-compose/django",
+    "elapsed": 0.19,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": null,
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 2,
+    "mermaid_files": 35,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 34,
+      "entities": 1,
+      "stores": 9,
+      "boundaries": 3,
+      "flows": 208,
+      "entry_points": 31,
+      "controls": 1,
+      "weaknesses": 2,
+      "schemas": 0,
+      "assets": 1,
+      "threat_agents": 3,
+      "gaps": 10
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entry_points>=0 (got 31)"
+    ],
+    "expect_misses": [],
+    "notes": "Django skeleton: urls.py detection and settings secrets; no views beyond admin."
+  },
+  {
+    "name": "compose-nginx-wsgi-flask",
+    "path": "/home/user/docker/awesome-compose/nginx-wsgi-flask",
+    "elapsed": 0.14,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": null,
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 4,
+    "mermaid_files": 8,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 6,
+      "entities": 1,
+      "stores": 0,
+      "boundaries": 3,
+      "flows": 4,
+      "entry_points": 4,
+      "controls": 0,
+      "weaknesses": 4,
+      "schemas": 0,
+      "assets": 0,
+      "threat_agents": 2,
+      "gaps": 1
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entry_points>=1 (got 4)"
+    ],
+    "expect_misses": [],
+    "notes": "Flask behind gunicorn and nginx."
+  },
+  {
+    "name": "spring-petclinic",
+    "path": "/home/user/spring-projects/spring-petclinic",
+    "elapsed": 0.31,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 31,
+        "truth": 31,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 4,
+        "truth": 4,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 7,
+        "truth": 7,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 49,
+        "truth": 49,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 40,
+    "mermaid_files": 39,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 43,
+      "entities": 1,
+      "stores": 7,
+      "boundaries": 1,
+      "flows": 84,
+      "entry_points": 35,
+      "controls": 3,
+      "weaknesses": 34,
+      "schemas": 4,
+      "assets": 1,
+      "threat_agents": 2,
+      "gaps": 10
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entry_points>=15 (got 35)"
+    ],
+    "expect_misses": [],
+    "notes": "Spring MVC + Spring Data JPA; class-level mappings, @ModelAttribute pre-handlers, engine chosen by profile (H2/MySQL/Postgres)."
+  },
+  {
+    "name": "golang-gin-realworld",
+    "path": "/home/user/gothinkster/golang-gin-realworld-example-app",
+    "elapsed": 0.44,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 19,
+        "truth": 19,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 1,
+        "truth": 1,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 12,
+        "truth": 12,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 9,
+        "truth": 1,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 71,
+        "truth": 19,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 14,
+    "mermaid_files": 25,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 28,
+      "entities": 1,
+      "stores": 9,
+      "boundaries": 1,
+      "flows": 58,
+      "entry_points": 20,
+      "controls": 1,
+      "weaknesses": 7,
+      "schemas": 7,
+      "assets": 2,
+      "threat_agents": 3,
+      "gaps": 13
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "control:AuthMiddleware",
+      "entry_points>=18 (got 20)"
+    ],
+    "expect_misses": [],
+    "notes": "Gin + GORM; route groups passed to per-package register functions; AuthMiddleware(false) is optional auth and must not count."
+  },
+  {
+    "name": "nestjs-realworld",
+    "path": "/home/user/lujakob/nestjs-realworld-example-app",
+    "elapsed": 0.26,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 21,
+        "truth": 21,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 2,
+        "truth": 2,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 12,
+        "truth": 12,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 5,
+        "truth": 5,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 40,
+        "truth": 40,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 17,
+    "mermaid_files": 31,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 34,
+      "entities": 1,
+      "stores": 5,
+      "boundaries": 1,
+      "flows": 56,
+      "entry_points": 23,
+      "controls": 3,
+      "weaknesses": 9,
+      "schemas": 5,
+      "assets": 2,
+      "threat_agents": 3,
+      "gaps": 8
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "control:AuthMiddleware",
+      "entry_points>=20 (got 23)"
+    ],
+    "expect_misses": [],
+    "notes": "NestJS + TypeORM; auth is a middleware bound per route with consumer.apply().forRoutes()."
+  },
+  {
+    "name": "fastapi-full-stack",
+    "path": "/home/user/fastapi/full-stack-fastapi-template",
+    "elapsed": 1.13,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 22,
+        "truth": 22,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 5,
+        "truth": 5,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 17,
+        "truth": 17,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 2,
+        "truth": 2,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 2,
+        "truth": 2,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 32,
+        "truth": 32,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 29,
+    "mermaid_files": 31,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 38,
+      "entities": 3,
+      "stores": 2,
+      "boundaries": 5,
+      "flows": 82,
+      "entry_points": 27,
+      "controls": 16,
+      "weaknesses": 9,
+      "schemas": 32,
+      "assets": 7,
+      "threat_agents": 6,
+      "gaps": 6
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "store:Postgres",
+      "entry_points>=20 (got 27)"
+    ],
+    "expect_misses": [],
+    "notes": "FastAPI + SQLModel; auth through Depends aliases (CurrentUser, SessionDep), routers included with prefixes."
+  },
+  {
+    "name": "flask-microblog",
+    "path": "/home/user/miguelgrinberg/microblog",
+    "elapsed": 0.42,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 36,
+        "truth": 36,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 25,
+        "truth": 25,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 7,
+        "truth": 7,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 2,
+        "truth": 2,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 15,
+    "mermaid_files": 41,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 41,
+      "entities": 3,
+      "stores": 7,
+      "boundaries": 1,
+      "flows": 85,
+      "entry_points": 36,
+      "controls": 4,
+      "weaknesses": 11,
+      "schemas": 24,
+      "assets": 4,
+      "threat_agents": 4,
+      "gaps": 11
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "control:login_required",
+      "entry_points>=30 (got 36)"
+    ],
+    "expect_misses": [],
+    "notes": "Flask blueprints + Flask-SQLAlchemy + Elasticsearch + Redis queue; before_request auth on the main blueprint, token auth on the API."
+  },
+  {
+    "name": "eshoponweb",
+    "path": "/home/user/dotnet-architecture/eshoponweb",
+    "elapsed": 0.92,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": null,
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 42,
+    "mermaid_files": 48,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 91,
+      "entities": 2,
+      "stores": 14,
+      "boundaries": 5,
+      "flows": 206,
+      "entry_points": 57,
+      "controls": 10,
+      "weaknesses": 21,
+      "schemas": 8,
+      "assets": 9,
+      "threat_agents": 6,
+      "gaps": 21
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entry_points>=20 (got 57)"
+    ],
+    "expect_misses": [],
+    "notes": "ASP.NET Core: MVC controllers, Razor Pages, minimal API endpoints, EF Core through IRepository<T>. No ground truth; structural checks only."
+  },
+  {
+    "name": "django-realworld",
+    "path": "/home/user/gothinkster/django-realworld-example-app",
+    "elapsed": 0.37,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 41,
+        "truth": 41,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 31,
+        "truth": 31,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 12,
+        "truth": 12,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 148,
+        "truth": 148,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 13,
+    "mermaid_files": 44,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 50,
+      "entities": 1,
+      "stores": 12,
+      "boundaries": 1,
+      "flows": 159,
+      "entry_points": 41,
+      "controls": 5,
+      "weaknesses": 11,
+      "schemas": 17,
+      "assets": 1,
+      "threat_agents": 3,
+      "gaps": 16
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entry_points>=1 (got 41)"
+    ],
+    "expect_misses": [],
+    "notes": "Django REST Framework, JWT"
+  },
+  {
+    "name": "koa-knex-realworld",
+    "path": "/home/user/gothinkster/koa-knex-realworld-example",
+    "elapsed": 0.33,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 19,
+        "truth": 19,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 12,
+        "truth": 12,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 7,
+        "truth": 7,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 79,
+        "truth": 79,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 8,
+    "mermaid_files": 25,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 30,
+      "entities": 1,
+      "stores": 7,
+      "boundaries": 1,
+      "flows": 67,
+      "entry_points": 19,
+      "controls": 5,
+      "weaknesses": 8,
+      "schemas": 0,
+      "assets": 0,
+      "threat_agents": 3,
+      "gaps": 10
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entry_points>=1 (got 19)"
+    ],
+    "expect_misses": [],
+    "notes": "Koa, koa-router, knex"
+  },
+  {
+    "name": "spring-boot-realworld",
+    "path": "/home/user/gothinkster/spring-boot-realworld-example-app",
+    "elapsed": 0.42,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 20,
+        "truth": 20,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 2,
+        "truth": 2,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 12,
+        "truth": 12,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 7,
+        "truth": 7,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 82,
+        "truth": 82,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 11,
+    "mermaid_files": 26,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 34,
+      "entities": 1,
+      "stores": 7,
+      "boundaries": 1,
+      "flows": 84,
+      "entry_points": 22,
+      "controls": 7,
+      "weaknesses": 10,
+      "schemas": 0,
+      "assets": 1,
+      "threat_agents": 3,
+      "gaps": 9
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entry_points>=1 (got 22)"
+    ],
+    "expect_misses": [],
+    "notes": "Spring Boot, JWT filter, MyBatis, GraphQL"
+  },
+  {
+    "name": "nextjs-taxonomy",
+    "path": "/home/user/shadcn-ui/taxonomy",
+    "elapsed": 0.65,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 9,
+        "truth": 9,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 1,
+        "truth": 1,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 5,
+        "truth": 5,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 4,
+        "truth": 4,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 4,
+        "truth": 3,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 18,
+        "truth": 18,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 17,
+    "mermaid_files": 23,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 36,
+      "entities": 5,
+      "stores": 4,
+      "boundaries": 1,
+      "flows": 49,
+      "entry_points": 10,
+      "controls": 5,
+      "weaknesses": 4,
+      "schemas": 14,
+      "assets": 9,
+      "threat_agents": 4,
+      "gaps": 14
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entry_points>=1 (got 10)"
+    ],
+    "expect_misses": [],
+    "notes": "Next.js App Router, next-auth, Prisma, Stripe"
+  },
+  {
+    "name": "golang-echo-realworld",
+    "path": "/home/user/xesina/golang-echo-realworld-example-app",
+    "elapsed": 0.43,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 19,
+        "truth": 19,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 1,
+        "truth": 1,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 13,
+        "truth": 13,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 7,
+        "truth": 7,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 59,
+        "truth": 59,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 10,
+    "mermaid_files": 25,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 33,
+      "entities": 1,
+      "stores": 7,
+      "boundaries": 1,
+      "flows": 58,
+      "entry_points": 20,
+      "controls": 4,
+      "weaknesses": 6,
+      "schemas": 5,
+      "assets": 2,
+      "threat_agents": 3,
+      "gaps": 10
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entry_points>=1 (got 20)"
+    ],
+    "expect_misses": [],
+    "notes": "Go echo, JWT, GORM"
+  },
+  {
+    "name": "go-base-chi",
+    "path": "/home/user/dhax/go-base",
+    "elapsed": 0.37,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 18,
+        "truth": 18,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 1,
+        "truth": 1,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 15,
+        "truth": 15,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 3,
+        "truth": 3,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 1,
+        "truth": 1,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 28,
+        "truth": 28,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 11,
+    "mermaid_files": 27,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 32,
+      "entities": 2,
+      "stores": 3,
+      "boundaries": 3,
+      "flows": 49,
+      "entry_points": 19,
+      "controls": 3,
+      "weaknesses": 4,
+      "schemas": 3,
+      "assets": 3,
+      "threat_agents": 4,
+      "gaps": 7
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entry_points>=1 (got 19)"
+    ],
+    "expect_misses": [],
+    "notes": "Go chi, JWT, go-pg, email"
+  },
+  {
+    "name": "node-jwt-auth-sequelize",
+    "path": "/home/user/bezkoder/node-js-jwt-auth",
+    "elapsed": 0.18,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 7,
+        "truth": 7,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 3,
+        "truth": 3,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 3,
+        "truth": 3,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": null,
+        "recall": null,
+        "predicted": 0,
+        "truth": 0,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 12,
+        "truth": 12,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 12,
+    "mermaid_files": 13,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 17,
+      "entities": 1,
+      "stores": 3,
+      "boundaries": 1,
+      "flows": 18,
+      "entry_points": 7,
+      "controls": 5,
+      "weaknesses": 6,
+      "schemas": 4,
+      "assets": 3,
+      "threat_agents": 3,
+      "gaps": 7
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entry_points>=1 (got 7)"
+    ],
+    "expect_misses": [],
+    "notes": "Express, Sequelize, JWT"
+  },
+  {
+    "name": "aspnet-todoapi",
+    "path": "/home/user/davidfowl/todoapi",
+    "elapsed": 0.29,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 23,
+        "truth": 23,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 5,
+        "truth": 5,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 10,
+        "truth": 10,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 2,
+        "truth": 2,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 5,
+        "truth": 5,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 29,
+        "truth": 29,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 28,
+    "mermaid_files": 33,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 36,
+      "entities": 6,
+      "stores": 2,
+      "boundaries": 1,
+      "flows": 56,
+      "entry_points": 28,
+      "controls": 4,
+      "weaknesses": 17,
+      "schemas": 2,
+      "assets": 4,
+      "threat_agents": 4,
+      "gaps": 9
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entry_points>=1 (got 28)"
+    ],
+    "expect_misses": [],
+    "notes": "ASP.NET Core minimal APIs, EF Core, BFF"
+  },
+  {
+    "name": "fastify-example",
+    "path": "/home/user/delvedor/fastify-example",
+    "elapsed": 0.27,
+    "deterministic": true,
+    "nondeterministic_files": [],
+    "ground_truth": {
+      "entry_points": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 10,
+        "truth": 10,
+        "missed": [],
+        "spurious": []
+      },
+      "infrastructure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 7,
+        "truth": 7,
+        "missed": [],
+        "spurious": []
+      },
+      "authenticated": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 5,
+        "truth": 5,
+        "missed": [],
+        "spurious": []
+      },
+      "stores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 2,
+        "truth": 2,
+        "missed": [],
+        "spurious": []
+      },
+      "entities": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 1,
+        "truth": 1,
+        "missed": [],
+        "spurious": []
+      },
+      "edges": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "predicted": 17,
+        "truth": 17,
+        "missed": [],
+        "spurious": []
+      }
+    },
+    "schema_ok": true,
+    "schema_err": "",
+    "otm_schema_ok": true,
+    "sarif_ok": true,
+    "lint_errors": 0,
+    "lint_warnings": 13,
+    "mermaid_files": 22,
+    "mermaid_failures": [],
+    "counts": {
+      "processes": 28,
+      "entities": 2,
+      "stores": 2,
+      "boundaries": 2,
+      "flows": 29,
+      "entry_points": 17,
+      "controls": 4,
+      "weaknesses": 6,
+      "schemas": 4,
+      "assets": 1,
+      "threat_agents": 5,
+      "gaps": 10
+    },
+    "unsupported": [],
+    "expect_hits": [
+      "entry_points>=1 (got 17)"
+    ],
+    "expect_misses": [],
+    "notes": "Fastify autoload, Elasticsearch, OAuth"
+  }
+]

@@ -1,0 +1,34 @@
+%% L2 - user
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: nestjs-realworld"]
+    proc_bcajvziosc(["PUT /api/user handler"])
+    proc_bp6x3dio6k(["user.service"])
+    proc_l7t54v5onz(["POST /api/users/login handler"])
+    proc_lxhe2ihrbt(["DELETE /api/users/{slug} handler"])
+    proc_toq2ghia3b(["POST /api/users handler"])
+    proc_vjrzfengir(["GET /api/user handler"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_mftq653qte[("MySQL: user")]
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_bcajvziosc
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_l7t54v5onz
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_lxhe2ihrbt
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_toq2ghia3b
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_vjrzfengir
+  proc_bcajvziosc -->|"call"| proc_bp6x3dio6k
+  proc_bp6x3dio6k -->|"⟨TLS? auth:?⟩ sql: MySQL: user record (credential,pii)"| store_mftq653qte
+  proc_l7t54v5onz -->|"call"| proc_bp6x3dio6k
+  proc_lxhe2ihrbt -->|"call"| proc_bp6x3dio6k
+  proc_toq2ghia3b -->|"call"| proc_bp6x3dio6k
+  proc_vjrzfengir -->|"call"| proc_bp6x3dio6k
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: user record (credential,pii)"| proc_bp6x3dio6k
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

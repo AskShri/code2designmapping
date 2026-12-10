@@ -1,0 +1,79 @@
+%% L2 - app
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_ycbot7mf4h["container: app"]
+    proc_3kmmg3ss4c(["search"])
+    proc_bxd3yusk4p(["DELETE /api/tokens handler"])
+    proc_c7g5birsli(["translate"])
+    proc_cwad7bxdcw(["tasks"])
+    proc_d3ajgfblpv(["forms (d3aj)"])
+    proc_f7djmphacc(["models"])
+    proc_hde24aij6h(["auth (hde2)"])
+    proc_jgjotdiqkf(["tests"])
+    proc_jxuebr5zib(["GET /static/* handler"])
+    proc_ksolnyteft(["auth (+6)"])
+    proc_ntszm5v2bs(["app (ntsz)"])
+    proc_qymwtsmjpp(["email"])
+    proc_uknalg5y46(["app/api/users.py (+6)"])
+    proc_xvjezbb25s(["app/main/routes.py (+13)"])
+    proc_ycvbfauojg(["POST /api/tokens handler"])
+  end
+  ext_77pfc4anjp["api.cognitive.microsofttranslator.com"]
+  ext_l2biskukaq["SMTP mail relay"]
+  ext_sga4qktkap["HTTP client"]
+  store_5tztetcxc7[("Postgres: task")]
+  store_ec5chz4iwz[("Postgres: post")]
+  store_summary[("other data stores (+4)")]
+  store_tvae56uepz[("Postgres: user")]
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_bxd3yusk4p
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_jxuebr5zib
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (get_followers)<br/>http: request fields (get_following)<br/>..."| proc_uknalg5y46
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http<br/>http: EditProfileForm (pii)<br/>http: EmptyForm<br/>..."| proc_xvjezbb25s
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_ycvbfauojg
+  proc_3kmmg3ss4c -->|"⟨TLS? auth:?⟩ https"| store_summary
+  proc_c7g5birsli -->|"⟨TLS auth:?⟩ https"| ext_77pfc4anjp
+  proc_cwad7bxdcw -->|"call"| proc_f7djmphacc
+  proc_cwad7bxdcw -->|"call"| proc_ntszm5v2bs
+  proc_cwad7bxdcw -->|"call"| proc_qymwtsmjpp
+  proc_d3ajgfblpv -->|"call"| proc_f7djmphacc
+  proc_d3ajgfblpv -->|"call"| proc_ntszm5v2bs
+  proc_f7djmphacc -->|"call"| proc_3kmmg3ss4c
+  proc_f7djmphacc -->|"⟨TLS? auth:?⟩ sql"| store_5tztetcxc7
+  proc_f7djmphacc -->|"⟨TLS? auth:?⟩ redis<br/>sql"| store_summary
+  proc_f7djmphacc -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| store_tvae56uepz
+  proc_hde24aij6h -->|"call"| proc_f7djmphacc
+  proc_hde24aij6h -->|"call"| proc_ntszm5v2bs
+  proc_jgjotdiqkf -->|"call"| proc_f7djmphacc
+  proc_jgjotdiqkf -->|"call"| proc_ntszm5v2bs
+  proc_jgjotdiqkf -->|"⟨TLS? auth:?⟩ sql"| store_ec5chz4iwz
+  proc_jgjotdiqkf -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| store_tvae56uepz
+  proc_ksolnyteft -->|"call"| proc_f7djmphacc
+  proc_ksolnyteft -->|"call"| proc_ntszm5v2bs
+  proc_ksolnyteft -->|"call"| proc_qymwtsmjpp
+  proc_ntszm5v2bs -->|"⟨TLS? auth:?⟩ smtp"| ext_l2biskukaq
+  proc_ntszm5v2bs -->|"call"| proc_f7djmphacc
+  proc_qymwtsmjpp -->|"⟨TLS? auth:?⟩ smtp: from ResetPasswordRequestForm (pii)"| ext_l2biskukaq
+  proc_uknalg5y46 -->|"call"| proc_f7djmphacc
+  proc_uknalg5y46 -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| store_tvae56uepz
+  proc_xvjezbb25s -->|"call"| proc_c7g5birsli
+  proc_xvjezbb25s -->|"call"| proc_f7djmphacc
+  proc_xvjezbb25s -->|"⟨TLS? auth:?⟩ sql"| store_ec5chz4iwz
+  proc_xvjezbb25s -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  store_5tztetcxc7 -->|"⟨TLS? auth:?⟩ sql"| proc_cwad7bxdcw
+  store_5tztetcxc7 -->|"⟨TLS? auth:?⟩ sql"| proc_f7djmphacc
+  store_ec5chz4iwz -->|"⟨TLS? auth:?⟩ sql"| proc_cwad7bxdcw
+  store_ec5chz4iwz -->|"⟨TLS? auth:?⟩ sql"| proc_f7djmphacc
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_uknalg5y46
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_xvjezbb25s
+  style bnd_ycbot7mf4h stroke-dasharray: 8 4,fill:none
+  note_omitted["9 lower-weight flows not drawn (edge budget 40); all are in model.ir.json"]
+  style note_omitted stroke-dasharray: 3 3,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,36 @@
+%% Threat model - compose-nginx-nodejs-redis
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_4pueguv7xi["container: web1"]
+    proc_lpwj6k4mjs(["web1 (+1)"])
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  subgraph bnd_raia233rwx["container: redis"]
+    store_uvgsvq5qlm[("Redis")]
+  end
+  agent_T1>"T1 Anonymous HTTP caller - unauthorized external"]
+  style agent_T1 stroke-dasharray: 5 5
+  agent_T2>"T2 Insider with access to container: web1 - authorized internal"]
+  style agent_T2 stroke-dasharray: 5 5
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_lpwj6k4mjs
+  proc_lpwj6k4mjs -->|"⟨TLS? auth:?⟩ redis"| store_uvgsvq5qlm
+  store_uvgsvq5qlm -->|"⟨TLS? auth:?⟩ redis"| proc_lpwj6k4mjs
+  agent_T1 -.->|"starts here"| ext_sga4qktkap
+  agent_T2 -.->|"starts here"| proc_lpwj6k4mjs
+  style bnd_4pueguv7xi stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  style bnd_raia233rwx stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+    lg_a>"Threat agent group (dashed: inferred)"]
+    lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]
+    lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

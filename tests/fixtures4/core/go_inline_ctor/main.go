@@ -1,0 +1,19 @@
+package main
+
+import (
+	"database/sql"
+
+	"github.com/gin-gonic/gin"
+
+	"example.com/golayers/handlers"
+	"example.com/golayers/repo"
+)
+
+func main() {
+	db, _ := sql.Open("postgres", "postgres://localhost/app")
+	uh := repo.NewUserRepo(db)
+	r := gin.Default()
+	r.GET("/users", handlers.NewUserHandler(uh).List)
+	r.POST("/users", uh.Create)
+	r.Run(":8080")
+}

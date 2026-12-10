@@ -1,0 +1,22 @@
+%% L2 - config
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_wbcaoy3p2d["network: node-network"]
+    subgraph bnd_3bw6z3ysco["container: mongodb"]
+      store_x3kis6s6op[("MongoDB: User")]
+    end
+    subgraph bnd_4tjp4yui4o["container: node-app"]
+      proc_icbpdxkx7e(["passport"])
+    end
+  end
+  store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_icbpdxkx7e
+  style bnd_3bw6z3ysco stroke-dasharray: 8 4,fill:none
+  style bnd_4tjp4yui4o stroke-dasharray: 8 4,fill:none
+  style bnd_wbcaoy3p2d stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,42 @@
+%% L0 context - flask-microblog
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_ycbot7mf4h["container: app"]
+    proc_x2wt4ta5i7(["flask-microblog (+3)"])
+  end
+  ext_77pfc4anjp["api.cognitive.microsofttranslator.com"]
+  ext_l2biskukaq["SMTP mail relay"]
+  ext_sga4qktkap["HTTP client"]
+  store_5tztetcxc7[("Postgres: task")]
+  store_ec5chz4iwz[("Postgres: post")]
+  store_fngxh5bbyu[("Redis: rq:*")]
+  store_i7jsjm575z[("Elasticsearch")]
+  store_kuwedioo2t[("Postgres: notification")]
+  store_tvae56uepz[("Postgres: user")]
+  store_ywqpbbusfu[("Postgres: message")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: EditProfileForm (pii)<br/>http: EmptyForm<br/>..."| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_77pfc4anjp
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ smtp<br/>smtp: from ResetPasswordRequestForm (pii)"| ext_l2biskukaq
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_5tztetcxc7
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_ec5chz4iwz
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ redis"| store_fngxh5bbyu
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ https"| store_i7jsjm575z
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_kuwedioo2t
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)<br/>sql: from RegistrationForm (credential,pii)"| store_tvae56uepz
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_ywqpbbusfu
+  store_5tztetcxc7 -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_ec5chz4iwz -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_i7jsjm575z -->|"⟨TLS? auth:?⟩ https"| proc_x2wt4ta5i7
+  store_kuwedioo2t -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_x2wt4ta5i7
+  store_ywqpbbusfu -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  style bnd_ycbot7mf4h stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

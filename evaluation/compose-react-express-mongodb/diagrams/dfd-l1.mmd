@@ -1,0 +1,27 @@
+%% L1 component view - compose-react-express-mongodb
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_3s4lno5qy2["network: express-mongo"]
+    subgraph bnd_x2cs4alpd7["container: mongo"]
+      store_lsfwjprw56[("MongoDB: Todo")]
+    end
+  end
+  subgraph bnd_j3ktzp2k6o["container: backend"]
+    proc_mkjr3pfrsr(["backend (+2)"])
+  end
+  ext_3nnzcvcul3["Internal HTTP client"]
+  ext_3nnzcvcul3 -->|"⟨TLS? auth:none⟩ http: request fields (POST /api/todos)"| proc_mkjr3pfrsr
+  proc_mkjr3pfrsr -->|"⟨TLS? auth:?⟩ mongo"| store_lsfwjprw56
+  store_lsfwjprw56 -->|"⟨TLS? auth:?⟩ mongo"| proc_mkjr3pfrsr
+  style bnd_x2cs4alpd7 stroke-dasharray: 8 4,fill:none
+  style bnd_3s4lno5qy2 stroke-dasharray: 8 4,fill:none
+  style bnd_j3ktzp2k6o stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,47 @@
+%% L1 component view - flask-microblog
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_ycbot7mf4h["container: app"]
+    proc_ksolnyteft(["auth (+6)"])
+    proc_qfrmhnntgt(["app (+31)"])
+  end
+  ext_77pfc4anjp["api.cognitive.microsofttranslator.com"]
+  ext_l2biskukaq["SMTP mail relay"]
+  ext_sga4qktkap["HTTP client"]
+  store_5tztetcxc7[("Postgres: task")]
+  store_ec5chz4iwz[("Postgres: post")]
+  store_fngxh5bbyu[("Redis: rq:*")]
+  store_i7jsjm575z[("Elasticsearch")]
+  store_kuwedioo2t[("Postgres: notification")]
+  store_tvae56uepz[("Postgres: user")]
+  store_ywqpbbusfu[("Postgres: message")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: RegistrationForm (credential,pii)<br/>http: ResetPasswordForm (credential)<br/>..."| proc_ksolnyteft
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: EditProfileForm (pii)<br/>http: EmptyForm<br/>..."| proc_qfrmhnntgt
+  proc_ksolnyteft -->|"call"| proc_qfrmhnntgt
+  proc_ksolnyteft -->|"⟨TLS? auth:?⟩ sql: from RegistrationForm (credential,pii)"| store_tvae56uepz
+  proc_qfrmhnntgt -->|"⟨TLS auth:?⟩ https"| ext_77pfc4anjp
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ smtp<br/>smtp: from ResetPasswordRequestForm (pii)"| ext_l2biskukaq
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_5tztetcxc7
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_ec5chz4iwz
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ redis"| store_fngxh5bbyu
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ https"| store_i7jsjm575z
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_kuwedioo2t
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| store_tvae56uepz
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_ywqpbbusfu
+  store_5tztetcxc7 -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
+  store_ec5chz4iwz -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
+  store_i7jsjm575z -->|"⟨TLS? auth:?⟩ https"| proc_qfrmhnntgt
+  store_kuwedioo2t -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_ksolnyteft
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_qfrmhnntgt
+  store_ywqpbbusfu -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
+  style bnd_ycbot7mf4h stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,11 @@
+%% Control flow: GET /Account/ConfirmEmail
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_cwbq3zpbwx as GET /Account/ConfirmEmail handler
+  participant store_hbntbeoonr as SQL Server - AspNetUsers
+  ext_sga4qktkap->>proc_cwbq3zpbwx: GET /Account/ConfirmEmail
+  proc_cwbq3zpbwx->>store_hbntbeoonr: read
+  store_hbntbeoonr-->>proc_cwbq3zpbwx: sql - SQL Server - AspNetUsers record (credential,pii)
+  proc_cwbq3zpbwx->>store_hbntbeoonr: sql - SQL Server - AspNetUsers record (credential,pii)
+  proc_cwbq3zpbwx-->>ext_sga4qktkap: response

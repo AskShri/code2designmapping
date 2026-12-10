@@ -1,0 +1,18 @@
+%% Control flow: POST /todos
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_av5tmfnae3 as RequireAuthorization
+  participant proc_5zatnknbqb as POST /todos handler
+  participant proc_zqtsfscyxq as CurrentUserExtensions
+  participant store_cklz4vfkdy as SQLite - Todo
+  participant store_vrbpidbu7n as SQLite - AspNetUsers
+  ext_sga4qktkap->>ctl_av5tmfnae3: POST /todos (authz)
+  opt authz fails
+    ctl_av5tmfnae3-->>ext_sga4qktkap: rejected
+  end
+  ctl_av5tmfnae3->>proc_5zatnknbqb: dispatch
+  proc_5zatnknbqb->>store_cklz4vfkdy: sql
+  proc_zqtsfscyxq->>store_vrbpidbu7n: read
+  store_vrbpidbu7n-->>proc_zqtsfscyxq: sql - SQLite - AspNetUsers record (credential,pii)
+  proc_5zatnknbqb-->>ext_sga4qktkap: response

@@ -1,0 +1,9 @@
+syntax = "proto3";
+package grpc.v1;
+option go_package = "example.com/gs/proto";
+
+service Translation {
+  rpc Translate (TranslateRequest) returns (TranslateResponse);
+}
+message TranslateRequest { string text = 1; }
+message TranslateResponse { string text = 1; }

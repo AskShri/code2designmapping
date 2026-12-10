@@ -1,0 +1,68 @@
+{
+ "entry_points": [
+  "GET /",
+  "GET /users",
+  "GET /users/:param",
+  "POST /users",
+  "PUT /users/:param",
+  "DELETE /users/:param",
+  "DELETE /testusers"
+ ],
+ "infrastructure": [
+  "GET /swagger-json",
+  "GET /swagger-html"
+ ],
+ "authenticated": [
+  "GET /users",
+  "GET /users/:param",
+  "POST /users",
+  "PUT /users/:param",
+  "DELETE /users/:param",
+  "DELETE /testusers"
+ ],
+ "stores": [
+  "postgres:user"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "GET /users",
+   "postgres:user"
+  ],
+  [
+   "GET /users/:param",
+   "postgres:user"
+  ],
+  [
+   "POST /users",
+   "postgres:user"
+  ],
+  [
+   "PUT /users/:param",
+   "postgres:user"
+  ],
+  [
+   "DELETE /users/:param",
+   "postgres:user"
+  ],
+  [
+   "DELETE /testusers",
+   "postgres:user"
+  ]
+ ],
+ "notes": "No global prefix: src/server.ts:59 mounts unprotectedRouter (@koa/router, no prefix) and server.ts:66 protectedRouter (koa-swagger-decorator SwaggerRouter, no prefix). src/unprotectedRoutes.ts:7 GET / -> general.helloWorld (static string, no store). src/protectedRoutes.ts:7-12 register the six user routes; protectedRouter.mapDir(__dirname) (protectedRoutes.ts:22) additionally maps the @request decorators in src/controller/*.ts, which only duplicates the same paths (user.ts:11,26,51,84,128,158 with {id}) plus GET / from general.ts:7; that duplicate GET / sits behind JWT but the unprotected GET / (registered first, server.ts:59) answers without calling next, so GET / is effectively unauthenticated and listed once. Auth: koa-jwt at server.ts:63 applied to everything mounted after it, .unless({path:[/^\\/swagger-/]}) so the swagger routes are public; all protectedRouter user routes are authenticated (enforcing, 401 on missing/invalid token). DELETE /users/:param also checks ctx.state.user.email equals target (user.ts:144). Swagger: protectedRouter.swagger({...}) at protectedRoutes.ts:15 registers koa-swagger-decorator 1.7.4 (package-lock.json:7196) default endpoints GET /swagger-json and GET /swagger-html (library defaults, not read from installed source since node_modules absent) -> infrastructure. Store: TypeORM postgres (server.ts:16-24, type 'postgres', default DATABASE_URL postgres://user:pass@localhost:5432/apidb in config.ts:22); single entity User (src/entity/user.ts:4, @Entity() with no name -> table 'user'); no relations. All user handlers use getManager().getRepository(User) (controller/user.ts). Cron: src/cron.ts CronJob '0 * * * *' (config.ts:26) started at server.ts:69 only console.logs; not listed as an entry point (README gives no form for scheduled tasks and it touches no store). Winston logger writes to local file error.log (logger.ts:12) - not treated as a store. CORS via @koa/cors middleware, no OPTIONS route registered. No outbound calls / external entities. tests/, integrationtests/, loadtests/, copyStaticAssets.ts ignored. [Second reader] Swagger paths verified against koa-swagger-decorator 1.7.4 published source (dist/wrapper.js:53 handleSwagger defaults swaggerJsonEndpoint='/swagger-json', swaggerHtmlEndpoint='/swagger-html', registered via router.get at wrapper.js:55,70); protectedRoutes.ts:15 passes no endpoint overrides and SwaggerRouter has no prefix.",
+ "second_reader": {
+  "changes": [
+   {
+    "what": "No item added, removed or changed. Notes extended: the swagger infrastructure paths are now verified against the library source, not taken from memory.",
+    "evidence": "koa-swagger-decorator-1.7.4 dist/wrapper.js:53-71 (default '/swagger-json' and '/swagger-html'); package-lock.json:7195-7196 pins 1.7.4; src/protectedRoutes.ts:15-19 passes only title/description/version"
+   }
+  ],
+  "open_questions": [
+   "Scheduled task: src/cron.ts:4 CronJob with config.ts:26 '0 * * * *', started at server.ts:69. It only calls console.log and reaches no store. The README gives no form for scheduled tasks, so it stays out of entry_points (the first reader's choice).",
+   "GET / is listed once, as unauthenticated. mapDir (protectedRoutes.ts:22) also registers GET / from general.ts:7 on protectedRouter behind koa-jwt (server.ts:63), but unprotectedRouter (server.ts:59) answers first and helloWorld (general.ts:10-12) does not call next. So the route is effectively public. A tool that sees both registrations could defensibly credit authn.",
+   "Store name postgres:user depends on TypeORM's default table name for the unnamed @Entity() on class User (entity/user.ts:4). The database type is fixed as 'postgres' (server.ts:17), so no wildcard technology is needed.",
+   "DELETE /users/:param also makes an ownership check (user.ts:144, ctx.state.user.email equals the target's email). That is authorization on top of authentication. It does not change the authenticated list."
+  ]
+ }
+}

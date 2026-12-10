@@ -1,0 +1,5885 @@
+{
+  "version": "0.4",
+  "provenance": {
+    "tool_version": "0.12.0",
+    "commit": "ee17e31aafe733d98c4853c8b9a74d7f2f6c924a",
+    "generated_from": "spring-boot-realworld",
+    "detectors": [
+      "java@0.5",
+      "synth@0.12.0"
+    ],
+    "scope": {
+      "include": [
+        "**"
+      ],
+      "exclude": [],
+      "depth": 2,
+      "out_of_scope_elements": []
+    },
+    "input_hashes": {
+      "build.gradle": "sha256:a621f0ff8cb2749a90647a040462070b5a09dda3ceead94b2f23f180b4be7588",
+      "src/main/java/io/spring/RealWorldApplication.java": "sha256:5c7107a858fa60f1a74a92841f238269f0a0a47e0e02d51957559b117296d767",
+      "src/main/java/io/spring/api/ArticleApi.java": "sha256:6592216bb1e356288ca130d1ad78b4d8069479da2c2d27416fc137e9b1e33acb",
+      "src/main/java/io/spring/api/ArticleFavoriteApi.java": "sha256:d3f44c10c425e57df26755bb37188699deb8a53bc0a10124a6e27eee8c5eb6bb",
+      "src/main/java/io/spring/api/ArticlesApi.java": "sha256:9c0500e2b74a21fb4431b8719b97adfdd4a5421779c11343404ed7284b4df8d1",
+      "src/main/java/io/spring/api/CommentsApi.java": "sha256:688fd94dc61f87552412dcc6205d5d3257b7ac961a14c693a7f222b4de5a9f89",
+      "src/main/java/io/spring/api/CurrentUserApi.java": "sha256:131deb9234c4817d67fa9e4cc40b0068ce45cec3fc4c22b9b769ed832f0ea68d",
+      "src/main/java/io/spring/api/ProfileApi.java": "sha256:314dbd49f5b7c8b95763f73f960d538275a31e4ed35929b1b2e2840c0a7bbbf2",
+      "src/main/java/io/spring/api/TagsApi.java": "sha256:f83c118f5089ba7fcd6a05e297069a9d0c214df97664e843ec33383c920f4c46",
+      "src/main/java/io/spring/api/UsersApi.java": "sha256:1d1b1fc09791dc54d2610415ed4511f006d282f34127f4a4a71cd2e4a780e823",
+      "src/main/java/io/spring/api/security/JwtTokenFilter.java": "sha256:80ff3d269990725d192c5d12611182cd6cbeefba18d5441ea1b8c7cfe1c2d8b5",
+      "src/main/java/io/spring/api/security/WebSecurityConfig.java": "sha256:028c5ac9ad44db09b60bc94baec9e9298a0af9a25417ecb320120a73a4b6c7fc",
+      "src/main/java/io/spring/application/ArticleQueryService.java": "sha256:1517ac4317b0812596bace87f8ebbba69d337e02ffbd27cd52bdcb74297b88af",
+      "src/main/java/io/spring/application/CommentQueryService.java": "sha256:4d95985dcd719afce93deb69be74dcdd5ac09b716a98dae52876095aeaea494e",
+      "src/main/java/io/spring/application/ProfileQueryService.java": "sha256:ce71ec543fe9d09c438b03769f77c402d5832bd784bc702f86be32ae58a65b9f",
+      "src/main/java/io/spring/application/TagsQueryService.java": "sha256:be02490d4007366be1f2bfa83871f1fc1b3480db04d95e20a66337642a6aaf6c",
+      "src/main/java/io/spring/application/UserQueryService.java": "sha256:b29870f8313e0a33cb1806e0d44c46424bc996d0b94cfe58949980c1ea1bbcfd",
+      "src/main/java/io/spring/graphql/ArticleDatafetcher.java": "sha256:e5a9d54b3e101950fa4f6107c45f06862b581e1c4cf768be2bf15576d08ea107",
+      "src/main/java/io/spring/graphql/ArticleMutation.java": "sha256:fd9ccb3d96dbdce838d9adc2304cfa581e6afe6e8e73195afb34fafcd6a43da3",
+      "src/main/java/io/spring/graphql/CommentDatafetcher.java": "sha256:ac94c346def78e16f28ad1727d7a271db303e9f42dfd470339e168b994a45957",
+      "src/main/java/io/spring/graphql/CommentMutation.java": "sha256:c5e02a215eb1455c2cd8e26e0a7558a308dc6f0124afb11dfe867aa26048bf6b",
+      "src/main/java/io/spring/graphql/MeDatafetcher.java": "sha256:04b0dbf6207604d1e3e13405a33b4449ffe542d5e640baf2ef52b10c82900e86",
+      "src/main/java/io/spring/graphql/ProfileDatafetcher.java": "sha256:ab0297a8b747e8527535fc246fac123c443b42301d42416d45e2ceb9ed8931a7",
+      "src/main/java/io/spring/graphql/RelationMutation.java": "sha256:ecb9f459710057bdf777b64b94e53dc9f5c4df83522e178ebd396bd8006e6d95",
+      "src/main/java/io/spring/graphql/TagDatafetcher.java": "sha256:d45298c1d4734f272323fc740fc69b5f3b6af833905a5cb0a9cf456a4e54e955",
+      "src/main/java/io/spring/graphql/UserMutation.java": "sha256:71a15d098e2d2d5465647f60dd52dba7ff8407f8ab106e0f041d861609dce5ce",
+      "src/main/java/io/spring/infrastructure/repository/MyBatisArticleFavoriteRepository.java": "sha256:0e57ae3b0bba2997fed7ad59fdcf103f3f7a5fbad42b1f087ee01f0298210ecc",
+      "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java": "sha256:3caa65953caa4f1b75923b79cb246075fdc1f60f40b837ab66e824eafb1fe3d2",
+      "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java": "sha256:d466ec816e8e078bce974051a1d076d0ffbbe3c5cc256bd2fe83bdd24c0da69c",
+      "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java": "sha256:749264fa31ea58a4a56b431a1098d45444620dd5b7a91ce9b5b4c7cb08cd5e0a",
+      "src/main/java/io/spring/infrastructure/service/DefaultJwtService.java": "sha256:640c6d59c9e489f5be3d7366047b0773015f844c900b89189feedb3e72f1f87f",
+      "src/main/resources/application.properties": "sha256:a056e7c62a681c4f188b1bde46243add6c2dd79145057bdb1ca27bd1112adbcc"
+    },
+    "path_prefix": "",
+    "repository_url": "https://github.com/gothinkster/spring-boot-realworld-example-app"
+  },
+  "processes": [
+    {
+      "id": "proc:2chvupdrjz",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/ArticleFavoriteApi.java",
+        "ArticleFavoriteApi.unfavoriteArticle"
+      ],
+      "origin": "observed",
+      "name": "DELETE /articles/{slug}/favorite handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/ArticleFavoriteApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleFavoriteApi.java",
+          "start_line": 39,
+          "end_line": 40,
+          "detector": "java@0.5",
+          "content_hash": "sha256:c4f635dc1686322416b449da188759ba7aed66582dff4a50c984aee03aac7cc1"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:2dmgbkzi5e",
+      "identity": [
+        "process",
+        "L1",
+        "src/test/java/io/spring"
+      ],
+      "origin": "observed",
+      "name": "spring (io/spring)",
+      "level": 1,
+      "module": "src/test/java/io/spring",
+      "evidence": [
+        {
+          "path": "src/test/java/io/spring/RealworldApplicationTests.java",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:0f63dadeb71670bb9df84400c850d29927f13d6629f609cfd89243050a68b819"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:2edqcrdd4w",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/ProfileApi.java",
+        "ProfileApi.unfollow"
+      ],
+      "origin": "observed",
+      "name": "DELETE /profiles/{username}/follow handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/ProfileApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ProfileApi.java",
+          "start_line": 51,
+          "end_line": 52,
+          "detector": "java@0.5",
+          "content_hash": "sha256:6499be9ec24e6aa70d90fc141112762a3a511168917dd23f3903e488607d35b1"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:3ix7gcn2ug",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/UsersApi.java",
+        "UsersApi.userLogin"
+      ],
+      "origin": "observed",
+      "name": "POST /users/login handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/UsersApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/UsersApi.java",
+          "start_line": 47,
+          "end_line": 48,
+          "detector": "java@0.5",
+          "content_hash": "sha256:9a19da6f63cc741c514824f4b916145446194acc315f69fe21dc90585d5be0b8"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:5twkdeeqkx",
+      "identity": [
+        "process",
+        "module",
+        "src/main/java/io/spring/application/CommentQueryService.java"
+      ],
+      "origin": "observed",
+      "name": "CommentQueryService",
+      "level": 2,
+      "module": "src/main/java/io/spring/application/CommentQueryService.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:76b1d7d52628ddd812c87976e5ae57cacd014b02c706560c3633c9fbcaba613c"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:6fmom7sgal",
+      "identity": [
+        "process",
+        "module",
+        "src/main/java/io/spring/application/TagsQueryService.java"
+      ],
+      "origin": "observed",
+      "name": "TagsQueryService",
+      "level": 2,
+      "module": "src/main/java/io/spring/application/TagsQueryService.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/TagsQueryService.java",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:76b1d7d52628ddd812c87976e5ae57cacd014b02c706560c3633c9fbcaba613c"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:7t25ujrjdz",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/ArticleApi.java",
+        "ArticleApi.article"
+      ],
+      "origin": "observed",
+      "name": "GET /articles/{slug} handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/ArticleApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleApi.java",
+          "start_line": 35,
+          "end_line": 36,
+          "detector": "java@0.5",
+          "content_hash": "sha256:fe93b992a128523c45a802391c9906bf0dbe41ae65ccc55b35df907938efae31"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:7wicuyeolj",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/CommentsApi.java",
+        "CommentsApi.getComments"
+      ],
+      "origin": "observed",
+      "name": "GET /articles/{slug}/comments handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/CommentsApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CommentsApi.java",
+          "start_line": 53,
+          "end_line": 54,
+          "detector": "java@0.5",
+          "content_hash": "sha256:1dc32910b52021119c6739ade18fa18121339d64843684cf47f5df5dc30d4489"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:amjvabnoa4",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/ArticlesApi.java",
+        "ArticlesApi.createArticle"
+      ],
+      "origin": "observed",
+      "name": "POST /articles handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/ArticlesApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticlesApi.java",
+          "start_line": 28,
+          "end_line": 29,
+          "detector": "java@0.5",
+          "content_hash": "sha256:50321ff6a3e8c5a999a9fa913c1d231c6819b31d0ed5684ebdfd6cb22b5fbef4"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:aotswnagpv",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/CommentsApi.java",
+        "CommentsApi.deleteComment"
+      ],
+      "origin": "observed",
+      "name": "DELETE /articles/{slug}/comments/{id} handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/CommentsApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CommentsApi.java",
+          "start_line": 67,
+          "end_line": 68,
+          "detector": "java@0.5",
+          "content_hash": "sha256:fbeaa47301f9033976254847655aba24c343887c3a4568529021497638e2b772"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:b7k4woq3qf",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/io/spring/RealWorldApplication.java",
+        "GET /graphiql"
+      ],
+      "origin": "observed",
+      "name": "GET /graphiql handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/RealWorldApplication.java",
+      "evidence": [
+        {
+          "path": "build.gradle",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:ba7uftt2bi",
+      "identity": [
+        "process",
+        "module",
+        "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java"
+      ],
+      "origin": "observed",
+      "name": "MyBatisCommentRepository",
+      "level": 2,
+      "module": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:4c0d3defd511c493a8f113c2a262566cc56c8c94ea45936076e0629670628752"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:ciethlqdrb",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/CommentsApi.java",
+        "CommentsApi.createComment"
+      ],
+      "origin": "observed",
+      "name": "POST /articles/{slug}/comments handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/CommentsApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CommentsApi.java",
+          "start_line": 40,
+          "end_line": 41,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3e26757a25789f83041e8d6add9e2f48d8cfb172c6d10834cccff97b0f273d4f"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:csbfvv7mn4",
+      "identity": [
+        "process",
+        "module",
+        "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java"
+      ],
+      "origin": "observed",
+      "name": "MyBatisUserRepository",
+      "level": 2,
+      "module": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:4c0d3defd511c493a8f113c2a262566cc56c8c94ea45936076e0629670628752"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:cx6hismkjl",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/ArticleApi.java",
+        "ArticleApi.deleteArticle"
+      ],
+      "origin": "observed",
+      "name": "DELETE /articles/{slug} handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/ArticleApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleApi.java",
+          "start_line": 65,
+          "end_line": 66,
+          "detector": "java@0.5",
+          "content_hash": "sha256:109ebf459f1b4aec72bdb5f7197afdc424c6ccb47a407c000973f716879c6c06"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:ds7e7uc2kk",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/ArticlesApi.java",
+        "ArticlesApi.getFeed"
+      ],
+      "origin": "observed",
+      "name": "GET /articles/feed handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/ArticlesApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticlesApi.java",
+          "start_line": 40,
+          "end_line": 41,
+          "detector": "java@0.5",
+          "content_hash": "sha256:15defddbf79f8428068e1fb6830b8a04f44a05d289fc6996ad3ce0e5133fd10a"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:e4d6nvof2t",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/ArticlesApi.java",
+        "ArticlesApi.getArticles"
+      ],
+      "origin": "observed",
+      "name": "GET /articles handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/ArticlesApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticlesApi.java",
+          "start_line": 48,
+          "end_line": 49,
+          "detector": "java@0.5",
+          "content_hash": "sha256:310e67b83b65a07c4acb2bcd555f3de51594b52e9210702ae957c81dc1f922f8"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:e5efcdrk42",
+      "identity": [
+        "process",
+        "L1",
+        "src/main/java/io/spring"
+      ],
+      "origin": "observed",
+      "name": "spring (io/spring)",
+      "level": 1,
+      "module": "src/main/java/io/spring",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/JacksonCustomizations.java",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:0f63dadeb71670bb9df84400c850d29927f13d6629f609cfd89243050a68b819"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:fclt6aso32",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/CurrentUserApi.java",
+        "CurrentUserApi.currentUser"
+      ],
+      "origin": "observed",
+      "name": "GET /user handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/CurrentUserApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CurrentUserApi.java",
+          "start_line": 31,
+          "end_line": 32,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3dcc4de641ac279608d1c07b0c5aafe900a5fe2d48484e12c318438dbc03ffa9"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:g3l7umnsjz",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/TagsApi.java",
+        "TagsApi.getTags"
+      ],
+      "origin": "observed",
+      "name": "GET /tags handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/TagsApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/TagsApi.java",
+          "start_line": 17,
+          "end_line": 18,
+          "detector": "java@0.5",
+          "content_hash": "sha256:478d5952f99643865bf3b7cade79f6d374fe6af4b98f5015e1b58f2087545f82"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:gcb6lnkxfp",
+      "identity": [
+        "process",
+        "module",
+        "src/main/java/io/spring/infrastructure/repository/MyBatisArticleFavoriteRepository.java"
+      ],
+      "origin": "observed",
+      "name": "MyBatisArticleFavoriteRepository",
+      "level": 2,
+      "module": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleFavoriteRepository.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleFavoriteRepository.java",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:4c0d3defd511c493a8f113c2a262566cc56c8c94ea45936076e0629670628752"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:h67qpbzofs",
+      "identity": [
+        "process",
+        "module",
+        "src/main/java/io/spring/application/ProfileQueryService.java"
+      ],
+      "origin": "observed",
+      "name": "ProfileQueryService",
+      "level": 2,
+      "module": "src/main/java/io/spring/application/ProfileQueryService.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ProfileQueryService.java",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:76b1d7d52628ddd812c87976e5ae57cacd014b02c706560c3633c9fbcaba613c"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:j2ywib24av",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/ProfileApi.java",
+        "ProfileApi.getProfile"
+      ],
+      "origin": "observed",
+      "name": "GET /profiles/{username} handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/ProfileApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ProfileApi.java",
+          "start_line": 28,
+          "end_line": 29,
+          "detector": "java@0.5",
+          "content_hash": "sha256:fa7d4b017471b88d961044ac530acb0c755ffc3fed8f932a95950c775455ccae"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:l52hy2lyys",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/ArticleFavoriteApi.java",
+        "ArticleFavoriteApi.favoriteArticle"
+      ],
+      "origin": "observed",
+      "name": "POST /articles/{slug}/favorite handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/ArticleFavoriteApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleFavoriteApi.java",
+          "start_line": 29,
+          "end_line": 30,
+          "detector": "java@0.5",
+          "content_hash": "sha256:0b6da8c995f8d502a5dcaa0638e7b1e1eaef6ababd56870a71076fc8cb4a97f0"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:lozyicaflp",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/ArticleApi.java",
+        "ArticleApi.updateArticle"
+      ],
+      "origin": "observed",
+      "name": "PUT /articles/{slug} handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/ArticleApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleApi.java",
+          "start_line": 44,
+          "end_line": 45,
+          "detector": "java@0.5",
+          "content_hash": "sha256:1f2590e228db5ed4537669c31df2b3201625cf0dfd36a1cb5e8ca44294e09ed9"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:nuz7g47gee",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/UsersApi.java",
+        "UsersApi.createUser"
+      ],
+      "origin": "observed",
+      "name": "POST /users handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/UsersApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/UsersApi.java",
+          "start_line": 39,
+          "end_line": 40,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2834c0aeec8d45b1e5f923a696e9338b4198b8e7938bc73dc61f3c5ebdbea397"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:opvydaoog2",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/graphql/ArticleDatafetcher.java",
+        "ArticleDatafetcher.getFeed"
+      ],
+      "origin": "observed",
+      "name": "POST /graphql handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/graphql/ArticleDatafetcher.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/graphql/ArticleDatafetcher.java",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "java@0.5",
+          "content_hash": "sha256:78861914dbb4aa436d9eb1eb7cb5f5cf39cf4304346aae58b6d9266e7bc2c71f"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:sbbuah6h35",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/io/spring/RealWorldApplication.java",
+        "ANY /schema.json"
+      ],
+      "origin": "observed",
+      "name": "ANY /schema.json handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/RealWorldApplication.java",
+      "evidence": [
+        {
+          "path": "build.gradle",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:vzvdrqjmkp",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/CurrentUserApi.java",
+        "CurrentUserApi.updateProfile"
+      ],
+      "origin": "observed",
+      "name": "PUT /user handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/CurrentUserApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CurrentUserApi.java",
+          "start_line": 40,
+          "end_line": 41,
+          "detector": "java@0.5",
+          "content_hash": "sha256:8094b3eae3514b76cfa713c445f17b290b0938d4d07e4a8cc6555ade70d23bdf"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "spring-boot-realworld",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    },
+    {
+      "id": "proc:xcnd5sa7wm",
+      "identity": [
+        "process",
+        "module",
+        "src/main/java/io/spring/application/ArticleQueryService.java"
+      ],
+      "origin": "observed",
+      "name": "ArticleQueryService",
+      "level": 2,
+      "module": "src/main/java/io/spring/application/ArticleQueryService.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:76b1d7d52628ddd812c87976e5ae57cacd014b02c706560c3633c9fbcaba613c"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:xlxwmcrbmp",
+      "identity": [
+        "process",
+        "module",
+        "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java"
+      ],
+      "origin": "observed",
+      "name": "MyBatisArticleRepository",
+      "level": 2,
+      "module": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:4c0d3defd511c493a8f113c2a262566cc56c8c94ea45936076e0629670628752"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:yu346bjnoy",
+      "identity": [
+        "process",
+        "module",
+        "src/main/java/io/spring/application/UserQueryService.java"
+      ],
+      "origin": "observed",
+      "name": "UserQueryService",
+      "level": 2,
+      "module": "src/main/java/io/spring/application/UserQueryService.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/UserQueryService.java",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:76b1d7d52628ddd812c87976e5ae57cacd014b02c706560c3633c9fbcaba613c"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:yujrg2gykz",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "src/main/java/io/spring/api/ProfileApi.java",
+        "ProfileApi.follow"
+      ],
+      "origin": "observed",
+      "name": "POST /profiles/{username}/follow handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/api/ProfileApi.java",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ProfileApi.java",
+          "start_line": 37,
+          "end_line": 38,
+          "detector": "java@0.5",
+          "content_hash": "sha256:021d012addfd268d34cb52bcd4326b4edd63a53cc0ce459c9b5998aa1103ca09"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    }
+  ],
+  "entities": [
+    {
+      "id": "ext:sga4qktkap",
+      "identity": [
+        "external",
+        "http-client",
+        "inbound"
+      ],
+      "origin": "observed",
+      "name": "HTTP client",
+      "kind": "system",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CommentsApi.java",
+          "start_line": 40,
+          "end_line": 41,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3e26757a25789f83041e8d6add9e2f48d8cfb172c6d10834cccff97b0f273d4f"
+        },
+        {
+          "path": "src/main/java/io/spring/api/ArticleFavoriteApi.java",
+          "start_line": 29,
+          "end_line": 30,
+          "detector": "java@0.5",
+          "content_hash": "sha256:0b6da8c995f8d502a5dcaa0638e7b1e1eaef6ababd56870a71076fc8cb4a97f0"
+        },
+        {
+          "path": "src/main/java/io/spring/graphql/ArticleDatafetcher.java",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "java@0.5",
+          "content_hash": "sha256:78861914dbb4aa436d9eb1eb7cb5f5cf39cf4304346aae58b6d9266e7bc2c71f"
+        }
+      ]
+    }
+  ],
+  "stores": [
+    {
+      "id": "store:2puquqk3wg",
+      "identity": [
+        "store",
+        "sqlite",
+        "article"
+      ],
+      "origin": "observed",
+      "name": "SQLite: articles",
+      "technology": "sqlite",
+      "logical_name": "articles",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "java@0.5",
+          "content_hash": "sha256:b751a7e595b55d037fc85a9ccd4048da664f258caada1316f9d842a40b5460e8"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:baacc0c78b98bfe1cbf3995dd640d6e2c47d9e0e115d2be0390991057bf86b06"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 61,
+          "end_line": 61,
+          "detector": "java@0.5",
+          "content_hash": "sha256:6386bb46329d6de23ee84b95cc7b8513f049e93b200ea4186936d267ce995a57"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 73,
+          "end_line": 73,
+          "detector": "java@0.5",
+          "content_hash": "sha256:9cacf208767b557a4cfa26d4d94594b44642182ee832a8f944f9b018ac888937"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 87,
+          "end_line": 87,
+          "detector": "java@0.5",
+          "content_hash": "sha256:f571abc32514712d4689f946ade4ed7f4039051dc009aea9379714bd05f2ec08"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 102,
+          "end_line": 102,
+          "detector": "java@0.5",
+          "content_hash": "sha256:03fb33b71be9f4bc5d84f3f487562da81903c611c4c55b71f3613443f600dd0a"
+        }
+      ]
+    },
+    {
+      "id": "store:cjwetcz3jn",
+      "identity": [
+        "store",
+        "sqlite",
+        "tag"
+      ],
+      "origin": "observed",
+      "name": "SQLite: tags",
+      "technology": "sqlite",
+      "logical_name": "tags",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "java@0.5",
+          "content_hash": "sha256:b751a7e595b55d037fc85a9ccd4048da664f258caada1316f9d842a40b5460e8"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:baacc0c78b98bfe1cbf3995dd640d6e2c47d9e0e115d2be0390991057bf86b06"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 61,
+          "end_line": 61,
+          "detector": "java@0.5",
+          "content_hash": "sha256:6386bb46329d6de23ee84b95cc7b8513f049e93b200ea4186936d267ce995a57"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 73,
+          "end_line": 73,
+          "detector": "java@0.5",
+          "content_hash": "sha256:9cacf208767b557a4cfa26d4d94594b44642182ee832a8f944f9b018ac888937"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 87,
+          "end_line": 87,
+          "detector": "java@0.5",
+          "content_hash": "sha256:f571abc32514712d4689f946ade4ed7f4039051dc009aea9379714bd05f2ec08"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 102,
+          "end_line": 102,
+          "detector": "java@0.5",
+          "content_hash": "sha256:03fb33b71be9f4bc5d84f3f487562da81903c611c4c55b71f3613443f600dd0a"
+        }
+      ]
+    },
+    {
+      "id": "store:g3bojxzjvx",
+      "identity": [
+        "store",
+        "sqlite",
+        "follow"
+      ],
+      "origin": "observed",
+      "name": "SQLite: follows",
+      "technology": "sqlite",
+      "logical_name": "follows",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 82,
+          "end_line": 82,
+          "detector": "java@0.5",
+          "content_hash": "sha256:e6309d0c1f5f309128c0a8be35783477f58279e2cd42419fa326922a3256f422"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 114,
+          "end_line": 114,
+          "detector": "java@0.5",
+          "content_hash": "sha256:e6309d0c1f5f309128c0a8be35783477f58279e2cd42419fa326922a3256f422"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 135,
+          "end_line": 135,
+          "detector": "java@0.5",
+          "content_hash": "sha256:99333d74c03009e820e316de8cc0cd2b9c6a7a73bd780a9f035dbded02ad8982"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 181,
+          "end_line": 181,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3a43bfb6226f922238ff03ce2b899332ec6aa97e777a69e1d1570f54c5be8a85"
+        },
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3a43bfb6226f922238ff03ce2b899332ec6aa97e777a69e1d1570f54c5be8a85"
+        },
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 41,
+          "end_line": 41,
+          "detector": "java@0.5",
+          "content_hash": "sha256:99333d74c03009e820e316de8cc0cd2b9c6a7a73bd780a9f035dbded02ad8982"
+        }
+      ]
+    },
+    {
+      "id": "store:gf4s7lyshx",
+      "identity": [
+        "store",
+        "sqlite",
+        "article_favorite"
+      ],
+      "origin": "observed",
+      "name": "SQLite: article_favorites",
+      "technology": "sqlite",
+      "logical_name": "article_favorites",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 61,
+          "end_line": 61,
+          "detector": "java@0.5",
+          "content_hash": "sha256:6386bb46329d6de23ee84b95cc7b8513f049e93b200ea4186936d267ce995a57"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 102,
+          "end_line": 102,
+          "detector": "java@0.5",
+          "content_hash": "sha256:03fb33b71be9f4bc5d84f3f487562da81903c611c4c55b71f3613443f600dd0a"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 103,
+          "end_line": 103,
+          "detector": "java@0.5",
+          "content_hash": "sha256:1062a446f0fa4567690f2abb5d56e04324672a698be0c2e8eb506c141f37bb7a"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 150,
+          "end_line": 150,
+          "detector": "java@0.5",
+          "content_hash": "sha256:fe7860289263c2644c77f253c135ae5c46ce794014284306f4d0ca18485207a1"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 163,
+          "end_line": 163,
+          "detector": "java@0.5",
+          "content_hash": "sha256:1f5028b43d0a47c84ab48f806759339d751c6f919f5da71349cdf56a3445840f"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 176,
+          "end_line": 176,
+          "detector": "java@0.5",
+          "content_hash": "sha256:841c76f5ed76070600aa1601cca2a19b4bbc71738c5d2193991c9594a3591089"
+        }
+      ]
+    },
+    {
+      "id": "store:pmmghu5vhb",
+      "identity": [
+        "store",
+        "sqlite",
+        "article_tag"
+      ],
+      "origin": "observed",
+      "name": "SQLite: article_tags",
+      "technology": "sqlite",
+      "logical_name": "article_tags",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "java@0.5",
+          "content_hash": "sha256:b751a7e595b55d037fc85a9ccd4048da664f258caada1316f9d842a40b5460e8"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:baacc0c78b98bfe1cbf3995dd640d6e2c47d9e0e115d2be0390991057bf86b06"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 61,
+          "end_line": 61,
+          "detector": "java@0.5",
+          "content_hash": "sha256:6386bb46329d6de23ee84b95cc7b8513f049e93b200ea4186936d267ce995a57"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 73,
+          "end_line": 73,
+          "detector": "java@0.5",
+          "content_hash": "sha256:9cacf208767b557a4cfa26d4d94594b44642182ee832a8f944f9b018ac888937"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 87,
+          "end_line": 87,
+          "detector": "java@0.5",
+          "content_hash": "sha256:f571abc32514712d4689f946ade4ed7f4039051dc009aea9379714bd05f2ec08"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 102,
+          "end_line": 102,
+          "detector": "java@0.5",
+          "content_hash": "sha256:03fb33b71be9f4bc5d84f3f487562da81903c611c4c55b71f3613443f600dd0a"
+        }
+      ]
+    },
+    {
+      "id": "store:slwfxwdsxt",
+      "identity": [
+        "store",
+        "sqlite",
+        "user"
+      ],
+      "origin": "observed",
+      "name": "SQLite: users",
+      "technology": "sqlite",
+      "logical_name": "users",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "java@0.5",
+          "content_hash": "sha256:b751a7e595b55d037fc85a9ccd4048da664f258caada1316f9d842a40b5460e8"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:baacc0c78b98bfe1cbf3995dd640d6e2c47d9e0e115d2be0390991057bf86b06"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 61,
+          "end_line": 61,
+          "detector": "java@0.5",
+          "content_hash": "sha256:6386bb46329d6de23ee84b95cc7b8513f049e93b200ea4186936d267ce995a57"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 73,
+          "end_line": 73,
+          "detector": "java@0.5",
+          "content_hash": "sha256:9cacf208767b557a4cfa26d4d94594b44642182ee832a8f944f9b018ac888937"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 87,
+          "end_line": 87,
+          "detector": "java@0.5",
+          "content_hash": "sha256:f571abc32514712d4689f946ade4ed7f4039051dc009aea9379714bd05f2ec08"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 102,
+          "end_line": 102,
+          "detector": "java@0.5",
+          "content_hash": "sha256:03fb33b71be9f4bc5d84f3f487562da81903c611c4c55b71f3613443f600dd0a"
+        }
+      ]
+    },
+    {
+      "id": "store:soasszmlvf",
+      "identity": [
+        "store",
+        "sqlite",
+        "comment"
+      ],
+      "origin": "observed",
+      "name": "SQLite: comments",
+      "technology": "sqlite",
+      "logical_name": "comments",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 24,
+          "end_line": 24,
+          "detector": "java@0.5",
+          "content_hash": "sha256:7d74965a142d6d5427f69cbca7f4eaf22ddfa8e5c43c568f8e26ffcdc6fb3db7"
+        },
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 38,
+          "end_line": 38,
+          "detector": "java@0.5",
+          "content_hash": "sha256:ed6cb4ebbb6652d3a1c37559e9160019a473dcc873421806b114f05724121e7b"
+        },
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 58,
+          "end_line": 58,
+          "detector": "java@0.5",
+          "content_hash": "sha256:953f03c11820f09d5b7f7a3b1218a3ed2cf00e95692837857e5ac0a8ed88af58"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "java@0.5",
+          "content_hash": "sha256:6c4a025c37315a155bba9fd7a7aaad3b58bcc989174e1ad1fb884d624dbe610f"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java",
+          "start_line": 26,
+          "end_line": 26,
+          "detector": "java@0.5",
+          "content_hash": "sha256:ac9f90fba9481779a1ad51c05ddbf2b8a17e8af7b98cce668a4a71209961a9e9"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "java@0.5",
+          "content_hash": "sha256:76bb5410862c863cb3c06fa9e54ae580a32a0e231786b9f2dbbc7ff1b7dea342"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "bnd:rfirrtwvda",
+      "identity": [
+        "boundary",
+        "repository"
+      ],
+      "origin": "inferred",
+      "confidence": 0.5,
+      "rationale": "no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary",
+      "name": "repository: spring-boot-realworld",
+      "kind": "repository",
+      "contains": [
+        "proc:2chvupdrjz",
+        "proc:2dmgbkzi5e",
+        "proc:2edqcrdd4w",
+        "proc:3ix7gcn2ug",
+        "proc:5twkdeeqkx",
+        "proc:6fmom7sgal",
+        "proc:7t25ujrjdz",
+        "proc:7wicuyeolj",
+        "proc:amjvabnoa4",
+        "proc:aotswnagpv",
+        "proc:b7k4woq3qf",
+        "proc:ba7uftt2bi",
+        "proc:ciethlqdrb",
+        "proc:csbfvv7mn4",
+        "proc:cx6hismkjl",
+        "proc:ds7e7uc2kk",
+        "proc:e4d6nvof2t",
+        "proc:e5efcdrk42",
+        "proc:fclt6aso32",
+        "proc:g3l7umnsjz",
+        "proc:gcb6lnkxfp",
+        "proc:h67qpbzofs",
+        "proc:j2ywib24av",
+        "proc:l52hy2lyys",
+        "proc:lozyicaflp",
+        "proc:nuz7g47gee",
+        "proc:opvydaoog2",
+        "proc:sbbuah6h35",
+        "proc:vzvdrqjmkp",
+        "proc:x2wt4ta5i7",
+        "proc:xcnd5sa7wm",
+        "proc:xlxwmcrbmp",
+        "proc:yu346bjnoy",
+        "proc:yujrg2gykz"
+      ],
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow:2fx6sl3a4r",
+      "identity": [
+        "flow",
+        "proc:amjvabnoa4",
+        "proc:xcnd5sa7wm",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:amjvabnoa4",
+      "target": "proc:xcnd5sa7wm",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleQueryService.findById",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:d20c1d92ccf01a65136a0c9cd8fbe17620f7077604f8f928ec4316dc38f7dada",
+          "symbol": "src/main/java/io/spring/application/ArticleQueryService.java::ArticleQueryService.findById"
+        }
+      ]
+    },
+    {
+      "id": "flow:2j3lpqlnzu",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:vzvdrqjmkp",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:vzvdrqjmkp",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "PUT /user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qrdqh6uv5g",
+        "ctl:yuq7p54lqm"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CurrentUserApi.java",
+          "start_line": 40,
+          "end_line": 41,
+          "detector": "java@0.5",
+          "content_hash": "sha256:8094b3eae3514b76cfa713c445f17b290b0938d4d07e4a8cc6555ade70d23bdf"
+        }
+      ]
+    },
+    {
+      "id": "flow:2krrf4ofdx",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:sbbuah6h35",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:sbbuah6h35",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "ANY /schema.json",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "evidence": [
+        {
+          "path": "build.gradle",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
+        }
+      ]
+    },
+    {
+      "id": "flow:2zra533k3m",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:7t25ujrjdz",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:7t25ujrjdz",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /articles/{slug}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleApi.java",
+          "start_line": 35,
+          "end_line": 36,
+          "detector": "java@0.5",
+          "content_hash": "sha256:fe93b992a128523c45a802391c9906bf0dbe41ae65ccc55b35df907938efae31"
+        }
+      ]
+    },
+    {
+      "id": "flow:33gnu5tkjl",
+      "identity": [
+        "flow",
+        "store:slwfxwdsxt",
+        "proc:h67qpbzofs",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:slwfxwdsxt",
+      "target": "proc:h67qpbzofs",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findByUsername",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ProfileQueryService.java",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "java@0.5",
+          "content_hash": "sha256:566d15e00184c94f12d0cb282f45972e15965414be78f1583e4678ad0716a5c5"
+        }
+      ]
+    },
+    {
+      "id": "flow:3c4w37ihh4",
+      "identity": [
+        "flow",
+        "store:gf4s7lyshx",
+        "proc:gcb6lnkxfp",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:gf4s7lyshx",
+      "target": "proc:gcb6lnkxfp",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "find",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleFavoriteRepository.java",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "java@0.5",
+          "content_hash": "sha256:085e23c263937e972711bc16827da859e218c3528ca243cfa1664b2308543ceb"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleFavoriteRepository.java",
+          "start_line": 28,
+          "end_line": 28,
+          "detector": "java@0.5",
+          "content_hash": "sha256:39f8741dfa3e95b02ce7419ae8325843f3c9955b3f6d0d1200ce252d2cb65459"
+        }
+      ]
+    },
+    {
+      "id": "flow:3v5ypudpjb",
+      "identity": [
+        "flow",
+        "store:slwfxwdsxt",
+        "proc:csbfvv7mn4",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:slwfxwdsxt",
+      "target": "proc:csbfvv7mn4",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findByEmail",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "java@0.5",
+          "content_hash": "sha256:0d2044e65f6322c963923e24601fc49a14ba5ee177d2d8769ca841d1a303c459"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "java@0.5",
+          "content_hash": "sha256:564086794811ebaa18a8e556a423c8fa4608faae365e69b01a0e53b7f6656683"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 36,
+          "end_line": 36,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3199d57bb7ab2a1119a3a6f8f3e1de717122fbefbb5a2559c8efb70bd40b4553"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 41,
+          "end_line": 41,
+          "detector": "java@0.5",
+          "content_hash": "sha256:9a9617642c8d933269664ba58471f3e00c105eab2465a1879d79c039987337a3"
+        }
+      ]
+    },
+    {
+      "id": "flow:4gxgcpdjvu",
+      "identity": [
+        "flow",
+        "proc:j2ywib24av",
+        "proc:h67qpbzofs",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:j2ywib24av",
+      "target": "proc:h67qpbzofs",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ProfileQueryService.findByUsername",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ProfileQueryService.java",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:7746c9cc074513d1555edb1523690607d71ef3f14b68026fc99943056a469753",
+          "symbol": "src/main/java/io/spring/application/ProfileQueryService.java::ProfileQueryService.findByUsername"
+        }
+      ]
+    },
+    {
+      "id": "flow:4uqq7qabxx",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:2chvupdrjz",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:2chvupdrjz",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "DELETE /articles/{slug}/favorite",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleFavoriteApi.java",
+          "start_line": 39,
+          "end_line": 40,
+          "detector": "java@0.5",
+          "content_hash": "sha256:c4f635dc1686322416b449da188759ba7aed66582dff4a50c984aee03aac7cc1"
+        }
+      ]
+    },
+    {
+      "id": "flow:565cjgzrrb",
+      "identity": [
+        "flow",
+        "proc:ds7e7uc2kk",
+        "proc:xcnd5sa7wm",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:ds7e7uc2kk",
+      "target": "proc:xcnd5sa7wm",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleQueryService.findUserFeed",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 113,
+          "end_line": 113,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:4a288869e058ee8e2ff23b209034ae4b0f4a705ceaacb50bc0c1a59563b10098",
+          "symbol": "src/main/java/io/spring/application/ArticleQueryService.java::ArticleQueryService.findUserFeed"
+        }
+      ]
+    },
+    {
+      "id": "flow:5disbwwt27",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:nuz7g47gee",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:nuz7g47gee",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /users",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:rglkitv2of"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/UsersApi.java",
+          "start_line": 39,
+          "end_line": 40,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2834c0aeec8d45b1e5f923a696e9338b4198b8e7938bc73dc61f3c5ebdbea397"
+        }
+      ]
+    },
+    {
+      "id": "flow:5obs4nghyf",
+      "identity": [
+        "flow",
+        "store:slwfxwdsxt",
+        "proc:5twkdeeqkx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:slwfxwdsxt",
+      "target": "proc:5twkdeeqkx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findByArticleId",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 24,
+          "end_line": 24,
+          "detector": "java@0.5",
+          "content_hash": "sha256:7d74965a142d6d5427f69cbca7f4eaf22ddfa8e5c43c568f8e26ffcdc6fb3db7"
+        },
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 38,
+          "end_line": 38,
+          "detector": "java@0.5",
+          "content_hash": "sha256:ed6cb4ebbb6652d3a1c37559e9160019a473dcc873421806b114f05724121e7b"
+        },
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 58,
+          "end_line": 58,
+          "detector": "java@0.5",
+          "content_hash": "sha256:953f03c11820f09d5b7f7a3b1218a3ed2cf00e95692837857e5ac0a8ed88af58"
+        }
+      ]
+    },
+    {
+      "id": "flow:5pxpznsqtb",
+      "identity": [
+        "flow",
+        "proc:2edqcrdd4w",
+        "proc:csbfvv7mn4",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:2edqcrdd4w",
+      "target": "proc:csbfvv7mn4",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisUserRepository.findByUsername",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 34,
+          "end_line": 34,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java::MyBatisUserRepository.findByUsername"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 51,
+          "end_line": 51,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java::MyBatisUserRepository.findRelation"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 56,
+          "end_line": 56,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java::MyBatisUserRepository.removeRelation"
+        }
+      ]
+    },
+    {
+      "id": "flow:64yfgmwwnw",
+      "identity": [
+        "flow",
+        "store:slwfxwdsxt",
+        "proc:yu346bjnoy",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:slwfxwdsxt",
+      "target": "proc:yu346bjnoy",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/UserQueryService.java",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "java@0.5",
+          "content_hash": "sha256:ed0114dddb2410cd1b045bb6ba367fa5420c1e03419f58e5c6c0c628182bc705"
+        }
+      ]
+    },
+    {
+      "id": "flow:6dg4saghjl",
+      "identity": [
+        "flow",
+        "store:cjwetcz3jn",
+        "proc:6fmom7sgal",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:cjwetcz3jn",
+      "target": "proc:6fmom7sgal",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "all",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/TagsQueryService.java",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "java@0.5",
+          "content_hash": "sha256:20a554d94d415a41b0abff5ae67d6d435866259de04994aa23702862f9c7bc26"
+        }
+      ]
+    },
+    {
+      "id": "flow:6hkgtcezt4",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:ciethlqdrb",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:ciethlqdrb",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "POST /articles/{slug}/comments",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qrdqh6uv5g",
+        "ctl:tc7agicvpk"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CommentsApi.java",
+          "start_line": 40,
+          "end_line": 41,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3e26757a25789f83041e8d6add9e2f48d8cfb172c6d10834cccff97b0f273d4f"
+        }
+      ]
+    },
+    {
+      "id": "flow:7jghy6v354",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:amjvabnoa4",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:amjvabnoa4",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "POST /articles",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qrdqh6uv5g",
+        "ctl:72mhc7vhjh"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticlesApi.java",
+          "start_line": 28,
+          "end_line": 29,
+          "detector": "java@0.5",
+          "content_hash": "sha256:50321ff6a3e8c5a999a9fa913c1d231c6819b31d0ed5684ebdfd6cb22b5fbef4"
+        }
+      ]
+    },
+    {
+      "id": "flow:au7vbhmfql",
+      "identity": [
+        "flow",
+        "store:g3bojxzjvx",
+        "proc:xcnd5sa7wm",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:g3bojxzjvx",
+      "target": "proc:xcnd5sa7wm",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "followedUsers",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 82,
+          "end_line": 82,
+          "detector": "java@0.5",
+          "content_hash": "sha256:e6309d0c1f5f309128c0a8be35783477f58279e2cd42419fa326922a3256f422"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 114,
+          "end_line": 114,
+          "detector": "java@0.5",
+          "content_hash": "sha256:e6309d0c1f5f309128c0a8be35783477f58279e2cd42419fa326922a3256f422"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 135,
+          "end_line": 135,
+          "detector": "java@0.5",
+          "content_hash": "sha256:99333d74c03009e820e316de8cc0cd2b9c6a7a73bd780a9f035dbded02ad8982"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 181,
+          "end_line": 181,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3a43bfb6226f922238ff03ce2b899332ec6aa97e777a69e1d1570f54c5be8a85"
+        }
+      ]
+    },
+    {
+      "id": "flow:bfx73kn2bf",
+      "identity": [
+        "flow",
+        "proc:ciethlqdrb",
+        "proc:ba7uftt2bi",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:ciethlqdrb",
+      "target": "proc:ba7uftt2bi",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisCommentRepository.save",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java::MyBatisCommentRepository.save"
+        }
+      ]
+    },
+    {
+      "id": "flow:bvp373invy",
+      "identity": [
+        "flow",
+        "proc:yujrg2gykz",
+        "proc:h67qpbzofs",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:yujrg2gykz",
+      "target": "proc:h67qpbzofs",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ProfileQueryService.findByUsername",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ProfileQueryService.java",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:7746c9cc074513d1555edb1523690607d71ef3f14b68026fc99943056a469753",
+          "symbol": "src/main/java/io/spring/application/ProfileQueryService.java::ProfileQueryService.findByUsername"
+        }
+      ]
+    },
+    {
+      "id": "flow:cjt27mdkbq",
+      "identity": [
+        "flow",
+        "proc:csbfvv7mn4",
+        "store:slwfxwdsxt",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:csbfvv7mn4",
+      "target": "store:slwfxwdsxt",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "insert",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 23,
+          "end_line": 23,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3345901307945e3f0c6aa6f331e978f3cc2cea9701713c5ed3ada35d3e7eeb4f"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 25,
+          "end_line": 25,
+          "detector": "java@0.5",
+          "content_hash": "sha256:91e4a038508e70c1a197014cfee12ee23644b0c238fae6cecdf3a16e7de74e1f"
+        }
+      ]
+    },
+    {
+      "id": "flow:cp6fxpjlhv",
+      "identity": [
+        "flow",
+        "proc:g3l7umnsjz",
+        "proc:6fmom7sgal",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:g3l7umnsjz",
+      "target": "proc:6fmom7sgal",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls TagsQueryService.allTags",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/TagsQueryService.java",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:be9b0fcf686294eb4cac703308044aad1deede77adbbbf65a48108d01023a433",
+          "symbol": "src/main/java/io/spring/application/TagsQueryService.java::TagsQueryService.allTags"
+        }
+      ]
+    },
+    {
+      "id": "flow:cqjmk5e7hs",
+      "identity": [
+        "flow",
+        "store:2puquqk3wg",
+        "proc:xlxwmcrbmp",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:2puquqk3wg",
+      "target": "proc:xlxwmcrbmp",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "java@0.5",
+          "content_hash": "sha256:dd8e5f5c9794465c17f1d02c0663c0fc0ec8c38c5af3b6eeb9c19a99d6680584"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 45,
+          "end_line": 45,
+          "detector": "java@0.5",
+          "content_hash": "sha256:de1047294026a64a2bbf5c731aaa7d98490de48e323696618db7fcc35358fe5b"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 50,
+          "end_line": 50,
+          "detector": "java@0.5",
+          "content_hash": "sha256:78708c0ccd1892a86ca6f8a6866e78b9f28106647fca336d8535bb4f52383c8f"
+        }
+      ]
+    },
+    {
+      "id": "flow:d4cao4hnff",
+      "identity": [
+        "flow",
+        "store:cjwetcz3jn",
+        "proc:xlxwmcrbmp",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:cjwetcz3jn",
+      "target": "proc:xlxwmcrbmp",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "java@0.5",
+          "content_hash": "sha256:dd8e5f5c9794465c17f1d02c0663c0fc0ec8c38c5af3b6eeb9c19a99d6680584"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 32,
+          "end_line": 32,
+          "detector": "java@0.5",
+          "content_hash": "sha256:a105d67b5ec901a79e2a8c18b3864109dbc792b1ee36ae6c81403aabd2a44998"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 45,
+          "end_line": 45,
+          "detector": "java@0.5",
+          "content_hash": "sha256:de1047294026a64a2bbf5c731aaa7d98490de48e323696618db7fcc35358fe5b"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 50,
+          "end_line": 50,
+          "detector": "java@0.5",
+          "content_hash": "sha256:78708c0ccd1892a86ca6f8a6866e78b9f28106647fca336d8535bb4f52383c8f"
+        }
+      ]
+    },
+    {
+      "id": "flow:dhrcfxmb5a",
+      "identity": [
+        "flow",
+        "proc:7wicuyeolj",
+        "proc:5twkdeeqkx",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:7wicuyeolj",
+      "target": "proc:5twkdeeqkx",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls CommentQueryService.findByArticleId",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 37,
+          "end_line": 37,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:b5d69d48d325d82281d192a59fcb62184e94b058ac64fd7956f2c247e1f9d01b",
+          "symbol": "src/main/java/io/spring/application/CommentQueryService.java::CommentQueryService.findByArticleId"
+        }
+      ]
+    },
+    {
+      "id": "flow:dlmn5o2lqb",
+      "identity": [
+        "flow",
+        "proc:xlxwmcrbmp",
+        "store:cjwetcz3jn",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:xlxwmcrbmp",
+      "target": "store:cjwetcz3jn",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "insertTag",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 35,
+          "end_line": 35,
+          "detector": "java@0.5",
+          "content_hash": "sha256:01dbcf48c3c2ec89827f66ab15e602fc0d2a4ba07797903685c6cdf41f141306"
+        }
+      ]
+    },
+    {
+      "id": "flow:do3rc2ordu",
+      "identity": [
+        "flow",
+        "proc:2chvupdrjz",
+        "proc:xcnd5sa7wm",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:2chvupdrjz",
+      "target": "proc:xcnd5sa7wm",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleQueryService.findBySlug",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:627bd55ca6f702afbe49d4a33030a3adb0ca38feadca592be8511a61f4babfd0",
+          "symbol": "src/main/java/io/spring/application/ArticleQueryService.java::ArticleQueryService.findBySlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:e2i33xqlrd",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:yujrg2gykz",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:yujrg2gykz",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "POST /profiles/{username}/follow",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ProfileApi.java",
+          "start_line": 37,
+          "end_line": 38,
+          "detector": "java@0.5",
+          "content_hash": "sha256:021d012addfd268d34cb52bcd4326b4edd63a53cc0ce459c9b5998aa1103ca09"
+        }
+      ]
+    },
+    {
+      "id": "flow:e2z6rqakos",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:7wicuyeolj",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:7wicuyeolj",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /articles/{slug}/comments",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CommentsApi.java",
+          "start_line": 53,
+          "end_line": 54,
+          "detector": "java@0.5",
+          "content_hash": "sha256:1dc32910b52021119c6739ade18fa18121339d64843684cf47f5df5dc30d4489"
+        }
+      ]
+    },
+    {
+      "id": "flow:eeae2xl3ml",
+      "identity": [
+        "flow",
+        "proc:l52hy2lyys",
+        "proc:xcnd5sa7wm",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:l52hy2lyys",
+      "target": "proc:xcnd5sa7wm",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleQueryService.findBySlug",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:627bd55ca6f702afbe49d4a33030a3adb0ca38feadca592be8511a61f4babfd0",
+          "symbol": "src/main/java/io/spring/application/ArticleQueryService.java::ArticleQueryService.findBySlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:eulhzik72z",
+      "identity": [
+        "flow",
+        "proc:nuz7g47gee",
+        "proc:csbfvv7mn4",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:nuz7g47gee",
+      "target": "proc:csbfvv7mn4",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisUserRepository.save",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java::MyBatisUserRepository.save"
+        }
+      ]
+    },
+    {
+      "id": "flow:eykwaqktyi",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:fclt6aso32",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:fclt6aso32",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "GET /user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CurrentUserApi.java",
+          "start_line": 31,
+          "end_line": 32,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3dcc4de641ac279608d1c07b0c5aafe900a5fe2d48484e12c318438dbc03ffa9"
+        }
+      ]
+    },
+    {
+      "id": "flow:gdxqjs3xae",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:l52hy2lyys",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:l52hy2lyys",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "POST /articles/{slug}/favorite",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleFavoriteApi.java",
+          "start_line": 29,
+          "end_line": 30,
+          "detector": "java@0.5",
+          "content_hash": "sha256:0b6da8c995f8d502a5dcaa0638e7b1e1eaef6ababd56870a71076fc8cb4a97f0"
+        }
+      ]
+    },
+    {
+      "id": "flow:gm63x2bqw2",
+      "identity": [
+        "flow",
+        "proc:3ix7gcn2ug",
+        "proc:yu346bjnoy",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:3ix7gcn2ug",
+      "target": "proc:yu346bjnoy",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UserQueryService.findById",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/UserQueryService.java",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:fb04453d89f655d8de70d62b80a9eb9b6226b822e21e09bbcadb68a638ac8536",
+          "symbol": "src/main/java/io/spring/application/UserQueryService.java::UserQueryService.findById"
+        }
+      ]
+    },
+    {
+      "id": "flow:hsmxoer2ql",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:cx6hismkjl",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:cx6hismkjl",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "DELETE /articles/{slug}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleApi.java",
+          "start_line": 65,
+          "end_line": 66,
+          "detector": "java@0.5",
+          "content_hash": "sha256:109ebf459f1b4aec72bdb5f7197afdc424c6ccb47a407c000973f716879c6c06"
+        }
+      ]
+    },
+    {
+      "id": "flow:ibxnm5zd3u",
+      "identity": [
+        "flow",
+        "proc:amjvabnoa4",
+        "proc:xlxwmcrbmp",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:amjvabnoa4",
+      "target": "proc:xlxwmcrbmp",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisArticleRepository.save",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java::MyBatisArticleRepository.save"
+        }
+      ]
+    },
+    {
+      "id": "flow:j6fnbbsbjr",
+      "identity": [
+        "flow",
+        "proc:aotswnagpv",
+        "proc:xlxwmcrbmp",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:aotswnagpv",
+      "target": "proc:xlxwmcrbmp",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisArticleRepository.findBySlug",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java::MyBatisArticleRepository.findBySlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:j6xhn6nrub",
+      "identity": [
+        "flow",
+        "store:soasszmlvf",
+        "proc:ba7uftt2bi",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:soasszmlvf",
+      "target": "proc:ba7uftt2bi",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java",
+          "start_line": 26,
+          "end_line": 26,
+          "detector": "java@0.5",
+          "content_hash": "sha256:ac9f90fba9481779a1ad51c05ddbf2b8a17e8af7b98cce668a4a71209961a9e9"
+        }
+      ]
+    },
+    {
+      "id": "flow:jds5d56qo4",
+      "identity": [
+        "flow",
+        "proc:gcb6lnkxfp",
+        "store:gf4s7lyshx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:gcb6lnkxfp",
+      "target": "store:gf4s7lyshx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "delete",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleFavoriteRepository.java",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "java@0.5",
+          "content_hash": "sha256:8a636e591fe9ca4722445b0534764dab7a66423dbca418dab27212fb48aa7b9a"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleFavoriteRepository.java",
+          "start_line": 33,
+          "end_line": 33,
+          "detector": "java@0.5",
+          "content_hash": "sha256:fcea8e3a46c716c328b53d5789697c285e46db5c0079d232cbaf22449bb018c9"
+        }
+      ]
+    },
+    {
+      "id": "flow:jifqdb7wlv",
+      "identity": [
+        "flow",
+        "proc:xlxwmcrbmp",
+        "store:2puquqk3wg",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:xlxwmcrbmp",
+      "target": "store:2puquqk3wg",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "delete",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 25,
+          "end_line": 25,
+          "detector": "java@0.5",
+          "content_hash": "sha256:d4b555a7215573aaef5ea50436b4f519784d857c5402332ff3a6ecc063e45ad9"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 40,
+          "end_line": 40,
+          "detector": "java@0.5",
+          "content_hash": "sha256:98644a72c81f31acd127d50e4a6b6305009b17b4dc8cfdc9def362b60e3de38e"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 55,
+          "end_line": 55,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3c3d50322a890d15cb19f385a4934a04c4e65d456163cc7e4f6d279d030259f1"
+        }
+      ]
+    },
+    {
+      "id": "flow:jlqqm6cqa2",
+      "identity": [
+        "flow",
+        "proc:ba7uftt2bi",
+        "store:soasszmlvf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:ba7uftt2bi",
+      "target": "store:soasszmlvf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "delete",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "java@0.5",
+          "content_hash": "sha256:6c4a025c37315a155bba9fd7a7aaad3b58bcc989174e1ad1fb884d624dbe610f"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "java@0.5",
+          "content_hash": "sha256:76bb5410862c863cb3c06fa9e54ae580a32a0e231786b9f2dbbc7ff1b7dea342"
+        }
+      ]
+    },
+    {
+      "id": "flow:jpc7mpclym",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:j2ywib24av",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:j2ywib24av",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /profiles/{username}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ProfileApi.java",
+          "start_line": 28,
+          "end_line": 29,
+          "detector": "java@0.5",
+          "content_hash": "sha256:fa7d4b017471b88d961044ac530acb0c755ffc3fed8f932a95950c775455ccae"
+        }
+      ]
+    },
+    {
+      "id": "flow:kemltn7v5r",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:ds7e7uc2kk",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:ds7e7uc2kk",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "GET /articles/feed",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qz2dsdqn6a"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticlesApi.java",
+          "start_line": 40,
+          "end_line": 41,
+          "detector": "java@0.5",
+          "content_hash": "sha256:15defddbf79f8428068e1fb6830b8a04f44a05d289fc6996ad3ce0e5133fd10a"
+        }
+      ]
+    },
+    {
+      "id": "flow:kiy3f3wmga",
+      "identity": [
+        "flow",
+        "proc:yujrg2gykz",
+        "proc:csbfvv7mn4",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:yujrg2gykz",
+      "target": "proc:csbfvv7mn4",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisUserRepository.findByUsername",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 34,
+          "end_line": 34,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java::MyBatisUserRepository.findByUsername"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java::MyBatisUserRepository.saveRelation"
+        }
+      ]
+    },
+    {
+      "id": "flow:ksexabnm7p",
+      "identity": [
+        "flow",
+        "proc:cx6hismkjl",
+        "proc:xlxwmcrbmp",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:cx6hismkjl",
+      "target": "proc:xlxwmcrbmp",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisArticleRepository.findBySlug",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java::MyBatisArticleRepository.findBySlug"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 53,
+          "end_line": 53,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java::MyBatisArticleRepository.remove"
+        }
+      ]
+    },
+    {
+      "id": "flow:ky5iwc2wny",
+      "identity": [
+        "flow",
+        "proc:opvydaoog2",
+        "proc:xcnd5sa7wm",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:opvydaoog2",
+      "target": "proc:xcnd5sa7wm",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleQueryService.findUserFeedWithCursor",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 80,
+          "end_line": 80,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:b9d8b00bd5f83cf5241b617584e183d7e8d1bc24fb3a85372bf76158d121753c",
+          "symbol": "src/main/java/io/spring/application/ArticleQueryService.java::ArticleQueryService.findUserFeedWithCursor"
+        }
+      ]
+    },
+    {
+      "id": "flow:l445tt3uqr",
+      "identity": [
+        "flow",
+        "store:2puquqk3wg",
+        "proc:xcnd5sa7wm",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:2puquqk3wg",
+      "target": "proc:xcnd5sa7wm",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "articlesFavoriteCount",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "java@0.5",
+          "content_hash": "sha256:b751a7e595b55d037fc85a9ccd4048da664f258caada1316f9d842a40b5460e8"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:baacc0c78b98bfe1cbf3995dd640d6e2c47d9e0e115d2be0390991057bf86b06"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 61,
+          "end_line": 61,
+          "detector": "java@0.5",
+          "content_hash": "sha256:6386bb46329d6de23ee84b95cc7b8513f049e93b200ea4186936d267ce995a57"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 73,
+          "end_line": 73,
+          "detector": "java@0.5",
+          "content_hash": "sha256:9cacf208767b557a4cfa26d4d94594b44642182ee832a8f944f9b018ac888937"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 87,
+          "end_line": 87,
+          "detector": "java@0.5",
+          "content_hash": "sha256:f571abc32514712d4689f946ade4ed7f4039051dc009aea9379714bd05f2ec08"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 102,
+          "end_line": 102,
+          "detector": "java@0.5",
+          "content_hash": "sha256:03fb33b71be9f4bc5d84f3f487562da81903c611c4c55b71f3613443f600dd0a"
+        }
+      ]
+    },
+    {
+      "id": "flow:l5nlirw2fg",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:opvydaoog2",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:opvydaoog2",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /graphql",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/graphql/ArticleDatafetcher.java",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "java@0.5",
+          "content_hash": "sha256:78861914dbb4aa436d9eb1eb7cb5f5cf39cf4304346aae58b6d9266e7bc2c71f"
+        }
+      ]
+    },
+    {
+      "id": "flow:lhi4pnyrkk",
+      "identity": [
+        "flow",
+        "store:pmmghu5vhb",
+        "proc:xcnd5sa7wm",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:pmmghu5vhb",
+      "target": "proc:xcnd5sa7wm",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "countArticle",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "java@0.5",
+          "content_hash": "sha256:b751a7e595b55d037fc85a9ccd4048da664f258caada1316f9d842a40b5460e8"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:baacc0c78b98bfe1cbf3995dd640d6e2c47d9e0e115d2be0390991057bf86b06"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 61,
+          "end_line": 61,
+          "detector": "java@0.5",
+          "content_hash": "sha256:6386bb46329d6de23ee84b95cc7b8513f049e93b200ea4186936d267ce995a57"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 73,
+          "end_line": 73,
+          "detector": "java@0.5",
+          "content_hash": "sha256:9cacf208767b557a4cfa26d4d94594b44642182ee832a8f944f9b018ac888937"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 87,
+          "end_line": 87,
+          "detector": "java@0.5",
+          "content_hash": "sha256:f571abc32514712d4689f946ade4ed7f4039051dc009aea9379714bd05f2ec08"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 102,
+          "end_line": 102,
+          "detector": "java@0.5",
+          "content_hash": "sha256:03fb33b71be9f4bc5d84f3f487562da81903c611c4c55b71f3613443f600dd0a"
+        }
+      ]
+    },
+    {
+      "id": "flow:lvptawebjg",
+      "identity": [
+        "flow",
+        "proc:fclt6aso32",
+        "proc:yu346bjnoy",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:fclt6aso32",
+      "target": "proc:yu346bjnoy",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UserQueryService.findById",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/UserQueryService.java",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:fb04453d89f655d8de70d62b80a9eb9b6226b822e21e09bbcadb68a638ac8536",
+          "symbol": "src/main/java/io/spring/application/UserQueryService.java::UserQueryService.findById"
+        }
+      ]
+    },
+    {
+      "id": "flow:mwqs27dvtn",
+      "identity": [
+        "flow",
+        "proc:7t25ujrjdz",
+        "proc:xcnd5sa7wm",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:7t25ujrjdz",
+      "target": "proc:xcnd5sa7wm",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleQueryService.findBySlug",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:627bd55ca6f702afbe49d4a33030a3adb0ca38feadca592be8511a61f4babfd0",
+          "symbol": "src/main/java/io/spring/application/ArticleQueryService.java::ArticleQueryService.findBySlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:nq2orshagp",
+      "identity": [
+        "flow",
+        "proc:2chvupdrjz",
+        "proc:gcb6lnkxfp",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:2chvupdrjz",
+      "target": "proc:gcb6lnkxfp",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisArticleFavoriteRepository.find",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleFavoriteRepository.java",
+          "start_line": 26,
+          "end_line": 26,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleFavoriteRepository.java::MyBatisArticleFavoriteRepository.find"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleFavoriteRepository.java",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleFavoriteRepository.java::MyBatisArticleFavoriteRepository.remove"
+        }
+      ]
+    },
+    {
+      "id": "flow:oi2ktk3jlf",
+      "identity": [
+        "flow",
+        "proc:l52hy2lyys",
+        "proc:xlxwmcrbmp",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:l52hy2lyys",
+      "target": "proc:xlxwmcrbmp",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisArticleRepository.findBySlug",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java::MyBatisArticleRepository.findBySlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:oqz3gg7jsh",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:b7k4woq3qf",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:b7k4woq3qf",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /graphiql",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "build.gradle",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
+        }
+      ]
+    },
+    {
+      "id": "flow:qf66gcmwtl",
+      "identity": [
+        "flow",
+        "store:soasszmlvf",
+        "proc:5twkdeeqkx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:soasszmlvf",
+      "target": "proc:5twkdeeqkx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findByArticleId",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 24,
+          "end_line": 24,
+          "detector": "java@0.5",
+          "content_hash": "sha256:7d74965a142d6d5427f69cbca7f4eaf22ddfa8e5c43c568f8e26ffcdc6fb3db7"
+        },
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 38,
+          "end_line": 38,
+          "detector": "java@0.5",
+          "content_hash": "sha256:ed6cb4ebbb6652d3a1c37559e9160019a473dcc873421806b114f05724121e7b"
+        },
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 58,
+          "end_line": 58,
+          "detector": "java@0.5",
+          "content_hash": "sha256:953f03c11820f09d5b7f7a3b1218a3ed2cf00e95692837857e5ac0a8ed88af58"
+        }
+      ]
+    },
+    {
+      "id": "flow:qfx6ab4ham",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:3ix7gcn2ug",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:3ix7gcn2ug",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /users/login",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:rglkitv2of"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/UsersApi.java",
+          "start_line": 47,
+          "end_line": 48,
+          "detector": "java@0.5",
+          "content_hash": "sha256:9a19da6f63cc741c514824f4b916145446194acc315f69fe21dc90585d5be0b8"
+        }
+      ]
+    },
+    {
+      "id": "flow:rgnm23j7i5",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:aotswnagpv",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:aotswnagpv",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "DELETE /articles/{slug}/comments/{id}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CommentsApi.java",
+          "start_line": 67,
+          "end_line": 68,
+          "detector": "java@0.5",
+          "content_hash": "sha256:fbeaa47301f9033976254847655aba24c343887c3a4568529021497638e2b772"
+        }
+      ]
+    },
+    {
+      "id": "flow:rjivygutky",
+      "identity": [
+        "flow",
+        "proc:3ix7gcn2ug",
+        "proc:csbfvv7mn4",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:3ix7gcn2ug",
+      "target": "proc:csbfvv7mn4",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisUserRepository.findByEmail",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java::MyBatisUserRepository.findByEmail"
+        }
+      ]
+    },
+    {
+      "id": "flow:rqssvadtim",
+      "identity": [
+        "flow",
+        "store:cjwetcz3jn",
+        "proc:xcnd5sa7wm",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:cjwetcz3jn",
+      "target": "proc:xcnd5sa7wm",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "countArticle",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "java@0.5",
+          "content_hash": "sha256:b751a7e595b55d037fc85a9ccd4048da664f258caada1316f9d842a40b5460e8"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:baacc0c78b98bfe1cbf3995dd640d6e2c47d9e0e115d2be0390991057bf86b06"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 61,
+          "end_line": 61,
+          "detector": "java@0.5",
+          "content_hash": "sha256:6386bb46329d6de23ee84b95cc7b8513f049e93b200ea4186936d267ce995a57"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 73,
+          "end_line": 73,
+          "detector": "java@0.5",
+          "content_hash": "sha256:9cacf208767b557a4cfa26d4d94594b44642182ee832a8f944f9b018ac888937"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 87,
+          "end_line": 87,
+          "detector": "java@0.5",
+          "content_hash": "sha256:f571abc32514712d4689f946ade4ed7f4039051dc009aea9379714bd05f2ec08"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 102,
+          "end_line": 102,
+          "detector": "java@0.5",
+          "content_hash": "sha256:03fb33b71be9f4bc5d84f3f487562da81903c611c4c55b71f3613443f600dd0a"
+        }
+      ]
+    },
+    {
+      "id": "flow:rsvuxs2clg",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:g3l7umnsjz",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:g3l7umnsjz",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /tags",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/TagsApi.java",
+          "start_line": 17,
+          "end_line": 18,
+          "detector": "java@0.5",
+          "content_hash": "sha256:478d5952f99643865bf3b7cade79f6d374fe6af4b98f5015e1b58f2087545f82"
+        }
+      ]
+    },
+    {
+      "id": "flow:spok3yjqxj",
+      "identity": [
+        "flow",
+        "store:slwfxwdsxt",
+        "proc:xcnd5sa7wm",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:slwfxwdsxt",
+      "target": "proc:xcnd5sa7wm",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "countArticle",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "java@0.5",
+          "content_hash": "sha256:b751a7e595b55d037fc85a9ccd4048da664f258caada1316f9d842a40b5460e8"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:baacc0c78b98bfe1cbf3995dd640d6e2c47d9e0e115d2be0390991057bf86b06"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 61,
+          "end_line": 61,
+          "detector": "java@0.5",
+          "content_hash": "sha256:6386bb46329d6de23ee84b95cc7b8513f049e93b200ea4186936d267ce995a57"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 73,
+          "end_line": 73,
+          "detector": "java@0.5",
+          "content_hash": "sha256:9cacf208767b557a4cfa26d4d94594b44642182ee832a8f944f9b018ac888937"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 87,
+          "end_line": 87,
+          "detector": "java@0.5",
+          "content_hash": "sha256:f571abc32514712d4689f946ade4ed7f4039051dc009aea9379714bd05f2ec08"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 102,
+          "end_line": 102,
+          "detector": "java@0.5",
+          "content_hash": "sha256:03fb33b71be9f4bc5d84f3f487562da81903c611c4c55b71f3613443f600dd0a"
+        }
+      ]
+    },
+    {
+      "id": "flow:tkcevhoy4d",
+      "identity": [
+        "flow",
+        "store:g3bojxzjvx",
+        "proc:h67qpbzofs",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:g3bojxzjvx",
+      "target": "proc:h67qpbzofs",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "isUserFollowing",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ProfileQueryService.java",
+          "start_line": 30,
+          "end_line": 30,
+          "detector": "java@0.5",
+          "content_hash": "sha256:4782223db867f42273559c3e6ccc37f64ed4354b28b5bdfdce01869b22147c16"
+        }
+      ]
+    },
+    {
+      "id": "flow:tl753uxyow",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:lozyicaflp",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:lozyicaflp",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "PUT /articles/{slug}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qrdqh6uv5g",
+        "ctl:xgbrugrgne"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleApi.java",
+          "start_line": 44,
+          "end_line": 45,
+          "detector": "java@0.5",
+          "content_hash": "sha256:1f2590e228db5ed4537669c31df2b3201625cf0dfd36a1cb5e8ca44294e09ed9"
+        }
+      ]
+    },
+    {
+      "id": "flow:tpzndkutpr",
+      "identity": [
+        "flow",
+        "proc:lozyicaflp",
+        "proc:xlxwmcrbmp",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:lozyicaflp",
+      "target": "proc:xlxwmcrbmp",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisArticleRepository.findBySlug",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java::MyBatisArticleRepository.findBySlug"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java::MyBatisArticleRepository.save"
+        }
+      ]
+    },
+    {
+      "id": "flow:tr7qzz6uxc",
+      "identity": [
+        "flow",
+        "proc:e4d6nvof2t",
+        "proc:xcnd5sa7wm",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:e4d6nvof2t",
+      "target": "proc:xcnd5sa7wm",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleQueryService.findRecentArticles",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 100,
+          "end_line": 100,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:dec05bc6c23e26c71151e5845bd4bd879bd004c7c661ac3c35d646695765c37d",
+          "symbol": "src/main/java/io/spring/application/ArticleQueryService.java::ArticleQueryService.findRecentArticles"
+        }
+      ]
+    },
+    {
+      "id": "flow:trackgckcr",
+      "identity": [
+        "flow",
+        "proc:2chvupdrjz",
+        "proc:xlxwmcrbmp",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:2chvupdrjz",
+      "target": "proc:xlxwmcrbmp",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisArticleRepository.findBySlug",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java::MyBatisArticleRepository.findBySlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:ujvchxejyx",
+      "identity": [
+        "flow",
+        "store:pmmghu5vhb",
+        "proc:xlxwmcrbmp",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:pmmghu5vhb",
+      "target": "proc:xlxwmcrbmp",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findById",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 22,
+          "end_line": 22,
+          "detector": "java@0.5",
+          "content_hash": "sha256:dd8e5f5c9794465c17f1d02c0663c0fc0ec8c38c5af3b6eeb9c19a99d6680584"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 45,
+          "end_line": 45,
+          "detector": "java@0.5",
+          "content_hash": "sha256:de1047294026a64a2bbf5c731aaa7d98490de48e323696618db7fcc35358fe5b"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 50,
+          "end_line": 50,
+          "detector": "java@0.5",
+          "content_hash": "sha256:78708c0ccd1892a86ca6f8a6866e78b9f28106647fca336d8535bb4f52383c8f"
+        }
+      ]
+    },
+    {
+      "id": "flow:ullljxc2t6",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:e4d6nvof2t",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:e4d6nvof2t",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /articles",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticlesApi.java",
+          "start_line": 48,
+          "end_line": 49,
+          "detector": "java@0.5",
+          "content_hash": "sha256:310e67b83b65a07c4acb2bcd555f3de51594b52e9210702ae957c81dc1f922f8"
+        }
+      ]
+    },
+    {
+      "id": "flow:uq5pyel26x",
+      "identity": [
+        "flow",
+        "proc:7wicuyeolj",
+        "proc:xlxwmcrbmp",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:7wicuyeolj",
+      "target": "proc:xlxwmcrbmp",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisArticleRepository.findBySlug",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java::MyBatisArticleRepository.findBySlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:v7kh72jsnx",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:2edqcrdd4w",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:2edqcrdd4w",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "DELETE /profiles/{username}/follow",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ProfileApi.java",
+          "start_line": 51,
+          "end_line": 52,
+          "detector": "java@0.5",
+          "content_hash": "sha256:6499be9ec24e6aa70d90fc141112762a3a511168917dd23f3903e488607d35b1"
+        }
+      ]
+    },
+    {
+      "id": "flow:vk4qtzymuf",
+      "identity": [
+        "flow",
+        "proc:lozyicaflp",
+        "proc:xcnd5sa7wm",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:lozyicaflp",
+      "target": "proc:xcnd5sa7wm",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ArticleQueryService.findBySlug",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:627bd55ca6f702afbe49d4a33030a3adb0ca38feadca592be8511a61f4babfd0",
+          "symbol": "src/main/java/io/spring/application/ArticleQueryService.java::ArticleQueryService.findBySlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:w3x7teetdb",
+      "identity": [
+        "flow",
+        "store:g3bojxzjvx",
+        "proc:5twkdeeqkx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:g3bojxzjvx",
+      "target": "proc:5twkdeeqkx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "followingAuthors",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 31,
+          "end_line": 31,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3a43bfb6226f922238ff03ce2b899332ec6aa97e777a69e1d1570f54c5be8a85"
+        },
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 41,
+          "end_line": 41,
+          "detector": "java@0.5",
+          "content_hash": "sha256:99333d74c03009e820e316de8cc0cd2b9c6a7a73bd780a9f035dbded02ad8982"
+        },
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 64,
+          "end_line": 64,
+          "detector": "java@0.5",
+          "content_hash": "sha256:99333d74c03009e820e316de8cc0cd2b9c6a7a73bd780a9f035dbded02ad8982"
+        }
+      ]
+    },
+    {
+      "id": "flow:wm4zpyqtqw",
+      "identity": [
+        "flow",
+        "proc:vzvdrqjmkp",
+        "proc:csbfvv7mn4",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:vzvdrqjmkp",
+      "target": "proc:csbfvv7mn4",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisUserRepository.save",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java::MyBatisUserRepository.save"
+        }
+      ]
+    },
+    {
+      "id": "flow:wqb4xlpti3",
+      "identity": [
+        "flow",
+        "proc:l52hy2lyys",
+        "proc:gcb6lnkxfp",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:l52hy2lyys",
+      "target": "proc:gcb6lnkxfp",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisArticleFavoriteRepository.save",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleFavoriteRepository.java",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleFavoriteRepository.java::MyBatisArticleFavoriteRepository.save"
+        }
+      ]
+    },
+    {
+      "id": "flow:xcypctpj3s",
+      "identity": [
+        "flow",
+        "store:gf4s7lyshx",
+        "proc:xcnd5sa7wm",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:gf4s7lyshx",
+      "target": "proc:xcnd5sa7wm",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "articleFavoriteCount",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 61,
+          "end_line": 61,
+          "detector": "java@0.5",
+          "content_hash": "sha256:6386bb46329d6de23ee84b95cc7b8513f049e93b200ea4186936d267ce995a57"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 102,
+          "end_line": 102,
+          "detector": "java@0.5",
+          "content_hash": "sha256:03fb33b71be9f4bc5d84f3f487562da81903c611c4c55b71f3613443f600dd0a"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 103,
+          "end_line": 103,
+          "detector": "java@0.5",
+          "content_hash": "sha256:1062a446f0fa4567690f2abb5d56e04324672a698be0c2e8eb506c141f37bb7a"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 150,
+          "end_line": 150,
+          "detector": "java@0.5",
+          "content_hash": "sha256:fe7860289263c2644c77f253c135ae5c46ce794014284306f4d0ca18485207a1"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 163,
+          "end_line": 163,
+          "detector": "java@0.5",
+          "content_hash": "sha256:1f5028b43d0a47c84ab48f806759339d751c6f919f5da71349cdf56a3445840f"
+        },
+        {
+          "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+          "start_line": 176,
+          "end_line": 176,
+          "detector": "java@0.5",
+          "content_hash": "sha256:841c76f5ed76070600aa1601cca2a19b4bbc71738c5d2193991c9594a3591089"
+        }
+      ]
+    },
+    {
+      "id": "flow:xqfzcgp3iy",
+      "identity": [
+        "flow",
+        "proc:xlxwmcrbmp",
+        "store:pmmghu5vhb",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:xlxwmcrbmp",
+      "target": "store:pmmghu5vhb",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "insertArticleTagRelation",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 38,
+          "end_line": 38,
+          "detector": "java@0.5",
+          "content_hash": "sha256:4681592266f2c4aabbd097260d9e20f8d40506b4925db570f6a1b313ae8bca73"
+        }
+      ]
+    },
+    {
+      "id": "flow:y52ixaa6c3",
+      "identity": [
+        "flow",
+        "proc:aotswnagpv",
+        "proc:ba7uftt2bi",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:aotswnagpv",
+      "target": "proc:ba7uftt2bi",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisCommentRepository.findById",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java",
+          "start_line": 24,
+          "end_line": 24,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java::MyBatisCommentRepository.findById"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java::MyBatisCommentRepository.remove"
+        }
+      ]
+    },
+    {
+      "id": "flow:yr6qvpzxxx",
+      "identity": [
+        "flow",
+        "store:g3bojxzjvx",
+        "proc:csbfvv7mn4",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:g3bojxzjvx",
+      "target": "proc:csbfvv7mn4",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "findRelation",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 53,
+          "end_line": 53,
+          "detector": "java@0.5",
+          "content_hash": "sha256:edb74bf96214e6326114703712b82b7c257cddb1debca99f1684f1f495927b18"
+        }
+      ]
+    },
+    {
+      "id": "flow:yswiyq2lvw",
+      "identity": [
+        "flow",
+        "proc:ciethlqdrb",
+        "proc:5twkdeeqkx",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:ciethlqdrb",
+      "target": "proc:5twkdeeqkx",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls CommentQueryService.findById",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/CommentQueryService.java",
+          "start_line": 23,
+          "end_line": 23,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:d52b9afebf619ee776b9b422d51925395b31128b4fe830fb1cb31a8f8e429aa1",
+          "symbol": "src/main/java/io/spring/application/CommentQueryService.java::CommentQueryService.findById"
+        }
+      ]
+    },
+    {
+      "id": "flow:zer3bamwta",
+      "identity": [
+        "flow",
+        "proc:ciethlqdrb",
+        "proc:xlxwmcrbmp",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:ciethlqdrb",
+      "target": "proc:xlxwmcrbmp",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls MyBatisArticleRepository.findBySlug",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:3866b0c60e1f51c71c4d3cd46807dbb9a62959b349fa0d1c0bb3c6ebcce35cd6",
+          "symbol": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java::MyBatisArticleRepository.findBySlug"
+        }
+      ]
+    },
+    {
+      "id": "flow:zk3cf435uh",
+      "identity": [
+        "flow",
+        "proc:csbfvv7mn4",
+        "store:g3bojxzjvx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:csbfvv7mn4",
+      "target": "store:g3bojxzjvx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "deleteRelation",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 47,
+          "end_line": 47,
+          "detector": "java@0.5",
+          "content_hash": "sha256:ef461910cfa2044360f921464fcbc9b67e013c3cac4a2a4ea67175aab09ceb61"
+        },
+        {
+          "path": "src/main/java/io/spring/infrastructure/repository/MyBatisUserRepository.java",
+          "start_line": 58,
+          "end_line": 58,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3ce31c2e8ffd420c83d87e2c8783d7fbd05bbac7120e48b81d1b7e372e991c12"
+        }
+      ]
+    },
+    {
+      "id": "flow:zkvdaoxidd",
+      "identity": [
+        "flow",
+        "proc:vzvdrqjmkp",
+        "proc:yu346bjnoy",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:vzvdrqjmkp",
+      "target": "proc:yu346bjnoy",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UserQueryService.findById",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/UserQueryService.java",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:fb04453d89f655d8de70d62b80a9eb9b6226b822e21e09bbcadb68a638ac8536",
+          "symbol": "src/main/java/io/spring/application/UserQueryService.java::UserQueryService.findById"
+        }
+      ]
+    },
+    {
+      "id": "flow:ztf2yniejp",
+      "identity": [
+        "flow",
+        "proc:nuz7g47gee",
+        "proc:yu346bjnoy",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:nuz7g47gee",
+      "target": "proc:yu346bjnoy",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls UserQueryService.findById",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/UserQueryService.java",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:fb04453d89f655d8de70d62b80a9eb9b6226b822e21e09bbcadb68a638ac8536",
+          "symbol": "src/main/java/io/spring/application/UserQueryService.java::UserQueryService.findById"
+        }
+      ]
+    },
+    {
+      "id": "flow:ztqcdglrwe",
+      "identity": [
+        "flow",
+        "proc:2edqcrdd4w",
+        "proc:h67qpbzofs",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:2edqcrdd4w",
+      "target": "proc:h67qpbzofs",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls ProfileQueryService.findByUsername",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/application/ProfileQueryService.java",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:7746c9cc074513d1555edb1523690607d71ef3f14b68026fc99943056a469753",
+          "symbol": "src/main/java/io/spring/application/ProfileQueryService.java::ProfileQueryService.findByUsername"
+        }
+      ]
+    }
+  ],
+  "entry_points": [
+    {
+      "id": "ep:4776a6xusd",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/articles/{slug}/comments",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:ciethlqdrb",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/articles/{slug}/comments",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qrdqh6uv5g",
+        "ctl:tc7agicvpk"
+      ],
+      "call_chain": [
+        "proc:ciethlqdrb",
+        "proc:5twkdeeqkx",
+        "proc:xlxwmcrbmp",
+        "proc:ba7uftt2bi",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:cjwetcz3jn",
+        "store:g3bojxzjvx",
+        "store:pmmghu5vhb",
+        "store:slwfxwdsxt",
+        "store:soasszmlvf"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CommentsApi.java",
+          "start_line": 40,
+          "end_line": 41,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3e26757a25789f83041e8d6add9e2f48d8cfb172c6d10834cccff97b0f273d4f"
+        }
+      ]
+    },
+    {
+      "id": "ep:6vrh72vdua",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/articles/{slug}/favorite",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:l52hy2lyys",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/articles/{slug}/favorite",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "call_chain": [
+        "proc:l52hy2lyys",
+        "proc:xcnd5sa7wm",
+        "proc:xlxwmcrbmp",
+        "proc:gcb6lnkxfp",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:cjwetcz3jn",
+        "store:g3bojxzjvx",
+        "store:gf4s7lyshx",
+        "store:pmmghu5vhb",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleFavoriteApi.java",
+          "start_line": 29,
+          "end_line": 30,
+          "detector": "java@0.5",
+          "content_hash": "sha256:0b6da8c995f8d502a5dcaa0638e7b1e1eaef6ababd56870a71076fc8cb4a97f0"
+        }
+      ]
+    },
+    {
+      "id": "ep:7xsy7rcnky",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/graphql",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:opvydaoog2",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/graphql",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:opvydaoog2",
+        "proc:xcnd5sa7wm",
+        "proc:csbfvv7mn4",
+        "proc:xlxwmcrbmp",
+        "proc:gcb6lnkxfp",
+        "proc:5twkdeeqkx",
+        "proc:ba7uftt2bi",
+        "proc:yu346bjnoy",
+        "proc:h67qpbzofs",
+        "proc:6fmom7sgal"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:cjwetcz3jn",
+        "store:g3bojxzjvx",
+        "store:gf4s7lyshx",
+        "store:pmmghu5vhb",
+        "store:slwfxwdsxt",
+        "store:soasszmlvf"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/graphql/ArticleDatafetcher.java",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "java@0.5",
+          "content_hash": "sha256:78861914dbb4aa436d9eb1eb7cb5f5cf39cf4304346aae58b6d9266e7bc2c71f"
+        }
+      ]
+    },
+    {
+      "id": "ep:addd2ogik7",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/articles",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:amjvabnoa4",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/articles",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qrdqh6uv5g",
+        "ctl:72mhc7vhjh"
+      ],
+      "call_chain": [
+        "proc:amjvabnoa4",
+        "proc:xcnd5sa7wm",
+        "proc:xlxwmcrbmp",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:cjwetcz3jn",
+        "store:g3bojxzjvx",
+        "store:gf4s7lyshx",
+        "store:pmmghu5vhb",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticlesApi.java",
+          "start_line": 28,
+          "end_line": 29,
+          "detector": "java@0.5",
+          "content_hash": "sha256:50321ff6a3e8c5a999a9fa913c1d231c6819b31d0ed5684ebdfd6cb22b5fbef4"
+        }
+      ]
+    },
+    {
+      "id": "ep:amgwhu64th",
+      "identity": [
+        "entry_point",
+        "http",
+        "PUT",
+        "/user",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:vzvdrqjmkp",
+      "protocol": "http",
+      "method": "PUT",
+      "path": "/user",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qrdqh6uv5g",
+        "ctl:yuq7p54lqm"
+      ],
+      "call_chain": [
+        "proc:vzvdrqjmkp",
+        "proc:yu346bjnoy",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CurrentUserApi.java",
+          "start_line": 40,
+          "end_line": 41,
+          "detector": "java@0.5",
+          "content_hash": "sha256:8094b3eae3514b76cfa713c445f17b290b0938d4d07e4a8cc6555ade70d23bdf"
+        }
+      ]
+    },
+    {
+      "id": "ep:co4cqaii6u",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/tags",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:g3l7umnsjz",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/tags",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:g3l7umnsjz",
+        "proc:6fmom7sgal",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:cjwetcz3jn",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/TagsApi.java",
+          "start_line": 17,
+          "end_line": 18,
+          "detector": "java@0.5",
+          "content_hash": "sha256:478d5952f99643865bf3b7cade79f6d374fe6af4b98f5015e1b58f2087545f82"
+        }
+      ]
+    },
+    {
+      "id": "ep:fbovrlye2h",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/user",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:fclt6aso32",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/user",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "call_chain": [
+        "proc:fclt6aso32",
+        "proc:yu346bjnoy",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CurrentUserApi.java",
+          "start_line": 31,
+          "end_line": 32,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3dcc4de641ac279608d1c07b0c5aafe900a5fe2d48484e12c318438dbc03ffa9"
+        }
+      ]
+    },
+    {
+      "id": "ep:fefcu2tbml",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/articles",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:e4d6nvof2t",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/articles",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:e4d6nvof2t",
+        "proc:xcnd5sa7wm",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:cjwetcz3jn",
+        "store:g3bojxzjvx",
+        "store:gf4s7lyshx",
+        "store:pmmghu5vhb",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticlesApi.java",
+          "start_line": 48,
+          "end_line": 49,
+          "detector": "java@0.5",
+          "content_hash": "sha256:310e67b83b65a07c4acb2bcd555f3de51594b52e9210702ae957c81dc1f922f8"
+        }
+      ]
+    },
+    {
+      "id": "ep:fhuemqtrrx",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/profiles/{username}/follow",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:2edqcrdd4w",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/profiles/{username}/follow",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "call_chain": [
+        "proc:2edqcrdd4w",
+        "proc:csbfvv7mn4",
+        "proc:h67qpbzofs"
+      ],
+      "reaches": [
+        "store:g3bojxzjvx",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ProfileApi.java",
+          "start_line": 51,
+          "end_line": 52,
+          "detector": "java@0.5",
+          "content_hash": "sha256:6499be9ec24e6aa70d90fc141112762a3a511168917dd23f3903e488607d35b1"
+        }
+      ]
+    },
+    {
+      "id": "ep:fqczzofele",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/graphiql",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:b7k4woq3qf",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/graphiql",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:b7k4woq3qf",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "build.gradle",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
+        }
+      ],
+      "infrastructure": true,
+      "provided_by": "graphql-dgs-spring-boot-starter"
+    },
+    {
+      "id": "ep:gjzer4cqxe",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/users/login",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:3ix7gcn2ug",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/users/login",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:rglkitv2of"
+      ],
+      "call_chain": [
+        "proc:3ix7gcn2ug",
+        "proc:yu346bjnoy",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/UsersApi.java",
+          "start_line": 47,
+          "end_line": 48,
+          "detector": "java@0.5",
+          "content_hash": "sha256:9a19da6f63cc741c514824f4b916145446194acc315f69fe21dc90585d5be0b8"
+        }
+      ]
+    },
+    {
+      "id": "ep:h6mp3mvntj",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/users",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:nuz7g47gee",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/users",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:rglkitv2of"
+      ],
+      "call_chain": [
+        "proc:nuz7g47gee",
+        "proc:yu346bjnoy",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/UsersApi.java",
+          "start_line": 39,
+          "end_line": 40,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2834c0aeec8d45b1e5f923a696e9338b4198b8e7938bc73dc61f3c5ebdbea397"
+        }
+      ]
+    },
+    {
+      "id": "ep:hitjd46smz",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/articles/{slug}/comments",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:7wicuyeolj",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/articles/{slug}/comments",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:7wicuyeolj",
+        "proc:5twkdeeqkx",
+        "proc:xlxwmcrbmp",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:cjwetcz3jn",
+        "store:g3bojxzjvx",
+        "store:pmmghu5vhb",
+        "store:slwfxwdsxt",
+        "store:soasszmlvf"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CommentsApi.java",
+          "start_line": 53,
+          "end_line": 54,
+          "detector": "java@0.5",
+          "content_hash": "sha256:1dc32910b52021119c6739ade18fa18121339d64843684cf47f5df5dc30d4489"
+        }
+      ]
+    },
+    {
+      "id": "ep:jmtezvh5il",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/articles/{slug}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:cx6hismkjl",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/articles/{slug}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "call_chain": [
+        "proc:cx6hismkjl",
+        "proc:xlxwmcrbmp",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:cjwetcz3jn",
+        "store:pmmghu5vhb",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleApi.java",
+          "start_line": 65,
+          "end_line": 66,
+          "detector": "java@0.5",
+          "content_hash": "sha256:109ebf459f1b4aec72bdb5f7197afdc424c6ccb47a407c000973f716879c6c06"
+        }
+      ]
+    },
+    {
+      "id": "ep:kuk5y5fgfd",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/articles/feed",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:ds7e7uc2kk",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/articles/feed",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qz2dsdqn6a"
+      ],
+      "call_chain": [
+        "proc:ds7e7uc2kk",
+        "proc:xcnd5sa7wm",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:cjwetcz3jn",
+        "store:g3bojxzjvx",
+        "store:gf4s7lyshx",
+        "store:pmmghu5vhb",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticlesApi.java",
+          "start_line": 40,
+          "end_line": 41,
+          "detector": "java@0.5",
+          "content_hash": "sha256:15defddbf79f8428068e1fb6830b8a04f44a05d289fc6996ad3ce0e5133fd10a"
+        }
+      ]
+    },
+    {
+      "id": "ep:lsef6jkh7v",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/articles/{slug}/comments/{id}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:aotswnagpv",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/articles/{slug}/comments/{id}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "call_chain": [
+        "proc:aotswnagpv",
+        "proc:xlxwmcrbmp",
+        "proc:ba7uftt2bi",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:cjwetcz3jn",
+        "store:pmmghu5vhb",
+        "store:slwfxwdsxt",
+        "store:soasszmlvf"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CommentsApi.java",
+          "start_line": 67,
+          "end_line": 68,
+          "detector": "java@0.5",
+          "content_hash": "sha256:fbeaa47301f9033976254847655aba24c343887c3a4568529021497638e2b772"
+        }
+      ]
+    },
+    {
+      "id": "ep:oc5rlnzxrf",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/profiles/{username}/follow",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:yujrg2gykz",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/profiles/{username}/follow",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "call_chain": [
+        "proc:yujrg2gykz",
+        "proc:csbfvv7mn4",
+        "proc:h67qpbzofs"
+      ],
+      "reaches": [
+        "store:g3bojxzjvx",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ProfileApi.java",
+          "start_line": 37,
+          "end_line": 38,
+          "detector": "java@0.5",
+          "content_hash": "sha256:021d012addfd268d34cb52bcd4326b4edd63a53cc0ce459c9b5998aa1103ca09"
+        }
+      ]
+    },
+    {
+      "id": "ep:qgjylpejyt",
+      "identity": [
+        "entry_point",
+        "http",
+        "ANY",
+        "/schema.json",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:sbbuah6h35",
+      "protocol": "http",
+      "method": "ANY",
+      "path": "/schema.json",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "call_chain": [
+        "proc:sbbuah6h35",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "build.gradle",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
+        }
+      ],
+      "infrastructure": true,
+      "provided_by": "graphql-dgs-spring-boot-starter"
+    },
+    {
+      "id": "ep:sx2g6gtvbc",
+      "identity": [
+        "entry_point",
+        "http",
+        "DELETE",
+        "/articles/{slug}/favorite",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:2chvupdrjz",
+      "protocol": "http",
+      "method": "DELETE",
+      "path": "/articles/{slug}/favorite",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "call_chain": [
+        "proc:2chvupdrjz",
+        "proc:xcnd5sa7wm",
+        "proc:xlxwmcrbmp",
+        "proc:gcb6lnkxfp",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:cjwetcz3jn",
+        "store:g3bojxzjvx",
+        "store:gf4s7lyshx",
+        "store:pmmghu5vhb",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleFavoriteApi.java",
+          "start_line": 39,
+          "end_line": 40,
+          "detector": "java@0.5",
+          "content_hash": "sha256:c4f635dc1686322416b449da188759ba7aed66582dff4a50c984aee03aac7cc1"
+        }
+      ]
+    },
+    {
+      "id": "ep:xlrktqzssg",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/articles/{slug}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:7t25ujrjdz",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/articles/{slug}",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:7t25ujrjdz",
+        "proc:xcnd5sa7wm",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:cjwetcz3jn",
+        "store:g3bojxzjvx",
+        "store:gf4s7lyshx",
+        "store:pmmghu5vhb",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleApi.java",
+          "start_line": 35,
+          "end_line": 36,
+          "detector": "java@0.5",
+          "content_hash": "sha256:fe93b992a128523c45a802391c9906bf0dbe41ae65ccc55b35df907938efae31"
+        }
+      ]
+    },
+    {
+      "id": "ep:y2lbsktdwv",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/profiles/{username}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:j2ywib24av",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/profiles/{username}",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:j2ywib24av",
+        "proc:h67qpbzofs",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:g3bojxzjvx",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ProfileApi.java",
+          "start_line": 28,
+          "end_line": 29,
+          "detector": "java@0.5",
+          "content_hash": "sha256:fa7d4b017471b88d961044ac530acb0c755ffc3fed8f932a95950c775455ccae"
+        }
+      ]
+    },
+    {
+      "id": "ep:zwycjo4rtc",
+      "identity": [
+        "entry_point",
+        "http",
+        "PUT",
+        "/articles/{slug}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:lozyicaflp",
+      "protocol": "http",
+      "method": "PUT",
+      "path": "/articles/{slug}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qrdqh6uv5g",
+        "ctl:xgbrugrgne"
+      ],
+      "call_chain": [
+        "proc:lozyicaflp",
+        "proc:xlxwmcrbmp",
+        "proc:xcnd5sa7wm",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:2puquqk3wg",
+        "store:cjwetcz3jn",
+        "store:g3bojxzjvx",
+        "store:gf4s7lyshx",
+        "store:pmmghu5vhb",
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleApi.java",
+          "start_line": 44,
+          "end_line": 45,
+          "detector": "java@0.5",
+          "content_hash": "sha256:1f2590e228db5ed4537669c31df2b3201625cf0dfd36a1cb5e8ca44294e09ed9"
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "ctl:72mhc7vhjh",
+      "identity": [
+        "control",
+        "input_validation",
+        "src/main/java/io/spring/api/ArticlesApi.java",
+        "Valid"
+      ],
+      "origin": "observed",
+      "kind": "input_validation",
+      "name": "Valid",
+      "scope": "route",
+      "applies_to": [
+        "ep:addd2ogik7"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticlesApi.java",
+          "start_line": 28,
+          "end_line": 28,
+          "detector": "java@0.5",
+          "content_hash": "sha256:ae1e50ed883c0b290ec2067d311c94a0ac769de627cde7dbb6535ae9beb2d63b"
+        }
+      ],
+      "syntax": "@Valid"
+    },
+    {
+      "id": "ctl:qrdqh6uv5g",
+      "identity": [
+        "control",
+        "authn",
+        "src/main/java/io/spring/api/security/WebSecurityConfig.java",
+        "Spring Security authenticated(/**)"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "Spring Security authenticated(/**)",
+      "scope": "service",
+      "applies_to": [
+        "ep:4776a6xusd",
+        "ep:6vrh72vdua",
+        "ep:addd2ogik7",
+        "ep:amgwhu64th",
+        "ep:fbovrlye2h",
+        "ep:fhuemqtrrx",
+        "ep:jmtezvh5il",
+        "ep:lsef6jkh7v",
+        "ep:oc5rlnzxrf",
+        "ep:qgjylpejyt",
+        "ep:sx2g6gtvbc",
+        "ep:zwycjo4rtc"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/security/WebSecurityConfig.java",
+          "start_line": 61,
+          "end_line": 61,
+          "detector": "java@0.5",
+          "content_hash": "sha256:8a42fd9126350aa18b212f53cc5f68938073af9c45602ba55334196240962cee"
+        }
+      ]
+    },
+    {
+      "id": "ctl:qz2dsdqn6a",
+      "identity": [
+        "control",
+        "authn",
+        "src/main/java/io/spring/api/security/WebSecurityConfig.java",
+        "Spring Security authenticated(/articles/feed)"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "Spring Security authenticated(/articles/feed)",
+      "scope": "service",
+      "applies_to": [
+        "ep:kuk5y5fgfd"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/security/WebSecurityConfig.java",
+          "start_line": 55,
+          "end_line": 55,
+          "detector": "java@0.5",
+          "content_hash": "sha256:c60cce4d26827298c53201c4b5d2f0e392d5b63631cc1ceaffad4950eb5fabe8"
+        }
+      ]
+    },
+    {
+      "id": "ctl:rglkitv2of",
+      "identity": [
+        "control",
+        "input_validation",
+        "src/main/java/io/spring/api/UsersApi.java",
+        "Valid"
+      ],
+      "origin": "observed",
+      "kind": "input_validation",
+      "name": "Valid",
+      "scope": "route",
+      "applies_to": [
+        "ep:gjzer4cqxe",
+        "ep:h6mp3mvntj"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/UsersApi.java",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:88f501e725726704ba7c80f1c5a3bfff34c8f0cb5d51c006dfa27ad5633754fd"
+        },
+        {
+          "path": "src/main/java/io/spring/api/UsersApi.java",
+          "start_line": 47,
+          "end_line": 47,
+          "detector": "java@0.5",
+          "content_hash": "sha256:dc05ed4646fe737cdf17cf5057a95a8845bd8f29b14e6a85d3cd567ab9e62f20"
+        }
+      ],
+      "syntax": "@Valid"
+    },
+    {
+      "id": "ctl:tc7agicvpk",
+      "identity": [
+        "control",
+        "input_validation",
+        "src/main/java/io/spring/api/CommentsApi.java",
+        "Valid"
+      ],
+      "origin": "observed",
+      "kind": "input_validation",
+      "name": "Valid",
+      "scope": "route",
+      "applies_to": [
+        "ep:4776a6xusd"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CommentsApi.java",
+          "start_line": 40,
+          "end_line": 40,
+          "detector": "java@0.5",
+          "content_hash": "sha256:ae1e50ed883c0b290ec2067d311c94a0ac769de627cde7dbb6535ae9beb2d63b"
+        }
+      ],
+      "syntax": "@Valid"
+    },
+    {
+      "id": "ctl:xgbrugrgne",
+      "identity": [
+        "control",
+        "input_validation",
+        "src/main/java/io/spring/api/ArticleApi.java",
+        "Valid"
+      ],
+      "origin": "observed",
+      "kind": "input_validation",
+      "name": "Valid",
+      "scope": "route",
+      "applies_to": [
+        "ep:zwycjo4rtc"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleApi.java",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "java@0.5",
+          "content_hash": "sha256:84ea11929205b4526dd3842d3c8734297c1f87f2786129afcce6630db010b9a7"
+        }
+      ],
+      "syntax": "@Valid"
+    },
+    {
+      "id": "ctl:yuq7p54lqm",
+      "identity": [
+        "control",
+        "input_validation",
+        "src/main/java/io/spring/api/CurrentUserApi.java",
+        "Valid"
+      ],
+      "origin": "observed",
+      "kind": "input_validation",
+      "name": "Valid",
+      "scope": "route",
+      "applies_to": [
+        "ep:amgwhu64th"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CurrentUserApi.java",
+          "start_line": 40,
+          "end_line": 40,
+          "detector": "java@0.5",
+          "content_hash": "sha256:84ea11929205b4526dd3842d3c8734297c1f87f2786129afcce6630db010b9a7"
+        }
+      ],
+      "syntax": "@Valid"
+    }
+  ],
+  "weaknesses": [
+    {
+      "id": "wk:4uvaxew6ru",
+      "identity": [
+        "weakness",
+        "csrf_disabled",
+        "src/main/java/io/spring/api/security/WebSecurityConfig.java",
+        "Spring Security CSRF protection disabled",
+        "1"
+      ],
+      "origin": "observed",
+      "kind": "csrf_disabled",
+      "name": "Spring Security CSRF protection disabled",
+      "severity": "medium",
+      "cwe": "CWE-352",
+      "stride": [
+        "T"
+      ],
+      "applies_to": [
+        "proc:e5efcdrk42"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/security/WebSecurityConfig.java",
+          "start_line": 38,
+          "end_line": 38,
+          "detector": "java@0.5",
+          "content_hash": "sha256:ba93a949f4a4d3b0bf9858ea02735baf94ce6c1d8c5904e8846b4c0b68101d68"
+        }
+      ]
+    },
+    {
+      "id": "wk:7ga7ngc6ug",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:7xsy7rcnky"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /graphql",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:7xsy7rcnky"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/graphql/ArticleDatafetcher.java",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "java@0.5",
+          "content_hash": "sha256:78861914dbb4aa436d9eb1eb7cb5f5cf39cf4304346aae58b6d9266e7bc2c71f"
+        }
+      ]
+    },
+    {
+      "id": "wk:flwd2v5oi3",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:y2lbsktdwv"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /profiles/{username}",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:y2lbsktdwv"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ProfileApi.java",
+          "start_line": 28,
+          "end_line": 29,
+          "detector": "java@0.5",
+          "content_hash": "sha256:fa7d4b017471b88d961044ac530acb0c755ffc3fed8f932a95950c775455ccae"
+        }
+      ]
+    },
+    {
+      "id": "wk:gxuccpvnz5",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:co4cqaii6u"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /tags",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:co4cqaii6u"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/TagsApi.java",
+          "start_line": 17,
+          "end_line": 18,
+          "detector": "java@0.5",
+          "content_hash": "sha256:478d5952f99643865bf3b7cade79f6d374fe6af4b98f5015e1b58f2087545f82"
+        }
+      ]
+    },
+    {
+      "id": "wk:m3xfrlblxe",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:gjzer4cqxe"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /users/login",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:gjzer4cqxe"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/UsersApi.java",
+          "start_line": 47,
+          "end_line": 48,
+          "detector": "java@0.5",
+          "content_hash": "sha256:9a19da6f63cc741c514824f4b916145446194acc315f69fe21dc90585d5be0b8"
+        }
+      ]
+    },
+    {
+      "id": "wk:pqlk6dapnj",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:hitjd46smz"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /articles/{slug}/comments",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:hitjd46smz"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CommentsApi.java",
+          "start_line": 53,
+          "end_line": 54,
+          "detector": "java@0.5",
+          "content_hash": "sha256:1dc32910b52021119c6739ade18fa18121339d64843684cf47f5df5dc30d4489"
+        }
+      ]
+    },
+    {
+      "id": "wk:pt3ovutey4",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:fefcu2tbml"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /articles",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:fefcu2tbml"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticlesApi.java",
+          "start_line": 48,
+          "end_line": 49,
+          "detector": "java@0.5",
+          "content_hash": "sha256:310e67b83b65a07c4acb2bcd555f3de51594b52e9210702ae957c81dc1f922f8"
+        }
+      ]
+    },
+    {
+      "id": "wk:r4tg6dtkrr",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:xlrktqzssg"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /articles/{slug}",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:xlrktqzssg"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/ArticleApi.java",
+          "start_line": 35,
+          "end_line": 36,
+          "detector": "java@0.5",
+          "content_hash": "sha256:fe93b992a128523c45a802391c9906bf0dbe41ae65ccc55b35df907938efae31"
+        }
+      ]
+    },
+    {
+      "id": "wk:tqauunew7b",
+      "identity": [
+        "weakness",
+        "plaintext_credentials",
+        "src/main/resources/application.properties",
+        "jwt.secret has a literal value in application.properties",
+        "1"
+      ],
+      "origin": "observed",
+      "kind": "plaintext_credentials",
+      "name": "jwt.secret has a literal value in application.properties",
+      "severity": "high",
+      "cwe": "CWE-798",
+      "stride": [
+        "S",
+        "I",
+        "E"
+      ],
+      "applies_to": [
+        "proc:x2wt4ta5i7"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/resources/application.properties",
+          "start_line": 9,
+          "end_line": 9,
+          "detector": "java@0.5",
+          "content_hash": "sha256:58991c444d3dd74d90b77b4acd71d5b8c4f439e415208229fe3d64fea9d38620"
+        }
+      ]
+    },
+    {
+      "id": "wk:vh35p7mmbe",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:h6mp3mvntj"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /users",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:h6mp3mvntj"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/UsersApi.java",
+          "start_line": 39,
+          "end_line": 40,
+          "detector": "java@0.5",
+          "content_hash": "sha256:2834c0aeec8d45b1e5f923a696e9338b4198b8e7938bc73dc61f3c5ebdbea397"
+        }
+      ]
+    }
+  ],
+  "schemas": [],
+  "assets": [
+    {
+      "id": "asset:egrke67o3o",
+      "identity": [
+        "asset",
+        "credential",
+        "jwt.secret"
+      ],
+      "origin": "observed",
+      "name": "Secret jwt.secret",
+      "kind": "credential",
+      "data_classes": [
+        "secret"
+      ],
+      "held_by": [
+        "proc:e5efcdrk42"
+      ],
+      "processed_by": [
+        "proc:e5efcdrk42"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/infrastructure/service/DefaultJwtService.java",
+          "start_line": 25,
+          "end_line": 25,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5bcf2f80d13fa386e60c346f197db7082037939072107229037edade65f56fdc"
+        }
+      ]
+    }
+  ],
+  "threat_agents": [
+    {
+      "id": "agent:iz42vhqvjp",
+      "identity": [
+        "agent",
+        "anonymous",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "20 entry points are reachable from outside, 8 of them without a detected authentication control",
+      "name": "Anonymous HTTP caller",
+      "access": "anonymous",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [],
+      "goals": [
+        "reach data or functions without authenticating"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CommentsApi.java",
+          "start_line": 40,
+          "end_line": 41,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3e26757a25789f83041e8d6add9e2f48d8cfb172c6d10834cccff97b0f273d4f"
+        }
+      ],
+      "canonical_class": "unauthorized_external"
+    },
+    {
+      "id": "agent:olrewnbpsd",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:rfirrtwvda"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 7 data store(s), holds 1 secret(s) and processes 0 data asset(s)",
+      "name": "Insider with access to repository: spring-boot-realworld",
+      "access": "insider",
+      "location": "bnd:rfirrtwvda",
+      "entry": [
+        "proc:2chvupdrjz",
+        "proc:2edqcrdd4w",
+        "proc:3ix7gcn2ug",
+        "proc:5twkdeeqkx",
+        "proc:6fmom7sgal",
+        "proc:7t25ujrjdz",
+        "proc:7wicuyeolj",
+        "proc:amjvabnoa4",
+        "proc:aotswnagpv",
+        "proc:b7k4woq3qf",
+        "proc:ba7uftt2bi",
+        "proc:ciethlqdrb",
+        "proc:csbfvv7mn4",
+        "proc:cx6hismkjl",
+        "proc:ds7e7uc2kk",
+        "proc:e4d6nvof2t",
+        "proc:fclt6aso32",
+        "proc:g3l7umnsjz",
+        "proc:gcb6lnkxfp",
+        "proc:h67qpbzofs",
+        "proc:j2ywib24av",
+        "proc:l52hy2lyys",
+        "proc:lozyicaflp",
+        "proc:nuz7g47gee",
+        "proc:opvydaoog2"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "read data stores directly",
+        "exfiltrate secrets",
+        "tamper with the workload's processing"
+      ],
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ],
+      "canonical_class": "authorized_internal"
+    },
+    {
+      "id": "agent:ro6hlangl4",
+      "identity": [
+        "agent",
+        "authenticated",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "12 entry points require authentication; a holder of valid credentials is a distinct agent",
+      "name": "Authenticated HTTP caller",
+      "access": "authenticated",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [
+        "authn"
+      ],
+      "goals": [
+        "access other users' data",
+        "use functions beyond their role"
+      ],
+      "evidence": [
+        {
+          "path": "src/main/java/io/spring/api/CommentsApi.java",
+          "start_line": 40,
+          "end_line": 41,
+          "detector": "java@0.5",
+          "content_hash": "sha256:3e26757a25789f83041e8d6add9e2f48d8cfb172c6d10834cccff97b0f273d4f"
+        }
+      ],
+      "canonical_class": "authorized_external"
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "no_boundary_info",
+      "detail": "no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/main/java/io/spring/api/CommentsApi.java",
+      "detail": "Question: is TLS terminated in front of the HTTP listener of spring-boot-realworld? Inbound flows are marked encryption=unknown until answered."
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/main/java/io/spring/application/ProfileQueryService.java",
+      "line": 19,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: users?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleFavoriteRepository.java",
+      "line": 21,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: article_favorites?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/main/java/io/spring/application/TagsQueryService.java",
+      "line": 14,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: tags?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+      "line": 82,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: follows?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java",
+      "line": 22,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: articles?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java",
+      "line": 26,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: comments?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/main/java/io/spring/application/ArticleQueryService.java",
+      "line": 31,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: article_tags?"
+    }
+  ]
+}

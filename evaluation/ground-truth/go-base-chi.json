@@ -1,0 +1,165 @@
+{
+ "entry_points": [
+  "POST /auth/login",
+  "POST /auth/token",
+  "POST /auth/refresh",
+  "POST /auth/logout",
+  "GET /admin",
+  "GET /admin/accounts",
+  "POST /admin/accounts",
+  "GET /admin/accounts/:accountID",
+  "PUT /admin/accounts/:accountID",
+  "DELETE /admin/accounts/:accountID",
+  "GET /api/account",
+  "PUT /api/account",
+  "DELETE /api/account",
+  "PUT /api/account/token/:tokenID",
+  "DELETE /api/account/token/:tokenID",
+  "GET /api/profile",
+  "PUT /api/profile",
+  "GET /*"
+ ],
+ "infrastructure": [
+  "GET /healthz"
+ ],
+ "authenticated": [
+  "GET /admin",
+  "GET /admin/accounts",
+  "POST /admin/accounts",
+  "GET /admin/accounts/:accountID",
+  "PUT /admin/accounts/:accountID",
+  "DELETE /admin/accounts/:accountID",
+  "GET /api/account",
+  "PUT /api/account",
+  "DELETE /api/account",
+  "PUT /api/account/token/:tokenID",
+  "DELETE /api/account/token/:tokenID",
+  "GET /api/profile",
+  "PUT /api/profile",
+  "POST /auth/refresh",
+  "POST /auth/logout"
+ ],
+ "stores": [
+  "postgres:accounts",
+  "postgres:tokens",
+  "postgres:profiles"
+ ],
+ "entities": [
+  "smtp"
+ ],
+ "edges": [
+  [
+   "POST /auth/login",
+   "postgres:accounts"
+  ],
+  [
+   "POST /auth/login",
+   "smtp"
+  ],
+  [
+   "POST /auth/token",
+   "postgres:accounts"
+  ],
+  [
+   "POST /auth/token",
+   "postgres:tokens"
+  ],
+  [
+   "POST /auth/refresh",
+   "postgres:accounts"
+  ],
+  [
+   "POST /auth/refresh",
+   "postgres:tokens"
+  ],
+  [
+   "POST /auth/logout",
+   "postgres:tokens"
+  ],
+  [
+   "GET /admin/accounts",
+   "postgres:accounts"
+  ],
+  [
+   "POST /admin/accounts",
+   "postgres:accounts"
+  ],
+  [
+   "POST /admin/accounts",
+   "postgres:profiles"
+  ],
+  [
+   "GET /admin/accounts/:accountID",
+   "postgres:accounts"
+  ],
+  [
+   "PUT /admin/accounts/:accountID",
+   "postgres:accounts"
+  ],
+  [
+   "DELETE /admin/accounts/:accountID",
+   "postgres:accounts"
+  ],
+  [
+   "DELETE /admin/accounts/:accountID",
+   "postgres:tokens"
+  ],
+  [
+   "DELETE /admin/accounts/:accountID",
+   "postgres:profiles"
+  ],
+  [
+   "GET /api/account",
+   "postgres:accounts"
+  ],
+  [
+   "GET /api/account",
+   "postgres:tokens"
+  ],
+  [
+   "PUT /api/account",
+   "postgres:accounts"
+  ],
+  [
+   "PUT /api/account",
+   "postgres:tokens"
+  ],
+  [
+   "PUT /api/account/token/:tokenID",
+   "postgres:accounts"
+  ],
+  [
+   "PUT /api/account/token/:tokenID",
+   "postgres:tokens"
+  ],
+  [
+   "DELETE /api/account",
+   "postgres:accounts"
+  ],
+  [
+   "DELETE /api/account",
+   "postgres:tokens"
+  ],
+  [
+   "DELETE /api/account",
+   "postgres:profiles"
+  ],
+  [
+   "DELETE /api/account/token/:tokenID",
+   "postgres:accounts"
+  ],
+  [
+   "DELETE /api/account/token/:tokenID",
+   "postgres:tokens"
+  ],
+  [
+   "GET /api/profile",
+   "postgres:profiles"
+  ],
+  [
+   "PUT /api/profile",
+   "postgres:profiles"
+  ]
+ ],
+ "notes": "[\"api/api.go:70-76 /admin and /api mounted in group with jwt Verifier+Authenticator\", \"api/admin/api.go:46 RequiresRole admin\", \"auth/pwdless/api.go:74-79 refresh/logout need refresh JWT\", \"api/api.go:84 SPA catch-all GET /*; api/api.go:80 /healthz\", \"api/app/profile.go:46 profileCtx loads/creates profile\", \"database/admAccountStore.go:109-175 create inserts profile; delete removes tokens and profiles\", \"email/smtp.go:34 SMTP host empty falls back to mock mailer; login sends email\"]"
+}

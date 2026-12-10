@@ -1,0 +1,617 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "code2design",
+          "version": "0.12.0",
+          "semanticVersion": "0.12.0",
+          "informationUri": "https://github.com/AskShri/code2designmapping",
+          "rules": [
+            {
+              "id": "c2d/plaintext_credentials",
+              "name": "PlaintextCredentials",
+              "shortDescription": {
+                "text": "Hard-coded or committed credentials"
+              },
+              "fullDescription": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it."
+              },
+              "help": {
+                "text": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\nRemediation: Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\nCWE-798: https://cwe.mitre.org/data/definitions/798.html",
+                "markdown": "A credential (password, API key, token or private key) is written in source code or a committed configuration file. Anyone who can read the repository or a build artifact can use it.\n\n**Remediation.** Move the value to a secret manager or an environment variable injected at deploy time, rotate the exposed credential, and remove it from history.\n\n[CWE-798](https://cwe.mitre.org/data/definitions/798.html)"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-798",
+                  "external/cwe/cwe-798",
+                  "STRIDE:SIE"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "798",
+                    "index": 1,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "c2d/unencrypted_transport",
+              "name": "UnencryptedTransport",
+              "shortDescription": {
+                "text": "Cleartext transport to a non-local host"
+              },
+              "fullDescription": {
+                "text": "A request to a non-local host uses a cleartext protocol (http://, ws://, plain SMTP). Data and credentials on the link can be read or changed in transit."
+              },
+              "help": {
+                "text": "A request to a non-local host uses a cleartext protocol (http://, ws://, plain SMTP). Data and credentials on the link can be read or changed in transit.\n\nRemediation: Use the TLS variant of the protocol (https://, wss://, SMTP with STARTTLS) and reject downgrades.\n\nCWE-319: https://cwe.mitre.org/data/definitions/319.html",
+                "markdown": "A request to a non-local host uses a cleartext protocol (http://, ws://, plain SMTP). Data and credentials on the link can be read or changed in transit.\n\n**Remediation.** Use the TLS variant of the protocol (https://, wss://, SMTP with STARTTLS) and reject downgrades.\n\n[CWE-319](https://cwe.mitre.org/data/definitions/319.html)"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/319.html",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-319",
+                  "external/cwe/cwe-319",
+                  "STRIDE:TI"
+                ],
+                "precision": "medium",
+                "security-severity": "5.0"
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "319",
+                    "index": 0,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            }
+          ],
+          "supportedTaxonomies": [
+            {
+              "name": "CWE",
+              "index": 0
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "SRCROOT": {
+          "description": {
+            "text": "Root of the repository checkout"
+          }
+        }
+      },
+      "taxonomies": [
+        {
+          "name": "CWE",
+          "organization": "MITRE",
+          "informationUri": "https://cwe.mitre.org/",
+          "shortDescription": {
+            "text": "Common Weakness Enumeration"
+          },
+          "taxa": [
+            {
+              "id": "319",
+              "name": "Cleartext transport to a non-local host",
+              "helpUri": "https://cwe.mitre.org/data/definitions/319.html"
+            },
+            {
+              "id": "798",
+              "name": "Hard-coded or committed credentials",
+              "helpUri": "https://cwe.mitre.org/data/definitions/798.html"
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "hard-coded tokenURL literal (CWE-798). Applies to: passport."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/passport.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 551,
+                  "endLine": 551
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "390d28b54eac76af:1",
+            "c2dWeaknessId/v1": "wk:46kmj4ujdo"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:rreipcwqbx"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "hard-coded tokenURL literal (CWE-798). Applies to: passport."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/passport.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 441,
+                  "endLine": 441
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "231bd52095122937:1",
+            "c2dWeaknessId/v1": "wk:6vv37kvkw3"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:rreipcwqbx"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "hard-coded tokenURL literal (CWE-798). Applies to: passport."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/passport.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 498,
+                  "endLine": 498
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "9f4199eafccd32c5:1",
+            "c2dWeaknessId/v1": "wk:d4uwz3vp4s"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:rreipcwqbx"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "hard-coded accessTokenURL literal (CWE-798). Applies to: passport."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/passport.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 379,
+                  "endLine": 379
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "9bf19b47fd53ec8f:1",
+            "c2dWeaknessId/v1": "wk:duf4hwery6"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:rreipcwqbx"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "hard-coded tokenURL literal (CWE-798). Applies to: passport."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/passport.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 811,
+                  "endLine": 811
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "8562c150bc85bc9c:1",
+            "c2dWeaknessId/v1": "wk:fce66mhbs7"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:rreipcwqbx"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "hard-coded accessTokenURL literal (CWE-798). Applies to: passport."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/passport.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 662,
+                  "endLine": 662
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ad01224ba1a6892:1",
+            "c2dWeaknessId/v1": "wk:kiseoafuv5"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:rreipcwqbx"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "hard-coded requestTokenURL literal (CWE-798). Applies to: passport."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/passport.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 661,
+                  "endLine": 661
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7ed5823a6d2b0a4:1",
+            "c2dWeaknessId/v1": "wk:qs4e6syzzr"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:rreipcwqbx"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "hard-coded tokenURL literal (CWE-798). Applies to: passport."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/passport.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 783,
+                  "endLine": 783
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "208eac702dc56f66:1",
+            "c2dWeaknessId/v1": "wk:rmdmtq7igp"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:rreipcwqbx"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "hard-coded requestTokenURL literal (CWE-798). Applies to: passport."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/passport.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 378,
+                  "endLine": 378
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4d4eb6c5bd2b72a4:1",
+            "c2dWeaknessId/v1": "wk:t5h4635mv4"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:rreipcwqbx"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "hard-coded tokenURL literal (CWE-798). Applies to: passport."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/passport.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 605,
+                  "endLine": 605
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4f9b28fe2d3d8307:1",
+            "c2dWeaknessId/v1": "wk:u2v53kuh4f"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:rreipcwqbx"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "hard-coded tokenURL literal (CWE-798). Applies to: passport."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/passport.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 314,
+                  "endLine": 314
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "a5a22f1ac91ea67a:1",
+            "c2dWeaknessId/v1": "wk:u4qm2msqas"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:rreipcwqbx"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/unencrypted_transport",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "plain http:// to api.steampowered.com (CWE-319). Applies to: passport."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/passport.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 743,
+                  "endLine": 743
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ef1b31e9e97e9bd2:1",
+            "c2dWeaknessId/v1": "wk:vtlqfh3pvu"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:rreipcwqbx"
+            ],
+            "stride": [
+              "T",
+              "I"
+            ]
+          }
+        },
+        {
+          "ruleId": "c2d/plaintext_credentials",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "hard-coded tokenURL literal (CWE-798). Applies to: passport."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/passport.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 249,
+                  "endLine": 249
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "3e866f912c4b36d2:1",
+            "c2dWeaknessId/v1": "wk:wupjae7tsj"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:rreipcwqbx"
+            ],
+            "stride": [
+              "S",
+              "I",
+              "E"
+            ]
+          }
+        }
+      ],
+      "versionControlProvenance": [
+        {
+          "repositoryUri": "https://github.com/sahat/hackathon-starter",
+          "revisionId": "81d7f6911bf0d5bfd48c8bcb93f35414b680e265",
+          "mappedTo": {
+            "uriBaseId": "SRCROOT"
+          }
+        }
+      ]
+    }
+  ]
+}

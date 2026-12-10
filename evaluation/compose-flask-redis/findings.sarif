@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "code2design",
+          "version": "0.12.0",
+          "semanticVersion": "0.12.0",
+          "informationUri": "https://github.com/AskShri/code2designmapping",
+          "rules": [
+            {
+              "id": "c2d/debug_mode_enabled",
+              "name": "DebugModeEnabled",
+              "shortDescription": {
+                "text": "Debug mode enabled on the application server"
+              },
+              "fullDescription": {
+                "text": "The application server runs in debug mode, which can expose stack traces, configuration and an interactive console."
+              },
+              "help": {
+                "text": "The application server runs in debug mode, which can expose stack traces, configuration and an interactive console.\n\nRemediation: Disable debug mode outside development and drive it from configuration that defaults to off.\n\nCWE-489: https://cwe.mitre.org/data/definitions/489.html",
+                "markdown": "The application server runs in debug mode, which can expose stack traces, configuration and an interactive console.\n\n**Remediation.** Disable debug mode outside development and drive it from configuration that defaults to off.\n\n[CWE-489](https://cwe.mitre.org/data/definitions/489.html)"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/489.html",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-489",
+                  "external/cwe/cwe-489",
+                  "STRIDE:IE"
+                ],
+                "precision": "high",
+                "security-severity": "5.0"
+              },
+              "relationships": [
+                {
+                  "target": {
+                    "id": "489",
+                    "index": 0,
+                    "toolComponent": {
+                      "name": "CWE",
+                      "index": 0
+                    }
+                  },
+                  "kinds": [
+                    "superset"
+                  ]
+                }
+              ]
+            }
+          ],
+          "supportedTaxonomies": [
+            {
+              "name": "CWE",
+              "index": 0
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "SRCROOT": {
+          "description": {
+            "text": "Root of the repository checkout"
+          }
+        }
+      },
+      "taxonomies": [
+        {
+          "name": "CWE",
+          "organization": "MITRE",
+          "informationUri": "https://cwe.mitre.org/",
+          "shortDescription": {
+            "text": "Common Weakness Enumeration"
+          },
+          "taxa": [
+            {
+              "id": "489",
+              "name": "Debug mode enabled on the application server",
+              "helpUri": "https://cwe.mitre.org/data/definitions/489.html"
+            }
+          ]
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "c2d/debug_mode_enabled",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "debug=True on the application server (CWE-489). Applies to: web."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "flask-redis/app.py",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 14,
+                  "endLine": 14
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "f1f0c65e32953e45:1",
+            "c2dWeaknessId/v1": "wk:zetf6lwwmt"
+          },
+          "properties": {
+            "dfdElements": [
+              "proc:qfrmhnntgt"
+            ],
+            "stride": [
+              "I",
+              "E"
+            ]
+          }
+        }
+      ],
+      "versionControlProvenance": [
+        {
+          "repositoryUri": "https://github.com/docker/awesome-compose",
+          "revisionId": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+          "mappedTo": {
+            "uriBaseId": "SRCROOT"
+          }
+        }
+      ]
+    }
+  ]
+}

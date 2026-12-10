@@ -1,0 +1,39 @@
+%% L0 context - koa-knex-realworld
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: koa-knex-realworld"]
+    proc_x2wt4ta5i7(["koa-knex-realworld (+6)"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_4knq4gwwpj[("Postgres: favorites")]
+  store_djzdz5kkua[("Postgres: articles_tags")]
+  store_o5rne2ddh4[("Postgres: followers")]
+  store_rkhg3lsuir[("Postgres: comments")]
+  store_th364fo75v[("Postgres: tags")]
+  store_tvae56uepz[("Postgres: users")]
+  store_yhtoa6pgwu[("Postgres: articles")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_4knq4gwwpj
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_djzdz5kkua
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_o5rne2ddh4
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_rkhg3lsuir
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_th364fo75v
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_tvae56uepz
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
+  store_4knq4gwwpj -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_djzdz5kkua -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_o5rne2ddh4 -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_rkhg3lsuir -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_th364fo75v -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_yhtoa6pgwu -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

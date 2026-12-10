@@ -1,0 +1,4082 @@
+{
+  "version": "0.4",
+  "provenance": {
+    "tool_version": "0.12.0",
+    "commit": "c834ba3ae155bd77a6aeb5879b58edd6a944af00",
+    "generated_from": "stripe-checkout-sample",
+    "detectors": [
+      "config@0.5",
+      "csharp@0.5",
+      "go@0.5",
+      "java@0.5",
+      "js@0.5",
+      "py@0.5",
+      "synth@0.12.0",
+      "webhooks"
+    ],
+    "scope": {
+      "include": [
+        "**"
+      ],
+      "exclude": [],
+      "depth": 2,
+      "out_of_scope_elements": []
+    },
+    "input_hashes": {
+      "client/react-cra/package.json": "sha256:b53cbf2829ac373e2ebe39b72e0457206ee48eb98ecf0f2501210025ccfabece",
+      "server/dotnet/Program.cs": "sha256:a50aa6b3665091e82f8307ddadaf976599cec8882436f608c677bc1bbce21bd6",
+      "server/go/go.mod": "sha256:800efc0bf668dea0ececb9c427445fb04d5f3a75b6684185bc70159d2f11446f",
+      "server/go/server.go": "sha256:0db21c06e08c4d773116e645220b33d157b7d815f27569fc2737372acb0af0d7",
+      "server/java/pom.xml": "sha256:11b76a5282ed2ad3e62cfa5431b6bb2dfaa2e2485b677e5471c91fde44924e14",
+      "server/java/src/main/java/com/stripe/sample/Server.java": "sha256:ec36c32401ca8680019cf134a046d3aa851fb3f65c4682a2c55d7c786e6c36c0",
+      "server/nextjs/app/api/checkout-session/route.ts": "sha256:b1baaa1c412a5c84d8ff344430c578188d0e977b9c06e22cf39014ac2e2419cc",
+      "server/nextjs/app/api/config/route.ts": "sha256:833ac6ccaab91b946503c13ceeed05237b582c12b32a2928dc6bddfc0562a695",
+      "server/nextjs/app/api/create-checkout-session/route.ts": "sha256:4f59f0931132f3c4ec7ff9c009d7fb51a81f8ce9d564ace1cd43b7ad185d0067",
+      "server/nextjs/app/api/webhook/route.ts": "sha256:d231026693a9623ef2813a82b6052747051708079de29aacaf0b32be245809bf",
+      "server/nextjs/lib/stripe.ts": "sha256:56e6c7e082757a03519ea46cb9ef3599d6921128ef0908fbe6cda8bf2eeb3006",
+      "server/nextjs/package.json": "sha256:05985360d84f013e733d0a83733fadb934501e24f67a031e9b651cc46e425655",
+      "server/node/package.json": "sha256:fe97855dbe80405aa8d2b1393495dadeadcd62d252ba71b1e28bd47cead2ca97",
+      "server/node/server.js": "sha256:641d419ff214020b0e04cde9af01ad547aaf7c1f7617dcd4fdd6aadeb1cf5c56",
+      "server/python/requirements.txt": "sha256:91f975fe95c781ef55c99cb971876bc842684f950bb20831a507e87a1981915c",
+      "server/python/server.py": "sha256:c9af2efa0b75d2cc45e1cafa5629bbeb34ad94e629813f113e7ffab6600b39a4"
+    },
+    "path_prefix": "",
+    "repository_url": "https://github.com/stripe-samples/checkout-one-time-payments"
+  },
+  "processes": [
+    {
+      "id": "proc:3yoob36mel",
+      "identity": [
+        "process",
+        "L1",
+        "server/python"
+      ],
+      "origin": "observed",
+      "name": "python",
+      "level": 1,
+      "module": "server/python",
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:df2a910024a0051cfca99e5dc2cd42f42f075cfe3c1b9b847adbe83f5d1929ed"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:6mb2qgc5qf",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "server/go/server.go",
+        "handleConfig"
+      ],
+      "origin": "observed",
+      "name": "ANY /config handler",
+      "level": 2,
+      "module": "server/go/server.go",
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "go@0.5",
+          "content_hash": "sha256:34d0ad204bde5bda7bc77f7b1999c4e27de32ad287a18a47986da94e888aceab"
+        }
+      ],
+      "parent": "proc:6peg6ns2yh"
+    },
+    {
+      "id": "proc:6peg6ns2yh",
+      "identity": [
+        "process",
+        "L1",
+        "server/go"
+      ],
+      "origin": "observed",
+      "name": "go",
+      "level": 1,
+      "module": "server/go",
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:512843855fcc92a51c810b1b58e0731c01eac9a6a23c157bfa02aad71edffbe7"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:7hcnhd7jsk",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "server/go/server.go",
+        "ANY /"
+      ],
+      "origin": "observed",
+      "name": "ANY / handler",
+      "level": 2,
+      "module": "server/go/server.go",
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "go@0.5",
+          "content_hash": "sha256:7685033822f06ad5cb5f9084e28190de4c2a030cfeeaad841aa06803b9ee04f5"
+        }
+      ],
+      "parent": "proc:6peg6ns2yh"
+    },
+    {
+      "id": "proc:arqpozp6hp",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "server/nextjs/app/api/webhook/route.ts",
+        "POST"
+      ],
+      "origin": "observed",
+      "name": "POST /api/webhook handler",
+      "level": 2,
+      "module": "server/nextjs/app/api/webhook/route.ts",
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/webhook/route.ts",
+          "start_line": 5,
+          "end_line": 5,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1d21dac6dae9733a9c06f428c8f1e3ec891d7d9d6b245a03d60a7cbbe85e023d"
+        }
+      ],
+      "parent": "proc:xh5puafmw6"
+    },
+    {
+      "id": "proc:bxf4mq562d",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "inline",
+        "server/node/server.js",
+        "POST /create-checkout-session"
+      ],
+      "origin": "observed",
+      "name": "POST /create-checkout-session handler",
+      "level": 2,
+      "module": "server/node/server.js",
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 60,
+          "end_line": 86,
+          "detector": "js@0.5",
+          "content_hash": "sha256:901207f81d5f309276bc5ad1595ff8c0bc8d2df02fc71e9073272e7f4f2a9b7e"
+        }
+      ],
+      "parent": "proc:du3yifa2g3"
+    },
+    {
+      "id": "proc:dbwrlzgeuk",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "server/python/server.py",
+        "get_example"
+      ],
+      "origin": "observed",
+      "name": "GET / handler",
+      "level": 2,
+      "module": "server/python/server.py",
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 36,
+          "end_line": 37,
+          "detector": "py@0.5",
+          "content_hash": "sha256:37fe7f30efe30d761f278a93c8b1b9375e0407fd912facae7e0260e7ac29e398"
+        }
+      ],
+      "parent": "proc:3yoob36mel"
+    },
+    {
+      "id": "proc:du3yifa2g3",
+      "identity": [
+        "process",
+        "L1",
+        "server/node"
+      ],
+      "origin": "observed",
+      "name": "node",
+      "level": 1,
+      "module": "server/node",
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:e065a49059e493d4d1f938d91ecf94649080e5ade71de72a4958e3edbe7cf0c4"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:e2pm5wyjok",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "inline",
+        "server/dotnet/Program.cs",
+        "POST /create-checkout-session"
+      ],
+      "origin": "observed",
+      "name": "POST /create-checkout-session handler",
+      "level": 2,
+      "module": "server/dotnet/Program.cs",
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 68,
+          "end_line": 88,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:ed11ab0b5548483a85d0eb0b7c20b52301bcf0d0377afd3d8a87acadabd238bd"
+        }
+      ],
+      "parent": "proc:klv52ksg5m"
+    },
+    {
+      "id": "proc:fgwfwe57ka",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "server/python/server.py",
+        "webhook_received"
+      ],
+      "origin": "observed",
+      "name": "POST /webhook handler",
+      "level": 2,
+      "module": "server/python/server.py",
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 88,
+          "end_line": 89,
+          "detector": "py@0.5",
+          "content_hash": "sha256:b21447d2a137e9b311897ea1b8321784c8c325447580fa2e3e13ed5b351d58de"
+        }
+      ],
+      "parent": "proc:3yoob36mel"
+    },
+    {
+      "id": "proc:g7oc36eami",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "inline",
+        "server/node/server.js",
+        "GET /config"
+      ],
+      "origin": "observed",
+      "name": "GET /config handler",
+      "level": 2,
+      "module": "server/node/server.js",
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 43,
+          "end_line": 51,
+          "detector": "js@0.5",
+          "content_hash": "sha256:73964c3d25145578eefd0c472b74bc20132395f45b1e58b47665b1860d72a66e"
+        }
+      ],
+      "parent": "proc:du3yifa2g3"
+    },
+    {
+      "id": "proc:go4xjp5gsf",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "server/nextjs/app/api/create-checkout-session/route.ts",
+        "POST"
+      ],
+      "origin": "observed",
+      "name": "POST /api/create-checkout-session handler",
+      "level": 2,
+      "module": "server/nextjs/app/api/create-checkout-session/route.ts",
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/create-checkout-session/route.ts",
+          "start_line": 4,
+          "end_line": 4,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1d21dac6dae9733a9c06f428c8f1e3ec891d7d9d6b245a03d60a7cbbe85e023d"
+        }
+      ],
+      "parent": "proc:xh5puafmw6"
+    },
+    {
+      "id": "proc:gub5kpyefq",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "inline",
+        "server/dotnet/Program.cs",
+        "POST /webhook"
+      ],
+      "origin": "observed",
+      "name": "POST /webhook handler",
+      "level": 2,
+      "module": "server/dotnet/Program.cs",
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 90,
+          "end_line": 118,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:08f2b02924d5ad71c24bb364e83f2d93393679ad6b78f2e11837cfe19fd2d287"
+        }
+      ],
+      "parent": "proc:klv52ksg5m"
+    },
+    {
+      "id": "proc:iu66ozukmx",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "server/python/server.py",
+        "create_checkout_session"
+      ],
+      "origin": "observed",
+      "name": "POST /create-checkout-session handler",
+      "level": 2,
+      "module": "server/python/server.py",
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 58,
+          "end_line": 59,
+          "detector": "py@0.5",
+          "content_hash": "sha256:8b568646d460cf23da02c57ba588171114ffcce7e78e83890d3b21bf233ac110"
+        }
+      ],
+      "parent": "proc:3yoob36mel"
+    },
+    {
+      "id": "proc:klv52ksg5m",
+      "identity": [
+        "process",
+        "L1",
+        "server/dotnet"
+      ],
+      "origin": "observed",
+      "name": "dotnet",
+      "level": 1,
+      "module": "server/dotnet",
+      "evidence": [
+        {
+          "path": "server/dotnet/Configuration/StripeOptions.cs",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:51248561aa002f16a57cb8bc44416dc7fcd204fe067993aa2844e9e6d225a1a1"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:lgzibcnabk",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "server/nextjs/app/api/config/route.ts",
+        "GET"
+      ],
+      "origin": "observed",
+      "name": "GET /api/config handler",
+      "level": 2,
+      "module": "server/nextjs/app/api/config/route.ts",
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/config/route.ts",
+          "start_line": 4,
+          "end_line": 4,
+          "detector": "js@0.5",
+          "content_hash": "sha256:670c3f118e9cb1dd926029a3d8f90cf7346a3705dc8a6d4c2c2096db5a8721e5"
+        }
+      ],
+      "parent": "proc:xh5puafmw6"
+    },
+    {
+      "id": "proc:nkkmsfsi7y",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "inline",
+        "server/dotnet/Program.cs",
+        "GET /config"
+      ],
+      "origin": "observed",
+      "name": "GET /config handler",
+      "level": 2,
+      "module": "server/dotnet/Program.cs",
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 48,
+          "end_line": 59,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:4b320452a0166ad979aab097daa5d4ce8c178cece1814d0ec2bc9904a785d198"
+        }
+      ],
+      "parent": "proc:klv52ksg5m"
+    },
+    {
+      "id": "proc:nvu2ichc5z",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "server/go/server.go",
+        "handleWebhook"
+      ],
+      "origin": "observed",
+      "name": "ANY /webhook handler",
+      "level": 2,
+      "module": "server/go/server.go",
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 46,
+          "end_line": 46,
+          "detector": "go@0.5",
+          "content_hash": "sha256:5ee8bf12d80388c5a46446dbe207760ed59e70a77d8ca2e1abbb360ff0e13466"
+        }
+      ],
+      "parent": "proc:6peg6ns2yh"
+    },
+    {
+      "id": "proc:okc6hv3zob",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "server/go/server.go",
+        "handleCreateCheckoutSession"
+      ],
+      "origin": "observed",
+      "name": "ANY /create-checkout-session handler",
+      "level": 2,
+      "module": "server/go/server.go",
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 45,
+          "end_line": 45,
+          "detector": "go@0.5",
+          "content_hash": "sha256:b02a77cfe284608d2b10bcd7e890b7c87dc237a4a448ab94aa4967dc80be3fb8"
+        }
+      ],
+      "parent": "proc:6peg6ns2yh"
+    },
+    {
+      "id": "proc:oqg3pgw3vs",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "server/python/server.py",
+        "get_publishable_key"
+      ],
+      "origin": "observed",
+      "name": "GET /config handler",
+      "level": 2,
+      "module": "server/python/server.py",
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 41,
+          "end_line": 42,
+          "detector": "py@0.5",
+          "content_hash": "sha256:572390578eee5e704d5578fa833226194e764d8d825ec95a19c7f2963682f51c"
+        }
+      ],
+      "parent": "proc:3yoob36mel"
+    },
+    {
+      "id": "proc:pjeazsfwkt",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "inline",
+        "server/node/server.js",
+        "GET /checkout-session"
+      ],
+      "origin": "observed",
+      "name": "GET /checkout-session handler",
+      "level": 2,
+      "module": "server/node/server.js",
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 54,
+          "end_line": 58,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f198e84473539bbbc41dc2999a31f44ae8ff53e11fd8bd1de694406b95f16241"
+        }
+      ],
+      "parent": "proc:du3yifa2g3"
+    },
+    {
+      "id": "proc:qpzgjt6rbz",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "inline",
+        "server/node/server.js",
+        "GET /"
+      ],
+      "origin": "observed",
+      "name": "GET / handler",
+      "level": 2,
+      "module": "server/node/server.js",
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 38,
+          "end_line": 41,
+          "detector": "js@0.5",
+          "content_hash": "sha256:43e8c590ad647e6821e5326bd064e0716db69cb4f304ed9a1106194e8a11f0e6"
+        }
+      ],
+      "parent": "proc:du3yifa2g3"
+    },
+    {
+      "id": "proc:ruyvywexj5",
+      "identity": [
+        "process",
+        "L1",
+        "server/java/src/main/java/com/stripe/sample"
+      ],
+      "origin": "observed",
+      "name": "sample",
+      "level": 1,
+      "module": "server/java/src/main/java/com/stripe/sample",
+      "evidence": [
+        {
+          "path": "server/java/src/main/java/com/stripe/sample/Server.java",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:4d8cdf9a3b98b2e084a8842c1c9e9299716a4b2ff1034488037bee484d58e558"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:szei6oke3f",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "server/python/server.py",
+        "get_checkout_session"
+      ],
+      "origin": "observed",
+      "name": "GET /checkout-session handler",
+      "level": 2,
+      "module": "server/python/server.py",
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 51,
+          "end_line": 52,
+          "detector": "py@0.5",
+          "content_hash": "sha256:51bdaf191ac5b8707d3eaf44a97e7133b20507a0d91f7c16756f88293a89e689"
+        }
+      ],
+      "parent": "proc:3yoob36mel"
+    },
+    {
+      "id": "proc:t4lumdvltw",
+      "identity": [
+        "process",
+        "L1",
+        "client"
+      ],
+      "origin": "observed",
+      "name": "client",
+      "level": 1,
+      "module": "client",
+      "evidence": [
+        {
+          "path": "client/html/index.js",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:d25ee383ffc9224deac2a492255f6c876329cfbef94a9516cf3849c59d5fdb09"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:uqcs42w5zf",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "server/nextjs/app/api/checkout-session/route.ts",
+        "GET"
+      ],
+      "origin": "observed",
+      "name": "GET /api/checkout-session handler",
+      "level": 2,
+      "module": "server/nextjs/app/api/checkout-session/route.ts",
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/checkout-session/route.ts",
+          "start_line": 4,
+          "end_line": 4,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b3c0218c0f467556109abd69c8a937ff2ef8563e13d50569022146a50b3348e4"
+        }
+      ],
+      "parent": "proc:xh5puafmw6"
+    },
+    {
+      "id": "proc:vfer66tdtl",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "inline",
+        "server/dotnet/Program.cs",
+        "GET /checkout-session"
+      ],
+      "origin": "observed",
+      "name": "GET /checkout-session handler",
+      "level": 2,
+      "module": "server/dotnet/Program.cs",
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 61,
+          "end_line": 66,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:44bd767f8bfc7f754c15664a64dfa4f1ece22cf4ac7225523d25f1746caf9ce2"
+        }
+      ],
+      "parent": "proc:klv52ksg5m"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "stripe-checkout-sample",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    },
+    {
+      "id": "proc:xh5puafmw6",
+      "identity": [
+        "process",
+        "L1",
+        "server/nextjs"
+      ],
+      "origin": "observed",
+      "name": "nextjs",
+      "level": 1,
+      "module": "server/nextjs",
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/checkout-session/route.ts",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:6f00a6afe6bb6d64cac6fbfe093704a68f316c842f3dba03065690bccf3a0f55"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:ydiyz5vg75",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "inline",
+        "server/node/server.js",
+        "POST /webhook"
+      ],
+      "origin": "observed",
+      "name": "POST /webhook handler",
+      "level": 2,
+      "module": "server/node/server.js",
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 89,
+          "end_line": 123,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f5ec60bac369dd2e41907c55befeb52073cb3e4a78b83fa4d9973c610134d519"
+        }
+      ],
+      "parent": "proc:du3yifa2g3"
+    },
+    {
+      "id": "proc:zqlc5cxzy7",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "fn",
+        "server/go/server.go",
+        "handleCheckoutSession"
+      ],
+      "origin": "observed",
+      "name": "ANY /checkout-session handler",
+      "level": 2,
+      "module": "server/go/server.go",
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "go@0.5",
+          "content_hash": "sha256:768627ab6ea8c2df9dfa5c4a68381b4e5f9ede0b2c485e4d3c23fcf50b75aa02"
+        }
+      ],
+      "parent": "proc:6peg6ns2yh"
+    },
+    {
+      "id": "proc:zyjthuvdu6",
+      "identity": [
+        "process",
+        "module",
+        "server/python/server.py"
+      ],
+      "origin": "observed",
+      "name": "python",
+      "level": 2,
+      "module": "server/python/server.py",
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:df2a910024a0051cfca99e5dc2cd42f42f075cfe3c1b9b847adbe83f5d1929ed"
+        }
+      ],
+      "parent": "proc:3yoob36mel"
+    }
+  ],
+  "entities": [
+    {
+      "id": "ext:sga4qktkap",
+      "identity": [
+        "external",
+        "http-client",
+        "inbound"
+      ],
+      "origin": "observed",
+      "name": "HTTP client",
+      "kind": "system",
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 89,
+          "end_line": 123,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f5ec60bac369dd2e41907c55befeb52073cb3e4a78b83fa4d9973c610134d519"
+        },
+        {
+          "path": "server/node/server.js",
+          "start_line": 54,
+          "end_line": 58,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f198e84473539bbbc41dc2999a31f44ae8ff53e11fd8bd1de694406b95f16241"
+        },
+        {
+          "path": "server/go/server.go",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "go@0.5",
+          "content_hash": "sha256:34d0ad204bde5bda7bc77f7b1999c4e27de32ad287a18a47986da94e888aceab"
+        }
+      ]
+    },
+    {
+      "id": "ext:slqdx4hifp",
+      "identity": [
+        "external",
+        "Stripe API",
+        "outbound"
+      ],
+      "origin": "observed",
+      "name": "Stripe API",
+      "kind": "system",
+      "host": "api.stripe.com",
+      "sdk_service": "Stripe API",
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/checkout-session/route.ts",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f05fbe4df902fbcb71f66ed4b080395d65f25b7f6a2703e17c4e2fa37acee9da"
+        },
+        {
+          "path": "server/nextjs/app/api/config/route.ts",
+          "start_line": 6,
+          "end_line": 6,
+          "detector": "js@0.5",
+          "content_hash": "sha256:5ab4e6c0453e951fed91325e905fdfdeaaca5b5ad2710a75ab1ad60ed74b1b34"
+        },
+        {
+          "path": "server/nextjs/app/api/create-checkout-session/route.ts",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8eb24602863e095fc4397d8161bee92314dcf7977a339cbf8ebb9f5b5741b22f"
+        },
+        {
+          "path": "server/node/server.js",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "js@0.5",
+          "content_hash": "sha256:cb4bcc50041ef7147ba59370e0e554303c2a720773e790791e86f3c956d87985"
+        },
+        {
+          "path": "server/node/server.js",
+          "start_line": 56,
+          "end_line": 56,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f05fbe4df902fbcb71f66ed4b080395d65f25b7f6a2703e17c4e2fa37acee9da"
+        },
+        {
+          "path": "server/node/server.js",
+          "start_line": 72,
+          "end_line": 72,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8eb24602863e095fc4397d8161bee92314dcf7977a339cbf8ebb9f5b5741b22f"
+        }
+      ]
+    }
+  ],
+  "stores": [],
+  "boundaries": [
+    {
+      "id": "bnd:rfirrtwvda",
+      "identity": [
+        "boundary",
+        "repository"
+      ],
+      "origin": "inferred",
+      "confidence": 0.5,
+      "rationale": "no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary",
+      "name": "repository: stripe-checkout-sample",
+      "kind": "repository",
+      "contains": [
+        "proc:3yoob36mel",
+        "proc:6mb2qgc5qf",
+        "proc:6peg6ns2yh",
+        "proc:7hcnhd7jsk",
+        "proc:arqpozp6hp",
+        "proc:bxf4mq562d",
+        "proc:dbwrlzgeuk",
+        "proc:du3yifa2g3",
+        "proc:e2pm5wyjok",
+        "proc:fgwfwe57ka",
+        "proc:g7oc36eami",
+        "proc:go4xjp5gsf",
+        "proc:gub5kpyefq",
+        "proc:iu66ozukmx",
+        "proc:klv52ksg5m",
+        "proc:lgzibcnabk",
+        "proc:nkkmsfsi7y",
+        "proc:nvu2ichc5z",
+        "proc:okc6hv3zob",
+        "proc:oqg3pgw3vs",
+        "proc:pjeazsfwkt",
+        "proc:qpzgjt6rbz",
+        "proc:ruyvywexj5",
+        "proc:szei6oke3f",
+        "proc:t4lumdvltw",
+        "proc:uqcs42w5zf",
+        "proc:vfer66tdtl",
+        "proc:x2wt4ta5i7",
+        "proc:xh5puafmw6",
+        "proc:ydiyz5vg75",
+        "proc:zqlc5cxzy7",
+        "proc:zyjthuvdu6"
+      ],
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow:2q2ajdsjq5",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:gub5kpyefq",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:gub5kpyefq",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "POST /webhook",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:u4hj3nvdh7",
+        "ctl:4gjqkhxiwr"
+      ],
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 90,
+          "end_line": 118,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:08f2b02924d5ad71c24bb364e83f2d93393679ad6b78f2e11837cfe19fd2d287"
+        }
+      ]
+    },
+    {
+      "id": "flow:3222eeonnb",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:ydiyz5vg75",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:ydiyz5vg75",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "POST /webhook",
+      "payload": {
+        "schema_ref": "sch:uxbgeozppi",
+        "name": "request fields (POST /webhook)",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:fi7ojrftd2",
+        "ctl:nnjnj4bb7l"
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 89,
+          "end_line": 123,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f5ec60bac369dd2e41907c55befeb52073cb3e4a78b83fa4d9973c610134d519"
+        }
+      ]
+    },
+    {
+      "id": "flow:43272wdq34",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:arqpozp6hp",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:arqpozp6hp",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "POST /api/webhook",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:kqdayefmbj",
+        "ctl:ksjkbdakhe"
+      ],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/webhook/route.ts",
+          "start_line": 5,
+          "end_line": 5,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1d21dac6dae9733a9c06f428c8f1e3ec891d7d9d6b245a03d60a7cbbe85e023d"
+        }
+      ]
+    },
+    {
+      "id": "flow:5k4rp63ys3",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:bxf4mq562d",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:bxf4mq562d",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /create-checkout-session",
+      "payload": {
+        "schema_ref": "sch:aumhoolaxv",
+        "name": "request fields (POST /create-checkout-session)",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 60,
+          "end_line": 86,
+          "detector": "js@0.5",
+          "content_hash": "sha256:901207f81d5f309276bc5ad1595ff8c0bc8d2df02fc71e9073272e7f4f2a9b7e"
+        }
+      ]
+    },
+    {
+      "id": "flow:7cvrf3ejre",
+      "identity": [
+        "flow",
+        "proc:szei6oke3f",
+        "ext:slqdx4hifp",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:szei6oke3f",
+      "target": "ext:slqdx4hifp",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "tls",
+      "purpose": "checkout.Session.retrieve",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 54,
+          "end_line": 54,
+          "detector": "py@0.5",
+          "content_hash": "sha256:b72a179f780d3ca426f73343ee5a8e4737f4bf6b5312abbcfb325568bd33b913"
+        }
+      ]
+    },
+    {
+      "id": "flow:7ufyfvsdlg",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:iu66ozukmx",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:iu66ozukmx",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /create-checkout-session",
+      "payload": {
+        "schema_ref": "sch:4aix57kfsd",
+        "name": "request fields (create_checkout_session)",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 58,
+          "end_line": 59,
+          "detector": "py@0.5",
+          "content_hash": "sha256:8b568646d460cf23da02c57ba588171114ffcce7e78e83890d3b21bf233ac110"
+        }
+      ]
+    },
+    {
+      "id": "flow:a2wmeh5u4n",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:okc6hv3zob",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:okc6hv3zob",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "ANY /create-checkout-session",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 45,
+          "end_line": 45,
+          "detector": "go@0.5",
+          "content_hash": "sha256:b02a77cfe284608d2b10bcd7e890b7c87dc237a4a448ab94aa4967dc80be3fb8"
+        }
+      ]
+    },
+    {
+      "id": "flow:a6fcjpa4g7",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:uqcs42w5zf",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:uqcs42w5zf",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api/checkout-session",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/checkout-session/route.ts",
+          "start_line": 4,
+          "end_line": 4,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b3c0218c0f467556109abd69c8a937ff2ef8563e13d50569022146a50b3348e4"
+        }
+      ]
+    },
+    {
+      "id": "flow:aji5r7ap3d",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:nkkmsfsi7y",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:nkkmsfsi7y",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /config",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 48,
+          "end_line": 59,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:4b320452a0166ad979aab097daa5d4ce8c178cece1814d0ec2bc9904a785d198"
+        }
+      ]
+    },
+    {
+      "id": "flow:bbbbuyz2y4",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:nvu2ichc5z",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:nvu2ichc5z",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "ANY /webhook",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:ee27dzerzm",
+        "ctl:l5yatmy2d7"
+      ],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 46,
+          "end_line": 46,
+          "detector": "go@0.5",
+          "content_hash": "sha256:5ee8bf12d80388c5a46446dbe207760ed59e70a77d8ca2e1abbb360ff0e13466"
+        }
+      ]
+    },
+    {
+      "id": "flow:bmj5kosam7",
+      "identity": [
+        "flow",
+        "proc:g7oc36eami",
+        "ext:slqdx4hifp",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:g7oc36eami",
+      "target": "ext:slqdx4hifp",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "tls",
+      "purpose": "prices.retrieve",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "js@0.5",
+          "content_hash": "sha256:cb4bcc50041ef7147ba59370e0e554303c2a720773e790791e86f3c956d87985"
+        }
+      ]
+    },
+    {
+      "id": "flow:bn2gh5ntrg",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:lgzibcnabk",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:lgzibcnabk",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /api/config",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/config/route.ts",
+          "start_line": 4,
+          "end_line": 4,
+          "detector": "js@0.5",
+          "content_hash": "sha256:670c3f118e9cb1dd926029a3d8f90cf7346a3705dc8a6d4c2c2096db5a8721e5"
+        }
+      ]
+    },
+    {
+      "id": "flow:cvajklmwrx",
+      "identity": [
+        "flow",
+        "proc:uqcs42w5zf",
+        "ext:slqdx4hifp",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:uqcs42w5zf",
+      "target": "ext:slqdx4hifp",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "tls",
+      "purpose": "checkout.sessions.retrieve",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/checkout-session/route.ts",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f05fbe4df902fbcb71f66ed4b080395d65f25b7f6a2703e17c4e2fa37acee9da"
+        }
+      ]
+    },
+    {
+      "id": "flow:d7qrquubu7",
+      "identity": [
+        "flow",
+        "proc:oqg3pgw3vs",
+        "ext:slqdx4hifp",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:oqg3pgw3vs",
+      "target": "ext:slqdx4hifp",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "tls",
+      "purpose": "Price.retrieve",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "py@0.5",
+          "content_hash": "sha256:f48ac2e7b05455fb1bf5c6609be7774dc7860d5957869c9959001ef64aa30d70"
+        }
+      ]
+    },
+    {
+      "id": "flow:dk4c7xxz63",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:dbwrlzgeuk",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:dbwrlzgeuk",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 36,
+          "end_line": 37,
+          "detector": "py@0.5",
+          "content_hash": "sha256:37fe7f30efe30d761f278a93c8b1b9375e0407fd912facae7e0260e7ac29e398"
+        }
+      ]
+    },
+    {
+      "id": "flow:es7sr4halh",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:6mb2qgc5qf",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:6mb2qgc5qf",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "ANY /config",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "go@0.5",
+          "content_hash": "sha256:34d0ad204bde5bda7bc77f7b1999c4e27de32ad287a18a47986da94e888aceab"
+        }
+      ]
+    },
+    {
+      "id": "flow:f3cjggh7ok",
+      "identity": [
+        "flow",
+        "proc:pjeazsfwkt",
+        "ext:slqdx4hifp",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:pjeazsfwkt",
+      "target": "ext:slqdx4hifp",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "tls",
+      "purpose": "checkout.sessions.retrieve",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 56,
+          "end_line": 56,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f05fbe4df902fbcb71f66ed4b080395d65f25b7f6a2703e17c4e2fa37acee9da"
+        }
+      ]
+    },
+    {
+      "id": "flow:hyphxdogye",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:vfer66tdtl",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:vfer66tdtl",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /checkout-session",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 61,
+          "end_line": 66,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:44bd767f8bfc7f754c15664a64dfa4f1ece22cf4ac7225523d25f1746caf9ce2"
+        }
+      ]
+    },
+    {
+      "id": "flow:i4ix6bim7m",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:qpzgjt6rbz",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:qpzgjt6rbz",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 38,
+          "end_line": 41,
+          "detector": "js@0.5",
+          "content_hash": "sha256:43e8c590ad647e6821e5326bd064e0716db69cb4f304ed9a1106194e8a11f0e6"
+        }
+      ]
+    },
+    {
+      "id": "flow:idzquz5i7v",
+      "identity": [
+        "flow",
+        "proc:bxf4mq562d",
+        "ext:slqdx4hifp",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:bxf4mq562d",
+      "target": "ext:slqdx4hifp",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "tls",
+      "purpose": "checkout.sessions.create",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 72,
+          "end_line": 72,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8eb24602863e095fc4397d8161bee92314dcf7977a339cbf8ebb9f5b5741b22f"
+        }
+      ]
+    },
+    {
+      "id": "flow:ikj2iasi5k",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:e2pm5wyjok",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:e2pm5wyjok",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /create-checkout-session",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 68,
+          "end_line": 88,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:ed11ab0b5548483a85d0eb0b7c20b52301bcf0d0377afd3d8a87acadabd238bd"
+        }
+      ]
+    },
+    {
+      "id": "flow:irlyyry5ye",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:g7oc36eami",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:g7oc36eami",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /config",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 43,
+          "end_line": 51,
+          "detector": "js@0.5",
+          "content_hash": "sha256:73964c3d25145578eefd0c472b74bc20132395f45b1e58b47665b1860d72a66e"
+        }
+      ]
+    },
+    {
+      "id": "flow:k4ujvuj2pb",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:zqlc5cxzy7",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:zqlc5cxzy7",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "ANY /checkout-session",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "go@0.5",
+          "content_hash": "sha256:768627ab6ea8c2df9dfa5c4a68381b4e5f9ede0b2c485e4d3c23fcf50b75aa02"
+        }
+      ]
+    },
+    {
+      "id": "flow:lgurs5osya",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:szei6oke3f",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:szei6oke3f",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /checkout-session",
+      "payload": {
+        "schema_ref": "sch:orst6hddfl",
+        "name": "request fields (get_checkout_session)",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 51,
+          "end_line": 52,
+          "detector": "py@0.5",
+          "content_hash": "sha256:51bdaf191ac5b8707d3eaf44a97e7133b20507a0d91f7c16756f88293a89e689"
+        }
+      ]
+    },
+    {
+      "id": "flow:lqvwn4lhqi",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:fgwfwe57ka",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:fgwfwe57ka",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "POST /webhook",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:x4xqun2k22",
+        "ctl:nya4m5x3ck"
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 88,
+          "end_line": 89,
+          "detector": "py@0.5",
+          "content_hash": "sha256:b21447d2a137e9b311897ea1b8321784c8c325447580fa2e3e13ed5b351d58de"
+        }
+      ]
+    },
+    {
+      "id": "flow:qhexl7kbgt",
+      "identity": [
+        "flow",
+        "proc:iu66ozukmx",
+        "ext:slqdx4hifp",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:iu66ozukmx",
+      "target": "ext:slqdx4hifp",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "tls",
+      "purpose": "checkout.Session.create",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 74,
+          "end_line": 74,
+          "detector": "py@0.5",
+          "content_hash": "sha256:5cd036276b1ea0ad27b9090d64c5363c87db063e1ed91a8197a27970534c662c"
+        }
+      ]
+    },
+    {
+      "id": "flow:res6sj5oqz",
+      "identity": [
+        "flow",
+        "proc:go4xjp5gsf",
+        "ext:slqdx4hifp",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:go4xjp5gsf",
+      "target": "ext:slqdx4hifp",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "tls",
+      "purpose": "checkout.sessions.create",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/create-checkout-session/route.ts",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "js@0.5",
+          "content_hash": "sha256:8eb24602863e095fc4397d8161bee92314dcf7977a339cbf8ebb9f5b5741b22f"
+        }
+      ]
+    },
+    {
+      "id": "flow:senmdiolvt",
+      "identity": [
+        "flow",
+        "proc:fgwfwe57ka",
+        "ext:slqdx4hifp",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:fgwfwe57ka",
+      "target": "ext:slqdx4hifp",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "tls",
+      "purpose": "Webhook.construct_event",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 99,
+          "end_line": 99,
+          "detector": "py@0.5",
+          "content_hash": "sha256:885bceea9f41cc2322a070e5c7def1f3a4b6165274869c69c472f03e4dff100e"
+        }
+      ]
+    },
+    {
+      "id": "flow:sl24mznpvw",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:oqg3pgw3vs",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:oqg3pgw3vs",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /config",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 41,
+          "end_line": 42,
+          "detector": "py@0.5",
+          "content_hash": "sha256:572390578eee5e704d5578fa833226194e764d8d825ec95a19c7f2963682f51c"
+        }
+      ]
+    },
+    {
+      "id": "flow:tufsbjdd7f",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:go4xjp5gsf",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:go4xjp5gsf",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /api/create-checkout-session",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/create-checkout-session/route.ts",
+          "start_line": 4,
+          "end_line": 4,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1d21dac6dae9733a9c06f428c8f1e3ec891d7d9d6b245a03d60a7cbbe85e023d"
+        }
+      ]
+    },
+    {
+      "id": "flow:ut7h2ad764",
+      "identity": [
+        "flow",
+        "proc:zyjthuvdu6",
+        "ext:slqdx4hifp",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:zyjthuvdu6",
+      "target": "ext:slqdx4hifp",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "tls",
+      "purpose": "set_app_info",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "py@0.5",
+          "content_hash": "sha256:0c25b12cd0b3bb4740c90c982f38f30e38600f9c9ec82fa971ffefdd13e79e9f"
+        }
+      ]
+    },
+    {
+      "id": "flow:ycc436pztl",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:pjeazsfwkt",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:pjeazsfwkt",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /checkout-session",
+      "payload": {
+        "schema_ref": "sch:wc7bnmf4eo",
+        "name": "request fields (GET /checkout-session)",
+        "data_classes": [
+          "internal"
+        ]
+      },
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 54,
+          "end_line": 58,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f198e84473539bbbc41dc2999a31f44ae8ff53e11fd8bd1de694406b95f16241"
+        }
+      ]
+    },
+    {
+      "id": "flow:z42fvjwbxx",
+      "identity": [
+        "flow",
+        "proc:lgzibcnabk",
+        "ext:slqdx4hifp",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "proc:lgzibcnabk",
+      "target": "ext:slqdx4hifp",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "unknown",
+      "encryption": "tls",
+      "purpose": "prices.retrieve",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/config/route.ts",
+          "start_line": 6,
+          "end_line": 6,
+          "detector": "js@0.5",
+          "content_hash": "sha256:5ab4e6c0453e951fed91325e905fdfdeaaca5b5ad2710a75ab1ad60ed74b1b34"
+        }
+      ]
+    },
+    {
+      "id": "flow:ztf6rdcisa",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:7hcnhd7jsk",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:7hcnhd7jsk",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "ANY /",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "go@0.5",
+          "content_hash": "sha256:7685033822f06ad5cb5f9084e28190de4c2a030cfeeaad841aa06803b9ee04f5"
+        }
+      ]
+    }
+  ],
+  "entry_points": [
+    {
+      "id": "ep:3mhj5ecpus",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/webhook",
+        ".",
+        "server/node"
+      ],
+      "origin": "observed",
+      "process": "proc:ydiyz5vg75",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/webhook",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:fi7ojrftd2",
+        "ctl:nnjnj4bb7l"
+      ],
+      "call_chain": [
+        "proc:ydiyz5vg75"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 89,
+          "end_line": 123,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f5ec60bac369dd2e41907c55befeb52073cb3e4a78b83fa4d9973c610134d519"
+        }
+      ]
+    },
+    {
+      "id": "ep:5uhbv34sld",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/checkout-session",
+        ".",
+        "server/node"
+      ],
+      "origin": "observed",
+      "process": "proc:pjeazsfwkt",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/checkout-session",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:pjeazsfwkt"
+      ],
+      "reaches": [
+        "ext:slqdx4hifp"
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 54,
+          "end_line": 58,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f198e84473539bbbc41dc2999a31f44ae8ff53e11fd8bd1de694406b95f16241"
+        }
+      ]
+    },
+    {
+      "id": "ep:aqjk35whno",
+      "identity": [
+        "entry_point",
+        "http",
+        "ANY",
+        "/config",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:6mb2qgc5qf",
+      "protocol": "http",
+      "method": "ANY",
+      "path": "/config",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:6mb2qgc5qf"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "go@0.5",
+          "content_hash": "sha256:34d0ad204bde5bda7bc77f7b1999c4e27de32ad287a18a47986da94e888aceab"
+        }
+      ]
+    },
+    {
+      "id": "ep:byahbzfpnb",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/config",
+        ".",
+        "server/python"
+      ],
+      "origin": "observed",
+      "process": "proc:oqg3pgw3vs",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/config",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:oqg3pgw3vs"
+      ],
+      "reaches": [
+        "ext:slqdx4hifp"
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 41,
+          "end_line": 42,
+          "detector": "py@0.5",
+          "content_hash": "sha256:572390578eee5e704d5578fa833226194e764d8d825ec95a19c7f2963682f51c"
+        }
+      ]
+    },
+    {
+      "id": "ep:cpr2yj3x3s",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/checkout-session",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:uqcs42w5zf",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/checkout-session",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:uqcs42w5zf"
+      ],
+      "reaches": [
+        "ext:slqdx4hifp"
+      ],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/checkout-session/route.ts",
+          "start_line": 4,
+          "end_line": 4,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b3c0218c0f467556109abd69c8a937ff2ef8563e13d50569022146a50b3348e4"
+        }
+      ]
+    },
+    {
+      "id": "ep:dxyetfoabt",
+      "identity": [
+        "entry_point",
+        "http",
+        "ANY",
+        "/webhook",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:nvu2ichc5z",
+      "protocol": "http",
+      "method": "ANY",
+      "path": "/webhook",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:ee27dzerzm",
+        "ctl:l5yatmy2d7"
+      ],
+      "call_chain": [
+        "proc:nvu2ichc5z"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 46,
+          "end_line": 46,
+          "detector": "go@0.5",
+          "content_hash": "sha256:5ee8bf12d80388c5a46446dbe207760ed59e70a77d8ca2e1abbb360ff0e13466"
+        }
+      ]
+    },
+    {
+      "id": "ep:gqe3rf6hoz",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/create-checkout-session",
+        ".",
+        "server/python"
+      ],
+      "origin": "observed",
+      "process": "proc:iu66ozukmx",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/create-checkout-session",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:iu66ozukmx"
+      ],
+      "reaches": [
+        "ext:slqdx4hifp"
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 58,
+          "end_line": 59,
+          "detector": "py@0.5",
+          "content_hash": "sha256:8b568646d460cf23da02c57ba588171114ffcce7e78e83890d3b21bf233ac110"
+        }
+      ]
+    },
+    {
+      "id": "ep:if5vje5h4z",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/webhook",
+        ".",
+        "server/dotnet"
+      ],
+      "origin": "observed",
+      "process": "proc:gub5kpyefq",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/webhook",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:u4hj3nvdh7",
+        "ctl:4gjqkhxiwr"
+      ],
+      "call_chain": [
+        "proc:gub5kpyefq"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 90,
+          "end_line": 118,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:08f2b02924d5ad71c24bb364e83f2d93393679ad6b78f2e11837cfe19fd2d287"
+        }
+      ]
+    },
+    {
+      "id": "ep:jfjo6exjii",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/webhook",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:arqpozp6hp",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/webhook",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:kqdayefmbj",
+        "ctl:ksjkbdakhe"
+      ],
+      "call_chain": [
+        "proc:arqpozp6hp"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/webhook/route.ts",
+          "start_line": 5,
+          "end_line": 5,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1d21dac6dae9733a9c06f428c8f1e3ec891d7d9d6b245a03d60a7cbbe85e023d"
+        }
+      ]
+    },
+    {
+      "id": "ep:p6omsrzpbp",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/api/create-checkout-session",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:go4xjp5gsf",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/api/create-checkout-session",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:go4xjp5gsf"
+      ],
+      "reaches": [
+        "ext:slqdx4hifp"
+      ],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/create-checkout-session/route.ts",
+          "start_line": 4,
+          "end_line": 4,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1d21dac6dae9733a9c06f428c8f1e3ec891d7d9d6b245a03d60a7cbbe85e023d"
+        }
+      ]
+    },
+    {
+      "id": "ep:plqa33ti57",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/checkout-session",
+        ".",
+        "server/python"
+      ],
+      "origin": "observed",
+      "process": "proc:szei6oke3f",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/checkout-session",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:szei6oke3f"
+      ],
+      "reaches": [
+        "ext:slqdx4hifp"
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 51,
+          "end_line": 52,
+          "detector": "py@0.5",
+          "content_hash": "sha256:51bdaf191ac5b8707d3eaf44a97e7133b20507a0d91f7c16756f88293a89e689"
+        }
+      ]
+    },
+    {
+      "id": "ep:q3ae777ts2",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/config",
+        ".",
+        "server/dotnet"
+      ],
+      "origin": "observed",
+      "process": "proc:nkkmsfsi7y",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/config",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:nkkmsfsi7y"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 48,
+          "end_line": 59,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:4b320452a0166ad979aab097daa5d4ce8c178cece1814d0ec2bc9904a785d198"
+        }
+      ]
+    },
+    {
+      "id": "ep:r5r7grgcxy",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/create-checkout-session",
+        ".",
+        "server/node"
+      ],
+      "origin": "observed",
+      "process": "proc:bxf4mq562d",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/create-checkout-session",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:bxf4mq562d"
+      ],
+      "reaches": [
+        "ext:slqdx4hifp"
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 60,
+          "end_line": 86,
+          "detector": "js@0.5",
+          "content_hash": "sha256:901207f81d5f309276bc5ad1595ff8c0bc8d2df02fc71e9073272e7f4f2a9b7e"
+        }
+      ]
+    },
+    {
+      "id": "ep:rskbp3zbes",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/config",
+        ".",
+        "server/node"
+      ],
+      "origin": "observed",
+      "process": "proc:g7oc36eami",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/config",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:g7oc36eami"
+      ],
+      "reaches": [
+        "ext:slqdx4hifp"
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 43,
+          "end_line": 51,
+          "detector": "js@0.5",
+          "content_hash": "sha256:73964c3d25145578eefd0c472b74bc20132395f45b1e58b47665b1860d72a66e"
+        }
+      ]
+    },
+    {
+      "id": "ep:rswuiq4bnm",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/webhook",
+        ".",
+        "server/python"
+      ],
+      "origin": "observed",
+      "process": "proc:fgwfwe57ka",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/webhook",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:x4xqun2k22",
+        "ctl:nya4m5x3ck"
+      ],
+      "call_chain": [
+        "proc:fgwfwe57ka"
+      ],
+      "reaches": [
+        "ext:slqdx4hifp"
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 88,
+          "end_line": 89,
+          "detector": "py@0.5",
+          "content_hash": "sha256:b21447d2a137e9b311897ea1b8321784c8c325447580fa2e3e13ed5b351d58de"
+        }
+      ]
+    },
+    {
+      "id": "ep:rydj6jalfz",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/",
+        ".",
+        "server/python"
+      ],
+      "origin": "observed",
+      "process": "proc:dbwrlzgeuk",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:dbwrlzgeuk"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 36,
+          "end_line": 37,
+          "detector": "py@0.5",
+          "content_hash": "sha256:37fe7f30efe30d761f278a93c8b1b9375e0407fd912facae7e0260e7ac29e398"
+        }
+      ]
+    },
+    {
+      "id": "ep:tlqeysmcfk",
+      "identity": [
+        "entry_point",
+        "http",
+        "ANY",
+        "/create-checkout-session",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:okc6hv3zob",
+      "protocol": "http",
+      "method": "ANY",
+      "path": "/create-checkout-session",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:okc6hv3zob"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 45,
+          "end_line": 45,
+          "detector": "go@0.5",
+          "content_hash": "sha256:b02a77cfe284608d2b10bcd7e890b7c87dc237a4a448ab94aa4967dc80be3fb8"
+        }
+      ]
+    },
+    {
+      "id": "ep:ul3aqeiunc",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/api/config",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:lgzibcnabk",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/api/config",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:lgzibcnabk"
+      ],
+      "reaches": [
+        "ext:slqdx4hifp"
+      ],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/config/route.ts",
+          "start_line": 4,
+          "end_line": 4,
+          "detector": "js@0.5",
+          "content_hash": "sha256:670c3f118e9cb1dd926029a3d8f90cf7346a3705dc8a6d4c2c2096db5a8721e5"
+        }
+      ]
+    },
+    {
+      "id": "ep:w2ygplwzp6",
+      "identity": [
+        "entry_point",
+        "http",
+        "ANY",
+        "/checkout-session",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:zqlc5cxzy7",
+      "protocol": "http",
+      "method": "ANY",
+      "path": "/checkout-session",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:zqlc5cxzy7"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "go@0.5",
+          "content_hash": "sha256:768627ab6ea8c2df9dfa5c4a68381b4e5f9ede0b2c485e4d3c23fcf50b75aa02"
+        }
+      ]
+    },
+    {
+      "id": "ep:wvsmsshjyn",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/",
+        ".",
+        "server/node"
+      ],
+      "origin": "observed",
+      "process": "proc:qpzgjt6rbz",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:qpzgjt6rbz"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 38,
+          "end_line": 41,
+          "detector": "js@0.5",
+          "content_hash": "sha256:43e8c590ad647e6821e5326bd064e0716db69cb4f304ed9a1106194e8a11f0e6"
+        }
+      ]
+    },
+    {
+      "id": "ep:xh76z2btlf",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/create-checkout-session",
+        ".",
+        "server/dotnet"
+      ],
+      "origin": "observed",
+      "process": "proc:e2pm5wyjok",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/create-checkout-session",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:e2pm5wyjok"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 68,
+          "end_line": 88,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:ed11ab0b5548483a85d0eb0b7c20b52301bcf0d0377afd3d8a87acadabd238bd"
+        }
+      ]
+    },
+    {
+      "id": "ep:ydlqdlkqj7",
+      "identity": [
+        "entry_point",
+        "http",
+        "ANY",
+        "/",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:7hcnhd7jsk",
+      "protocol": "http",
+      "method": "ANY",
+      "path": "/",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:7hcnhd7jsk"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "go@0.5",
+          "content_hash": "sha256:7685033822f06ad5cb5f9084e28190de4c2a030cfeeaad841aa06803b9ee04f5"
+        }
+      ]
+    },
+    {
+      "id": "ep:yu53j56luf",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/checkout-session",
+        ".",
+        "server/dotnet"
+      ],
+      "origin": "observed",
+      "process": "proc:vfer66tdtl",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/checkout-session",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:vfer66tdtl"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 61,
+          "end_line": 66,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:44bd767f8bfc7f754c15664a64dfa4f1ece22cf4ac7225523d25f1746caf9ce2"
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "ctl:4gjqkhxiwr",
+      "identity": [
+        "control",
+        "authn",
+        "server/dotnet/Program.cs",
+        "signature:stripe:EventUtility.ConstructEvent"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "signature:stripe:EventUtility.ConstructEvent",
+      "scope": "handler",
+      "applies_to": [
+        "ep:if5vje5h4z"
+      ],
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 96,
+          "end_line": 96,
+          "detector": "webhooks",
+          "content_hash": "sha256:20bf8dfaa60a54092ba243f6984782058f75a3281e0c97954c786bf9e945728d"
+        }
+      ]
+    },
+    {
+      "id": "ctl:ee27dzerzm",
+      "identity": [
+        "control",
+        "signing",
+        "server/go/server.go",
+        "stripe:webhook.ConstructEvent"
+      ],
+      "origin": "observed",
+      "kind": "signing",
+      "name": "stripe:webhook.ConstructEvent",
+      "scope": "handler",
+      "applies_to": [
+        "ep:dxyetfoabt"
+      ],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 147,
+          "end_line": 147,
+          "detector": "webhooks",
+          "content_hash": "sha256:d61efc1d76b4816a51e790bb3a3c3aeb0b278ebdd916f65e0bdc88c84646a016"
+        }
+      ]
+    },
+    {
+      "id": "ctl:fi7ojrftd2",
+      "identity": [
+        "control",
+        "signing",
+        "server/node/server.js",
+        "stripe:webhooks.constructEvent"
+      ],
+      "origin": "observed",
+      "kind": "signing",
+      "name": "stripe:webhooks.constructEvent",
+      "scope": "handler",
+      "applies_to": [
+        "ep:3mhj5ecpus"
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 99,
+          "end_line": 99,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2fa7497aaebc1357db95337c070b78b3fc513e1f58063ce65e28adf03ea1cf20"
+        }
+      ]
+    },
+    {
+      "id": "ctl:kqdayefmbj",
+      "identity": [
+        "control",
+        "signing",
+        "server/nextjs/app/api/webhook/route.ts",
+        "stripe:webhooks.constructEvent"
+      ],
+      "origin": "observed",
+      "kind": "signing",
+      "name": "stripe:webhooks.constructEvent",
+      "scope": "handler",
+      "applies_to": [
+        "ep:jfjo6exjii"
+      ],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/webhook/route.ts",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2fa7497aaebc1357db95337c070b78b3fc513e1f58063ce65e28adf03ea1cf20"
+        }
+      ]
+    },
+    {
+      "id": "ctl:ksjkbdakhe",
+      "identity": [
+        "control",
+        "authn",
+        "server/nextjs/app/api/webhook/route.ts",
+        "signature:stripe:webhooks.constructEvent",
+        "conditional"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "signature:stripe:webhooks.constructEvent",
+      "scope": "handler",
+      "applies_to": [
+        "ep:jfjo6exjii"
+      ],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/webhook/route.ts",
+          "start_line": 13,
+          "end_line": 13,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2fa7497aaebc1357db95337c070b78b3fc513e1f58063ce65e28adf03ea1cf20"
+        }
+      ],
+      "conditional": true
+    },
+    {
+      "id": "ctl:l5yatmy2d7",
+      "identity": [
+        "control",
+        "authn",
+        "server/go/server.go",
+        "signature:stripe:webhook.ConstructEvent"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "signature:stripe:webhook.ConstructEvent",
+      "scope": "handler",
+      "applies_to": [
+        "ep:dxyetfoabt"
+      ],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 147,
+          "end_line": 147,
+          "detector": "webhooks",
+          "content_hash": "sha256:d61efc1d76b4816a51e790bb3a3c3aeb0b278ebdd916f65e0bdc88c84646a016"
+        }
+      ]
+    },
+    {
+      "id": "ctl:nnjnj4bb7l",
+      "identity": [
+        "control",
+        "authn",
+        "server/node/server.js",
+        "signature:stripe:webhooks.constructEvent",
+        "conditional"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "signature:stripe:webhooks.constructEvent",
+      "scope": "handler",
+      "applies_to": [
+        "ep:3mhj5ecpus"
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 99,
+          "end_line": 99,
+          "detector": "js@0.5",
+          "content_hash": "sha256:2fa7497aaebc1357db95337c070b78b3fc513e1f58063ce65e28adf03ea1cf20"
+        }
+      ],
+      "conditional": true
+    },
+    {
+      "id": "ctl:nya4m5x3ck",
+      "identity": [
+        "control",
+        "authn",
+        "server/python/server.py",
+        "signature:stripe:Webhook.construct_event",
+        "conditional"
+      ],
+      "origin": "observed",
+      "kind": "authn",
+      "name": "signature:stripe:Webhook.construct_event",
+      "scope": "handler",
+      "applies_to": [
+        "ep:rswuiq4bnm"
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 99,
+          "end_line": 99,
+          "detector": "webhooks",
+          "content_hash": "sha256:885bceea9f41cc2322a070e5c7def1f3a4b6165274869c69c472f03e4dff100e"
+        }
+      ],
+      "conditional": true
+    },
+    {
+      "id": "ctl:u4hj3nvdh7",
+      "identity": [
+        "control",
+        "signing",
+        "server/dotnet/Program.cs",
+        "stripe:EventUtility.ConstructEvent"
+      ],
+      "origin": "observed",
+      "kind": "signing",
+      "name": "stripe:EventUtility.ConstructEvent",
+      "scope": "handler",
+      "applies_to": [
+        "ep:if5vje5h4z"
+      ],
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 96,
+          "end_line": 96,
+          "detector": "webhooks",
+          "content_hash": "sha256:20bf8dfaa60a54092ba243f6984782058f75a3281e0c97954c786bf9e945728d"
+        }
+      ]
+    },
+    {
+      "id": "ctl:x4xqun2k22",
+      "identity": [
+        "control",
+        "signing",
+        "server/python/server.py",
+        "stripe:Webhook.construct_event"
+      ],
+      "origin": "observed",
+      "kind": "signing",
+      "name": "stripe:Webhook.construct_event",
+      "scope": "handler",
+      "applies_to": [
+        "ep:rswuiq4bnm"
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 99,
+          "end_line": 99,
+          "detector": "webhooks",
+          "content_hash": "sha256:885bceea9f41cc2322a070e5c7def1f3a4b6165274869c69c472f03e4dff100e"
+        }
+      ]
+    }
+  ],
+  "weaknesses": [
+    {
+      "id": "wk:27qkgjcdtd",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:rskbp3zbes"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /config",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:rskbp3zbes"
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 43,
+          "end_line": 51,
+          "detector": "js@0.5",
+          "content_hash": "sha256:73964c3d25145578eefd0c472b74bc20132395f45b1e58b47665b1860d72a66e"
+        }
+      ]
+    },
+    {
+      "id": "wk:3i2sxvt5tf",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:p6omsrzpbp"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /api/create-checkout-session",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:p6omsrzpbp"
+      ],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/create-checkout-session/route.ts",
+          "start_line": 4,
+          "end_line": 4,
+          "detector": "js@0.5",
+          "content_hash": "sha256:1d21dac6dae9733a9c06f428c8f1e3ec891d7d9d6b245a03d60a7cbbe85e023d"
+        }
+      ]
+    },
+    {
+      "id": "wk:4xdtp6rulf",
+      "identity": [
+        "weakness",
+        "debug_mode_enabled",
+        "server/python/server.py",
+        "debug=True on the application server",
+        "1"
+      ],
+      "origin": "observed",
+      "kind": "debug_mode_enabled",
+      "name": "debug=True on the application server",
+      "severity": "medium",
+      "cwe": "CWE-489",
+      "stride": [
+        "I",
+        "E"
+      ],
+      "applies_to": [
+        "proc:zyjthuvdu6"
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 119,
+          "end_line": 119,
+          "detector": "py@0.5",
+          "content_hash": "sha256:a208664b975645e8f43893b1dc73c42fa0a06901d62e2b52c521a96084fcd8ba"
+        }
+      ]
+    },
+    {
+      "id": "wk:6nwlkpkzsu",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:tlqeysmcfk"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on ANY /create-checkout-session",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:tlqeysmcfk"
+      ],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 45,
+          "end_line": 45,
+          "detector": "go@0.5",
+          "content_hash": "sha256:b02a77cfe284608d2b10bcd7e890b7c87dc237a4a448ab94aa4967dc80be3fb8"
+        }
+      ]
+    },
+    {
+      "id": "wk:alrx2efzy3",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:cpr2yj3x3s"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /api/checkout-session",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:cpr2yj3x3s"
+      ],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/checkout-session/route.ts",
+          "start_line": 4,
+          "end_line": 4,
+          "detector": "js@0.5",
+          "content_hash": "sha256:b3c0218c0f467556109abd69c8a937ff2ef8563e13d50569022146a50b3348e4"
+        }
+      ]
+    },
+    {
+      "id": "wk:btq7i5uokw",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:aqjk35whno"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on ANY /config",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:aqjk35whno"
+      ],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "go@0.5",
+          "content_hash": "sha256:34d0ad204bde5bda7bc77f7b1999c4e27de32ad287a18a47986da94e888aceab"
+        }
+      ]
+    },
+    {
+      "id": "wk:ehiuf45f7a",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:rydj6jalfz"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:rydj6jalfz"
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 36,
+          "end_line": 37,
+          "detector": "py@0.5",
+          "content_hash": "sha256:37fe7f30efe30d761f278a93c8b1b9375e0407fd912facae7e0260e7ac29e398"
+        }
+      ]
+    },
+    {
+      "id": "wk:i7tvmcu45h",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:plqa33ti57"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /checkout-session",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:plqa33ti57"
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 51,
+          "end_line": 52,
+          "detector": "py@0.5",
+          "content_hash": "sha256:51bdaf191ac5b8707d3eaf44a97e7133b20507a0d91f7c16756f88293a89e689"
+        }
+      ]
+    },
+    {
+      "id": "wk:id5lcbz5q6",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:ydlqdlkqj7"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on ANY /",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:ydlqdlkqj7"
+      ],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 42,
+          "end_line": 42,
+          "detector": "go@0.5",
+          "content_hash": "sha256:7685033822f06ad5cb5f9084e28190de4c2a030cfeeaad841aa06803b9ee04f5"
+        }
+      ]
+    },
+    {
+      "id": "wk:lqqgy3d724",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:wvsmsshjyn"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:wvsmsshjyn"
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 38,
+          "end_line": 41,
+          "detector": "js@0.5",
+          "content_hash": "sha256:43e8c590ad647e6821e5326bd064e0716db69cb4f304ed9a1106194e8a11f0e6"
+        }
+      ]
+    },
+    {
+      "id": "wk:miq2sd56iw",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:ul3aqeiunc"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /api/config",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:ul3aqeiunc"
+      ],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/config/route.ts",
+          "start_line": 4,
+          "end_line": 4,
+          "detector": "js@0.5",
+          "content_hash": "sha256:670c3f118e9cb1dd926029a3d8f90cf7346a3705dc8a6d4c2c2096db5a8721e5"
+        }
+      ]
+    },
+    {
+      "id": "wk:qavymskkhl",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:gqe3rf6hoz"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /create-checkout-session",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:gqe3rf6hoz"
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 58,
+          "end_line": 59,
+          "detector": "py@0.5",
+          "content_hash": "sha256:8b568646d460cf23da02c57ba588171114ffcce7e78e83890d3b21bf233ac110"
+        }
+      ]
+    },
+    {
+      "id": "wk:t7ctnnaico",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:byahbzfpnb"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /config",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:byahbzfpnb"
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 41,
+          "end_line": 42,
+          "detector": "py@0.5",
+          "content_hash": "sha256:572390578eee5e704d5578fa833226194e764d8d825ec95a19c7f2963682f51c"
+        }
+      ]
+    },
+    {
+      "id": "wk:u5jnstvtyq",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:q3ae777ts2"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /config",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:q3ae777ts2"
+      ],
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 48,
+          "end_line": 59,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:4b320452a0166ad979aab097daa5d4ce8c178cece1814d0ec2bc9904a785d198"
+        }
+      ]
+    },
+    {
+      "id": "wk:u5qso2fayu",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:w2ygplwzp6"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on ANY /checkout-session",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:w2ygplwzp6"
+      ],
+      "evidence": [
+        {
+          "path": "server/go/server.go",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "go@0.5",
+          "content_hash": "sha256:768627ab6ea8c2df9dfa5c4a68381b4e5f9ede0b2c485e4d3c23fcf50b75aa02"
+        }
+      ]
+    },
+    {
+      "id": "wk:uuf2m7i6vf",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:5uhbv34sld"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /checkout-session",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:5uhbv34sld"
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 54,
+          "end_line": 58,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f198e84473539bbbc41dc2999a31f44ae8ff53e11fd8bd1de694406b95f16241"
+        }
+      ]
+    },
+    {
+      "id": "wk:wp5tomfwpe",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:xh76z2btlf"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /create-checkout-session",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:xh76z2btlf"
+      ],
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 68,
+          "end_line": 88,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:ed11ab0b5548483a85d0eb0b7c20b52301bcf0d0377afd3d8a87acadabd238bd"
+        }
+      ]
+    },
+    {
+      "id": "wk:wr7r5abcq5",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:r5r7grgcxy"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /create-checkout-session",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:r5r7grgcxy"
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 60,
+          "end_line": 86,
+          "detector": "js@0.5",
+          "content_hash": "sha256:901207f81d5f309276bc5ad1595ff8c0bc8d2df02fc71e9073272e7f4f2a9b7e"
+        }
+      ]
+    },
+    {
+      "id": "wk:xks5z5dd3g",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:yu53j56luf"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /checkout-session",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:yu53j56luf"
+      ],
+      "evidence": [
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 61,
+          "end_line": 66,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:44bd767f8bfc7f754c15664a64dfa4f1ece22cf4ac7225523d25f1746caf9ce2"
+        }
+      ]
+    }
+  ],
+  "schemas": [
+    {
+      "id": "sch:4aix57kfsd",
+      "identity": [
+        "schema",
+        "server/python/server.py",
+        "request fields",
+        "create_checkout_session"
+      ],
+      "origin": "observed",
+      "name": "request fields (create_checkout_session)",
+      "fields": [
+        {
+          "name": "quantity",
+          "type": "request",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 60,
+          "end_line": 60,
+          "detector": "py@0.5",
+          "content_hash": "sha256:2b5a291cf620b63ce77a8661f3f220bc9814b4921146952c35a11c309dbb649b"
+        }
+      ]
+    },
+    {
+      "id": "sch:aumhoolaxv",
+      "identity": [
+        "schema",
+        "server/node/server.js",
+        "request fields",
+        "POST /create-checkout-session"
+      ],
+      "origin": "observed",
+      "name": "request fields (POST /create-checkout-session)",
+      "fields": [
+        {
+          "name": "quantity",
+          "type": "request",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 63,
+          "end_line": 63,
+          "detector": "js@0.5",
+          "content_hash": "sha256:47d2eb27cb6e60f146841cdbad908155e4999a000897ead126f4c7ccc80049ac"
+        }
+      ]
+    },
+    {
+      "id": "sch:orst6hddfl",
+      "identity": [
+        "schema",
+        "server/python/server.py",
+        "request fields",
+        "get_checkout_session"
+      ],
+      "origin": "observed",
+      "name": "request fields (get_checkout_session)",
+      "fields": [
+        {
+          "name": "sessionId",
+          "type": "request",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "server/python/server.py",
+          "start_line": 53,
+          "end_line": 53,
+          "detector": "py@0.5",
+          "content_hash": "sha256:920fc60d1df8a31d3729185020f9d71a90b4371035de8976e825733d61024294"
+        }
+      ]
+    },
+    {
+      "id": "sch:uxbgeozppi",
+      "identity": [
+        "schema",
+        "server/node/server.js",
+        "request fields",
+        "POST /webhook"
+      ],
+      "origin": "observed",
+      "name": "request fields (POST /webhook)",
+      "fields": [
+        {
+          "name": "data",
+          "type": "request",
+          "data_class": "internal"
+        },
+        {
+          "name": "type",
+          "type": "request",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 114,
+          "end_line": 114,
+          "detector": "js@0.5",
+          "content_hash": "sha256:7db2ff5321bce5a56cf635e803ab584f572fd72bd7fcffbdcf68b21e82e2f675"
+        },
+        {
+          "path": "server/node/server.js",
+          "start_line": 115,
+          "end_line": 115,
+          "detector": "js@0.5",
+          "content_hash": "sha256:33692733fc9c1a546979ac6755eadb56f8f5475490902e576b10f02c785193a0"
+        }
+      ]
+    },
+    {
+      "id": "sch:wc7bnmf4eo",
+      "identity": [
+        "schema",
+        "server/node/server.js",
+        "request fields",
+        "GET /checkout-session"
+      ],
+      "origin": "observed",
+      "name": "request fields (GET /checkout-session)",
+      "fields": [
+        {
+          "name": "sessionId",
+          "type": "request",
+          "data_class": "internal"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 55,
+          "end_line": 55,
+          "detector": "js@0.5",
+          "content_hash": "sha256:3de4ef39360c9908a5c16494438927543c892554a087932dca6020fa922c4ce9"
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "asset:3jy2pc5xds",
+      "identity": [
+        "asset",
+        "credential",
+        "STRIPE_SECRET_KEY"
+      ],
+      "origin": "observed",
+      "name": "Secret STRIPE_SECRET_KEY",
+      "kind": "credential",
+      "data_classes": [
+        "secret"
+      ],
+      "held_by": [
+        "proc:6peg6ns2yh",
+        "proc:du3yifa2g3",
+        "proc:klv52ksg5m",
+        "proc:xh5puafmw6",
+        "proc:zyjthuvdu6"
+      ],
+      "processed_by": [
+        "proc:6peg6ns2yh",
+        "proc:du3yifa2g3",
+        "proc:klv52ksg5m",
+        "proc:xh5puafmw6",
+        "proc:zyjthuvdu6"
+      ],
+      "evidence": [
+        {
+          "path": "server/nextjs/lib/stripe.ts",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "js@0.5",
+          "content_hash": "sha256:02b01a1fde0c7cf095234aab416ee9a16c1abb90c3df65fa129a686f9b541c12"
+        },
+        {
+          "path": "server/node/server.js",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "js@0.5",
+          "content_hash": "sha256:98ec27e782a13a4a33b724f2fa2366fe27d61c042af64de021d2dff974d88570"
+        },
+        {
+          "path": "server/python/server.py",
+          "start_line": 28,
+          "end_line": 28,
+          "detector": "py@0.5",
+          "content_hash": "sha256:da3667cc435e8931ac3d0915897697875228d04283961696984766311ec289ff"
+        },
+        {
+          "path": "server/go/server.go",
+          "start_line": 33,
+          "end_line": 33,
+          "detector": "go@0.5",
+          "content_hash": "sha256:2088d673d7861bbba6cf29c3cf235bdacff5c1edb4d60cf6ac401ef53b30eec7"
+        },
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 12,
+          "end_line": 12,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:e9f13c2b24f1c2b4c268fe883dbbc76d9f835e6144c25ec4996d74cbcadf4d51"
+        },
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:e9f13c2b24f1c2b4c268fe883dbbc76d9f835e6144c25ec4996d74cbcadf4d51"
+        }
+      ]
+    },
+    {
+      "id": "asset:e4t45rlogx",
+      "identity": [
+        "asset",
+        "credential",
+        "STRIPE_WEBHOOK_SECRET"
+      ],
+      "origin": "observed",
+      "name": "Secret STRIPE_WEBHOOK_SECRET",
+      "kind": "credential",
+      "data_classes": [
+        "secret"
+      ],
+      "held_by": [
+        "proc:6peg6ns2yh",
+        "proc:du3yifa2g3",
+        "proc:klv52ksg5m",
+        "proc:xh5puafmw6",
+        "proc:zyjthuvdu6"
+      ],
+      "processed_by": [
+        "proc:6peg6ns2yh",
+        "proc:du3yifa2g3",
+        "proc:klv52ksg5m",
+        "proc:xh5puafmw6",
+        "proc:zyjthuvdu6"
+      ],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/webhook/route.ts",
+          "start_line": 12,
+          "end_line": 12,
+          "detector": "js@0.5",
+          "content_hash": "sha256:237f3a860b3bfd3e607cf7f51e014d74d29299bc438150112e5537748a81acf8"
+        },
+        {
+          "path": "server/node/server.js",
+          "start_line": 93,
+          "end_line": 93,
+          "detector": "js@0.5",
+          "content_hash": "sha256:6f657bd0788dce2840b76434c5057c4ac165b79de4204c1d454c9ff5f5d5dbdd"
+        },
+        {
+          "path": "server/python/server.py",
+          "start_line": 92,
+          "end_line": 92,
+          "detector": "py@0.5",
+          "content_hash": "sha256:0c39a73046dea29a5fd5853beaeee966aa52aa63b37713542dbfa58f90daccc9"
+        },
+        {
+          "path": "server/go/server.go",
+          "start_line": 147,
+          "end_line": 147,
+          "detector": "go@0.5",
+          "content_hash": "sha256:d61efc1d76b4816a51e790bb3a3c3aeb0b278ebdd916f65e0bdc88c84646a016"
+        },
+        {
+          "path": "server/dotnet/Program.cs",
+          "start_line": 33,
+          "end_line": 33,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:cf738561c2c494ac4cb409b14cc7604a397e73ad87b89073b394a2eff28ed290"
+        }
+      ]
+    }
+  ],
+  "threat_agents": [
+    {
+      "id": "agent:2othu56gpm",
+      "identity": [
+        "agent",
+        "third_party",
+        "outbound"
+      ],
+      "origin": "inferred",
+      "confidence": 0.7,
+      "rationale": "each of the 1 outbound dependencies is a potentially hostile responder",
+      "name": "Compromised external service",
+      "access": "third_party",
+      "entry": [
+        "ext:slqdx4hifp"
+      ],
+      "passes_controls": [],
+      "goals": [
+        "return malicious responses",
+        "harvest data sent to it"
+      ],
+      "evidence": [
+        {
+          "path": "server/nextjs/app/api/checkout-session/route.ts",
+          "start_line": 15,
+          "end_line": 15,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f05fbe4df902fbcb71f66ed4b080395d65f25b7f6a2703e17c4e2fa37acee9da"
+        }
+      ],
+      "canonical_class": "third_party_dependency"
+    },
+    {
+      "id": "agent:iz42vhqvjp",
+      "identity": [
+        "agent",
+        "anonymous",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "23 entry points are reachable from outside, 21 of them without a detected authentication control",
+      "name": "Anonymous HTTP caller",
+      "access": "anonymous",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [],
+      "goals": [
+        "reach data or functions without authenticating"
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 89,
+          "end_line": 123,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f5ec60bac369dd2e41907c55befeb52073cb3e4a78b83fa4d9973c610134d519"
+        }
+      ],
+      "canonical_class": "unauthorized_external"
+    },
+    {
+      "id": "agent:olrewnbpsd",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:rfirrtwvda"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 0 data store(s), holds 2 secret(s) and processes 0 data asset(s)",
+      "name": "Insider with access to repository: stripe-checkout-sample",
+      "access": "insider",
+      "location": "bnd:rfirrtwvda",
+      "entry": [
+        "proc:6mb2qgc5qf",
+        "proc:7hcnhd7jsk",
+        "proc:arqpozp6hp",
+        "proc:bxf4mq562d",
+        "proc:dbwrlzgeuk",
+        "proc:e2pm5wyjok",
+        "proc:fgwfwe57ka",
+        "proc:g7oc36eami",
+        "proc:go4xjp5gsf",
+        "proc:gub5kpyefq",
+        "proc:iu66ozukmx",
+        "proc:lgzibcnabk",
+        "proc:nkkmsfsi7y",
+        "proc:nvu2ichc5z",
+        "proc:okc6hv3zob",
+        "proc:oqg3pgw3vs",
+        "proc:pjeazsfwkt",
+        "proc:qpzgjt6rbz",
+        "proc:szei6oke3f",
+        "proc:uqcs42w5zf",
+        "proc:vfer66tdtl",
+        "proc:ydiyz5vg75",
+        "proc:zqlc5cxzy7",
+        "proc:zyjthuvdu6"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "exfiltrate secrets",
+        "tamper with the workload's processing",
+        "abuse its outbound access"
+      ],
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ],
+      "canonical_class": "authorized_internal"
+    },
+    {
+      "id": "agent:ro6hlangl4",
+      "identity": [
+        "agent",
+        "authenticated",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "2 entry points require authentication; a holder of valid credentials is a distinct agent",
+      "name": "Authenticated HTTP caller",
+      "access": "authenticated",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [
+        "authn"
+      ],
+      "goals": [
+        "access other users' data",
+        "use functions beyond their role"
+      ],
+      "evidence": [
+        {
+          "path": "server/node/server.js",
+          "start_line": 89,
+          "end_line": 123,
+          "detector": "js@0.5",
+          "content_hash": "sha256:f5ec60bac369dd2e41907c55befeb52073cb3e4a78b83fa4d9973c610134d519"
+        }
+      ],
+      "canonical_class": "authorized_external"
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "no_boundary_info",
+      "detail": "no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary"
+    },
+    {
+      "kind": "unsupported_file",
+      "path": "server/php/public/script.js",
+      "detail": "front-end asset, not analyzed: 1 file(s), e.g. server/php/public/script.js"
+    },
+    {
+      "kind": "unsupported_file",
+      "path": "server/php/public/create-checkout-session.php",
+      "detail": "no recognizer for .php: 4 file(s), e.g. server/php/public/create-checkout-session.php, server/php/public/get-checkout-session.php, server/php/public/shared.php"
+    },
+    {
+      "kind": "unsupported_file",
+      "path": "server/ruby/server.rb",
+      "detail": "no recognizer for .rb: 5 file(s), e.g. server/ruby/server.rb, spec/capybara_support.rb, spec/client_and_server_spec.rb"
+    },
+    {
+      "kind": "unsupported_file",
+      "path": "server/nextjs/app/layout.tsx",
+      "detail": "syntax errors at lines 18 (server/nextjs/app/layout.tsx); code in these regions may be missing: 1 file(s), e.g. server/nextjs/app/layout.tsx"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "server/node/server.js",
+      "detail": "Question: is TLS terminated in front of the HTTP listener of stripe-checkout-sample? Inbound flows are marked encryption=unknown until answered."
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "server/nextjs/app/api/checkout-session/route.ts",
+      "line": 15,
+      "detail": "Question: what is the authentication of the link to Stripe API?"
+    }
+  ]
+}

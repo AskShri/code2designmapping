@@ -1,0 +1,17 @@
+%% Control flow: GET /
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_eadhmejiqb as GET / handler (eadh)
+  participant proc_rylwc2qydd as rpc
+  participant proc_tn4f7qadnr as gRPC CurrencyService handler
+  participant proc_ihvrrar4al as gRPC ProductCatalogService handler
+  participant proc_hx452ovfub as gRPC CartService handler
+  participant proc_hs7hyg2qa6 as gRPC AdService handler
+  ext_sga4qktkap->>proc_eadhmejiqb: GET /
+  proc_eadhmejiqb->>proc_rylwc2qydd: call
+  proc_rylwc2qydd->>proc_tn4f7qadnr: grpc
+  proc_rylwc2qydd->>proc_ihvrrar4al: grpc
+  proc_rylwc2qydd->>proc_hx452ovfub: grpc
+  proc_rylwc2qydd->>proc_hs7hyg2qa6: grpc
+  proc_eadhmejiqb-->>ext_sga4qktkap: response

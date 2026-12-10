@@ -1,0 +1,44 @@
+%% L1 component view - nestjs-realworld
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: nestjs-realworld"]
+    proc_2nj5poiwak(["article (+12)"])
+    proc_2tueeb7cfm(["profile (+4)"])
+    proc_b5kg6gauux(["tag (+2)"])
+    proc_qfrmhnntgt(["nestjs-realworld (+1)"])
+    proc_s6z4q4mctl(["user (+6)"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_fl5io5fd7z[("MySQL: comment")]
+  store_if72rnkr3g[("MySQL: tag")]
+  store_mftq653qte[("MySQL: user")]
+  store_ta2srbelhd[("MySQL: article")]
+  store_vpkm3wcqot[("MySQL: follows")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_2nj5poiwak
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_2tueeb7cfm
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_b5kg6gauux
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_qfrmhnntgt
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_s6z4q4mctl
+  proc_2nj5poiwak -->|"⟨TLS? auth:?⟩ sql"| store_fl5io5fd7z
+  proc_2nj5poiwak -->|"⟨TLS? auth:?⟩ sql: MySQL: user record (credential,pii)"| store_mftq653qte
+  proc_2nj5poiwak -->|"⟨TLS? auth:?⟩ sql"| store_ta2srbelhd
+  proc_2tueeb7cfm -->|"⟨TLS? auth:?⟩ sql"| store_vpkm3wcqot
+  proc_s6z4q4mctl -->|"⟨TLS? auth:?⟩ sql: MySQL: user record (credential,pii)"| store_mftq653qte
+  store_fl5io5fd7z -->|"⟨TLS? auth:?⟩ sql"| proc_2nj5poiwak
+  store_if72rnkr3g -->|"⟨TLS? auth:?⟩ sql"| proc_b5kg6gauux
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: user record (credential,pii)"| proc_2nj5poiwak
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: user record (credential,pii)"| proc_2tueeb7cfm
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: user record (credential,pii)"| proc_s6z4q4mctl
+  store_ta2srbelhd -->|"⟨TLS? auth:?⟩ sql"| proc_2nj5poiwak
+  store_vpkm3wcqot -->|"⟨TLS? auth:?⟩ sql"| proc_2nj5poiwak
+  store_vpkm3wcqot -->|"⟨TLS? auth:?⟩ sql"| proc_2tueeb7cfm
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,20 @@
+%% Control flow: GET /api/foursquare
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_iwvfpmtyc6 as morganLogger
+  participant ctl_yjrquqjv4q as limiter
+  participant ctl_u2ny7jn3of as lusca.xframe
+  participant ctl_5lleffjdvl as lusca.xssProtection
+  participant proc_4aase3hspa as GET /api/foursquare handler
+  participant proc_di3cbnkvfd as api
+  participant ext_miziwfdicw as Unresolved HTTP target
+  ext_sga4qktkap->>ctl_iwvfpmtyc6: GET /api/foursquare (audit_log)
+  ctl_iwvfpmtyc6->>ctl_yjrquqjv4q: GET /api/foursquare (rate_limit)
+  ctl_yjrquqjv4q->>ctl_u2ny7jn3of: GET /api/foursquare (security_headers)
+  ctl_u2ny7jn3of->>ctl_5lleffjdvl: GET /api/foursquare (security_headers)
+  ctl_5lleffjdvl->>proc_4aase3hspa: dispatch
+  proc_4aase3hspa->>proc_di3cbnkvfd: call
+  proc_di3cbnkvfd->>ext_miziwfdicw: unknown
+  ext_miziwfdicw-->>proc_di3cbnkvfd: response
+  proc_4aase3hspa-->>ext_sga4qktkap: response

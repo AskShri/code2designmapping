@@ -1,0 +1,522 @@
+{
+  "version": "0.4",
+  "provenance": {
+    "tool_version": "0.12.0",
+    "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+    "generated_from": "compose-nginx-flask-mongo",
+    "detectors": [
+      "config@0.5",
+      "py@0.5",
+      "synth@0.12.0"
+    ],
+    "scope": {
+      "include": [
+        "**"
+      ],
+      "exclude": [],
+      "depth": 2,
+      "out_of_scope_elements": []
+    },
+    "input_hashes": {
+      "compose.yaml": "sha256:f77bf3e5a73aa1414e04f7354d7f309a0a2f427ad2c537240a2f1e5ec24035d9",
+      "flask/Dockerfile": "sha256:8a3eccdf6f5d506151b094a8cd68a703316bb00eb12444d4d22376843ea60c52",
+      "flask/requirements.txt": "sha256:89f61673ccb20fa3ae737f97e98d1906a5d9f4e1cae7ac087d6c86335b49a5e0",
+      "flask/server.py": "sha256:f730d6ce15416e096f46bb1f06ae7db96893ee8ddd18b68dad03a042540c386e"
+    },
+    "path_prefix": "nginx-flask-mongo/",
+    "repository_url": "https://github.com/docker/awesome-compose"
+  },
+  "processes": [
+    {
+      "id": "proc:4svp3k4vwe",
+      "identity": [
+        "process",
+        "L1",
+        "flask"
+      ],
+      "origin": "observed",
+      "name": "backend",
+      "level": 1,
+      "module": "flask",
+      "evidence": [
+        {
+          "path": "flask/server.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:76ef2f289986e89e0d7b3370a0a13cb37b395b6d047b76858e6c310cbc49c458"
+        }
+      ],
+      "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:6637q4lxnq",
+      "identity": [
+        "process",
+        "handler",
+        "flask",
+        "fn",
+        "flask/server.py",
+        "todo"
+      ],
+      "origin": "observed",
+      "name": "GET / handler",
+      "level": 2,
+      "module": "flask/server.py",
+      "evidence": [
+        {
+          "path": "flask/server.py",
+          "start_line": 11,
+          "end_line": 12,
+          "detector": "py@0.5",
+          "content_hash": "sha256:a77e3d5206fc5b77eabaf599ee7d9529c4917312a25e4e792e50497d9c300fbc"
+        }
+      ],
+      "parent": "proc:4svp3k4vwe"
+    },
+    {
+      "id": "proc:7zzk7vgnym",
+      "identity": [
+        "process",
+        "module",
+        "flask/server.py"
+      ],
+      "origin": "observed",
+      "name": "flask",
+      "level": 2,
+      "module": "flask/server.py",
+      "evidence": [
+        {
+          "path": "flask/server.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:76ef2f289986e89e0d7b3370a0a13cb37b395b6d047b76858e6c310cbc49c458"
+        }
+      ],
+      "parent": "proc:4svp3k4vwe"
+    },
+    {
+      "id": "proc:x2wt4ta5i7",
+      "identity": [
+        "process",
+        "L0"
+      ],
+      "origin": "observed",
+      "name": "compose-nginx-flask-mongo",
+      "level": 0,
+      "module": ".",
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "ext:sga4qktkap",
+      "identity": [
+        "external",
+        "http-client",
+        "inbound"
+      ],
+      "origin": "observed",
+      "name": "HTTP client",
+      "kind": "system",
+      "evidence": [
+        {
+          "path": "flask/server.py",
+          "start_line": 11,
+          "end_line": 12,
+          "detector": "py@0.5",
+          "content_hash": "sha256:a77e3d5206fc5b77eabaf599ee7d9529c4917312a25e4e792e50497d9c300fbc"
+        }
+      ]
+    }
+  ],
+  "stores": [
+    {
+      "id": "store:3ufptbo5k3",
+      "identity": [
+        "store",
+        "mongodb",
+        ""
+      ],
+      "origin": "observed",
+      "name": "MongoDB",
+      "technology": "mongodb",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "flask/server.py",
+          "start_line": 5,
+          "end_line": 5,
+          "detector": "py@0.5",
+          "content_hash": "sha256:bf8e879b05de338061d02f0f5c29e061cd67138be096d9ab60dd2792a628d6e1"
+        },
+        {
+          "path": "compose.yaml",
+          "start_line": 28,
+          "end_line": 28,
+          "detector": "config@0.5",
+          "content_hash": "sha256:80767fe76f5321e806e34930ca71544a95db4fbc4f24d371acf7066e5b3204ba"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "bnd:62k6ejkhnu",
+      "identity": [
+        "boundary",
+        "internet",
+        "inbound"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "1 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
+      "name": "Internet",
+      "kind": "internet",
+      "contains": [
+        "ext:sga4qktkap"
+      ],
+      "evidence": [
+        {
+          "path": "flask/server.py",
+          "start_line": 11,
+          "end_line": 12,
+          "detector": "py@0.5",
+          "content_hash": "sha256:a77e3d5206fc5b77eabaf599ee7d9529c4917312a25e4e792e50497d9c300fbc"
+        }
+      ]
+    },
+    {
+      "id": "bnd:j3ktzp2k6o",
+      "identity": [
+        "boundary",
+        "container",
+        "backend"
+      ],
+      "origin": "observed",
+      "name": "container: backend",
+      "kind": "container",
+      "contains": [
+        "proc:4svp3k4vwe",
+        "proc:6637q4lxnq",
+        "proc:7zzk7vgnym"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "config@0.5",
+          "content_hash": "sha256:bb85cefe8491144f31476f0f6f1f729dcc935f1fcc95ba7a6f3100d30c28b2b1"
+        }
+      ]
+    },
+    {
+      "id": "bnd:rfirrtwvda",
+      "identity": [
+        "boundary",
+        "repository"
+      ],
+      "origin": "inferred",
+      "confidence": 0.5,
+      "rationale": "no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary",
+      "name": "repository: compose-nginx-flask-mongo",
+      "kind": "repository",
+      "contains": [
+        "proc:x2wt4ta5i7"
+      ],
+      "evidence": [
+        {
+          "path": ".",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
+        }
+      ]
+    },
+    {
+      "id": "bnd:x2cs4alpd7",
+      "identity": [
+        "boundary",
+        "container",
+        "mongo"
+      ],
+      "origin": "observed",
+      "name": "container: mongo",
+      "kind": "container",
+      "contains": [
+        "store:3ufptbo5k3"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 28,
+          "end_line": 28,
+          "detector": "config@0.5",
+          "content_hash": "sha256:80767fe76f5321e806e34930ca71544a95db4fbc4f24d371acf7066e5b3204ba"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow:lce4b5ecgu",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:6637q4lxnq",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:6637q4lxnq",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:j3ktzp2k6o"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "flask/server.py",
+          "start_line": 11,
+          "end_line": 12,
+          "detector": "py@0.5",
+          "content_hash": "sha256:a77e3d5206fc5b77eabaf599ee7d9529c4917312a25e4e792e50497d9c300fbc"
+        }
+      ]
+    },
+    {
+      "id": "flow:xz7wddc2cz",
+      "identity": [
+        "flow",
+        "proc:7zzk7vgnym",
+        "store:3ufptbo5k3",
+        "mongo"
+      ],
+      "origin": "inferred",
+      "confidence": 0.6,
+      "rationale": "the mongodb client library is imported in flask/server.py but no call site could be resolved",
+      "source": "proc:7zzk7vgnym",
+      "target": "store:3ufptbo5k3",
+      "protocol": "mongo",
+      "direction": "unknown",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "client imported",
+      "crosses_boundary": [
+        "bnd:j3ktzp2k6o",
+        "bnd:x2cs4alpd7"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "flask/server.py",
+          "start_line": 5,
+          "end_line": 5,
+          "detector": "py@0.5",
+          "content_hash": "sha256:bf8e879b05de338061d02f0f5c29e061cd67138be096d9ab60dd2792a628d6e1"
+        }
+      ]
+    }
+  ],
+  "entry_points": [
+    {
+      "id": "ep:et6i4cgm54",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/",
+        "flask"
+      ],
+      "origin": "observed",
+      "process": "proc:6637q4lxnq",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/",
+      "exposure": "public",
+      "controls": [],
+      "call_chain": [
+        "proc:6637q4lxnq"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "flask/server.py",
+          "start_line": 11,
+          "end_line": 12,
+          "detector": "py@0.5",
+          "content_hash": "sha256:a77e3d5206fc5b77eabaf599ee7d9529c4917312a25e4e792e50497d9c300fbc"
+        }
+      ]
+    }
+  ],
+  "controls": [],
+  "weaknesses": [
+    {
+      "id": "wk:vup3gdoru6",
+      "identity": [
+        "weakness",
+        "debug_mode_enabled",
+        "flask/server.py",
+        "debug=True on the application server",
+        "1"
+      ],
+      "origin": "observed",
+      "kind": "debug_mode_enabled",
+      "name": "debug=True on the application server",
+      "severity": "medium",
+      "cwe": "CWE-489",
+      "stride": [
+        "I",
+        "E"
+      ],
+      "applies_to": [
+        "proc:7zzk7vgnym"
+      ],
+      "evidence": [
+        {
+          "path": "flask/server.py",
+          "start_line": 21,
+          "end_line": 21,
+          "detector": "py@0.5",
+          "content_hash": "sha256:ddd919185356626bdf574b1c71910e97fd28a7f1b69a8602c7878109ce89a7ed"
+        }
+      ]
+    },
+    {
+      "id": "wk:yrj6dve6zu",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:et6i4cgm54"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:et6i4cgm54"
+      ],
+      "evidence": [
+        {
+          "path": "flask/server.py",
+          "start_line": 11,
+          "end_line": 12,
+          "detector": "py@0.5",
+          "content_hash": "sha256:a77e3d5206fc5b77eabaf599ee7d9529c4917312a25e4e792e50497d9c300fbc"
+        }
+      ]
+    }
+  ],
+  "schemas": [],
+  "assets": [],
+  "threat_agents": [
+    {
+      "id": "agent:3znsii7bbp",
+      "identity": [
+        "agent",
+        "insider",
+        "bnd:j3ktzp2k6o"
+      ],
+      "origin": "inferred",
+      "confidence": 0.8,
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 1 data store(s), holds 0 secret(s) and processes 0 data asset(s)",
+      "name": "Insider with access to container: backend",
+      "access": "insider",
+      "location": "bnd:j3ktzp2k6o",
+      "entry": [
+        "proc:6637q4lxnq",
+        "proc:7zzk7vgnym"
+      ],
+      "passes_controls": [
+        "authn",
+        "authz",
+        "rate_limit",
+        "input_validation",
+        "csrf",
+        "cors",
+        "security_headers",
+        "audit_log"
+      ],
+      "goals": [
+        "read data stores directly",
+        "tamper with the workload's processing"
+      ],
+      "evidence": [
+        {
+          "path": "compose.yaml",
+          "start_line": 14,
+          "end_line": 14,
+          "detector": "config@0.5",
+          "content_hash": "sha256:bb85cefe8491144f31476f0f6f1f729dcc935f1fcc95ba7a6f3100d30c28b2b1"
+        }
+      ],
+      "canonical_class": "authorized_internal"
+    },
+    {
+      "id": "agent:iz42vhqvjp",
+      "identity": [
+        "agent",
+        "anonymous",
+        "http-client"
+      ],
+      "origin": "inferred",
+      "confidence": 0.9,
+      "rationale": "1 entry points are reachable from outside, 1 of them without a detected authentication control",
+      "name": "Anonymous HTTP caller",
+      "access": "anonymous",
+      "entry": [
+        "ext:sga4qktkap"
+      ],
+      "passes_controls": [],
+      "goals": [
+        "reach data or functions without authenticating"
+      ],
+      "evidence": [
+        {
+          "path": "flask/server.py",
+          "start_line": 11,
+          "end_line": 12,
+          "detector": "py@0.5",
+          "content_hash": "sha256:a77e3d5206fc5b77eabaf599ee7d9529c4917312a25e4e792e50497d9c300fbc"
+        }
+      ],
+      "canonical_class": "unauthorized_external"
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "unknown_attribute",
+      "path": "flask/server.py",
+      "detail": "Question: is TLS terminated in front of the HTTP listener of backend? Inbound flows are marked encryption=unknown until answered."
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "flask/server.py",
+      "line": 5,
+      "detail": "Question: what is the authentication and encryption of the link to MongoDB?"
+    }
+  ]
+}

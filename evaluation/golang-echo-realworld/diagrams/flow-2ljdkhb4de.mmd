@@ -1,0 +1,35 @@
+%% Control flow: POST /api/articles/{slug}/favorite
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_735eh7xvz6 as middleware.CORSWithConfig
+  participant ctl_itbtxjutk6 as middleware.JWTWithConfig
+  participant proc_kjlyrwowyd as POST /api/articles/{slug}/favorite handler
+  participant proc_75oobfqj4e as article (75oo)
+  participant store_pmmghu5vhb as SQLite - article_tags
+  participant store_slwfxwdsxt as SQLite - User
+  participant store_cjwetcz3jn as SQLite - Tag
+  participant store_2puquqk3wg as SQLite - Article
+  participant store_mzxhhwb6gk as SQLite - favorites
+  ext_sga4qktkap->>ctl_735eh7xvz6: POST /api/articles/{slug}/favorite (cors)
+  ctl_735eh7xvz6->>ctl_itbtxjutk6: POST /api/articles/{slug}/favorite (authn)
+  opt authn fails
+    ctl_itbtxjutk6-->>ext_sga4qktkap: rejected
+  end
+  ctl_itbtxjutk6->>proc_kjlyrwowyd: dispatch
+  proc_kjlyrwowyd->>proc_75oobfqj4e: call
+  proc_75oobfqj4e->>store_pmmghu5vhb: read
+  store_pmmghu5vhb-->>proc_75oobfqj4e: sql
+  proc_75oobfqj4e->>store_slwfxwdsxt: read
+  store_slwfxwdsxt-->>proc_75oobfqj4e: sql - SQLite - User record (credential,pii)
+  proc_75oobfqj4e->>store_cjwetcz3jn: read
+  store_cjwetcz3jn-->>proc_75oobfqj4e: sql
+  proc_75oobfqj4e->>store_2puquqk3wg: read
+  store_2puquqk3wg-->>proc_75oobfqj4e: sql
+  proc_75oobfqj4e->>store_mzxhhwb6gk: read
+  store_mzxhhwb6gk-->>proc_75oobfqj4e: sql
+  proc_75oobfqj4e->>store_2puquqk3wg: sql
+  proc_75oobfqj4e->>store_pmmghu5vhb: sql
+  proc_75oobfqj4e->>store_mzxhhwb6gk: sql
+  proc_75oobfqj4e->>store_slwfxwdsxt: sql - SQLite - User record (credential,pii)
+  proc_kjlyrwowyd-->>ext_sga4qktkap: response

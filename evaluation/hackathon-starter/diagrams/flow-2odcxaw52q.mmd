@@ -1,0 +1,15 @@
+%% Control flow: GET /ai/ai-agent
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_iwvfpmtyc6 as morganLogger
+  participant ctl_yjrquqjv4q as limiter
+  participant ctl_u2ny7jn3of as lusca.xframe
+  participant ctl_5lleffjdvl as lusca.xssProtection
+  participant proc_33xm3ek6vw as GET /ai/ai-agent handler
+  ext_sga4qktkap->>ctl_iwvfpmtyc6: GET /ai/ai-agent (audit_log)
+  ctl_iwvfpmtyc6->>ctl_yjrquqjv4q: GET /ai/ai-agent (rate_limit)
+  ctl_yjrquqjv4q->>ctl_u2ny7jn3of: GET /ai/ai-agent (security_headers)
+  ctl_u2ny7jn3of->>ctl_5lleffjdvl: GET /ai/ai-agent (security_headers)
+  ctl_5lleffjdvl->>proc_33xm3ek6vw: dispatch
+  proc_33xm3ek6vw-->>ext_sga4qktkap: response
