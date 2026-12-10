@@ -18,7 +18,7 @@ gt = [x for x in r if x.get("ground_truth")]
 head = f"""# Evaluation on {len(r)} sample applications
 
 **Date:** {datetime.date.today().isoformat()}
-**Tool:** code2design 0.10.0 (IR 0.4)
+**Tool:** code2design 0.11.0 (IR 0.4)
 **Reproduce:** `python3 scripts/evaluate.py evaluation/samples.json && python3 scripts/write_evaluation_doc.py`
 (the sample repositories are public GitHub repositories, shallow-cloned at the paths in `evaluation/samples.json`; each sample's `report.md` records the commit analyzed).
 
@@ -105,8 +105,31 @@ Per-sample outputs are committed under `evaluation/<sample>/` (model, OTM, SARIF
 
 ### The remaining differences
 
-* **microservices-demo, extra entity "Unresolved grpc target".** The product catalog service dials its tracing collector through a helper that receives the address as a parameter (`mustConnGRPC(ctx, &conn, addr)`), and the Java ad service ships a standalone client. Both are real outbound connections whose target is not knowable from the call site, so the tool reports them as unresolved targets with a gap rather than guessing. The ground truth lists only the application's own services.
-* **flask-microblog, extra store "Postgres (table unresolved)".** `PaginatedAPIMixin.to_collection_dict` runs `db.paginate(query)` on a query passed in by its callers. The access is real; its table depends on the caller, which the tool does not trace across call boundaries. It is shown as a separate store with a gap.
+None on the ground-truth samples. The two that v0.10 listed are resolved in v0.11: tables used inside a model's own methods are named, and the outbound calls that showed as unresolved targets are read from where their address is configured.
+
+## Hold-out evaluation
+
+The ground-truth samples above were used while the tool was built, so their scores say how well it fits them. To estimate how it does on code it has not seen, five further open-source applications were scored at the frozen v0.10 commit, each against ground truth written by an independent reader before the tool ran (`evaluation/holdout/`).
+
+| | Entry points | Infrastructure | Authenticated | Stores | Edges |
+|---|---|---|---|---|---|
+| First contact, v0.10 (mean precision/recall) | 0.40/0.40 | 1.00/0.33 | 0.25/0.25 | 0.60/0.50 | 0.48/0.12 |
+| After the fixes, v0.11 (no longer hold-out) | 1.00/0.89 | 1.00/1.00 | 1.00/0.82 | 1.00/0.90 | 1.00/0.85 |
+
+The first row is the honest estimate for an unseen application: far below the tuned samples. Most of the gap had one cause. In three of the five applications the route prefix is a settings field, a config object key or an MVC convention, not a literal, and a wrong prefix makes every route of the application a miss. The second row shows the fixes work on these five; it is not a prediction. What is still missed is listed in `evaluation/holdout/README.md`.
+
+## What changed in v0.11
+
+* **Route prefixes that are not literals**: a pydantic settings field, a key of an imported config object, an ASP.NET Core `IApplicationModelConvention` that combines a prefix into every controller, `server.servlet.context-path`.
+* **Dependency injection**: FastAPI dependency factories (`Depends(make_dep())`) run the function the factory returns, and `required=False` variants are optional; parameters annotated with a repository class resolve its methods; typedi, tsyringe, inversify and awilix lookups by class; MediatR requests nested in feature classes go to the handler of their own feature; controller overloads resolve by line.
+* **SQL**: aiosql and PugSQL named query files, SQL held in Go variables, EF Core `Include`/`ThenInclude` chains, query extension methods and navigation properties in LINQ filters, JPA lazy relations at the getter, count queries no longer pulling eager relations, SQLAlchemy `session.add(self)`, `select(cls)` in mixins and `self.<relationship>.select()`.
+* **Outbound targets from configuration**: a URL passed to a shared request helper by its callers, an env var with a literal default, a gRPC address passed through a helper, Blazor WebAssembly's own origin; `fetch(new URL(..., import.meta.url))` is a bundled file, not a call.
+* **Provided routes**: Swashbuckle (`UseSwagger`, `UseSwaggerUI`), springdoc group documents, gin pprof under a group, the H2 console that spring-boot-devtools enables (marked conditional).
+* **Go**: an interface held in a field no longer resolves to the caller's own type, closures see the receiver, generated mocks are ignored when a real implementation exists.
+* **Pull request comment**: a "Questions for the threat model" section names what each change asks of the threat model, most pressing first, each with its file and line (`docs/action.md`).
+* **The five points the v0.10 review left open are closed**, including `twilio.webhook()` as authentication.
+
+What remains: routes served by third-party UIs mounted in Express (Agendash, bull-board), and values fetched from a DI container by a string key.
 
 ## What changed in v0.10
 
@@ -115,12 +138,6 @@ Per-sample outputs are committed under `evaluation/<sample>/` (model, OTM, SARIF
 * **GraphQL resolvers in several files** all count toward the entry point's reach.
 * **Ground-truth leftovers closed**: Go query chains written over several lines, nested `Preload("Comments.User")`, SMTP mail sent from Go, an echo JWT Skipper with a path exception, knex query variables extended with joins later, Django signal receivers (`post_save` and friends), `serializer.save()` running the serializer's `create`/`update`, and `self.method()` in Python no longer resolving to a sibling subclass.
 * **The pull request action runs with commenting on** in this repository's CI.
-
-What remains:
-
-* Queries whose table is only known at run time (a mixin that selects from `cls`) show as a store named `*` (flask-microblog).
-* An outbound call whose address comes from configuration with no usable name shows as "Unresolved HTTP target" or "Unresolved grpc target" (aspnet-todoapi, nextjs-taxonomy, microservices-demo). The ground truth names the real target; the tool cannot from code alone.
-* Reviewed but left as is: Twilio's `twilio.webhook()` Express middleware, the H2 console that spring-boot-devtools turns on by default, a gin group prefix in front of `pprof.Register`, springdoc group documents, and a servlet context path in front of springdoc and H2 routes.
 
 A code review and a second reader working from the library sources checked the v0.10 additions (`review-findings.md`, Round 10); every confirmed finding is fixed with the reviewer's fixture as a test.
 

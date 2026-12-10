@@ -1,6 +1,7 @@
 """Design delta between two IRs, matched by stable ID. Written for a pull-request comment: the
 security-relevant changes first, each with the file and line that caused it."""
 import json
+import re
 from collections import OrderedDict
 from .model import BLOCKING_KINDS, SENSITIVE_CLASSES
 
@@ -216,10 +217,112 @@ def revisit_section(base, head):
         for title_, lst in (("Worsened", worse), ("Improved", better), ("Path changed, same status", moved)):
             for rb, rh in lst[:15]:
                 out.append(f"- {title_}: {names.get(rh['agent_id'], rh['agent_id'])} x {names.get(rh['asset_id'], rh['asset_id'])}: {rb['control_status']} -> {rh['control_status']}")
-    q = asset_questions(base, head)
+    q = questions(base, head)
     if q:
-        out += ["", "### Asset questions", ""] + q
+        out += ["", "### Questions for the threat model", ""] + q
     return out, fired
+
+
+WRITE_METHODS = ("POST", "PUT", "PATCH", "DELETE")
+MAX_QUESTIONS = 12
+
+
+def questions(base, head):
+    """The questions a change puts to the threat model, most pressing first. Each is tied to one changed
+    element and its line, and tagged with the part of the model it belongs to (attack surface, controls,
+    assets): the three things whose change makes Black Duck revisit a threat model. Derived only from the
+    two models, so the same change always asks the same questions."""
+    def by_id(ir, k):
+        return {n["id"]: n for n in ir.get(k, [])}
+    names = {n["id"]: n.get("name", n["id"]) for ir in (base, head) for k in ("processes", "stores", "entities", "boundaries") for n in ir.get(k, [])}
+    hctl, bctl = by_id(head, "controls"), by_id(base, "controls")
+    hst = by_id(head, "stores")
+    be, he = by_id(base, "entry_points"), by_id(head, "entry_points")
+    label = lambda e: f"`{e['method']} {e['path']}`"  # noqa: E731
+    at = lambda n: f" ({_ev(n)})" if _ev(n) else ""  # noqa: E731
+    out = []       # (rank, order key, text)
+
+    def kinds(e, ctl):
+        return {ctl[c]["kind"] for c in e.get("controls", []) if c in ctl and not ctl[c].get("conditional")}
+
+    def reached(e):
+        ids = [t for t in e.get("reaches", []) if t in hst]
+        sens = [t for t in ids if set(hst[t].get("data_classes", [])) & set(SENSITIVE_CLASSES)]
+        return ids, sens
+
+    unvalidated = []
+    for i in sorted(set(he) - set(be)):
+        e, k = he[i], kinds(he[i], hctl)
+        ids, sens = reached(e)
+        reach = (" It reaches " + ", ".join(names[t] for t in (sens or ids)[:4]) + ("." if len(sens or ids) <= 4 else " and more.")) if ids else ""
+        if e.get("infrastructure"):
+            if e.get("exposure") == "public" and not k & set(BLOCKING_KINDS):
+                when = " It is registered only in some environments." if e.get("conditional") else ""
+                out.append((2, i, f"[attack surface] {label(e)}" + (f", provided by {e['provided_by']}," if e.get("provided_by") else "") + f" is public{at(e)}.{when} Should it be reachable in production?"))
+            continue
+        if e.get("exposure") == "public" and not k & set(BLOCKING_KINDS):
+            hook = re.search(r"webhook|callback|/hooks?(/|$)", e["path"], re.I) and "signing" not in k
+            ask = "No signature check was found: how is the sender verified?" if hook else "Is that intended, and what limits what an anonymous caller can do?"
+            out.append((0, i, f"[attack surface] New entry point {label(e)} can be called without authentication{at(e)}.{reach} {ask}"))
+        elif "authn" in k and "authz" not in k and (sens or e["method"] in WRITE_METHODS):
+            out.append((1, i, f"[controls] New entry point {label(e)} requires a login but no authorization check was found{at(e)}.{reach} Can a signed-in user act on another user's data?"))
+        if e["method"] in ("POST", "PUT", "PATCH") and ids and "input_validation" not in k:
+            unvalidated.append(label(e))
+    if unvalidated:
+        more = f" and {len(unvalidated) - 5} more" if len(unvalidated) > 5 else ""
+        out.append((2, "~validation", f"[controls] No input validation was found on {', '.join(unvalidated[:5])}{more}. What checks the request before it is stored?"))
+    for i in sorted(set(be) & set(he)):
+        lost = sorted((bctl[c]["kind"], bctl[c]["name"]) for c in be[i].get("controls", []) if c in bctl and c not in he[i].get("controls", [])
+                      and bctl[c]["kind"] not in kinds(he[i], hctl))
+        for kind, name in lost:
+            out.append((0 if kind in BLOCKING_KINDS else 1, i + kind, f"[controls] {label(he[i])} no longer has {name} ({kind.replace('_', ' ')}){at(he[i])}. What protects it now?"))
+        if be[i].get("exposure") != he[i].get("exposure") and he[i].get("exposure") == "public":
+            out.append((0, i + "~exp", f"[attack surface] {label(he[i])} is now public (was {be[i].get('exposure')}){at(he[i])}. Are its controls enough for callers from outside?"))
+    bx, hx = by_id(base, "entities"), by_id(head, "entities")
+    bf, hf = by_id(base, "flows"), by_id(head, "flows")
+    new_ext = {i for i in set(hx) - set(bx) if hx[i]["identity"][-1] == "outbound"}
+    for i in sorted(new_ext):
+        fl = [f for f in hf.values() if f["target"] == i]
+        classes = sorted({c for f in fl for c in (f.get("payload") or {}).get("data_classes", [])})
+        enc = sorted({f.get("encryption", "unknown") for f in fl})
+        sent = f" It receives {', '.join(classes)} data." if classes else ""
+        chan = f" Encryption in transit: {', '.join(enc)}." if fl else ""
+        out.append((0 if set(classes) & set(SENSITIVE_CLASSES) and enc != ["yes"] else 1, i,
+                    f"[attack surface] New external system **{hx[i]['name']}**{at(hx[i])}.{sent}{chan} Which credential is used, and what happens if it is unavailable or answers with hostile data?"))
+    inbound = {i for i, x in hx.items() if x["identity"][-1] == "inbound"}
+    crossing = {}
+    for i in sorted(hf):
+        f = hf[i]
+        # the caller's side of a new entry point and a new external system are asked about above
+        if f.get("crosses_boundary") and f["target"] not in new_ext and f["source"] not in inbound and (i not in bf or not bf[i].get("crosses_boundary")) and f.get("protocol") != "in_process":
+            crossing.setdefault(f["source"], []).append(f)
+    for src, fl in sorted(crossing.items()):
+        classes = sorted({c for f in fl for c in (f.get("payload") or {}).get("data_classes", [])})
+        enc = sorted({f.get("encryption", "unknown") for f in fl})
+        auth = sorted({f.get("authentication", "unknown") for f in fl})
+        bnd = ", ".join(sorted({names.get(b, b) for f in fl for b in f["crosses_boundary"]}))
+        dsts = list(dict.fromkeys(names.get(f["target"], f["target"]) for f in fl))
+        to = ", ".join(dsts[:4]) + (f" and {len(dsts) - 4} more" if len(dsts) > 4 else "")
+        what = (", ".join(classes) + " data") if classes else "Data"
+        out.append((0 if set(classes) & set(SENSITIVE_CLASSES) and enc != ["yes"] else 1, fl[0]["id"],
+                    f"[attack surface] {what} now flows from {names.get(src, src)} to {to} across a trust boundary ({bnd}){at(fl[0])}. "
+                    f"Encryption in transit: {', '.join(enc)}; authentication: {', '.join(auth)}. Is that enough for this boundary?"))
+    bs = by_id(base, "stores")
+    for i in sorted(set(hst) - set(bs)):
+        st = hst[i]
+        holds = f" holding {', '.join(st['data_classes'])} data" if st.get("data_classes") else ""
+        out.append((1, i, f"[assets] New data store **{st['name']}**{holds}{at(st)}. Who can reach it directly, and is it encrypted at rest (currently {st.get('encryption_at_rest', 'unknown')})?"))
+    for line in asset_questions(base, head):
+        out.append((1, "~asset" + line, "[assets] " + line[2:]))
+    bw = {w["id"] for w in base.get("weaknesses", [])}
+    for w in sorted(head.get("weaknesses", []), key=lambda w: w["id"]):
+        if w["id"] not in bw and w.get("severity") in ("high", "medium"):
+            out.append((0 if w["severity"] == "high" else 1, w["id"], f"[controls] New weakness: {w['name']}{at(w)}. Is it accepted, or should it be fixed before this merges?"))
+    out.sort(key=lambda x: (x[0], x[1]))
+    lines = [f"{n}. {t}" for n, (_r, _k, t) in enumerate(out[:MAX_QUESTIONS], 1)]
+    if len(out) > MAX_QUESTIONS:
+        lines.append(f"\n{len(out) - MAX_QUESTIONS} more questions of lower priority are not listed.")
+    return lines
 
 
 def asset_questions(base, head):

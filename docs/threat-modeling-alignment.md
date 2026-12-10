@@ -159,8 +159,13 @@ code2design computes this in `code2design/trace.py`:
 Black Duck revisits a threat model when assets or controls change, when the attack surface changes,
 or when threat agents change **[WEAK S8, S14]**, and adding or removing entry points is a named
 trigger **[ONE-SRC S8]**. `code2design diff` answers those three questions first, each with the
-elements and lines involved. It then lists traceability rows that got worse or better, and asks
-Black Duck's asset questions for new assets and newly sensitive stores **[ONE-SRC S8]**.
+elements and lines involved. It then lists traceability rows that got worse or better, and puts
+the change's questions to the reviewer under "Questions for the threat model": Black Duck's asset
+questions for new assets and newly sensitive stores **[ONE-SRC S8]**, and for the attack surface and
+the controls the questions that follow from the same three triggers (a new entry point without
+authentication, a login without an authorization check, a removed control, data newly crossing a trust
+boundary, a new external system, a new weakness). The wording of those questions is the tool's own; each
+is tagged with the trigger it belongs to and tied to one changed element and its line.
 `--fail-on-revisit` exits with code 3 when a trigger fires, so CI can require a review. To keep a
 reviewed baseline, commit the reviewed `model.ir.json` and diff each change against it.
 

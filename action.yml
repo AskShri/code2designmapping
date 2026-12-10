@@ -108,6 +108,10 @@ runs:
         marker="<!-- code2design-delta -->"
         body="$RUNNER_TEMP/code2design/comment.md"
         { echo "$marker"; cat "$DELTA"; } > "$body"
+        if [ "$(wc -c < "$body")" -gt 60000 ]; then      # GitHub rejects comments over 65536 characters
+          { head -c 58000 "$body" | sed '$d'; echo; echo "_The delta is longer than a comment allows. The full text is in the job summary and in the uploaded artifact._"; } > "$body.cut"
+          mv "$body.cut" "$body"
+        fi
         id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate --jq ".[] | select(.body | startswith(\"$marker\")) | .id" 2>/dev/null | head -n 1 || true)"
         if [ -n "$id" ]; then
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$body" > /dev/null || warn=1

@@ -23,7 +23,7 @@ code2design analyze path/to/repo --out .code2design          # reads path/to/rep
 code2design diff base/model.ir.json head/model.ir.json        # design delta for a pull request
 code2design verify .code2design/model.ir.json --repo path/to/repo
 code2design export .code2design/model.ir.json --format sarif --source-root path/to/repo  # or otm
-python -m pytest                                              # 306 tests: frameworks, determinism, ID stability, standards, overrides, threat-model alignment
+python -m pytest                                              # 320 tests: frameworks, determinism, ID stability, standards, overrides, threat-model alignment
 python scripts/evaluate.py evaluation/samples.json            # 32-sample evaluation (expects the clones listed there)
 ```
 
@@ -46,12 +46,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0       # the base commit must be available
-      - uses: AskShri/code2designmapping@main
+      - uses: AskShri/code2designmapping@v0.11.0   # a release tag, or a commit SHA
         with:
           path: .              # directory to analyze
           comment: "true"      # "false" writes the job summary only
           fail-on-revisit: "false"
 ```
+
+The comment leads with the threat-model revisit triggers and the questions the change raises (a new entry point without authentication, a login without an authorization check, data newly crossing a trust boundary, a new external system or data store), each with its file and line. Inputs, outputs and notes for monorepos and forks: [docs/action.md](docs/action.md). A workflow to copy: [examples/workflows/design-delta.yml](examples/workflows/design-delta.yml).
 
 ## Intended uses
 

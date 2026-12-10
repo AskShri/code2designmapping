@@ -194,5 +194,26 @@ Two independent passes. A code review reproduced each finding with a fixture on 
 | 15 | Two schema classes with one name made the Python detector loop forever (older bug) | First file wins |
 | 16 | Node `timingSafeEqual` throws on a length mismatch | A surrounding catch that swallows the error makes it signing only |
 
-Left as is, and listed in `evaluation.md`: `twilio.webhook()` middleware, the devtools default for the H2 console, a gin group prefix before `pprof.Register`, springdoc group documents, a servlet context path before springdoc and H2 routes. FastAPI docs routes also answer HEAD; HEAD twins are not listed by convention.
+Left as is at the time (closed in Round 11): `twilio.webhook()` middleware, the devtools default for the H2 console, a gin group prefix before `pprof.Register`, springdoc group documents, a servlet context path before springdoc and H2 routes. FastAPI docs routes also answer HEAD; HEAD twins are not listed by convention.
 
+## Round 11: the open points of Round 10, and the hold-out applications
+
+The five points Round 10 left open are closed: `twilio.webhook()` is authentication unless `validate: false`; the H2 console that spring-boot-devtools enables is reported as a conditional route; a gin group prefix in front of `pprof.Register` is applied; springdoc group documents are listed; `server.servlet.context-path` prefixes springdoc, H2 and application routes.
+
+Five applications the tool had never seen were then scored against ground truth written beforehand by independent readers (`evaluation/holdout/`). What that found:
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | A route prefix from a settings field, a config object or an MVC convention was dropped, so every route of the application was wrong | Each form is resolved to its literal |
+| 2 | `Depends(factory())` stopped at the factory | The functions the factory returns are reached; `required=False` variants are optional |
+| 3 | SQL in named query files (aiosql, PugSQL) and in Go variables was not seen | Read, with the table of each statement |
+| 4 | MediatR requests named `Query` or `Command` in several feature classes all went to every handler | The qualifier at the call, then the caller's namespace, pick one |
+| 5 | Two controller methods with one name: both routes used the first | The overload declared at the route's line |
+| 6 | A `DbSet<T>` parameter of an extension method was taken for a table and its class for a context | Only member declarations count |
+| 7 | "Eager" EF Core relations were inferred from any `Include` of a same-named property anywhere in the repository | Each `Include` chain is read where it is written |
+| 8 | A Go type with the same method names as an interface it holds in a field was taken for its implementation | The holder's own type is left out when another candidate exists |
+| 9 | A nested-block variable with the receiver's name hid the receiver in closures | The receiver keeps its type |
+| 10 | A count query pulled in eagerly fetched relations | Count and existence queries fetch nothing else |
+| 11 | Lazy JPA relations were never read | Read at the getter call on a variable declared as the entity |
+
+Still open: routes of third-party UIs mounted in Express, and DI lookups by string key (both in bulletproof-nodejs).
