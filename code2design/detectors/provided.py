@@ -14,11 +14,24 @@ DEV_COND_RX = re.compile(r"\bif\s*\(\s*!?\s*[\w.]*(IsDevelopment|IsProduction|Is
 # (language, regex, [(method, path template, infrastructure)], provider). {0} is the first captured path,
 # {0|default} uses the default when the argument is absent. The receiver is group "recv".
 RULES = [
-    ("c_sharp", r"(?P<recv>\w+)\s*\.\s*MapHealthChecks\(\s*\"([^\"]+)\"", [("GET", "{0}", True)], "Microsoft.AspNetCore.Diagnostics.HealthChecks"),
+    ("c_sharp", r"(?P<recv>\w+)\s*\.\s*MapHealthChecks\(\s*\"([^\"]+)\"", [("ANY", "{0}", True)], "Microsoft.AspNetCore.Diagnostics.HealthChecks"),   # endpoints.Map: every method
     ("c_sharp", r"(?P<recv>\w+)\s*\.\s*MapOpenApi\(\s*(?:\"([^\"]+)\")?\s*\)", [("GET", "{0|/openapi/v1.json}", True)], "Microsoft.AspNetCore.OpenApi"),     # AddOpenApi() names its document "v1"
     ("c_sharp", r"(?P<recv>\w+)\s*\.\s*MapScalarApiReference\(\s*(?:\"([^\"]+)\")?", [("GET", "{0|/scalar}", True), ("GET", "{0|/scalar}/{documentName}", True)], "Scalar.AspNetCore"),
-    ("typescript", r"(?P<recv>\w+)\s*\.\s*setup\(\s*['\"`]([^'\"`$]+)['\"`]", [("GET", "{0}", True), ("GET", "{0}-json", True), ("GET", "{0}-yaml", True)], "@nestjs/swagger"),
+    ("typescript", r"(?P<recv>\w+)\s*\.\s*setup\(\s*['\"`]([^'\"`$]+)['\"`]", [("GET", "{0}", True), ("GET", "{0}-json", True)], "@nestjs/swagger"),
 ]
+
+
+def _major(idx, pkg):
+    """Major version of an npm dependency in the root package.json, or 0 when unknown."""
+    import json, os
+    try:
+        with open(os.path.join(idx.root, "package.json"), encoding="utf-8") as fh:
+            d = json.load(fh)
+    except (OSError, ValueError):
+        return 0
+    v = {**d.get("devDependencies", {}), **d.get("dependencies", {})}.get(pkg, "")
+    m = re.search(r"(\d+)", v if isinstance(v, str) else "")
+    return int(m.group(1)) if m else 0
 
 
 def _mask_comments(text, lang):
@@ -152,6 +165,8 @@ def run(idx, facts):
                         continue          # a group with a computed prefix: the full path is unknown
                     gp = groups[recv].strip("/")
                 cond = _conditional(text, m.start())
+                if provider == "@nestjs/swagger" and _major(idx, "@nestjs/swagger") >= 6:
+                    routes = routes + [("GET", "{0}-yaml", True)]      # the YAML document was added in later majors
                 for method, tpl, infra in routes:
                     path = _fill(tpl, m)
                     _add(facts, sf, sf.line_of_offset(m.start()), method, ("/" + gp if gp else "") + "/" + path.strip("/"), infra, provider, made, conditional=cond)

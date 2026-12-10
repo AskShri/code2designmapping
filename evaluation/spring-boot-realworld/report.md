@@ -86,8 +86,8 @@ Entry points are where a threat agent first touches the system; exit points are 
 | DELETE /articles/{slug} | unknown | Spring Security authenticated(/**) | SQLite: articles, SQLite: tags, SQLite: article_tags, SQLite: users |
 | GET /articles/feed | unknown | Spring Security authenticated(/articles/feed) | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_favorites, SQLite: article_tags (+1) |
 | DELETE /articles/{slug}/comments/{id} | unknown | Spring Security authenticated(/**) | SQLite: articles, SQLite: tags, SQLite: article_tags, SQLite: users, SQLite: comments |
-| GET /schema.json (infrastructure) | unknown | Spring Security authenticated(/**) | SQLite: users |
 | POST /profiles/{username}/follow | unknown | Spring Security authenticated(/**) | SQLite: follows, SQLite: users |
+| ANY /schema.json (infrastructure) | unknown | Spring Security authenticated(/**) | SQLite: users |
 | DELETE /articles/{slug}/favorite | unknown | Spring Security authenticated(/**) | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_favorites, SQLite: article_tags (+1) |
 | GET /articles/{slug} | unknown | none | SQLite: articles, SQLite: tags, SQLite: follows, SQLite: article_favorites, SQLite: article_tags (+1) |
 | GET /profiles/{username} | unknown | none | SQLite: follows, SQLite: users |
@@ -145,9 +145,9 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **warning** `weakness-plaintext-credentials` CWE-798 jwt.secret has a literal value in application.properties (src/main/resources/application.properties:9)
 - **info** `black-hole-or-miracle` process CommentQueryService has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process TagsQueryService has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /schema.json handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /graphiql handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ProfileQueryService has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process ANY /schema.json handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ArticleQueryService has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process UserQueryService has only inputs; a detector may be missing
 - **info** `unknown-link-attributes` SQLite: users -> ProfileQueryService: authentication=unknown, encryption=unknown

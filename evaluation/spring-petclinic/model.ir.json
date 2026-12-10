@@ -311,6 +311,31 @@
       "parent": "proc:35jayiqpgl"
     },
     {
+      "id": "proc:f3jeipsgcf",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+        "GET /actuator/sbom"
+      ],
+      "origin": "observed",
+      "name": "GET /actuator/sbom handler",
+      "level": 2,
+      "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ],
+      "parent": "proc:35jayiqpgl"
+    },
+    {
       "id": "proc:gve5ujm5qi",
       "identity": [
         "process",
@@ -528,31 +553,6 @@
           "end_line": 32,
           "detector": "java@0.5",
           "content_hash": "sha256:f8dc027e717a6f550d7a16ef65b1e5317e5836e118a3a8b8167daf0448c34945"
-        }
-      ],
-      "parent": "proc:35jayiqpgl"
-    },
-    {
-      "id": "proc:npa3y6li2x",
-      "identity": [
-        "process",
-        "handler",
-        ".",
-        "route",
-        "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
-        "GET /actuator/heapdump"
-      ],
-      "origin": "observed",
-      "name": "GET /actuator/heapdump handler",
-      "level": 2,
-      "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java",
-      "evidence": [
-        {
-          "path": "pom.xml",
-          "start_line": 43,
-          "end_line": 43,
-          "detector": "java@0.5",
-          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ],
       "parent": "proc:35jayiqpgl"
@@ -1559,6 +1559,7 @@
         "proc:e26ftxwk46",
         "proc:e3usgnobae",
         "proc:esm6ku6kah",
+        "proc:f3jeipsgcf",
         "proc:gve5ujm5qi",
         "proc:h7ljd6m2ba",
         "proc:hhbphwblmz",
@@ -1568,7 +1569,6 @@
         "proc:jtexdvbfzt",
         "proc:kfba2lmkw6",
         "proc:mkspxqoxka",
-        "proc:npa3y6li2x",
         "proc:nxkpijgkur",
         "proc:oqvewco2xc",
         "proc:otci6abcxf",
@@ -3316,6 +3316,36 @@
       ]
     },
     {
+      "id": "flow:lst2kzvpmv",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:f3jeipsgcf",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:f3jeipsgcf",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /actuator/sbom",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
       "id": "flow:m5uldqw2i2",
       "identity": [
         "flow",
@@ -3501,36 +3531,6 @@
           "end_line": 179,
           "detector": "java@0.5",
           "content_hash": "sha256:c5a21ac35403b80ccc7ea2101c3c5d5869335da5a0c80c0862813d0e85ec4751"
-        }
-      ]
-    },
-    {
-      "id": "flow:oc3kyz76cr",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:npa3y6li2x",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:npa3y6li2x",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "unknown",
-      "purpose": "GET /actuator/heapdump",
-      "crosses_boundary": [
-        "bnd:rfirrtwvda"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "pom.xml",
-          "start_line": 43,
-          "end_line": 43,
-          "detector": "java@0.5",
-          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
         }
       ]
     },
@@ -4950,6 +4950,36 @@
       ]
     },
     {
+      "id": "ep:m65t444pld",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/actuator/sbom",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:f3jeipsgcf",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/actuator/sbom",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:f3jeipsgcf"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
       "id": "ep:mgm5fnuq6r",
       "identity": [
         "entry_point",
@@ -5069,36 +5099,6 @@
       "controls": [],
       "call_chain": [
         "proc:e3usgnobae"
-      ],
-      "reaches": [],
-      "evidence": [
-        {
-          "path": "pom.xml",
-          "start_line": 43,
-          "end_line": 43,
-          "detector": "java@0.5",
-          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
-        }
-      ]
-    },
-    {
-      "id": "ep:oluqhjxk6b",
-      "identity": [
-        "entry_point",
-        "http",
-        "GET",
-        "/actuator/heapdump",
-        "."
-      ],
-      "origin": "observed",
-      "process": "proc:npa3y6li2x",
-      "protocol": "http",
-      "method": "GET",
-      "path": "/actuator/heapdump",
-      "exposure": "unknown",
-      "controls": [],
-      "call_chain": [
-        "proc:npa3y6li2x"
       ],
       "reaches": [],
       "evidence": [
@@ -5671,6 +5671,35 @@
       ]
     },
     {
+      "id": "wk:5254xip2gy",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:m65t444pld"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /actuator/sbom",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:m65t444pld"
+      ],
+      "evidence": [
+        {
+          "path": "pom.xml",
+          "start_line": 43,
+          "end_line": 43,
+          "detector": "java@0.5",
+          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
+        }
+      ]
+    },
+    {
       "id": "wk:7rgzxkukye",
       "identity": [
         "weakness",
@@ -5717,35 +5746,6 @@
       ],
       "applies_to": [
         "ep:6wdfvoi5oa"
-      ],
-      "evidence": [
-        {
-          "path": "pom.xml",
-          "start_line": 43,
-          "end_line": 43,
-          "detector": "java@0.5",
-          "content_hash": "sha256:5492ff46985018cc1fad2f36a151582eaea7e3a34f0873237855aa404d606754"
-        }
-      ]
-    },
-    {
-      "id": "wk:bt5eqonasf",
-      "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:oluqhjxk6b"
-      ],
-      "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on GET /actuator/heapdump",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
-      ],
-      "applies_to": [
-        "ep:oluqhjxk6b"
       ],
       "evidence": [
         {
@@ -6788,6 +6788,7 @@
         "proc:e26ftxwk46",
         "proc:e3usgnobae",
         "proc:esm6ku6kah",
+        "proc:f3jeipsgcf",
         "proc:gve5ujm5qi",
         "proc:h7ljd6m2ba",
         "proc:hhbphwblmz",
@@ -6797,7 +6798,6 @@
         "proc:jtexdvbfzt",
         "proc:kfba2lmkw6",
         "proc:mkspxqoxka",
-        "proc:npa3y6li2x",
         "proc:nxkpijgkur",
         "proc:oqvewco2xc",
         "proc:otci6abcxf",

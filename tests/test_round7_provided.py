@@ -83,7 +83,7 @@ def test_provided_rules_skip_comments_tests_and_join_groups(tmp_path):
                           'g.MapHealthChecks("/health");\nif (app.Environment.IsDevelopment())\n{\n    app.MapScalarApiReference();\n}\napp.Run();\n',
         "Api.Tests/HealthTests.cs": 'app.MapHealthChecks("/test-only");\n'})
     r = by_route(analyze(root)[3])
-    assert "GET /api/health" in r and "GET /health" not in r
+    assert "ANY /api/health" in r and "ANY /health" not in r
     assert not any(k.endswith(("/old", "/test-only")) or "openapi" in k for k in r)
     assert r["GET /scalar"][0].get("conditional")
 

@@ -29,7 +29,6 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> GET /api/articles/{slug}/comments handler | Data flow | T I D | - | repository: nestjs-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | article.service -> MySQL: comment | Data flow | T I D | - | repository: nestjs-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /api/articles handler | Data flow | T I D | - | repository: nestjs-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
-| HTTP client -> GET /docs-yaml handler | Data flow | T I D | - | repository: nestjs-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> POST /api/articles handler | Data flow | T I D | - | repository: nestjs-realworld | AuthMiddleware | authentication=credentials, encryption=unknown: question for the team |
 | article.service -> MySQL: article | Data flow | T I D | - | repository: nestjs-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /api/articles/{slug}/comments handler | Data flow | T I D | - | repository: nestjs-realworld | AuthMiddleware | authentication=credentials, encryption=unknown: question for the team |

@@ -136,3 +136,11 @@ Fourteen single-reader ground-truth files were re-read by an independent reader 
 
 Still open: routes added by plugins and frameworks (Actuator, Swagger UI, GraphiQL, Fastify OAuth and static routes); JavaScript GraphQL servers; unused Prisma models shown as stores.
 
+
+## Round 7 (v0.8 provided routes)
+
+A code review of the v0.8 change and a second reader working from the pinned library sources checked every provided route.
+
+* Code review, 12 confirmed findings, all fixed: unused-Prisma check dropped models read through an unresolved client; Actuator `*` listed only health, info and metrics, ignored `exclude`, nested YAML, spaced lists, quotes, comments and module subfolders; provided rules matched comments and test files, lost `MapGroup` prefixes and ignored environment conditions; Django admin matched comments and nested includes; the DRF include matched the wrong module by suffix; Fastify static with `serve: false` produced a route; webhook `authn` was given for the test-header helper, swallowed failures and Octokit `verify`.
+* Library sources: Actuator in Boot 4.2.0 does not expose `heapdump` or `shutdown` with `*` (access defaults to NONE) and adds `sbom`; DGS `/schema.json` answers every method; ASP.NET `MapHealthChecks` maps every method and here only in Development; `@fastify/swagger-ui` 1.2.0 also serves `uiConfig` and `initOAuth`; `@nestjs/swagger` 4.4.0 serves `/docs-json` and no YAML document. Ground truth updated for these.
+* Kept as designed: HEAD twins and the DRF/Django trailing slash (`/api/`, `/admin/login/`) are not separate entries, because the vocabulary ignores trailing slashes and lists one entry per GET route.

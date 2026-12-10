@@ -383,6 +383,36 @@
       }
     },
     {
+      "id": "proc:f3jeipsgcf",
+      "name": "GET /actuator/sbom handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:35jayiqpgl"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:f3jeipsgcf-code",
+          "file": "pom.xml",
+          "line": 43
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:5254xip2gy",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java"
+      }
+    },
+    {
       "id": "proc:gve5ujm5qi",
       "name": "GET /actuator/beans handler",
       "type": "process",
@@ -654,36 +684,6 @@
       ],
       "attributes": {
         "module": "src/main/java/org/springframework/samples/petclinic/system/CrashController.java"
-      }
-    },
-    {
-      "id": "proc:npa3y6li2x",
-      "name": "GET /actuator/heapdump handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:35jayiqpgl"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:npa3y6li2x-code",
-          "file": "pom.xml",
-          "line": 43
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:bt5eqonasf",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java"
       }
     },
     {
@@ -2631,6 +2631,25 @@
       }
     },
     {
+      "id": "flow:lst2kzvpmv",
+      "name": "GET /actuator/sbom",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:f3jeipsgcf",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "pom.xml:43"
+      }
+    },
+    {
       "id": "flow:m5uldqw2i2",
       "name": "GET /oups",
       "source": "ext:sga4qktkap",
@@ -2756,25 +2775,6 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:178"
-      }
-    },
-    {
-      "id": "flow:oc3kyz76cr",
-      "name": "GET /actuator/heapdump",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:npa3y6li2x",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "threats": [],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "pom.xml:43"
       }
     },
     {
@@ -3408,6 +3408,31 @@
       }
     },
     {
+      "id": "wk:5254xip2gy",
+      "name": "no authentication control detected on GET /actuator/sbom",
+      "description": "Entry point without a detected authentication control (review)",
+      "categories": [
+        "Spoofing",
+        "Elevation of Privilege"
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 5,
+        "impactComment": "severity info from the weakness kind"
+      },
+      "tags": [
+        "kind:unauthenticated_entry_point"
+      ],
+      "attributes": {
+        "evidence": "pom.xml:43",
+        "likelihoodRated": false
+      }
+    },
+    {
       "id": "wk:7rgzxkukye",
       "name": "no authentication control detected on GET /owners/find",
       "description": "Entry point without a detected authentication control (review)",
@@ -3435,31 +3460,6 @@
     {
       "id": "wk:adk47qezc4",
       "name": "no authentication control detected on GET /actuator/env",
-      "description": "Entry point without a detected authentication control (review)",
-      "categories": [
-        "Spoofing",
-        "Elevation of Privilege"
-      ],
-      "cwes": [
-        "CWE-306"
-      ],
-      "risk": {
-        "likelihood": null,
-        "likelihoodComment": "not rated: likelihood is a team judgement",
-        "impact": 5,
-        "impactComment": "severity info from the weakness kind"
-      },
-      "tags": [
-        "kind:unauthenticated_entry_point"
-      ],
-      "attributes": {
-        "evidence": "pom.xml:43",
-        "likelihoodRated": false
-      }
-    },
-    {
-      "id": "wk:bt5eqonasf",
-      "name": "no authentication control detected on GET /actuator/heapdump",
       "description": "Entry point without a detected authentication control (review)",
       "categories": [
         "Spoofing",

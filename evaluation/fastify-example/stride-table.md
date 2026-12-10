@@ -9,6 +9,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> GET /_app/redirects handler | Data flow | T I D | internal | repository: fastify-example | @fastify/cors, authorize, csrfProtection | authentication=credentials, encryption=unknown: question for the team |
 | HTTP client -> GET * handler | Data flow | T I D | - | repository: fastify-example | @fastify/cors | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /documentation/* handler | Data flow | T I D | - | repository: fastify-example | @fastify/cors | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET /documentation/uiConfig handler | Data flow | T I D | - | repository: fastify-example | @fastify/cors | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /_app/status handler | Data flow | T I D | - | repository: fastify-example | @fastify/cors | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | DELETE /_app/redirect handler -> Elasticsearch: fastify-app-shortened-url | Data flow | T I D | - | repository: fastify-example | none | authentication=unknown, encryption=unknown: question for the team |
 | rate-limit -> Elasticsearch: fastify-app-rate-limit | Data flow | T I D | - | repository: fastify-example | none | authentication=unknown, encryption=unknown: question for the team |
@@ -29,6 +30,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | authorization -> api.github.com | Data flow | T I D | - | repository: fastify-example | none | authentication=unknown, encryption=tls: question for the team |
 | Elasticsearch: fastify-app-shortened-url -> elasticsearch | Data flow | T I D | - | repository: fastify-example | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /_app/login/github/callback handler | Data flow | T I D | - | repository: fastify-example | @fastify/cors, @fastify/helmet | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET /documentation/initOAuth handler | Data flow | T I D | - | repository: fastify-example | @fastify/cors | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | Elasticsearch: fastify-app-shortened-url -> GET /_app/redirects handler | Data flow | T I D | - | repository: fastify-example | none | authentication=unknown, encryption=unknown: question for the team |
 | PUT /_app/redirect handler -> Elasticsearch: fastify-app-shortened-url | Data flow | T I D | - | repository: fastify-example | none | authentication=unknown, encryption=unknown: question for the team |
 | api.github.com | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |

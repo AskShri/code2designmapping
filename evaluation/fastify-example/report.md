@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 12 source files, 1 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 26 processes, 2 data stores, 2 external entities, 2 trust boundaries, 27 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 28 processes, 2 data stores, 2 external entities, 2 trust boundaries, 29 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 5 threat-agent groups, 1 assets, 10 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 0 MISSING, 0 WEAK, 2 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -39,18 +39,18 @@ What the model was built from. The logical view comes from source code; the depl
 
 Detectors: config@0.5, js@0.5, synth@0.8.0
 
-Facts: app 1, boundary_hint 1, call_edge 2, control 8, dependencies 1, entry_point 15, listener 1, module 1, outbound_call 1, route_hook 1, router 10, router_mount 9, schema 4, store_access 13, weakness 1
+Facts: app 1, boundary_hint 1, call_edge 2, control 8, dependencies 1, entry_point 17, listener 1, module 1, outbound_call 1, route_hook 1, router 10, router_mount 9, schema 4, store_access 13, weakness 1
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 26 |
+| processes | 28 |
 | entities | 2 |
 | stores | 2 |
 | boundaries | 2 |
-| flows | 27 |
-| entry_points | 15 |
+| flows | 29 |
+| entry_points | 17 |
 | controls | 4 |
 | weaknesses | 6 |
 | schemas | 4 |
@@ -62,7 +62,7 @@ Facts: app 1, boundary_hint 1, call_edge 2, control 8, dependencies 1, entry_poi
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 10 entry points, 5 without a detected authentication control (0 of them published outside the deployment); 5 infrastructure entry points (health, preflight, docs) not counted
+- **http**: 10 entry points, 5 without a detected authentication control (0 of them published outside the deployment); 7 infrastructure entry points (health, preflight, docs) not counted
 - **listeners**: deploy-recipes/cloud-run/index.js port { port, address }
 - **exit points carrying sensitive data**: none detected
 - **third-party dependencies**: 23 declared in package.json; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
@@ -107,8 +107,10 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | GET /_app | unknown | @fastify/cors, @fastify/helmet | Elasticsearch: fastify-app-rate-limit |
 | GET * | unknown | @fastify/cors | Elasticsearch: fastify-app-shortened-url, Elasticsearch: fastify-app-rate-limit |
 | PUT /_app/redirect | unknown | @fastify/cors, authorize, csrfProtection | api.github.com, Elasticsearch: fastify-app-shortened-url |
+| GET /documentation/initOAuth (infrastructure) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
 | GET /_app/login/github/callback | unknown | @fastify/cors, @fastify/helmet | api.github.com, Elasticsearch: fastify-app-rate-limit |
 | GET /_app/status (infrastructure) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
+| GET /documentation/uiConfig (infrastructure) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
 | DELETE /_app/redirect | unknown | @fastify/cors, authorize, csrfProtection | api.github.com, Elasticsearch: fastify-app-shortened-url |
 | GET /documentation/json (infrastructure) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
 | GET /documentation (infrastructure) | unknown | @fastify/cors | Elasticsearch: fastify-app-rate-limit |
@@ -145,12 +147,13 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd); 15 of 15 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd); 17 of 17 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
 ## Lint
 
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET * handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /documentation/* handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /documentation/uiConfig handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /_app/status handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /documentation handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /_app/public/* handler
@@ -159,7 +162,9 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /_app/login/github handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /documentation/json handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /_app/login/github/callback handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /documentation/initOAuth handler
 - **warning** `weakness-tls-verification-disabled` CWE-295 rejectUnauthorized: false (scripts/prepare-elasticsearch.js:15)
+- **info** `black-hole-or-miracle` process GET /documentation/uiConfig handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /_app handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /_app/status handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /documentation handler has only inputs; a detector may be missing
@@ -168,6 +173,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - **info** `black-hole-or-miracle` process GET * handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /_app/public/* handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /documentation/json handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /documentation/initOAuth handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /_app/login/github handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /documentation/yaml handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /_app/redirects handler has only inputs; a detector may be missing

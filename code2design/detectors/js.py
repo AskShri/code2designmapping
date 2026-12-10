@@ -2050,7 +2050,7 @@ class _JsFile:
         routes = []
         if pkg in ("@fastify/swagger-ui", "fastify-swagger-ui") or (pkg in ("fastify-swagger", "@fastify/swagger") and "exposeRoute" in pairs and sf.node_text(pairs["exposeRoute"]) == "true"):
             pre = (opt("routePrefix") or "/documentation").rstrip("/")
-            routes = [(pre or "/", True), (pre + "/json", True), (pre + "/yaml", True), (pre + "/*", True)]
+            routes = [(pre or "/", True), (pre + "/json", True), (pre + "/yaml", True), (pre + "/uiConfig", True), (pre + "/initOAuth", True), (pre + "/*", True)]
         elif pkg in ("@fastify/static", "fastify-static"):
             if "serve" in pairs and sf.node_text(pairs["serve"]) == "false":
                 return          # serve: false only decorates reply.sendFile; no route is registered

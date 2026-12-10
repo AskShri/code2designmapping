@@ -1133,31 +1133,6 @@
       "parent": "proc:us7c35x5j6"
     },
     {
-      "id": "proc:ng6uypkpo2",
-      "identity": [
-        "process",
-        "handler",
-        "src/Web",
-        "route",
-        "src/Web/Program.cs",
-        "GET /home_page_health_check"
-      ],
-      "origin": "observed",
-      "name": "GET /home_page_health_check handler",
-      "level": 2,
-      "module": "src/Web/Program.cs",
-      "evidence": [
-        {
-          "path": "src/Web/Program.cs",
-          "start_line": 196,
-          "end_line": 196,
-          "detector": "provided",
-          "content_hash": "sha256:80abc7a6b587a4e81ed7aeef26d4ea1c3695922a1d644ffb3769b2f6d09a3fbd"
-        }
-      ],
-      "parent": "proc:ry42e3kdkg"
-    },
-    {
       "id": "proc:nk7e7fsrjt",
       "identity": [
         "process",
@@ -1472,31 +1447,6 @@
       "parent": "proc:x2wt4ta5i7"
     },
     {
-      "id": "proc:t7sndkbh7a",
-      "identity": [
-        "process",
-        "handler",
-        "src/Web",
-        "route",
-        "src/Web/Program.cs",
-        "GET /api_health_check"
-      ],
-      "origin": "observed",
-      "name": "GET /api_health_check handler",
-      "level": 2,
-      "module": "src/Web/Program.cs",
-      "evidence": [
-        {
-          "path": "src/Web/Program.cs",
-          "start_line": 197,
-          "end_line": 197,
-          "detector": "provided",
-          "content_hash": "sha256:2bf2397ebfaf7ea94ba409d6c80aed22c11933f7680af473299f05bafa41cfa0"
-        }
-      ],
-      "parent": "proc:ry42e3kdkg"
-    },
-    {
       "id": "proc:tgsueck22a",
       "identity": [
         "process",
@@ -1517,6 +1467,31 @@
           "end_line": 465,
           "detector": "csharp@0.5",
           "content_hash": "sha256:7292c6bf1af1d78eee6322e0565b909e6dc7896b09e5a43f4e0c7a69662bd5b6"
+        }
+      ],
+      "parent": "proc:ry42e3kdkg"
+    },
+    {
+      "id": "proc:ttjqhjzijx",
+      "identity": [
+        "process",
+        "handler",
+        "src/Web",
+        "route",
+        "src/Web/Program.cs",
+        "ANY /api_health_check"
+      ],
+      "origin": "observed",
+      "name": "ANY /api_health_check handler",
+      "level": 2,
+      "module": "src/Web/Program.cs",
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 197,
+          "end_line": 197,
+          "detector": "provided",
+          "content_hash": "sha256:2bf2397ebfaf7ea94ba409d6c80aed22c11933f7680af473299f05bafa41cfa0"
         }
       ],
       "parent": "proc:ry42e3kdkg"
@@ -1608,6 +1583,31 @@
           "end_line": 51,
           "detector": "csharp@0.5",
           "content_hash": "sha256:cdad9f85264bce7b9b9c20075908e803e87c1cafc08dcd78d00bd9d7dfa582a0"
+        }
+      ],
+      "parent": "proc:ry42e3kdkg"
+    },
+    {
+      "id": "proc:uyxb2iaev4",
+      "identity": [
+        "process",
+        "handler",
+        "src/Web",
+        "route",
+        "src/Web/Program.cs",
+        "ANY /home_page_health_check"
+      ],
+      "origin": "observed",
+      "name": "ANY /home_page_health_check handler",
+      "level": 2,
+      "module": "src/Web/Program.cs",
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 196,
+          "end_line": 196,
+          "detector": "provided",
+          "content_hash": "sha256:80abc7a6b587a4e81ed7aeef26d4ea1c3695922a1d644ffb3769b2f6d09a3fbd"
         }
       ],
       "parent": "proc:ry42e3kdkg"
@@ -2542,7 +2542,6 @@
         "proc:lzptudwhce",
         "proc:mhdzlwi53a",
         "proc:mnaobzic7c",
-        "proc:ng6uypkpo2",
         "proc:nojuzygdik",
         "proc:obn6j2uf5c",
         "proc:oznnmifdpz",
@@ -2551,9 +2550,10 @@
         "proc:r5ghy7iqij",
         "proc:rvo73vfctc",
         "proc:ry42e3kdkg",
-        "proc:t7sndkbh7a",
         "proc:tgsueck22a",
+        "proc:ttjqhjzijx",
         "proc:uv5rzf6fcz",
+        "proc:uyxb2iaev4",
         "proc:vagu6or3cb",
         "proc:vbcsvsg7b2",
         "proc:velg27w7ly",
@@ -3999,6 +3999,37 @@
       ]
     },
     {
+      "id": "flow:bqrdszrarv",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:ttjqhjzijx",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:ttjqhjzijx",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "tls",
+      "purpose": "ANY /api_health_check",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 197,
+          "end_line": 197,
+          "detector": "provided",
+          "content_hash": "sha256:2bf2397ebfaf7ea94ba409d6c80aed22c11933f7680af473299f05bafa41cfa0"
+        }
+      ]
+    },
+    {
       "id": "flow:bsjkmhiosl",
       "identity": [
         "flow",
@@ -5052,6 +5083,37 @@
       ]
     },
     {
+      "id": "flow:ijsvdjuc46",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:uyxb2iaev4",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:uyxb2iaev4",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "tls",
+      "purpose": "ANY /home_page_health_check",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 196,
+          "end_line": 196,
+          "detector": "provided",
+          "content_hash": "sha256:80abc7a6b587a4e81ed7aeef26d4ea1c3695922a1d644ffb3769b2f6d09a3fbd"
+        }
+      ]
+    },
+    {
       "id": "flow:jb4hutvxg6",
       "identity": [
         "flow",
@@ -5811,37 +5873,6 @@
           "end_line": 338,
           "detector": "csharp@0.5",
           "content_hash": "sha256:d1168e8d37aaac2b65608a236d32c1ec945ea65c446e06a9781086958c9f108a"
-        }
-      ]
-    },
-    {
-      "id": "flow:o252sdrccs",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:t7sndkbh7a",
-        "https"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:t7sndkbh7a",
-      "protocol": "https",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "tls",
-      "purpose": "GET /api_health_check",
-      "crosses_boundary": [
-        "bnd:62k6ejkhnu",
-        "bnd:lr4tcacvvd"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "src/Web/Program.cs",
-          "start_line": 197,
-          "end_line": 197,
-          "detector": "provided",
-          "content_hash": "sha256:2bf2397ebfaf7ea94ba409d6c80aed22c11933f7680af473299f05bafa41cfa0"
         }
       ]
     },
@@ -6854,37 +6885,6 @@
           "end_line": 487,
           "detector": "csharp@0.5",
           "content_hash": "sha256:62c47f580c8dc0ffd1c45fafd2a6c7d0282342bee536b8cb2330d3ff88aec60a"
-        }
-      ]
-    },
-    {
-      "id": "flow:x3xdsvmdep",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:ng6uypkpo2",
-        "https"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:ng6uypkpo2",
-      "protocol": "https",
-      "direction": "request_response",
-      "authentication": "none",
-      "encryption": "tls",
-      "purpose": "GET /home_page_health_check",
-      "crosses_boundary": [
-        "bnd:62k6ejkhnu",
-        "bnd:lr4tcacvvd"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "src/Web/Program.cs",
-          "start_line": 196,
-          "end_line": 196,
-          "detector": "provided",
-          "content_hash": "sha256:80abc7a6b587a4e81ed7aeef26d4ea1c3695922a1d644ffb3769b2f6d09a3fbd"
         }
       ]
     },
@@ -8033,37 +8033,6 @@
       ]
     },
     {
-      "id": "ep:boxvoiupam",
-      "identity": [
-        "entry_point",
-        "http",
-        "GET",
-        "/api_health_check",
-        "src/Web"
-      ],
-      "origin": "observed",
-      "process": "proc:t7sndkbh7a",
-      "protocol": "http",
-      "method": "GET",
-      "path": "/api_health_check",
-      "exposure": "public",
-      "controls": [],
-      "call_chain": [
-        "proc:t7sndkbh7a"
-      ],
-      "reaches": [],
-      "evidence": [
-        {
-          "path": "src/Web/Program.cs",
-          "start_line": 197,
-          "end_line": 197,
-          "detector": "provided",
-          "content_hash": "sha256:2bf2397ebfaf7ea94ba409d6c80aed22c11933f7680af473299f05bafa41cfa0"
-        }
-      ],
-      "infrastructure": true
-    },
-    {
       "id": "ep:bpfvm6kqdu",
       "identity": [
         "entry_point",
@@ -8265,6 +8234,37 @@
           "content_hash": "sha256:7a529db80aea5e80d6dc42ab6ce9bedf1330ff47579feb0b0c8dfebeb32a4992"
         }
       ]
+    },
+    {
+      "id": "ep:fy36zeqk4l",
+      "identity": [
+        "entry_point",
+        "http",
+        "ANY",
+        "/api_health_check",
+        "src/Web"
+      ],
+      "origin": "observed",
+      "process": "proc:ttjqhjzijx",
+      "protocol": "http",
+      "method": "ANY",
+      "path": "/api_health_check",
+      "exposure": "public",
+      "controls": [],
+      "call_chain": [
+        "proc:ttjqhjzijx"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 197,
+          "end_line": 197,
+          "detector": "provided",
+          "content_hash": "sha256:2bf2397ebfaf7ea94ba409d6c80aed22c11933f7680af473299f05bafa41cfa0"
+        }
+      ],
+      "infrastructure": true
     },
     {
       "id": "ep:g3a74q7y6s",
@@ -8635,6 +8635,37 @@
           "content_hash": "sha256:9b796c50241af97de2190e0808494e3b6c683afdc8d299deefff3af4ec5e6e42"
         }
       ]
+    },
+    {
+      "id": "ep:pyggr2md52",
+      "identity": [
+        "entry_point",
+        "http",
+        "ANY",
+        "/home_page_health_check",
+        "src/Web"
+      ],
+      "origin": "observed",
+      "process": "proc:uyxb2iaev4",
+      "protocol": "http",
+      "method": "ANY",
+      "path": "/home_page_health_check",
+      "exposure": "public",
+      "controls": [],
+      "call_chain": [
+        "proc:uyxb2iaev4"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 196,
+          "end_line": 196,
+          "detector": "provided",
+          "content_hash": "sha256:80abc7a6b587a4e81ed7aeef26d4ea1c3695922a1d644ffb3769b2f6d09a3fbd"
+        }
+      ],
+      "infrastructure": true
     },
     {
       "id": "ep:qipyzwifow",
@@ -9147,37 +9178,6 @@
           "content_hash": "sha256:f253a7077db552b1578040b2d346721df4b957f8baeb3f7915d3f55f89c0d444"
         }
       ]
-    },
-    {
-      "id": "ep:we5qcdevir",
-      "identity": [
-        "entry_point",
-        "http",
-        "GET",
-        "/home_page_health_check",
-        "src/Web"
-      ],
-      "origin": "observed",
-      "process": "proc:ng6uypkpo2",
-      "protocol": "http",
-      "method": "GET",
-      "path": "/home_page_health_check",
-      "exposure": "public",
-      "controls": [],
-      "call_chain": [
-        "proc:ng6uypkpo2"
-      ],
-      "reaches": [],
-      "evidence": [
-        {
-          "path": "src/Web/Program.cs",
-          "start_line": 196,
-          "end_line": 196,
-          "detector": "provided",
-          "content_hash": "sha256:80abc7a6b587a4e81ed7aeef26d4ea1c3695922a1d644ffb3769b2f6d09a3fbd"
-        }
-      ],
-      "infrastructure": true
     },
     {
       "id": "ep:ybz7dorckm",

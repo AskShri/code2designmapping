@@ -129,30 +129,6 @@
       }
     },
     {
-      "id": "proc:5qyrf6itwx",
-      "name": "GET /alive handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:evx6rooel6"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:5qyrf6itwx-code",
-          "file": "TodoApp.ServiceDefaults/Extensions.cs",
-          "line": 111
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "TodoApp.ServiceDefaults/Extensions.cs"
-      }
-    },
-    {
       "id": "proc:5zatnknbqb",
       "name": "POST /todos handler",
       "type": "process",
@@ -343,8 +319,8 @@
       }
     },
     {
-      "id": "proc:f2nhkhqusb",
-      "name": "GET /health handler",
+      "id": "proc:grdo7ehob6",
+      "name": "ANY /health handler",
       "type": "process",
       "parent": {
         "component": "proc:evx6rooel6"
@@ -352,7 +328,7 @@
       "representations": [
         {
           "representation": "code",
-          "id": "proc:f2nhkhqusb-code",
+          "id": "proc:grdo7ehob6-code",
           "file": "TodoApp.ServiceDefaults/Extensions.cs",
           "line": 108
         }
@@ -496,6 +472,30 @@
       ],
       "attributes": {
         "module": "Todo.Api/Program.cs"
+      }
+    },
+    {
+      "id": "proc:o7qtqdndkd",
+      "name": "ANY /alive handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:evx6rooel6"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:o7qtqdndkd-code",
+          "file": "TodoApp.ServiceDefaults/Extensions.cs",
+          "line": 111
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "TodoApp.ServiceDefaults/Extensions.cs"
       }
     },
     {
@@ -1345,25 +1345,6 @@
       }
     },
     {
-      "id": "flow:63wil5qu5v",
-      "name": "GET /health",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:f2nhkhqusb",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:https",
-        "origin:observed"
-      ],
-      "threats": [],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "tls",
-        "controls": "",
-        "evidence": "TodoApp.ServiceDefaults/Extensions.cs:108"
-      }
-    },
-    {
       "id": "flow:6sk36vtuqy",
       "name": "DeleteAsync",
       "source": "proc:pap5nkd7wi",
@@ -1589,6 +1570,25 @@
       }
     },
     {
+      "id": "flow:fv6opnlbqy",
+      "name": "ANY /alive",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:o7qtqdndkd",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "TodoApp.ServiceDefaults/Extensions.cs:111"
+      }
+    },
+    {
       "id": "flow:fyxn6ps77t",
       "name": "GET /todos/{id}",
       "source": "ext:sga4qktkap",
@@ -1727,25 +1727,6 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "Todo.Api/Todos/TodoApi.cs:31"
-      }
-    },
-    {
-      "id": "flow:nbjxhopq7v",
-      "name": "GET /alive",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:5qyrf6itwx",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:https",
-        "origin:observed"
-      ],
-      "threats": [],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "tls",
-        "controls": "",
-        "evidence": "TodoApp.ServiceDefaults/Extensions.cs:111"
       }
     },
     {
@@ -1922,6 +1903,25 @@
         "encryption": "unknown",
         "controls": "",
         "evidence": "Todo.Api/Todos/TodoApi.cs:46"
+      }
+    },
+    {
+      "id": "flow:x5lx3dfqol",
+      "name": "ANY /health",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:grdo7ehob6",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "TodoApp.ServiceDefaults/Extensions.cs:108"
       }
     },
     {

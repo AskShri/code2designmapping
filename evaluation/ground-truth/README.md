@@ -14,3 +14,9 @@ Additions (second iteration):
 * `authenticated`: the entry points that require authentication (an enforcing guard, not optional auth). Scored as precision/recall of the entry points the tool credits with an `authn` control.
 * A store written `*:name` matches any technology (used where the engine is configurable, e.g. JPA with H2/MySQL/Postgres profiles).
 * Path parameters in any syntax (`:id`, `{id}`, `<int:id>`) normalize to `:param`; trailing slashes are ignored; multi-method routes are listed once per method.
+
+Additions (v0.8):
+
+* Provided routes (routes a framework or library registers because the application enabled it, such as Spring Actuator, Swagger or Scalar pages, the Django admin and the DRF API root) are listed like routes the application writes. Documentation, health and metadata routes go under `infrastructure`; admin sites, OAuth start, static files, API roots and management endpoints that expose internals (Actuator `env`, `beans`, `loggers`, ...) go under `entry_points`.
+* Automatic protocol answers (HEAD twins of GET routes, automatic OPTIONS) are not listed separately.
+* Each provided route was checked by a second reader against the library source at the version the sample pins.

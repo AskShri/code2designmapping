@@ -120,11 +120,11 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | GET /oups | unknown | none | - |
 | POST /owners/{ownerId}/pets/{petId}/edit | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /actuator/scheduledtasks | unknown | none | - |
+| GET /actuator/sbom | unknown | none | - |
 | GET /owners/new | unknown | none | - |
 | POST /owners/new | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits |
 | GET /owners/{ownerId}/edit | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /actuator/threaddump | unknown | none | - |
-| GET /actuator/heapdump | unknown | none | - |
 | GET /actuator/beans | unknown | none | - |
 | GET /owners | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /actuator/metrics (infrastructure) | unknown | none | - |
@@ -147,9 +147,9 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | info | CWE-306 | no authentication control detected on GET /oups | src/main/java/org/springframework/samples/petclinic/system/CrashController.java:31 |
 | info | CWE-306 | no authentication control detected on GET / | src/main/java/org/springframework/samples/petclinic/system/WelcomeController.java:25 |
 | info | CWE-306 | no authentication control detected on GET /actuator/mappings | pom.xml:43 |
+| info | CWE-306 | no authentication control detected on GET /actuator/sbom | pom.xml:43 |
 | info | CWE-306 | no authentication control detected on GET /owners/find | src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:89 |
 | info | CWE-306 | no authentication control detected on GET /actuator/env | pom.xml:43 |
-| info | CWE-306 | no authentication control detected on GET /actuator/heapdump | pom.xml:43 |
 | info | CWE-306 | no authentication control detected on GET /owners/{ownerId} | src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:178 |
 | info | CWE-306 | no authentication control detected on GET /actuator/threaddump | pom.xml:43 |
 | info | CWE-306 | no authentication control detected on GET /actuator/scheduledtasks | pom.xml:43 |
@@ -218,13 +218,13 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /vets.html handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /owners/new handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/loggers handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/sbom handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /oups handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/configprops handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /actuator/loggers/{param} handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /owners/{ownerId}/pets/{petId}/edit handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/new handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/{ownerId} handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/heapdump handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/find handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /owners/{ownerId}/pets/new handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /owners/{ownerId}/edit handler
@@ -244,6 +244,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **info** `black-hole-or-miracle` process VetController has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /actuator/threaddump handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process DELETE /actuator/caches/{param} handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /actuator/sbom handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /actuator/beans handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /actuator/info handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /actuator/health handler has only inputs; a detector may be missing
@@ -251,7 +252,6 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **info** `black-hole-or-miracle` process GET /actuator/scheduledtasks handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process VisitController has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /oups handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /actuator/heapdump handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /actuator/caches handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process PetTypeFormatter has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process OwnerController has only inputs; a detector may be missing

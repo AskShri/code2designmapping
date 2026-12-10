@@ -73,10 +73,12 @@ Entry points are where a threat agent first touches the system; exit points are 
 |---|---|---|---|
 | POST /todos | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |
 | GET /scalar/{documentName} (infrastructure) | unknown | none | - |
+| ANY /health (infrastructure) | unknown | none | - |
 | POST /auth/register | unknown | none | todoapi |
 | POST /users/token/{provider} | unknown | none | SQLite: AspNetUsers |
 | GET /users/confirmEmail | unknown | none | SQLite: AspNetUsers |
 | POST /auth/login | unknown | none | todoapi |
+| ANY /alive (infrastructure) | unknown | none | - |
 | GET /todos | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |
 | DELETE /todos/{id} | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |
 | POST /users/manage/info | unknown | MapIdentityApi.RequireAuthorization | SQLite: AspNetUsers |
@@ -88,10 +90,8 @@ Entry points are where a threat agent first touches the system; exit points are 
 | ANY /todos/{path} | unknown | RequireAuthorization | todoapi |
 | GET /auth/login/{provider} | unknown | none | Auth0, Google, Microsoft identity platform, GitHub |
 | POST /users/manage/2fa | unknown | MapIdentityApi.RequireAuthorization | SQLite: AspNetUsers |
-| GET /health (infrastructure) | unknown | none | - |
 | POST /users/refresh | unknown | none | SQLite: AspNetUsers |
 | GET /users/manage/info | unknown | MapIdentityApi.RequireAuthorization | SQLite: AspNetUsers |
-| GET /alive (infrastructure) | unknown | none | - |
 | GET /openapi/v1.json (infrastructure) | unknown | none | - |
 | GET /auth/signin/{provider} | unknown | none | todoapi |
 | POST /users/resetPassword | unknown | none | SQLite: AspNetUsers |
@@ -156,26 +156,26 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY / handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /scalar handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /auth/signin/{provider} handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /health handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /auth/login handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /users/token/{provider} handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /openapi/v1.json handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY /alive handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /auth/register handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /alive handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /auth/login/{provider} handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY /health handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /scalar/{documentName} handler
 - **warning** `weakness-plaintext-credentials` CWE-798 hard-coded AccessToken (Todo.Web/Server/Authentication/TokenNames.cs:5)
 - **warning** `weakness-unencrypted-transport` CWE-319 plain http:// to todoapi (Todo.Web/Server/AuthClient.cs:7)
 - **warning** `weakness-unencrypted-transport` CWE-319 plain http:// to todoapi (Todo.Web/Server/AuthClient.cs:33)
 - **warning** `weakness-unencrypted-transport` CWE-319 plain http:// to todoapi (Todo.Web/Server/AuthClient.cs:21)
 - **info** `black-hole-or-miracle` process GET /todos/{id} handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /alive handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process PUT /todos/{id} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ANY / handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /health handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process ANY /health handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /scalar handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /openapi/v1.json handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /scalar/{documentName} handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process ANY /alive handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /todos handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process TodoClient has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /auth/logout handler has only inputs; a detector may be missing

@@ -346,6 +346,12 @@ def _provided(repo, facts):
             inc = listval("management.endpoints.web.exposure.include") or ["health"]   # Boot 2+ default: only health over HTTP
             exc = set(listval("management.endpoints.web.exposure.exclude"))
             known = dict(ACTUATOR_ENDPOINTS)
+            bv = re.search(r"spring-boot-starter-parent</artifactId>\s*<version>(\d+)\.(\d+)|org\.springframework\.boot['\"]?\)?\s*version\s*['\"](\d+)\.(\d+)", " ".join(builds.values()))
+            boot = tuple(int(x) for x in (bv.groups()[:2] if bv and bv.group(1) else bv.groups()[2:] if bv else ())) or (0, 0)
+            if boot >= (3, 4):
+                known.pop("heapdump")          # access defaults to NONE from Boot 3.4: `*` alone does not expose it
+            if boot >= (3, 3):
+                known["sbom"] = False
             if re.search(r"micrometer-registry-prometheus", " ".join(builds.values())):
                 known["prometheus"] = True
             exposed = [e for e in (sorted(known) if "*" in inc else inc) if e not in exc and (e in known or "*" not in inc)]
@@ -360,7 +366,7 @@ def _provided(repo, facts):
             ln = text[:m.start()].count("\n") + 1
             routes.append(("GET", props.get("dgs.graphql.graphiql.path", "/graphiql"), True, "graphql-dgs-spring-boot-starter", rel, lines, ln))
             if props.get("dgs.graphql.schema-json.enabled") != "false":
-                routes.append(("GET", props.get("dgs.graphql.schema-json.path", "/schema.json"), True, "graphql-dgs-spring-boot-starter", rel, lines, ln))
+                routes.append(("ANY", props.get("dgs.graphql.schema-json.path", "/schema.json"), True, "graphql-dgs-spring-boot-starter", rel, lines, ln))
     if not routes:
         return
     facts.add("router", DET, _ev(app, 1), file=app.path, local="<provided>", own_prefix="", root=True)

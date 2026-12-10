@@ -221,31 +221,6 @@
       "parent": "proc:e5efcdrk42"
     },
     {
-      "id": "proc:7tro243dz3",
-      "identity": [
-        "process",
-        "handler",
-        ".",
-        "route",
-        "src/main/java/io/spring/RealWorldApplication.java",
-        "GET /schema.json"
-      ],
-      "origin": "observed",
-      "name": "GET /schema.json handler",
-      "level": 2,
-      "module": "src/main/java/io/spring/RealWorldApplication.java",
-      "evidence": [
-        {
-          "path": "build.gradle",
-          "start_line": 39,
-          "end_line": 39,
-          "detector": "java@0.5",
-          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
-        }
-      ],
-      "parent": "proc:e5efcdrk42"
-    },
-    {
       "id": "proc:7wicuyeolj",
       "identity": [
         "process",
@@ -726,6 +701,31 @@
           "end_line": 42,
           "detector": "java@0.5",
           "content_hash": "sha256:78861914dbb4aa436d9eb1eb7cb5f5cf39cf4304346aae58b6d9266e7bc2c71f"
+        }
+      ],
+      "parent": "proc:e5efcdrk42"
+    },
+    {
+      "id": "proc:sbbuah6h35",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "src/main/java/io/spring/RealWorldApplication.java",
+        "ANY /schema.json"
+      ],
+      "origin": "observed",
+      "name": "ANY /schema.json handler",
+      "level": 2,
+      "module": "src/main/java/io/spring/RealWorldApplication.java",
+      "evidence": [
+        {
+          "path": "build.gradle",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
         }
       ],
       "parent": "proc:e5efcdrk42"
@@ -1331,7 +1331,6 @@
         "proc:5twkdeeqkx",
         "proc:6fmom7sgal",
         "proc:7t25ujrjdz",
-        "proc:7tro243dz3",
         "proc:7wicuyeolj",
         "proc:amjvabnoa4",
         "proc:aotswnagpv",
@@ -1352,6 +1351,7 @@
         "proc:lozyicaflp",
         "proc:nuz7g47gee",
         "proc:opvydaoog2",
+        "proc:sbbuah6h35",
         "proc:vzvdrqjmkp",
         "proc:x2wt4ta5i7",
         "proc:xcnd5sa7wm",
@@ -1430,6 +1430,38 @@
           "end_line": 41,
           "detector": "java@0.5",
           "content_hash": "sha256:8094b3eae3514b76cfa713c445f17b290b0938d4d07e4a8cc6555ade70d23bdf"
+        }
+      ]
+    },
+    {
+      "id": "flow:2krrf4ofdx",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:sbbuah6h35",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:sbbuah6h35",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "credentials",
+      "encryption": "unknown",
+      "purpose": "ANY /schema.json",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "evidence": [
+        {
+          "path": "build.gradle",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
         }
       ]
     },
@@ -2486,38 +2518,6 @@
           "detector": "synth@0.8.0",
           "content_hash": "sha256:fb04453d89f655d8de70d62b80a9eb9b6226b822e21e09bbcadb68a638ac8536",
           "symbol": "src/main/java/io/spring/application/UserQueryService.java::UserQueryService.findById"
-        }
-      ]
-    },
-    {
-      "id": "flow:gpkjmjf7ah",
-      "identity": [
-        "flow",
-        "ext:sga4qktkap",
-        "proc:7tro243dz3",
-        "http"
-      ],
-      "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:7tro243dz3",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "credentials",
-      "encryption": "unknown",
-      "purpose": "GET /schema.json",
-      "crosses_boundary": [
-        "bnd:rfirrtwvda"
-      ],
-      "controls": [
-        "ctl:qrdqh6uv5g"
-      ],
-      "evidence": [
-        {
-          "path": "build.gradle",
-          "start_line": 39,
-          "end_line": 39,
-          "detector": "java@0.5",
-          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
         }
       ]
     },
@@ -4934,42 +4934,6 @@
       ]
     },
     {
-      "id": "ep:mm5fl7egad",
-      "identity": [
-        "entry_point",
-        "http",
-        "GET",
-        "/schema.json",
-        "."
-      ],
-      "origin": "observed",
-      "process": "proc:7tro243dz3",
-      "protocol": "http",
-      "method": "GET",
-      "path": "/schema.json",
-      "exposure": "unknown",
-      "controls": [
-        "ctl:qrdqh6uv5g"
-      ],
-      "call_chain": [
-        "proc:7tro243dz3",
-        "proc:csbfvv7mn4"
-      ],
-      "reaches": [
-        "store:slwfxwdsxt"
-      ],
-      "evidence": [
-        {
-          "path": "build.gradle",
-          "start_line": 39,
-          "end_line": 39,
-          "detector": "java@0.5",
-          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
-        }
-      ],
-      "infrastructure": true
-    },
-    {
       "id": "ep:oc5rlnzxrf",
       "identity": [
         "entry_point",
@@ -5005,6 +4969,42 @@
           "content_hash": "sha256:021d012addfd268d34cb52bcd4326b4edd63a53cc0ce459c9b5998aa1103ca09"
         }
       ]
+    },
+    {
+      "id": "ep:qgjylpejyt",
+      "identity": [
+        "entry_point",
+        "http",
+        "ANY",
+        "/schema.json",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:sbbuah6h35",
+      "protocol": "http",
+      "method": "ANY",
+      "path": "/schema.json",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:qrdqh6uv5g"
+      ],
+      "call_chain": [
+        "proc:sbbuah6h35",
+        "proc:csbfvv7mn4"
+      ],
+      "reaches": [
+        "store:slwfxwdsxt"
+      ],
+      "evidence": [
+        {
+          "path": "build.gradle",
+          "start_line": 39,
+          "end_line": 39,
+          "detector": "java@0.5",
+          "content_hash": "sha256:842728ad012883ac332ccbd856842607a2a27da71765b25730f3d28f9947303c"
+        }
+      ],
+      "infrastructure": true
     },
     {
       "id": "ep:sx2g6gtvbc",
@@ -5215,8 +5215,8 @@
         "ep:fhuemqtrrx",
         "ep:jmtezvh5il",
         "ep:lsef6jkh7v",
-        "ep:mm5fl7egad",
         "ep:oc5rlnzxrf",
+        "ep:qgjylpejyt",
         "ep:sx2g6gtvbc",
         "ep:zwycjo4rtc"
       ],
@@ -5747,7 +5747,6 @@
         "proc:5twkdeeqkx",
         "proc:6fmom7sgal",
         "proc:7t25ujrjdz",
-        "proc:7tro243dz3",
         "proc:7wicuyeolj",
         "proc:amjvabnoa4",
         "proc:aotswnagpv",
@@ -5765,7 +5764,8 @@
         "proc:j2ywib24av",
         "proc:l52hy2lyys",
         "proc:lozyicaflp",
-        "proc:nuz7g47gee"
+        "proc:nuz7g47gee",
+        "proc:opvydaoog2"
       ],
       "passes_controls": [
         "authn",

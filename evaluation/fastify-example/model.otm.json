@@ -99,6 +99,41 @@
       }
     },
     {
+      "id": "proc:43l5oqfapu",
+      "name": "GET /documentation/uiConfig handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:afz35ysb66"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:43l5oqfapu-code",
+          "file": "plugins/swagger.js",
+          "line": 48
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:43l5oqfapu:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:nni7uvoxvh",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "plugins/swagger.js"
+      }
+    },
+    {
       "id": "proc:4zkwotwws5",
       "name": "GET /_app handler",
       "type": "process",
@@ -850,6 +885,41 @@
       }
     },
     {
+      "id": "proc:vjcd5gxfnl",
+      "name": "GET /documentation/initOAuth handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:afz35ysb66"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:vjcd5gxfnl-code",
+          "file": "plugins/swagger.js",
+          "line": 48
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:vjcd5gxfnl:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:nni7uvoxvh",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "plugins/swagger.js"
+      }
+    },
+    {
       "id": "proc:wfgh5zro2p",
       "name": "GET /_app/login/github handler",
       "type": "process",
@@ -1287,6 +1357,36 @@
       "threats": [
         {
           "threat": "stride:flow:4ivo3inpg6:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:nni7uvoxvh",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "@fastify/cors",
+        "evidence": "plugins/swagger.js:48"
+      }
+    },
+    {
+      "id": "flow:4x5222sfau",
+      "name": "GET /documentation/uiConfig",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:43l5oqfapu",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:4x5222sfau:I",
           "state": "exposed",
           "mitigations": [
             {
@@ -1923,6 +2023,36 @@
       }
     },
     {
+      "id": "flow:vg26pkhkqc",
+      "name": "GET /documentation/initOAuth",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:vjcd5gxfnl",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:vg26pkhkqc:I",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:nni7uvoxvh",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "@fastify/cors",
+        "evidence": "plugins/swagger.js:48"
+      }
+    },
+    {
       "id": "flow:vtqchsf3eb",
       "name": "search",
       "source": "store:bg4gqs54zs",
@@ -2135,6 +2265,27 @@
       "attributes": {
         "evidence": "plugins/authorization.js:30",
         "likelihoodRated": false
+      }
+    },
+    {
+      "id": "stride:proc:43l5oqfapu:I",
+      "name": "Information Disclosure of GET /documentation/uiConfig handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
       }
     },
     {
@@ -2579,6 +2730,27 @@
       }
     },
     {
+      "id": "stride:proc:vjcd5gxfnl:I",
+      "name": "Information Disclosure of GET /documentation/initOAuth handler",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
       "id": "stride:proc:wfgh5zro2p:I",
       "name": "Information Disclosure of GET /_app/login/github handler",
       "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
@@ -2833,6 +3005,27 @@
     {
       "id": "stride:flow:4ivo3inpg6:I",
       "name": "Information Disclosure of GET /documentation/*",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:4x5222sfau:I",
+      "name": "Information Disclosure of GET /documentation/uiConfig",
       "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
       "categories": [
         "Information Disclosure"
@@ -3256,6 +3449,27 @@
       "description": "STRIDE category Tampering on this element, addressed by the controls detected on it",
       "categories": [
         "Tampering"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:vg26pkhkqc:I",
+      "name": "Information Disclosure of GET /documentation/initOAuth",
+      "description": "STRIDE category Information Disclosure on this element, addressed by the controls detected on it",
+      "categories": [
+        "Information Disclosure"
       ],
       "risk": {
         "likelihood": null,

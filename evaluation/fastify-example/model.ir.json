@@ -60,6 +60,31 @@
       "parent": "proc:x2wt4ta5i7"
     },
     {
+      "id": "proc:43l5oqfapu",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "plugins/swagger.js",
+        "GET /documentation/uiConfig"
+      ],
+      "origin": "observed",
+      "name": "GET /documentation/uiConfig handler",
+      "level": 2,
+      "module": "plugins/swagger.js",
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ],
+      "parent": "proc:afz35ysb66"
+    },
+    {
       "id": "proc:4zkwotwws5",
       "identity": [
         "process",
@@ -533,6 +558,31 @@
       "parent": "proc:afz35ysb66"
     },
     {
+      "id": "proc:vjcd5gxfnl",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "plugins/swagger.js",
+        "GET /documentation/initOAuth"
+      ],
+      "origin": "observed",
+      "name": "GET /documentation/initOAuth handler",
+      "level": 2,
+      "module": "plugins/swagger.js",
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ],
+      "parent": "proc:afz35ysb66"
+    },
+    {
       "id": "proc:wfgh5zro2p",
       "identity": [
         "process",
@@ -827,6 +877,7 @@
       "name": "repository: fastify-example",
       "kind": "repository",
       "contains": [
+        "proc:43l5oqfapu",
         "proc:4zkwotwws5",
         "proc:555xhhzgo2",
         "proc:5v5asg7wp3",
@@ -847,6 +898,7 @@
         "proc:uih5ishvrj",
         "proc:upevgbvgwn",
         "proc:vi3hks5oxt",
+        "proc:vjcd5gxfnl",
         "proc:wfgh5zro2p",
         "proc:x2wt4ta5i7",
         "proc:x7gtirjv4h",
@@ -1010,6 +1062,38 @@
       "authentication": "none",
       "encryption": "unknown",
       "purpose": "GET /documentation/*",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:nni7uvoxvh"
+      ],
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ]
+    },
+    {
+      "id": "flow:4x5222sfau",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:43l5oqfapu",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:43l5oqfapu",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /documentation/uiConfig",
       "crosses_boundary": [
         "bnd:rfirrtwvda"
       ],
@@ -1715,6 +1799,38 @@
       ]
     },
     {
+      "id": "flow:vg26pkhkqc",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:vjcd5gxfnl",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:vjcd5gxfnl",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /documentation/initOAuth",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:nni7uvoxvh"
+      ],
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ]
+    },
+    {
       "id": "flow:vtqchsf3eb",
       "identity": [
         "flow",
@@ -1962,6 +2078,43 @@
       ]
     },
     {
+      "id": "ep:ecfyrzrvou",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/documentation/initOAuth",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:vjcd5gxfnl",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/documentation/initOAuth",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:nni7uvoxvh"
+      ],
+      "call_chain": [
+        "proc:vjcd5gxfnl",
+        "proc:jfprx272l4"
+      ],
+      "reaches": [
+        "store:edi6t4nc2i"
+      ],
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ],
+      "infrastructure": true,
+      "conditional": true
+    },
+    {
       "id": "ep:labsj3iteq",
       "identity": [
         "entry_point",
@@ -2034,6 +2187,43 @@
         }
       ],
       "infrastructure": true
+    },
+    {
+      "id": "ep:ospocsxnfd",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/documentation/uiConfig",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:43l5oqfapu",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/documentation/uiConfig",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:nni7uvoxvh"
+      ],
+      "call_chain": [
+        "proc:43l5oqfapu",
+        "proc:jfprx272l4"
+      ],
+      "reaches": [
+        "store:edi6t4nc2i"
+      ],
+      "evidence": [
+        {
+          "path": "plugins/swagger.js",
+          "start_line": 48,
+          "end_line": 48,
+          "detector": "js@0.5",
+          "content_hash": "sha256:44bb195e864f9dad7af31a908f26c97097c8c476b076cc185012027dcef5b7ec"
+        }
+      ],
+      "infrastructure": true,
+      "conditional": true
     },
     {
       "id": "ep:ppjrnigvfx",
@@ -2429,8 +2619,10 @@
         "ep:bejbjhiotj",
         "ep:cj3zvbot4d",
         "ep:ddjcwxyzoc",
+        "ep:ecfyrzrvou",
         "ep:labsj3iteq",
         "ep:mi3nw6zefy",
+        "ep:ospocsxnfd",
         "ep:ppjrnigvfx",
         "ep:qvvg42dzz6",
         "ep:r6pc2nijho",
@@ -2948,6 +3140,7 @@
       "access": "insider",
       "location": "bnd:rfirrtwvda",
       "entry": [
+        "proc:43l5oqfapu",
         "proc:4zkwotwws5",
         "proc:555xhhzgo2",
         "proc:5v5asg7wp3",
@@ -2962,6 +3155,7 @@
         "proc:tmzktytsps",
         "proc:upevgbvgwn",
         "proc:vi3hks5oxt",
+        "proc:vjcd5gxfnl",
         "proc:wfgh5zro2p",
         "proc:x7gtirjv4h",
         "proc:y5fk2sp34e",

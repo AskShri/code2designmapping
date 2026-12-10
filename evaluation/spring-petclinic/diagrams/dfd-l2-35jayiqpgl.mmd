@@ -4,7 +4,6 @@ flowchart LR
   subgraph bnd_rfirrtwvda["repository: spring-petclinic"]
     proc_2lkteat5ed(["src/main/java/org/springframework/samples/petclinic/owner..."])
     proc_6dqopaqd4p(["GET /owners/{ownerId}/pets/{petId}/visits/new handler"])
-    proc_bhwdsytmcl(["src/main/java/org/springframework/samples/petclinic/PetCl..."])
     proc_cn6mpowjht(["VetController"])
     proc_dn7t7zmyvw(["GET /owners/{ownerId}/pets/{petId}/edit handler"])
     proc_e26ftxwk46(["POST /owners/{ownerId}/pets/new handler"])
@@ -17,6 +16,7 @@ flowchart LR
     proc_pdeklze6rc(["GET /vets handler"])
     proc_pwvh5qjgym(["GET / handler"])
     proc_soselntetz(["GET /vets.html handler"])
+    proc_trmufwhea3(["src/main/java/org/springframework/samples/petclinic/PetCl..."])
     proc_tvrjdixkww(["PetController"])
   end
   ext_sga4qktkap["HTTP client"]
@@ -26,7 +26,6 @@ flowchart LR
   store_xf7bjv635y[("SQL database: visits")]
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: owners (pii)"| proc_2lkteat5ed
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_6dqopaqd4p
-  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_bhwdsytmcl
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_dn7t7zmyvw
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: pets (pii)"| proc_e26ftxwk46
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_hyo6xsksx4
@@ -36,6 +35,7 @@ flowchart LR
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_pdeklze6rc
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_pwvh5qjgym
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_soselntetz
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_trmufwhea3
   proc_2lkteat5ed -->|"⟨TLS? auth:?⟩ sql: SQL database: pets record (pii)"| store_bjv34o2afx
   proc_2lkteat5ed -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| store_mezdmiqbdo
   proc_2lkteat5ed -->|"⟨TLS? auth:?⟩ sql"| store_xf7bjv635y

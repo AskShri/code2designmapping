@@ -1673,30 +1673,6 @@
       }
     },
     {
-      "id": "proc:ng6uypkpo2",
-      "name": "GET /home_page_health_check handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:ry42e3kdkg"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:ng6uypkpo2-code",
-          "file": "src/Web/Program.cs",
-          "line": 196
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "src/Web/Program.cs"
-      }
-    },
-    {
       "id": "proc:nk7e7fsrjt",
       "name": "BasketService",
       "type": "process",
@@ -2155,30 +2131,6 @@
       }
     },
     {
-      "id": "proc:t7sndkbh7a",
-      "name": "GET /api_health_check handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:ry42e3kdkg"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:t7sndkbh7a-code",
-          "file": "src/Web/Program.cs",
-          "line": 197
-        }
-      ],
-      "threats": [],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "src/Web/Program.cs"
-      }
-    },
-    {
       "id": "proc:tgsueck22a",
       "name": "POST /Manage/GenerateRecoveryCodes handler",
       "type": "process",
@@ -2228,6 +2180,30 @@
           "asset:lfkdrxj2a2"
         ],
         "stored": []
+      }
+    },
+    {
+      "id": "proc:ttjqhjzijx",
+      "name": "ANY /api_health_check handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:ry42e3kdkg"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:ttjqhjzijx-code",
+          "file": "src/Web/Program.cs",
+          "line": 197
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/Web/Program.cs"
       }
     },
     {
@@ -2337,6 +2313,30 @@
       ],
       "attributes": {
         "module": "src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs"
+      }
+    },
+    {
+      "id": "proc:uyxb2iaev4",
+      "name": "ANY /home_page_health_check handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:ry42e3kdkg"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:uyxb2iaev4-code",
+          "file": "src/Web/Program.cs",
+          "line": 196
+        }
+      ],
+      "threats": [],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "src/Web/Program.cs"
       }
     },
     {
@@ -3980,6 +3980,25 @@
       }
     },
     {
+      "id": "flow:bqrdszrarv",
+      "name": "ANY /api_health_check",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:ttjqhjzijx",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "src/Web/Program.cs:197"
+      }
+    },
+    {
       "id": "flow:bsjkmhiosl",
       "name": "AnyAsync",
       "source": "store:s7pw5swiz2",
@@ -4676,6 +4695,25 @@
       }
     },
     {
+      "id": "flow:ijsvdjuc46",
+      "name": "ANY /home_page_health_check",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:uyxb2iaev4",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:https",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "tls",
+        "controls": "",
+        "evidence": "src/Web/Program.cs:196"
+      }
+    },
+    {
       "id": "flow:jb4hutvxg6",
       "name": "calls GetOrderDetailsHandler.Handle",
       "source": "proc:khml2o7vi6",
@@ -5177,25 +5215,6 @@
         "encryption": "tls",
         "controls": "Authorize",
         "evidence": "src/Web/Controllers/ManageController.cs:337"
-      }
-    },
-    {
-      "id": "flow:o252sdrccs",
-      "name": "GET /api_health_check",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:t7sndkbh7a",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:https",
-        "origin:observed"
-      ],
-      "threats": [],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "tls",
-        "controls": "",
-        "evidence": "src/Web/Program.cs:197"
       }
     },
     {
@@ -5835,25 +5854,6 @@
         "encryption": "tls",
         "controls": "Authorize",
         "evidence": "src/Web/Controllers/ManageController.cs:486"
-      }
-    },
-    {
-      "id": "flow:x3xdsvmdep",
-      "name": "GET /home_page_health_check",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:ng6uypkpo2",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:https",
-        "origin:observed"
-      ],
-      "threats": [],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "tls",
-        "controls": "",
-        "evidence": "src/Web/Program.cs:196"
       }
     },
     {

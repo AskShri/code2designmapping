@@ -84,13 +84,13 @@ Entry points are where a threat agent first touches the system; exit points are 
 | GET /Basket | public | none | SQL Server: Basket, SQL Server: CatalogItem |
 | POST /Account/Logout | public | none | - |
 | POST /User/Logout | public | Authorize | - |
-| GET /api_health_check (infrastructure) | public | none | - |
 | GET /Manage/ExternalLogins | public | Authorize | SQL Server: AspNetUsers |
 | POST /Admin/EditCatalogItem | public | Authorize | SQL Server: CatalogItem |
 | GET /api/catalog-brands | public | none | SQL Server: CatalogBrand |
 | GET /User | public | Authorize | SQL Server: AspNetUsers |
 | GET /Basket/Success | public | Authorize | - |
 | POST /Account/Login | public | none | SQL Server: Basket, SQL Server: AspNetUsers |
+| ANY /api_health_check (infrastructure) | public | none | - |
 | GET /Manage/ResetAuthenticatorWarning | public | Authorize | - |
 | GET /Manage/MyAccount | public | Authorize | SQL Server: AspNetUsers |
 | POST /api/catalog-items | public | Authorize | SQL Server: CatalogItem |
@@ -102,6 +102,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 | GET /Manage/ChangePassword | public | Authorize | SQL Server: AspNetUsers |
 | POST /Basket/Checkout | public | Authorize | SQL Server: Basket, SQL Server: CatalogItem, SQL Server: Order |
 | GET /api/catalog-items/{catalogItemId} | public | none | SQL Server: CatalogItem |
+| ANY /home_page_health_check (infrastructure) | public | none | - |
 | GET /Manage/LinkLoginCallback | public | Authorize | SQL Server: AspNetUsers |
 | POST /Manage/ChangePassword | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
 | GET /Manage/EnableAuthenticator | public | Authorize | SQL Server: AspNetUsers |
@@ -117,7 +118,6 @@ Entry points are where a threat agent first touches the system; exit points are 
 | POST /Basket | public | none | SQL Server: Basket, SQL Server: CatalogItem |
 | GET /Admin/EditCatalogItem | public | Authorize | - |
 | POST /Manage/MyAccount | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
-| GET /home_page_health_check (infrastructure) | public | none | - |
 | GET /api/catalog-items | public | none | SQL Server: CatalogItem |
 | GET /Manage/GenerateRecoveryCodesWarning | public | Authorize | SQL Server: AspNetUsers |
 | GET /Manage/ShowRecoveryCodes | public | Authorize | - |
@@ -173,7 +173,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 
 diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd); 40 of 52 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
-Entry points with no sequence diagram (12): DELETE /api/catalog-items/{catalogItemId}, GET /Admin/EditCatalogItem, GET /Basket/Success, GET /Manage/ResetAuthenticatorWarning, GET /Manage/ShowRecoveryCodes, GET /Order/MyOrders, GET /User, GET /api_health_check, GET /home_page_health_check, POST /User/Logout, POST /api/catalog-items, PUT /api/catalog-items
+Entry points with no sequence diagram (12): ANY /api_health_check, ANY /home_page_health_check, DELETE /api/catalog-items/{catalogItemId}, GET /Admin/EditCatalogItem, GET /Basket/Success, GET /Manage/ResetAuthenticatorWarning, GET /Manage/ShowRecoveryCodes, GET /Order/MyOrders, GET /User, POST /User/Logout, POST /api/catalog-items, PUT /api/catalog-items
 
 ## Lint
 
@@ -198,17 +198,17 @@ Entry points with no sequence diagram (12): DELETE /api/catalog-items/{catalogIt
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/catalog-brands handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Account/ConfirmEmail handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/catalog-types handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY /api_health_check handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Account/Register handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /Account/Register handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY /home_page_health_check handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Account/Logout handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/authenticate handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /Account/Logout handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Error handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /Basket handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api_health_check handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Privacy handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/catalog-items handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /home_page_health_check handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/catalog-items/{catalogItemId} handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /Account/Login handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET / handler
@@ -229,7 +229,6 @@ Entry points with no sequence diagram (12): DELETE /api/catalog-items/{catalogIt
 - **info** `black-hole-or-miracle` process GET /Admin/EditCatalogItem handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Privacy handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GetMyOrdersHandler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /home_page_health_check handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /User/Logout handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Manage/Disable2faWarning handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CustomAuthStateProvider has only outputs; a detector may be missing
@@ -238,9 +237,10 @@ Entry points with no sequence diagram (12): DELETE /api/catalog-items/{catalogIt
 - **info** `black-hole-or-miracle` process GetOrderDetailsHandler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Account/Logout handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET|POST /Manage/ChangePassword handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /api_health_check handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process ANY /api_health_check handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CatalogLookupDataService has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Account/Login handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process ANY /home_page_health_check handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Manage/TwoFactorAuthentication handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /Account/Logout handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Account/Register handler has only inputs; a detector may be missing
