@@ -1,0 +1,320 @@
+{
+ "entry_points": [
+  "POST /v1/auth/register",
+  "POST /v1/auth/login",
+  "GET /v1/user/profile",
+  "POST /v1/tasks",
+  "GET /v1/tasks",
+  "GET /v1/tasks/:param",
+  "PUT /v1/tasks/:param",
+  "PATCH /v1/tasks/:param/status",
+  "DELETE /v1/tasks/:param",
+  "GET /v1/translation/history",
+  "POST /v1/translation/do-translate",
+  "grpc AuthService",
+  "grpc TaskService",
+  "grpc Translation",
+  "CONSUME rabbitmq/rpc_server v1.auth.register",
+  "CONSUME rabbitmq/rpc_server v1.auth.login",
+  "CONSUME rabbitmq/rpc_server v1.translation.getHistory",
+  "CONSUME rabbitmq/rpc_server v1.translation.translate",
+  "CONSUME rabbitmq/rpc_server v1.task.create",
+  "CONSUME rabbitmq/rpc_server v1.task.get",
+  "CONSUME rabbitmq/rpc_server v1.task.list",
+  "CONSUME rabbitmq/rpc_server v1.task.update",
+  "CONSUME rabbitmq/rpc_server v1.task.transition",
+  "CONSUME rabbitmq/rpc_server v1.task.delete",
+  "CONSUME nats/rpc_server v1.auth.register",
+  "CONSUME nats/rpc_server v1.auth.login",
+  "CONSUME nats/rpc_server v1.translation.getHistory",
+  "CONSUME nats/rpc_server v1.translation.translate",
+  "CONSUME nats/rpc_server v1.task.create",
+  "CONSUME nats/rpc_server v1.task.get",
+  "CONSUME nats/rpc_server v1.task.list",
+  "CONSUME nats/rpc_server v1.task.update",
+  "CONSUME nats/rpc_server v1.task.transition",
+  "CONSUME nats/rpc_server v1.task.delete"
+ ],
+ "infrastructure": [
+  "GET /healthz",
+  "GET /metrics",
+  "GET /swagger/*",
+  "grpc ServerReflection"
+ ],
+ "authenticated": [
+  "GET /v1/user/profile",
+  "POST /v1/tasks",
+  "GET /v1/tasks",
+  "GET /v1/tasks/:param",
+  "PUT /v1/tasks/:param",
+  "PATCH /v1/tasks/:param/status",
+  "DELETE /v1/tasks/:param",
+  "GET /v1/translation/history",
+  "POST /v1/translation/do-translate",
+  "grpc TaskService",
+  "grpc Translation",
+  "CONSUME rabbitmq/rpc_server v1.translation.getHistory",
+  "CONSUME rabbitmq/rpc_server v1.translation.translate",
+  "CONSUME rabbitmq/rpc_server v1.task.create",
+  "CONSUME rabbitmq/rpc_server v1.task.get",
+  "CONSUME rabbitmq/rpc_server v1.task.list",
+  "CONSUME rabbitmq/rpc_server v1.task.update",
+  "CONSUME rabbitmq/rpc_server v1.task.transition",
+  "CONSUME rabbitmq/rpc_server v1.task.delete",
+  "CONSUME nats/rpc_server v1.translation.getHistory",
+  "CONSUME nats/rpc_server v1.translation.translate",
+  "CONSUME nats/rpc_server v1.task.create",
+  "CONSUME nats/rpc_server v1.task.get",
+  "CONSUME nats/rpc_server v1.task.list",
+  "CONSUME nats/rpc_server v1.task.update",
+  "CONSUME nats/rpc_server v1.task.transition",
+  "CONSUME nats/rpc_server v1.task.delete"
+ ],
+ "stores": [
+  "postgres:users",
+  "postgres:tasks",
+  "postgres:history",
+  "rabbitmq:rpc_server",
+  "nats:rpc_server"
+ ],
+ "entities": [
+  "Google Translate",
+  "otlp"
+ ],
+ "edges": [
+  [
+   "POST /v1/auth/register",
+   "postgres:users"
+  ],
+  [
+   "POST /v1/auth/login",
+   "postgres:users"
+  ],
+  [
+   "GET /v1/user/profile",
+   "postgres:users"
+  ],
+  [
+   "POST /v1/tasks",
+   "postgres:tasks"
+  ],
+  [
+   "GET /v1/tasks",
+   "postgres:tasks"
+  ],
+  [
+   "GET /v1/tasks/:param",
+   "postgres:tasks"
+  ],
+  [
+   "PUT /v1/tasks/:param",
+   "postgres:tasks"
+  ],
+  [
+   "PATCH /v1/tasks/:param/status",
+   "postgres:tasks"
+  ],
+  [
+   "DELETE /v1/tasks/:param",
+   "postgres:tasks"
+  ],
+  [
+   "GET /v1/translation/history",
+   "postgres:history"
+  ],
+  [
+   "POST /v1/translation/do-translate",
+   "postgres:history"
+  ],
+  [
+   "POST /v1/translation/do-translate",
+   "Google Translate"
+  ],
+  [
+   "grpc AuthService",
+   "postgres:users"
+  ],
+  [
+   "grpc TaskService",
+   "postgres:tasks"
+  ],
+  [
+   "grpc Translation",
+   "postgres:history"
+  ],
+  [
+   "grpc Translation",
+   "Google Translate"
+  ],
+  [
+   "CONSUME rabbitmq/rpc_server v1.auth.register",
+   "postgres:users"
+  ],
+  [
+   "CONSUME rabbitmq/rpc_server v1.auth.login",
+   "postgres:users"
+  ],
+  [
+   "CONSUME rabbitmq/rpc_server v1.translation.getHistory",
+   "postgres:history"
+  ],
+  [
+   "CONSUME rabbitmq/rpc_server v1.translation.translate",
+   "postgres:history"
+  ],
+  [
+   "CONSUME rabbitmq/rpc_server v1.translation.translate",
+   "Google Translate"
+  ],
+  [
+   "CONSUME rabbitmq/rpc_server v1.task.create",
+   "postgres:tasks"
+  ],
+  [
+   "CONSUME rabbitmq/rpc_server v1.task.get",
+   "postgres:tasks"
+  ],
+  [
+   "CONSUME rabbitmq/rpc_server v1.task.list",
+   "postgres:tasks"
+  ],
+  [
+   "CONSUME rabbitmq/rpc_server v1.task.update",
+   "postgres:tasks"
+  ],
+  [
+   "CONSUME rabbitmq/rpc_server v1.task.transition",
+   "postgres:tasks"
+  ],
+  [
+   "CONSUME rabbitmq/rpc_server v1.task.delete",
+   "postgres:tasks"
+  ],
+  [
+   "CONSUME nats/rpc_server v1.auth.register",
+   "postgres:users"
+  ],
+  [
+   "CONSUME nats/rpc_server v1.auth.login",
+   "postgres:users"
+  ],
+  [
+   "CONSUME nats/rpc_server v1.translation.getHistory",
+   "postgres:history"
+  ],
+  [
+   "CONSUME nats/rpc_server v1.translation.translate",
+   "postgres:history"
+  ],
+  [
+   "CONSUME nats/rpc_server v1.translation.translate",
+   "Google Translate"
+  ],
+  [
+   "CONSUME nats/rpc_server v1.task.create",
+   "postgres:tasks"
+  ],
+  [
+   "CONSUME nats/rpc_server v1.task.get",
+   "postgres:tasks"
+  ],
+  [
+   "CONSUME nats/rpc_server v1.task.list",
+   "postgres:tasks"
+  ],
+  [
+   "CONSUME nats/rpc_server v1.task.update",
+   "postgres:tasks"
+  ],
+  [
+   "CONSUME nats/rpc_server v1.task.transition",
+   "postgres:tasks"
+  ],
+  [
+   "CONSUME nats/rpc_server v1.task.delete",
+   "postgres:tasks"
+  ]
+ ],
+ "notes": "Composition: cmd/app/main.go -> internal/app/app.go:Run starts four transports sharing one use-case layer (app.go:73-115): RabbitMQ RPC, NATS RPC, gRPC, HTTP (Fiber v3). REST: internal/controller/restapi/router.go:52 app.Group(\"/v1\"); v1/router.go:16-44: /auth/register, /auth/login public; protected := apiV1Group.Group(\"\", middleware.Auth(jwtManager)) (router.go:24) wraps /user/profile, /tasks (\"/\" -> /v1/tasks, trailing slash ignored), /tasks/:id, /tasks/:id/status (PATCH), /translation/history, /translation/do-translate. Fiber Group(\"\", handler) registers a USE middleware on /v1, but /auth routes were registered earlier and Fiber runs the stack in registration order, so their handlers answer without reaching Auth: they stay public. Auth (restapi/middleware/auth.go:18-37) requires 'Authorization: Bearer <jwt>', 401 otherwise. Infrastructure: GET /healthz (router.go:49), GET /metrics from fiberprometheus with MetricsPath /metrics when cfg.Metrics.Enabled (envDefault true, config.go:75), GET /swagger/* when SWAGGER_ENABLED (envDefault false in config.go:80, but .env.example and docker-compose.yml set it true; the app cannot start on defaults alone because APP_NAME, HTTP_PORT, PG_URL etc. are required, so I took the shipped .env/compose values as the default configuration). gRPC (internal/controller/grpc/router.go, v1/router.go; package grpc.v1 from docs/proto/v1/*.proto): AuthService{Register,Login,GetProfile}, TaskService{6 methods}, Translation{GetHistory,Translate}. Auth via unary interceptor grpc/middleware/auth.go:26-55 (app.go:84), skipping only /grpc.v1.AuthService/Register and Login. reflection.Register (grpc/router.go:19) adds grpc.reflection.v1 and v1alpha ServerReflectionInfo (streaming, so the unary auth interceptor does not apply) - listed as infrastructure. Message-queue RPC: entry points written 'CONSUME <broker>:<exchange/subject> <handler key>' because one consumer dispatches on a per-message key. RabbitMQ: pkg/rabbitmq/rmq_rpc/connection.go:69-115 declares fanout exchange RMQ_RPC_SERVER=rpc_server, binds an exclusive auto-named queue, server.go:171 dispatches on d.Type, replies published to d.ReplyTo. NATS: nats_rpc/server/server.go:149 subscribes to subject NATS_RPC_SERVER=rpc_server, dispatches on header 'Handler' (server.go:160,171). Keys from amqp_rpc/v1/router.go and nats_rpc/v1/router.go (no profile handler there). Every task/translation handler calls extractUserID (v1/auth.go) which rejects a missing/invalid JWT in the body 'token' field; register/login do not. Brokers listed as stores rabbitmq:rpc_server and nats:rpc_server; I did not add edges from consumer entry points to their own broker (the reply publish is to the caller's reply queue/inbox). Data: Postgres via pgx/v5 + squirrel (pkg/postgres). Tables: users (repo/persistent/user/user.go: insert, select by id/email), tasks (repo/persistent/task/task.go: insert/select/count/update/delete), history (repo/persistent/translation/translation.go: select by user_id, insert). Update/Transition read then update tasks; Delete only tasks. No cascades triggered by app writes (ON DELETE CASCADE in migrations only fires on user delete, which no handler does). Profile handlers read users only (JWT parse does not hit the DB). External: Google Translate via github.com/Conight/go-googletrans with ServiceUrls translate.google.com (repo/webapi/translation_google.go), called by Translation.Translate (usecase/translation/translation.go) before storing to history. Tracing OTLP exporter (pkg/tracing, TRACING_ENABLED envDefault false but true in .env/compose, endpoint jaeger:4317) is listed as entity 'otlp' without edges since it exports spans in the background, not as handler logic. Inactive: internal/app/migrate.go (build tag 'migrate', runs migrations at startup; migrations ignored per rules); docs/proto *.pb.go generated; nginx/nginx.conf is a reverse proxy outside the app; pkg/*/client packages are not used by the app's server path; config RMQ_RPC_CLIENT unused by server.",
+ "second_reader": {
+  "changes": [
+   {
+    "what": "notes only: corrected source line references (no scored item changed)",
+    "evidence": "internal/controller/restapi/router.go:52 is app.Group(\"/v1\") (notes said :56); router.go:49 is GET /healthz (notes said :52); config/config.go:75 METRICS_ENABLED envDefault true (notes said :83); config/config.go:80 SWAGGER_ENABLED envDefault false (notes said :88); internal/app/app.go:84 registers grpcmw.AuthInterceptor (notes said :90)"
+   }
+  ],
+  "verified": "Every entry point, auth flag, store, entity and edge re-checked against source: REST internal/controller/restapi/v1/router.go:18-46 (auth public, rest behind Group(\"\", middleware.Auth) at :24; Auth rejects missing/invalid Bearer, middleware/auth.go:17-37); gRPC services from docs/proto/v1/{auth,task,translation.history}.proto (package grpc.v1) registered in grpc/v1/router.go, interceptor skip list grpc/middleware/auth.go:26-29 only Register/Login; reflection.Register grpc/router.go:19; RMQ and NATS keys amqp_rpc/v1/router.go:16-27 and nats_rpc/v1/router.go:16-27, all task/translation handlers call extractUserID (amqp_rpc/v1/auth.go:12-25, nats_rpc/v1/auth.go:12) which fails on bad token; usecases: user.Register->users insert, Login->users select by email, GetUser->users select by id (usecase/user/user.go:48,58,78); task Create/Get/List/Update/Transition/Delete->tasks only (usecase/task/task.go); translation History->history select, Translate->Google Translate then history insert (usecase/translation/translation.go:28-48; repo/webapi/translation_google.go:21,37). No missing handlers, tables or external calls found; migrations define only history, users, tasks with no triggers.",
+  "open_questions": [
+   "Entry point naming for gRPC: README says 'grpc Name' for gRPC services; file uses per-method 'grpc /grpc.v1.AuthService/Register' etc. (11 methods). Kept, since per-method granularity is needed for per-method auth (Register/Login public). A scorer matching 'grpc AuthService' at service granularity would not match these.",
+   "Message-queue entry point naming 'CONSUME <broker>:rpc_server <handler key>' is not defined by the README; kept. Also whether consumers should have edges to their own broker store (rabbitmq:rpc_server / nats:rpc_server); first reader added none, kept. If the broker stores are kept with zero edges, a tool that draws consumer->broker edges is penalised on edges only.",
+   "Whether rabbitmq:rpc_server and nats:rpc_server belong under stores at all (they are the transport the entry points arrive on, not data stores the handlers read/write). Kept.",
+   "Default configuration: SWAGGER_ENABLED and TRACING_ENABLED default false in config/config.go:80,85 but are true in .env.example:24,26 and docker-compose.yml:38,40. GET /swagger/* and entity 'otlp' depend on the shipped env values; kept.",
+   "'otlp' entity has no edges (spans exported by a background batch exporter, pkg/tracing/tracing.go:45-50). Kept; an argument exists for edges from every handler since all usecases/repos are wrapped in tracing decorators.",
+   "Fiber v3 semantics not verified against library source (not in local module cache): Group(\"\", Auth) registers a USE on /v1 after the /auth routes, so /v1/auth/* stay public by stack order; and fiberprometheus answers /metrics (listed as GET only). Both consistent with Fiber's documented behaviour; kept."
+  ]
+ },
+ "label_normalization": {
+  "why": "Labels rewritten to the conventions of evaluation/ground-truth/README.md after both readers finished and before the tool was scored: gRPC at service level (a service counts as authenticated only when every method is), Celery-style tasks as TASK <function>, message consumers as CONSUME <technology>/<queue or subject> [<message name>], infrastructure listed once. Content was not changed.",
+  "changes": [
+   "entry_points: grpc /grpc.v1.AuthService/Register -> grpc AuthService",
+   "entry_points: grpc /grpc.v1.AuthService/Login -> grpc AuthService",
+   "entry_points: grpc /grpc.v1.AuthService/GetProfile -> grpc AuthService",
+   "entry_points: grpc /grpc.v1.TaskService/CreateTask -> grpc TaskService",
+   "entry_points: grpc /grpc.v1.TaskService/GetTask -> grpc TaskService",
+   "entry_points: grpc /grpc.v1.TaskService/ListTasks -> grpc TaskService",
+   "entry_points: grpc /grpc.v1.TaskService/UpdateTask -> grpc TaskService",
+   "entry_points: grpc /grpc.v1.TaskService/TransitionTask -> grpc TaskService",
+   "entry_points: grpc /grpc.v1.TaskService/DeleteTask -> grpc TaskService",
+   "entry_points: grpc /grpc.v1.Translation/GetHistory -> grpc Translation",
+   "entry_points: grpc /grpc.v1.Translation/Translate -> grpc Translation",
+   "entry_points: CONSUME rabbitmq:rpc_server v1.auth.register -> CONSUME rabbitmq/rpc_server v1.auth.register",
+   "entry_points: CONSUME rabbitmq:rpc_server v1.auth.login -> CONSUME rabbitmq/rpc_server v1.auth.login",
+   "entry_points: CONSUME rabbitmq:rpc_server v1.translation.getHistory -> CONSUME rabbitmq/rpc_server v1.translation.getHistory",
+   "entry_points: CONSUME rabbitmq:rpc_server v1.translation.translate -> CONSUME rabbitmq/rpc_server v1.translation.translate",
+   "entry_points: CONSUME rabbitmq:rpc_server v1.task.create -> CONSUME rabbitmq/rpc_server v1.task.create",
+   "entry_points: CONSUME rabbitmq:rpc_server v1.task.get -> CONSUME rabbitmq/rpc_server v1.task.get",
+   "entry_points: CONSUME rabbitmq:rpc_server v1.task.list -> CONSUME rabbitmq/rpc_server v1.task.list",
+   "entry_points: CONSUME rabbitmq:rpc_server v1.task.update -> CONSUME rabbitmq/rpc_server v1.task.update",
+   "entry_points: CONSUME rabbitmq:rpc_server v1.task.transition -> CONSUME rabbitmq/rpc_server v1.task.transition",
+   "entry_points: CONSUME rabbitmq:rpc_server v1.task.delete -> CONSUME rabbitmq/rpc_server v1.task.delete",
+   "entry_points: CONSUME nats:rpc_server v1.auth.register -> CONSUME nats/rpc_server v1.auth.register",
+   "entry_points: CONSUME nats:rpc_server v1.auth.login -> CONSUME nats/rpc_server v1.auth.login",
+   "entry_points: CONSUME nats:rpc_server v1.translation.getHistory -> CONSUME nats/rpc_server v1.translation.getHistory",
+   "entry_points: CONSUME nats:rpc_server v1.translation.translate -> CONSUME nats/rpc_server v1.translation.translate",
+   "entry_points: CONSUME nats:rpc_server v1.task.create -> CONSUME nats/rpc_server v1.task.create",
+   "entry_points: CONSUME nats:rpc_server v1.task.get -> CONSUME nats/rpc_server v1.task.get",
+   "entry_points: CONSUME nats:rpc_server v1.task.list -> CONSUME nats/rpc_server v1.task.list",
+   "entry_points: CONSUME nats:rpc_server v1.task.update -> CONSUME nats/rpc_server v1.task.update",
+   "entry_points: CONSUME nats:rpc_server v1.task.transition -> CONSUME nats/rpc_server v1.task.transition",
+   "entry_points: CONSUME nats:rpc_server v1.task.delete -> CONSUME nats/rpc_server v1.task.delete",
+   "infrastructure: grpc /grpc.reflection.v1.ServerReflection/ServerReflectionInfo -> grpc ServerReflection",
+   "infrastructure: grpc /grpc.reflection.v1alpha.ServerReflection/ServerReflectionInfo -> grpc ServerReflection",
+   "authenticated: grpc /grpc.v1.AuthService/GetProfile dropped: grpc AuthService also has methods without authentication",
+   "authenticated: grpc /grpc.v1.TaskService/CreateTask -> grpc TaskService",
+   "authenticated: grpc /grpc.v1.TaskService/GetTask -> grpc TaskService",
+   "authenticated: grpc /grpc.v1.TaskService/ListTasks -> grpc TaskService",
+   "authenticated: grpc /grpc.v1.TaskService/UpdateTask -> grpc TaskService",
+   "authenticated: grpc /grpc.v1.TaskService/TransitionTask -> grpc TaskService",
+   "authenticated: grpc /grpc.v1.TaskService/DeleteTask -> grpc TaskService",
+   "authenticated: grpc /grpc.v1.Translation/GetHistory -> grpc Translation",
+   "authenticated: grpc /grpc.v1.Translation/Translate -> grpc Translation",
+   "authenticated: CONSUME rabbitmq:rpc_server v1.translation.getHistory -> CONSUME rabbitmq/rpc_server v1.translation.getHistory",
+   "authenticated: CONSUME rabbitmq:rpc_server v1.translation.translate -> CONSUME rabbitmq/rpc_server v1.translation.translate",
+   "authenticated: CONSUME rabbitmq:rpc_server v1.task.create -> CONSUME rabbitmq/rpc_server v1.task.create",
+   "authenticated: CONSUME rabbitmq:rpc_server v1.task.get -> CONSUME rabbitmq/rpc_server v1.task.get",
+   "authenticated: CONSUME rabbitmq:rpc_server v1.task.list -> CONSUME rabbitmq/rpc_server v1.task.list",
+   "authenticated: CONSUME rabbitmq:rpc_server v1.task.update -> CONSUME rabbitmq/rpc_server v1.task.update",
+   "authenticated: CONSUME rabbitmq:rpc_server v1.task.transition -> CONSUME rabbitmq/rpc_server v1.task.transition",
+   "authenticated: CONSUME rabbitmq:rpc_server v1.task.delete -> CONSUME rabbitmq/rpc_server v1.task.delete",
+   "authenticated: CONSUME nats:rpc_server v1.translation.getHistory -> CONSUME nats/rpc_server v1.translation.getHistory",
+   "authenticated: CONSUME nats:rpc_server v1.translation.translate -> CONSUME nats/rpc_server v1.translation.translate",
+   "authenticated: CONSUME nats:rpc_server v1.task.create -> CONSUME nats/rpc_server v1.task.create",
+   "authenticated: CONSUME nats:rpc_server v1.task.get -> CONSUME nats/rpc_server v1.task.get",
+   "authenticated: CONSUME nats:rpc_server v1.task.list -> CONSUME nats/rpc_server v1.task.list",
+   "authenticated: CONSUME nats:rpc_server v1.task.update -> CONSUME nats/rpc_server v1.task.update",
+   "authenticated: CONSUME nats:rpc_server v1.task.transition -> CONSUME nats/rpc_server v1.task.transition",
+   "authenticated: CONSUME nats:rpc_server v1.task.delete -> CONSUME nats/rpc_server v1.task.delete",
+   "edges: entry-point labels normalized the same way; 46 edges became 38"
+  ]
+ }
+}
