@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 17 source files, 0 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 30 processes, 5 data stores, 1 external entities, 1 trust boundaries, 41 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 30 processes, 5 data stores, 1 external entities, 1 trust boundaries, 40 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 3 threat-agent groups, 1 assets, 22 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 3 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -39,7 +39,7 @@ What the model was built from. The logical view comes from source code; the depl
 
 Detectors: config@0.5, provided, py@0.5, synth@0.10.0
 
-Facts: call_edge 5, control 8, dependencies 1, entry_point 22, route_hook 1, router 5, router_mount 3, schema 17, store_access 51, weakness 1
+Facts: call_edge 4, control 8, dependencies 1, entry_point 22, route_hook 1, router 5, router_mount 3, schema 17, store_access 51, weakness 1
 
 ## Model
 
@@ -49,7 +49,7 @@ Facts: call_edge 5, control 8, dependencies 1, entry_point 22, route_hook 1, rou
 | entities | 1 |
 | stores | 5 |
 | boundaries | 1 |
-| flows | 41 |
+| flows | 40 |
 | entry_points | 22 |
 | controls | 5 |
 | weaknesses | 10 |
@@ -171,6 +171,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **info** `black-hole-or-miracle` process POST /api/users/login handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/tags handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process PUT /api/articles/{pk} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process backends has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process views (apps/profiles) has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/articles/feed handler has only inputs; a detector may be missing

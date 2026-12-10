@@ -20,24 +20,35 @@ RULES = {
     "c_sharp": [(r"\bEventUtility\.ConstructEvent(?:Async)?\(", "stripe:EventUtility.ConstructEvent", "throws"),
                 (r"\bEventUtility\.ValidateSignature\(", "stripe:EventUtility.ValidateSignature", "throws")],
 }
-JS_RULES = [(r"\b(?:twilio\.)?validateRequest(?:WithBody)?\(", "twilio:validateRequest", "bool", r"twilio"),
+# (call regex, name, style, text the file must contain[, constructor]). With a constructor the call must be made on a
+# value built by it (`wh = new Webhook(secret); wh.verify(..)`), so an unrelated `.verify(` or `.validate(` in a file that
+# merely imports the SDK is not a signature check. Styles: "throws"; "bool" (false on a bad signature); "await_bool"
+# (a promise of one); "valid_obj" (an object whose `.valid` says so).
+_TW = r"validate(?:Request(?:WithBody)?|ExpressRequest|IncomingRequest)"
+JS_RULES = [(r"\btwilio\." + _TW + r"\(", "twilio:validateRequest", "bool", r"['\"]twilio['\"]"),
+            (r"(?<![\w.$])" + _TW + r"\(", "twilio:validateRequest", "bool", r"\{[^}]*\bvalidate\w*Request\w*[^}]*\}\s*(?:=\s*require\(\s*|from\s*)['\"]twilio"),
             (r"\bverifySlackRequest\(", "slack:verifySlackRequest", "throws", r"@slack/"),
-            (r"\bwebhooks\.validate\(", "shopify:webhooks.validate", "bool", r"@shopify/"),
-            (r"\b\w+\.verify\(", "svix:Webhook.verify", "throws", r"['\"]svix['\"]"),
-            (r"\b\w+\.verifyAndReceive\(", "github:webhooks.verifyAndReceive", "throws", r"@octokit/webhooks"),
-            (r"\b\w+\.verify\(", "github:webhooks.verify", "bool", r"@octokit/webhooks(?!-methods)"),
+            (r"\bisValidSlackRequest\(", "slack:isValidSlackRequest", "bool", r"@slack/"),
+            (r"\bverifyRequestSignature\(", "slack:verifyRequestSignature", "throws", r"@slack/events-api"),
+            (r"\bwebhooks\.validate\(", "shopify:webhooks.validate", "valid_obj", r"@shopify/|shopify"),
+            (r"\bwebhooks\.process\(", "shopify:webhooks.process", "throws", r"@shopify/"),
+            (r"\bauthenticate\.webhook\(", "shopify:authenticate.webhook", "throws", r"@shopify/|shopify\.server"),
+            (r"\.verify\(", "svix:Webhook.verify", "throws", r"['\"]svix['\"]", "Webhook"),
+            (r"\.verifyAndReceive\(", "github:webhooks.verifyAndReceive", "throws", r"@octokit/webhooks", "Webhooks"),
+            (r"\.verify\(", "github:webhooks.verify", "await_bool", r"@octokit/webhooks", "Webhooks"),
             (r"\btimingSafeEqual\(", "hmac signature check", "bool", r"createHmac\(")]
 for _l in ("javascript", "typescript", "tsx"):
     RULES[_l] = JS_RULES
-RULES["python"] += [(r"\bRequestValidator\([^)]*\)\s*\.validate\(|\bvalidator\.validate\(", "twilio:RequestValidator.validate", "bool", r"\btwilio\b"),
-                    (r"\.is_valid(?:_request)?\(", "slack:SignatureVerifier.is_valid", "bool", r"slack_sdk|slackeventsapi|SignatureVerifier"),
-                    (r"\.verify\(", "svix:Webhook.verify", "throws", r"\bsvix\b"),
+RULES["python"] += [(r"\.validate\(", "twilio:RequestValidator.validate", "bool", r"\btwilio\b", "RequestValidator"),
+                    (r"\.is_valid(?:_request)?\(", "slack:SignatureVerifier.is_valid", "bool", r"slack_sdk|slackeventsapi", "SignatureVerifier"),
+                    (r"\.verify\(", "svix:Webhook.verify", "throws", r"\bsvix\b", "Webhook"),
                     (r"\bhmac\.compare_digest\(", "hmac signature check", "bool", r"\bhmac\.new\(")]
 RULES["go"] += [(r"\bhmac\.Equal\(", "hmac signature check", "bool", r"\bhmac\.New\(")]
 RULES["java"] += [(r"\bMessageDigest\.isEqual\(", "hmac signature check", "bool", r"\bMac\.getInstance\(")]
 RULES["c_sharp"] += [(r"\bCryptographicOperations\.FixedTimeEquals\(", "hmac signature check", "bool", r"\bHMACSHA\d+")]
-# a hand-written HMAC comparison is a webhook check only when it compares a signature taken from the request
-SIG_NEAR_RX = re.compile(r"signature|x-hub|hmac|x-[\w-]*-sig", re.I)
+# a hand-written HMAC comparison is a webhook check only when it compares a signature taken from the request. The
+# comparison call and the HMAC constructor themselves do not count as that evidence.
+SIG_NEAR_RX = re.compile(r"signature|x-hub|x-[\w-]*-sig", re.I)
 REJECTS_RX = re.compile(r"\b(return|raise|throw|abort|panic)\b|\b4\d\d\b|Status(BadRequest|Unauthorized|Forbidden)|BadRequest\(|Unauthorized\(|Forbid\(|http\.Error|\bFatal")
 SECRET_RX = re.compile(r"secret|getenv|environ|process\.env|Configuration\[", re.I)
 
@@ -126,50 +137,125 @@ def _enforced(text, start, end, lang, style):
     return ok if seen else True
 
 
-def _block_after(text, if_start, lang):
-    """Body of the `if` statement that starts at `if_start`: indented lines (Python) or the brace block."""
+def _if_body(text, if_pos, lang):
+    """(body, index just past it) of the `if`/`else` statement that starts at `if_pos`."""
     if lang == "python":
-        lines = text[if_start:].splitlines()
-        whole = text.splitlines()[text[:if_start].count("\n")]
-        ind = len(whole) - len(whole.lstrip())
-        head = lines[0].split(":", 1)[-1] if ":" in lines[0] else ""
-        blk = [head]
-        for ln in lines[1:]:
+        depth, i = 0, if_pos
+        while i < len(text):                     # the colon that ends the condition, which may span lines
+            c = text[i]
+            if c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth -= 1
+            elif c == ":" and depth == 0:
+                break
+            elif c == "\n" and depth <= 0:
+                return "", i
+            i += 1
+        ls = text.rfind("\n", 0, if_pos) + 1
+        ind = len(text[ls:if_pos]) - len(text[ls:if_pos].lstrip()) if not text[ls:if_pos].strip() else len(text[ls:]) - len(text[ls:].lstrip())
+        nl = text.find("\n", i)
+        nl = len(text) if nl == -1 else nl
+        head = text[i + 1:nl]
+        if head.strip():
+            return head, min(nl + 1, len(text))                   # if x: return y
+        j, blk = nl + 1, []
+        while j < len(text):
+            e = text.find("\n", j)
+            e = len(text) if e == -1 else e
+            ln = text[j:e]
             if ln.strip() and len(ln) - len(ln.lstrip()) <= ind:
                 break
             blk.append(ln)
-        return "\n".join(blk)
-    o = text.find("{", if_start)
-    nl = text.find("\n", if_start)
-    if o == -1 or (nl != -1 and o > nl + 1 and "{" not in text[nl:nl + 20]):
-        return text[if_start:nl if nl != -1 else len(text)]       # brace-less `if (!ok) return ...;`
-    return _block(text, o)
+            j = e + 1
+        return "\n".join(blk), min(j, len(text))
+    depth, i = 0, if_pos
+    while i < len(text):
+        c = text[i]
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+        elif c == "{" and depth == 0:
+            body = _block(text, i)
+            return body, i + len(body) + 2
+        elif c in ";\n" and depth == 0:
+            rest = re.match(r"\s*\{", text[i:]) if c == "\n" else None
+            if rest:
+                body = _block(text, i + rest.end() - 1)
+                return body, i + rest.end() + len(body) + 1
+            if c == "\n" and text[if_pos:i].rstrip().endswith(")"):     # the statement is on the next line
+                e = text.find("\n", i + 1)
+                e = len(text) if e == -1 else e
+                return text[i:e], e
+            return text[if_pos:i], i + 1
+        i += 1
+    return text[if_pos:], len(text)
 
 
-def _bool_enforced(text, start, end, lang):
+def _if_rejects(text, if_pos, negated, lang):
+    """`if not valid: reject`, or `if valid: ... else: reject` with the else of this very `if`."""
+    body, end = _if_body(text, if_pos, lang)
+    if negated:
+        return bool(REJECTS_RX.search(body))
+    if lang == "python":
+        ls = text.rfind("\n", 0, if_pos) + 1
+        ind = len(text[ls:]) - len(text[ls:].lstrip())
+        m = re.match(r"([ \t]*)else\s*:", text[end:])
+        if not m or len(m.group(1)) != ind:
+            return False
+        return bool(REJECTS_RX.search(_if_body(text, end + len(m.group(1)), lang)[0]))
+    m = re.match(r"\s*else\b(?!\s*if\b)", text[end:])
+    return bool(m) and bool(REJECTS_RX.search(_if_body(text, end + m.end(), lang)[0] if text[end + m.end():].lstrip()[:1] == "{" else text[end + m.end():].split("\n", 1)[0]))
+
+
+_FALSE_RX = r"(==\s*false|!=\s*true|is\s+False|==\s*False|===\s*false|!==\s*true)"
+
+
+def _bool_enforced(text, start, end, lang, style="bool"):
     """A verifier that returns true/false protects the route only when a false result rejects the request."""
     line_start = text.rfind("\n", 0, start) + 1
     stmt_end = text.find("\n", end)
     stmt_end = len(text) if stmt_end == -1 else stmt_end
     stmt = text[line_start:stmt_end]
-    neg = r"(!\s*(?:await\s+)?[\w.$]*\(?|\bnot\s+(?:await\s+)?)"
     before = text[line_start:start]
-    if re.search(r"\b(if|elif)\b", before):
-        negated = bool(re.search(r"(!\s*(?:await\s+)?[\w.$(]*|\bnot\s+(?:await\s+)?[\w.(]*)$", before)) or bool(re.search(r"(==\s*false|!=\s*true|is\s+False|==\s*False)", stmt, re.I))
-        body = _block_after(text, line_start + re.search(r"\b(if|elif)\b", before).start(), lang)
-        if negated:
-            return bool(REJECTS_RX.search(body))
-        # `if valid { handle } else { reject }` or the code after the block rejects only inside it: accept when an else rejects
-        after = text[line_start + len(stmt):][:len(body) + 400]
-        em = re.search(r"\belse\b", after[len(body) - len(stmt) if len(body) > len(stmt) else 0:])
-        return bool(em) and bool(REJECTS_RX.search(after[after.find("else"):][:300]))
-    vm = re.match(r"\s*(?:const|let|var|final|bool|boolean|auto)?\s*([A-Za-z_]\w*)\s*(?::\s*\w+)?\s*:?=\s*(?:await\s+)?(?:new\s+)?[\w.$]*(?:\([^()]*\)\s*\.)?$", before)
-    if not vm:
+    if style == "await_bool" and not re.search(r"\bawait\b", before):
+        return False                     # an un-awaited promise is always truthy
+    not_rx = r"(!\s*\(*\s*(?:await\s+)?[\w.$(]*|\bnot\s+(?:await\s+)?[\w.(]*)$"
+    m_if = re.search(r"\b(if|elif)\b", before)
+    if lang == "python" and m_if and before[:m_if.start()].strip():      # x if valid else reject
+        rest = text[end:stmt_end]
+        em = re.search(r"\belse\b(.*)", rest)
+        if re.search(not_rx, before):
+            return bool(REJECTS_RX.search(before[:m_if.start()]))
+        return bool(em) and bool(REJECTS_RX.search(em.group(1)))
+    if m_if:
+        if style == "valid_obj":
+            return False                 # the object itself is always truthy
+        negated = bool(re.search(not_rx, before)) or bool(re.search(_FALSE_RX, stmt))
+        return _if_rejects(text, line_start + m_if.start(), negated, lang)
+    dm = re.match(r"\s*(?:const|let|var)\s*\{([^}]*)\}\s*=\s*(?:await\s+)?[\w.$]*$", before)
+    vm = re.match(r"\s*(?:const|let|var|final|bool|boolean|auto)?\s*([A-Za-z_]\w*)\s*(?::\s*\w+)?\s*:?=(?!=)[^\n]*$", before)
+    if style == "valid_obj":
+        if dm:
+            vd = re.search(r"\bvalid\b(?:\s*:\s*(\w+))?", dm.group(1))
+            if not vd:
+                return False
+            v = re.escape(vd.group(1) or "valid")
+        elif vm:
+            v = re.escape(vm.group(1)) + r"\.valid"
+        else:
+            return False
+    elif vm:
+        v = re.escape(vm.group(1))
+    else:
         return False
-    v = re.escape(vm.group(1))
-    tail = text[stmt_end:stmt_end + 500]
-    im = re.search(r"\b(if|elif)\b[^\n]*(!\s*" + v + r"\b|\bnot\s+" + v + r"\b|\b" + v + r"\s*(==\s*(false|False)|is\s+False|!=\s*true))", tail)
-    return bool(im) and bool(REJECTS_RX.search(_block_after(text, stmt_end + im.start(), lang)))
+    tail = text[stmt_end:stmt_end + 600]
+    im = re.search(r"\b(if|elif)\b[^\n]*?(?<![\w.$])(!\s*|\bnot\s+)?" + v + r"(?![\w(])([^\n]*)", tail)
+    if not im:
+        return False
+    negated = bool(im.group(2)) or bool(re.match(r"\s*" + _FALSE_RX, im.group(3)))
+    return _if_rejects(text, stmt_end + im.start(), negated, lang)
 
 
 def _conditional(text, start, lang):
@@ -219,16 +305,29 @@ def run(idx, facts):
             rx, name, style = rule[:3]
             if len(rule) > 3 and not re.search(rule[3], sf.text):
                 continue                   # the SDK (or the HMAC construction) this rule belongs to is not used in the file
+            if len(rule) > 4:              # only calls on a value the SDK's constructor built
+                ctor = r"(?:new\s+)?(?:\w+\.)*" + rule[4] + r"\("
+                names = sorted({re.escape(n) for n in re.findall(r"([\w.$]+)\s*(?::\s*[\w.]+)?\s*=\s*(?:await\s+)?" + ctor, text)})
+                rx = r"(?:" + ctor + r"[^()\n]*(?:\([^()\n]*\)[^()\n]*)*\)" + (r"|(?<![\w.$])(?:" + "|".join(names) + ")" if names else "") + r")\s*" + rx
             for m in re.finditer(rx, text):
-                line = sf.line_of_offset(m.start())
+                line = sf.line_of_offset(m.end() - 1)
                 if line in seen:
                     continue
-                if name == "hmac signature check" and not SIG_NEAR_RX.search("\n".join(sf.text.splitlines()[max(0, line - 16):line])):
-                    continue
+                lines_ = sf.text.splitlines()
+                if name == "hmac signature check":
+                    near = "\n".join(lines_[max(0, line - 16):line - 1]) + "\n" + re.sub(r"\b(?:hmac\.\w+|createHmac|timingSafeEqual|MessageDigest\.isEqual|FixedTimeEquals)\b", "", lines_[line - 1] if line <= len(lines_) else "")
+                    if not SIG_NEAR_RX.search(re.sub(r"\b(?:hmac\.\w+|createHmac|Mac\.getInstance|HMACSHA\d+)\b", "", near)):
+                        continue
                 seen.add(line)
                 ev = evidence(sf, line, None, DET)
                 facts.add("control", DET, ev, file=sf.path, control_kind="signing", name=name, scope="handler", handler_file=sf.path)
-                ok = _bool_enforced(code, m.start(), m.end(), sf.lang, ) if style == "bool" else _enforced(code, m.start(), m.end(), "c_sharp" if sf.lang in ("javascript", "typescript", "tsx") else sf.lang, style)
+                jsl = "c_sharp" if sf.lang in ("javascript", "typescript", "tsx") else sf.lang
+                if style == "throws" or style == "err":
+                    ok = _enforced(code, m.start(), m.end(), jsl, style)
+                else:
+                    ok = _bool_enforced(code, m.start(), m.end(), sf.lang, style)
+                    if ok and name == "hmac signature check" and jsl == "c_sharp" and sf.lang != "c_sharp":
+                        ok = _enforced(code, m.start(), m.end(), jsl, "throws")    # timingSafeEqual throws on a length mismatch: a swallowing catch lets it through
                 if ok:
                     # verified only when a secret is configured: the route accepts unsigned requests otherwise
                     facts.add("control", DET, ev, file=sf.path, control_kind="authn", name="signature:" + name, scope="handler", handler_file=sf.path,

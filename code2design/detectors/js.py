@@ -2644,6 +2644,9 @@ class _JsFile:
         if not names and head_args is None:
             return
         operation = "write" if any(nm in KNEX_WRITES for nm in names) else "read"
+        if root in self.knex_queries and table is None and head_args is None and operation == "write":
+            qm = re.search(r"\b" + re.escape(root) + r"\s*=\s*[\w.$]+\(\s*['\"](\w+)['\"]", sf.text)    # const q = db('articles'); q.del()
+            table = qm.group(1) if qm else None
         if not (root in self.knex_queries and table is None and head_args is None):   # a query variable extended later: only its joins are new
             self.facts.add("store_access", DET, self.ev(outer), file=sf.path, technology=tech, operation=operation, logical_name=table, method=names[-1] if names else "select")
         for nm, a in links:                       # joined tables are read by the same query

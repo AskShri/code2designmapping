@@ -503,7 +503,13 @@ def _file(idx, sf, facts, repo):
                     if skm and not re.search(r"Method\s*!=", sk.group(1)):
                         attrs["skip_methods"] = skm
                         # `Method == "GET" && Path() != "/feed"`: the named paths are not skipped even for that method
-                        exc = re.findall(r"&&\s*\w+\.Path\(\)\s*!=\s*\"([^\"]+)\"", sk.group(1))
+                        # Each exception belongs to the method tested in the same && clause.
+                        exc = []
+                        for clause in re.split(r"\|\|", sk.group(1)):
+                            cm_ = re.search(r"Method\s*==\s*(?:\"(\w+)\"|http\.Method(\w+))", clause)
+                            for pth in re.findall(r"\w+\.Path\(\)\s*!=\s*\"([^\"]+)\"", clause):
+                                if cm_:
+                                    exc.append((cm_.group(1) or cm_.group(2)).upper() + " " + pth)
                         if exc:
                             attrs["skip_except_paths"] = sorted(set(exc))
                 out.append(facts.add("control", DET, _ev(sf, line, end), file=sf.path, control_kind=r[0], name=r[1][:60], **attrs))

@@ -120,7 +120,9 @@ What remains:
 
 * Queries whose table is only known at run time (a mixin that selects from `cls`) show as a store named `*` (flask-microblog).
 * An outbound call whose address comes from configuration with no usable name shows as "Unresolved HTTP target" or "Unresolved grpc target" (aspnet-todoapi, nextjs-taxonomy, microservices-demo). The ground truth names the real target; the tool cannot from code alone.
-* The v0.10 additions have not had an independent review.
+* Reviewed but left as is: Twilio's `twilio.webhook()` Express middleware, the H2 console that spring-boot-devtools turns on by default, a gin group prefix in front of `pprof.Register`, springdoc group documents, and a servlet context path in front of springdoc and H2 routes.
+
+A code review and a second reader working from the library sources checked the v0.10 additions (`review-findings.md`, Round 10); every confirmed finding is fixed with the reviewer's fixture as a test.
 
 ## What changed in v0.9
 

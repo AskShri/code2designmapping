@@ -157,7 +157,7 @@ A code review of the v0.9 change confirmed nine issues, each with a repro; all a
 
 ## Round 9 (v0.10): ground-truth leftovers
 
-No independent review yet. Found by comparing the tool with the ground truth sample by sample.
+Reviewed in Round 10. Found by comparing the tool with the ground truth sample by sample.
 
 | # | Finding | Fix |
 |---|---|---|
@@ -170,4 +170,29 @@ No independent review yet. Found by comparing the tool with the ground truth sam
 | 7 | `serializer.save()` did not reach the serializer's `create`/`update` | A call edge from the view to those methods |
 | 8 | `objects.create_user()` was a read | `create_*` manager methods are writes |
 | 9 | `self.get_queryset()` inherited from a framework base resolved to a sibling subclass | Python `self.` calls resolve to the class or its repository bases only |
+
+## Round 10: review of v0.10
+
+Two independent passes. A code review reproduced each finding with a fixture on the old and new tree. A second reader checked the new framework facts against the libraries' sources (FastAPI 0.166, Flask 3.1, Go 1.25, gin-contrib/pprof 1.5, chi 5.5, springdoc 2.8, Spring Boot 3.5, the Twilio, Slack, Shopify, svix and Octokit SDKs). The second reader confirmed both ground-truth edits (FastAPI docs routes, Flask static route). Fixtures are in `tests/fixtures10`, tests in `tests/test_round10_review.py`.
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | A write through a knex query variable (`q.del()`) was dropped | Only read-only extensions are folded; a write keeps the variable's table |
+| 2 | A Skipper path exception applied to every skipped method; `:param` paths never matched | Exceptions are per method; parameter names are ignored when comparing |
+| 3 | Any `.verify(`, `.validate(` or `.is_valid(` in a file importing an SDK counted as a signature check | The call must be on a value the SDK's constructor built, or on a name imported from the SDK |
+| 4 | The "signature nearby" test for hand-written HMAC was satisfied by the comparison call itself | The call and the HMAC constructor no longer count; CSRF and password comparisons are not webhook checks |
+| 5 | `if valid {..} else {..}` took any later `else` and any later `return` as a rejection | Only the `else` of that `if` counts |
+| 6 | Signal kinds were matched against the whole call chain | Delete signals follow `delete()` including queryset deletes; save signals follow `save`/`create`, not `update` or bulk calls |
+| 7 | `async def` receivers and signatures over several lines were mis-spanned | The receiver body is located from the end of its signature |
+| 8 | `serializer.save()` used the view's `serializer_class` whatever the variable held | The class the variable was built from; `create` or `update` by whether an instance was passed |
+| 9 | Flask static: nested call arguments, several apps in a file, computed folders, blueprints | Balanced argument parsing; computed values are left out; blueprint static folders with their own prefix |
+| 10 | Go pprof: repo-wide default-mux test, `http.Server` without a Handler, gin prefix argument, chi Profiler inside `Route` | Per program; a missing Handler is the default mux; prefix and enclosing routes are read; pprof and expvar are GET |
+| 11 | Documented verifier idioms were not seen as enforced (destructured `valid`, `!(await verify())`, `valid = ...; if valid: else: abort`, conditional expressions) | Recognised; Shopify `validate` is an object with `.valid`, Octokit `verify` needs `await` |
+| 12 | GraphQL reach included resolver-looking files the server never imports | Only files the server file imports |
+| 13 | FastAPI: a constant defined in two files was guessed, sub-applications lost their mount prefix, `**kwargs`, the OAuth redirect path | Ambiguous or computed values are left out; mount prefix applied; the redirect is its own argument |
+| 14 | springdoc and H2: case-sensitive booleans, commented-out dependencies, build plugins, test-scope H2 | Fixed; the YAML document, `swagger-config` and relocated UI resources added |
+| 15 | Two schema classes with one name made the Python detector loop forever (older bug) | First file wins |
+| 16 | Node `timingSafeEqual` throws on a length mismatch | A surrounding catch that swallows the error makes it signing only |
+
+Left as is, and listed in `evaluation.md`: `twilio.webhook()` middleware, the devtools default for the H2 console, a gin group prefix before `pprof.Register`, springdoc group documents, a servlet context path before springdoc and H2 routes. FastAPI docs routes also answer HEAD; HEAD twins are not listed by convention.
 

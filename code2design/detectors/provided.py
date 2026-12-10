@@ -133,91 +133,151 @@ def _django(idx, facts, made):
                 _add(facts, sf, sf.line_of_offset(m.start()), "GET", pre, False, "djangorestframework DefaultRouter", made)
 
 
+def _call_args(text, open_at):
+    """Text between the parenthesis (or brace) at `open_at` and its match."""
+    pairs = {"(": ")", "{": "}"}
+    o, c = text[open_at], pairs[text[open_at]]
+    depth, i = 0, open_at
+    while i < len(text):
+        depth += 1 if text[i] == o else -1 if text[i] == c else 0
+        if depth == 0:
+            return text[open_at + 1:i]
+        i += 1
+    return text[open_at + 1:]
+
+
+def _serves_default_mux(text):
+    """The program listens with http.DefaultServeMux: a nil handler, the mux by name, or a Server without a Handler."""
+    if re.search(r"\bListenAndServe(?:TLS)?\([^\n]*,\s*(?:nil|http\.DefaultServeMux)\s*\)|\bHandler\s*:\s*(?:nil|http\.DefaultServeMux)\b|http\.Serve\([^\n]*,\s*(?:nil|http\.DefaultServeMux)\s*\)", text):
+        return True
+    return any("Handler" not in _call_args(text, m.end() - 1) for m in re.finditer(r"\bhttp\.Server\s*\{", text))
+
+
 def _go_debug(idx, facts, made):
-    """Go: a blank import of net/http/pprof or expvar registers debug handlers on http.DefaultServeMux; they are
-    served when the program listens with the default mux (`http.ListenAndServe(addr, nil)`). gin-contrib/pprof
-    and chi's Profiler mount the same handlers on the router."""
+    """Go: a blank import of net/http/pprof or expvar registers GET handlers on http.DefaultServeMux; they are
+    served when that program listens with the default mux. gin-contrib/pprof and chi's Profiler mount the same
+    handlers on a router."""
+    import os
     gos = [sf for sf in sorted(idx.files.values(), key=lambda f: f.path) if sf.lang == "go" and not TEST_PATH_RX.search(sf.path) and not sf.path.endswith("_test.go")]
-    default_mux = any(re.search(r"\bListenAndServe(?:TLS)?\([^\n]*,\s*nil\s*\)|\bHandler\s*:\s*nil\b|http\.Serve\([^\n]*,\s*nil\s*\)", _mask_comments(sf.text, "go")) for sf in gos)
+    masked = {sf.path: _mask_comments(sf.text, "go") for sf in gos}
+    listens, default = {}, {}
     for sf in gos:
-        text = _mask_comments(sf.text, "go")
-        for rx, path, provider, needs_default in (
-                (r"_\s+\"net/http/pprof\"", "/debug/pprof/*", "net/http/pprof", True),
-                (r"_\s+\"expvar\"", "/debug/vars", "expvar", True),
-                (r"\bpprof\.Register\(", "/debug/pprof/*", "gin-contrib/pprof", False),
-                (r"\bmiddleware\.Profiler\(\)", None, "chi middleware.Profiler", False)):
+        d = os.path.dirname(sf.path)
+        if re.search(r"\bListenAndServe|\bhttp\.Serve\(|\bhttp\.Server\s*\{", masked[sf.path]):
+            listens[d] = True
+            default[d] = default.get(d, False) or _serves_default_mux(masked[sf.path])
+    for sf in gos:
+        text = masked[sf.path]
+        d = os.path.dirname(sf.path)
+        # a program that listens decides for itself; a library package is served by whichever program uses the default mux
+        default_mux = default[d] if listens.get(d) else any(default.values())
+        for rx, path, provider in ((r"_\s+\"net/http/pprof\"", "/debug/pprof/*", "net/http/pprof"), (r"_\s+\"expvar\"", "/debug/vars", "expvar")):
             m = re.search(rx, text)
-            if not m or (needs_default and not default_mux):
-                continue
-            if path is None:
-                pm = re.search(r"\.Mount\(\s*\"([^\"]+)\"\s*,\s*middleware\.Profiler\(\)", text)
-                if not pm:
-                    continue
-                path = pm.group(1).rstrip("/") + "/*"
-            _add(facts, sf, sf.line_of_offset(m.start()), "ANY" if path.endswith("*") else "GET", path, False, provider, made)
+            if m and default_mux:
+                _add(facts, sf, sf.line_of_offset(m.start()), "GET", path, False, provider, made)
+        if "github.com/gin-contrib/pprof" in text:
+            for m in re.finditer(r"\bpprof\.(?:Register|RouteRegister)\(\s*[\w.]+\s*(?:,\s*\"([^\"]*)\")?\s*\)", text):
+                _add(facts, sf, sf.line_of_offset(m.start()), "GET", (m.group(1) or "/debug/pprof").rstrip("/") + "/*", False, "gin-contrib/pprof", made)
+        for m in re.finditer(r"\.Mount\(\s*\"([^\"]+)\"\s*,\s*middleware\.Profiler\(\)", text):
+            prefix = ""
+            for rm in re.finditer(r"\.Route\(\s*\"([^\"]*)\"\s*,\s*func\s*\([^)]*\)\s*\{", text[:m.start()]):
+                if rm.end() + len(_call_args(text, rm.end() - 1)) > m.start():       # the Mount sits inside this Route closure
+                    prefix = prefix.rstrip("/") + "/" + rm.group(1).strip("/")
+            _add(facts, sf, sf.line_of_offset(m.start()), "ANY", prefix.rstrip("/") + "/" + m.group(1).strip("/") + "/*", False, "chi middleware.Profiler", made)
+
+
+_UNKNOWN = object()
 
 
 def _fastapi_docs(idx, facts, made):
-    """FastAPI serves the OpenAPI document, Swagger UI and ReDoc unless their URL arguments are None."""
+    """FastAPI serves the OpenAPI document, Swagger UI, its OAuth redirect page and ReDoc unless their URL arguments
+    are None. Without the document there are no pages. A URL the code computes is left out rather than guessed."""
     consts = {}
     def const(name):
         if name not in consts:
-            consts[name] = None
+            vals = set()
             for f in idx.files.values():
-                m = re.search(r"^\s*" + re.escape(name) + r"\s*(?::\s*[\w\[\], |.]+)?\s*=\s*['\"]([^'\"]*)['\"]", f.text, re.M) if f.lang == "python" else None
-                if m:
-                    consts[name] = m.group(1); break
+                if f.lang != "python" or TEST_PATH_RX.search(f.path):
+                    continue
+                for m in re.finditer(r"^\s*" + re.escape(name) + r"\s*(?::\s*[^=\n]+)?\s*=\s*([^\n]*)", f.text, re.M):
+                    lit = re.fullmatch(r"\s*(['\"])([^'\"]*)\1\s*(?:#.*)?", m.group(1))
+                    vals.add(lit.group(2) if lit else _UNKNOWN)
+            consts[name] = vals.pop() if len(vals) == 1 else _UNKNOWN
         return consts[name]
     def value(args, key, default):
-        m = re.search(r"\b" + key + r"\s*=\s*(None\b|f?['\"][^'\"]*['\"]|[\w.]+)", args)
+        m = re.search(r"\b" + key + r"\s*=\s*([^,\n]*(?:\([^()\n]*\)[^,\n]*)*)", args)
         if not m:
             return default
-        v = m.group(1)
+        v = m.group(1).strip()
         if v == "None":
             return None
-        if v[0] in "'\"" or v[:2] in ("f'", 'f"'):
-            lit = v.lstrip("f")[1:-1]
-            out = re.sub(r"\{([\w.]+)\}", lambda mm: const(mm.group(1).split(".")[-1]) or "\0", lit)
-            return None if "\0" in out else out
-        return const(v.split(".")[-1])
-    for sf in sorted((f for f in idx.files.values() if f.lang == "python" and not TEST_PATH_RX.search(f.path)), key=lambda f: f.path):
+        lits = re.findall(r"f?(['\"])([^'\"]*)\1", v)
+        if re.search(r"\bif\b.*\belse\b", v):                # None if prod else "/docs": served in some configuration
+            return lits[0][1] if len(lits) == 1 and "{" not in lits[0][1] else _UNKNOWN
+        if re.fullmatch(r"f?(['\"])[^'\"]*\1", v):
+            out = re.sub(r"\{([\w.]+)\}", lambda mm: (lambda c: "\0" if c is _UNKNOWN else c)(const(mm.group(1).split(".")[-1])), lits[0][1]) if v[0] == "f" else lits[0][1]
+            return _UNKNOWN if "\0" in out else out
+        return const(v.split(".")[-1]) if re.fullmatch(r"[\w.]+", v) else _UNKNOWN
+    pys = sorted((f for f in idx.files.values() if f.lang == "python" and not TEST_PATH_RX.search(f.path)), key=lambda f: f.path)
+    for sf in pys:
         text = _mask_comments(sf.text, "python")
-        for m in re.finditer(r"=\s*FastAPI\(", text):
-            depth, i = 0, m.end() - 1
-            while i < len(text):
-                depth += {"(": 1, ")": -1}.get(text[i], 0)
-                if depth == 0:
-                    break
-                i += 1
-            args = text[m.end():i]
+        for m in re.finditer(r"(?:(\w+)\s*(?::\s*[\w.]+\s*)?=|\breturn)\s*FastAPI\(", text):
+            args = _call_args(text, m.end() - 1)
+            if re.search(r"\*\*\s*\w", args):
+                continue                 # FastAPI(**settings): the URLs are not visible here
+            prefix = ""
+            if m.group(1):               # a sub-application: app.mount("/api/v1", v1)
+                for f in pys:
+                    mm = re.search(r"\.mount\(\s*['\"]([^'\"]*)['\"]\s*,\s*" + re.escape(m.group(1)) + r"\s*[,)]", f.text)
+                    if mm:
+                        prefix = mm.group(1).rstrip("/")
+                        break
             line = sf.line_of_offset(m.start())
             spec = value(args, "openapi_url", "/openapi.json")
             if not spec:
-                continue                 # no schema document: FastAPI serves no docs pages either (or the URL is computed)
-            _add(facts, sf, line, "GET", spec, True, "fastapi", made)
+                continue                 # no schema document: FastAPI serves no docs pages either
+            if spec is not _UNKNOWN:
+                _add(facts, sf, line, "GET", prefix + spec, True, "fastapi", made)
             docs, redoc = value(args, "docs_url", "/docs"), value(args, "redoc_url", "/redoc")
-            if docs:
-                _add(facts, sf, line, "GET", docs, True, "fastapi", made)
-                _add(facts, sf, line, "GET", docs.rstrip("/") + "/oauth2-redirect", True, "fastapi", made)
-            if redoc:
-                _add(facts, sf, line, "GET", redoc, True, "fastapi", made)
+            oauth = value(args, "swagger_ui_oauth2_redirect_url", "/docs/oauth2-redirect")
+            if docs and docs is not _UNKNOWN:
+                _add(facts, sf, line, "GET", prefix + docs, True, "fastapi", made)
+            if docs and docs is not _UNKNOWN and oauth and oauth is not _UNKNOWN:
+                _add(facts, sf, line, "GET", prefix + oauth, True, "fastapi", made)
+            if redoc and redoc is not _UNKNOWN:
+                _add(facts, sf, line, "GET", prefix + redoc, True, "fastapi", made)
 
 
 def _flask_static(idx, facts, made):
-    """Flask serves <app dir>/static at /static/<path> when that folder exists (or static_folder names another)."""
+    """Flask serves the application's static folder at static_url_path (default /static) and a blueprint's at its
+    own prefix. Flask registers the route whether or not the folder exists; it is listed only when the folder is
+    there, because nothing can be fetched otherwise. A folder or URL the code computes is left out."""
     import os
+    def lit(args, key):
+        m = re.search(r"\b" + key + r"\s*=\s*([^,\n]*(?:\([^()\n]*\)[^,\n]*)*)", args)
+        if not m:
+            return None, False
+        s_ = re.fullmatch(r"\s*(['\"])([^'\"]*)\1\s*", m.group(1))
+        return (s_.group(2), True) if s_ else (_UNKNOWN if m.group(1).strip() != "None" else None, True)
     for sf in sorted((f for f in idx.files.values() if f.lang == "python" and not TEST_PATH_RX.search(f.path)), key=lambda f: f.path):
         text = _mask_comments(sf.text, "python")
-        m = re.search(r"=\s*Flask\(([^)]*)\)", text)
-        if not m or "static_folder=None" in m.group(1).replace(" ", ""):
-            continue
-        fm = re.search(r"static_folder\s*=\s*['\"]([^'\"]+)", m.group(1))
-        um = re.search(r"static_url_path\s*=\s*['\"]([^'\"]*)", m.group(1))
-        folder = fm.group(1) if fm else "static"
-        if not os.path.isdir(os.path.join(idx.root, os.path.dirname(sf.path), folder)):
-            continue
-        url = um.group(1) if um else "/" + os.path.basename(folder.rstrip("/"))
-        _add(facts, sf, sf.line_of_offset(m.start()), "GET", url.rstrip("/") + "/*", False, "flask static folder", made)
+        for m in re.finditer(r"=\s*(Flask|Blueprint)\(", text):
+            args = _call_args(text, m.end() - 1)
+            folder, given = lit(args, "static_folder")
+            url, url_given = lit(args, "static_url_path")
+            bp = m.group(1) == "Blueprint"
+            if bp and not given or given and folder is None or folder is _UNKNOWN or url is _UNKNOWN or re.search(r"\*\*\s*\w", args):
+                continue
+            folder = folder or "static"
+            if not os.path.isdir(os.path.join(idx.root, os.path.dirname(sf.path), folder)):
+                continue
+            url = url if url_given and url is not None else "/" + os.path.basename(folder.rstrip("/"))
+            if bp:
+                pre, pre_given = lit(args, "url_prefix")
+                if not pre_given or not pre or pre is _UNKNOWN:
+                    continue             # without its own prefix the application's static route answers first
+                url = pre.rstrip("/") + "/" + url.strip("/")
+            _add(facts, sf, sf.line_of_offset(m.start()), "GET", url.rstrip("/") + "/*", False, "flask static folder", made)
 
 
 def _next_meta(idx, facts, made):

@@ -45,6 +45,11 @@ def _git_commit(root):
         return "0" * 40
 
 
+def _route_key(method, path):
+    """Method and path with parameter names dropped, so /a/:slug and /a/{slug} compare equal."""
+    return method.upper() + " " + re.sub(r":\w+|\{\w+\}", "{}", path.rstrip("/"))
+
+
 class Synth:
     def __init__(self, idx, facts, cg, name=None, scope=None):
         self.idx, self.facts, self.cg = idx, facts, cg
@@ -357,7 +362,7 @@ class Synth:
                                              detail=f"the handler '{ep.get('handler_ref') or ep.get('handler_symbol')}' of {label} in {f} could not be resolved; what it reaches is not modelled"))
             hctl = handler_controls.get(key, []) if key and len(key) == 2 else []
             ordered = list(ctl_facts) + route_ctls + hctl
-            ordered = [dict(c, conditional=False) if c.get("conditional") and c.get("skip_methods") and (ep["method"].upper() not in c["skip_methods"] or full.rstrip("/") in [x.rstrip("/") for x in c.get("skip_except_paths", ())]) else c
+            ordered = [dict(c, conditional=False) if c.get("conditional") and c.get("skip_methods") and (ep["method"].upper() not in c["skip_methods"] or _route_key(ep["method"], full) in [_route_key(*x.split(" ", 1)) for x in c.get("skip_except_paths", ()) if " " in x]) else c
                        for c in ordered]         # skipped only for the listed methods: unconditional for this one
             if ep.get("anonymous"):
                 # [AllowAnonymous], AllowAny, @Public: inherited guards no longer apply; a guard on the route itself still does

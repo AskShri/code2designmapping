@@ -94,6 +94,16 @@ def run(idx, facts):
         if (sf.path, path.rstrip("/") or "/") in routed:
             continue                     # the route itself is already an entry point (app.all('/graphql', handler))
         resolvers = _nearest(all_resolvers, sf.path)
+        if len(resolvers) > 1:           # several candidates: only the ones the server file imports, directly or not
+            seen_, todo = {sf.path}, [sf]
+            while todo:
+                cur = todo.pop()
+                for spec in sorted(set(re.findall(r"(?:from\s*|require\(\s*|import\(\s*|import\s+)['\"]([^'\"]+)['\"]", cur.text))):
+                    tgt = idx.resolve(cur, spec) if spec.startswith((".", "@/", "~/", "src/")) else None
+                    if tgt and tgt in idx.files and tgt not in seen_:
+                        seen_.add(tgt); todo.append(idx.files[tgt])
+            imported = [r for r in resolvers if r in seen_]
+            resolvers = imported or resolvers[:1]
         ev = evidence(sf, line, None, DET)
         router = recv if recv and (sf.path, recv) in routers else "<graphql>"
         if router == "<graphql>" and (sf.path, "<graphql>") not in routers:

@@ -6,6 +6,7 @@ gRPC, pydantic and ORM schemas, secrets and weaknesses.
 Coverage statement: literal route paths and prefixes (one level of constant resolution); a session
 write whose object cannot be traced to a model class is reported with an unresolved table.
 """
+import os
 import re
 from ..model import classify_control, is_csrf_exemption, is_optional_control, is_secret_name, evidence, BLOCKING_KINDS
 from ..index import walk
@@ -362,8 +363,8 @@ class _Repo:
             changed = False
             for key in sorted(info_of):
                 f, cls = key
-                if cls in self.schemas and self.schemas[cls][0] == f:
-                    continue
+                if cls in self.schemas:
+                    continue             # one entry per class name: the first file wins (two files would otherwise swap forever)
                 if cls in self.models and self.models[cls][1] == f or SCHEMA_BASES.search(info_of[key]["header"]) or any(b[1] in self.schemas for b in bases[key]):
                     info = info_of[key]
                     self.schemas[cls] = (f, info["start"], info["end"]); changed = True
@@ -460,17 +461,31 @@ def run(idx, facts):
     # a DRF view's serializer_class reads (and saves) the serializer's model and those of its nested serializers
     for sf in repo.files:
         for sm in re.finditer(r"^[ \t]+serializer_class\s*=\s*(\w+)", sf.text, re.M):
-            # serializer.save() in this view runs the serializer's own create()/update()
-            target = next(((p2, f2) for p2, f2 in idx.files.items() if p2.endswith(".py") and re.search(r"^class\s+" + sm.group(1) + r"\b", f2.text, re.M)), None)
-            if target:
-                cm = re.search(r"^class\s+" + sm.group(1) + r"\b.*?(?=^\S|\Z)", target[1].text, re.M | re.S)
-                defs = [d for d in ("create", "update") if cm and re.search(r"^[ \t]+def\s+" + d + r"\(", cm.group(0), re.M)]
-                end = re.search(r"^\S", sf.text[sm.end():], re.M)
-                body_end = sm.end() + end.start() if end else len(sf.text)
-                for sv in re.finditer(r"\bserializer\.save\(", sf.text[sm.end():body_end]):
-                    ln = sf.line_of_offset(sm.end() + sv.start())
-                    for d in defs:
-                        facts.add("call_edge", DET, _ev(sf, ln), file=sf.path, line=ln, target_file=target[0], target_symbol=f"{sm.group(1)}.{d}")
+            # serializer.save() in this view runs create() or update() of the serializer the variable holds
+            end = re.search(r"^\S", sf.text[sm.end():], re.M)
+            body_end = sm.end() + end.start() if end else len(sf.text)
+            for sv in re.finditer(r"\b(\w+)\.save\(", sf.text[sm.end():body_end]):
+                at = sm.end() + sv.start()
+                fn_start = max(sf.text.rfind("\n    def ", 0, at), sf.text.rfind("\n    async def ", 0, at), sm.end())
+                made = None
+                for made in re.finditer(r"\b" + sv.group(1) + r"\s*=\s*([\w.]+)\(\s*([^\n]*)", sf.text[fn_start:at]):
+                    pass
+                if not made:
+                    continue
+                cname = sm.group(1) if made.group(1) in ("self.serializer_class", "self.get_serializer") else made.group(1)
+                if not re.fullmatch(r"\w+", cname):
+                    continue
+                cands = sorted(p2 for p2, f2 in idx.files.items() if p2.endswith(".py") and re.search(r"^class\s+" + cname + r"\b", f2.text, re.M))
+                if not cands:
+                    continue
+                here = os.path.dirname(sf.path)
+                tpath = next((c for c in cands if os.path.dirname(c) == here), cands[0])
+                cm = re.search(r"^class\s+" + cname + r"\b.*?(?=^\S|\Z)", idx.files[tpath].text, re.M | re.S)
+                first = made.group(2).strip()
+                want = "create" if (not first or first.startswith(("data=", ")", "context=", "many="))) else "update"   # X(instance, data=..) updates
+                if cm and re.search(r"^[ \t]+def\s+" + want + r"\(", cm.group(0), re.M):
+                    ln = sf.line_of_offset(at)
+                    facts.add("call_edge", DET, _ev(sf, ln), file=sf.path, line=ln, target_file=tpath, target_symbol=f"{cname}.{want}")
             todo, seen, mods = [sm.group(1)], set(), []
             while todo:
                 n = todo.pop()

@@ -243,7 +243,7 @@ def test_go_pprof_h2_console_and_springdoc_are_provided_routes(tmp_path):
     root = _write(tmp_path / "go", {"go.mod": "module x\n\ngo 1.21\n",
                                     "main.go": 'package main\nimport (\n\t"net/http"\n\t_ "net/http/pprof"\n)\nfunc main() {\n\thttp.HandleFunc("/x", func(w http.ResponseWriter, r *http.Request) {})\n\thttp.ListenAndServe(":8080", nil)\n}\n'})
     r = by_route(analyze(root)[3])
-    assert "ANY /debug/pprof/*" in r and not r["ANY /debug/pprof/*"][0].get("infrastructure")
+    assert "GET /debug/pprof/*" in r and not r["GET /debug/pprof/*"][0].get("infrastructure")
     root = _write(tmp_path / "java", {
         "pom.xml": "<project><dependencies><dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId></dependency>"
                    "<dependency><artifactId>springdoc-openapi-starter-webmvc-ui</artifactId></dependency></dependencies></project>\n",

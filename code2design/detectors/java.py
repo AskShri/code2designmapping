@@ -361,16 +361,23 @@ def _provided(repo, facts):
                 routes.append(("GET", f"{base}/{e}", infra, "spring-boot-starter-actuator", rel, lines, ln))
                 for meth, suffix in ACTUATOR_EXTRA_METHODS.get(e, ()):
                     routes.append((meth, f"{base}/{e}{suffix}", False, "spring-boot-starter-actuator", rel, lines, ln))
-        m = re.search(r"springdoc-openapi", text)
-        if m and props.get("springdoc.api-docs.enabled") != "false" and not any(r[3] == "springdoc-openapi" for r in routes):
-            ln = text[:m.start()].count("\n") + 1
-            routes.append(("GET", props.get("springdoc.api-docs.path", "/v3/api-docs"), True, "springdoc-openapi", rel, lines, ln))
-            if re.search(r"springdoc-openapi(-starter-webmvc|-starter-webflux)?-ui", text) and props.get("springdoc.swagger-ui.enabled") != "false":
-                routes.append(("GET", props.get("springdoc.swagger-ui.path", "/swagger-ui.html"), True, "springdoc-openapi", rel, lines, ln))
-                routes.append(("GET", "/swagger-ui/*", True, "springdoc-openapi", rel, lines, ln))
-        m = re.search(r"com\.h2database|<artifactId>h2</artifactId>", text)
-        if m and props.get("spring.h2.console.enabled") == "true" and not any(r[3] == "h2 console" for r in routes):
-            ln = text[:m.start()].count("\n") + 1      # a database console in the application: a management entry point
+        # build-file comments are not dependencies; Spring reads booleans case-insensitively
+        btext = re.sub(r"<!--.*?-->", lambda mm: re.sub(r"[^\n]", " ", mm.group(0)), re.sub(r"(?m)^(\s*)//.*$", r"\1", text), flags=re.S)
+        off = lambda k: str(props.get(k, "")).strip().lower() == "false"
+        m = re.search(r"springdoc-openapi-(?:starter-(?:webmvc|webflux)-(?:ui|api)|ui\b|webmvc-core|webflux-core|webflux-ui)", btext)
+        if m and not off("springdoc.api-docs.enabled") and not any(r[3] == "springdoc-openapi" for r in routes):
+            ln = btext[:m.start()].count("\n") + 1
+            docs = props.get("springdoc.api-docs.path", "/v3/api-docs")
+            routes.append(("GET", docs, True, "springdoc-openapi", rel, lines, ln))
+            routes.append(("GET", docs + ".yaml", True, "springdoc-openapi", rel, lines, ln))
+            if re.search(r"springdoc-openapi(?:-starter-webmvc|-starter-webflux|-webflux)?-ui", btext) and not off("springdoc.swagger-ui.enabled"):
+                ui = props.get("springdoc.swagger-ui.path", "/swagger-ui.html")
+                routes.append(("GET", ui, True, "springdoc-openapi", rel, lines, ln))
+                routes.append(("GET", docs.rstrip("/") + "/swagger-config", True, "springdoc-openapi", rel, lines, ln))
+                routes.append(("GET", ui.rsplit("/", 1)[0] + "/swagger-ui/*", True, "springdoc-openapi", rel, lines, ln))   # resources sit beside the page
+        m = re.search(r"(?m)^(?!.*\btest\w*\b).*com\.h2database|<artifactId>h2</artifactId>(?![^<]*(?:<(?!/dependency>)[^<]*)*<scope>\s*test)", btext)
+        if m and str(props.get("spring.h2.console.enabled", "")).strip().lower() == "true" and not any(r[3] == "h2 console" for r in routes):
+            ln = btext[:m.start()].count("\n") + 1      # a database console in the application: a management entry point
             routes.append(("ANY", props.get("spring.h2.console.path", "/h2-console").rstrip("/") + "/*", False, "h2 console", rel, lines, ln))
         m = re.search(r"graphql-dgs-spring-boot-starter", text)
         if m and props.get("dgs.graphql.graphiql.enabled") != "false" and not any(r[3] == "graphql-dgs-spring-boot-starter" for r in routes):

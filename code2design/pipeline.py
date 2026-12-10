@@ -37,9 +37,14 @@ def _expand_signals(idx, facts):
         for m in _SIGNAL_RX.finditer(sf.text):
             start = sf.text.count("\n", 0, m.start()) + 1
             i = start
-            while i < len(lines) and not lines[i].startswith("def "):
+            while i < len(lines) and not re.match(r"(?:async\s+)?def\s", lines[i]):
                 i += 1
-            end = i + 1
+            end, depth = i, 0
+            while end < len(lines):                 # the signature may span lines: def f(\n    a, b\n):
+                depth += lines[end].count("(") - lines[end].count(")")
+                end += 1
+                if depth <= 0:
+                    break
             while end < len(lines) and (not lines[end].strip() or lines[end][:1] in " \t"):
                 end += 1
             kinds = {"delete" if "delete" in k else "save" for k in re.findall(r"\w+", m.group(1))}
@@ -63,9 +68,12 @@ def _expand_signals(idx, facts):
         name = a.get("logical_name")
         if a["operation"] != "write" or name not in hooks or a.get("via"):
             continue
-        deleting = (a.get("method") or "").lower() in ("delete", "remove", "destroy")
+        last = (a.get("method") or "").split(".")[-1].lower()
+        deleting = last in ("delete", "remove", "destroy")
+        # save signals fire on save() and the manager calls built on it, not on queryset update() or the bulk calls
+        saving = last in ("save", "create", "get_or_create", "update_or_create") or last.startswith("create_")
         for kind, path, lo, hi in hooks[name]:
-            if (kind == "delete") != deleting:
+            if not (deleting if kind == "delete" else saving):
                 continue
             for b in accesses:
                 ev = b["evidence"][0] if b.get("evidence") else None
