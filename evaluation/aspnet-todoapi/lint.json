@@ -56,6 +56,12 @@
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
+    "id": "flow:7h7alk4smp",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /users/forgotPassword handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
     "id": "flow:al2j322oda",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /auth/login handler"
   },
@@ -80,8 +86,44 @@
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
+    "id": "flow:j4mvqcapvc",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /users/resendConfirmationEmail handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:jj4pys6e3a",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /users/register handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
     "id": "flow:ljip2eyafj",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /auth/register handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:mociuxouaw",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /users/refresh handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:msi632nqzh",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /users/confirmEmail handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:tfo75i4h7k",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /users/resetPassword handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:ttbtawzgjk",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /users/login handler"
   },
   {
     "severity": "warning",
@@ -188,8 +230,32 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
+    "id": "proc:qxxyestyrg",
+    "message": "process POST /users/resendConfirmationEmail handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
     "id": "proc:r7ojulxn2k",
     "message": "process DELETE /todos/{id} handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:sxvcqmmysz",
+    "message": "process GET /users/manage/info handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:z5oquyqufx",
+    "message": "process POST /users/refresh handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:zgq7rflswf",
+    "message": "process POST /users/forgotPassword handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -200,8 +266,32 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:2kvgdwq7sc",
+    "message": "SQLite: AspNetUsers -> POST /users/login handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:37gpaebhnh",
+    "message": "POST /users/manage/2fa handler -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:4hvgseuvc3",
+    "message": "POST /users/login handler -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:4uvpquynbb",
     "message": "SQLite: AspNetUsers -> POST /users/token/{provider} handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:7vnph35sil",
+    "message": "POST /users/register handler -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -230,6 +320,18 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:cuvbdlekqv",
+    "message": "SQLite: AspNetUsers -> POST /users/refresh handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:ewti7hixkt",
+    "message": "SQLite: AspNetUsers -> GET /users/manage/info handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:ey2vucwbbf",
     "message": "ANY /todos/{path} handler -> todoapi: authentication=unknown, encryption=none"
   },
@@ -248,8 +350,26 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:gnmz6a65t3",
+    "message": "SQLite: AspNetUsers -> POST /users/resendConfirmationEmail handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:h5wzlxfj3e",
+    "message": "SQLite: AspNetUsers -> POST /users/forgotPassword handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:lobsz5fjoy",
     "message": "GET /auth/login/{provider} handler -> Microsoft identity platform: authentication=unknown, encryption=tls"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:mtkgourfpu",
+    "message": "GET /users/confirmEmail handler -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -272,19 +392,25 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:vivy5t63tv",
-    "message": "GET /users/confirmEmail handler (+8 routes) -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
     "id": "flow:x2peazmap3",
     "message": "POST /todos handler -> SQLite: Todo: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:xyqeu5sc3v",
+    "message": "POST /users/resetPassword handler -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:yifeepwoqw",
     "message": "GET /auth/login/{provider} handler -> Auth0: authentication=unknown, encryption=tls"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:ymbtuktkx5",
+    "message": "POST /users/manage/info handler -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown"
   }
 ]

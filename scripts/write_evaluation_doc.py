@@ -18,7 +18,7 @@ gt = [x for x in r if x.get("ground_truth")]
 head = f"""# Evaluation on {len(r)} sample applications
 
 **Date:** {datetime.date.today().isoformat()}
-**Tool:** code2design 0.11.0 (IR 0.4)
+**Tool:** code2design 0.12.0 (IR 0.4)
 **Reproduce:** `python3 scripts/evaluate.py evaluation/samples.json && python3 scripts/write_evaluation_doc.py`
 (the sample repositories are public GitHub repositories, shallow-cloned at the paths in `evaluation/samples.json`; each sample's `report.md` records the commit analyzed).
 
@@ -116,7 +116,22 @@ The ground-truth samples above were used while the tool was built, so their scor
 | First contact, v0.10 (mean precision/recall) | 0.40/0.40 | 1.00/0.33 | 0.25/0.25 | 0.60/0.50 | 0.48/0.12 |
 | After the fixes, v0.11 (no longer hold-out) | 1.00/0.89 | 1.00/1.00 | 1.00/0.82 | 1.00/0.90 | 1.00/0.85 |
 
-The first row is the honest estimate for an unseen application: far below the tuned samples. Most of the gap had one cause. In three of the five applications the route prefix is a settings field, a config object key or an MVC convention, not a literal, and a wrong prefix makes every route of the application a miss. The second row shows the fixes work on these five; it is not a prediction. What is still missed is listed in `evaluation/holdout/README.md`.
+The first row is the honest estimate for an unseen application: far below the tuned samples. Most of the gap had one cause. In three of the five applications the route prefix is a settings field, a config object key or an MVC convention, not a literal, and a wrong prefix makes every route of the application a miss. The second row shows the fixes work on these five; it is not a prediction. What is still missed is listed in `evaluation/holdout/README.md`. The 0.99 edge precision in the second row is three EF Core cascade deletes that the round-1 reader left out and the round-2 convention lists.
+
+A second round followed: five more applications the tool had not seen (Django REST Framework with Celery and the admin, Koa in TypeScript, Go with gRPC, RabbitMQ and NATS, a Spring API built on generated OpenAPI interfaces, and .NET minimal-API groups with MediatR), with ground truth by two independent readers, scored at the frozen v0.11.0 commit (`evaluation/holdout2/`).
+
+| | Entry points | Infrastructure | Authenticated | Stores | Edges |
+|---|---|---|---|---|---|
+| First contact, v0.11 (mean precision/recall) | 0.47/0.11 | 0.69/0.42 | 0.25/0.07 | 0.46/0.46 | 0.14/0.00 |
+| After the fixes, v0.12 (no longer hold-out) | 0.81/0.80 | 0.85/0.80 | 0.75/0.75 | 0.75/0.80 | 0.79/0.77 |
+
+First contact was worse than in the first round. Each application used a mechanism the tool did not model: the Django admin's URL set, controllers that implement generated interfaces, Go message consumers, a Koa router subclass, endpoint groups with a computed prefix. Every miss was traced to a cause, and the 33 general causes were fixed (`docs/review-findings.md`, Round 13). The .NET application still scores low, because its routes come from a prefix computed from a type name, a pattern specific to it and left unfixed. Taken together, the two rounds say what to expect on a new application: the mechanisms the tool knows are read accurately, and a framework mechanism it does not know costs everything behind it, so the gaps report (`gaps` in the IR) matters as much as the diagram.
+
+## What changed in v0.12
+
+* **Review of v0.11**: 42 findings from five reviewers, all confirmed and fixed, each with its fixture as a test. The most important: the C# route-prefix convention reaches only controller routes, a localhost default no longer hides a configured service address, Java `@PreAuthorize` with nested SpEL calls is kept, aiosql query names are matched per loader, and the PR comment asks about every new unauthenticated route and orders questions by severity.
+* **Second hold-out round**: the Django admin as its real URL set and tables; Django `include()` of lists; Spring routes from OpenAPI-generated interfaces; Go RabbitMQ and NATS consumers, squirrel queries, gRPC interceptors and metrics routes; koa-swagger-decorator routers; ASP.NET Identity tables and MediatR pre-processors; Celery queues and result backends; profile-specific Spring properties and conditional security configuration.
+* **Ground truth**: the Django admin and gRPC reflection conventions are written down, and `django-realworld` and `microservices-demo` follow them.
 
 ## What changed in v0.11
 

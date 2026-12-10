@@ -1,6 +1,6 @@
 # code2design report: nestjs-realworld
 
-Commit `c1c2cc4e448b`, code2design 0.11.0, IR 0.4.
+Commit `c1c2cc4e448b`, code2design 0.12.0, IR 0.4.
 
 ## Threat model status
 
@@ -38,7 +38,7 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 35 |
 | (test files, not modelled) | 1 |
 
-Detectors: config@0.5, js@0.5, nest@0.5, provided, synth@0.11.0
+Detectors: config@0.5, js@0.5, nest@0.5, provided, synth@0.12.0
 
 Facts: app 1, control 3, dependencies 1, entry_point 23, global_prefix 1, listener 1, module 1, router 6, schema 5, store_access 70, store_relation 1
 

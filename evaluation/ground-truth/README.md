@@ -21,3 +21,9 @@ Additions (v0.8):
 * Automatic protocol answers (HEAD twins of GET routes, automatic OPTIONS) are not listed separately.
 * Each provided route was checked by a second reader against the library source at the version the sample pins.
 * A status route that reports liveness and the deployed version is a health route: `infrastructure` (Fastify `GET /_app/status`). A CORS preflight answered by middleware with no route of its own is not listed (Django `corsheaders`); an `OPTIONS` route the application registers is (`app.options('*', cors())`).
+
+Additions (round 13, after the second hold-out round):
+
+* An admin site is listed as the URLs the library builds at the pinned version (Django: `AdminSite.get_urls()` and `ModelAdmin.get_urls()` for each registered model), not as one `ANY /admin` route. The tables those views use are stores, framework-owned ones included (`django_session` with database sessions, `django_admin_log`, `django_content_type`, `auth_*`). `django-realworld` was revised to this; the round-2 readers applied it independently.
+* A gRPC reflection service is an infrastructure entry point (`grpc ServerReflection`), like the health service. `microservices-demo` was revised to list the one its shipping service registers.
+* An EF Core delete of a principal whose dependents have a required foreign key (cascade by convention, or `OnDelete(Cascade)`) also deletes from the dependent tables. The round-2 reader of `dotnet-clean-arch` listed this; the round-1 reader of `aspnetcore-realworld` explicitly left out dependents removed only by the cascade. The hold-out files are left as written, so that difference shows as 3 extra edges in round 1.

@@ -2,12 +2,19 @@
 flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_rfirrtwvda["repository: django-realworld"]
-    proc_gtjqsuifap(["conduit (+27)"])
+    proc_gtjqsuifap(["conduit (+47)"])
   end
   ext_sga4qktkap["HTTP client"]
+  store_ajiqwjmozq[("SQLite: authentication_user_groups")]
+  store_f2mgvjmeyq[("SQLite: django_session")]
   store_hrm3edzn54[("SQLite: articles_comment")]
+  store_lh747ny4zf[("SQLite: django_content_type")]
+  store_mdtci2ottz[("SQLite: auth_permission")]
+  store_n7jax6bjcl[("SQLite: django_admin_log")]
+  store_ny5p4j45nb[("SQLite: auth_group_permissions")]
   store_p5paxv5bh3[("SQLite: profiles_profile · A1 PII")]
   store_vkcz6qda64[("SQLite: articles_article")]
+  store_vx4ar2uk76[("SQLite: auth_group")]
   store_wiv72wsmmb[("SQLite: authentication_user · A1 PII")]
   store_xtmonnto7q[("SQLite: articles_tag")]
   agent_T1>"T1 Anonymous HTTP caller - unauthorized external"]
@@ -16,23 +23,34 @@ flowchart LR
   style agent_T2 stroke-dasharray: 5 5
   agent_T3>"T3 Authenticated HTTP caller - authorized external"]
   style agent_T3 stroke-dasharray: 5 5
-  controls_key["Blocking controls: C1 django admin staff session (authn, 1 entry points), C2 IsAuthenticated (authn, 2 entry points), C3 IsAuthenticated (authn, 3 entry points), C4 IsAuthenticatedOrReadOnly (authn, 4 entry points), C5 IsAuthenticated (authn, 3 entry points)"]
+  controls_key["Blocking controls: C1 django admin staff session (authn, 19 entry points), C2 IsAuthenticated (authn, 2 entry points), C3 IsAuthenticated (authn, 3 entry points), C4 IsAuthenticatedOrReadOnly (authn, 4 entry points), C5 IsAuthenticated (authn, 3 entry points)"]
   style controls_key fill:none,stroke-dasharray: 3 3
   ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨C2 authn⟩ ⟨C3 authn⟩ ⟨TLS? auth:none⟩ http<br/>http: request fields (ArticleViewSet.create)<br/>http: request fields (ArticleViewSet.update)<br/>..."| proc_gtjqsuifap
+  proc_gtjqsuifap -->|"⟨TLS? auth:?⟩ sql"| store_ajiqwjmozq
+  proc_gtjqsuifap -->|"⟨TLS? auth:?⟩ sql"| store_f2mgvjmeyq
   proc_gtjqsuifap -->|"⟨TLS? auth:?⟩ sql"| store_hrm3edzn54
+  proc_gtjqsuifap -->|"⟨TLS? auth:?⟩ sql"| store_n7jax6bjcl
   proc_gtjqsuifap -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| store_p5paxv5bh3
   proc_gtjqsuifap -->|"⟨TLS? auth:?⟩ sql"| store_vkcz6qda64
+  proc_gtjqsuifap -->|"⟨TLS? auth:?⟩ sql"| store_vx4ar2uk76
   proc_gtjqsuifap -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| store_wiv72wsmmb
   proc_gtjqsuifap -->|"⟨TLS? auth:?⟩ sql"| store_xtmonnto7q
+  store_ajiqwjmozq -->|"⟨TLS? auth:?⟩ sql"| proc_gtjqsuifap
+  store_f2mgvjmeyq -->|"⟨TLS? auth:?⟩ sql"| proc_gtjqsuifap
   store_hrm3edzn54 -->|"⟨TLS? auth:?⟩ sql"| proc_gtjqsuifap
+  store_lh747ny4zf -->|"⟨TLS? auth:?⟩ sql"| proc_gtjqsuifap
+  store_mdtci2ottz -->|"⟨TLS? auth:?⟩ sql"| proc_gtjqsuifap
+  store_n7jax6bjcl -->|"⟨TLS? auth:?⟩ sql"| proc_gtjqsuifap
+  store_ny5p4j45nb -->|"⟨TLS? auth:?⟩ sql"| proc_gtjqsuifap
   store_p5paxv5bh3 -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_gtjqsuifap
   store_vkcz6qda64 -->|"⟨TLS? auth:?⟩ sql"| proc_gtjqsuifap
+  store_vx4ar2uk76 -->|"⟨TLS? auth:?⟩ sql"| proc_gtjqsuifap
   store_wiv72wsmmb -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_gtjqsuifap
   store_xtmonnto7q -->|"⟨TLS? auth:?⟩ sql"| proc_gtjqsuifap
   agent_T1 -.->|"missing control: A1"| ext_sga4qktkap
   agent_T2 -.->|"missing control: A1"| proc_gtjqsuifap
   agent_T3 -.->|"missing control: A1"| ext_sga4qktkap
-  linkStyle 11,12,13 stroke-width:4px
+  linkStyle 22,23,24 stroke-width:4px
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]

@@ -5,20 +5,38 @@ flowchart LR
     proc_x2wt4ta5i7(["django-realworld (+2)"])
   end
   ext_sga4qktkap["HTTP client"]
+  store_ajiqwjmozq[("SQLite: authentication_user_groups")]
+  store_f2mgvjmeyq[("SQLite: django_session")]
   store_hrm3edzn54[("SQLite: articles_comment")]
+  store_lh747ny4zf[("SQLite: django_content_type")]
+  store_mdtci2ottz[("SQLite: auth_permission")]
+  store_n7jax6bjcl[("SQLite: django_admin_log")]
+  store_ny5p4j45nb[("SQLite: auth_group_permissions")]
   store_p5paxv5bh3[("SQLite: profiles_profile")]
   store_vkcz6qda64[("SQLite: articles_article")]
+  store_vx4ar2uk76[("SQLite: auth_group")]
   store_wiv72wsmmb[("SQLite: authentication_user")]
   store_xtmonnto7q[("SQLite: articles_tag")]
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (ArticleViewSet.create)<br/>http: request fields (ArticleViewSet.update)<br/>..."| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_ajiqwjmozq
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_f2mgvjmeyq
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_hrm3edzn54
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_n7jax6bjcl
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| store_p5paxv5bh3
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_vkcz6qda64
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_vx4ar2uk76
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| store_wiv72wsmmb
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_xtmonnto7q
+  store_ajiqwjmozq -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_f2mgvjmeyq -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
   store_hrm3edzn54 -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_lh747ny4zf -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_mdtci2ottz -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_n7jax6bjcl -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_ny5p4j45nb -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
   store_p5paxv5bh3 -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_x2wt4ta5i7
   store_vkcz6qda64 -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_vx4ar2uk76 -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
   store_wiv72wsmmb -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_x2wt4ta5i7
   store_xtmonnto7q -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none

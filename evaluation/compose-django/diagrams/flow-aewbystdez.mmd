@@ -1,0 +1,36 @@
+%% Control flow: GET /admin/auth/user/{object_id}
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_o7nci3jrqy as django admin staff session
+  participant proc_2h3yxqdjm6 as GET /admin/auth/user/{object_id} handler
+  participant store_f2mgvjmeyq as SQLite - django_session
+  participant store_ny5p4j45nb as SQLite - auth_group_permissions
+  participant store_mdtci2ottz as SQLite - auth_permission
+  participant store_lh747ny4zf as SQLite - django_content_type
+  participant store_cqnzyep3sb as SQLite - auth_user
+  participant store_vx4ar2uk76 as SQLite - auth_group
+  participant store_b3xkpkeeks as SQLite - auth_user_groups
+  participant store_cv4lt7x2ym as SQLite - auth_user_user_permissions
+  ext_sga4qktkap->>ctl_o7nci3jrqy: GET /admin/auth/user/{object_id} (authn)
+  opt authn fails
+    ctl_o7nci3jrqy-->>ext_sga4qktkap: rejected
+  end
+  ctl_o7nci3jrqy->>proc_2h3yxqdjm6: dispatch
+  proc_2h3yxqdjm6->>store_f2mgvjmeyq: read
+  store_f2mgvjmeyq-->>proc_2h3yxqdjm6: sql
+  proc_2h3yxqdjm6->>store_ny5p4j45nb: read
+  store_ny5p4j45nb-->>proc_2h3yxqdjm6: sql
+  proc_2h3yxqdjm6->>store_mdtci2ottz: read
+  store_mdtci2ottz-->>proc_2h3yxqdjm6: sql
+  proc_2h3yxqdjm6->>store_lh747ny4zf: read
+  store_lh747ny4zf-->>proc_2h3yxqdjm6: sql
+  proc_2h3yxqdjm6->>store_cqnzyep3sb: read
+  store_cqnzyep3sb-->>proc_2h3yxqdjm6: sql
+  proc_2h3yxqdjm6->>store_vx4ar2uk76: read
+  store_vx4ar2uk76-->>proc_2h3yxqdjm6: sql
+  proc_2h3yxqdjm6->>store_b3xkpkeeks: read
+  store_b3xkpkeeks-->>proc_2h3yxqdjm6: sql
+  proc_2h3yxqdjm6->>store_cv4lt7x2ym: read
+  store_cv4lt7x2ym-->>proc_2h3yxqdjm6: sql
+  proc_2h3yxqdjm6-->>ext_sga4qktkap: response

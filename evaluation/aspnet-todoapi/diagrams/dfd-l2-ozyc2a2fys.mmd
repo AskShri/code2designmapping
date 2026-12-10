@@ -2,35 +2,63 @@
 flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_rfirrtwvda["repository: aspnet-todoapi"]
+    proc_2uy4vmqkki(["POST /users/manage/info handler"])
+    proc_4xmmzhxm26(["POST /users/resetPassword handler"])
     proc_5h5be366cu(["GET /todos/{id} handler"])
     proc_5zatnknbqb(["POST /todos handler"])
     proc_73gbgvbfgj(["PUT /todos/{id} handler"])
     proc_cwpnnhba7n(["ANY / handler"])
+    proc_h3vwlopppe(["POST /users/register handler"])
     proc_p6p34p6tox(["GET /todos handler"])
+    proc_qxxyestyrg(["POST /users/resendConfirmationEmail handler"])
     proc_r7ojulxn2k(["DELETE /todos/{id} handler"])
     proc_s6j2zyru2u(["POST /users/token/{provider} handler"])
-    proc_z2optldf27(["GET /users/confirmEmail handler (+8 routes)"])
+    proc_sxvcqmmysz(["GET /users/manage/info handler"])
+    proc_vphthwecu6(["POST /users/manage/2fa handler"])
+    proc_vshjfs3zmi(["POST /users/login handler"])
+    proc_weotwb3ec7(["GET /users/confirmEmail handler"])
+    proc_z5oquyqufx(["POST /users/refresh handler"])
+    proc_zgq7rflswf(["POST /users/forgotPassword handler"])
     proc_zqtsfscyxq(["CurrentUserExtensions"])
   end
   ext_sga4qktkap["HTTP client"]
   store_cklz4vfkdy[("SQLite: Todo")]
   store_vrbpidbu7n[("SQLite: AspNetUsers")]
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_2uy4vmqkki
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_4xmmzhxm26
   ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_5h5be366cu
   ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_5zatnknbqb
   ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_73gbgvbfgj
   ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_cwpnnhba7n
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_h3vwlopppe
   ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_p6p34p6tox
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_qxxyestyrg
   ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_r7ojulxn2k
   ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_s6j2zyru2u
-  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_z2optldf27
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_sxvcqmmysz
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_vphthwecu6
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_vshjfs3zmi
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_weotwb3ec7
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_z5oquyqufx
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_zgq7rflswf
+  proc_2uy4vmqkki -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| store_vrbpidbu7n
+  proc_4xmmzhxm26 -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| store_vrbpidbu7n
   proc_5zatnknbqb -->|"⟨TLS? auth:?⟩ sql"| store_cklz4vfkdy
+  proc_h3vwlopppe -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| store_vrbpidbu7n
   proc_s6j2zyru2u -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| store_vrbpidbu7n
-  proc_z2optldf27 -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| store_vrbpidbu7n
+  proc_vphthwecu6 -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| store_vrbpidbu7n
+  proc_vshjfs3zmi -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| store_vrbpidbu7n
+  proc_weotwb3ec7 -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| store_vrbpidbu7n
   store_cklz4vfkdy -->|"⟨TLS? auth:?⟩ sql"| proc_5h5be366cu
   store_cklz4vfkdy -->|"⟨TLS? auth:?⟩ sql"| proc_73gbgvbfgj
   store_cklz4vfkdy -->|"⟨TLS? auth:?⟩ sql"| proc_p6p34p6tox
   store_cklz4vfkdy -->|"⟨TLS? auth:?⟩ sql"| proc_r7ojulxn2k
+  store_vrbpidbu7n -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| proc_qxxyestyrg
   store_vrbpidbu7n -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| proc_s6j2zyru2u
+  store_vrbpidbu7n -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| proc_sxvcqmmysz
+  store_vrbpidbu7n -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| proc_vshjfs3zmi
+  store_vrbpidbu7n -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| proc_z5oquyqufx
+  store_vrbpidbu7n -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| proc_zgq7rflswf
   store_vrbpidbu7n -->|"⟨TLS? auth:?⟩ sql: SQLite: AspNetUsers record (credential,pii)"| proc_zqtsfscyxq
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
@@ -39,6 +67,5 @@ flowchart LR
     lg_s[("Data store")]
     lg_b["dashed box: trust boundary"]
     lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
-    lg_n["(+N): N elements collapsed into this one"]
   end
   style legend stroke-dasharray: 8 4,fill:none

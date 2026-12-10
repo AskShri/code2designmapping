@@ -25,7 +25,8 @@
   "infrastructure": [
     "ANY /robots.txt",
     "ANY /_healthz",
-    "grpc Health"
+    "grpc Health",
+    "grpc ServerReflection"
   ],
   "stores": [
     "redis:*",
@@ -192,5 +193,6 @@
       "postgres:*"
     ]
   ],
-  "authenticated": []
+  "authenticated": [],
+  "notes": "\nRound 13: shippingservice registers the gRPC reflection service (src/shippingservice/main.go:98, reflection.Register(srv)), listed under infrastructure like the health service, as in the second hold-out round."
 }

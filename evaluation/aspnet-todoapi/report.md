@@ -1,6 +1,6 @@
 # code2design report: aspnet-todoapi
 
-Commit `307a1eadbbd7`, code2design 0.11.0, IR 0.4.
+Commit `307a1eadbbd7`, code2design 0.12.0, IR 0.4.
 
 ## Threat model status
 
@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 12 source files, 0 deployment descriptors and 0 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 27 processes, 2 data stores, 6 external entities, 1 trust boundaries, 37 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 36 processes, 2 data stores, 6 external entities, 1 trust boundaries, 56 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 4 threat-agent groups, 4 assets, 23 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 6 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -37,19 +37,19 @@ What the model was built from. The logical view comes from source code; the depl
 | c_sharp | 33 |
 | (test files, not modelled) | 6 |
 
-Detectors: csharp@0.5, provided, synth@0.11.0
+Detectors: csharp@0.5, provided, synth@0.12.0
 
-Facts: app 2, config_value 1, control 6, entry_point 28, listener 2, outbound_call 8, route_hook 1, router 7, router_mount 4, schema 2, store_access 13, weakness 4
+Facts: app 2, config_value 1, control 6, entry_point 28, listener 2, outbound_call 8, route_hook 1, router 7, router_mount 4, schema 2, store_access 26, weakness 4
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 27 |
+| processes | 36 |
 | entities | 6 |
 | stores | 2 |
 | boundaries | 1 |
-| flows | 37 |
+| flows | 56 |
 | entry_points | 28 |
 | controls | 4 |
 | weaknesses | 17 |
@@ -76,27 +76,27 @@ Entry points are where a threat agent first touches the system; exit points are 
 | ANY /health (infrastructure) (provided by Microsoft.AspNetCore.Diagnostics.HealthChecks) | unknown | none | - |
 | POST /auth/register | unknown | none | todoapi |
 | POST /users/token/{provider} | unknown | none | SQLite: AspNetUsers |
-| GET /users/confirmEmail | unknown | none | SQLite: AspNetUsers |
+| GET /users/confirmEmail (provided by Microsoft.AspNetCore.Identity) | unknown | none | SQLite: AspNetUsers |
 | POST /auth/login | unknown | none | todoapi |
 | ANY /alive (infrastructure) (provided by Microsoft.AspNetCore.Diagnostics.HealthChecks) | unknown | none | - |
 | GET /todos | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |
 | DELETE /todos/{id} | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |
-| POST /users/manage/info | unknown | MapIdentityApi.RequireAuthorization | SQLite: AspNetUsers |
-| POST /users/forgotPassword | unknown | none | SQLite: AspNetUsers |
+| POST /users/manage/info (provided by Microsoft.AspNetCore.Identity) | unknown | MapIdentityApi.RequireAuthorization | SQLite: AspNetUsers |
+| POST /users/forgotPassword (provided by Microsoft.AspNetCore.Identity) | unknown | none | SQLite: AspNetUsers |
 | POST /auth/logout | unknown | RequireAuthorization | - |
 | GET /todos/{id} | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |
-| POST /users/resendConfirmationEmail | unknown | none | SQLite: AspNetUsers |
-| POST /users/login | unknown | none | SQLite: AspNetUsers |
+| POST /users/resendConfirmationEmail (provided by Microsoft.AspNetCore.Identity) | unknown | none | SQLite: AspNetUsers |
+| POST /users/login (provided by Microsoft.AspNetCore.Identity) | unknown | none | SQLite: AspNetUsers |
 | ANY /todos/{path} | unknown | RequireAuthorization | todoapi |
 | GET /auth/login/{provider} | unknown | none | Auth0, Google, Microsoft identity platform, GitHub |
-| POST /users/manage/2fa | unknown | MapIdentityApi.RequireAuthorization | SQLite: AspNetUsers |
-| POST /users/refresh | unknown | none | SQLite: AspNetUsers |
-| GET /users/manage/info | unknown | MapIdentityApi.RequireAuthorization | SQLite: AspNetUsers |
+| POST /users/manage/2fa (provided by Microsoft.AspNetCore.Identity) | unknown | MapIdentityApi.RequireAuthorization | SQLite: AspNetUsers |
+| POST /users/refresh (provided by Microsoft.AspNetCore.Identity) | unknown | none | SQLite: AspNetUsers |
+| GET /users/manage/info (provided by Microsoft.AspNetCore.Identity) | unknown | MapIdentityApi.RequireAuthorization | SQLite: AspNetUsers |
 | GET /openapi/v1.json (infrastructure) (provided by Microsoft.AspNetCore.OpenApi) | unknown | none | - |
 | GET /auth/signin/{provider} | unknown | none | todoapi |
-| POST /users/resetPassword | unknown | none | SQLite: AspNetUsers |
+| POST /users/resetPassword (provided by Microsoft.AspNetCore.Identity) | unknown | none | SQLite: AspNetUsers |
 | GET /scalar (infrastructure) (provided by Scalar.AspNetCore) | unknown | none | - |
-| POST /users/register | unknown | none | SQLite: AspNetUsers |
+| POST /users/register (provided by Microsoft.AspNetCore.Identity) | unknown | none | SQLite: AspNetUsers |
 | ANY / | unknown | none | - |
 | PUT /todos/{id} | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |
 
@@ -155,11 +155,18 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY / handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /scalar handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /auth/signin/{provider} handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /users/forgotPassword handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /auth/login handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /users/token/{provider} handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /openapi/v1.json handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY /alive handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /users/resendConfirmationEmail handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /users/register handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /auth/register handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /users/refresh handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /users/confirmEmail handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /users/resetPassword handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /users/login handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /auth/login/{provider} handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY /health handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /scalar/{documentName} handler
@@ -177,23 +184,37 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - **info** `black-hole-or-miracle` process ANY /alive handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /todos handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /auth/logout handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process POST /users/resendConfirmationEmail handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process DELETE /todos/{id} handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /users/manage/info handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process POST /users/refresh handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process POST /users/forgotPassword handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CurrentUserExtensions has only inputs; a detector may be missing
+- **info** `unknown-link-attributes` SQLite: AspNetUsers -> POST /users/login handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /users/manage/2fa handler -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /users/login handler -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: AspNetUsers -> POST /users/token/{provider} handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /users/register handler -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: AspNetUsers -> CurrentUserExtensions: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` GET /auth/login/{provider} handler -> Google: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` GET /auth/login/{provider} handler -> GitHub: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` SQLite: Todo -> PUT /todos/{id} handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQLite: AspNetUsers -> POST /users/refresh handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQLite: AspNetUsers -> GET /users/manage/info handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` ANY /todos/{path} handler -> todoapi: authentication=unknown, encryption=none
 - **info** `unknown-link-attributes` SQLite: Todo -> GET /todos handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /users/token/{provider} handler -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQLite: AspNetUsers -> POST /users/resendConfirmationEmail handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` SQLite: AspNetUsers -> POST /users/forgotPassword handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` GET /auth/login/{provider} handler -> Microsoft identity platform: authentication=unknown, encryption=tls
+- **info** `unknown-link-attributes` GET /users/confirmEmail handler -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: Todo -> GET /todos/{id} handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` AuthClient -> todoapi: authentication=unknown, encryption=none
 - **info** `unknown-link-attributes` SQLite: Todo -> DELETE /todos/{id} handler: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` GET /users/confirmEmail handler (+8 routes) -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /todos handler -> SQLite: Todo: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` POST /users/resetPassword handler -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` GET /auth/login/{provider} handler -> Auth0: authentication=unknown, encryption=tls
+- **info** `unknown-link-attributes` POST /users/manage/info handler -> SQLite: AspNetUsers: authentication=unknown, encryption=unknown
 
 ## Inferred elements (dashed in diagrams)
 
@@ -206,7 +227,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 ## Gaps and questions
 
 - `no_boundary_info` : no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary
-- `unknown_attribute` Todo.Api/Users/UsersApi.cs:30: Question: what is the authentication and encryption of the link to SQLite: AspNetUsers?
+- `unknown_attribute` Todo.Api/Users/UsersApi.cs:20: Question: what is the authentication and encryption of the link to SQLite: AspNetUsers?
 - `unknown_attribute` Todo.Web/Server/AuthApi.cs:59: Question: what is the authentication of the link to Google?
 - `unknown_attribute` Todo.Web/Server/AuthApi.cs:59: Question: what is the authentication of the link to GitHub?
 - `unknown_attribute` Todo.Api/Todos/TodoApi.cs:59: Question: what is the authentication and encryption of the link to SQLite: Todo?

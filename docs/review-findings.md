@@ -217,3 +217,58 @@ Five applications the tool had never seen were then scored against ground truth 
 | 11 | Lazy JPA relations were never read | Read at the getter call on a variable declared as the entity |
 
 Still open: routes of third-party UIs mounted in Express, and DI lookups by string key (both in bulletproof-nodejs).
+
+## Round 12: review of v0.11
+
+Five reviewers, one per area, each paired with a skeptical verifier who replayed every finding on its fixture. 42 findings, all 42 confirmed; 32 were new in v0.11, 10 older. Each is fixed, and each fixture is a test in `tests/test_round13_*.py` (fixtures in `tests/fixtures13/`). A second verifier then wrote its own variants of each fix (other spellings, near misses that must not trigger); the 10 variants that exposed a problem were fixed and are tests too.
+
+| Area | Finding | Fix |
+|---|---|---|
+| C# | The MVC route-prefix convention was applied to every route of the service | Only attribute-routed controllers that are not absolute get it |
+| C# | A configuration key (`GetValue<string>("RoutePrefix")`) was taken as the prefix | Only a literal, `new RouteAttribute("...")` or a `?? "literal"` default |
+| C# | Swagger after a closed `if (IsDevelopment)` block was marked dev-only, and the second statement inside one was not | The block structure decides |
+| C# | Ardalis.Specification `Query.Include` chains and expression-bodied navigations were lost | Both read again |
+| C# | A convention that filters controllers applied to all; `UseCentralRoutePrefix` was missed | Filtering conventions are skipped; the extension's call sites give the prefix |
+| C# | Query extension methods matched by name across entities; a chain split after the set lost its root table | Matched by element type; split chains joined, with the receiver checked to be a context |
+| C# | Nested MediatR requests ignored the caller's class; the enclosing-class map was quadratic | Caller's class first; map built per file |
+| Diff action | A new unauthenticated route got no question without deployment files | Asked unless known internal |
+| Diff action | Questions in one rank were ordered by ID, cutting severe weaknesses | Ordered by rank, category, then name |
+| Diff action | "Now public" fired for every route when descriptors first appeared; encryption compared with a value the IR never uses; duplicate and overflow questions; a boundary question per handler for the app's own database; "no validation" for pydantic bodies | Each fixed |
+| Diff action | The docs said a shallow checkout fails | Corrected: the action fetches the base itself |
+| Go/Java | `@PreAuthorize` with nested calls in SpEL was dropped | Balanced-parenthesis scan |
+| Go/Java | A Go dial address resolved through an unrelated function with a same-named parameter | Only the enclosing function and its callers |
+| Go/Java | `twilio.webhook` counted as authentication when `validate: false` was on another line | The whole call is read |
+| Go/Java | A Java gRPC address from `getenv().getOrDefault(..., "localhost")` was dropped | The variable's own assignment is resolved first |
+| Go/Java | Lazy-load reads on objects that never came from the database; context path for one Spring app only, and on a separate management port; an H2 console for WebFlux | Each fixed |
+| JavaScript | A localhost default replaced the env var, and the call was dropped | The env var is kept, unless every value the deployment files give it is loopback too |
+| JavaScript | An HTTP helper's callers in other files were ignored | Importing files are searched |
+| JavaScript | A sub-app passed to a function typed `Application` became a root router and lost its auth | Root only when not mounted |
+| JavaScript | `app.use(prefix, factory())` mounted the factory's whole file; middleware factories became routers; `authRoutes()` was never mounted | The called function's own body decides |
+| JavaScript | DI model aliases always meant MongoDB | The defining file's ODM decides |
+| Python | aiosql/PugSQL query names matched across the repository; PugSQL names and subdirectory namespaces were missed | Matched per loader; both forms read |
+| Python | `save()` on a model wrote every model sharing a mixin | A shared base stays unresolved |
+| Python | FastAPI `Annotated[Repo, Depends()]` parameters were not resolved | Resolved |
+| Python | `FROM` inside SQL functions was read as a table | Skipped |
+
+## Round 13: the second hold-out round
+
+Five more applications the tool had not seen, scored at the frozen v0.11.0 commit against ground truth that two independent readers wrote beforehand (`evaluation/holdout2/`). First contact: entry points 0.47/0.11, edges 0.14/0.00 (precision/recall). One diagnostic agent per application traced every miss to a cause in the tool: 39 causes, 33 of them general. The general ones were fixed, largest first, each with a fixture and a near miss that must not trigger, and checked by an independent verifier:
+
+| # | Cause | Items | Fix |
+|---|---|---|---|
+| 1 | The Django admin was two coarse routes | 1199 | The URL set `AdminSite.get_urls()` and `ModelAdmin.get_urls()` build at the pinned Django version, with the tables each view uses |
+| 2 | Spring controllers implementing OpenAPI-generated interfaces (`interfaceOnly`) had no routes | 138 | The build's openapi-generator configuration names the interfaces; their routes come from the OpenAPI document it reads |
+| 3 | Django `include()` of an inline list, tuple or list variable lost its prefix | 69 | Mounted as a nested router |
+| 4 | Go RabbitMQ and NATS consumers were not modelled | 61 | `CONSUME` entry points with their handlers |
+| 5 | koa-swagger-decorator routers were not routers | 18 | Recognised, with the swagger pages |
+| 6 | Masterminds/squirrel queries had no table | 16 | Table from `From`/`Insert`/`Update`/`Delete` |
+| 7 | ASP.NET Identity was one table | 15 | Identity's default tables |
+| 8 | MediatR pre-processors and open behaviours were not on the request path | 9 | Added |
+| 9 | Django debug toolbar, static/media and WhiteNoise routes; Celery's default queue and `django-db` results; DB sessions; class-constant URLs; `get_object_or_404`; app labels of models in subpackages; annotated `permission_classes` | 2 to 7 each | Each fixed |
+| 10 | Go: a route ending `/status` taken for health; gRPC names with `Service` appended; gRPC interceptors and Fiber metrics not seen | 2 to 4 each | Each fixed |
+| 11 | .NET: LINQ chains split after the set; static files and SPA fallback; `ProjectTo` navigations; cascade deletes | 1 to 4 each | Each fixed |
+| 12 | Spring: security on a profile-guarded configuration; unresolved EntityManager tables; repository implementations picked wrongly | 1 each | Each fixed |
+
+Not fixed, as specific to one application: a `MapGroup` prefix computed from a type name and handler-first wrapper extensions (dotnet-clean-arch, 70 items, which is why that application still scores low), `dotnet new` template `#if` branches, a Celery task made by an in-house decorator factory, and the go-googletrans client. Judgement calls left as they are: models only tests use are still stores; integrations behind a non-default setting are still drawn.
+
+Two findings of the fixes changed the ground truth of the tuned samples, under conventions now written in `evaluation/ground-truth/README.md`: the Django admin of `django-realworld` is listed as its URL set, and `microservices-demo` lists the gRPC reflection service its shipping service registers. Round 1 of the hold-out shows 3 extra edges on `aspnetcore-realworld`: EF Core cascade deletes, which the round-2 reader listed and the round-1 reader explicitly left out. The hold-out files are left as their readers wrote them.

@@ -3,7 +3,9 @@ groups passed to register functions and methods in other packages), sub-routers 
 net/http Handle(+StripPrefix) and gorilla PathPrefix().Handler, routers built by project factory functions,
 middleware as ordered controls (Use, Group arguments, chi With, route arguments; echo's handler-first order),
 gRPC servers and clients with env-mapped addresses, database/sql, sqlx and pgx, GORM models and table
-resolution, go-redis, MongoDB, outbound HTTP with env-resolved base URLs, secrets and weaknesses.
+resolution, squirrel/goqu builders, go-redis, MongoDB, RabbitMQ and NATS consumers (split per key of a
+map[string]<handler> dispatch table, names traced through constructors and env-tagged config), gRPC interceptors,
+library-provided metrics and reflection endpoints, outbound HTTP with env-resolved base URLs, secrets and weaknesses.
 Line-oriented with function scopes; call arguments are read with a balanced scan (strings, runes and comments
 aware), so calls may span lines. Router variables declared with := inside a function are local to it.
 Coverage statement: literal or constant paths; a GORM call whose model type cannot be traced reports an
@@ -13,11 +15,14 @@ from ..model import classify_control, is_secret_name, evidence
 from .common import manifest_engine, sql_operation, sql_table, sql_tables, host_of_url, is_local, grpc_service_name
 
 DET = "go@0.5"
+AMQP_LIBS = ("github.com/streadway/amqp", "github.com/rabbitmq/amqp091-go")
+BUILDER_LIBS = ("github.com/Masterminds/squirrel", "github.com/doug-martin/goqu")
+NATS_LIBS = ("github.com/nats-io/nats.go", "github.com/nats-io/nats.go/jetstream")
 STORE_IMPORTS = [("github.com/go-redis/redis", "redis"), ("github.com/redis/go-redis", "redis"), ("github.com/gomodule/redigo", "redis"), ("go.mongodb.org/mongo-driver", "mongodb"), ("github.com/jackc/pgx", "postgres"),
                  ("github.com/lib/pq", "postgres"), ("gorm.io/driver/postgres", "postgres"), ("gorm.io/driver/mysql", "mysql"), ("github.com/go-sql-driver/mysql", "mysql"), ("gorm.io/driver/sqlite", "sqlite"),
                  ("github.com/mattn/go-sqlite3", "sqlite"), ("github.com/glebarez/sqlite", "sqlite"), ("gorm.io/driver/sqlserver", "mssql"), ("cloud.google.com/go/storage", "gcs"), ("github.com/aws/aws-sdk-go-v2/service/s3", "s3"),
                  ("github.com/aws/aws-sdk-go/service/s3", "s3"), ("github.com/aws/aws-sdk-go-v2/service/dynamodb", "dynamodb"), ("github.com/segmentio/kafka-go", "kafka"), ("github.com/IBM/sarama", "kafka"),
-                 ("github.com/Shopify/sarama", "kafka"), ("github.com/streadway/amqp", "rabbitmq"), ("github.com/rabbitmq/amqp091-go", "rabbitmq"), ("github.com/elastic/go-elasticsearch", "elasticsearch"),
+                 ("github.com/Shopify/sarama", "kafka"), ("github.com/streadway/amqp", "rabbitmq"), ("github.com/rabbitmq/amqp091-go", "rabbitmq"), ("github.com/nats-io/nats.go", "nats"),("github.com/elastic/go-elasticsearch", "elasticsearch"),
                  ("cloud.google.com/go/alloydbconn", "postgres"), ("gorm.io/gorm", "sql"), ("github.com/jinzhu/gorm", "sql"), ("github.com/jmoiron/sqlx", "sql"), ("database/sql", "sql")]
 SDK_IMPORTS = [("github.com/stripe/stripe-go", ("Stripe API", "api.stripe.com", "system")), ("cloud.google.com/go/profiler", ("Google Cloud Profiler", None, "system")), ("go.opentelemetry.io/otel/exporters/otlp", ("OTLP collector", None, "system")),
                ("github.com/sendgrid/sendgrid-go", ("SendGrid API", "api.sendgrid.com", "system")), ("github.com/sashabaranov/go-openai", ("OpenAI API", "api.openai.com", "llm_api")),
@@ -216,6 +221,9 @@ _FUNC_HDR = re.compile(r"^func\s+(?:\(\s*(?:(\w+)\s+)?\*?(\w+)(?:\[[^\]]*\])?\s*
 
 class _Repo:
     def __init__(self, idx):
+        self.idx = idx
+        self._env_values = None
+        self.consumers = []      # message consumers found per file, emitted once the whole repository is read
         self.files = [sf for sf in idx.files.values() if sf.lang == "go" and not sf.is_test]
         self.by_path = {sf.path: sf for sf in self.files}
         self.pkg_text = {}
@@ -225,6 +233,7 @@ class _Repo:
             self.dir_imports.setdefault(os.path.dirname(sf.path), {}).update(sf.go_imports)
         self.pkg_text = {d: "\n".join(t) for d, t in self.pkg_text.items()}
         all_text = "\n".join(self.pkg_text.values())
+        self.builder_lib = bool(re.search(r"\"github\.com/Masterminds/squirrel\"|\"github\.com/doug-martin/goqu(?:/v\d+)?\"", all_text))
         techs = sorted({t for imp, t in STORE_IMPORTS if ('"' + imp) in all_text and t in ("postgres", "mysql", "sqlite", "mssql")})
         self.sql_tech = techs[0] if len(techs) == 1 else ("sql" if techs else (manifest_engine(idx) or "sql"))
         # functions that take a router: (dir, func) -> (file, param); methods also by receiver type
@@ -337,6 +346,223 @@ class _Repo:
             return hits[0] if len(hits) == 1 else None
         return self.resolve_callee(sf, expr, offset, {k: v if len(v) == 1 else None for k, v in self.factories.items()}, by_type)
 
+    # ---------------------------------------------------------------- values that reach a call through config and callers
+    def type_file(self, d, typ):
+        """The file of package dir d that declares type `typ`."""
+        for sf in self.files:
+            if os.path.dirname(sf.path) == d and re.search(r"^\s*(?:type\s+)?" + re.escape(typ) + r"\s+struct\b", sf.text, re.M):
+                return sf.path
+        return None
+
+    def env_value(self, name):
+        """The one value an env var is given in the repository's committed .env files and compose `environment:`."""
+        if self._env_values is None:
+            vals = {}
+            for rel in getattr(self.idx, "config_files", []):
+                fn = os.path.basename(rel)
+                compose = fn.startswith(("docker-compose", "compose")) and fn.endswith((".yml", ".yaml"))
+                if not (fn.startswith(".env") or compose):
+                    continue
+                try:
+                    with open(os.path.join(self.idx.root, rel), encoding="utf-8", errors="replace") as fh:
+                        text = fh.read()
+                except OSError:
+                    continue
+                rx = r"^\s*(?:-\s*)?([A-Z][A-Z0-9_]*)\s*[:=]\s*(.*?)\s*$" if compose else r"^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=\s*(.*?)\s*$"
+                for m in re.finditer(rx, text, re.M):
+                    v = m.group(2).split(" #")[0].strip().strip("\"'")
+                    if v and "${" not in v and "$" != v[:1]:
+                        vals.setdefault(m.group(1), set()).add(v)
+            self._env_values = vals
+        v = self._env_values.get(name, set())
+        return next(iter(v)) if len(v) == 1 else None
+
+    def env_tag(self, chain):
+        """cfg.RMQ.ServerExchange -> the env var named by the struct tag of the field (caarlos0/env `env:"X"`,
+        envconfig `envconfig:"X"`); several same-named fields are told apart by the field that holds their struct."""
+        last = chain[-1]
+        cands = []
+        for sf in self.files:
+            for m in re.finditer(r"^[ \t]*" + re.escape(last) + r"[ \t]+[\w.*\[\]]+[ \t]+`[^`\n]*\b(?:env|envconfig):\"([A-Z0-9_]+)", sf.text, re.M):
+                owner = None
+                for tm in re.finditer(r"\b(\w+)\s+struct\s*\{", sf.text[:m.start()]):
+                    close = _match_close(sf.text, tm.end() - 1)
+                    if close is None or close > m.start():
+                        owner = tm.group(1)
+                cands.append((owner, m.group(1)))
+        if not cands or len(chain) < 2:
+            return None
+        holder = {m.group(1) for sf in self.files for m in re.finditer(r"^[ \t]*" + re.escape(chain[-2]) + r"[ \t]+\*?(?:\w+\.)?(\w+)\b", sf.text, re.M)}
+        if holder:
+            envs = {e for o, e in cands if o in holder}
+        elif re.search(r"(?i)^(c|cfg|conf|config|configuration|env|settings|opts|options)$", chain[-2]):
+            envs = {e for _o, e in cands}           # a flat config struct: cfg.Port
+        else:
+            return None
+        return envs.pop() if len(envs) == 1 else None
+
+    def trace_value(self, sf, expr, offset, depth=0, dirs=()):
+        """The string a Go expression carries at `offset`: a literal, a constant, os.Getenv, a config struct field with
+        an env tag (its value from .env / compose), or a parameter or struct field filled by the callers.
+        -> [(value or None, env var or None, (dirs the value passed through, innermost first))]; [] when no
+        caller in the analyzed code supplies it (the code is never started)."""
+        d = os.path.dirname(sf.path)
+        dirs = dirs + (d,) if d not in dirs else dirs
+        expr = expr.strip().lstrip("&")
+        lit = re.fullmatch(r"\"([^\"]*)\"|`([^`]*)`", expr)
+        if lit:
+            return [(lit.group(1) if lit.group(1) is not None else lit.group(2), None, dirs)]
+        em = re.fullmatch(r"os\.(?:Getenv|LookupEnv)\(\s*\"([A-Z0-9_]+)\"\s*\)", expr)
+        if em:
+            return [(self.env_value(em.group(1)), em.group(1), dirs)]
+        if depth > 6 or not re.fullmatch(r"[A-Za-z_][\w.]*", expr):
+            return [(None, None, dirs)]
+        parts = expr.split(".")
+        fh = None
+        for fh in _FUNC_HDR.finditer(sf.text, 0, offset):
+            pass
+        if len(parts) == 1:
+            if fh is not None:
+                params = [p.split()[0] for _o, p in _split_top(fh.group(4)) if p.split()]
+                if expr in params:
+                    return self._through_callers(d, fh.group(2), fh.group(3), params.index(expr), depth, dirs)
+                close = _match_close(sf.text, fh.end() - 1)
+                body = sf.text[fh.end():close or len(sf.text)]
+                am = None
+                for am in re.finditer(r"\b" + re.escape(expr) + r"\s*:?=\s*([^\n;]+)", body[:max(0, offset - fh.end())]):
+                    pass
+                if am and not am.group(1).strip().startswith(("make(", "func")):
+                    return self.trace_value(sf, am.group(1).strip(), fh.end() + am.start(1), depth + 1, dirs)
+            cm = re.search(r"^\s*(?:const\s+|var\s+)?" + re.escape(expr) + r"\s*(?:\w+\s*)?=\s*(\"[^\"]*\"|`[^`]*`)", self.pkg_text.get(d, ""), re.M)
+            return [(cm.group(1)[1:-1], None, dirs)] if cm else [(None, None, dirs)]
+        env = self.env_tag(parts)
+        if env:
+            return [(self.env_value(env), env, dirs)]
+        if len(parts) == 2 and parts[0] in sf.go_imports:        # pkg.Const
+            tdir = sf.go_imports[parts[0]]
+            cm = re.search(r"^\s*(?:const\s+|var\s+)?" + re.escape(parts[1]) + r"\s*(?:\w+\s*)?=\s*\"([^\"]*)\"", self.pkg_text.get(tdir, "") if tdir else "", re.M)
+            return [(cm.group(1), None, dirs)] if cm else [(None, None, dirs)]
+        # recv.field: the value the package stores in that field (a struct literal key or an assignment)
+        out = []
+        for psf in self.files:
+            if os.path.dirname(psf.path) != d:
+                continue
+            for m in re.finditer(r"(?:[{,(]|^)\s*" + re.escape(parts[-1]) + r"\s*:\s*([^,\n}]+?)\s*[,\n}]|\.\b" + re.escape(parts[-1]) + r"\s*=\s*([^\n;]+)", psf.text, re.M):
+                rhs = (m.group(1) or m.group(2)).strip()
+                if rhs == expr:
+                    continue
+                out += self.trace_value(psf, rhs, m.start(1) if m.group(1) else m.start(2), depth + 1, dirs)
+        return out or [(None, None, dirs)]
+
+    def _through_callers(self, d, recv_type, func, pos, depth, dirs):
+        out, called = [], False
+        for csf in self.files:
+            cd = os.path.dirname(csf.path)
+            aliases = [a for a, dd in csf.go_imports.items() if dd == d and dd != cd]
+            if recv_type:
+                pat = r"\.\s*" + re.escape(func) + r"\("       # a method: any receiver of that name in a package that sees the type
+                if cd != d and not aliases:
+                    continue
+            elif cd == d:
+                pat = r"(?<![\w.])" + re.escape(func) + r"\("
+            elif aliases:
+                pat = r"\b(?:" + "|".join(re.escape(a) for a in aliases) + r")\." + re.escape(func) + r"\("
+            else:
+                continue
+            for m in re.finditer(pat, csf.text):
+                if re.match(r"\s*func\b", csf.text[csf.text.rfind("\n", 0, m.start()) + 1:m.start()]):
+                    continue                          # the declaration itself
+                args, _c = _call_args(csf.text, m.end() - 1)
+                if args is None or len(args) <= pos:
+                    continue
+                called = True
+                out += self.trace_value(csf, args[pos][1], args[pos][0], depth + 1, dirs)
+        return out if called else []
+
+    def lib_aliases(self, d, libs):
+        """Identifiers the files of package `d` name the libraries `libs` by (an import path, also matched with a
+        trailing /vN). An unaliased import is named by its package clause: nats.go -> nats, goqu/v9 -> goqu."""
+        key = (d, libs)
+        cache = self.__dict__.setdefault("_lib_alias_cache", {})
+        if key in cache:
+            return cache[key]
+        out = cache[key] = set()
+        for sf in self.files:
+            if os.path.dirname(sf.path) != d:
+                continue
+            for a, p in sf.bindings.items():
+                if p in libs or re.sub(r"/v\d+$", "", p) in libs:
+                    if re.fullmatch(r"v\d+", a):
+                        a = p.split("/")[-2]
+                    out.add(re.sub(r"^go-|[.-]go$|\.\w+$", "", a))
+        out.discard("")
+        return out
+
+    def lib_receiver(self, d, recv, libs, ctors, derived, depth=0):
+        """True when the receiver expression `recv` in package `d` is a value of the client library `libs`
+        (import paths): declared with one of its types (var x *nats.Conn, a field or parameter typed so), assigned
+        from one of its constructors (x, err := nats.Connect(..)), from a method in `derived` of such a value
+        (ch, err := conn.Channel(); js, _ := nc.JetStream()), or from a local function returning one of its types."""
+        if depth > 3:
+            return False
+        aliases = self.lib_aliases(d, libs)
+        if not aliases and not any(self.lib_aliases(od, libs) for od in self.pkg_text):
+            return False
+        al = "(?:" + "|".join(re.escape(a) for a in aliases) + r")\." if aliases else r"(?!)"
+        name = re.escape(recv.split(".")[-1])
+        text = self.pkg_text.get(d, "")
+        if aliases and re.search(r"\b" + name + r"(?:\s*,\s*\w+)*\s+(?:\*|\[\]|<-chan\s+|chan\s+)?" + al + r"[A-Z]\w*\b", text):
+            return True
+        if "." in recv:            # r.Builder: a struct field declared in another package (an embedded db wrapper)
+            for od in self.pkg_text:
+                oa = self.lib_aliases(od, libs) if od != d else None
+                if oa and re.search(r"^\s*" + name + r"\s+\*?(?:" + "|".join(re.escape(a) for a in oa) + r")\.[A-Z]\w*\s*(?://.*)?$", self.pkg_text[od], re.M):
+                    return True
+        for m in re.finditer(r"(?:\b|\.)" + name + r"\s*(?:,\s*[\w.]+\s*)?:?=\s*&?([\w.]+)\(", text):
+            fn = re.sub(r"\s+", "", m.group(1))
+            parts = fn.split(".")
+            if len(parts) >= 2 and parts[0] in aliases and (ctors is None or (len(parts) == 2 and parts[1] in ctors)):
+                return True
+            if len(parts) >= 2 and (derived is None or parts[-1] in derived) and self.lib_receiver(d, ".".join(parts[:-1]), libs, ctors, derived, depth + 1):
+                return True
+            if len(parts) == 1 and re.search(r"^func\s+" + re.escape(fn) + r"\([^)]*\)\s*\(?\s*\*?" + al, text, re.M):
+                return True
+        return False
+
+    def dispatch_table(self, dirs):
+        """A message dispatch table along the path a consumer's name came through: a struct field
+        map[string]<func type> that its package indexes (s.router[d.Type]), where the func type is a message handler:
+        it takes the broker's message (amqp.Delivery, nats.Msg). -> (dir, func type) or None."""
+        for d in dirs:
+            text = self.pkg_text.get(d, "")
+            for m in re.finditer(r"^\s*(\w+)\s+map\[string\]\*?(\w+)\s*$", text, re.M):
+                if re.search(r"^type\s+" + re.escape(m.group(2)) + r"\s+func\s*\([^)\n]*\b\w+\.(?:Delivery|Msg)\b", text, re.M) and re.search(r"\.\s*" + re.escape(m.group(1)) + r"\[", text):
+                    return d, m.group(2)
+        return None
+
+    def dispatch_keys(self, d, typ):
+        """[(file, line, key, handler expr)] for the literal keys code puts in a map[string]<pkg>.<typ>:
+        routes["v1.task.create"] = r.createTask() and map literals {"k": h}."""
+        out = []
+        for sf in self.files:
+            aliases = [a for a, dd in sf.go_imports.items() if dd == d]
+            if not aliases:
+                continue
+            trx = r"map\[string\]\*?(?:" + "|".join(re.escape(a) for a in aliases) + r")\." + re.escape(typ) + r"\b"
+            if not re.search(trx, sf.text):
+                continue
+            names = set(re.findall(r"\b(\w+)\s+" + trx, sf.text)) | set(re.findall(r"\b(\w+)\s*:?=\s*make\(\s*" + trx, sf.text))
+            for n in sorted(names):
+                for m in re.finditer(r"\b" + re.escape(n) + r"\[\s*\"([^\"]+)\"\s*\]\s*=\s*([^\n]+)", sf.text):
+                    out.append((sf.path, sf.line_of_offset(m.start()), m.group(1), m.group(2).strip()))
+            for m in re.finditer(trx + r"\s*\{", sf.text):
+                args, _c = _call_args(sf.text, m.end() - 1)
+                for off, a in args or []:
+                    km = re.match(r"\"([^\"]+)\"\s*:\s*(.+)$", a, re.S)
+                    if km:
+                        out.append((sf.path, sf.line_of_offset(off), km.group(1), km.group(2).strip()))
+        return out
+
 
 def _first(v):
     return v[0] if isinstance(v, list) else v
@@ -352,6 +578,110 @@ def run(idx, facts):
             facts.add("schema", DET, _ev(sf, line, line + body.count("\n") + 1), file=f, name=name, fields=fields, schema_kind="model")
     for sf in repo.files:
         _file(idx, sf, facts, repo)
+    _consumers(idx, facts, repo)
+    _grpc_interceptors(facts, repo)
+
+
+def _consumers(idx, facts, repo):
+    """One CONSUME entry point per consumed queue, exchange or subject (path '<technology>/<name>'), whose name is
+    traced through constructors and config to its value. When the name reached the consumer through a package that
+    dispatches each message by a key in a map[string]<handler func> (s.router[d.Type]), every literal key code
+    puts in that map is its own entry point ('<technology>/<name> <key>') served by the handler stored under it."""
+    done = set()
+    for c in repo.consumers:
+        sf = c["sf"]
+        for value, env, dirs in repo.trace_value(sf, c["expr"], c["offset"]):
+            dest = value or "{" + (env or re.sub(r"\s+", "", c["expr"])[:40]) + "}"
+            table = repo.dispatch_table(dirs)
+            if (c["tech"], dest, sf.path, c["line"], table) in done:
+                continue
+            done.add((c["tech"], dest, sf.path, c["line"], table))
+            facts.add("store_access", DET, _ev(sf, c["line"], c["end"]), file=sf.path, technology=c["tech"], operation="read", logical_name=dest, method="consume")
+            keys = repo.dispatch_keys(*table) if table else []
+            for kf, kl, key, h in keys:
+                ksf = repo.by_path[kf]
+                h = h.strip().rstrip(";")
+                if h.startswith("func"):
+                    off = ksf.text.find("func", ksf.text.find("]", sum(len(x) + 1 for x in ksf.lines[:kl - 1])))
+                    bo = ksf.text.find("{", off)
+                    bc = _match_close(ksf.text, bo) if bo >= 0 else None
+                    attrs = dict(handler_span=(kl, ksf.line_of_offset(bc) if bc is not None else kl))
+                else:
+                    attrs = dict(handler_ref=h.split("(")[0][:120])
+                ctl = []
+                chk = _in_handler_authn(repo, ksf, kl, h)
+                if chk:
+                    ctl.append(facts.add("control", DET, _ev(ksf, kl), file=kf, control_kind="authn", name=chk[:60], scope="route"))
+                facts.add("entry_point", DET, _ev(ksf, kl), file=kf, protocol=c["proto"], method="CONSUME", path=f"{c['tech']}/{dest} {key}", router="<consumers>", route_controls=ctl, **attrs)
+            if not keys:
+                facts.add("entry_point", DET, _ev(sf, c["line"], c["end"]), file=sf.path, protocol=c["proto"], method="CONSUME", path=f"{c['tech']}/{dest}", router="<consumers>", route_controls=[], **c["handler"])
+
+
+def _grpc_interceptors(facts, repo):
+    """grpc.NewServer(grpc.UnaryInterceptor(auth), grpc.ChainUnaryInterceptor(a, b), grpc.StreamInterceptor(..)):
+    the interceptors run before every method of every service registered on the server, so with one gRPC server in
+    the repository they are controls of its services. An interceptor that lets literal methods through
+    (info.FullMethod compared with "/pkg.Service/Method") guards those services only partly: conditional there."""
+    eps = [e for e in facts.by_kind("entry_point") if e["detector"] == DET and e["protocol"] == "grpc" and not e.get("infrastructure")]
+    if not eps:
+        return
+    servers, found = 0, []
+    for sf in repo.files:
+        aliases = [a for a, p in sf.bindings.items() if p == "google.golang.org/grpc"]
+        if not aliases:
+            continue
+        al = "|".join(re.escape(a) for a in aliases)
+        servers += len(re.findall(r"\b(?:" + al + r")\.NewServer\(", sf.text))
+        for m in re.finditer(r"\b(?:" + al + r")\.(?:Chain)?(?:Unary|Stream)Interceptor\(", sf.text):
+            args, _c = _call_args(sf.text, m.end() - 1)
+            args = list(args or [])
+            while args:
+                off, a = args.pop(0)
+                nm = re.match(r"[A-Za-z_][\w.]*", a.strip())
+                if nm and re.search(r"\bChain(?:Unary|Stream)Server$", nm.group(0)):
+                    # go-grpc-middleware v1: grpc.UnaryInterceptor(grpc_middleware.ChainUnaryServer(a, b)) runs a, b in turn
+                    inner, _ic = _call_args(sf.text, sf.text.find("(", off))
+                    args = list(inner or []) + args
+                    continue
+                r = _mw_kind(a, set(sf.go_imports))
+                if not r and nm and re.search(r"\.(?:Unary|Stream)ServerInterceptor$", nm.group(0)):    # grpc-ecosystem auth.UnaryServerInterceptor(fn)
+                    k = classify_control(nm.group(0).split(".")[-2])
+                    r = (k, nm.group(0), False) if k else None
+                if not r and nm and "." in nm.group(0) and nm.group(0).split(".")[0] not in sf.go_imports and a.strip()[nm.end():].startswith("("):
+                    # a method value: ai.Unary() on an interceptor value; its type names what it does (AuthInterceptor)
+                    t = repo.chain_type(sf, nm.group(0).split(".")[:-1], off)
+                    k = classify_control(t[1]) if t else None
+                    if k:
+                        mdir = t[0]
+                        r = (k, f"{t[1]}.{nm.group(0).split('.')[-1]}", False)
+                        found.append((sf, sf.line_of_offset(off), r, mdir))
+                        continue
+                if r:
+                    found.append((sf, sf.line_of_offset(off), r, None))
+    if servers != 1:
+        return
+    for sf, line, (kind, name, cond), mdir in found:
+        skipped = set()
+        parts = name.split(".")
+        d = mdir if mdir else (sf.go_imports.get(parts[0]) if len(parts) > 1 else os.path.dirname(sf.path))
+        text = repo.pkg_text.get(d, "") if d is not None else ""
+        recv_rx = r"\([^)]*\b" + re.escape(parts[0]) + r"\)\s*" if mdir else r"(?:\([^)]*\)\s*)?"
+        fm = re.search(r"^func\s+" + recv_rx + re.escape(parts[-1]) + r"\([^)]*\)[^{\n]*\{", text, re.M)
+        bc = _match_close(text, fm.end() - 1) if fm else None
+        body = text[fm.end():bc] if fm and bc else ""
+        all_cond = False
+        if "FullMethod" in body:
+            skipped = {s.split(".")[-1] for s in re.findall(r"\"/([\w.]+)/\w+\"", body)}
+            # the method is looked up in a table built elsewhere (a constructor argument): which methods it lets
+            # through is not known here, so the control is conditional on every service
+            all_cond = not skipped and not re.search(r"\binfo\.FullMethod\s*(?:==|!=)", body)
+        ids = {}
+        for e in eps:
+            c = cond or all_cond or e["path"].split(".")[-1] in skipped
+            if c not in ids:
+                attrs = dict(conditional=True) if c else {}
+                ids[c] = facts.add("control", DET, _ev(sf, line), file=sf.path, control_kind=kind, name=name[:60], scope="route", **attrs)
+            e.setdefault("route_controls", []).append(ids[c])
 
 
 def _func_scopes(sf):
@@ -450,8 +780,100 @@ def _url_target(expr, before, pkg_text, depth=0):
     return None
 
 
+def _amqp_source(sf, sc, qarg, starts):
+    """(expr, offset) naming what a Channel.Consume reads: its queue when the queue is named, else the exchange the
+    server-named queue (QueueDeclare("", ..)) is bound to with QueueBind(q.Name, key, exchange)."""
+    off, q = qarg
+    lo = starts[sc[0] - 1] if sc else 0
+    hi = starts[sc[1]] if sc and sc[1] < len(starts) else len(sf.text)
+    body = sf.text[lo:hi]
+    qm = re.fullmatch(r"(\w+)\.Name", q.strip())
+    if qm:
+        dm = re.search(r"\b" + re.escape(qm.group(1)) + r"\s*,\s*\w+\s*:?=\s*[\w.]+\.QueueDeclare\(", body)
+        args = _call_args(sf.text, lo + dm.end() - 1)[0] if dm else None
+        if args:
+            off, q = args[0]
+    if re.fullmatch(r"\"\"|``|\w+\.Name", q.strip()):
+        bm = re.search(r"\.QueueBind\(", body)
+        args = _call_args(sf.text, lo + bm.end() - 1)[0] if bm else None
+        if args and len(args) > 2:
+            return args[2][1], args[2][0]
+    return q, off
+
+
+def _import_of(sf, ident):
+    """Import path a package identifier refers to; a path ending in a major version (/v2) is named by the segment before it."""
+    if ident in sf.bindings and not re.fullmatch(r"v\d+", ident):
+        return sf.bindings[ident]
+    for p in [x[0] for x in sf.imports] or sf.bindings.values():
+        segs = p.split("/")
+        if len(segs) > 1 and re.fullmatch(r"v\d+", segs[-1]) and segs[-2] == ident:
+            return p
+    return None
+
+
+def _prom_pkg(sf, ident):
+    """The import path when `ident` is a Prometheus middleware package for fiber or gin (it serves the metrics route itself)."""
+    p = _import_of(sf, ident) or ""
+    return p if re.search(r"(?:^|/)(?:fiberprometheus|ginprom)(?:/v\d+)?$|gofiber/contrib(?:/v\d+)?/(?:fiber)?prometheus(?:/v\d+)?$", p) else None
+
+
+def _metrics_middleware_path(sf, arg):
+    """app.Use(fiberprometheus.New(fiberprometheus.Config{MetricsPath: "/metrics"})) (gofiber/contrib): the route the
+    middleware answers itself, "/metrics" by default. The older New(serviceName) form registers through RegisterAt."""
+    m = re.match(r"\s*(\w+)\.New\(", arg)
+    p = _prom_pkg(sf, m.group(1)) if m else None
+    if not p or not re.search(r"gofiber/contrib/v\d+/prometheus", p):
+        return None
+    pm = re.search(r"\bMetricsPath\s*:\s*\"([^\"]+)\"", arg)
+    return pm.group(1) if pm else "/metrics"
+
+
+_TOKEN_CHECK_RX =re.compile(r"\b(?:jwt\.Parse(?:WithClaims)?|\w*\.?Parse(?:Token|JWT|AccessToken)|Verify(?:Token|JWT|IDToken|AccessToken)|ValidateToken)\(")
+
+
+def _in_handler_authn(repo, sf, line, expr):
+    """A message handler that verifies a token from the message and returns on failure (extractUserID(d, ..) that
+    calls jwt ParseToken, then `if err != nil { return }`): the name of that check, or None."""
+    d = os.path.dirname(sf.path)
+    pkg = repo.pkg_text.get(d, "")
+    body = ""
+    hm = re.match(r"(?:\w+\.)?(\w+)\(\s*\)$", expr.strip())
+    if expr.strip().startswith("func"):
+        off = sf.text.find(expr.strip()[:40], sum(len(x) + 1 for x in sf.lines[:line - 1]))
+        bo = sf.text.find("{", off) if off >= 0 else -1
+        bc = _match_close(sf.text, bo) if bo >= 0 else None
+        body = sf.text[bo:bc or bo]
+    elif hm or re.fullmatch(r"(?:\w+\.)?\w+", expr.strip()):
+        name = hm.group(1) if hm else expr.strip().split(".")[-1]
+        fm = re.search(r"^func\s+(?:\([^)]*\)\s*)?" + re.escape(name) + r"\([^)]*\)[^{\n]*\{", pkg, re.M)
+        bc = _match_close(pkg, fm.end() - 1) if fm else None
+        body = pkg[fm.end():bc] if fm and bc else ""
+    if not body:
+        return None
+
+    def returns_on_error(after):
+        return re.match(r"[^\n]*\n\s*if\s+err\s*!=\s*nil\s*\{\s*(?:[^{}]*\n\s*)?return\b", after)
+
+    for cm in re.finditer(r"\berr\s*:?=\s*(?:[\w.]+\.)?(\w+)\(|,\s*err\s*:?=\s*(?:[\w.]+\.)?(\w+)\(", body):
+        callee = cm.group(1) or cm.group(2)
+        if not returns_on_error(body[cm.end():]):
+            continue
+        if _TOKEN_CHECK_RX.search(body[cm.start():cm.end()]):
+            return callee
+        fm = re.search(r"^func\s+(?:\([^)]*\)\s*)?" + re.escape(callee) + r"\([^)]*\)[^{\n]*\{", pkg, re.M)
+        bc = _match_close(pkg, fm.end() - 1) if fm else None
+        cbody = pkg[fm.end():bc] if fm and bc else ""
+        tm = _TOKEN_CHECK_RX.search(cbody)
+        if tm and returns_on_error(cbody[tm.start():]):
+            return callee
+    return None
+
+
 def _file(idx, sf, facts, repo):
     text, lines = sf.text, sf.lines
+    amqp_lib = any(v in AMQP_LIBS for v in sf.bindings.values())
+    nats_lib = any(v in NATS_LIBS for v in sf.bindings.values())
     starts = [0] + [m.end() for m in re.finditer(r"\n", text)]
     d = os.path.dirname(sf.path)
     pkg_text = repo.pkg_text.get(d, text)
@@ -661,7 +1083,73 @@ def _file(idx, sf, facts, repo):
         # ---- gRPC
         m = re.search(r"\b\w+\.Register(\w+)Server\(", l)
         if m:
-            facts.add("entry_point", DET, _ev(sf, i), file=sf.path, protocol="grpc", method="grpc", path=grpc_service_name(m.group(1)), router="<grpc>", handler_scope="package")
+            # protoc-gen-go-grpc names the function Register<proto service name>Server: the name is used as is
+            attrs = {}
+            args, _c = _call_args(text, lo + m.end() - 1)
+            if args and len(args) > 1:            # the implementation: its type's methods serve the service
+                impl = args[1][1].strip().lstrip("&")
+                tm = re.match(r"(?:(\w+)\.)?([A-Z_a-z]\w*)\s*\{", impl)
+                t = ((sf.go_imports.get(tm.group(1)) if tm.group(1) else d), tm.group(2)) if tm else \
+                    (repo.chain_type(sf, impl.split("."), lo + m.start()) if re.fullmatch(r"[A-Za-z_][\w.]*", impl) else None)
+                cm = re.match(r"(?:(\w+)\.)?(\w+)\(", impl) if not tm and not t else None
+                if cm:                            # pb.RegisterXServer(s, svc.NewXServer(db)): the constructor's result type
+                    cdir = sf.go_imports.get(cm.group(1)) if cm.group(1) else d
+                    rm = re.search(r"^func\s+" + re.escape(cm.group(2)) + r"\s*\([^)]*\)\s*\(?\s*\*?(\w+)", repo.pkg_text.get(cdir, ""), re.M) if cdir is not None else None
+                    t = (cdir, rm.group(1)) if rm else None
+                tf = repo.type_file(t[0], t[1]) if t and t[0] is not None else None
+                if tf:
+                    attrs = dict(handler_file=tf, handler_class=t[1])
+            facts.add("entry_point", DET, _ev(sf, i), file=sf.path, protocol="grpc", method="grpc", path=m.group(1), router="<grpc>", handler_scope="package", **attrs)
+        m = re.search(r"\b(\w+)\.Register\(\s*\w", l)
+        if m and sf.bindings.get(m.group(1)) == "google.golang.org/grpc/reflection":
+            # the server reflection service the grpc library registers itself
+            facts.add("entry_point", DET, _ev(sf, i), file=sf.path, protocol="grpc", method="grpc", path="ServerReflection", router="<grpc>", infrastructure=True, provided_by="grpc reflection")
+        # ---- message consumers: RabbitMQ Channel.Consume(queue, ..), NATS Conn.Subscribe(subject, handler)
+        if amqp_lib:
+            for m in re.finditer(r"\b([\w.]+)\.Consume\(", l):
+                args, close = _call_args(text, lo + m.end() - 1)
+                if args and repo.lib_receiver(d, m.group(1), AMQP_LIBS, ("Dial", "DialConfig", "DialTLS", "DialTLS_ExternalAuth"), ("Channel",)):
+                    expr, off = _amqp_source(sf, scope_of(i), args[0], starts)
+                    sc = scope_of(i)
+                    hattrs = dict(handler_span=(sc[0], sc[1])) if sc else {}
+                    vm = re.search(r"\b(\w+)\s*(?:,\s*\w+\s*)?:?=\s*$", l[:m.start()])
+                    if vm and sc:                 # msgs, err := ch.Consume(..); for d := range msgs { .. }: the loop handles each delivery
+                        rm = re.compile(r"\bfor\s+\w+\s*:?=\s*range\s+" + re.escape(vm.group(1)) + r"\s*\{").search(text, lo, starts[sc[1]] if sc[1] < len(starts) else len(text))
+                        rc = _match_close(text, rm.end() - 1) if rm else None
+                        if rc is not None:
+                            hattrs = dict(handler_span=(sf.line_of_offset(rm.start()), sf.line_of_offset(rc)))
+                    repo.consumers.append(dict(sf=sf, line=i, end=end_line(close), tech="rabbitmq", proto="amqp", expr=expr, offset=off, handler=hattrs))
+        if nats_lib:
+            for m in re.finditer(r"\b([\w.]+)\.(Subscribe|QueueSubscribe|ChanSubscribe|ChanQueueSubscribe|SubscribeSync|QueueSubscribeSync)\(", l):
+                args, close = _call_args(text, lo + m.end() - 1)
+                if not args or not repo.lib_receiver(d, m.group(1), NATS_LIBS, ("Connect", "NewEncodedConn", "New"), ("JetStream", "Conn")):
+                    continue
+                h = args[-1][1] if m.group(2) in ("Subscribe", "QueueSubscribe") and len(args) > 1 else ""
+                if h.startswith("func"):
+                    bo = text.find("{", args[-1][0])
+                    bc = _match_close(text, bo) if bo >= 0 else None
+                    hattrs = dict(handler_span=(sf.line_of_offset(args[-1][0]), sf.line_of_offset(bc) if bc is not None else i))
+                elif re.fullmatch(r"[A-Za-z_][\w.]*", h):
+                    hattrs = dict(handler_ref=h)
+                else:
+                    # ChanSubscribe(subj, ch) / SubscribeSync(subj): no callback; the loop that receives from the
+                    # channel (range ch, <-ch) or the subscription (sub.NextMsg) handles each message. None found: no handler.
+                    sc = scope_of(i)
+                    hattrs = {}
+                    if m.group(2).startswith("Chan") and len(args) > 1:
+                        recv_rx = r"(?:\brange\s+" + re.escape(args[-1][1].strip()) + r"\b|<-\s*" + re.escape(args[-1][1].strip()) + r"\b)"
+                    else:
+                        vm = re.search(r"\b(\w+)\s*(?:,\s*\w+\s*)?:?=\s*$", l[:m.start()])
+                        recv_rx = r"\b" + re.escape(vm.group(1)) + r"\.NextMsg(?:WithContext)?\(" if vm else None
+                    if sc and recv_rx:
+                        hi = starts[sc[1]] if sc[1] < len(starts) else len(text)
+                        for fm in re.finditer(r"\bfor\b[^{\n]*\{", text[lo:hi]):
+                            fo = lo + fm.end() - 1
+                            fc = _match_close(text, fo)
+                            if fc is not None and re.search(recv_rx, text[lo + fm.start():fc]):
+                                hattrs = dict(handler_span=(sf.line_of_offset(lo + fm.start()), sf.line_of_offset(fc)))
+                                break
+                repo.consumers.append(dict(sf=sf, line=i, end=end_line(close), tech="nats", proto="pubsub", expr=args[0][1], offset=args[0][0], handler=hattrs))
         m = re.search(r"\b\w+\.New(\w+)Client\(\s*([\w.]+)", l)
         if m and ("grpc" in pkg_text) and m.group(1) not in ("HTTP", "Redis", "Mongo"):
             env = _env_for(pkg_text, m.group(2))
@@ -789,7 +1277,25 @@ def _file(idx, sf, facts, repo):
                 continue
             args, close = _call_args(text, lo + m.end() - 1)
             pp = literal(args[0][1]) if args and re.match(r"[\"`]", args[0][1]) else None
+            for _o, a in args or []:
+                mp = _metrics_middleware_path(sf, a)
+                if mp:
+                    facts.add("entry_point", DET, _ev(sf, i, end_line(close)), file=sf.path, protocol="http", method="GET", path=mp, router=rl, route_controls=[], infrastructure=True, provided_by="prometheus middleware")
             mw_controls((args or [])[1 if pp is not None else 0:], i, end_line(close), router=rl, path_prefix=pp or None)
+        # fiberprometheus p.RegisterAt(app, "/metrics"); ginprom.New(ginprom.Engine(r), ginprom.Path("/metrics"))
+        m = re.search(r"\b(\w+)\.RegisterAt\(", l)
+        if m:
+            args, close = _call_args(text, lo + m.end() - 1)
+            pm = re.search(r"\b" + re.escape(m.group(1)) + r"\s*:?=\s*(\w+)\.New\w*\(", pkg_text)
+            if args and len(args) > 1 and pm and _prom_pkg(sf, pm.group(1)) and local(args[0][1], i) in routers and literal(args[1][1]):
+                facts.add("entry_point", DET, _ev(sf, i, end_line(close)), file=sf.path, protocol="http", method="GET", path=literal(args[1][1]), router=local(args[0][1], i), route_controls=[], infrastructure=True, provided_by="prometheus middleware")
+        m = re.search(r"\b(\w+)\.New\(", l)
+        if m and (_prom_pkg(sf, m.group(1)) or "").endswith("/ginprom"):
+            args, close = _call_args(text, lo + m.end() - 1)
+            eng = next((re.search(r"Engine\(\s*(\w+)\s*\)", a) for _o, a in args or [] if re.search(r"Engine\(\s*(\w+)\s*\)", a)), None)
+            pth = next((literal(pa.group(1)) for _o, a in args or [] for pa in [re.search(r"\.Path\(\s*(\"[^\"]*\")\s*\)", a)] if pa), None)
+            if eng and local(eng.group(1), i) in routers:
+                facts.add("entry_point", DET, _ev(sf, i, end_line(close)), file=sf.path, protocol="http", method="GET", path=pth or "/metrics", router=local(eng.group(1), i), route_controls=[], infrastructure=True, provided_by="prometheus middleware")
         # ---- routes
         with_mw = []
         wm = re.search(r"\b(\w+)\.With\(((?:[^()]|\([^()]*\))*)\)\.", l)
@@ -856,9 +1362,39 @@ def _file(idx, sf, facts, repo):
             ln = sf.text.count("\n", 0, qm.start()) + 1 + (1 if sf.text[qm.start()] == "\n" else 0)
             for table, op in sql_tables(lit):
                 facts.add("store_access", DET, _ev(sf, ln), file=sf.path, technology=repo.sql_tech, operation=op if op in ("read", "write") else "read", logical_name=table, method="sql variable")
+    # squirrel / goqu, imported anywhere in the repository (a db wrapper package often holds the builder)
+    builder = repo.builder_lib
+    b_aliases = repo.lib_aliases(d, BUILDER_LIBS) if builder else set()
+
+    def builder_stmt(t):
+        """The statement is a squirrel/goqu chain: it ends in ToSql()/RunWith(db), or its root is the library
+        (sq.Select(..)) or a value of it (psql := sq.StatementBuilder..; r.Builder typed squirrel.StatementBuilderType;
+        var gdb *goqu.Database; q := sq.Select(..) then q = q.From(..))."""
+        if re.search(r"\.(?:ToSql|ToSQL)\(\s*\)|\.RunWith\(", t):
+            return True
+        rm = re.match(r"\s*(?:return\s+|(?:[\w.*\[\]]+\s*,\s*)*[\w.*\[\]]+\s*:?=\s*)?([A-Za-z_][\w.\s]*?)\s*\.\s*\w+\s*\(", t)
+        if not rm:
+            return False
+        root = re.sub(r"\s+", "", rm.group(1)).rstrip(".")
+        if root.split(".")[0] in b_aliases:
+            return True
+        return re.fullmatch(r"[A-Za-z_][\w.]*", root) is not None and repo.lib_receiver(d, root, BUILDER_LIBS, None, None)
+
     for start, t in stmts:
         if t.strip().startswith("//"):
             continue
+        if builder and builder_stmt(t):
+            # squirrel / goqu builders: Select(cols).From("t"), Insert("t"), Update("t"), Delete("t"), Replace("t");
+            # goqu From("t").Update(): the table is named by the builder, the SQL text is built at run time
+            tabs = []
+            for bm in re.finditer(r"\.\s*(From|Insert|Update|Delete|Replace|Into|Join|LeftJoin|RightJoin|InnerJoin|FullJoin|CrossJoin)\(\s*(?:goqu\.[IT]\(\s*)?\"([A-Za-z_][\w.]*)", t):
+                tabs.append((bm.group(1), bm.group(2).split(".")[-1]))
+            if tabs:
+                writes = re.search(r"\.\s*(?:Insert|Update|Delete|Replace)\(", t)
+                for meth, table in dict.fromkeys(tabs):
+                    op = "write" if meth in ("Insert", "Update", "Delete", "Replace", "Into") or (meth == "From" and writes) else "read"
+                    facts.add("store_access", DET, _ev(sf, start), file=sf.path, technology=repo.sql_tech, operation=op, logical_name=table, method="query builder")
+                continue
         m = re.search(r"\b\w+\." + SQL_METHODS + r"\(\s*" + CTX_ARG + r"(?:&\w+,\s*)?[\"`]([^\"`]*)", t)
         if not m or not SQL_KW.search(m.group(1)):   # the statement held in a variable: query := "SELECT ... FROM " + table
             mv = re.search(r"\b\w+\." + SQL_METHODS + r"\(([^;]*)", t)

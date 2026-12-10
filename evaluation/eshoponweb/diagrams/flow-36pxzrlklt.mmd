@@ -5,6 +5,7 @@ sequenceDiagram
   participant ctl_gizbmbiljp as Authorize
   participant proc_vagu6or3cb as GET /Manage/TwoFactorAuthentication handler
   participant store_hbntbeoonr as SQL Server - AspNetUsers
+  participant store_4ydow3qvy5 as SQL Server - AspNetUserTokens
   ext_sga4qktkap->>ctl_gizbmbiljp: GET /Manage/TwoFactorAuthentication (authn)
   opt authn fails
     ctl_gizbmbiljp-->>ext_sga4qktkap: rejected
@@ -12,4 +13,6 @@ sequenceDiagram
   ctl_gizbmbiljp->>proc_vagu6or3cb: dispatch
   proc_vagu6or3cb->>store_hbntbeoonr: read
   store_hbntbeoonr-->>proc_vagu6or3cb: sql - SQL Server - AspNetUsers record (credential,pii)
+  proc_vagu6or3cb->>store_4ydow3qvy5: read
+  store_4ydow3qvy5-->>proc_vagu6or3cb: sql
   proc_vagu6or3cb-->>ext_sga4qktkap: response

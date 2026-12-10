@@ -80,3 +80,26 @@ def test_javascript_7_model_on_an_imported_mongoose_connection_stays_mongodb():
     r, _facts, ir = run("javascript-7-imported-connection")
     assert r["GET /accounts/{id}"][1] == ["MongoDB: Account"]
     assert [s["name"] for s in ir["stores"]] == ["MongoDB: Account"]
+
+
+def _tree(root, files):
+    for rel, text in files.items():
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+    return str(root)
+
+
+def test_javascript_1_env_var_set_only_to_loopback_keeps_the_loopback_default(tmp_path):
+    """A React client whose API base URL is a compose build arg pointing at 127.0.0.1 calls its own backend (hold-out round 1)."""
+    files = {
+        "docker-compose.yml": "services:\n  client:\n    build:\n      context: client\n      args:\n        REACT_APP_API: http://127.0.0.1:8080/api\n",
+        "client/package.json": '{"name":"client","dependencies":{"react":"18.0.0"}}\n',
+        "client/src/api.js": "const BASE = process.env.REACT_APP_API || 'http://localhost:8080/api';\n"
+                             "export function polls() { return fetch(BASE + '/polls'); }\n",
+    }
+    idx, facts, cg, ir = analyze(_tree(tmp_path / "a", files))
+    assert not any(e["name"].startswith("Service at") for e in ir["entities"])
+    files["docker-compose.yml"] = files["docker-compose.yml"].replace("http://127.0.0.1:8080/api", "https://api.example.com/api")
+    idx, facts, cg, ir = analyze(_tree(tmp_path / "b", files))                        # near miss: deployed elsewhere
+    assert any(f.get("host") in ("env:REACT_APP_API", "api.example.com") for f in facts.by_kind("outbound_call"))

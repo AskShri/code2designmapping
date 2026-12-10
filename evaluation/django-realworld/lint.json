@@ -38,14 +38,14 @@
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
-    "id": "flow:mptmvvzeye",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /api/users/login handler"
+    "id": "flow:eii6tywhyz",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /admin/login handler"
   },
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
-    "id": "flow:n2drx2ewz5",
-    "message": "inbound flow crosses a boundary without authentication: HTTP client -> ANY /admin/login handler"
+    "id": "flow:mptmvvzeye",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /api/users/login handler"
   },
   {
     "severity": "warning",
@@ -58,6 +58,12 @@
     "rule": "unauthenticated-crossing",
     "id": "flow:so2cdhqal5",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api/profiles/{username} handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:tmlubxjric",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> POST /admin/login handler"
   },
   {
     "severity": "warning",
@@ -80,8 +86,14 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:3hewtf2kxz",
-    "message": "process ANY /admin handler has only inputs; a detector may be missing"
+    "id": "proc:2exfmfubaf",
+    "message": "process GET /admin/auth/group handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:2rfs3tt754",
+    "message": "process GET /admin/auth handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -92,8 +104,20 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
+    "id": "proc:522tm2arau",
+    "message": "process GET /admin/r/{content_type_id}/{object_id} handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
     "id": "proc:5qsca4arye",
     "message": "process GET /api/articles/{pk} handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:7f4sjzprqa",
+    "message": "process serializers (apps/profiles) has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -110,6 +134,18 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
+    "id": "proc:c7qz5s377d",
+    "message": "process GET /admin/auth/group/add handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:d26r74xgmf",
+    "message": "process GET /admin/login handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
     "id": "proc:e5dupbg4ja",
     "message": "process POST /api/profiles/{username}/follow handler has only inputs; a detector may be missing"
   },
@@ -122,8 +158,8 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
-    "id": "proc:esb3yjjfqn",
-    "message": "process ANY /admin/login handler has only inputs; a detector may be missing"
+    "id": "proc:gyls26p3xe",
+    "message": "process GET /admin/jsi18n handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -146,8 +182,44 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
+    "id": "proc:hwqvf4jghy",
+    "message": "process GET /admin/auth/group/{object_id}/delete handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:j2muj5on6u",
+    "message": "process GET /admin/auth/group/{object_id} handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:jejhs4mhvv",
+    "message": "process GET /admin/auth/group/{object_id}/history handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:kmj6jfaryg",
+    "message": "process GET /admin/auth/group/{object_id}/change handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:ohvobic6cr",
+    "message": "process GET /admin/password_change handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
     "id": "proc:ouwl2rgwdq",
     "message": "process POST /api/users/login handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:pmvat22eio",
+    "message": "process GET /admin/password_change/done handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -160,6 +232,12 @@
     "rule": "black-hole-or-miracle",
     "id": "proc:rxtbrjemed",
     "message": "process GET /api handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:sympodvqji",
+    "message": "process GET /admin handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -206,8 +284,32 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:2bg4zi57lm",
+    "message": "SQLite: auth_permission -> GET /admin/auth/group/{object_id} handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:2f7zlcyjtw",
+    "message": "SQLite: django_session -> GET /admin/auth/group/{object_id}/change handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:2x7ec5hbv4",
+    "message": "SQLite: auth_group_permissions -> GET /admin/auth/group handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:3kk7yp4miq",
     "message": "relations -> SQLite: articles_tag: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:3sjemsdzvl",
+    "message": "SQLite: django_session -> GET /admin/auth/group/{object_id}/delete handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -218,8 +320,74 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:4qnfwnaf6k",
+    "message": "SQLite: django_content_type -> GET /admin/auth/group/{object_id}/delete handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:5hdvo5ptzf",
+    "message": "GET /admin/logout handler -> SQLite: django_session: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:5kmjws4saa",
     "message": "SQLite: profiles_profile -> views (apps/profiles): authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:5pva3g7wdi",
+    "message": "SQLite: authentication_user -> serializers (apps/articles): authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:5tl5wqxwkx",
+    "message": "SQLite: auth_permission -> POST /admin/auth/group handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:5vfwrvjfj6",
+    "message": "SQLite: auth_group -> GET /admin/auth/group handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:64dqovbjlz",
+    "message": "SQLite: authentication_user -> POST /admin/auth/group/{object_id}/delete handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:65y5ngu6us",
+    "message": "POST /admin/password_change handler -> SQLite: django_session: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:6miklmgpse",
+    "message": "SQLite: django_session -> GET /admin/password_change handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:6ngrpue6ge",
+    "message": "SQLite: django_session -> GET /admin/auth/group handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:7dwbf5ug3m",
+    "message": "SQLite: django_session -> POST /admin/auth/group/{object_id}/delete handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:adgvg7ty73",
+    "message": "SQLite: django_content_type -> GET /admin/auth/group/{object_id}/change handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -230,8 +398,50 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:apbidl4i6b",
+    "message": "SQLite: auth_group_permissions -> POST /admin/auth/group/{object_id}/change handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:arlvgdbdbz",
     "message": "SQLite: articles_article -> POST /api/articles/{article_slug}/favorite handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:b5l5nigu3x",
+    "message": "SQLite: django_session -> GET /admin/auth/group/{object_id}/history handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:cafirfya3w",
+    "message": "SQLite: authentication_user -> POST /api/profiles/{username}/follow handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:cart2buaam",
+    "message": "SQLite: authentication_user -> GET /admin/auth/group/{object_id}/history handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:cbsfd3st6g",
+    "message": "POST /admin/auth/group handler -> SQLite: auth_group: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:cire4c42yt",
+    "message": "POST /admin/auth/group/{object_id}/delete handler -> SQLite: authentication_user_groups: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:ckarmaemmo",
+    "message": "SQLite: auth_permission -> POST /admin/auth/group/add handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -242,8 +452,194 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:cwdrjqwo5o",
+    "message": "SQLite: authentication_user -> GET /admin/password_change handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:czp4ecygm3",
+    "message": "SQLite: authentication_user -> GET /admin handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:da5ycazxbj",
+    "message": "SQLite: authentication_user -> GET /admin/auth handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:djdqhfzsqj",
+    "message": "SQLite: authentication_user -> GET /admin/auth/group/{object_id}/change handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:dmv4p5bloa",
+    "message": "SQLite: authentication_user -> DELETE /api/profiles/{username}/follow handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:dorxz56fer",
+    "message": "SQLite: django_session -> GET /admin/login handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:dq4slqmvsz",
+    "message": "SQLite: authentication_user -> GET /admin/auth/group/{object_id} handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:drpufle42f",
+    "message": "POST /admin/auth/group handler -> SQLite: authentication_user_groups: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:dumnl5jjsx",
+    "message": "SQLite: django_admin_log -> GET /admin handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:eozzhajpm4",
+    "message": "SQLite: auth_group -> GET /admin/auth/group/{object_id} handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:fhyqs5oc6m",
+    "message": "SQLite: authentication_user -> GET /admin/logout handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:fubwdk6xh7",
+    "message": "SQLite: authentication_user -> POST /admin/auth/group/add handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:gac3mf7bjj",
+    "message": "SQLite: authentication_user -> POST /admin/logout handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:gahzoq3blh",
+    "message": "SQLite: authentication_user -> POST /api/articles/{article_slug}/favorite handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:hsd3qci2ha",
+    "message": "SQLite: authentication_user -> POST /admin/auth/group/{object_id}/change handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:hvdzhlac4b",
+    "message": "SQLite: auth_permission -> GET /admin/auth/group/{object_id}/history handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:i7zd5x5ebr",
+    "message": "SQLite: authentication_user -> POST /admin/auth/group handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:iz3gjfszoq",
+    "message": "SQLite: django_session -> POST /admin/auth/group/add handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:jgao5qxiqb",
+    "message": "SQLite: django_content_type -> POST /admin/auth/group handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:jmxoj2kcai",
     "message": "SQLite: articles_comment -> views (apps/articles): authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:jsmeyrmau4",
+    "message": "SQLite: django_content_type -> POST /admin/auth/group/{object_id}/change handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:k75yg264hl",
+    "message": "POST /admin/login handler -> SQLite: django_session: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:kdrioxiqay",
+    "message": "SQLite: auth_group_permissions -> POST /admin/auth/group/add handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:krhsry2l7f",
+    "message": "POST /admin/auth/group/{object_id}/change handler -> SQLite: auth_group: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:ktoq23mzk2",
+    "message": "SQLite: auth_group -> GET /admin/auth/group/{object_id}/delete handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:kwc3zzg2jj",
+    "message": "SQLite: authentication_user_groups -> GET /admin/auth/group/{object_id}/delete handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:l7n3rknzrh",
+    "message": "SQLite: authentication_user -> DELETE /api/articles/{article_slug}/favorite handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:lgbg3au76w",
+    "message": "SQLite: auth_group_permissions -> POST /admin/auth/group handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:ltti4nstke",
+    "message": "SQLite: auth_group_permissions -> GET /admin/auth/group/add handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:lugro7uhoo",
+    "message": "SQLite: auth_permission -> GET /admin/auth/group/add handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:ly3nx4ha23",
+    "message": "SQLite: auth_group_permissions -> GET /admin/auth/group/{object_id}/change handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:lzhkx37lmp",
+    "message": "SQLite: django_session -> GET /admin/auth/group/add handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -254,8 +650,74 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:m63t66t6cb",
+    "message": "SQLite: auth_permission -> GET /admin/auth/group handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:maon67uwuv",
+    "message": "SQLite: authentication_user -> views (apps/articles): authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:mddwdio6gu",
+    "message": "SQLite: auth_permission -> GET /admin/auth/group/{object_id}/delete handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:mq4bmhix2b",
+    "message": "SQLite: django_content_type -> POST /admin/auth/group/{object_id}/delete handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:munznphtio",
     "message": "serializers (apps/authentication) -> SQLite: authentication_user: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:mxt3oaksuj",
+    "message": "SQLite: auth_permission -> GET /admin/auth/group/{object_id}/change handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:mzmxucwghq",
+    "message": "POST /admin/auth/group/add handler -> SQLite: auth_group: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:np6m76yxhk",
+    "message": "SQLite: authentication_user -> GET /admin/login handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:nw6pdmkfa3",
+    "message": "SQLite: auth_permission -> POST /admin/auth/group/{object_id}/change handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:o76nxfuzss",
+    "message": "POST /admin/password_change handler -> SQLite: authentication_user: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:ocbjolw3ob",
+    "message": "POST /admin/auth/group/add handler -> SQLite: django_admin_log: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:ocupmxwcb7",
+    "message": "SQLite: authentication_user -> GET /admin/jsi18n handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -266,8 +728,62 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:oyi6gm2bpm",
+    "message": "SQLite: django_content_type -> GET /admin/auth/group/add handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:p7leb5ftml",
+    "message": "SQLite: authentication_user -> POST /admin/login handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:pcobe4ka33",
+    "message": "SQLite: authentication_user -> POST /api/articles handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:pohncdbwrl",
+    "message": "SQLite: django_session -> GET /admin/auth handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:pskeh3ih3e",
+    "message": "SQLite: auth_group -> GET /admin/auth/group/add handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:q3y2wmmqgo",
+    "message": "POST /admin/auth/group/{object_id}/delete handler -> SQLite: django_admin_log: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:qcy25jh7ct",
     "message": "SQLite: profiles_profile -> DELETE /api/profiles/{username}/follow handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:qhrv4agywj",
+    "message": "SQLite: django_content_type -> GET /admin/auth/group/{object_id}/history handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:qtj7lfkths",
+    "message": "SQLite: authentication_user -> serializers (apps/profiles): authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:qtmgykyn5q",
+    "message": "SQLite: django_session -> GET /admin handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -278,14 +794,32 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:rv2hbossyg",
+    "message": "SQLite: django_content_type -> POST /admin/auth/group/add handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:s34w6fcxk3",
     "message": "serializers (apps/authentication) -> SQLite: profiles_profile: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:scx7xmljry",
+    "message": "SQLite: django_content_type -> GET /admin/r/{content_type_id}/{object_id} handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:segttfiypa",
     "message": "SQLite: profiles_profile -> POST /api/profiles/{username}/follow handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:sfeqgdfadc",
+    "message": "SQLite: authentication_user -> GET /admin/auth/group handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -302,8 +836,92 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:tof3iy5dez",
+    "message": "SQLite: auth_group_permissions -> GET /admin/auth/group/{object_id}/history handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:tow7ju57ji",
+    "message": "SQLite: auth_permission -> POST /admin/auth/group/{object_id}/delete handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:trklbbbpr3",
+    "message": "POST /admin/auth/group/{object_id}/delete handler -> SQLite: auth_group: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:txcizs63df",
+    "message": "SQLite: django_content_type -> GET /admin/auth/group/{object_id} handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:uoyfga5hjk",
+    "message": "SQLite: django_session -> POST /admin/auth/group/{object_id}/change handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:uswjkkllb4",
+    "message": "POST /admin/auth/group/{object_id}/change handler -> SQLite: django_admin_log: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:v2vdalrupf",
+    "message": "SQLite: authentication_user -> GET /admin/password_change/done handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:v6dzj7styx",
+    "message": "SQLite: django_session -> GET /admin/password_change/done handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:vexoeoeld7",
+    "message": "SQLite: django_content_type -> GET /admin/auth/group handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:wcv2wsbiwc",
+    "message": "SQLite: auth_group_permissions -> POST /admin/auth/group/{object_id}/delete handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:wlp5cg3mpn",
     "message": "serializers (apps/articles) -> SQLite: articles_article: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:wq67cet32f",
+    "message": "SQLite: auth_group_permissions -> GET /admin/auth/group/{object_id}/delete handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:wrrtyn4dri",
+    "message": "SQLite: auth_group_permissions -> GET /admin/auth/group/{object_id} handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:xaj5zjighj",
+    "message": "SQLite: auth_group -> GET /admin/auth/group/{object_id}/history handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:xebkvxw2jt",
+    "message": "POST /admin/auth/group handler -> SQLite: django_admin_log: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -314,7 +932,67 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:xsz2q4jjuv",
+    "message": "SQLite: django_session -> GET /admin/jsi18n handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:yidwtyxkdh",
+    "message": "SQLite: django_admin_log -> GET /admin/auth/group/{object_id}/history handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:ymayujplbv",
+    "message": "SQLite: auth_group -> GET /admin/auth/group/{object_id}/change handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:yqye523kfp",
+    "message": "SQLite: authentication_user -> GET /admin/auth/group/{object_id}/delete handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:ysv4mq32fd",
+    "message": "SQLite: django_session -> GET /admin/auth/group/{object_id} handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:yyjzfhbnpf",
+    "message": "SQLite: django_session -> POST /admin/auth/group handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:z2bhwtpxmd",
+    "message": "SQLite: authentication_user -> GET /admin/r/{content_type_id}/{object_id} handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:zcxvgz7tai",
+    "message": "SQLite: django_session -> GET /admin/r/{content_type_id}/{object_id} handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:zdrafqvhqg",
     "message": "SQLite: articles_tag -> views (apps/articles): authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:ze2wxq4fjl",
+    "message": "SQLite: authentication_user -> GET /admin/auth/group/add handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:zzvcbo6j6v",
+    "message": "POST /admin/logout handler -> SQLite: django_session: authentication=unknown, encryption=unknown"
   }
 ]

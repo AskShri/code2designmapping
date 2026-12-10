@@ -7,15 +7,38 @@ flowchart LR
   subgraph bnd_62k6ejkhnu["Internet"]
     ext_sga4qktkap["HTTP client"]
   end
+  store_b3xkpkeeks[("SQLite: auth_user_groups")]
+  store_cqnzyep3sb[("SQLite: auth_user")]
+  store_cv4lt7x2ym[("SQLite: auth_user_user_permissions")]
+  store_f2mgvjmeyq[("SQLite: django_session")]
+  store_lh747ny4zf[("SQLite: django_content_type")]
+  store_mdtci2ottz[("SQLite: auth_permission")]
+  store_n7jax6bjcl[("SQLite: django_admin_log")]
+  store_ny5p4j45nb[("SQLite: auth_group_permissions")]
+  store_vx4ar2uk76[("SQLite: auth_group")]
   agent_T1>"T1 Insider with access to container: web - authorized internal"]
   style agent_T1 stroke-dasharray: 5 5
   agent_T2>"T2 Anonymous HTTP caller - unauthorized external"]
   style agent_T2 stroke-dasharray: 5 5
   agent_T3>"T3 Authenticated HTTP caller - authorized external"]
   style agent_T3 stroke-dasharray: 5 5
-  controls_key["Blocking controls: C1 django admin staff session (authn, 1 entry points)"]
+  controls_key["Blocking controls: C1 django admin staff session (authn, 29 entry points)"]
   style controls_key fill:none,stroke-dasharray: 3 3
   ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨TLS? auth:none⟩ http"| proc_fcpr2amqop
+  proc_fcpr2amqop -->|"⟨TLS? auth:?⟩ sql"| store_b3xkpkeeks
+  proc_fcpr2amqop -->|"⟨TLS? auth:?⟩ sql"| store_cqnzyep3sb
+  proc_fcpr2amqop -->|"⟨TLS? auth:?⟩ sql"| store_f2mgvjmeyq
+  proc_fcpr2amqop -->|"⟨TLS? auth:?⟩ sql"| store_n7jax6bjcl
+  proc_fcpr2amqop -->|"⟨TLS? auth:?⟩ sql"| store_vx4ar2uk76
+  store_b3xkpkeeks -->|"⟨TLS? auth:?⟩ sql"| proc_fcpr2amqop
+  store_cqnzyep3sb -->|"⟨TLS? auth:?⟩ sql"| proc_fcpr2amqop
+  store_cv4lt7x2ym -->|"⟨TLS? auth:?⟩ sql"| proc_fcpr2amqop
+  store_f2mgvjmeyq -->|"⟨TLS? auth:?⟩ sql"| proc_fcpr2amqop
+  store_lh747ny4zf -->|"⟨TLS? auth:?⟩ sql"| proc_fcpr2amqop
+  store_mdtci2ottz -->|"⟨TLS? auth:?⟩ sql"| proc_fcpr2amqop
+  store_n7jax6bjcl -->|"⟨TLS? auth:?⟩ sql"| proc_fcpr2amqop
+  store_ny5p4j45nb -->|"⟨TLS? auth:?⟩ sql"| proc_fcpr2amqop
+  store_vx4ar2uk76 -->|"⟨TLS? auth:?⟩ sql"| proc_fcpr2amqop
   agent_T1 -.->|"starts here"| proc_fcpr2amqop
   agent_T2 -.->|"starts here"| ext_sga4qktkap
   agent_T3 -.->|"starts here"| ext_sga4qktkap
@@ -24,6 +47,7 @@ flowchart LR
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])
+    lg_s[("Data store")]
     lg_b["dashed box: trust boundary"]
     lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
     lg_a>"Threat agent group (dashed: inferred)"]

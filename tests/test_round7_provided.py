@@ -44,8 +44,9 @@ def test_django_admin_drf_root_aspnet_nest_and_next_metadata(tmp_path):
         "app/urls.py": "from rest_framework.routers import DefaultRouter\nfrom .views import V\nrouter = DefaultRouter()\nrouter.register('things', V)\nurlpatterns = router.urls\n",
         "app/views.py": "from rest_framework import viewsets\nclass V(viewsets.ModelViewSet):\n    pass\n"})
     r = by_route(analyze(root)[3])
-    assert r["ANY /admin"][1] == ["authn"] and r["ANY /admin/login"][1] == []
-    assert "GET /api" in r and not r["ANY /admin"][0].get("infrastructure")
+    # round 13: the admin is listed as AdminSite.get_urls() (index, login, ...) instead of ANY /admin + ANY /admin/login
+    assert r["GET /admin"][1] == ["authn"] and r["GET /admin/login"][1] == [] and r["POST /admin/login"][1] == []
+    assert "GET /api" in r and not r["GET /admin"][0].get("infrastructure")
 
 
 def test_unused_prisma_model_is_a_gap_not_a_store_and_signed_webhook_is_authenticated(tmp_path):

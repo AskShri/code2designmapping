@@ -25,10 +25,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: AskShri/code2designmapping@v0.11.0
+      - uses: AskShri/code2designmapping@v0.12.0
 ```
 
-Pin a release tag (`@v0.11.0`) or a full commit SHA. `@main` follows every change to the tool, and a change
+Pin a release tag (`@v0.12.0`) or a full commit SHA. `@main` follows every change to the tool, and a change
 to the tool can change the delta for the same code.
 
 ## Inputs

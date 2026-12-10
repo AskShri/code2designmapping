@@ -1,6 +1,6 @@
 # code2design report: nextjs-taxonomy
 
-Commit `298a8857c712`, code2design 0.11.0, IR 0.4.
+Commit `298a8857c712`, code2design 0.12.0, IR 0.4.
 
 ## Threat model status
 
@@ -39,7 +39,7 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 29 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, js@0.5, provided, synth@0.11.0
+Detectors: config@0.5, js@0.5, provided, synth@0.12.0
 
 Facts: call_edge 18, config_value 6, control 6, dependencies 1, entry_point 10, module 1, outbound_call 12, router 8, schema 14, store_access 32
 

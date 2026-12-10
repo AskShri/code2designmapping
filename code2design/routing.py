@@ -98,6 +98,8 @@ class Routing:
                     want = norm_path(join_path(rbase, c["path_prefix"]))
                     if not (full == want or full.startswith(want.rstrip("/") + "/")):
                         continue
+                if c.get("unless_paths") and Routing._unless(c["unless_paths"], full):
+                    continue                       # mw.unless({ path }): skipped for these request paths
                 out.append(c)
         gp = self._gp(ep["file"])
         for c in self.service_controls.get(self.service_of(ep["file"]), ()):
@@ -105,8 +107,24 @@ class Routing:
                 continue
             if ("routes" in c or "router_names" in c) and not self._selected(c, ep, full, gp):
                 continue
+            if c.get("unless_paths") and Routing._unless(c["unless_paths"], full):
+                continue
             out.append(c)
         return full, out, rooted
+
+    @staticmethod
+    def _unless(entries, full):
+        """koa-unless / express-unless path rules: a string matches the path exactly, a RegExp is tested on it."""
+        for e in entries:
+            if "exact" in e and e["exact"] is not None and norm_path(e["exact"]) == full:
+                return True
+            if "regex" in e:
+                try:
+                    if re.search(e["regex"], full, re.I if "i" in (e.get("flags") or "") else 0):
+                        return True
+                except re.error:
+                    continue
+        return False
 
     @staticmethod
     def _selected(c, ep, full, gp):

@@ -1,0 +1,8 @@
+services:
+  app:
+    build: .
+    environment:
+      ORDERS_EXCHANGE: "orders_rpc"
+      AMQP_URL: "amqp://guest:guest@rabbitmq:5672/"
+  rabbitmq:
+    image: rabbitmq:3

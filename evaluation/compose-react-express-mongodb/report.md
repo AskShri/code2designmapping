@@ -1,6 +1,6 @@
 # code2design report: compose-react-express-mongodb
 
-Commit `2fee7d3e736c`, code2design 0.11.0, IR 0.4.
+Commit `2fee7d3e736c`, code2design 0.12.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | javascript | 14 |
 | (test files, not modelled) | 2 |
 
-Detectors: config@0.5, js@0.5, synth@0.11.0
+Detectors: config@0.5, js@0.5, synth@0.12.0
 
 Facts: app 1, boundary_hint 7, control 1, dependencies 2, entry_point 2, listener 1, module 2, router 3, router_mount 2, schema 1, store_access 6, weakness 1
 

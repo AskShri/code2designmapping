@@ -23,7 +23,7 @@ Agents with the same access, held controls, goals and origin produce the same ro
 
 | Key | Agent | Class | Access | Members (starting location) | Holds | Goals | Motivation | Capability | Origin |
 |---|---|---|---|---|---|---|---|---|---|
-| T1 | Insider with access to container: web | authorized_internal | insider | container: web | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | exfiltrate secrets; tamper with the workload's processing | - | - | inferred |
+| T1 | Insider with access to container: web | authorized_internal | insider | container: web | authn, authz, rate_limit, input_validation, csrf, cors, security_headers, audit_log | read data stores directly; exfiltrate secrets; tamper with the workload's processing | - | - | inferred |
 | T2 | Anonymous HTTP caller | unauthorized_external | anonymous | outside all boundaries | - | reach data or functions without authenticating | - | - | inferred |
 | T3 | Authenticated HTTP caller | authorized_external | authenticated | outside all boundaries | authn | access other users' data; use functions beyond their role | - | - | inferred |
 

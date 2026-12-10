@@ -26,9 +26,9 @@ flowchart LR
   style agent_T4 stroke-dasharray: 5 5
   agent_T5>"T5 Authenticated HTTP caller - authorized external"]
   style agent_T5 stroke-dasharray: 5 5
-  controls_key["Blocking controls: C1 get_current_user (authn, 6 entry points), C2 get_current_active_superuser (authz, 1 entry points), C3 get_current_user (authn, 1 entry points), C4 get_current_active_superuser (authz, 1 entry points), C5 get_current_active_superuser (authz, 4 entry points), C6 get_current_user (authn, 5 entry points)"]
+  controls_key["Blocking controls: C12 get_current_active_superuser (authz, 1 entry points), C13 get_current_active_superuser (authz, 4 entry points), C14 get_current_user (authn, 5 entry points), C4 get_current_user (authn, 6 entry points), C6 get_current_active_superuser (authz, 1 entry points), C9 get_current_user (authn, 1 entry points)"]
   style controls_key fill:none,stroke-dasharray: 3 3
-  ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨C2 authz⟩ ⟨C3 authn⟩ ⟨TLS? auth:none⟩ http<br/>http: ItemCreate (+1)<br/>http: ItemPublic<br/>..."| proc_mkjr3pfrsr
+  ext_sga4qktkap -->|"⟨C12 authz⟩ ⟨C13 authz⟩ ⟨C14 authn⟩ ⟨TLS? auth:none⟩ http<br/>http: ItemCreate (+1)<br/>http: ItemPublic<br/>..."| proc_mkjr3pfrsr
   proc_5dsfoqvwny -.->|"⟨TLS? auth:?⟩ unknown"| proc_mkjr3pfrsr
   proc_mkjr3pfrsr -->|"⟨TLS? auth:?⟩ smtp: from UserCreate (credential,pii)"| ext_l2biskukaq
   proc_mkjr3pfrsr -->|"⟨TLS auth:?⟩ https"| ext_lhns7pymnw

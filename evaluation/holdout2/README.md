@@ -28,3 +28,24 @@ the tuned samples. It is the current best estimate of how the tool does on an ap
 
 `python3 scripts/holdout.py --set holdout2 -v` re-runs the comparison against the current tool; add
 `--code <checkout>` to score another version. Any later score on these five is no longer a hold-out score.
+
+## After the fixes (no longer hold-out)
+
+Every miss was traced to a cause in the tool; the 33 general causes were fixed (`docs/review-findings.md`, Round 13). At v0.12.0:
+
+| Application | Entry points | Infrastructure | Authenticated | Stores | Edges |
+|---|---|---|---|---|---|
+| django-styleguide | 1.00/1.00 | - | 1.00/1.00 | 0.77/1.00 | 1.00/0.98 |
+| koa-ts-rest | 1.00/1.00 | 1.00/1.00 | 1.00/1.00 | 1.00/1.00 | 1.00/1.00 |
+| go-clean-template | 1.00/1.00 | 1.00/1.00 | 1.00/1.00 | 1.00/1.00 | 1.00/0.89 |
+| petclinic-rest | 0.95/0.95 | 1.00/0.78 | - | 1.00/1.00 | 0.97/1.00 |
+| dotnet-clean-arch | 0.08/0.05 | 0.40/0.40 | 0.00/0.00 | 0.00/0.00 | 0.00/0.00 |
+| **Mean** | **0.81/0.80** | **0.85/0.80** | **0.75/0.75** | **0.75/0.80** | **0.79/0.77** |
+
+These show the fixes work on these five; they are not a prediction for a new application. What remains:
+
+* dotnet-clean-arch: routes are registered by an in-repo `MapGroup($"/api/{type.Name}")` helper and by wrapper extensions that take the handler first. Both are specific to this template and were left unfixed, so its routes, stores and edges are still missed. Its `#if (UseSqlServer)` template branches are also read as if all were compiled.
+* django-styleguide: test-only models are still stores (extra), and the Sentry integration behind a non-default setting is drawn.
+* go-clean-template: the go-googletrans client is not a known SDK.
+* petclinic-rest: the H2 console is one `ANY` route, where the readers listed GET and POST.
+

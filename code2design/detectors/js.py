@@ -344,6 +344,50 @@ _ROUTER_CTOR_RX = re.compile(r"^(?:express\.Router|Router|KoaRouter|[\w.]+\.Rout
 _APP_CTOR_RX = re.compile(r"^(?:express|fastify|Fastify|polka|Koa|Hono|restify\.createServer|require\(['\"](?:express|fastify|polka)['\"]\))$")
 
 
+# Router classes other packages export that extend koa-router (same get/post/use/prefix/routes API):
+# koa-swagger-decorator's `new SwaggerRouter(routerOpts, swaggerOpts)`.
+LIB_ROUTER_CLASSES = {"koa-swagger-decorator": {"SwaggerRouter"}}
+
+
+def _import_original(sf, local):
+    """The exported name an ES import binds to `local` (`import { A as b }` -> 'A'), 'default' for a default
+    import, '*' for a namespace import, else None."""
+    cache = sf.__dict__.setdefault("_js_import_original", None)
+    if cache is None:
+        cache = sf._js_import_original = {}
+        for n in walk(sf.tree.root_node):
+            if n.type == "import_specifier":
+                nm, al = n.child_by_field_name("name"), n.child_by_field_name("alias")
+                if nm is not None:
+                    cache[sf.node_text(al if al is not None else nm)] = sf.node_text(nm)
+            elif n.type == "identifier" and n.parent is not None and n.parent.type == "import_clause":
+                cache[sf.node_text(n)] = "default"
+            elif n.type == "identifier" and n.parent is not None and n.parent.type == "namespace_import":
+                cache[sf.node_text(n)] = "*"
+        for m in re.finditer(r"\{([^{}]*)\}\s*=\s*require\(\s*['\"][^'\"]+['\"]\s*\)", sf.text):   # const { A: b } = require('x')
+            for part in m.group(1).split(","):
+                bits = [x.strip() for x in part.split(":")]
+                if bits[0] and re.match(r"^[\w$]+$", bits[-1]):
+                    cache.setdefault(bits[-1], bits[0])
+    return cache.get(local)
+
+
+def _lib_router_class(sf, ct):
+    """True when a constructor names a library's koa-router subclass through its import binding
+    (`import { SwaggerRouter as R } from 'koa-swagger-decorator'; new R()`, or `ns.SwaggerRouter`)."""
+    ct = re.sub(r"\s+", "", ct or "")
+    if not re.match(r"^[\w$]+(\.[\w$]+)?$", ct):
+        return False
+    root, _, member = ct.partition(".")
+    classes = LIB_ROUTER_CLASSES.get(sf.bindings.get(root))
+    if not classes:
+        return False
+    orig = _import_original(sf, root)
+    if member:
+        return orig in ("*", "default") and member in classes
+    return orig in classes
+
+
 def _ctor_kind(sf, v):
     """'router' for Router() / express.Router() / new Router(), 'app' for express() / new Koa(), else None."""
     v = _unwrap(v)
@@ -361,7 +405,7 @@ def _ctor_kind(sf, v):
         return None
     c = inner.child_by_field_name("constructor") if inner.type == "new_expression" else inner.child_by_field_name("function")
     ct = re.sub(r"\s+", "", sf.node_text(c)) if c is not None else ""
-    if _ROUTER_CTOR_RX.match(ct):
+    if _ROUTER_CTOR_RX.match(ct) or (inner.type == "new_expression" and _lib_router_class(sf, ct)):
         return "router"
     return "app" if _APP_CTOR_RX.match(ct) else None
 
@@ -944,6 +988,9 @@ def _url_text(idx, sf, node, depth=0):
         rh = host_of_url(right)[0] if right is not None else None
         if rh and not is_local(rh) and (left is None or left.startswith("${")):
             return right
+        mv = re.fullmatch(r"\$\{process\.env\.(\w+)\}", left or "")
+        if rh and is_local(rh) and mv and _env_only_loopback(idx, mv.group(1)):
+            return right                   # every value the repo's deployment files give the variable is loopback too
         return left if left is not None else right
     if t in ("identifier", "shorthand_property_identifier"):
         name = sf.node_text(node)
@@ -959,6 +1006,25 @@ def _url_text(idx, sf, node, depth=0):
         v = _static_strings(idx, sf, node)
         return v[0] if v and len(v) == 1 else None
     return None
+
+
+def _env_only_loopback(idx, var):
+    """True when the repository's deployment files (compose environment or build args, .env files, Dockerfile
+    ENV/ARG, Kubernetes manifests) assign `var` at least once and only ever a loopback URL or host."""
+    cache = idx.__dict__.setdefault("_js_env_values", {})
+    if var not in cache:
+        vals = []
+        rx = re.compile(r"(?:^|[\s\-\"'])" + re.escape(var) + r"\b[\"']?\s*[:=]\s*[\"']?([^\s\"'#]+)", re.M)
+        kx = re.compile(r"name:\s*[\"']?" + re.escape(var) + r"[\"']?\s*\n\s*value:\s*[\"']?([^\s\"'#]+)")
+        for rel in list(idx.config_files) + list(idx.k8s_files):
+            try:
+                with open(os.path.join(idx.root, rel), encoding="utf-8", errors="replace") as fh:
+                    text = fh.read(400000)
+            except OSError:
+                continue
+            vals += [v for v in rx.findall(text) + kx.findall(text) if not v.startswith("$")]
+        cache[var] = bool(vals) and all(is_local(host_of_url(v)[0] or v.split(":")[0]) for v in vals)
+    return cache[var]
 
 
 def _client_factory(sf, v):
@@ -1768,11 +1834,14 @@ class _JsFile:
         # `new Hono()` / `new Koa()` style apps
         for n in self.declarators:
             v = n.child_by_field_name("value"); nm = n.child_by_field_name("name")
+            lib_router = v is not None and nm is not None and v.type == "new_expression" and _lib_router_class(sf, _txt(sf, v.child_by_field_name("constructor")))
+            if lib_router:
+                self.has_server = True        # the file builds a router from a koa-router subclass (new SwaggerRouter())
             if v is not None and nm is not None and v.type == "new_expression" and self.has_server:
                 ctor = _txt(sf, v.child_by_field_name("constructor"))
                 if ctor in ("Hono", "Koa", "Elysia") and sf.node_text(nm) not in declared:
                     declared[sf.node_text(nm)] = True; self.app_locals.add(sf.node_text(nm))
-                elif ctor in ("Router", "KoaRouter") and sf.node_text(nm) not in declared:
+                elif (ctor in ("Router", "KoaRouter") or lib_router) and sf.node_text(nm) not in declared:
                     declared[sf.node_text(nm)] = False; self.router_locals.add(sf.node_text(nm))
                     own_prefix[sf.node_text(nm)] = self._prefix_option(v.child_by_field_name("arguments"))
         for n in self.calls:          # koa-router: router.prefix('/p')
@@ -1880,7 +1949,8 @@ class _JsFile:
                     break
             c = inner.child_by_field_name("constructor") if inner.type == "new_expression" else inner.child_by_field_name("function")
             ct = _txt(sf, c)
-            if re.search(r"(^|\.)(Router|KoaRouter|express|fastify|Fastify|Koa|Hono|createServer)$", ct) or re.match(r"^require\(['\"](express|@koa/router|koa-router|fastify)['\"]\)(\.Router)?$", ct):
+            if re.search(r"(^|\.)(Router|KoaRouter|express|fastify|Fastify|Koa|Hono|createServer)$", ct) or re.match(r"^require\(['\"](express|@koa/router|koa-router|fastify)['\"]\)(\.Router)?$", ct) or \
+                    (inner.type == "new_expression" and _lib_router_class(sf, ct)):
                 return "router"
             return None
         if v.type == "identifier" and mod is not None and sf.node_text(v) in mod.decls:
@@ -2016,7 +2086,56 @@ class _JsFile:
             attrs.update(router=router, path_prefix=path_prefix, ordered=ordered, conditional=_in_condition(node))
             if order:
                 attrs["order"] = order
+            attrs.update(self._unless_options(node))
         return self.facts.add("control", DET, self.ev(node), **attrs)
+
+    def _unless_options(self, node):
+        """koa-unless / express-unless: `mw(...).unless({ path, method, ext, custom })` skips the middleware for the
+        listed requests. A path is a string (exact match) or a RegExp (tested against the path), or a list of
+        them -> {unless_paths}; methods -> a conditional control skipped only for those methods; anything that
+        cannot be read statically (custom, ext, a variable) leaves the control conditional."""
+        sf = self.sf
+        node = _unwrap(node)
+        if node is None or node.type != "call_expression":
+            return {}
+        f = node.child_by_field_name("function")
+        if f is None or f.type != "member_expression" or sf.node_text(f.child_by_field_name("property")) != "unless":
+            return {}
+        a = _args(node.child_by_field_name("arguments"))
+        opts = _unwrap(a[0]) if a else None
+        if opts is None or opts.type != "object":
+            return {"conditional": True}
+        pairs = _object_pairs(sf, opts)
+        out, cond, methods = {}, False, None
+        for k, v in pairs.items():
+            v = _unwrap(v)
+            if k == "path" and v is not None:
+                items = _args(v) if v.type == "array" else [v]
+                paths = []
+                for it in items:
+                    it = _unwrap(it)
+                    if it is not None and it.type == "string":
+                        paths.append({"exact": _str(sf, it)})
+                    elif it is not None and it.type == "regex":
+                        pat, fl = it.child_by_field_name("pattern"), it.child_by_field_name("flags")
+                        paths.append({"regex": sf.node_text(pat) if pat is not None else "", "flags": sf.node_text(fl) if fl is not None else ""})
+                    else:
+                        cond = True                    # { url, methods } entries or a computed value
+                if paths:
+                    out["unless_paths"] = paths
+            elif k == "method" and v is not None:
+                ms = [_str(sf, x) for x in (_args(v) if v.type == "array" else [v]) if _unwrap(x) is not None and _unwrap(x).type == "string"]
+                if ms and len(ms) == len(_args(v) if v.type == "array" else [v]):
+                    methods = sorted({m.upper() for m in ms if m})
+                else:
+                    cond = True
+            elif k not in ("useOriginalUrl",):
+                cond = True
+        if methods and not cond:
+            out["skip_methods"] = methods          # skipped only for these methods: unconditional for the others
+        if cond or methods:
+            out["conditional"] = True
+        return out
 
     def _handler(self, handler, depth=0):
         """Entry-point handler attributes for an inline function, a reference, a wrapper call or a handler factory call."""
@@ -2319,6 +2438,67 @@ class _JsFile:
             self.facts.add("entry_point", DET, self.ev(reg), file=sf.path, protocol="http", method="GET", path=path, router=owner,
                            handler_scope="provided", provided_by=pkg, infrastructure=infra, order=_pos(sf, reg), **({"conditional": True} if _in_condition(reg) else {}))
 
+    def _swagger_routers(self):
+        """Locals that koa-swagger-decorator turned into a swagger router: built by `new SwaggerRouter()` or
+        passed to its `wrapper(router)`, which adds `.swagger()` to a koa-router."""
+        if getattr(self, "_swagger_locals", None) is None:
+            sf, out = self.sf, set()
+            self._swagger_ctor_opts = {}
+            for d in self.declarators:
+                nm, v = d.child_by_field_name("name"), _unwrap(d.child_by_field_name("value"))
+                if nm is not None and nm.type == "identifier" and v is not None and v.type == "new_expression" and _lib_router_class(sf, _txt(sf, v.child_by_field_name("constructor"))):
+                    out.add(sf.node_text(nm))
+                    ca = _args(v.child_by_field_name("arguments"))
+                    if len(ca) > 1:     # new SwaggerRouter(routerOpts, swaggerOpts): swaggerOpts win over swagger()'s argument
+                        self._swagger_ctor_opts[sf.node_text(nm)] = _unwrap(ca[1])
+            for c in self.calls:
+                f = c.child_by_field_name("function")
+                ft = _txt(sf, f)
+                root, _, member = ft.partition(".")
+                if sf.bindings.get(root) != "koa-swagger-decorator":
+                    continue
+                orig = _import_original(sf, root)
+                if (member == "" and orig == "wrapper") or (member == "wrapper" and orig in ("*", "default")):
+                    a = _args(c.child_by_field_name("arguments"))
+                    if a and a[0].type == "identifier":
+                        out.add(sf.node_text(a[0]))
+            self._swagger_locals = out
+        return self._swagger_locals
+
+    def _swagger_docs(self, n, reg, owner, nargs, root=None):
+        """koa-swagger-decorator `router.swagger(opts)` registers GET swaggerJsonEndpoint ('/swagger-json') and
+        GET swaggerHtmlEndpoint ('/swagger-html') on the router (handled by the library). SwaggerRouter.swagger()
+        runs Object.assign(options, this.swaggerOpts), so the constructor's second argument overrides opts."""
+        sf = self.sf
+        opts = _unwrap(nargs[0]) if nargs else None
+        pairs = _object_pairs(sf, opts) if opts is not None and opts.type == "object" else {}
+        ctor = self._swagger_ctor_opts.get(root) if root is not None else None
+        ctor_opaque = False
+        if ctor is not None:
+            if ctor.type == "object":
+                pairs = {**pairs, **_object_pairs(sf, ctor)}
+                for ch in ctor.named_children:
+                    if ch.type == "spread_element":
+                        ctor_opaque = True
+                    elif ch.type == "shorthand_property_identifier":
+                        pairs[sf.node_text(ch)] = ch     # a variable, not a literal: unresolved
+            elif sf.node_text(ctor) not in ("undefined", "null"):
+                ctor_opaque = True      # swaggerOpts not a literal: either endpoint may be overridden
+        if owner not in self._declared_routers:
+            self._ensure_router(owner, reg)
+        for key, default in (("swaggerJsonEndpoint", "/swagger-json"), ("swaggerHtmlEndpoint", "/swagger-html")):
+            path = default
+            if key in pairs:
+                path = _str(sf, pairs[key]) if pairs[key] is not None and pairs[key].type == "string" else None
+            if ctor_opaque:
+                path = None
+            if not path or not path.startswith("/"):
+                self.facts.add("unresolved", DET, self.ev(reg), file=sf.path, detail=f"koa-swagger-decorator {key} at {sf.path}:{sf.line(reg)} is not a literal path; that route is not modelled")
+                continue
+            self.facts.add("entry_point", DET, self.ev(reg), file=sf.path, protocol="http", method="GET", path=path, router=owner,
+                           handler_scope="provided", provided_by="koa-swagger-decorator", infrastructure=True, order=_pos(sf, reg),
+                           **({"conditional": True} if _in_condition(n) else {}))
+
     def _export_is_fp(self, target):
         mod = _module(self.idx, target)
         d = _unwrap(mod.value("default")) if mod is not None else None
@@ -2417,6 +2597,9 @@ class _JsFile:
             facts.add("listener", DET, self.ev(n), file=sf.path, port=sf.node_text(nargs[0])[:40] if nargs else "?", tls=("https.createServer" in sf.text))
             return
         owner = self._owner_of(n, self._chain_owner(n, root))
+        if verb == "swagger" and len(members) == 1 and root in self._swagger_routers():
+            self._swagger_docs(n, reg, owner, nargs, root)
+            return
         # fastify.register(plugin, { prefix })
         if verb == "register" and nargs and (root in self.app_locals | self.router_locals or owner in self.router_locals
                                              or (len(members) == 1 and root in ("fastify", "app", "instance", "server") and (sf.bindings.get(sf.node_text(nargs[0])) or "").split(":")[0] in FASTIFY_PLUGINS.keys() | FASTIFY_PROVIDERS)):

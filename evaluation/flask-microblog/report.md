@@ -1,6 +1,6 @@
 # code2design report: flask-microblog
 
-Commit `a975ef648643`, code2design 0.11.0, IR 0.4.
+Commit `a975ef648643`, code2design 0.12.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 24 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, provided, py@0.5, synth@0.11.0
+Detectors: config@0.5, provided, py@0.5, synth@0.12.0
 
 Facts: app 1, boundary_hint 1, config_value 2, control 24, dependencies 1, entry_point 36, outbound_call 7, router 7, router_mount 5, schema 27, store_access 72
 

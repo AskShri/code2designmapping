@@ -1,285 +1,689 @@
 {
- "entry_points": [
-  "GET /api",
-  "GET /api/articles",
-  "POST /api/articles",
-  "GET /api/articles/:param",
-  "PUT /api/articles/:param",
-  "GET /api/articles/feed",
-  "POST /api/articles/:param/favorite",
-  "DELETE /api/articles/:param/favorite",
-  "GET /api/articles/:param/comments",
-  "POST /api/articles/:param/comments",
-  "DELETE /api/articles/:param/comments/:param",
-  "GET /api/tags",
-  "GET /api/user",
-  "PUT /api/user",
-  "PATCH /api/user",
-  "POST /api/users",
-  "POST /api/users/login",
-  "GET /api/profiles/:param",
-  "POST /api/profiles/:param/follow",
-  "DELETE /api/profiles/:param/follow",
-  "ANY /admin",
-  "ANY /admin/login"
- ],
- "infrastructure": [],
- "authenticated": [
-  "POST /api/articles",
-  "PUT /api/articles/:param",
-  "GET /api/articles/feed",
-  "POST /api/articles/:param/favorite",
-  "DELETE /api/articles/:param/favorite",
-  "POST /api/articles/:param/comments",
-  "DELETE /api/articles/:param/comments/:param",
-  "GET /api/user",
-  "PUT /api/user",
-  "PATCH /api/user",
-  "POST /api/profiles/:param/follow",
-  "DELETE /api/profiles/:param/follow",
-  "ANY /admin"
- ],
- "stores": [
-  "sqlite:authentication_user",
-  "sqlite:profiles_profile",
-  "sqlite:articles_article",
-  "sqlite:articles_comment",
-  "sqlite:articles_tag"
- ],
- "entities": [],
- "edges": [
-  [
-   "GET /api",
-   "sqlite:authentication_user"
+  "entry_points": [
+    "GET /api",
+    "GET /api/articles",
+    "POST /api/articles",
+    "GET /api/articles/:param",
+    "PUT /api/articles/:param",
+    "GET /api/articles/feed",
+    "POST /api/articles/:param/favorite",
+    "DELETE /api/articles/:param/favorite",
+    "GET /api/articles/:param/comments",
+    "POST /api/articles/:param/comments",
+    "DELETE /api/articles/:param/comments/:param",
+    "GET /api/tags",
+    "GET /api/user",
+    "PUT /api/user",
+    "PATCH /api/user",
+    "POST /api/users",
+    "POST /api/users/login",
+    "GET /api/profiles/:param",
+    "POST /api/profiles/:param/follow",
+    "DELETE /api/profiles/:param/follow",
+    "GET /admin",
+    "GET /admin/auth",
+    "GET /admin/auth/group",
+    "POST /admin/auth/group",
+    "GET /admin/auth/group/add",
+    "POST /admin/auth/group/add",
+    "GET /admin/auth/group/:param",
+    "GET /admin/auth/group/:param/change",
+    "POST /admin/auth/group/:param/change",
+    "GET /admin/auth/group/:param/delete",
+    "POST /admin/auth/group/:param/delete",
+    "GET /admin/auth/group/:param/history",
+    "GET /admin/jsi18n",
+    "GET /admin/login",
+    "POST /admin/login",
+    "GET /admin/logout",
+    "POST /admin/logout",
+    "GET /admin/password_change",
+    "POST /admin/password_change",
+    "GET /admin/password_change/done",
+    "GET /admin/r/:param/:param"
   ],
-  [
-   "GET /api/articles",
-   "sqlite:articles_article"
+  "infrastructure": [],
+  "authenticated": [
+    "POST /api/articles",
+    "PUT /api/articles/:param",
+    "GET /api/articles/feed",
+    "POST /api/articles/:param/favorite",
+    "DELETE /api/articles/:param/favorite",
+    "POST /api/articles/:param/comments",
+    "DELETE /api/articles/:param/comments/:param",
+    "GET /api/user",
+    "PUT /api/user",
+    "PATCH /api/user",
+    "POST /api/profiles/:param/follow",
+    "DELETE /api/profiles/:param/follow",
+    "GET /admin",
+    "GET /admin/auth",
+    "GET /admin/auth/group",
+    "POST /admin/auth/group",
+    "GET /admin/auth/group/add",
+    "POST /admin/auth/group/add",
+    "GET /admin/auth/group/:param",
+    "GET /admin/auth/group/:param/change",
+    "POST /admin/auth/group/:param/change",
+    "GET /admin/auth/group/:param/delete",
+    "POST /admin/auth/group/:param/delete",
+    "GET /admin/auth/group/:param/history",
+    "GET /admin/jsi18n",
+    "GET /admin/logout",
+    "POST /admin/logout",
+    "GET /admin/password_change",
+    "POST /admin/password_change",
+    "GET /admin/password_change/done",
+    "GET /admin/r/:param/:param"
   ],
-  [
-   "GET /api/articles",
-   "sqlite:profiles_profile"
+  "stores": [
+    "sqlite:authentication_user",
+    "sqlite:profiles_profile",
+    "sqlite:articles_article",
+    "sqlite:articles_comment",
+    "sqlite:articles_tag",
+    "sqlite:auth_group",
+    "sqlite:auth_group_permissions",
+    "sqlite:auth_permission",
+    "sqlite:authentication_user_groups",
+    "sqlite:django_admin_log",
+    "sqlite:django_content_type",
+    "sqlite:django_session"
   ],
-  [
-   "GET /api/articles",
-   "sqlite:authentication_user"
+  "entities": [],
+  "edges": [
+    [
+      "GET /api",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /api/articles",
+      "sqlite:articles_article"
+    ],
+    [
+      "GET /api/articles",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "GET /api/articles",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /api/articles",
+      "sqlite:articles_tag"
+    ],
+    [
+      "POST /api/articles",
+      "sqlite:articles_article"
+    ],
+    [
+      "POST /api/articles",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "POST /api/articles",
+      "sqlite:authentication_user"
+    ],
+    [
+      "POST /api/articles",
+      "sqlite:articles_tag"
+    ],
+    [
+      "GET /api/articles/:param",
+      "sqlite:articles_article"
+    ],
+    [
+      "GET /api/articles/:param",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "GET /api/articles/:param",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /api/articles/:param",
+      "sqlite:articles_tag"
+    ],
+    [
+      "PUT /api/articles/:param",
+      "sqlite:articles_article"
+    ],
+    [
+      "PUT /api/articles/:param",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "PUT /api/articles/:param",
+      "sqlite:authentication_user"
+    ],
+    [
+      "PUT /api/articles/:param",
+      "sqlite:articles_tag"
+    ],
+    [
+      "GET /api/articles/feed",
+      "sqlite:articles_article"
+    ],
+    [
+      "GET /api/articles/feed",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "GET /api/articles/feed",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /api/articles/feed",
+      "sqlite:articles_tag"
+    ],
+    [
+      "POST /api/articles/:param/favorite",
+      "sqlite:articles_article"
+    ],
+    [
+      "POST /api/articles/:param/favorite",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "POST /api/articles/:param/favorite",
+      "sqlite:authentication_user"
+    ],
+    [
+      "POST /api/articles/:param/favorite",
+      "sqlite:articles_tag"
+    ],
+    [
+      "DELETE /api/articles/:param/favorite",
+      "sqlite:articles_article"
+    ],
+    [
+      "DELETE /api/articles/:param/favorite",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "DELETE /api/articles/:param/favorite",
+      "sqlite:authentication_user"
+    ],
+    [
+      "DELETE /api/articles/:param/favorite",
+      "sqlite:articles_tag"
+    ],
+    [
+      "GET /api/articles/:param/comments",
+      "sqlite:articles_comment"
+    ],
+    [
+      "GET /api/articles/:param/comments",
+      "sqlite:articles_article"
+    ],
+    [
+      "GET /api/articles/:param/comments",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "GET /api/articles/:param/comments",
+      "sqlite:authentication_user"
+    ],
+    [
+      "POST /api/articles/:param/comments",
+      "sqlite:articles_comment"
+    ],
+    [
+      "POST /api/articles/:param/comments",
+      "sqlite:articles_article"
+    ],
+    [
+      "POST /api/articles/:param/comments",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "POST /api/articles/:param/comments",
+      "sqlite:authentication_user"
+    ],
+    [
+      "DELETE /api/articles/:param/comments/:param",
+      "sqlite:articles_comment"
+    ],
+    [
+      "DELETE /api/articles/:param/comments/:param",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /api/tags",
+      "sqlite:articles_tag"
+    ],
+    [
+      "GET /api/tags",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /api/user",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /api/user",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "PUT /api/user",
+      "sqlite:authentication_user"
+    ],
+    [
+      "PUT /api/user",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "PATCH /api/user",
+      "sqlite:authentication_user"
+    ],
+    [
+      "PATCH /api/user",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "POST /api/users",
+      "sqlite:authentication_user"
+    ],
+    [
+      "POST /api/users",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "POST /api/users/login",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /api/profiles/:param",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "GET /api/profiles/:param",
+      "sqlite:authentication_user"
+    ],
+    [
+      "POST /api/profiles/:param/follow",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "POST /api/profiles/:param/follow",
+      "sqlite:authentication_user"
+    ],
+    [
+      "DELETE /api/profiles/:param/follow",
+      "sqlite:profiles_profile"
+    ],
+    [
+      "DELETE /api/profiles/:param/follow",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /admin",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /admin",
+      "sqlite:django_admin_log"
+    ],
+    [
+      "GET /admin",
+      "sqlite:django_session"
+    ],
+    [
+      "GET /admin/auth",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /admin/auth",
+      "sqlite:django_session"
+    ],
+    [
+      "GET /admin/auth/group",
+      "sqlite:auth_group"
+    ],
+    [
+      "GET /admin/auth/group",
+      "sqlite:auth_group_permissions"
+    ],
+    [
+      "GET /admin/auth/group",
+      "sqlite:auth_permission"
+    ],
+    [
+      "GET /admin/auth/group",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /admin/auth/group",
+      "sqlite:django_content_type"
+    ],
+    [
+      "GET /admin/auth/group",
+      "sqlite:django_session"
+    ],
+    [
+      "POST /admin/auth/group",
+      "sqlite:auth_group"
+    ],
+    [
+      "POST /admin/auth/group",
+      "sqlite:auth_group_permissions"
+    ],
+    [
+      "POST /admin/auth/group",
+      "sqlite:auth_permission"
+    ],
+    [
+      "POST /admin/auth/group",
+      "sqlite:authentication_user"
+    ],
+    [
+      "POST /admin/auth/group",
+      "sqlite:authentication_user_groups"
+    ],
+    [
+      "POST /admin/auth/group",
+      "sqlite:django_admin_log"
+    ],
+    [
+      "POST /admin/auth/group",
+      "sqlite:django_content_type"
+    ],
+    [
+      "POST /admin/auth/group",
+      "sqlite:django_session"
+    ],
+    [
+      "GET /admin/auth/group/add",
+      "sqlite:auth_group"
+    ],
+    [
+      "GET /admin/auth/group/add",
+      "sqlite:auth_group_permissions"
+    ],
+    [
+      "GET /admin/auth/group/add",
+      "sqlite:auth_permission"
+    ],
+    [
+      "GET /admin/auth/group/add",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /admin/auth/group/add",
+      "sqlite:django_content_type"
+    ],
+    [
+      "GET /admin/auth/group/add",
+      "sqlite:django_session"
+    ],
+    [
+      "POST /admin/auth/group/add",
+      "sqlite:auth_group"
+    ],
+    [
+      "POST /admin/auth/group/add",
+      "sqlite:auth_group_permissions"
+    ],
+    [
+      "POST /admin/auth/group/add",
+      "sqlite:auth_permission"
+    ],
+    [
+      "POST /admin/auth/group/add",
+      "sqlite:authentication_user"
+    ],
+    [
+      "POST /admin/auth/group/add",
+      "sqlite:django_admin_log"
+    ],
+    [
+      "POST /admin/auth/group/add",
+      "sqlite:django_content_type"
+    ],
+    [
+      "POST /admin/auth/group/add",
+      "sqlite:django_session"
+    ],
+    [
+      "GET /admin/auth/group/:param",
+      "sqlite:auth_group"
+    ],
+    [
+      "GET /admin/auth/group/:param",
+      "sqlite:auth_group_permissions"
+    ],
+    [
+      "GET /admin/auth/group/:param",
+      "sqlite:auth_permission"
+    ],
+    [
+      "GET /admin/auth/group/:param",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /admin/auth/group/:param",
+      "sqlite:django_content_type"
+    ],
+    [
+      "GET /admin/auth/group/:param",
+      "sqlite:django_session"
+    ],
+    [
+      "GET /admin/auth/group/:param/change",
+      "sqlite:auth_group"
+    ],
+    [
+      "GET /admin/auth/group/:param/change",
+      "sqlite:auth_group_permissions"
+    ],
+    [
+      "GET /admin/auth/group/:param/change",
+      "sqlite:auth_permission"
+    ],
+    [
+      "GET /admin/auth/group/:param/change",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /admin/auth/group/:param/change",
+      "sqlite:django_content_type"
+    ],
+    [
+      "GET /admin/auth/group/:param/change",
+      "sqlite:django_session"
+    ],
+    [
+      "POST /admin/auth/group/:param/change",
+      "sqlite:auth_group"
+    ],
+    [
+      "POST /admin/auth/group/:param/change",
+      "sqlite:auth_group_permissions"
+    ],
+    [
+      "POST /admin/auth/group/:param/change",
+      "sqlite:auth_permission"
+    ],
+    [
+      "POST /admin/auth/group/:param/change",
+      "sqlite:authentication_user"
+    ],
+    [
+      "POST /admin/auth/group/:param/change",
+      "sqlite:django_admin_log"
+    ],
+    [
+      "POST /admin/auth/group/:param/change",
+      "sqlite:django_content_type"
+    ],
+    [
+      "POST /admin/auth/group/:param/change",
+      "sqlite:django_session"
+    ],
+    [
+      "GET /admin/auth/group/:param/delete",
+      "sqlite:auth_group"
+    ],
+    [
+      "GET /admin/auth/group/:param/delete",
+      "sqlite:auth_group_permissions"
+    ],
+    [
+      "GET /admin/auth/group/:param/delete",
+      "sqlite:auth_permission"
+    ],
+    [
+      "GET /admin/auth/group/:param/delete",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /admin/auth/group/:param/delete",
+      "sqlite:authentication_user_groups"
+    ],
+    [
+      "GET /admin/auth/group/:param/delete",
+      "sqlite:django_content_type"
+    ],
+    [
+      "GET /admin/auth/group/:param/delete",
+      "sqlite:django_session"
+    ],
+    [
+      "POST /admin/auth/group/:param/delete",
+      "sqlite:auth_group"
+    ],
+    [
+      "POST /admin/auth/group/:param/delete",
+      "sqlite:auth_group_permissions"
+    ],
+    [
+      "POST /admin/auth/group/:param/delete",
+      "sqlite:auth_permission"
+    ],
+    [
+      "POST /admin/auth/group/:param/delete",
+      "sqlite:authentication_user"
+    ],
+    [
+      "POST /admin/auth/group/:param/delete",
+      "sqlite:authentication_user_groups"
+    ],
+    [
+      "POST /admin/auth/group/:param/delete",
+      "sqlite:django_admin_log"
+    ],
+    [
+      "POST /admin/auth/group/:param/delete",
+      "sqlite:django_content_type"
+    ],
+    [
+      "POST /admin/auth/group/:param/delete",
+      "sqlite:django_session"
+    ],
+    [
+      "GET /admin/auth/group/:param/history",
+      "sqlite:auth_group"
+    ],
+    [
+      "GET /admin/auth/group/:param/history",
+      "sqlite:auth_group_permissions"
+    ],
+    [
+      "GET /admin/auth/group/:param/history",
+      "sqlite:auth_permission"
+    ],
+    [
+      "GET /admin/auth/group/:param/history",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /admin/auth/group/:param/history",
+      "sqlite:django_admin_log"
+    ],
+    [
+      "GET /admin/auth/group/:param/history",
+      "sqlite:django_content_type"
+    ],
+    [
+      "GET /admin/auth/group/:param/history",
+      "sqlite:django_session"
+    ],
+    [
+      "GET /admin/jsi18n",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /admin/jsi18n",
+      "sqlite:django_session"
+    ],
+    [
+      "GET /admin/login",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /admin/login",
+      "sqlite:django_session"
+    ],
+    [
+      "POST /admin/login",
+      "sqlite:authentication_user"
+    ],
+    [
+      "POST /admin/login",
+      "sqlite:django_session"
+    ],
+    [
+      "GET /admin/logout",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /admin/logout",
+      "sqlite:django_session"
+    ],
+    [
+      "POST /admin/logout",
+      "sqlite:authentication_user"
+    ],
+    [
+      "POST /admin/logout",
+      "sqlite:django_session"
+    ],
+    [
+      "GET /admin/password_change",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /admin/password_change",
+      "sqlite:django_session"
+    ],
+    [
+      "POST /admin/password_change",
+      "sqlite:authentication_user"
+    ],
+    [
+      "POST /admin/password_change",
+      "sqlite:django_session"
+    ],
+    [
+      "GET /admin/password_change/done",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /admin/password_change/done",
+      "sqlite:django_session"
+    ],
+    [
+      "GET /admin/r/:param/:param",
+      "sqlite:authentication_user"
+    ],
+    [
+      "GET /admin/r/:param/:param",
+      "sqlite:django_content_type"
+    ],
+    [
+      "GET /admin/r/:param/:param",
+      "sqlite:django_session"
+    ]
   ],
-  [
-   "GET /api/articles",
-   "sqlite:articles_tag"
-  ],
-  [
-   "POST /api/articles",
-   "sqlite:articles_article"
-  ],
-  [
-   "POST /api/articles",
-   "sqlite:profiles_profile"
-  ],
-  [
-   "POST /api/articles",
-   "sqlite:authentication_user"
-  ],
-  [
-   "POST /api/articles",
-   "sqlite:articles_tag"
-  ],
-  [
-   "GET /api/articles/:param",
-   "sqlite:articles_article"
-  ],
-  [
-   "GET /api/articles/:param",
-   "sqlite:profiles_profile"
-  ],
-  [
-   "GET /api/articles/:param",
-   "sqlite:authentication_user"
-  ],
-  [
-   "GET /api/articles/:param",
-   "sqlite:articles_tag"
-  ],
-  [
-   "PUT /api/articles/:param",
-   "sqlite:articles_article"
-  ],
-  [
-   "PUT /api/articles/:param",
-   "sqlite:profiles_profile"
-  ],
-  [
-   "PUT /api/articles/:param",
-   "sqlite:authentication_user"
-  ],
-  [
-   "PUT /api/articles/:param",
-   "sqlite:articles_tag"
-  ],
-  [
-   "GET /api/articles/feed",
-   "sqlite:articles_article"
-  ],
-  [
-   "GET /api/articles/feed",
-   "sqlite:profiles_profile"
-  ],
-  [
-   "GET /api/articles/feed",
-   "sqlite:authentication_user"
-  ],
-  [
-   "GET /api/articles/feed",
-   "sqlite:articles_tag"
-  ],
-  [
-   "POST /api/articles/:param/favorite",
-   "sqlite:articles_article"
-  ],
-  [
-   "POST /api/articles/:param/favorite",
-   "sqlite:profiles_profile"
-  ],
-  [
-   "POST /api/articles/:param/favorite",
-   "sqlite:authentication_user"
-  ],
-  [
-   "POST /api/articles/:param/favorite",
-   "sqlite:articles_tag"
-  ],
-  [
-   "DELETE /api/articles/:param/favorite",
-   "sqlite:articles_article"
-  ],
-  [
-   "DELETE /api/articles/:param/favorite",
-   "sqlite:profiles_profile"
-  ],
-  [
-   "DELETE /api/articles/:param/favorite",
-   "sqlite:authentication_user"
-  ],
-  [
-   "DELETE /api/articles/:param/favorite",
-   "sqlite:articles_tag"
-  ],
-  [
-   "GET /api/articles/:param/comments",
-   "sqlite:articles_comment"
-  ],
-  [
-   "GET /api/articles/:param/comments",
-   "sqlite:articles_article"
-  ],
-  [
-   "GET /api/articles/:param/comments",
-   "sqlite:profiles_profile"
-  ],
-  [
-   "GET /api/articles/:param/comments",
-   "sqlite:authentication_user"
-  ],
-  [
-   "POST /api/articles/:param/comments",
-   "sqlite:articles_comment"
-  ],
-  [
-   "POST /api/articles/:param/comments",
-   "sqlite:articles_article"
-  ],
-  [
-   "POST /api/articles/:param/comments",
-   "sqlite:profiles_profile"
-  ],
-  [
-   "POST /api/articles/:param/comments",
-   "sqlite:authentication_user"
-  ],
-  [
-   "DELETE /api/articles/:param/comments/:param",
-   "sqlite:articles_comment"
-  ],
-  [
-   "DELETE /api/articles/:param/comments/:param",
-   "sqlite:authentication_user"
-  ],
-  [
-   "GET /api/tags",
-   "sqlite:articles_tag"
-  ],
-  [
-   "GET /api/tags",
-   "sqlite:authentication_user"
-  ],
-  [
-   "GET /api/user",
-   "sqlite:authentication_user"
-  ],
-  [
-   "GET /api/user",
-   "sqlite:profiles_profile"
-  ],
-  [
-   "PUT /api/user",
-   "sqlite:authentication_user"
-  ],
-  [
-   "PUT /api/user",
-   "sqlite:profiles_profile"
-  ],
-  [
-   "PATCH /api/user",
-   "sqlite:authentication_user"
-  ],
-  [
-   "PATCH /api/user",
-   "sqlite:profiles_profile"
-  ],
-  [
-   "POST /api/users",
-   "sqlite:authentication_user"
-  ],
-  [
-   "POST /api/users",
-   "sqlite:profiles_profile"
-  ],
-  [
-   "POST /api/users/login",
-   "sqlite:authentication_user"
-  ],
-  [
-   "GET /api/profiles/:param",
-   "sqlite:profiles_profile"
-  ],
-  [
-   "GET /api/profiles/:param",
-   "sqlite:authentication_user"
-  ],
-  [
-   "POST /api/profiles/:param/follow",
-   "sqlite:profiles_profile"
-  ],
-  [
-   "POST /api/profiles/:param/follow",
-   "sqlite:authentication_user"
-  ],
-  [
-   "DELETE /api/profiles/:param/follow",
-   "sqlite:profiles_profile"
-  ],
-  [
-   "DELETE /api/profiles/:param/follow",
-   "sqlite:authentication_user"
-  ],
-  [
-   "ANY /admin",
-   "sqlite:authentication_user"
-  ],
-  [
-   "ANY /admin/login",
-   "sqlite:authentication_user"
-  ]
- ],
- "notes": "Prefixes: conduit/urls.py:22-24 mounts articles, authentication and profiles urlconfs under ^api/; admin at ^admin/ (urls.py:20). Articles: DefaultRouter(trailing_slash=False) registers ArticleViewSet (articles/urls.py:10-11) -> GET/POST /api/articles, GET /api/articles/:slug and PUT (ArticleViewSet defines update(), views.py:89, so the router maps put; no partial_update/destroy so no PATCH/DELETE), plus DefaultRouter API root GET /api. Format-suffix (.json) variants omitted. Note router urls are included before articles/feed (articles/urls.py:14-16), so GET /api/articles/feed without a trailing slash is shadowed by the detail route (slug='feed'); the feed view is reachable at /api/articles/feed/. RetrieveUpdateAPIView provides put and patch -> PUT and PATCH /api/user (authentication/views.py:50). CommentsDestroyAPIView only provides delete; CommentsListCreateAPIView get/post.\nAuth: settings.py:147 DEFAULT_AUTHENTICATION_CLASSES=JWTAuthentication (backends.py), which returns None without a token (optional) and loads User by id from the DB (backends.py:85) on every DRF view; so every DRF route has an edge to sqlite:user. No DEFAULT_PERMISSION_CLASSES (AllowAny). Required auth via IsAuthenticated: ArticlesFavoriteAPIView, ArticlesFeedAPIView, UserRetrieveUpdateAPIView, ProfileFollowAPIView; IsAuthenticatedOrReadOnly on ArticleViewSet, CommentsListCreateAPIView, CommentsDestroyAPIView -> POST/PUT/DELETE authenticated, GET not. AllowAny: registration, login, profile retrieve, tags. Missing object-level authorization: PUT /api/articles/:slug and DELETE comments do not check ownership (views.py:89-110, 144-155).\nAdmin: django.contrib.admin site (no app ModelAdmin registrations); admin_view requires a staff session, login page is public; listed as ANY /admin (authenticated) and ANY /admin/login (public), both reach the user table; Django's own django_session table is not listed as it is framework-owned.\nStores: DATABASES ENGINE sqlite3 (settings.py:86-91). No explicit db_table, so logical names are the model classes User (authentication_user), Profile, Article, Comment, Tag. Implicit M2M tables profiles_profile_follows, profiles_profile_favorites, articles_article_tags are folded into profile/article/tag. Profile created by post_save signal on User (authentication/signals.py) -> POST /api/users reaches profile. Tags get_or_create in TagRelatedField (relations.py:11) -> article create/update reach tag; ArticleSerializer reads tags, favorited_by (profile) and author ProfileSerializer (profile+user, follows). LoginSerializer uses django authenticate() (ModelBackend reads user). DELETE comment only touches Comment (article_slug ignored).\nEntities: none; no outbound HTTP/SMTP. The productionready.io URL in profiles/serializers.py is a static default image string, not called. CORS preflight handled by corsheaders.middleware.CorsMiddleware (settings.py:54) -> OPTIONS * as infrastructure. Stores use Django's default table names (app_label_model), since no model declares db_table."
+  "notes": "Prefixes: conduit/urls.py:22-24 mounts articles, authentication and profiles urlconfs under ^api/; admin at ^admin/ (urls.py:20). Articles: DefaultRouter(trailing_slash=False) registers ArticleViewSet (articles/urls.py:10-11) -> GET/POST /api/articles, GET /api/articles/:slug and PUT (ArticleViewSet defines update(), views.py:89, so the router maps put; no partial_update/destroy so no PATCH/DELETE), plus DefaultRouter API root GET /api. Format-suffix (.json) variants omitted. Note router urls are included before articles/feed (articles/urls.py:14-16), so GET /api/articles/feed without a trailing slash is shadowed by the detail route (slug='feed'); the feed view is reachable at /api/articles/feed/. RetrieveUpdateAPIView provides put and patch -> PUT and PATCH /api/user (authentication/views.py:50). CommentsDestroyAPIView only provides delete; CommentsListCreateAPIView get/post.\nAuth: settings.py:147 DEFAULT_AUTHENTICATION_CLASSES=JWTAuthentication (backends.py), which returns None without a token (optional) and loads User by id from the DB (backends.py:85) on every DRF view; so every DRF route has an edge to sqlite:user. No DEFAULT_PERMISSION_CLASSES (AllowAny). Required auth via IsAuthenticated: ArticlesFavoriteAPIView, ArticlesFeedAPIView, UserRetrieveUpdateAPIView, ProfileFollowAPIView; IsAuthenticatedOrReadOnly on ArticleViewSet, CommentsListCreateAPIView, CommentsDestroyAPIView -> POST/PUT/DELETE authenticated, GET not. AllowAny: registration, login, profile retrieve, tags. Missing object-level authorization: PUT /api/articles/:slug and DELETE comments do not check ownership (views.py:89-110, 144-155).\nAdmin (revised in round 13 to the provided-routes convention of the README, which the second hold-out round's readers applied): admin.site.urls (urls.py:20) is listed as the URL set Django 1.10.5 (requirements.txt) builds in AdminSite.get_urls() and ModelAdmin.get_urls(): index, login (public, GET/POST), logout (any method before Django 5), password_change and done, jsi18n, r/<content_type_id>/<object_id>, the auth app index, and the auth.Group ModelAdmin (changelist, add, <id>, change, delete, history). auth.User is swapped out by AUTH_USER_MODEL, so its default registration is skipped, and no app registers a model. No autocomplete view before Django 2.0. Every view but login requires a staff session (admin_view). With django.contrib.sessions and the default SESSION_ENGINE the session is stored in django_session, so each admin route reads the session and the user; changes write django_admin_log; the Group pages read auth_group, auth_group_permissions, auth_permission and django_content_type (the permission widget), and deletes collect the user-group M2M authentication_user_groups (User uses PermissionsMixin). DRF routes authenticate with JWT only (settings.py:147), so they do not touch django_session.\nStores: DATABASES ENGINE sqlite3 (settings.py:86-91). No explicit db_table, so logical names are the model classes User (authentication_user), Profile, Article, Comment, Tag. Implicit M2M tables profiles_profile_follows, profiles_profile_favorites, articles_article_tags are folded into profile/article/tag. Profile created by post_save signal on User (authentication/signals.py) -> POST /api/users reaches profile. Tags get_or_create in TagRelatedField (relations.py:11) -> article create/update reach tag; ArticleSerializer reads tags, favorited_by (profile) and author ProfileSerializer (profile+user, follows). LoginSerializer uses django authenticate() (ModelBackend reads user). DELETE comment only touches Comment (article_slug ignored).\nEntities: none; no outbound HTTP/SMTP. The productionready.io URL in profiles/serializers.py is a static default image string, not called. CORS preflight handled by corsheaders.middleware.CorsMiddleware (settings.py:54) -> OPTIONS * as infrastructure. Stores use Django's default table names (app_label_model), since no model declares db_table."
 }

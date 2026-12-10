@@ -1,14 +1,14 @@
 {
   "version": "0.4",
   "provenance": {
-    "tool_version": "0.11.0",
+    "tool_version": "0.12.0",
     "commit": "29c9d42831fa0cfc5a4aa7561f674396eacf20a2",
     "generated_from": "django-realworld",
     "detectors": [
       "config@0.5",
       "provided",
       "py@0.5",
-      "synth@0.11.0"
+      "synth@0.12.0"
     ],
     "scope": {
       "include": [
@@ -69,6 +69,56 @@
       "parent": "proc:gtjqsuifap"
     },
     {
+      "id": "proc:2exfmfubaf",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "GET /admin/auth/group"
+      ],
+      "origin": "observed",
+      "name": "GET /admin/auth/group handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:2rfs3tt754",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "GET /admin/auth"
+      ],
+      "origin": "observed",
+      "name": "GET /admin/auth handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
       "id": "proc:33wzzzoyv2",
       "identity": [
         "process",
@@ -84,33 +134,8 @@
           "path": "conduit/apps/articles/relations.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:7048e473fee74bf4541a905699bb6687715781eaf64caf3a81eb5f9a871f8e34"
-        }
-      ],
-      "parent": "proc:gtjqsuifap"
-    },
-    {
-      "id": "proc:3hewtf2kxz",
-      "identity": [
-        "process",
-        "handler",
-        ".",
-        "route",
-        "conduit/urls.py",
-        "ANY /admin"
-      ],
-      "origin": "observed",
-      "name": "ANY /admin handler",
-      "level": 2,
-      "module": "conduit/urls.py",
-      "evidence": [
-        {
-          "path": "conduit/urls.py",
-          "start_line": 20,
-          "end_line": 20,
-          "detector": "provided",
-          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ],
       "parent": "proc:gtjqsuifap"
@@ -141,6 +166,31 @@
       "parent": "proc:gtjqsuifap"
     },
     {
+      "id": "proc:522tm2arau",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "GET /admin/r/{content_type_id}/{object_id}"
+      ],
+      "origin": "observed",
+      "name": "GET /admin/r/{content_type_id}/{object_id} handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
       "id": "proc:5qsca4arye",
       "identity": [
         "process",
@@ -166,6 +216,53 @@
       "parent": "proc:gtjqsuifap"
     },
     {
+      "id": "proc:7f4sjzprqa",
+      "identity": [
+        "process",
+        "module",
+        "conduit/apps/profiles/serializers.py"
+      ],
+      "origin": "observed",
+      "name": "serializers (apps/profiles)",
+      "level": 2,
+      "module": "conduit/apps/profiles/serializers.py",
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/serializers.py",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:7048e473fee74bf4541a905699bb6687715781eaf64caf3a81eb5f9a871f8e34"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:7yc3qpyf33",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "POST /admin/logout"
+      ],
+      "origin": "observed",
+      "name": "POST /admin/logout handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
       "id": "proc:bwai5ky2wd",
       "identity": [
         "process",
@@ -181,7 +278,7 @@
           "path": "conduit/apps/authentication/signals.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:f31a2b3709403c44dc1d47ac9eafc3d411cd1b56e0fe9fa301a9e8bfb8df943f"
         }
       ],
@@ -209,6 +306,56 @@
           "end_line": 6,
           "detector": "py@0.5",
           "content_hash": "sha256:d92c5c0692ec5a31f49ef8895a9e40a98aaa9f60464fca78162ee23e56a1a1fb"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:c7qz5s377d",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "GET /admin/auth/group/add"
+      ],
+      "origin": "observed",
+      "name": "GET /admin/auth/group/add handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:d26r74xgmf",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "GET /admin/login"
+      ],
+      "origin": "observed",
+      "name": "GET /admin/login handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ],
       "parent": "proc:gtjqsuifap"
@@ -264,6 +411,31 @@
       "parent": "proc:gtjqsuifap"
     },
     {
+      "id": "proc:e7gwjq3ysh",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "POST /admin/password_change"
+      ],
+      "origin": "observed",
+      "name": "POST /admin/password_change handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
       "id": "proc:ehkyszchfj",
       "identity": [
         "process",
@@ -279,33 +451,8 @@
           "path": "conduit/apps/authentication/views.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:64af7b96458e58c0486c3d257ca6618b161b47d8205ff3f5c893be6933a60eab"
-        }
-      ],
-      "parent": "proc:gtjqsuifap"
-    },
-    {
-      "id": "proc:esb3yjjfqn",
-      "identity": [
-        "process",
-        "handler",
-        ".",
-        "route",
-        "conduit/urls.py",
-        "ANY /admin/login"
-      ],
-      "origin": "observed",
-      "name": "ANY /admin/login handler",
-      "level": 2,
-      "module": "conduit/urls.py",
-      "evidence": [
-        {
-          "path": "conduit/urls.py",
-          "start_line": 20,
-          "end_line": 20,
-          "detector": "provided",
-          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ],
       "parent": "proc:gtjqsuifap"
@@ -326,11 +473,36 @@
           "path": "conduit/__init__.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         }
       ],
       "parent": "proc:x2wt4ta5i7"
+    },
+    {
+      "id": "proc:gyls26p3xe",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "GET /admin/jsi18n"
+      ],
+      "origin": "observed",
+      "name": "GET /admin/jsi18n handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
     },
     {
       "id": "proc:h4k4tm2sto",
@@ -373,7 +545,7 @@
           "path": "conduit/apps/articles/views.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:008d94d607e3dd9c7db8cb76fd321e77658753479a44b4f2a57199645ad0700d"
         }
       ],
@@ -406,6 +578,156 @@
       "parent": "proc:gtjqsuifap"
     },
     {
+      "id": "proc:hwqvf4jghy",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "GET /admin/auth/group/{object_id}/delete"
+      ],
+      "origin": "observed",
+      "name": "GET /admin/auth/group/{object_id}/delete handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:itc5uddmmg",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "POST /admin/login"
+      ],
+      "origin": "observed",
+      "name": "POST /admin/login handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:iw36tntjac",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "POST /admin/auth/group"
+      ],
+      "origin": "observed",
+      "name": "POST /admin/auth/group handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:j2muj5on6u",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "GET /admin/auth/group/{object_id}"
+      ],
+      "origin": "observed",
+      "name": "GET /admin/auth/group/{object_id} handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:j6z6vzjqrb",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "POST /admin/auth/group/add"
+      ],
+      "origin": "observed",
+      "name": "POST /admin/auth/group/add handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:jejhs4mhvv",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "GET /admin/auth/group/{object_id}/history"
+      ],
+      "origin": "observed",
+      "name": "GET /admin/auth/group/{object_id}/history handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
       "id": "proc:jgzpnwagx6",
       "identity": [
         "process",
@@ -426,6 +748,131 @@
           "end_line": 9,
           "detector": "py@0.5",
           "content_hash": "sha256:64d6809c4c7177e2062ea81478fc574edcb03088f9ee4830bc7634c5acf38295"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:jisihxlyex",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "GET /admin/logout"
+      ],
+      "origin": "observed",
+      "name": "GET /admin/logout handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:kmj6jfaryg",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "GET /admin/auth/group/{object_id}/change"
+      ],
+      "origin": "observed",
+      "name": "GET /admin/auth/group/{object_id}/change handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:mly7alb7kk",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "POST /admin/auth/group/{object_id}/delete"
+      ],
+      "origin": "observed",
+      "name": "POST /admin/auth/group/{object_id}/delete handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:npnsmhldpf",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "POST /admin/auth/group/{object_id}/change"
+      ],
+      "origin": "observed",
+      "name": "POST /admin/auth/group/{object_id}/change handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:ohvobic6cr",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "GET /admin/password_change"
+      ],
+      "origin": "observed",
+      "name": "GET /admin/password_change handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ],
       "parent": "proc:gtjqsuifap"
@@ -456,6 +903,31 @@
       "parent": "proc:gtjqsuifap"
     },
     {
+      "id": "proc:pmvat22eio",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "GET /admin/password_change/done"
+      ],
+      "origin": "observed",
+      "name": "GET /admin/password_change/done handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
       "id": "proc:puzpe4bj26",
       "identity": [
         "process",
@@ -471,7 +943,7 @@
           "path": "conduit/apps/articles/serializers.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:7048e473fee74bf4541a905699bb6687715781eaf64caf3a81eb5f9a871f8e34"
         }
       ],
@@ -493,7 +965,7 @@
           "path": "manage.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:76ef2f289986e89e0d7b3370a0a13cb37b395b6d047b76858e6c310cbc49c458"
         }
       ],
@@ -566,8 +1038,33 @@
           "path": "conduit/apps/authentication/serializers.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:e8cbefa424ed740f0a2823e66f7efec9b08d3ad3cccf1bfccb3d73e238240506"
+        }
+      ],
+      "parent": "proc:gtjqsuifap"
+    },
+    {
+      "id": "proc:sympodvqji",
+      "identity": [
+        "process",
+        "handler",
+        ".",
+        "route",
+        "conduit/urls.py",
+        "GET /admin"
+      ],
+      "origin": "observed",
+      "name": "GET /admin handler",
+      "level": 2,
+      "module": "conduit/urls.py",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ],
       "parent": "proc:gtjqsuifap"
@@ -613,7 +1110,7 @@
           "path": "conduit/apps/authentication/backends.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:7ea2b9744d6b2fc8259a3dac7359fc46f4f92f38ba22837aa4df15288fa9b68c"
         }
       ],
@@ -635,7 +1132,7 @@
           "path": "conduit/apps/profiles/views.py",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:2034fff454c3037b5b6df3d8d80955b89abab434417c2791b72f77ae1479dd01"
         }
       ],
@@ -682,7 +1179,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
@@ -802,6 +1299,52 @@
   ],
   "stores": [
     {
+      "id": "store:ajiqwjmozq",
+      "identity": [
+        "store",
+        "sqlite",
+        "authentication_user_group"
+      ],
+      "origin": "observed",
+      "name": "SQLite: authentication_user_groups",
+      "technology": "sqlite",
+      "logical_name": "authentication_user_groups",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "store:f2mgvjmeyq",
+      "identity": [
+        "store",
+        "sqlite",
+        "django_session"
+      ],
+      "origin": "observed",
+      "name": "SQLite: django_session",
+      "technology": "sqlite",
+      "logical_name": "django_session",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "store:hrm3edzn54",
       "identity": [
         "store",
@@ -856,6 +1399,98 @@
           "end_line": 151,
           "detector": "py@0.5",
           "content_hash": "sha256:35d2d0bb0c2c58552eb34e96f5535a8ff8e8666233fa0b16067300e3d9f577e5"
+        }
+      ]
+    },
+    {
+      "id": "store:lh747ny4zf",
+      "identity": [
+        "store",
+        "sqlite",
+        "django_content_type"
+      ],
+      "origin": "observed",
+      "name": "SQLite: django_content_type",
+      "technology": "sqlite",
+      "logical_name": "django_content_type",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "store:mdtci2ottz",
+      "identity": [
+        "store",
+        "sqlite",
+        "auth_permission"
+      ],
+      "origin": "observed",
+      "name": "SQLite: auth_permission",
+      "technology": "sqlite",
+      "logical_name": "auth_permission",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "store:n7jax6bjcl",
+      "identity": [
+        "store",
+        "sqlite",
+        "django_admin_log"
+      ],
+      "origin": "observed",
+      "name": "SQLite: django_admin_log",
+      "technology": "sqlite",
+      "logical_name": "django_admin_log",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "store:ny5p4j45nb",
+      "identity": [
+        "store",
+        "sqlite",
+        "auth_group_permission"
+      ],
+      "origin": "observed",
+      "name": "SQLite: auth_group_permissions",
+      "technology": "sqlite",
+      "logical_name": "auth_group_permissions",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
     },
@@ -978,6 +1613,29 @@
       ]
     },
     {
+      "id": "store:vx4ar2uk76",
+      "identity": [
+        "store",
+        "sqlite",
+        "auth_group"
+      ],
+      "origin": "observed",
+      "name": "SQLite: auth_group",
+      "technology": "sqlite",
+      "logical_name": "auth_group",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "store:wiv72wsmmb",
       "identity": [
         "store",
@@ -1015,18 +1673,25 @@
           "content_hash": "sha256:1af7419b83492922b8331098e5f60c40aa9edab8719d92e5403a97cb96c9c462"
         },
         {
-          "path": "conduit/apps/authentication/backends.py",
-          "start_line": 84,
-          "end_line": 84,
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
           "detector": "py@0.5",
-          "content_hash": "sha256:db3a2e0279a08c8f13f02df14971bd6539c0830a73f62ba4f4b82bd0cdd35c76"
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         },
         {
-          "path": "conduit/apps/authentication/serializers.py",
-          "start_line": 33,
-          "end_line": 33,
+          "path": "conduit/apps/articles/serializers.py",
+          "start_line": 65,
+          "end_line": 65,
           "detector": "py@0.5",
-          "content_hash": "sha256:710510fe3cf491b4187d53c3d521c13c0f0c9bc335d0b326dce82850b05b5877"
+          "content_hash": "sha256:0d7a269c415a3ccc04ea639939323f8716bd2d654f2f0384141000da22db5626"
+        },
+        {
+          "path": "conduit/apps/articles/serializers.py",
+          "start_line": 68,
+          "end_line": 68,
+          "detector": "py@0.5",
+          "content_hash": "sha256:3c6911f25511642350dabc75470e141f97e31a193065276d8e0d01a05270483c"
         }
       ]
     },
@@ -1103,27 +1768,47 @@
       "kind": "repository",
       "contains": [
         "proc:2exdazxl3l",
+        "proc:2exfmfubaf",
+        "proc:2rfs3tt754",
         "proc:33wzzzoyv2",
-        "proc:3hewtf2kxz",
         "proc:4hynhrg5gc",
+        "proc:522tm2arau",
         "proc:5qsca4arye",
+        "proc:7f4sjzprqa",
+        "proc:7yc3qpyf33",
         "proc:bwai5ky2wd",
         "proc:c42pbenfdd",
+        "proc:c7qz5s377d",
+        "proc:d26r74xgmf",
         "proc:d5xbsv7iap",
         "proc:e5dupbg4ja",
+        "proc:e7gwjq3ysh",
         "proc:ehkyszchfj",
-        "proc:esb3yjjfqn",
         "proc:gtjqsuifap",
+        "proc:gyls26p3xe",
         "proc:h4k4tm2sto",
         "proc:hi7cm7zwl7",
         "proc:hmpub66zbg",
+        "proc:hwqvf4jghy",
+        "proc:itc5uddmmg",
+        "proc:iw36tntjac",
+        "proc:j2muj5on6u",
+        "proc:j6z6vzjqrb",
+        "proc:jejhs4mhvv",
         "proc:jgzpnwagx6",
+        "proc:jisihxlyex",
+        "proc:kmj6jfaryg",
+        "proc:mly7alb7kk",
+        "proc:npnsmhldpf",
+        "proc:ohvobic6cr",
         "proc:ouwl2rgwdq",
+        "proc:pmvat22eio",
         "proc:puzpe4bj26",
         "proc:qfrmhnntgt",
         "proc:r2kboxiksa",
         "proc:rxtbrjemed",
         "proc:s47gxcq36p",
+        "proc:sympodvqji",
         "proc:tnarbi2eez",
         "proc:tvior4wcwp",
         "proc:usxrzltcja",
@@ -1138,13 +1823,135 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
     }
   ],
   "flows": [
+    {
+      "id": "flow:2bg4zi57lm",
+      "identity": [
+        "flow",
+        "store:mdtci2ottz",
+        "proc:j2muj5on6u",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:mdtci2ottz",
+      "target": "proc:j2muj5on6u",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:2f7zlcyjtw",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:kmj6jfaryg",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:kmj6jfaryg",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:2x7ec5hbv4",
+      "identity": [
+        "flow",
+        "store:ny5p4j45nb",
+        "proc:2exfmfubaf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ny5p4j45nb",
+      "target": "proc:2exfmfubaf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:2zcu4nh25t",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:c7qz5s377d",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:c7qz5s377d",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /admin/auth/group/add",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
     {
       "id": "flow:3a4teoaq6x",
       "identity": [
@@ -1202,6 +2009,68 @@
           "end_line": 11,
           "detector": "py@0.5",
           "content_hash": "sha256:80a7d867fe58b1ffd2b5574394534ffe7a07a2cc2ee0a3896543181678526085"
+        }
+      ]
+    },
+    {
+      "id": "flow:3sjemsdzvl",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:hwqvf4jghy",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:hwqvf4jghy",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:42cj56234k",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:ohvobic6cr",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:ohvobic6cr",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /admin/password_change",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
     },
@@ -1281,6 +2150,98 @@
       ]
     },
     {
+      "id": "flow:4qnfwnaf6k",
+      "identity": [
+        "flow",
+        "store:lh747ny4zf",
+        "proc:hwqvf4jghy",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:lh747ny4zf",
+      "target": "proc:hwqvf4jghy",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:56dnlgacpr",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:iw36tntjac",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:iw36tntjac",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "POST /admin/auth/group",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:5hdvo5ptzf",
+      "identity": [
+        "flow",
+        "proc:jisihxlyex",
+        "store:f2mgvjmeyq",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:jisihxlyex",
+      "target": "store:f2mgvjmeyq",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "flow:5kmjws4saa",
       "identity": [
         "flow",
@@ -1331,6 +2292,331 @@
       }
     },
     {
+      "id": "flow:5nda63xpc7",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:j2muj5on6u",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:j2muj5on6u",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /admin/auth/group/{object_id}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:5pva3g7wdi",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:puzpe4bj26",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:puzpe4bj26",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "request.user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/serializers.py",
+          "start_line": 65,
+          "end_line": 65,
+          "detector": "py@0.5",
+          "content_hash": "sha256:0d7a269c415a3ccc04ea639939323f8716bd2d654f2f0384141000da22db5626"
+        },
+        {
+          "path": "conduit/apps/articles/serializers.py",
+          "start_line": 68,
+          "end_line": 68,
+          "detector": "py@0.5",
+          "content_hash": "sha256:3c6911f25511642350dabc75470e141f97e31a193065276d8e0d01a05270483c"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:5tl5wqxwkx",
+      "identity": [
+        "flow",
+        "store:mdtci2ottz",
+        "proc:iw36tntjac",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:mdtci2ottz",
+      "target": "proc:iw36tntjac",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:5u2fcaq5r7",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:pmvat22eio",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:pmvat22eio",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /admin/password_change/done",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:5vfwrvjfj6",
+      "identity": [
+        "flow",
+        "store:vx4ar2uk76",
+        "proc:2exfmfubaf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:vx4ar2uk76",
+      "target": "proc:2exfmfubaf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:64dqovbjlz",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:mly7alb7kk",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:mly7alb7kk",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:65y5ngu6us",
+      "identity": [
+        "flow",
+        "proc:e7gwjq3ysh",
+        "store:f2mgvjmeyq",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:e7gwjq3ysh",
+      "target": "store:f2mgvjmeyq",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:6miklmgpse",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:ohvobic6cr",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:ohvobic6cr",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:6n7jd2hwvy",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:sympodvqji",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:sympodvqji",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:6ngrpue6ge",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:2exfmfubaf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:2exfmfubaf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "flow:6yeuuxnvc6",
       "identity": [
         "flow",
@@ -1364,6 +2650,162 @@
           "end_line": 9,
           "detector": "py@0.5",
           "content_hash": "sha256:64d6809c4c7177e2062ea81478fc574edcb03088f9ee4830bc7634c5acf38295"
+        }
+      ]
+    },
+    {
+      "id": "flow:7dwbf5ug3m",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:mly7alb7kk",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:mly7alb7kk",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:7ua6lkdc64",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:jisihxlyex",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:jisihxlyex",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /admin/logout",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:adgvg7ty73",
+      "identity": [
+        "flow",
+        "store:lh747ny4zf",
+        "proc:kmj6jfaryg",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:lh747ny4zf",
+      "target": "proc:kmj6jfaryg",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:ady5serigq",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:kmj6jfaryg",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:kmj6jfaryg",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /admin/auth/group/{object_id}/change",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:ambzgpc63y",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:2exfmfubaf",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:2exfmfubaf",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /admin/auth/group",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
     },
@@ -1404,6 +2846,36 @@
       }
     },
     {
+      "id": "flow:apbidl4i6b",
+      "identity": [
+        "flow",
+        "store:ny5p4j45nb",
+        "proc:npnsmhldpf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ny5p4j45nb",
+      "target": "proc:npnsmhldpf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "flow:arlvgdbdbz",
       "identity": [
         "flow",
@@ -1434,6 +2906,170 @@
       ]
     },
     {
+      "id": "flow:b5l5nigu3x",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:jejhs4mhvv",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:jejhs4mhvv",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:bgqa4o2ces",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:7yc3qpyf33",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:7yc3qpyf33",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "POST /admin/logout",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:cafirfya3w",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:e5dupbg4ja",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:e5dupbg4ja",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "request.user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/views.py",
+          "start_line": 56,
+          "end_line": 56,
+          "detector": "py@0.5",
+          "content_hash": "sha256:1a557ca132624749bdb3115554f03ecd5d1607fe0339d9b37297d210926e64bb"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:cart2buaam",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:jejhs4mhvv",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:jejhs4mhvv",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:cbsfd3st6g",
+      "identity": [
+        "flow",
+        "proc:iw36tntjac",
+        "store:vx4ar2uk76",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:iw36tntjac",
+      "target": "store:vx4ar2uk76",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "flow:cgemenavxm",
       "identity": [
         "flow",
@@ -1460,6 +3096,66 @@
           "end_line": 27,
           "detector": "py@0.5",
           "content_hash": "sha256:8b7864f84feb3c2aca1a4e7eed248758f2d9a5bed6e8e4ca0304147266bacc13"
+        }
+      ]
+    },
+    {
+      "id": "flow:cire4c42yt",
+      "identity": [
+        "flow",
+        "proc:mly7alb7kk",
+        "store:ajiqwjmozq",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:mly7alb7kk",
+      "target": "store:ajiqwjmozq",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:ckarmaemmo",
+      "identity": [
+        "flow",
+        "store:mdtci2ottz",
+        "proc:j6z6vzjqrb",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:mdtci2ottz",
+      "target": "proc:j6z6vzjqrb",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
     },
@@ -1500,6 +3196,114 @@
       }
     },
     {
+      "id": "flow:cwdrjqwo5o",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:ohvobic6cr",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:ohvobic6cr",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:czp4ecygm3",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:sympodvqji",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:sympodvqji",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:da5ycazxbj",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:2rfs3tt754",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:2rfs3tt754",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
       "id": "flow:dh7wtb7dcc",
       "identity": [
         "flow",
@@ -1528,6 +3332,204 @@
           "end_line": 18,
           "detector": "py@0.5",
           "content_hash": "sha256:64e082f50573d5e8cf0c1da1147fba716fc56dffe50b47e95d681dc52b5457fc"
+        }
+      ]
+    },
+    {
+      "id": "flow:djdqhfzsqj",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:kmj6jfaryg",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:kmj6jfaryg",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:dmv4p5bloa",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:h4k4tm2sto",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:h4k4tm2sto",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "request.user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/views.py",
+          "start_line": 40,
+          "end_line": 40,
+          "detector": "py@0.5",
+          "content_hash": "sha256:1a557ca132624749bdb3115554f03ecd5d1607fe0339d9b37297d210926e64bb"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:dorxz56fer",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:d26r74xgmf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:d26r74xgmf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:dq4slqmvsz",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:j2muj5on6u",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:j2muj5on6u",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:drpufle42f",
+      "identity": [
+        "flow",
+        "proc:iw36tntjac",
+        "store:ajiqwjmozq",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:iw36tntjac",
+      "target": "store:ajiqwjmozq",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:dumnl5jjsx",
+      "identity": [
+        "flow",
+        "store:n7jax6bjcl",
+        "proc:sympodvqji",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:n7jax6bjcl",
+      "target": "proc:sympodvqji",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
     },
@@ -1571,6 +3573,36 @@
       ]
     },
     {
+      "id": "flow:eii6tywhyz",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:d26r74xgmf",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:d26r74xgmf",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "GET /admin/login",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "flow:eoa7tdcx6l",
       "identity": [
         "flow",
@@ -1603,6 +3635,140 @@
       ]
     },
     {
+      "id": "flow:eozzhajpm4",
+      "identity": [
+        "flow",
+        "store:vx4ar2uk76",
+        "proc:j2muj5on6u",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:vx4ar2uk76",
+      "target": "proc:j2muj5on6u",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:ewypaxiy6y",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:e7gwjq3ysh",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:e7gwjq3ysh",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "POST /admin/password_change",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:fhyqs5oc6m",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:jisihxlyex",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:jisihxlyex",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:fubwdk6xh7",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:j6z6vzjqrb",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:j6z6vzjqrb",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
       "id": "flow:g2rkw3kybl",
       "identity": [
         "flow",
@@ -1633,6 +3799,78 @@
           "content_hash": "sha256:85cf64d0f09adc25d68a5d8d913ac2ae9caafc7bb00d5faaf3530ec3d346c9c6"
         }
       ]
+    },
+    {
+      "id": "flow:gac3mf7bjj",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:7yc3qpyf33",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:7yc3qpyf33",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:gahzoq3blh",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:y4fxknsghq",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:y4fxknsghq",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "request.user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 181,
+          "end_line": 181,
+          "detector": "py@0.5",
+          "content_hash": "sha256:7920e3267dc95107a573fb1bf1e63a6018a8c2f97354c936b3a3dbbb8e1f2d77"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
     },
     {
       "id": "flow:gherojvsdq",
@@ -1670,6 +3908,232 @@
           "end_line": 21,
           "detector": "py@0.5",
           "content_hash": "sha256:fbe840f239408f7184e8258c2788ad8978107ac61f01a65c65221ab8aed7bdb4"
+        }
+      ]
+    },
+    {
+      "id": "flow:hsd3qci2ha",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:npnsmhldpf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:npnsmhldpf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:hvdzhlac4b",
+      "identity": [
+        "flow",
+        "store:mdtci2ottz",
+        "proc:jejhs4mhvv",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:mdtci2ottz",
+      "target": "proc:jejhs4mhvv",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:i7zd5x5ebr",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:iw36tntjac",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:iw36tntjac",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:iz3gjfszoq",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:j6z6vzjqrb",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:j6z6vzjqrb",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:j6f5enii3w",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:npnsmhldpf",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:npnsmhldpf",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "POST /admin/auth/group/{object_id}/change",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:jcgn4s5dqa",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:522tm2arau",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:522tm2arau",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /admin/r/{content_type_id}/{object_id}",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:jgao5qxiqb",
+      "identity": [
+        "flow",
+        "store:lh747ny4zf",
+        "proc:iw36tntjac",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:lh747ny4zf",
+      "target": "proc:iw36tntjac",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
     },
@@ -1725,6 +4189,128 @@
       ]
     },
     {
+      "id": "flow:jsmeyrmau4",
+      "identity": [
+        "flow",
+        "store:lh747ny4zf",
+        "proc:npnsmhldpf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:lh747ny4zf",
+      "target": "proc:npnsmhldpf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:jyxqq5uanh",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:jejhs4mhvv",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:jejhs4mhvv",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /admin/auth/group/{object_id}/history",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:k75yg264hl",
+      "identity": [
+        "flow",
+        "proc:itc5uddmmg",
+        "store:f2mgvjmeyq",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:itc5uddmmg",
+      "target": "store:f2mgvjmeyq",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:kdrioxiqay",
+      "identity": [
+        "flow",
+        "store:ny5p4j45nb",
+        "proc:j6z6vzjqrb",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ny5p4j45nb",
+      "target": "proc:j6z6vzjqrb",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "flow:kem7x2p4mc",
       "identity": [
         "flow",
@@ -1753,6 +4339,282 @@
           "end_line": 18,
           "detector": "py@0.5",
           "content_hash": "sha256:64e082f50573d5e8cf0c1da1147fba716fc56dffe50b47e95d681dc52b5457fc"
+        }
+      ]
+    },
+    {
+      "id": "flow:krhsry2l7f",
+      "identity": [
+        "flow",
+        "proc:npnsmhldpf",
+        "store:vx4ar2uk76",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:npnsmhldpf",
+      "target": "store:vx4ar2uk76",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:ktoq23mzk2",
+      "identity": [
+        "flow",
+        "store:vx4ar2uk76",
+        "proc:hwqvf4jghy",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:vx4ar2uk76",
+      "target": "proc:hwqvf4jghy",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:kwc3zzg2jj",
+      "identity": [
+        "flow",
+        "store:ajiqwjmozq",
+        "proc:hwqvf4jghy",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ajiqwjmozq",
+      "target": "proc:hwqvf4jghy",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:l7n3rknzrh",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:xyskhh4hzi",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:xyskhh4hzi",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "request.user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 166,
+          "end_line": 166,
+          "detector": "py@0.5",
+          "content_hash": "sha256:7920e3267dc95107a573fb1bf1e63a6018a8c2f97354c936b3a3dbbb8e1f2d77"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:lgbg3au76w",
+      "identity": [
+        "flow",
+        "store:ny5p4j45nb",
+        "proc:iw36tntjac",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ny5p4j45nb",
+      "target": "proc:iw36tntjac",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:ltti4nstke",
+      "identity": [
+        "flow",
+        "store:ny5p4j45nb",
+        "proc:c7qz5s377d",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ny5p4j45nb",
+      "target": "proc:c7qz5s377d",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:lugro7uhoo",
+      "identity": [
+        "flow",
+        "store:mdtci2ottz",
+        "proc:c7qz5s377d",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:mdtci2ottz",
+      "target": "proc:c7qz5s377d",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:ly3nx4ha23",
+      "identity": [
+        "flow",
+        "store:ny5p4j45nb",
+        "proc:kmj6jfaryg",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ny5p4j45nb",
+      "target": "proc:kmj6jfaryg",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:lzhkx37lmp",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:c7qz5s377d",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:c7qz5s377d",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
     },
@@ -1819,6 +4681,109 @@
       ]
     },
     {
+      "id": "flow:m63t66t6cb",
+      "identity": [
+        "flow",
+        "store:mdtci2ottz",
+        "proc:2exfmfubaf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:mdtci2ottz",
+      "target": "proc:2exfmfubaf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:maon67uwuv",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:hi7cm7zwl7",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:hi7cm7zwl7",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "request.user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 130,
+          "end_line": 130,
+          "detector": "py@0.5",
+          "content_hash": "sha256:b1482f2504c178a5135c5707fec1246c752da4b648faceac897aee00ae4cddd2"
+        },
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 219,
+          "end_line": 219,
+          "detector": "py@0.5",
+          "content_hash": "sha256:a1c29d04acefe0ca57c13fe52a15e4d038096d028d7e871abf1c09794b5d577c"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:mddwdio6gu",
+      "identity": [
+        "flow",
+        "store:mdtci2ottz",
+        "proc:hwqvf4jghy",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:mdtci2ottz",
+      "target": "proc:hwqvf4jghy",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "flow:mptmvvzeye",
       "identity": [
         "flow",
@@ -1856,6 +4821,36 @@
       ]
     },
     {
+      "id": "flow:mq4bmhix2b",
+      "identity": [
+        "flow",
+        "store:lh747ny4zf",
+        "proc:mly7alb7kk",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:lh747ny4zf",
+      "target": "proc:mly7alb7kk",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "flow:mq7ahdt4rm",
       "identity": [
         "flow",
@@ -1878,7 +4873,7 @@
           "path": "conduit/apps/articles/serializers.py",
           "start_line": 44,
           "end_line": 44,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:ca25e65f0056eaad37ab45f3a5c03e0183a5436f5b9339c482c2008a8dadaabe",
           "symbol": "conduit/apps/articles/serializers.py::ArticleSerializer.create"
         }
@@ -1921,21 +4916,21 @@
       }
     },
     {
-      "id": "flow:n2drx2ewz5",
+      "id": "flow:mxt3oaksuj",
       "identity": [
         "flow",
-        "ext:sga4qktkap",
-        "proc:esb3yjjfqn",
-        "http"
+        "store:mdtci2ottz",
+        "proc:kmj6jfaryg",
+        "sql"
       ],
       "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:esb3yjjfqn",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "none",
+      "source": "store:mdtci2ottz",
+      "target": "proc:kmj6jfaryg",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
       "encryption": "unknown",
-      "purpose": "ANY /admin/login",
+      "purpose": "django admin",
       "crosses_boundary": [
         "bnd:rfirrtwvda"
       ],
@@ -1945,7 +4940,37 @@
           "path": "conduit/urls.py",
           "start_line": 20,
           "end_line": 20,
-          "detector": "provided",
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:mzmxucwghq",
+      "identity": [
+        "flow",
+        "proc:j6z6vzjqrb",
+        "store:vx4ar2uk76",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:j6z6vzjqrb",
+      "target": "store:vx4ar2uk76",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
           "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
@@ -1979,6 +5004,174 @@
           "content_hash": "sha256:a5906d35c3d3a57949c35d9ce37b622d52c3edc82a23e39709acf91b7a4268fe"
         }
       ]
+    },
+    {
+      "id": "flow:np6m76yxhk",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:d26r74xgmf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:d26r74xgmf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:nw6pdmkfa3",
+      "identity": [
+        "flow",
+        "store:mdtci2ottz",
+        "proc:npnsmhldpf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:mdtci2ottz",
+      "target": "proc:npnsmhldpf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:o76nxfuzss",
+      "identity": [
+        "flow",
+        "proc:e7gwjq3ysh",
+        "store:wiv72wsmmb",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:e7gwjq3ysh",
+      "target": "store:wiv72wsmmb",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:ocbjolw3ob",
+      "identity": [
+        "flow",
+        "proc:j6z6vzjqrb",
+        "store:n7jax6bjcl",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:j6z6vzjqrb",
+      "target": "store:n7jax6bjcl",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:ocupmxwcb7",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:gyls26p3xe",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:gyls26p3xe",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
     },
     {
       "id": "flow:ofovy5edhm",
@@ -2038,6 +5231,294 @@
       }
     },
     {
+      "id": "flow:otnuginiem",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:2rfs3tt754",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:2rfs3tt754",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /admin/auth",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:oyi6gm2bpm",
+      "identity": [
+        "flow",
+        "store:lh747ny4zf",
+        "proc:c7qz5s377d",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:lh747ny4zf",
+      "target": "proc:c7qz5s377d",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:p7leb5ftml",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:itc5uddmmg",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:itc5uddmmg",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:pcobe4ka33",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:d5xbsv7iap",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:d5xbsv7iap",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "request.user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/articles/views.py",
+          "start_line": 46,
+          "end_line": 46,
+          "detector": "py@0.5",
+          "content_hash": "sha256:d504c168203c5c8e668050bab7a96f979bad132da980707815b008b5fe0d080c"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:pjnin6yn5g",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:mly7alb7kk",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:mly7alb7kk",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "POST /admin/auth/group/{object_id}/delete",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:plbfsrd2sv",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:gyls26p3xe",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:gyls26p3xe",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /admin/jsi18n",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:pohncdbwrl",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:2rfs3tt754",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:2rfs3tt754",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:pskeh3ih3e",
+      "identity": [
+        "flow",
+        "store:vx4ar2uk76",
+        "proc:c7qz5s377d",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:vx4ar2uk76",
+      "target": "proc:c7qz5s377d",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:q3y2wmmqgo",
+      "identity": [
+        "flow",
+        "proc:mly7alb7kk",
+        "store:n7jax6bjcl",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:mly7alb7kk",
+      "target": "store:n7jax6bjcl",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "flow:qcy25jh7ct",
       "identity": [
         "flow",
@@ -2074,6 +5555,109 @@
       }
     },
     {
+      "id": "flow:qhrv4agywj",
+      "identity": [
+        "flow",
+        "store:lh747ny4zf",
+        "proc:jejhs4mhvv",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:lh747ny4zf",
+      "target": "proc:jejhs4mhvv",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:qtj7lfkths",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:7f4sjzprqa",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:7f4sjzprqa",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "request.user",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/apps/profiles/serializers.py",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "py@0.5",
+          "content_hash": "sha256:0d7a269c415a3ccc04ea639939323f8716bd2d654f2f0384141000da22db5626"
+        },
+        {
+          "path": "conduit/apps/profiles/serializers.py",
+          "start_line": 32,
+          "end_line": 32,
+          "detector": "py@0.5",
+          "content_hash": "sha256:902e039e54a4f7502e327c0847d5663f8a187b55a0946afc938387a92c30418a"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:qtmgykyn5q",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:sympodvqji",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:sympodvqji",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "flow:rr4iiv64qz",
       "identity": [
         "flow",
@@ -2100,6 +5684,36 @@
           "end_line": 170,
           "detector": "py@0.5",
           "content_hash": "sha256:0898df500a1deec0f06545c27d3ee2fbc4b2c2df0935f419f03cea6e4b697be2"
+        }
+      ]
+    },
+    {
+      "id": "flow:rv2hbossyg",
+      "identity": [
+        "flow",
+        "store:lh747ny4zf",
+        "proc:j6z6vzjqrb",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:lh747ny4zf",
+      "target": "proc:j6z6vzjqrb",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
     },
@@ -2179,6 +5793,36 @@
       ]
     },
     {
+      "id": "flow:scx7xmljry",
+      "identity": [
+        "flow",
+        "store:lh747ny4zf",
+        "proc:522tm2arau",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:lh747ny4zf",
+      "target": "proc:522tm2arau",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "flow:segttfiypa",
       "identity": [
         "flow",
@@ -2209,6 +5853,42 @@
       ],
       "payload": {
         "name": "SQLite: profiles_profile record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:sfeqgdfadc",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:2exfmfubaf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:2exfmfubaf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
         "data_classes": [
           "pii"
         ]
@@ -2267,7 +5947,7 @@
           "path": "conduit/apps/authentication/serializers.py",
           "start_line": 31,
           "end_line": 31,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:ca25e65f0056eaad37ab45f3a5c03e0183a5436f5b9339c482c2008a8dadaabe",
           "symbol": "conduit/apps/authentication/serializers.py::RegistrationSerializer.create"
         }
@@ -2288,7 +5968,7 @@
       "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
-      "purpose": "serializer",
+      "purpose": "request.user",
       "crosses_boundary": [
         "bnd:rfirrtwvda"
       ],
@@ -2307,6 +5987,34 @@
           "end_line": 53,
           "detector": "py@0.5",
           "content_hash": "sha256:1af7419b83492922b8331098e5f60c40aa9edab8719d92e5403a97cb96c9c462"
+        },
+        {
+          "path": "conduit/apps/authentication/views.py",
+          "start_line": 59,
+          "end_line": 59,
+          "detector": "py@0.5",
+          "content_hash": "sha256:c73de955732b4685d3302503c42c75a2bf705925ff900fc6d9eca0d6cf0f4eee"
+        },
+        {
+          "path": "conduit/apps/authentication/views.py",
+          "start_line": 67,
+          "end_line": 67,
+          "detector": "py@0.5",
+          "content_hash": "sha256:ac9bf0eeac7d9bf638acff3467189e20d3193ec153c096486c1a1234fe59eb04"
+        },
+        {
+          "path": "conduit/apps/authentication/views.py",
+          "start_line": 68,
+          "end_line": 68,
+          "detector": "py@0.5",
+          "content_hash": "sha256:9321a03ffe78f63af31baf35639af11731aa15364fcccafbdaae0534b9f2de3e"
+        },
+        {
+          "path": "conduit/apps/authentication/views.py",
+          "start_line": 71,
+          "end_line": 71,
+          "detector": "py@0.5",
+          "content_hash": "sha256:860f376769d3ea0830d8ee507f4652890f71b0070f14b58e3a76f2eada0c4ca4"
         }
       ],
       "payload": {
@@ -2315,6 +6023,68 @@
           "pii"
         ]
       }
+    },
+    {
+      "id": "flow:tmgmglasf4",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:j6z6vzjqrb",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:j6z6vzjqrb",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "POST /admin/auth/group/add",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:tmlubxjric",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:itc5uddmmg",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:itc5uddmmg",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "unknown",
+      "purpose": "POST /admin/login",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
     },
     {
       "id": "flow:tn5iggkzn7",
@@ -2382,6 +6152,252 @@
       ]
     },
     {
+      "id": "flow:tof3iy5dez",
+      "identity": [
+        "flow",
+        "store:ny5p4j45nb",
+        "proc:jejhs4mhvv",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ny5p4j45nb",
+      "target": "proc:jejhs4mhvv",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:tow7ju57ji",
+      "identity": [
+        "flow",
+        "store:mdtci2ottz",
+        "proc:mly7alb7kk",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:mdtci2ottz",
+      "target": "proc:mly7alb7kk",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:trklbbbpr3",
+      "identity": [
+        "flow",
+        "proc:mly7alb7kk",
+        "store:vx4ar2uk76",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:mly7alb7kk",
+      "target": "store:vx4ar2uk76",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:txcizs63df",
+      "identity": [
+        "flow",
+        "store:lh747ny4zf",
+        "proc:j2muj5on6u",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:lh747ny4zf",
+      "target": "proc:j2muj5on6u",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:uoyfga5hjk",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:npnsmhldpf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:npnsmhldpf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:uswjkkllb4",
+      "identity": [
+        "flow",
+        "proc:npnsmhldpf",
+        "store:n7jax6bjcl",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:npnsmhldpf",
+      "target": "store:n7jax6bjcl",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:v2vdalrupf",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:pmvat22eio",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:pmvat22eio",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:v6dzj7styx",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:pmvat22eio",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:pmvat22eio",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "flow:va3gpeilwc",
       "identity": [
         "flow",
@@ -2408,6 +6424,66 @@
           "end_line": 14,
           "detector": "py@0.5",
           "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ]
+    },
+    {
+      "id": "flow:vexoeoeld7",
+      "identity": [
+        "flow",
+        "store:lh747ny4zf",
+        "proc:2exfmfubaf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:lh747ny4zf",
+      "target": "proc:2exfmfubaf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:wcv2wsbiwc",
+      "identity": [
+        "flow",
+        "store:ny5p4j45nb",
+        "proc:mly7alb7kk",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ny5p4j45nb",
+      "target": "proc:mly7alb7kk",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
     },
@@ -2442,6 +6518,126 @@
       ]
     },
     {
+      "id": "flow:wq67cet32f",
+      "identity": [
+        "flow",
+        "store:ny5p4j45nb",
+        "proc:hwqvf4jghy",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ny5p4j45nb",
+      "target": "proc:hwqvf4jghy",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:wrrtyn4dri",
+      "identity": [
+        "flow",
+        "store:ny5p4j45nb",
+        "proc:j2muj5on6u",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ny5p4j45nb",
+      "target": "proc:j2muj5on6u",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:xaj5zjighj",
+      "identity": [
+        "flow",
+        "store:vx4ar2uk76",
+        "proc:jejhs4mhvv",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:vx4ar2uk76",
+      "target": "proc:jejhs4mhvv",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:xebkvxw2jt",
+      "identity": [
+        "flow",
+        "proc:iw36tntjac",
+        "store:n7jax6bjcl",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:iw36tntjac",
+      "target": "store:n7jax6bjcl",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
       "id": "flow:xihlhaa55v",
       "identity": [
         "flow",
@@ -2468,6 +6664,290 @@
           "end_line": 8,
           "detector": "py@0.5",
           "content_hash": "sha256:d6b3839a679b14fee675087f83e3089fe5fb5044fb257decc07fe2772274f748"
+        }
+      ]
+    },
+    {
+      "id": "flow:xsz2q4jjuv",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:gyls26p3xe",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:gyls26p3xe",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:ygguwoig6a",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:hwqvf4jghy",
+        "http"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:hwqvf4jghy",
+      "protocol": "http",
+      "direction": "request_response",
+      "authentication": "session_id",
+      "encryption": "unknown",
+      "purpose": "GET /admin/auth/group/{object_id}/delete",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:yidwtyxkdh",
+      "identity": [
+        "flow",
+        "store:n7jax6bjcl",
+        "proc:jejhs4mhvv",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:n7jax6bjcl",
+      "target": "proc:jejhs4mhvv",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:ymayujplbv",
+      "identity": [
+        "flow",
+        "store:vx4ar2uk76",
+        "proc:kmj6jfaryg",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:vx4ar2uk76",
+      "target": "proc:kmj6jfaryg",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:yqye523kfp",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:hwqvf4jghy",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:hwqvf4jghy",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:ysv4mq32fd",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:j2muj5on6u",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:j2muj5on6u",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:yyjzfhbnpf",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:iw36tntjac",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:iw36tntjac",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ]
+    },
+    {
+      "id": "flow:z2bhwtpxmd",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:522tm2arau",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:522tm2arau",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
+      "id": "flow:zcxvgz7tai",
+      "identity": [
+        "flow",
+        "store:f2mgvjmeyq",
+        "proc:522tm2arau",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:f2mgvjmeyq",
+      "target": "proc:522tm2arau",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
     },
@@ -2530,6 +7010,42 @@
       ]
     },
     {
+      "id": "flow:ze2wxq4fjl",
+      "identity": [
+        "flow",
+        "store:wiv72wsmmb",
+        "proc:c7qz5s377d",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:wiv72wsmmb",
+      "target": "proc:c7qz5s377d",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "django admin",
+      "crosses_boundary": [
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "payload": {
+        "name": "SQLite: authentication_user record",
+        "data_classes": [
+          "pii"
+        ]
+      }
+    },
+    {
       "id": "flow:zfosn7obhl",
       "identity": [
         "flow",
@@ -2562,33 +7078,31 @@
       ]
     },
     {
-      "id": "flow:zk5fwrg2ud",
+      "id": "flow:zzvcbo6j6v",
       "identity": [
         "flow",
-        "ext:sga4qktkap",
-        "proc:3hewtf2kxz",
-        "http"
+        "proc:7yc3qpyf33",
+        "store:f2mgvjmeyq",
+        "sql"
       ],
       "origin": "observed",
-      "source": "ext:sga4qktkap",
-      "target": "proc:3hewtf2kxz",
-      "protocol": "http",
-      "direction": "request_response",
-      "authentication": "session_id",
+      "source": "proc:7yc3qpyf33",
+      "target": "store:f2mgvjmeyq",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
       "encryption": "unknown",
-      "purpose": "ANY /admin",
+      "purpose": "django admin",
       "crosses_boundary": [
         "bnd:rfirrtwvda"
       ],
-      "controls": [
-        "ctl:5pvyboxt6u"
-      ],
+      "controls": [],
       "evidence": [
         {
           "path": "conduit/urls.py",
           "start_line": 20,
           "end_line": 20,
-          "detector": "provided",
+          "detector": "py@0.5",
           "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
@@ -2768,26 +7282,34 @@
       ]
     },
     {
-      "id": "ep:ane4lnkfsm",
+      "id": "ep:ap3pth2tcn",
       "identity": [
         "entry_point",
         "http",
-        "ANY",
-        "/admin/login",
+        "GET",
+        "/admin/auth/group/{object_id}/delete",
         "."
       ],
       "origin": "observed",
-      "process": "proc:esb3yjjfqn",
+      "process": "proc:hwqvf4jghy",
       "protocol": "http",
-      "method": "ANY",
-      "path": "/admin/login",
+      "method": "GET",
+      "path": "/admin/auth/group/{object_id}/delete",
       "exposure": "unknown",
-      "controls": [],
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
       "call_chain": [
-        "proc:esb3yjjfqn",
+        "proc:hwqvf4jghy",
         "proc:tvior4wcwp"
       ],
       "reaches": [
+        "store:ajiqwjmozq",
+        "store:f2mgvjmeyq",
+        "store:lh747ny4zf",
+        "store:mdtci2ottz",
+        "store:ny5p4j45nb",
+        "store:vx4ar2uk76",
         "store:wiv72wsmmb"
       ],
       "evidence": [
@@ -2795,7 +7317,44 @@
           "path": "conduit/urls.py",
           "start_line": 20,
           "end_line": 20,
-          "detector": "provided",
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
+    },
+    {
+      "id": "ep:athhhr55m2",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/admin/password_change",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:ohvobic6cr",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/admin/password_change",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:ohvobic6cr",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
           "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ],
@@ -2991,6 +7550,47 @@
       ]
     },
     {
+      "id": "ep:eqwtedtvgt",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/admin/auth/group/add",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:c7qz5s377d",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/admin/auth/group/add",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:c7qz5s377d",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:lh747ny4zf",
+        "store:mdtci2ottz",
+        "store:ny5p4j45nb",
+        "store:vx4ar2uk76",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
+    },
+    {
       "id": "ep:exifealhqd",
       "identity": [
         "entry_point",
@@ -3026,6 +7626,121 @@
       ]
     },
     {
+      "id": "ep:gafyp6rahc",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/admin/auth/group/{object_id}/history",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:jejhs4mhvv",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/admin/auth/group/{object_id}/history",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:jejhs4mhvv",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:lh747ny4zf",
+        "store:mdtci2ottz",
+        "store:n7jax6bjcl",
+        "store:ny5p4j45nb",
+        "store:vx4ar2uk76",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
+    },
+    {
+      "id": "ep:hjg3kd66rt",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/admin/login",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:d26r74xgmf",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/admin/login",
+      "exposure": "unknown",
+      "controls": [],
+      "call_chain": [
+        "proc:d26r74xgmf",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
+    },
+    {
+      "id": "ep:jdd6mjhvl4",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/admin",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:sympodvqji",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/admin",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:sympodvqji",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:n7jax6bjcl",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
+    },
+    {
       "id": "ep:jn7ylv2ipt",
       "identity": [
         "entry_point",
@@ -3057,6 +7772,43 @@
           "content_hash": "sha256:d92c5c0692ec5a31f49ef8895a9e40a98aaa9f60464fca78162ee23e56a1a1fb"
         }
       ]
+    },
+    {
+      "id": "ep:jprj3ozw2o",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/admin/logout",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:jisihxlyex",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/admin/logout",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:jisihxlyex",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
     },
     {
       "id": "ep:kky32qvqnk",
@@ -3094,28 +7846,27 @@
       ]
     },
     {
-      "id": "ep:kndxynabuu",
+      "id": "ep:ls4sjpwsyp",
       "identity": [
         "entry_point",
         "http",
-        "ANY",
-        "/admin",
+        "POST",
+        "/admin/login",
         "."
       ],
       "origin": "observed",
-      "process": "proc:3hewtf2kxz",
+      "process": "proc:itc5uddmmg",
       "protocol": "http",
-      "method": "ANY",
-      "path": "/admin",
+      "method": "POST",
+      "path": "/admin/login",
       "exposure": "unknown",
-      "controls": [
-        "ctl:5pvyboxt6u"
-      ],
+      "controls": [],
       "call_chain": [
-        "proc:3hewtf2kxz",
+        "proc:itc5uddmmg",
         "proc:tvior4wcwp"
       ],
       "reaches": [
+        "store:f2mgvjmeyq",
         "store:wiv72wsmmb"
       ],
       "evidence": [
@@ -3123,7 +7874,87 @@
           "path": "conduit/urls.py",
           "start_line": 20,
           "end_line": 20,
-          "detector": "provided",
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
+    },
+    {
+      "id": "ep:o4b4vytth6",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/admin/auth/group/{object_id}/delete",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:mly7alb7kk",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/admin/auth/group/{object_id}/delete",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:mly7alb7kk",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:ajiqwjmozq",
+        "store:f2mgvjmeyq",
+        "store:lh747ny4zf",
+        "store:mdtci2ottz",
+        "store:n7jax6bjcl",
+        "store:ny5p4j45nb",
+        "store:vx4ar2uk76",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
+    },
+    {
+      "id": "ep:pasub6vtmq",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/admin/password_change/done",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:pmvat22eio",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/admin/password_change/done",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:pmvat22eio",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
           "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ],
@@ -3200,6 +8031,47 @@
       ]
     },
     {
+      "id": "ep:qtn7kzaooi",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/admin/auth/group/{object_id}/change",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:kmj6jfaryg",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/admin/auth/group/{object_id}/change",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:kmj6jfaryg",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:lh747ny4zf",
+        "store:mdtci2ottz",
+        "store:ny5p4j45nb",
+        "store:vx4ar2uk76",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
+    },
+    {
       "id": "ep:qvdee2tne6",
       "identity": [
         "entry_point",
@@ -3237,6 +8109,86 @@
           "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
         }
       ]
+    },
+    {
+      "id": "ep:qwooayuiwf",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/admin/r/{content_type_id}/{object_id}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:522tm2arau",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/admin/r/{content_type_id}/{object_id}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:522tm2arau",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:lh747ny4zf",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
+    },
+    {
+      "id": "ep:r2fmyeafow",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/admin/auth/group/{object_id}/change",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:npnsmhldpf",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/admin/auth/group/{object_id}/change",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:npnsmhldpf",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:lh747ny4zf",
+        "store:mdtci2ottz",
+        "store:n7jax6bjcl",
+        "store:ny5p4j45nb",
+        "store:vx4ar2uk76",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
     },
     {
       "id": "ep:s45224sx5a",
@@ -3277,6 +8229,164 @@
           "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
         }
       ]
+    },
+    {
+      "id": "ep:su4wjaz6rn",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/admin/logout",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:7yc3qpyf33",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/admin/logout",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:7yc3qpyf33",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
+    },
+    {
+      "id": "ep:su5n3k4uvj",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/admin/jsi18n",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:gyls26p3xe",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/admin/jsi18n",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:gyls26p3xe",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
+    },
+    {
+      "id": "ep:tl4yaukk37",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/admin/auth/group",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:2exfmfubaf",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/admin/auth/group",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:2exfmfubaf",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:lh747ny4zf",
+        "store:mdtci2ottz",
+        "store:ny5p4j45nb",
+        "store:vx4ar2uk76",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
+    },
+    {
+      "id": "ep:v6b626re5q",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/admin/auth/group",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:iw36tntjac",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/admin/auth/group",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:iw36tntjac",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:ajiqwjmozq",
+        "store:f2mgvjmeyq",
+        "store:lh747ny4zf",
+        "store:mdtci2ottz",
+        "store:n7jax6bjcl",
+        "store:ny5p4j45nb",
+        "store:vx4ar2uk76",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
     },
     {
       "id": "ep:wmwvfjquhj",
@@ -3352,6 +8462,47 @@
       ]
     },
     {
+      "id": "ep:yq2wqpp5fy",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/admin/auth/group/{object_id}",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:j2muj5on6u",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/admin/auth/group/{object_id}",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:j2muj5on6u",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:lh747ny4zf",
+        "store:mdtci2ottz",
+        "store:ny5p4j45nb",
+        "store:vx4ar2uk76",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
+    },
+    {
       "id": "ep:yuab26ezyk",
       "identity": [
         "entry_point",
@@ -3387,6 +8538,122 @@
           "content_hash": "sha256:85cf64d0f09adc25d68a5d8d913ac2ae9caafc7bb00d5faaf3530ec3d346c9c6"
         }
       ]
+    },
+    {
+      "id": "ep:zhf5rrzsv4",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/admin/auth/group/add",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:j6z6vzjqrb",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/admin/auth/group/add",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:j6z6vzjqrb",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:lh747ny4zf",
+        "store:mdtci2ottz",
+        "store:n7jax6bjcl",
+        "store:ny5p4j45nb",
+        "store:vx4ar2uk76",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
+    },
+    {
+      "id": "ep:zkozwggyli",
+      "identity": [
+        "entry_point",
+        "http",
+        "POST",
+        "/admin/password_change",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:e7gwjq3ysh",
+      "protocol": "http",
+      "method": "POST",
+      "path": "/admin/password_change",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:e7gwjq3ysh",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
+    },
+    {
+      "id": "ep:zmj2oer3ka",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "/admin/auth",
+        "."
+      ],
+      "origin": "observed",
+      "process": "proc:2rfs3tt754",
+      "protocol": "http",
+      "method": "GET",
+      "path": "/admin/auth",
+      "exposure": "unknown",
+      "controls": [
+        "ctl:5pvyboxt6u"
+      ],
+      "call_chain": [
+        "proc:2rfs3tt754",
+        "proc:tvior4wcwp"
+      ],
+      "reaches": [
+        "store:f2mgvjmeyq",
+        "store:wiv72wsmmb"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
+        }
+      ],
+      "provided_by": "django.contrib.admin"
     }
   ],
   "controls": [
@@ -3403,14 +8670,32 @@
       "name": "django admin staff session",
       "scope": "route",
       "applies_to": [
-        "ep:kndxynabuu"
+        "ep:ap3pth2tcn",
+        "ep:athhhr55m2",
+        "ep:eqwtedtvgt",
+        "ep:gafyp6rahc",
+        "ep:jdd6mjhvl4",
+        "ep:jprj3ozw2o",
+        "ep:o4b4vytth6",
+        "ep:pasub6vtmq",
+        "ep:qtn7kzaooi",
+        "ep:qwooayuiwf",
+        "ep:r2fmyeafow",
+        "ep:su4wjaz6rn",
+        "ep:su5n3k4uvj",
+        "ep:tl4yaukk37",
+        "ep:v6b626re5q",
+        "ep:yq2wqpp5fy",
+        "ep:zhf5rrzsv4",
+        "ep:zkozwggyli",
+        "ep:zmj2oer3ka"
       ],
       "evidence": [
         {
           "path": "conduit/urls.py",
           "start_line": 20,
           "end_line": 20,
-          "detector": "provided",
+          "detector": "py@0.5",
           "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
@@ -3572,6 +8857,35 @@
           "end_line": 14,
           "detector": "py@0.5",
           "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ]
+    },
+    {
+      "id": "wk:5n5swnga26",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:hjg3kd66rt"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET /admin/login",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:hjg3kd66rt"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
     },
@@ -3753,35 +9067,6 @@
       ]
     },
     {
-      "id": "wk:iekfbhjcpj",
-      "identity": [
-        "weakness",
-        "unauthenticated_entry_point",
-        "ep:ane4lnkfsm"
-      ],
-      "origin": "observed",
-      "kind": "unauthenticated_entry_point",
-      "name": "no authentication control detected on ANY /admin/login",
-      "severity": "info",
-      "cwe": "CWE-306",
-      "stride": [
-        "S",
-        "E"
-      ],
-      "applies_to": [
-        "ep:ane4lnkfsm"
-      ],
-      "evidence": [
-        {
-          "path": "conduit/urls.py",
-          "start_line": 20,
-          "end_line": 20,
-          "detector": "provided",
-          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
-        }
-      ]
-    },
-    {
       "id": "wk:pk35fkib4w",
       "identity": [
         "weakness",
@@ -3836,6 +9121,35 @@
           "end_line": 14,
           "detector": "py@0.5",
           "content_hash": "sha256:967856375c8a1d05344b34a5f222ebd5263b2dbec5644d0792e6715b02f59d03"
+        }
+      ]
+    },
+    {
+      "id": "wk:xkbd7n4cpy",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:ls4sjpwsyp"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on POST /admin/login",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:ls4sjpwsyp"
+      ],
+      "evidence": [
+        {
+          "path": "conduit/urls.py",
+          "start_line": 20,
+          "end_line": 20,
+          "detector": "py@0.5",
+          "content_hash": "sha256:be0004e847f9aea418fc2132bf243938d64bddccdd54b1a89ee3660d797d9798"
         }
       ]
     }
@@ -4514,14 +9828,40 @@
         "store:wiv72wsmmb"
       ],
       "processed_by": [
+        "proc:2exfmfubaf",
+        "proc:2rfs3tt754",
+        "proc:522tm2arau",
+        "proc:7f4sjzprqa",
+        "proc:7yc3qpyf33",
         "proc:bwai5ky2wd",
+        "proc:c7qz5s377d",
+        "proc:d26r74xgmf",
+        "proc:d5xbsv7iap",
         "proc:e5dupbg4ja",
+        "proc:e7gwjq3ysh",
         "proc:ehkyszchfj",
+        "proc:gyls26p3xe",
         "proc:h4k4tm2sto",
         "proc:hi7cm7zwl7",
+        "proc:hwqvf4jghy",
+        "proc:itc5uddmmg",
+        "proc:iw36tntjac",
+        "proc:j2muj5on6u",
+        "proc:j6z6vzjqrb",
+        "proc:jejhs4mhvv",
+        "proc:jisihxlyex",
+        "proc:kmj6jfaryg",
+        "proc:mly7alb7kk",
+        "proc:npnsmhldpf",
+        "proc:ohvobic6cr",
+        "proc:pmvat22eio",
+        "proc:puzpe4bj26",
         "proc:s47gxcq36p",
+        "proc:sympodvqji",
         "proc:tvior4wcwp",
-        "proc:usxrzltcja"
+        "proc:usxrzltcja",
+        "proc:xyskhh4hzi",
+        "proc:y4fxknsghq"
       ],
       "evidence": [
         {
@@ -4558,7 +9898,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.9,
-      "rationale": "22 entry points are reachable from outside, 9 of them without a detected authentication control",
+      "rationale": "41 entry points are reachable from outside, 10 of them without a detected authentication control",
       "name": "Anonymous HTTP caller",
       "access": "anonymous",
       "entry": [
@@ -4588,36 +9928,36 @@
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 5 data store(s), holds 0 secret(s) and processes 1 data asset(s)",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 12 data store(s), holds 0 secret(s) and processes 1 data asset(s)",
       "name": "Insider with access to repository: django-realworld",
       "access": "insider",
       "location": "bnd:rfirrtwvda",
       "entry": [
         "proc:2exdazxl3l",
+        "proc:2exfmfubaf",
+        "proc:2rfs3tt754",
         "proc:33wzzzoyv2",
-        "proc:3hewtf2kxz",
         "proc:4hynhrg5gc",
+        "proc:522tm2arau",
         "proc:5qsca4arye",
+        "proc:7f4sjzprqa",
+        "proc:7yc3qpyf33",
         "proc:bwai5ky2wd",
         "proc:c42pbenfdd",
+        "proc:c7qz5s377d",
+        "proc:d26r74xgmf",
         "proc:d5xbsv7iap",
         "proc:e5dupbg4ja",
+        "proc:e7gwjq3ysh",
         "proc:ehkyszchfj",
-        "proc:esb3yjjfqn",
+        "proc:gyls26p3xe",
         "proc:h4k4tm2sto",
         "proc:hi7cm7zwl7",
         "proc:hmpub66zbg",
-        "proc:jgzpnwagx6",
-        "proc:ouwl2rgwdq",
-        "proc:puzpe4bj26",
-        "proc:r2kboxiksa",
-        "proc:rxtbrjemed",
-        "proc:s47gxcq36p",
-        "proc:tnarbi2eez",
-        "proc:tvior4wcwp",
-        "proc:usxrzltcja",
-        "proc:vhlctughfd",
-        "proc:xyskhh4hzi"
+        "proc:hwqvf4jghy",
+        "proc:itc5uddmmg",
+        "proc:iw36tntjac",
+        "proc:j2muj5on6u"
       ],
       "passes_controls": [
         "authn",
@@ -4639,7 +9979,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ],
@@ -4654,7 +9994,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.9,
-      "rationale": "13 entry points require authentication; a holder of valid credentials is a distinct agent",
+      "rationale": "31 entry points require authentication; a holder of valid credentials is a distinct agent",
       "name": "Authenticated HTTP caller",
       "access": "authenticated",
       "entry": [
@@ -4691,6 +10031,24 @@
     },
     {
       "kind": "unknown_attribute",
+      "path": "conduit/urls.py",
+      "line": 20,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: auth_permission?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "conduit/urls.py",
+      "line": 20,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: django_session?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "conduit/urls.py",
+      "line": 20,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: auth_group_permissions?"
+    },
+    {
+      "kind": "unknown_attribute",
       "path": "conduit/apps/articles/relations.py",
       "line": 11,
       "detail": "Question: what is the authentication and encryption of the link to SQLite: articles_tag?"
@@ -4703,15 +10061,39 @@
     },
     {
       "kind": "unknown_attribute",
+      "path": "conduit/urls.py",
+      "line": 20,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: django_content_type?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "conduit/apps/articles/serializers.py",
+      "line": 65,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: authentication_user?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "conduit/urls.py",
+      "line": 20,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: auth_group?"
+    },
+    {
+      "kind": "unknown_attribute",
       "path": "conduit/apps/articles/views.py",
       "line": 185,
       "detail": "Question: what is the authentication and encryption of the link to SQLite: articles_article?"
     },
     {
       "kind": "unknown_attribute",
-      "path": "conduit/apps/authentication/backends.py",
-      "line": 84,
-      "detail": "Question: what is the authentication and encryption of the link to SQLite: authentication_user?"
+      "path": "conduit/urls.py",
+      "line": 20,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: authentication_user_groups?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "conduit/urls.py",
+      "line": 20,
+      "detail": "Question: what is the authentication and encryption of the link to SQLite: django_admin_log?"
     },
     {
       "kind": "unknown_attribute",

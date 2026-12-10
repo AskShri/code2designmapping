@@ -8,12 +8,12 @@ Control status: **MISSING** no control on the path stops this agent; **WEAK** a 
 
 | Key | Threat agent | Class | Asset | Attack surface | Weakest path | Control status | Blocking | Passed by agent | Mitigating | Weaknesses on path | Explanation |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| T2xA1 | Anonymous HTTP caller | unauthorized_external | Personal data (PII) | POST /users/token/{provider} (http, unknown) | HTTP client -> POST /users/token/{provider} handler -> SQLite: AspNetUsers | MISSING | - | - | - | CWE-306 | no blocking control on the weakest path: potential attack path |
-| T2xA2 | Anonymous HTTP caller | unauthorized_external | User credentials | POST /users/token/{provider} (http, unknown) | HTTP client -> POST /users/token/{provider} handler -> SQLite: AspNetUsers | MISSING | - | - | - | CWE-306 | no blocking control on the weakest path: potential attack path |
-| T3xA1 | Insider with access to repository: aspnet-todoapi | authorized_internal | Personal data (PII) | inside the boundary (process or container access) | POST /users/token/{provider} handler -> SQLite: AspNetUsers | MISSING | - | - | - | CWE-306 | no blocking control on the weakest path: potential attack path |
-| T3xA2 | Insider with access to repository: aspnet-todoapi | authorized_internal | User credentials | inside the boundary (process or container access) | POST /users/token/{provider} handler -> SQLite: AspNetUsers | MISSING | - | - | - | CWE-306 | no blocking control on the weakest path: potential attack path |
-| T4xA1 | Authenticated HTTP caller | authorized_external | Personal data (PII) | POST /users/token/{provider} (http, unknown); also via 10 more entry points with no control that stops this agent | HTTP client -> POST /users/token/{provider} handler -> SQLite: AspNetUsers | MISSING | - | - | - | CWE-306 | no blocking control on the weakest path: potential attack path |
-| T4xA2 | Authenticated HTTP caller | authorized_external | User credentials | POST /users/token/{provider} (http, unknown); also via 10 more entry points with no control that stops this agent | HTTP client -> POST /users/token/{provider} handler -> SQLite: AspNetUsers | MISSING | - | - | - | CWE-306 | no blocking control on the weakest path: potential attack path |
+| T2xA1 | Anonymous HTTP caller | unauthorized_external | Personal data (PII) | POST /users/resetPassword (http, unknown); also via 7 more entry points with no control that stops this agent | HTTP client -> POST /users/resetPassword handler -> SQLite: AspNetUsers | MISSING | - | - | - | CWE-306 | no blocking control on the weakest path: potential attack path |
+| T2xA2 | Anonymous HTTP caller | unauthorized_external | User credentials | POST /users/resetPassword (http, unknown); also via 7 more entry points with no control that stops this agent | HTTP client -> POST /users/resetPassword handler -> SQLite: AspNetUsers | MISSING | - | - | - | CWE-306 | no blocking control on the weakest path: potential attack path |
+| T3xA1 | Insider with access to repository: aspnet-todoapi | authorized_internal | Personal data (PII) | inside the boundary (process or container access) | POST /users/manage/info handler -> SQLite: AspNetUsers | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
+| T3xA2 | Insider with access to repository: aspnet-todoapi | authorized_internal | User credentials | inside the boundary (process or container access) | POST /users/manage/info handler -> SQLite: AspNetUsers | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
+| T4xA1 | Authenticated HTTP caller | authorized_external | Personal data (PII) | POST /users/manage/info (http, unknown); also via 10 more entry points with no control that stops this agent | HTTP client -> POST /users/manage/info handler -> SQLite: AspNetUsers | MISSING (authorization not detected) | - | C3 MapIdentityApi.RequireAuthorization | - | - | authentication only: no authorization control detected on the path (check object- and function-level access) |
+| T4xA2 | Authenticated HTTP caller | authorized_external | User credentials | POST /users/manage/info (http, unknown); also via 10 more entry points with no control that stops this agent | HTTP client -> POST /users/manage/info handler -> SQLite: AspNetUsers | MISSING (authorization not detected) | - | C3 MapIdentityApi.RequireAuthorization | - | - | authentication only: no authorization control detected on the path (check object- and function-level access) |
 | T2xA4 | Anonymous HTTP caller | unauthorized_external | Functions guarded by RequireAuthorization in Todo.Api | GET /todos/{id} (http, unknown) | HTTP client -> GET /todos/{id} handler | PRESENT | C2 RequireAuthorization | - | - | - | a blocking control is on the path; whether it stops this agent is the team's call |
 | T4xA4 | Authenticated HTTP caller | authorized_external | Functions guarded by RequireAuthorization in Todo.Api | GET /todos/{id} (http, unknown) | HTTP client -> GET /todos/{id} handler | PRESENT | C2 RequireAuthorization | - | - | - | a blocking control is on the path; whether it stops this agent is the team's call |
 | T3xA4 | Insider with access to repository: aspnet-todoapi | authorized_internal | Functions guarded by RequireAuthorization in Todo.Api | inside the boundary (process or container access) | GET /todos/{id} handler (inside) | INSIDE HOLDER | - | - | - | - | the agent starts at the asset holder: no flow-level control can apply |
@@ -33,8 +33,8 @@ Entry points an unauthenticated caller can use with no blocking control on the w
 
 | Asset | Entry points |
 |---|---|
-| A1 Personal data (PII) | POST /users/token/{provider} |
-| A2 User credentials | POST /users/token/{provider} |
+| A1 Personal data (PII) | GET /users/confirmEmail, POST /users/forgotPassword, POST /users/login, POST /users/refresh, POST /users/register, POST /users/resendConfirmationEmail, POST /users/resetPassword, POST /users/token/{provider} |
+| A2 User credentials | GET /users/confirmEmail, POST /users/forgotPassword, POST /users/login, POST /users/refresh, POST /users/register, POST /users/resendConfirmationEmail, POST /users/resetPassword, POST /users/token/{provider} |
 
 ## Threat agent profiles
 
@@ -51,7 +51,7 @@ Agents with the same access, held controls, goals and origin produce the same ro
 
 | Key | Asset | Kind | Data classes | Held by | Processed by |
 |---|---|---|---|---|---|
-| A1 | Personal data (PII) | data | pii | SQLite: AspNetUsers | POST /users/token/{provider} handler, GET /users/confirmEmail handler (+8 routes), CurrentUserExtensions |
-| A2 | User credentials | data | credential | SQLite: AspNetUsers | POST /users/token/{provider} handler, GET /users/confirmEmail handler (+8 routes), CurrentUserExtensions |
+| A1 | Personal data (PII) | data | pii | SQLite: AspNetUsers | POST /users/manage/info handler, POST /users/resetPassword handler, POST /users/register handler, POST /users/resendConfirmationEmail handler, POST /users/token/{provider} handler, GET /users/manage/info handler, POST /users/manage/2fa handler, POST /users/login handler (+4) |
+| A2 | User credentials | data | credential | SQLite: AspNetUsers | POST /users/manage/info handler, POST /users/resetPassword handler, POST /users/register handler, POST /users/resendConfirmationEmail handler, POST /users/token/{provider} handler, GET /users/manage/info handler, POST /users/manage/2fa handler, POST /users/login handler (+4) |
 | A3 | Secret Todos | credential | secret | Todo.Api | Todo.Api |
 | A4 | Functions guarded by RequireAuthorization in Todo.Api | privileged_function | internal | GET /todos/{id} handler, POST /todos handler, PUT /todos/{id} handler, GET /todos handler, DELETE /todos/{id} handler | GET /todos/{id} handler, POST /todos handler, PUT /todos/{id} handler, GET /todos handler, DELETE /todos/{id} handler |

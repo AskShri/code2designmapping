@@ -1,6 +1,6 @@
 # code2design report: fastapi-full-stack
 
-Commit `a79cf1cd4c4b`, code2design 0.11.0, IR 0.4.
+Commit `a79cf1cd4c4b`, code2design 0.12.0, IR 0.4.
 
 ## Threat model status
 
@@ -39,9 +39,9 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 38 |
 | (test files, not modelled) | 27 |
 
-Detectors: config@0.5, js@0.5, provided, py@0.5, synth@0.11.0
+Detectors: config@0.5, js@0.5, provided, py@0.5, synth@0.12.0
 
-Facts: app 1, boundary_hint 16, call_edge 40, config_value 4, control 25, declared_link 4, dependencies 2, entry_point 27, module 4, outbound_call 5, router 8, router_mount 6, schema 32, store_access 33, store_relation 1, weakness 4
+Facts: app 1, boundary_hint 16, call_edge 40, config_value 4, control 34, declared_link 4, dependencies 2, entry_point 27, module 4, outbound_call 5, router 8, router_mount 6, schema 32, store_access 33, store_relation 1, weakness 4
 
 ## Model
 
@@ -53,7 +53,7 @@ Facts: app 1, boundary_hint 16, call_edge 40, config_value 4, control 25, declar
 | boundaries | 5 |
 | flows | 82 |
 | entry_points | 27 |
-| controls | 7 |
+| controls | 16 |
 | weaknesses | 9 |
 | schemas | 32 |
 | assets | 7 |
@@ -120,28 +120,28 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | GET /api/v1/utils/health-check (infrastructure) | public | CORSMiddleware | - |
 | POST /api/v1/utils/test-email | public | CORSMiddleware, get_current_active_superuser | SMTP mail relay, Postgres: user |
 | GET /docs (infrastructure) (provided by fastapi) | public | none | - |
-| PUT /api/v1/items/{id} | public | CORSMiddleware, get_current_user | Postgres: item, Postgres: user |
+| PUT /api/v1/items/{id} | public | CORSMiddleware, ItemUpdate (request schema), get_current_user | Postgres: item, Postgres: user |
 | DELETE /api/v1/items/{id} | public | CORSMiddleware, get_current_user | Postgres: item, Postgres: user |
 | POST /api/v1/login/test-token | public | CORSMiddleware, get_current_user | Postgres: user |
 | GET /api/v1/users/{user_id} | public | CORSMiddleware, get_current_user | Postgres: user |
 | GET /api/v1/items/{id} | public | CORSMiddleware, get_current_user | Postgres: item, Postgres: user |
 | GET /api/v1/items | public | CORSMiddleware, get_current_user | Postgres: item, Postgres: user |
 | DELETE /api/v1/users/me | public | CORSMiddleware, get_current_user | Postgres: item, Postgres: user |
-| POST /api/v1/private/users | public | CORSMiddleware | Postgres: user |
+| POST /api/v1/private/users | public | CORSMiddleware, PrivateUserCreate (request schema) | Postgres: user |
 | GET /api/v1/users/me | public | CORSMiddleware, get_current_user | Postgres: user |
 | GET /docs/oauth2-redirect (infrastructure) (provided by fastapi) | public | none | - |
 | GET /api/v1/users | public | CORSMiddleware, get_current_active_superuser | Postgres: user |
-| POST /api/v1/items | public | CORSMiddleware, get_current_user | Postgres: item, Postgres: user |
+| POST /api/v1/items | public | CORSMiddleware, ItemCreate (request schema), get_current_user | Postgres: item, Postgres: user |
 | GET /api/v1/openapi.json (infrastructure) (provided by fastapi) | public | none | - |
 | DELETE /api/v1/users/{user_id} | public | CORSMiddleware, get_current_active_superuser, get_current_user | Postgres: item, Postgres: user |
-| PATCH /api/v1/users/{user_id} | public | CORSMiddleware, get_current_active_superuser | Postgres: user |
-| PATCH /api/v1/users/me/password | public | CORSMiddleware, get_current_user | Postgres: user |
-| POST /api/v1/users/signup | public | CORSMiddleware | Postgres: user |
-| POST /api/v1/reset-password | public | CORSMiddleware | Postgres: user |
+| PATCH /api/v1/users/{user_id} | public | CORSMiddleware, get_current_active_superuser, UserUpdate (request schema) | Postgres: user |
+| PATCH /api/v1/users/me/password | public | CORSMiddleware, UpdatePassword (request schema), get_current_user | Postgres: user |
+| POST /api/v1/users/signup | public | CORSMiddleware, UserRegister (request schema) | Postgres: user |
+| POST /api/v1/reset-password | public | CORSMiddleware, NewPassword (request schema) | Postgres: user |
 | POST /api/v1/password-recovery-html-content/{email} | public | CORSMiddleware, get_current_active_superuser | Postgres: user |
-| PATCH /api/v1/users/me | public | CORSMiddleware, get_current_user | Postgres: user |
+| PATCH /api/v1/users/me | public | CORSMiddleware, UserUpdateMe (request schema), get_current_user | Postgres: user |
 | GET /redoc (infrastructure) (provided by fastapi) | public | none | - |
-| POST /api/v1/users | public | CORSMiddleware, get_current_active_superuser | SMTP mail relay, Postgres: user |
+| POST /api/v1/users | public | CORSMiddleware, get_current_active_superuser, UserCreate (request schema) | SMTP mail relay, Postgres: user |
 | POST /api/v1/login/access-token | public | CORSMiddleware | Postgres: user |
 | POST /api/v1/password-recovery/{email} | public | CORSMiddleware | SMTP mail relay, Postgres: user |
 

@@ -1,14 +1,14 @@
 {
   "version": "0.4",
   "provenance": {
-    "tool_version": "0.11.0",
+    "tool_version": "0.12.0",
     "commit": "4da8212117e87d808d4bbc7da6286fd2147ce606",
     "generated_from": "eshoponweb",
     "detectors": [
       "config@0.5",
       "csharp@0.5",
       "provided",
-      "synth@0.11.0"
+      "synth@0.12.0"
     ],
     "scope": {
       "include": [
@@ -31,11 +31,16 @@
       "src/ApplicationCore/Entities/OrderAggregate/OrderItem.cs": "sha256:7ee33b16a8b5606fc4c81de7e0b9877a1cbeef5f26ec3a0656311d92d39f4a44",
       "src/ApplicationCore/Services/BasketService.cs": "sha256:1d9bc1c2fa93a68607bf60e1267f8883adc7d4a47dba53a12157d51abf85917b",
       "src/ApplicationCore/Services/OrderService.cs": "sha256:1401534b700196e7ca52051f2dda35da0c6e84d0757b5ab9d0580af0cbeabc3f",
+      "src/ApplicationCore/Specifications/BasketWithItemsSpecification.cs": "sha256:a2199148ea5be9d8e9eb0760266145cf0b507778c0fbc10f9069ad85e53aee0d",
+      "src/ApplicationCore/Specifications/CustomerOrdersSpecification.cs": "sha256:be6ec9f56f9e6cbba02db1bb6f7e569491330e3b682df2b6662a53a2fd3f21e1",
+      "src/ApplicationCore/Specifications/CustomerOrdersWithItemsSpecification.cs": "sha256:81891819ae279ba86ccc4b8640440052565bf161abefa4b5f0b70d929fd7d7b7",
+      "src/ApplicationCore/Specifications/OrderWithItemsByIdSpec.cs": "sha256:04159881afaad4203aa97f925a5d026de47bed33c2ef20456825af5069e70db0",
       "src/BlazorAdmin/CustomAuthStateProvider.cs": "sha256:b1ffe0b27e4d4b30ac212eb3fd7a213c1622687edf2012b8ca46db975d6c54fe",
       "src/BlazorAdmin/Services/CatalogLookupDataService.cs": "sha256:3ec6714262bcece62f152743dddae91122d72d98e25189a4624204bda1397bec",
       "src/BlazorAdmin/Services/HttpService.cs": "sha256:2f8b665ddffdb541200f442186b9aeb238268f0ec1436a4eb3505ebe54ce83f9",
       "src/Infrastructure/Data/CatalogContext.cs": "sha256:ddda0a1bb941885a7025d8986cf3233d5fa600445c5539f95c5a92b998b829be",
       "src/Infrastructure/Data/CatalogContextSeed.cs": "sha256:aa0615acd526ab79cc846f16b5e0940e9ad2f61a13521541e7db96a28f01be8f",
+      "src/Infrastructure/Data/Queries/BasketQueryService.cs": "sha256:f469c3528ee46fdb73f63a5d2bfdeff5b4d18b0e7a2c7fb328d1102ff8acec83",
       "src/Infrastructure/Dependencies.cs": "sha256:4eb8c23c783e523a88f98ab9daa782c978af2f3febdaba9f71cc4b6738096f55",
       "src/Infrastructure/Identity/AppIdentityDbContext.cs": "sha256:65f6b615d2e6c9f55496b9a0d3ee7506fbd2402aad6f35f18cf2f8c2c7d6dde4",
       "src/Infrastructure/Identity/AppIdentityDbContextSeed.cs": "sha256:d8ce7d5bab7dd74cc92f00a940c15ba13b9affbf57599d24cb95a366d4da55bd",
@@ -144,11 +149,33 @@
           "path": "src/Web/Controllers/ManageController.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:1612de90cf08c2136e8e775e9b793af8078604b25667aeeb7fe1fa5d48ad6e36"
         }
       ],
       "parent": "proc:ry42e3kdkg"
+    },
+    {
+      "id": "proc:3xfxq2vzrm",
+      "identity": [
+        "process",
+        "module",
+        "src/ApplicationCore/Specifications/OrderWithItemsByIdSpec.cs"
+      ],
+      "origin": "observed",
+      "name": "OrderWithItemsByIdSpec",
+      "level": 2,
+      "module": "src/ApplicationCore/Specifications/OrderWithItemsByIdSpec.cs",
+      "evidence": [
+        {
+          "path": "src/ApplicationCore/Specifications/OrderWithItemsByIdSpec.cs",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:95b59578778bc9a458bbf8f455928ef2857e7d6b5f92e6ae9bbc7f3865f67361"
+        }
+      ],
+      "parent": "proc:jzki2nlsx2"
     },
     {
       "id": "proc:4hokznvzjj",
@@ -191,7 +218,7 @@
           "path": "src/Infrastructure/Data/CatalogContext.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:1473c8e8eca4b9e0eb3fbf2732af7ba6c5c666f6234741d5c004882345e08c87"
         }
       ],
@@ -213,11 +240,36 @@
           "path": "src/PublicApi/CatalogItemEndpoints/DeleteCatalogItemEndpoint.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:2423c9a38ecd186584c0d90245d5473173711e90972cf73f7368c226348f917a"
         }
       ],
       "parent": "proc:us7c35x5j6"
+    },
+    {
+      "id": "proc:5di63fp6e2",
+      "identity": [
+        "process",
+        "handler",
+        "src/Web",
+        "route",
+        "src/Web/Program.cs",
+        "GET *"
+      ],
+      "origin": "observed",
+      "name": "GET * handler",
+      "level": 2,
+      "module": "src/Web/Program.cs",
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 186,
+          "end_line": 186,
+          "detector": "provided",
+          "content_hash": "sha256:97fea3b83fa53dff403811c36ac81dafe915937024275268ebb6d3aba78788a2"
+        }
+      ],
+      "parent": "proc:ry42e3kdkg"
     },
     {
       "id": "proc:5qcihovkx7",
@@ -385,7 +437,7 @@
           "path": "src/PublicApi/CatalogItemEndpoints/UpdateCatalogItemEndpoint.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:2423c9a38ecd186584c0d90245d5473173711e90972cf73f7368c226348f917a"
         }
       ],
@@ -407,7 +459,7 @@
           "path": "src/PublicApi/CatalogBrandEndpoints/CatalogBrandListEndpoint.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:9cff1c8a89cc1778354a4f57c6b51ac65bc14b1f6f14166b9b18692e4374afb5"
         }
       ],
@@ -504,7 +556,7 @@
           "path": "src/PublicApi/CatalogItemEndpoints/CatalogItemGetByIdEndpoint.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:2423c9a38ecd186584c0d90245d5473173711e90972cf73f7368c226348f917a"
         }
       ],
@@ -611,6 +663,28 @@
       "parent": "proc:ry42e3kdkg"
     },
     {
+      "id": "proc:fuyuvbjsw5",
+      "identity": [
+        "process",
+        "module",
+        "src/Infrastructure/Data/Queries/BasketQueryService.cs"
+      ],
+      "origin": "observed",
+      "name": "BasketQueryService",
+      "level": 2,
+      "module": "src/Infrastructure/Data/Queries/BasketQueryService.cs",
+      "evidence": [
+        {
+          "path": "src/Infrastructure/Data/Queries/BasketQueryService.cs",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:9cff1c8a89cc1778354a4f57c6b51ac65bc14b1f6f14166b9b18692e4374afb5"
+        }
+      ],
+      "parent": "proc:5323mf7rkn"
+    },
+    {
       "id": "proc:gxy2fdhhnj",
       "identity": [
         "process",
@@ -626,7 +700,7 @@
           "path": "src/Web/Services/CatalogItemViewModelService.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:f0e51ce7b3728e6dc631d22cf1e2b4b17538813894d780dc8f93965886107f74"
         }
       ],
@@ -708,6 +782,28 @@
       "parent": "proc:ry42e3kdkg"
     },
     {
+      "id": "proc:i7yyazxs2l",
+      "identity": [
+        "process",
+        "module",
+        "src/ApplicationCore/Specifications/BasketWithItemsSpecification.cs"
+      ],
+      "origin": "observed",
+      "name": "BasketWithItemsSpecification",
+      "level": 2,
+      "module": "src/ApplicationCore/Specifications/BasketWithItemsSpecification.cs",
+      "evidence": [
+        {
+          "path": "src/ApplicationCore/Specifications/BasketWithItemsSpecification.cs",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:95b59578778bc9a458bbf8f455928ef2857e7d6b5f92e6ae9bbc7f3865f67361"
+        }
+      ],
+      "parent": "proc:jzki2nlsx2"
+    },
+    {
       "id": "proc:ihhrsmf3f7",
       "identity": [
         "process",
@@ -723,7 +819,7 @@
           "path": "src/ApplicationCore/Services/OrderService.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:9cff1c8a89cc1778354a4f57c6b51ac65bc14b1f6f14166b9b18692e4374afb5"
         }
       ],
@@ -870,7 +966,7 @@
           "path": "src/ApplicationCore/CatalogSettings.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:f4b87eadd96b4d82647ff7cc030f410a5dc39788f75079004145f088eb8b8396"
         }
       ],
@@ -892,7 +988,7 @@
           "path": "src/BlazorAdmin/CustomAuthStateProvider.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:f622329f717c750ffc8fe0c409c66fa73310880df12ffbe59e4c61894c82f979"
         }
       ],
@@ -989,7 +1085,7 @@
           "path": "src/Infrastructure/Identity/IdentityTokenClaimService.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:f622329f717c750ffc8fe0c409c66fa73310880df12ffbe59e4c61894c82f979"
         }
       ],
@@ -1136,7 +1232,7 @@
           "path": "src/PublicApi/CatalogItemEndpoints/CreateCatalogItemEndpoint.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:2423c9a38ecd186584c0d90245d5473173711e90972cf73f7368c226348f917a"
         }
       ],
@@ -1158,7 +1254,7 @@
           "path": "src/BlazorShared/Attributes/EndpointAttribute.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:f622329f717c750ffc8fe0c409c66fa73310880df12ffbe59e4c61894c82f979"
         }
       ],
@@ -1230,7 +1326,7 @@
           "path": "src/Web/Features/MyOrders/GetMyOrdersHandler.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:378fba84f9df09308105215170cef5ea2413aacfc8fb5efa4d8d511d694574bd"
         }
       ],
@@ -1277,7 +1373,7 @@
           "path": "src/ApplicationCore/Services/BasketService.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:914a3311bff3058d48f38512053c30becd2c879d3fce2c49685b0860271b0957"
         }
       ],
@@ -1349,7 +1445,7 @@
           "path": "src/BlazorAdmin/CustomAuthStateProvider.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:f622329f717c750ffc8fe0c409c66fa73310880df12ffbe59e4c61894c82f979"
         }
       ],
@@ -1396,7 +1492,7 @@
           "path": "src/PublicApi/CatalogItemEndpoints/CatalogItemListPagedEndpoint.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:f622329f717c750ffc8fe0c409c66fa73310880df12ffbe59e4c61894c82f979"
         }
       ],
@@ -1443,11 +1539,33 @@
           "path": "src/Web/Features/OrderDetails/GetOrderDetailsHandler.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:378fba84f9df09308105215170cef5ea2413aacfc8fb5efa4d8d511d694574bd"
         }
       ],
       "parent": "proc:ry42e3kdkg"
+    },
+    {
+      "id": "proc:q43ae3cgbf",
+      "identity": [
+        "process",
+        "module",
+        "src/ApplicationCore/Specifications/CustomerOrdersWithItemsSpecification.cs"
+      ],
+      "origin": "observed",
+      "name": "CustomerOrdersWithItemsSpecification",
+      "level": 2,
+      "module": "src/ApplicationCore/Specifications/CustomerOrdersWithItemsSpecification.cs",
+      "evidence": [
+        {
+          "path": "src/ApplicationCore/Specifications/CustomerOrdersWithItemsSpecification.cs",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:95b59578778bc9a458bbf8f455928ef2857e7d6b5f92e6ae9bbc7f3865f67361"
+        }
+      ],
+      "parent": "proc:jzki2nlsx2"
     },
     {
       "id": "proc:qmad7n5535",
@@ -1465,7 +1583,7 @@
           "path": "src/Infrastructure/Data/CatalogContextSeed.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:f622329f717c750ffc8fe0c409c66fa73310880df12ffbe59e4c61894c82f979"
         }
       ],
@@ -1562,7 +1680,7 @@
           "path": "src/Web/Areas/Identity/IdentityHostingStartup.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:8334208eb8588567451ff603a8592a21cf8e85668bdda956ecd9294b1999997f"
         }
       ],
@@ -1644,6 +1762,28 @@
       "parent": "proc:ry42e3kdkg"
     },
     {
+      "id": "proc:u3cucsejqu",
+      "identity": [
+        "process",
+        "module",
+        "src/ApplicationCore/Specifications/CustomerOrdersSpecification.cs"
+      ],
+      "origin": "observed",
+      "name": "CustomerOrdersSpecification",
+      "level": 2,
+      "module": "src/ApplicationCore/Specifications/CustomerOrdersSpecification.cs",
+      "evidence": [
+        {
+          "path": "src/ApplicationCore/Specifications/CustomerOrdersSpecification.cs",
+          "start_line": 1,
+          "end_line": 1,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:95b59578778bc9a458bbf8f455928ef2857e7d6b5f92e6ae9bbc7f3865f67361"
+        }
+      ],
+      "parent": "proc:jzki2nlsx2"
+    },
+    {
       "id": "proc:ul5mpfv5b6",
       "identity": [
         "process",
@@ -1659,7 +1799,7 @@
           "path": "src/BlazorAdmin/Services/CatalogLookupDataService.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:914a3311bff3058d48f38512053c30becd2c879d3fce2c49685b0860271b0957"
         }
       ],
@@ -1681,7 +1821,7 @@
           "path": "src/Infrastructure/Identity/AppIdentityDbContextSeed.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:2423c9a38ecd186584c0d90245d5473173711e90972cf73f7368c226348f917a"
         }
       ],
@@ -1703,7 +1843,7 @@
           "path": "src/PublicApi/AuthEndpoints/AuthenticateEndpoint.AuthenticateRequest.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:b36917cf943c87e2135f7cdec23723d884e31e2127567a8d5039d2668822ec5b"
         }
       ],
@@ -1850,7 +1990,7 @@
           "path": "src/Web/Services/BasketViewModelService.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:30e9bed0a9d9c1736625faa4bf5f42ad2dca3a9c2be9c02bf8affa36e9c1909f"
         }
       ],
@@ -1897,7 +2037,7 @@
           "path": "src/BlazorAdmin/Services/HttpService.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:d8ec01fffb11ef19bee8b97391affd498b9652466960710799cda14c1de186f3"
         }
       ],
@@ -1918,7 +2058,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
@@ -1939,7 +2079,7 @@
           "path": "src/Web/Services/CatalogViewModelService.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:f622329f717c750ffc8fe0c409c66fa73310880df12ffbe59e4c61894c82f979"
         }
       ],
@@ -2036,7 +2176,7 @@
           "path": "src/PublicApi/CatalogTypeEndpoints/CatalogTypeListEndpoint.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:9cff1c8a89cc1778354a4f57c6b51ac65bc14b1f6f14166b9b18692e4374afb5"
         }
       ],
@@ -2083,7 +2223,7 @@
           "path": "tests/FunctionalTests/PublicApi/ApiTestFixture.cs",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:8334208eb8588567451ff603a8592a21cf8e85668bdda956ecd9294b1999997f"
         }
       ],
@@ -2267,6 +2407,122 @@
       ]
     },
     {
+      "id": "store:4ydow3qvy5",
+      "identity": [
+        "store",
+        "mssql",
+        "aspnetusertoken"
+      ],
+      "origin": "observed",
+      "name": "SQL Server: AspNetUserTokens",
+      "technology": "mssql",
+      "logical_name": "AspNetUserTokens",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/Infrastructure/Identity/AppIdentityDbContext.cs",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:f81482dcffe337c97a9df413822f15f0d21eab6bd6bfe797f792109710c59fb4"
+        },
+        {
+          "path": "src/PublicApi/AuthEndpoints/AuthenticateEndpoint.cs",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:af4bb063d09d51e615f9586dcec8908bf07f4ee31363fd2257c6db76ed2f08e5"
+        },
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:55b4a1d83b345f907c33c201d4ea4c98bfec4c7df8500d1883e26fd57e799d0d"
+        },
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 329,
+          "end_line": 329,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:f9229beec54fe62acf2cc5daddfb2142c7290b8cee7d6d7bf9a295e24ff0ae28"
+        },
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 331,
+          "end_line": 331,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:d7b91c6d372eeb18c62f9f299ad907ae8951231bb96472751d8c5c354b1dd4dc"
+        },
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 434,
+          "end_line": 434,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:504fae83d508a4b024d3bfc4665fb1a747ef76f196794b164f5b7b01537b90a7"
+        }
+      ]
+    },
+    {
+      "id": "store:7jf7cfktfj",
+      "identity": [
+        "store",
+        "mssql",
+        "aspnetrole"
+      ],
+      "origin": "observed",
+      "name": "SQL Server: AspNetRoles",
+      "technology": "mssql",
+      "logical_name": "AspNetRoles",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/Infrastructure/Identity/AppIdentityDbContext.cs",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:f81482dcffe337c97a9df413822f15f0d21eab6bd6bfe797f792109710c59fb4"
+        },
+        {
+          "path": "src/Infrastructure/Identity/AppIdentityDbContextSeed.cs",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:60a598d25229166fe09d22dd2a5e31f1eb41f939010cf95832f7dee218a62266"
+        },
+        {
+          "path": "src/Infrastructure/Identity/AppIdentityDbContextSeed.cs",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:d706f1b83b1d1970f7bbee678ec7263f07a9073ddb732d20e4cc28b9bc9dbcb3"
+        },
+        {
+          "path": "src/Infrastructure/Identity/IdentityTokenClaimService.cs",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:ec056ae375c454a8be3a3b17a7560dc1819539c396dd42b396a375af9adcbdb5"
+        },
+        {
+          "path": "src/PublicApi/AuthEndpoints/AuthenticateEndpoint.cs",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:af4bb063d09d51e615f9586dcec8908bf07f4ee31363fd2257c6db76ed2f08e5"
+        },
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:55b4a1d83b345f907c33c201d4ea4c98bfec4c7df8500d1883e26fd57e799d0d"
+        }
+      ]
+    },
+    {
       "id": "store:7qlztwwe4i",
       "identity": [
         "store",
@@ -2290,39 +2546,141 @@
           "content_hash": "sha256:0e26cc1e8987db97216ec79da28fe29636fe26278225c6899f6130a866d7ee09"
         },
         {
-          "path": "src/ApplicationCore/Services/BasketService.cs",
-          "start_line": 31,
-          "end_line": 31,
+          "path": "src/ApplicationCore/Specifications/BasketWithItemsSpecification.cs",
+          "start_line": 12,
+          "end_line": 12,
           "detector": "csharp@0.5",
-          "content_hash": "sha256:917599b7f8de053812c1d2379461381d6ce2851e9d07f23b160263a2e87ceaae"
+          "content_hash": "sha256:ad2f69b2d1a1d2c9dfdcbbd96d55bf2233371b488e09e74e7a6cff999e1ec90f"
         },
         {
-          "path": "src/ApplicationCore/Services/BasketService.cs",
-          "start_line": 36,
-          "end_line": 36,
+          "path": "src/ApplicationCore/Specifications/BasketWithItemsSpecification.cs",
+          "start_line": 19,
+          "end_line": 19,
           "detector": "csharp@0.5",
-          "content_hash": "sha256:5dbf46a98ac115c295b0b219bc822ef459c4fd335e181d0939ae139f04ef42e9"
+          "content_hash": "sha256:ad2f69b2d1a1d2c9dfdcbbd96d55bf2233371b488e09e74e7a6cff999e1ec90f"
         },
         {
-          "path": "src/ApplicationCore/Services/BasketService.cs",
-          "start_line": 62,
-          "end_line": 62,
+          "path": "src/Infrastructure/Data/Queries/BasketQueryService.cs",
+          "start_line": 26,
+          "end_line": 26,
           "detector": "csharp@0.5",
-          "content_hash": "sha256:5dbf46a98ac115c295b0b219bc822ef459c4fd335e181d0939ae139f04ef42e9"
+          "content_hash": "sha256:ed116f91d33d35dfa1b0651e285d0a6c08d197ea5c512d7e12111d479cc7c3ec"
         },
         {
-          "path": "src/ApplicationCore/Services/BasketService.cs",
-          "start_line": 76,
-          "end_line": 76,
+          "path": "docker-compose.yml",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "config@0.5",
+          "content_hash": "sha256:bc8fef777799237da08f828e2fc428cd2632182639c0c6af0483ee7fa5a41696"
+        }
+      ]
+    },
+    {
+      "id": "store:bvhca4ddqk",
+      "identity": [
+        "store",
+        "mssql",
+        "aspnetuserlogin"
+      ],
+      "origin": "observed",
+      "name": "SQL Server: AspNetUserLogins",
+      "technology": "mssql",
+      "logical_name": "AspNetUserLogins",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/Infrastructure/Identity/AppIdentityDbContext.cs",
+          "start_line": 7,
+          "end_line": 7,
           "detector": "csharp@0.5",
-          "content_hash": "sha256:01dec908ec77d8a316a9668ff34c4d6929037188d321383a11ad59213385aa52"
+          "content_hash": "sha256:f81482dcffe337c97a9df413822f15f0d21eab6bd6bfe797f792109710c59fb4"
         },
         {
-          "path": "src/ApplicationCore/Services/BasketService.cs",
-          "start_line": 82,
-          "end_line": 82,
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 242,
+          "end_line": 242,
           "detector": "csharp@0.5",
-          "content_hash": "sha256:61875eb4cae466a0dce7b66bd169449d57bada0457ad62d0ab04784d3519c16e"
+          "content_hash": "sha256:aafbecfc943e8af03757d09d1cadf0dd9ada2f4a1a36bf5bc23d130d02e1b298"
+        },
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 280,
+          "end_line": 280,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:79e8720cc768a66a84877dbbc15d3dd0f58b297f257e6e5cf0f3dc5c20e38af3"
+        },
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 307,
+          "end_line": 307,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:a6be43abb8e5af783f0d06894e43797b4533fce3bdce04f79aba62a1420a402e"
+        },
+        {
+          "path": "docker-compose.yml",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "config@0.5",
+          "content_hash": "sha256:bc8fef777799237da08f828e2fc428cd2632182639c0c6af0483ee7fa5a41696"
+        }
+      ]
+    },
+    {
+      "id": "store:dxgim6ne35",
+      "identity": [
+        "store",
+        "mssql",
+        "aspnetuserrole"
+      ],
+      "origin": "observed",
+      "name": "SQL Server: AspNetUserRoles",
+      "technology": "mssql",
+      "logical_name": "AspNetUserRoles",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/Infrastructure/Identity/AppIdentityDbContext.cs",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:f81482dcffe337c97a9df413822f15f0d21eab6bd6bfe797f792109710c59fb4"
+        },
+        {
+          "path": "src/Infrastructure/Identity/AppIdentityDbContextSeed.cs",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:d706f1b83b1d1970f7bbee678ec7263f07a9073ddb732d20e4cc28b9bc9dbcb3"
+        },
+        {
+          "path": "src/Infrastructure/Identity/IdentityTokenClaimService.cs",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:ec056ae375c454a8be3a3b17a7560dc1819539c396dd42b396a375af9adcbdb5"
+        },
+        {
+          "path": "src/PublicApi/AuthEndpoints/AuthenticateEndpoint.cs",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:af4bb063d09d51e615f9586dcec8908bf07f4ee31363fd2257c6db76ed2f08e5"
+        },
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:55b4a1d83b345f907c33c201d4ea4c98bfec4c7df8500d1883e26fd57e799d0d"
+        },
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Register.cshtml.cs",
+          "start_line": 88,
+          "end_line": 88,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
         }
       ]
     },
@@ -2470,13 +2828,6 @@
         },
         {
           "path": "src/Infrastructure/Identity/AppIdentityDbContextSeed.cs",
-          "start_line": 18,
-          "end_line": 18,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:60a598d25229166fe09d22dd2a5e31f1eb41f939010cf95832f7dee218a62266"
-        },
-        {
-          "path": "src/Infrastructure/Identity/AppIdentityDbContextSeed.cs",
           "start_line": 21,
           "end_line": 21,
           "detector": "csharp@0.5",
@@ -2502,6 +2853,129 @@
           "end_line": 29,
           "detector": "csharp@0.5",
           "content_hash": "sha256:d706f1b83b1d1970f7bbee678ec7263f07a9073ddb732d20e4cc28b9bc9dbcb3"
+        },
+        {
+          "path": "src/Infrastructure/Identity/IdentityTokenClaimService.cs",
+          "start_line": 27,
+          "end_line": 27,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:bc3fe005e1983aedf8abb2ecf518e28b189638c1e8132e8d4bdbdb4f8c16c210"
+        }
+      ]
+    },
+    {
+      "id": "store:rhgf2fevly",
+      "identity": [
+        "store",
+        "mssql",
+        "aspnetuserclaim"
+      ],
+      "origin": "observed",
+      "name": "SQL Server: AspNetUserClaims",
+      "technology": "mssql",
+      "logical_name": "AspNetUserClaims",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/Infrastructure/Identity/AppIdentityDbContext.cs",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:f81482dcffe337c97a9df413822f15f0d21eab6bd6bfe797f792109710c59fb4"
+        },
+        {
+          "path": "src/PublicApi/AuthEndpoints/AuthenticateEndpoint.cs",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:af4bb063d09d51e615f9586dcec8908bf07f4ee31363fd2257c6db76ed2f08e5"
+        },
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:55b4a1d83b345f907c33c201d4ea4c98bfec4c7df8500d1883e26fd57e799d0d"
+        },
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Register.cshtml.cs",
+          "start_line": 88,
+          "end_line": 88,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        },
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 178,
+          "end_line": 178,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        },
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 227,
+          "end_line": 227,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        }
+      ]
+    },
+    {
+      "id": "store:rm6p7yzy43",
+      "identity": [
+        "store",
+        "mssql",
+        "aspnetroleclaim"
+      ],
+      "origin": "observed",
+      "name": "SQL Server: AspNetRoleClaims",
+      "technology": "mssql",
+      "logical_name": "AspNetRoleClaims",
+      "data_classes": [],
+      "encryption_at_rest": "unknown",
+      "evidence": [
+        {
+          "path": "src/Infrastructure/Identity/AppIdentityDbContext.cs",
+          "start_line": 7,
+          "end_line": 7,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:f81482dcffe337c97a9df413822f15f0d21eab6bd6bfe797f792109710c59fb4"
+        },
+        {
+          "path": "src/PublicApi/AuthEndpoints/AuthenticateEndpoint.cs",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:af4bb063d09d51e615f9586dcec8908bf07f4ee31363fd2257c6db76ed2f08e5"
+        },
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:55b4a1d83b345f907c33c201d4ea4c98bfec4c7df8500d1883e26fd57e799d0d"
+        },
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Register.cshtml.cs",
+          "start_line": 88,
+          "end_line": 88,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        },
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 178,
+          "end_line": 178,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        },
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 227,
+          "end_line": 227,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
         }
       ]
     },
@@ -2640,11 +3114,25 @@
           "content_hash": "sha256:cbd543d522301eff28bca140f8648c430e5ce2f6f994e5f67acf3b0e21b8f37c"
         },
         {
-          "path": "src/ApplicationCore/Services/OrderService.cs",
-          "start_line": 51,
-          "end_line": 51,
+          "path": "src/ApplicationCore/Specifications/CustomerOrdersSpecification.cs",
+          "start_line": 11,
+          "end_line": 11,
           "detector": "csharp@0.5",
-          "content_hash": "sha256:456f788117524fa4284927c0e8668cc21a9de035f18a58cfcbef6ce97c00ce75"
+          "content_hash": "sha256:cdfc4915968c05969c749a7540de859dce383a7f093b446901d3e448d285d6d6"
+        },
+        {
+          "path": "src/ApplicationCore/Specifications/CustomerOrdersWithItemsSpecification.cs",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:5a664b6f899ef4b33614c1abae5896fc0d038641bfd25e442fbc20c9add8ddbf"
+        },
+        {
+          "path": "src/ApplicationCore/Specifications/OrderWithItemsByIdSpec.cs",
+          "start_line": 12,
+          "end_line": 12,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:5a664b6f899ef4b33614c1abae5896fc0d038641bfd25e442fbc20c9add8ddbf"
         },
         {
           "path": "docker-compose.yml",
@@ -2666,7 +3154,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "56 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
+      "rationale": "57 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone",
       "name": "Internet",
       "kind": "internet",
       "contains": [
@@ -2694,10 +3182,16 @@
       "kind": "container",
       "contains": [
         "store:4sxghcjkne",
+        "store:4ydow3qvy5",
+        "store:7jf7cfktfj",
         "store:7qlztwwe4i",
+        "store:bvhca4ddqk",
+        "store:dxgim6ne35",
         "store:fwdgr4gezx",
         "store:ghai53qfrs",
         "store:hbntbeoonr",
+        "store:rhgf2fevly",
+        "store:rm6p7yzy43",
         "store:s7pw5swiz2",
         "store:yhr5uxtyjy",
         "store:ztfkpqfjwc"
@@ -2726,6 +3220,7 @@
         "proc:2msnlm4plj",
         "proc:2wr4szmvxj",
         "proc:4hokznvzjj",
+        "proc:5di63fp6e2",
         "proc:5qcihovkx7",
         "proc:5welzg3wor",
         "proc:7dx66agij4",
@@ -2797,7 +3292,10 @@
       "name": "repository: eshoponweb",
       "kind": "repository",
       "contains": [
+        "proc:3xfxq2vzrm",
         "proc:5323mf7rkn",
+        "proc:fuyuvbjsw5",
+        "proc:i7yyazxs2l",
         "proc:ihhrsmf3f7",
         "proc:jzki2nlsx2",
         "proc:kcsx4oeyfi",
@@ -2805,7 +3303,9 @@
         "proc:m5r4klsppl",
         "proc:nk7e7fsrjt",
         "proc:oelyvev3kd",
+        "proc:q43ae3cgbf",
         "proc:qmad7n5535",
+        "proc:u3cucsejqu",
         "proc:ul5mpfv5b6",
         "proc:ulkxssl7ys",
         "proc:wujdvvaiom",
@@ -2817,7 +3317,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ]
@@ -2946,7 +3446,7 @@
       "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
-      "purpose": "GetLoginsAsync",
+      "purpose": "GetUserAsync",
       "crosses_boundary": [
         "bnd:agjyyz7jmo",
         "bnd:lr4tcacvvd"
@@ -2959,13 +3459,6 @@
           "end_line": 236,
           "detector": "csharp@0.5",
           "content_hash": "sha256:8e48e437b8bff98695f49bed79da7ace78b634b58428797e85fde19c0c772212"
-        },
-        {
-          "path": "src/Web/Controllers/ManageController.cs",
-          "start_line": 242,
-          "end_line": 242,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:aafbecfc943e8af03757d09d1cadf0dd9ada2f4a1a36bf5bc23d130d02e1b298"
         },
         {
           "path": "src/Web/Controllers/ManageController.cs",
@@ -3020,6 +3513,66 @@
           "pii"
         ]
       }
+    },
+    {
+      "id": "flow:2oeor56pfy",
+      "identity": [
+        "flow",
+        "store:7jf7cfktfj",
+        "proc:oznnmifdpz",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:7jf7cfktfj",
+      "target": "proc:oznnmifdpz",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Register.cshtml.cs",
+          "start_line": 88,
+          "end_line": 88,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        }
+      ]
+    },
+    {
+      "id": "flow:2oo2notids",
+      "identity": [
+        "flow",
+        "proc:nk7e7fsrjt",
+        "proc:i7yyazxs2l",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:nk7e7fsrjt",
+      "target": "proc:i7yyazxs2l",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls BasketWithItemsSpecification.BasketWithItemsSpecification",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/ApplicationCore/Specifications/BasketWithItemsSpecification.cs",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:c4787b1984321730fc6536a2bb9e031de2330edc9d90948caeac228d1c916265",
+          "symbol": "src/ApplicationCore/Specifications/BasketWithItemsSpecification.cs::BasketWithItemsSpecification.BasketWithItemsSpecification"
+        }
+      ]
     },
     {
       "id": "flow:2s47fico2a",
@@ -3108,7 +3661,7 @@
           "path": "src/PublicApi/CatalogItemEndpoints/DeleteCatalogItemEndpoint.cs",
           "start_line": 30,
           "end_line": 30,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:6c0882fdf638faad923e6b3be604b2807212a1e853a552bbb88d2a482d663230",
           "symbol": "src/PublicApi/CatalogItemEndpoints/DeleteCatalogItemEndpoint.cs::DeleteCatalogItemEndpoint.HandleAsync"
         }
@@ -3249,9 +3802,40 @@
           "path": "src/PublicApi/CatalogItemEndpoints/UpdateCatalogItemEndpoint.cs",
           "start_line": 37,
           "end_line": 37,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:ef3c214830ba3cd19a16b6fabbc8a56fc940549d30c414a327ffb8bbf09e1e9c",
           "symbol": "src/PublicApi/CatalogItemEndpoints/UpdateCatalogItemEndpoint.cs::UpdateCatalogItemEndpoint.HandleAsync"
+        }
+      ]
+    },
+    {
+      "id": "flow:3ljsjgdzdf",
+      "identity": [
+        "flow",
+        "store:7jf7cfktfj",
+        "proc:e7tjrs7i3l",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:7jf7cfktfj",
+      "target": "proc:e7tjrs7i3l",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "PasswordSignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:wewlnfj6py"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/PublicApi/AuthEndpoints/AuthenticateEndpoint.cs",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:af4bb063d09d51e615f9586dcec8908bf07f4ee31363fd2257c6db76ed2f08e5"
         }
       ]
     },
@@ -3362,6 +3946,68 @@
           "end_line": 40,
           "detector": "csharp@0.5",
           "content_hash": "sha256:593e34a8c9168c808e1f96a646811328a0b878ea90470f5e7c27824849c7c7fc"
+        }
+      ]
+    },
+    {
+      "id": "flow:4s5qisrs36",
+      "identity": [
+        "flow",
+        "proc:ulkxssl7ys",
+        "store:7jf7cfktfj",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:ulkxssl7ys",
+      "target": "store:7jf7cfktfj",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "CreateAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Infrastructure/Identity/AppIdentityDbContextSeed.cs",
+          "start_line": 18,
+          "end_line": 18,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:60a598d25229166fe09d22dd2a5e31f1eb41f939010cf95832f7dee218a62266"
+        }
+      ]
+    },
+    {
+      "id": "flow:4sfpi3z5jo",
+      "identity": [
+        "flow",
+        "proc:ulkxssl7ys",
+        "store:dxgim6ne35",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:ulkxssl7ys",
+      "target": "store:dxgim6ne35",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "AddToRoleAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Infrastructure/Identity/AppIdentityDbContextSeed.cs",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:d706f1b83b1d1970f7bbee678ec7263f07a9073ddb732d20e4cc28b9bc9dbcb3"
         }
       ]
     },
@@ -3646,6 +4292,37 @@
       ]
     },
     {
+      "id": "flow:5maoi5ifoi",
+      "identity": [
+        "flow",
+        "store:4sxghcjkne",
+        "proc:fuyuvbjsw5",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:4sxghcjkne",
+      "target": "proc:fuyuvbjsw5",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Where",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Infrastructure/Data/Queries/BasketQueryService.cs",
+          "start_line": 25,
+          "end_line": 25,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:e5f2a195a076d45a19a17d95e30ccb0ee1d3bb6b171e9a8d32b12c8d87868189"
+        }
+      ]
+    },
+    {
       "id": "flow:5pkngpkxz2",
       "identity": [
         "flow",
@@ -3764,6 +4441,44 @@
       ]
     },
     {
+      "id": "flow:64l4tex72d",
+      "identity": [
+        "flow",
+        "store:4ydow3qvy5",
+        "proc:2wr4szmvxj",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:4ydow3qvy5",
+      "target": "proc:2wr4szmvxj",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "GetAuthenticatorKeyAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 539,
+          "end_line": 539,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:66b158f26fb54d695aa856726ede386599f50c22c7375ad9a212308f6fe87f29"
+        },
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 543,
+          "end_line": 543,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:d4e88d9695fa9d2c83388b1b588bd434525247c9d9bdf5ef500f0e5f597606c2"
+        }
+      ]
+    },
+    {
       "id": "flow:67j73zec55",
       "identity": [
         "flow",
@@ -3797,6 +4512,37 @@
       ]
     },
     {
+      "id": "flow:6bcz3fj4dj",
+      "identity": [
+        "flow",
+        "store:7jf7cfktfj",
+        "proc:ulkxssl7ys",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:7jf7cfktfj",
+      "target": "proc:ulkxssl7ys",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "AddToRoleAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Infrastructure/Identity/AppIdentityDbContextSeed.cs",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:d706f1b83b1d1970f7bbee678ec7263f07a9073ddb732d20e4cc28b9bc9dbcb3"
+        }
+      ]
+    },
+    {
       "id": "flow:6cwuw2abmz",
       "identity": [
         "flow",
@@ -3819,7 +4565,7 @@
           "path": "src/PublicApi/CatalogBrandEndpoints/CatalogBrandListEndpoint.cs",
           "start_line": 36,
           "end_line": 36,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:a09a404aed1c8656449475bc80fd54a8a2b2f349b1dfe20bb354b75a2023527c",
           "symbol": "src/PublicApi/CatalogBrandEndpoints/CatalogBrandListEndpoint.cs::CatalogBrandListEndpoint.HandleAsync"
         }
@@ -3862,6 +4608,99 @@
           "pii"
         ]
       }
+    },
+    {
+      "id": "flow:6lkwcxgzqp",
+      "identity": [
+        "flow",
+        "store:dxgim6ne35",
+        "proc:ybefvyi3ic",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:dxgim6ne35",
+      "target": "proc:ybefvyi3ic",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "PasswordSignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:55b4a1d83b345f907c33c201d4ea4c98bfec4c7df8500d1883e26fd57e799d0d"
+        }
+      ]
+    },
+    {
+      "id": "flow:6me4msud4q",
+      "identity": [
+        "flow",
+        "store:7jf7cfktfj",
+        "proc:jz6q6leliu",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:7jf7cfktfj",
+      "target": "proc:jz6q6leliu",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 313,
+          "end_line": 313,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        }
+      ]
+    },
+    {
+      "id": "flow:6naow34x77",
+      "identity": [
+        "flow",
+        "store:dxgim6ne35",
+        "proc:oznnmifdpz",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:dxgim6ne35",
+      "target": "proc:oznnmifdpz",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Register.cshtml.cs",
+          "start_line": 88,
+          "end_line": 88,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        }
+      ]
     },
     {
       "id": "flow:6pobt2p3hq",
@@ -3922,13 +4761,6 @@
           "end_line": 27,
           "detector": "csharp@0.5",
           "content_hash": "sha256:bc3fe005e1983aedf8abb2ecf518e28b189638c1e8132e8d4bdbdb4f8c16c210"
-        },
-        {
-          "path": "src/Infrastructure/Identity/IdentityTokenClaimService.cs",
-          "start_line": 29,
-          "end_line": 29,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:ec056ae375c454a8be3a3b17a7560dc1819539c396dd42b396a375af9adcbdb5"
         }
       ],
       "payload": {
@@ -3938,6 +4770,37 @@
           "pii"
         ]
       }
+    },
+    {
+      "id": "flow:6tjfnbabkf",
+      "identity": [
+        "flow",
+        "store:4ydow3qvy5",
+        "proc:ybefvyi3ic",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:4ydow3qvy5",
+      "target": "proc:ybefvyi3ic",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "PasswordSignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:55b4a1d83b345f907c33c201d4ea4c98bfec4c7df8500d1883e26fd57e799d0d"
+        }
+      ]
     },
     {
       "id": "flow:6y5j2jzlzw",
@@ -3976,6 +4839,37 @@
           "pii"
         ]
       }
+    },
+    {
+      "id": "flow:75fumjtp2o",
+      "identity": [
+        "flow",
+        "store:7jf7cfktfj",
+        "proc:xph2oe2enf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:7jf7cfktfj",
+      "target": "proc:xph2oe2enf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 178,
+          "end_line": 178,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        }
+      ]
     },
     {
       "id": "flow:77hdmn3gsc",
@@ -4103,13 +4997,6 @@
         },
         {
           "path": "src/Web/Controllers/ManageController.cs",
-          "start_line": 329,
-          "end_line": 329,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:f9229beec54fe62acf2cc5daddfb2142c7290b8cee7d6d7bf9a295e24ff0ae28"
-        },
-        {
-          "path": "src/Web/Controllers/ManageController.cs",
           "start_line": 331,
           "end_line": 331,
           "detector": "csharp@0.5",
@@ -4147,9 +5034,72 @@
           "path": "src/PublicApi/CatalogItemEndpoints/CatalogItemGetByIdEndpoint.cs",
           "start_line": 34,
           "end_line": 34,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:099c90f9095e3daaffc265b0175495c78febb3e5438c7cd4e2f4d7cc42cdda6a",
           "symbol": "src/PublicApi/CatalogItemEndpoints/CatalogItemGetByIdEndpoint.cs::CatalogItemGetByIdEndpoint.HandleAsync"
+        }
+      ]
+    },
+    {
+      "id": "flow:7qkpdniwla",
+      "identity": [
+        "flow",
+        "store:dxgim6ne35",
+        "proc:xph2oe2enf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:dxgim6ne35",
+      "target": "proc:xph2oe2enf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 178,
+          "end_line": 178,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        }
+      ]
+    },
+    {
+      "id": "flow:7rwjhe366g",
+      "identity": [
+        "flow",
+        "proc:vs7gzjemcv",
+        "proc:i7yyazxs2l",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:vs7gzjemcv",
+      "target": "proc:i7yyazxs2l",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls BasketWithItemsSpecification.BasketWithItemsSpecification",
+      "crosses_boundary": [
+        "bnd:lr4tcacvvd",
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/ApplicationCore/Specifications/BasketWithItemsSpecification.cs",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:c4787b1984321730fc6536a2bb9e031de2330edc9d90948caeac228d1c916265",
+          "symbol": "src/ApplicationCore/Specifications/BasketWithItemsSpecification.cs::BasketWithItemsSpecification.BasketWithItemsSpecification"
         }
       ]
     },
@@ -4176,9 +5126,71 @@
           "path": "src/Web/Services/BasketViewModelService.cs",
           "start_line": 28,
           "end_line": 28,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:cecace599b7ff2112c885556b3db62797d6380d35f6c47d482079e376db3b8b4",
           "symbol": "src/Web/Services/BasketViewModelService.cs::BasketViewModelService.GetOrCreateBasketForUser"
+        }
+      ]
+    },
+    {
+      "id": "flow:agjgypaayz",
+      "identity": [
+        "flow",
+        "store:7jf7cfktfj",
+        "proc:ybefvyi3ic",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:7jf7cfktfj",
+      "target": "proc:ybefvyi3ic",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "PasswordSignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:55b4a1d83b345f907c33c201d4ea4c98bfec4c7df8500d1883e26fd57e799d0d"
+        }
+      ]
+    },
+    {
+      "id": "flow:ajpm5izjhf",
+      "identity": [
+        "flow",
+        "store:4ydow3qvy5",
+        "proc:e7tjrs7i3l",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:4ydow3qvy5",
+      "target": "proc:e7tjrs7i3l",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "PasswordSignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:wewlnfj6py"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/PublicApi/AuthEndpoints/AuthenticateEndpoint.cs",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:af4bb063d09d51e615f9586dcec8908bf07f4ee31363fd2257c6db76ed2f08e5"
         }
       ]
     },
@@ -4249,6 +5261,81 @@
       ]
     },
     {
+      "id": "flow:alt2yx6gpi",
+      "identity": [
+        "flow",
+        "store:7qlztwwe4i",
+        "proc:i7yyazxs2l",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:7qlztwwe4i",
+      "target": "proc:i7yyazxs2l",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Include",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/ApplicationCore/Specifications/BasketWithItemsSpecification.cs",
+          "start_line": 12,
+          "end_line": 12,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:ad2f69b2d1a1d2c9dfdcbbd96d55bf2233371b488e09e74e7a6cff999e1ec90f"
+        },
+        {
+          "path": "src/ApplicationCore/Specifications/BasketWithItemsSpecification.cs",
+          "start_line": 19,
+          "end_line": 19,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:ad2f69b2d1a1d2c9dfdcbbd96d55bf2233371b488e09e74e7a6cff999e1ec90f"
+        }
+      ],
+      "payload": {
+        "name": "SQL Server: BasketItem record",
+        "data_classes": [
+          "financial"
+        ]
+      }
+    },
+    {
+      "id": "flow:b3r425yaan",
+      "identity": [
+        "flow",
+        "store:7jf7cfktfj",
+        "proc:5welzg3wor",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:7jf7cfktfj",
+      "target": "proc:5welzg3wor",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 227,
+          "end_line": 227,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        }
+      ]
+    },
+    {
       "id": "flow:b454n2ttkx",
       "identity": [
         "flow",
@@ -4284,6 +5371,37 @@
           "financial"
         ]
       }
+    },
+    {
+      "id": "flow:b7sq6ff3is",
+      "identity": [
+        "flow",
+        "ext:sga4qktkap",
+        "proc:5di63fp6e2",
+        "https"
+      ],
+      "origin": "observed",
+      "source": "ext:sga4qktkap",
+      "target": "proc:5di63fp6e2",
+      "protocol": "https",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "tls",
+      "purpose": "GET *",
+      "crosses_boundary": [
+        "bnd:62k6ejkhnu",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 186,
+          "end_line": 186,
+          "detector": "provided",
+          "content_hash": "sha256:97fea3b83fa53dff403811c36ac81dafe915937024275268ebb6d3aba78788a2"
+        }
+      ]
     },
     {
       "id": "flow:bmkwmwcpao",
@@ -4353,9 +5471,47 @@
           "path": "src/Web/Features/MyOrders/GetMyOrdersHandler.cs",
           "start_line": 18,
           "end_line": 18,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:c291cf98e73e6b5ea53315118f27b88e252aa9a19abab1ac269e7f470af28cd7",
           "symbol": "src/Web/Features/MyOrders/GetMyOrdersHandler.cs::GetMyOrdersHandler.Handle"
+        }
+      ]
+    },
+    {
+      "id": "flow:bnyhmyjq7v",
+      "identity": [
+        "flow",
+        "store:4ydow3qvy5",
+        "proc:vagu6or3cb",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:4ydow3qvy5",
+      "target": "proc:vagu6or3cb",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "CountRecoveryCodesAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 329,
+          "end_line": 329,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:f9229beec54fe62acf2cc5daddfb2142c7290b8cee7d6d7bf9a295e24ff0ae28"
+        },
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 331,
+          "end_line": 331,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:d7b91c6d372eeb18c62f9f299ad907ae8951231bb96472751d8c5c354b1dd4dc"
         }
       ]
     },
@@ -4460,6 +5616,37 @@
       }
     },
     {
+      "id": "flow:cb52svk6mj",
+      "identity": [
+        "flow",
+        "store:rhgf2fevly",
+        "proc:xph2oe2enf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:rhgf2fevly",
+      "target": "proc:xph2oe2enf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 178,
+          "end_line": 178,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        }
+      ]
+    },
+    {
       "id": "flow:cdgsu72wjd",
       "identity": [
         "flow",
@@ -4562,6 +5749,35 @@
       ]
     },
     {
+      "id": "flow:cjr3gebyvx",
+      "identity": [
+        "flow",
+        "proc:ihhrsmf3f7",
+        "proc:i7yyazxs2l",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:ihhrsmf3f7",
+      "target": "proc:i7yyazxs2l",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls BasketWithItemsSpecification.BasketWithItemsSpecification",
+      "crosses_boundary": [],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/ApplicationCore/Specifications/BasketWithItemsSpecification.cs",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:c4787b1984321730fc6536a2bb9e031de2330edc9d90948caeac228d1c916265",
+          "symbol": "src/ApplicationCore/Specifications/BasketWithItemsSpecification.cs::BasketWithItemsSpecification.BasketWithItemsSpecification"
+        }
+      ]
+    },
+    {
       "id": "flow:cmw2ujl4ba",
       "identity": [
         "flow",
@@ -4621,7 +5837,7 @@
           "path": "src/Infrastructure/Identity/IdentityTokenClaimService.cs",
           "start_line": 23,
           "end_line": 23,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:bf84234586cd85bd54d9b61f8b3a9b588e0ed9dc646760c454adda9f484e2837",
           "symbol": "src/Infrastructure/Identity/IdentityTokenClaimService.cs::IdentityTokenClaimService.GetTokenAsync"
         }
@@ -4808,6 +6024,37 @@
       }
     },
     {
+      "id": "flow:ddvalmviq6",
+      "identity": [
+        "flow",
+        "store:dxgim6ne35",
+        "proc:jz6q6leliu",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:dxgim6ne35",
+      "target": "proc:jz6q6leliu",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 313,
+          "end_line": 313,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        }
+      ]
+    },
+    {
       "id": "flow:dszehrgghe",
       "identity": [
         "flow",
@@ -4895,13 +6142,6 @@
       ],
       "controls": [],
       "evidence": [
-        {
-          "path": "src/Infrastructure/Identity/AppIdentityDbContextSeed.cs",
-          "start_line": 18,
-          "end_line": 18,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:60a598d25229166fe09d22dd2a5e31f1eb41f939010cf95832f7dee218a62266"
-        },
         {
           "path": "src/Infrastructure/Identity/AppIdentityDbContextSeed.cs",
           "start_line": 21,
@@ -5098,6 +6338,37 @@
       ]
     },
     {
+      "id": "flow:f4dtyn245e",
+      "identity": [
+        "flow",
+        "store:rm6p7yzy43",
+        "proc:e7tjrs7i3l",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:rm6p7yzy43",
+      "target": "proc:e7tjrs7i3l",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "PasswordSignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:wewlnfj6py"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/PublicApi/AuthEndpoints/AuthenticateEndpoint.cs",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:af4bb063d09d51e615f9586dcec8908bf07f4ee31363fd2257c6db76ed2f08e5"
+        }
+      ]
+    },
+    {
       "id": "flow:f4khv3cx7n",
       "identity": [
         "flow",
@@ -5225,7 +6496,7 @@
           "path": "src/ApplicationCore/Services/OrderService.cs",
           "start_line": 30,
           "end_line": 30,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:7d329adb889aefbcc37011d8a24662d8b301f4e9e1b5849eeb9b062866e97628",
           "symbol": "src/ApplicationCore/Services/OrderService.cs::OrderService.CreateOrderAsync"
         }
@@ -5346,6 +6617,68 @@
       }
     },
     {
+      "id": "flow:h2ez3mngud",
+      "identity": [
+        "flow",
+        "store:bvhca4ddqk",
+        "proc:jcyt5aryoc",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:bvhca4ddqk",
+      "target": "proc:jcyt5aryoc",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "GetLoginsAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 242,
+          "end_line": 242,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:aafbecfc943e8af03757d09d1cadf0dd9ada2f4a1a36bf5bc23d130d02e1b298"
+        }
+      ]
+    },
+    {
+      "id": "flow:hdmid7dlgz",
+      "identity": [
+        "flow",
+        "store:dxgim6ne35",
+        "proc:kv6p662ydx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:dxgim6ne35",
+      "target": "proc:kv6p662ydx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "GetRolesAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Infrastructure/Identity/IdentityTokenClaimService.cs",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:ec056ae375c454a8be3a3b17a7560dc1819539c396dd42b396a375af9adcbdb5"
+        }
+      ]
+    },
+    {
       "id": "flow:hfudjfg44u",
       "identity": [
         "flow",
@@ -5368,7 +6701,7 @@
           "path": "src/Web/Services/BasketViewModelService.cs",
           "start_line": 53,
           "end_line": 53,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:aaaadb35459b9c640787a2c9426a191b01bc75b2ebbbec93e77afaebfa3b3cf0",
           "symbol": "src/Web/Services/BasketViewModelService.cs::BasketViewModelService.GetBasketItems"
         }
@@ -5446,6 +6779,37 @@
       ]
     },
     {
+      "id": "flow:hs6o7m4qwy",
+      "identity": [
+        "flow",
+        "store:rhgf2fevly",
+        "proc:5welzg3wor",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:rhgf2fevly",
+      "target": "proc:5welzg3wor",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 227,
+          "end_line": 227,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        }
+      ]
+    },
+    {
       "id": "flow:hs77aksb4a",
       "identity": [
         "flow",
@@ -5480,51 +6844,6 @@
           "end_line": 422,
           "detector": "csharp@0.5",
           "content_hash": "sha256:785bf981398ff95cc54ef9ff6043318b17a90d38168eb33cb40de249242cfe9d"
-        }
-      ],
-      "payload": {
-        "name": "SQL Server: AspNetUsers record",
-        "data_classes": [
-          "credential",
-          "pii"
-        ]
-      }
-    },
-    {
-      "id": "flow:hup5jnxsqy",
-      "identity": [
-        "flow",
-        "store:hbntbeoonr",
-        "proc:2wr4szmvxj",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "store:hbntbeoonr",
-      "target": "proc:2wr4szmvxj",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "GetAuthenticatorKeyAsync",
-      "crosses_boundary": [
-        "bnd:agjyyz7jmo",
-        "bnd:lr4tcacvvd"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "src/Web/Controllers/ManageController.cs",
-          "start_line": 539,
-          "end_line": 539,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:66b158f26fb54d695aa856726ede386599f50c22c7375ad9a212308f6fe87f29"
-        },
-        {
-          "path": "src/Web/Controllers/ManageController.cs",
-          "start_line": 543,
-          "end_line": 543,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:d4e88d9695fa9d2c83388b1b588bd434525247c9d9bdf5ef500f0e5f597606c2"
         }
       ],
       "payload": {
@@ -5639,6 +6958,43 @@
       ]
     },
     {
+      "id": "flow:imgvxghxn6",
+      "identity": [
+        "flow",
+        "store:ztfkpqfjwc",
+        "proc:q43ae3cgbf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ztfkpqfjwc",
+      "target": "proc:q43ae3cgbf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Include",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/ApplicationCore/Specifications/CustomerOrdersWithItemsSpecification.cs",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:5a664b6f899ef4b33614c1abae5896fc0d038641bfd25e442fbc20c9add8ddbf"
+        }
+      ],
+      "payload": {
+        "name": "SQL Server: OrderItem record",
+        "data_classes": [
+          "financial"
+        ]
+      }
+    },
+    {
       "id": "flow:jb4hutvxg6",
       "identity": [
         "flow",
@@ -5661,7 +7017,7 @@
           "path": "src/Web/Features/OrderDetails/GetOrderDetailsHandler.cs",
           "start_line": 18,
           "end_line": 18,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:88defe0cf43a8af8bb9c860b04b22dd8fb6d12593b90cd72f568c06529097eea",
           "symbol": "src/Web/Features/OrderDetails/GetOrderDetailsHandler.cs::GetOrderDetailsHandler.Handle"
         }
@@ -5726,6 +7082,68 @@
           "end_line": 36,
           "detector": "csharp@0.5",
           "content_hash": "sha256:eae99ffebf07484447b31af23df6d2a207adc3bd9ab08d36f6f122744e49eca4"
+        }
+      ]
+    },
+    {
+      "id": "flow:jiea6pf3cv",
+      "identity": [
+        "flow",
+        "proc:tgsueck22a",
+        "store:4ydow3qvy5",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:tgsueck22a",
+      "target": "store:4ydow3qvy5",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "GenerateNewTwoFactorRecoveryCodesAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 478,
+          "end_line": 478,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:504fae83d508a4b024d3bfc4665fb1a747ef76f196794b164f5b7b01537b90a7"
+        }
+      ]
+    },
+    {
+      "id": "flow:jk7cohwsrh",
+      "identity": [
+        "flow",
+        "store:7jf7cfktfj",
+        "proc:kv6p662ydx",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:7jf7cfktfj",
+      "target": "proc:kv6p662ydx",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "GetRolesAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Infrastructure/Identity/IdentityTokenClaimService.cs",
+          "start_line": 29,
+          "end_line": 29,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:ec056ae375c454a8be3a3b17a7560dc1819539c396dd42b396a375af9adcbdb5"
         }
       ]
     },
@@ -5861,7 +7279,7 @@
           "path": "src/Web/Services/CatalogViewModelService.cs",
           "start_line": 40,
           "end_line": 40,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:96e6dc5a000ce76a80ddd2339fda9d6528f134c84dc03f39f0f1bbf5156b43b8",
           "symbol": "src/Web/Services/CatalogViewModelService.cs::CatalogViewModelService.GetCatalogItems"
         }
@@ -6116,7 +7534,7 @@
           "path": "src/Web/Services/CatalogItemViewModelService.cs",
           "start_line": 18,
           "end_line": 18,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:1878bff5f54d53003ec44fda91484e49b4a63aa4b58d69a45d275e89a8d74b54",
           "symbol": "src/Web/Services/CatalogItemViewModelService.cs::CatalogItemViewModelService.UpdateCatalogItem"
         }
@@ -6214,7 +7632,7 @@
           "path": "src/Web/Services/BasketViewModelService.cs",
           "start_line": 28,
           "end_line": 28,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:cecace599b7ff2112c885556b3db62797d6380d35f6c47d482079e376db3b8b4",
           "symbol": "src/Web/Services/BasketViewModelService.cs::BasketViewModelService.GetOrCreateBasketForUser"
         }
@@ -6257,6 +7675,37 @@
           "pii"
         ]
       }
+    },
+    {
+      "id": "flow:lsmmzflxbd",
+      "identity": [
+        "flow",
+        "store:dxgim6ne35",
+        "proc:e7tjrs7i3l",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:dxgim6ne35",
+      "target": "proc:e7tjrs7i3l",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "PasswordSignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:wewlnfj6py"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/PublicApi/AuthEndpoints/AuthenticateEndpoint.cs",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:af4bb063d09d51e615f9586dcec8908bf07f4ee31363fd2257c6db76ed2f08e5"
+        }
+      ]
     },
     {
       "id": "flow:mdxqv4cncy",
@@ -6332,6 +7781,37 @@
           "pii"
         ]
       }
+    },
+    {
+      "id": "flow:mklb2u2q4p",
+      "identity": [
+        "flow",
+        "store:dxgim6ne35",
+        "proc:5welzg3wor",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:dxgim6ne35",
+      "target": "proc:5welzg3wor",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 227,
+          "end_line": 227,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        }
+      ]
     },
     {
       "id": "flow:modq5ualqs",
@@ -6539,71 +8019,6 @@
       }
     },
     {
-      "id": "flow:oh7fn6jzq3",
-      "identity": [
-        "flow",
-        "proc:nk7e7fsrjt",
-        "store:7qlztwwe4i",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "proc:nk7e7fsrjt",
-      "target": "store:7qlztwwe4i",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "AddAsync",
-      "crosses_boundary": [
-        "bnd:agjyyz7jmo",
-        "bnd:rfirrtwvda"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "src/ApplicationCore/Services/BasketService.cs",
-          "start_line": 31,
-          "end_line": 31,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:917599b7f8de053812c1d2379461381d6ce2851e9d07f23b160263a2e87ceaae"
-        },
-        {
-          "path": "src/ApplicationCore/Services/BasketService.cs",
-          "start_line": 36,
-          "end_line": 36,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:5dbf46a98ac115c295b0b219bc822ef459c4fd335e181d0939ae139f04ef42e9"
-        },
-        {
-          "path": "src/ApplicationCore/Services/BasketService.cs",
-          "start_line": 62,
-          "end_line": 62,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:5dbf46a98ac115c295b0b219bc822ef459c4fd335e181d0939ae139f04ef42e9"
-        },
-        {
-          "path": "src/ApplicationCore/Services/BasketService.cs",
-          "start_line": 76,
-          "end_line": 76,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:01dec908ec77d8a316a9668ff34c4d6929037188d321383a11ad59213385aa52"
-        },
-        {
-          "path": "src/ApplicationCore/Services/BasketService.cs",
-          "start_line": 82,
-          "end_line": 82,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:61875eb4cae466a0dce7b66bd169449d57bada0457ad62d0ab04784d3519c16e"
-        }
-      ],
-      "payload": {
-        "name": "SQL Server: BasketItem record",
-        "data_classes": [
-          "financial"
-        ]
-      }
-    },
-    {
       "id": "flow:oirpayqwra",
       "identity": [
         "flow",
@@ -6642,43 +8057,6 @@
       }
     },
     {
-      "id": "flow:oncybzbjzl",
-      "identity": [
-        "flow",
-        "proc:ihhrsmf3f7",
-        "store:ztfkpqfjwc",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "proc:ihhrsmf3f7",
-      "target": "store:ztfkpqfjwc",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "AddAsync",
-      "crosses_boundary": [
-        "bnd:agjyyz7jmo",
-        "bnd:rfirrtwvda"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "src/ApplicationCore/Services/OrderService.cs",
-          "start_line": 51,
-          "end_line": 51,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:456f788117524fa4284927c0e8668cc21a9de035f18a58cfcbef6ce97c00ce75"
-        }
-      ],
-      "payload": {
-        "name": "SQL Server: OrderItem record",
-        "data_classes": [
-          "financial"
-        ]
-      }
-    },
-    {
       "id": "flow:oy7mjwwdxx",
       "identity": [
         "flow",
@@ -6704,9 +8082,77 @@
           "path": "src/ApplicationCore/Services/BasketService.cs",
           "start_line": 66,
           "end_line": 66,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:b83f8d7f39e7fe6a39851505ca682ff2f3f6a5e15d378a2a3e93262955f3bc78",
           "symbol": "src/ApplicationCore/Services/BasketService.cs::BasketService.TransferBasketAsync"
+        }
+      ]
+    },
+    {
+      "id": "flow:ozltay4die",
+      "identity": [
+        "flow",
+        "store:7qlztwwe4i",
+        "proc:fuyuvbjsw5",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:7qlztwwe4i",
+      "target": "proc:fuyuvbjsw5",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "navigation",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Infrastructure/Data/Queries/BasketQueryService.cs",
+          "start_line": 26,
+          "end_line": 26,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:ed116f91d33d35dfa1b0651e285d0a6c08d197ea5c512d7e12111d479cc7c3ec"
+        }
+      ],
+      "payload": {
+        "name": "SQL Server: BasketItem record",
+        "data_classes": [
+          "financial"
+        ]
+      }
+    },
+    {
+      "id": "flow:pfimfyd674",
+      "identity": [
+        "flow",
+        "store:rhgf2fevly",
+        "proc:ybefvyi3ic",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:rhgf2fevly",
+      "target": "proc:ybefvyi3ic",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "PasswordSignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:55b4a1d83b345f907c33c201d4ea4c98bfec4c7df8500d1883e26fd57e799d0d"
         }
       ]
     },
@@ -6740,6 +8186,37 @@
           "end_line": 29,
           "detector": "csharp@0.5",
           "content_hash": "sha256:407d2451eabdfc5088f30fe3ed73efe14e29caca70e3c0a757abe1b25d211d46"
+        }
+      ]
+    },
+    {
+      "id": "flow:puq232lzzk",
+      "identity": [
+        "flow",
+        "proc:jz6q6leliu",
+        "store:bvhca4ddqk",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:jz6q6leliu",
+      "target": "store:bvhca4ddqk",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "RemoveLoginAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 307,
+          "end_line": 307,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:a6be43abb8e5af783f0d06894e43797b4533fce3bdce04f79aba62a1420a402e"
         }
       ]
     },
@@ -6905,7 +8382,7 @@
           "path": "src/Web/Services/BasketViewModelService.cs",
           "start_line": 28,
           "end_line": 28,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:cecace599b7ff2112c885556b3db62797d6380d35f6c47d482079e376db3b8b4",
           "symbol": "src/Web/Services/BasketViewModelService.cs::BasketViewModelService.GetOrCreateBasketForUser"
         }
@@ -6942,6 +8419,37 @@
           "end_line": 405,
           "detector": "csharp@0.5",
           "content_hash": "sha256:c10d9990b75abab3dd4227b76b08b7a1c99637e06057db53417e1ac09ea6d8a5"
+        }
+      ]
+    },
+    {
+      "id": "flow:r7mozuocpu",
+      "identity": [
+        "flow",
+        "proc:mhdzlwi53a",
+        "store:bvhca4ddqk",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:mhdzlwi53a",
+      "target": "store:bvhca4ddqk",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "AddLoginAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 280,
+          "end_line": 280,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:79e8720cc768a66a84877dbbc15d3dd0f58b297f257e6e5cf0f3dc5c20e38af3"
         }
       ]
     },
@@ -7021,6 +8529,74 @@
       }
     },
     {
+      "id": "flow:rv2xvetr24",
+      "identity": [
+        "flow",
+        "store:ztfkpqfjwc",
+        "proc:3xfxq2vzrm",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ztfkpqfjwc",
+      "target": "proc:3xfxq2vzrm",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Include",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/ApplicationCore/Specifications/OrderWithItemsByIdSpec.cs",
+          "start_line": 12,
+          "end_line": 12,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:5a664b6f899ef4b33614c1abae5896fc0d038641bfd25e442fbc20c9add8ddbf"
+        }
+      ],
+      "payload": {
+        "name": "SQL Server: OrderItem record",
+        "data_classes": [
+          "financial"
+        ]
+      }
+    },
+    {
+      "id": "flow:rvioo67zzr",
+      "identity": [
+        "flow",
+        "proc:2wr4szmvxj",
+        "store:4ydow3qvy5",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:2wr4szmvxj",
+      "target": "store:4ydow3qvy5",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "ResetAuthenticatorKeyAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 542,
+          "end_line": 542,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:28dcb3feb3e164aa01c2d3d694eeb52a87e180667b0a3f1067880356dc708079"
+        }
+      ]
+    },
+    {
       "id": "flow:rvmullsw3m",
       "identity": [
         "flow",
@@ -7053,6 +8629,43 @@
           "content_hash": "sha256:fb97bdd9a07b50a80d6bb2d51ca47d55ff0245b0cd047c2eb6d5109d2d6d8832"
         }
       ]
+    },
+    {
+      "id": "flow:rvs3ewyrza",
+      "identity": [
+        "flow",
+        "store:ztfkpqfjwc",
+        "proc:u3cucsejqu",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:ztfkpqfjwc",
+      "target": "proc:u3cucsejqu",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "Include",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/ApplicationCore/Specifications/CustomerOrdersSpecification.cs",
+          "start_line": 11,
+          "end_line": 11,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:cdfc4915968c05969c749a7540de859dce383a7f093b446901d3e448d285d6d6"
+        }
+      ],
+      "payload": {
+        "name": "SQL Server: OrderItem record",
+        "data_classes": [
+          "financial"
+        ]
+      }
     },
     {
       "id": "flow:rxy2kbzfr5",
@@ -7205,6 +8818,44 @@
       ]
     },
     {
+      "id": "flow:siu2fgy6nt",
+      "identity": [
+        "flow",
+        "store:hbntbeoonr",
+        "proc:e7tjrs7i3l",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:hbntbeoonr",
+      "target": "proc:e7tjrs7i3l",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "PasswordSignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:wewlnfj6py"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/PublicApi/AuthEndpoints/AuthenticateEndpoint.cs",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:af4bb063d09d51e615f9586dcec8908bf07f4ee31363fd2257c6db76ed2f08e5"
+        }
+      ],
+      "payload": {
+        "name": "SQL Server: AspNetUsers record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
+    },
+    {
       "id": "flow:sjqi5csi63",
       "identity": [
         "flow",
@@ -7258,9 +8909,71 @@
           "path": "src/PublicApi/CatalogItemEndpoints/CreateCatalogItemEndpoint.cs",
           "start_line": 39,
           "end_line": 39,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:f2fa25c4b4f9fbc5e70c7bf1f2dbf6acdd93b7ef622f60c5eb8d2f6796e319f1",
           "symbol": "src/PublicApi/CatalogItemEndpoints/CreateCatalogItemEndpoint.cs::CreateCatalogItemEndpoint.HandleAsync"
+        }
+      ]
+    },
+    {
+      "id": "flow:smhvuwvmln",
+      "identity": [
+        "flow",
+        "store:rhgf2fevly",
+        "proc:e7tjrs7i3l",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:rhgf2fevly",
+      "target": "proc:e7tjrs7i3l",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "PasswordSignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:wewlnfj6py"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/PublicApi/AuthEndpoints/AuthenticateEndpoint.cs",
+          "start_line": 44,
+          "end_line": 44,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:af4bb063d09d51e615f9586dcec8908bf07f4ee31363fd2257c6db76ed2f08e5"
+        }
+      ]
+    },
+    {
+      "id": "flow:swfz6taake",
+      "identity": [
+        "flow",
+        "store:rm6p7yzy43",
+        "proc:ybefvyi3ic",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:rm6p7yzy43",
+      "target": "proc:ybefvyi3ic",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "PasswordSignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:55b4a1d83b345f907c33c201d4ea4c98bfec4c7df8500d1883e26fd57e799d0d"
         }
       ]
     },
@@ -7362,7 +9075,7 @@
           "path": "src/Web/Controllers/ManageController.cs",
           "start_line": 537,
           "end_line": 537,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:974a1c2c6a790d5971e60442db86f785d4e514b250e9947f0003d666363a80ba",
           "symbol": "src/Web/Controllers/ManageController.cs::ManageController.LoadSharedKeyAndQrCodeUriAsync"
         }
@@ -7394,9 +9107,40 @@
           "path": "src/ApplicationCore/Services/BasketService.cs",
           "start_line": 23,
           "end_line": 23,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:17348cfd0e66216c39377a7c49858327b3a29d5c7e9436f0045005dc4ec2e6f1",
           "symbol": "src/ApplicationCore/Services/BasketService.cs::BasketService.AddItemToBasket"
+        }
+      ]
+    },
+    {
+      "id": "flow:ulj2j3hdsx",
+      "identity": [
+        "flow",
+        "store:rm6p7yzy43",
+        "proc:oznnmifdpz",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:rm6p7yzy43",
+      "target": "proc:oznnmifdpz",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Register.cshtml.cs",
+          "start_line": 88,
+          "end_line": 88,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
         }
       ]
     },
@@ -7514,6 +9258,37 @@
       }
     },
     {
+      "id": "flow:uy3kylhuad",
+      "identity": [
+        "flow",
+        "store:rhgf2fevly",
+        "proc:jz6q6leliu",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:rhgf2fevly",
+      "target": "proc:jz6q6leliu",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 313,
+          "end_line": 313,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        }
+      ]
+    },
+    {
       "id": "flow:v7rt5fluky",
       "identity": [
         "flow",
@@ -7536,7 +9311,7 @@
           "path": "src/PublicApi/CatalogTypeEndpoints/CatalogTypeListEndpoint.cs",
           "start_line": 36,
           "end_line": 36,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:14d89b4703109147589169ba790ac28617d8d75fab5aef81f7ef9c880d1c02bb",
           "symbol": "src/PublicApi/CatalogTypeEndpoints/CatalogTypeListEndpoint.cs::CatalogTypeListEndpoint.HandleAsync"
         }
@@ -7631,9 +9406,102 @@
           "path": "src/Web/Controllers/ManageController.cs",
           "start_line": 537,
           "end_line": 537,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:974a1c2c6a790d5971e60442db86f785d4e514b250e9947f0003d666363a80ba",
           "symbol": "src/Web/Controllers/ManageController.cs::ManageController.LoadSharedKeyAndQrCodeUriAsync"
+        }
+      ]
+    },
+    {
+      "id": "flow:wpkvle6da4",
+      "identity": [
+        "flow",
+        "store:rm6p7yzy43",
+        "proc:jz6q6leliu",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:rm6p7yzy43",
+      "target": "proc:jz6q6leliu",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 313,
+          "end_line": 313,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        }
+      ]
+    },
+    {
+      "id": "flow:wsqz4xl6co",
+      "identity": [
+        "flow",
+        "store:rm6p7yzy43",
+        "proc:xph2oe2enf",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:rm6p7yzy43",
+      "target": "proc:xph2oe2enf",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 178,
+          "end_line": 178,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        }
+      ]
+    },
+    {
+      "id": "flow:wsx36hxeu7",
+      "identity": [
+        "flow",
+        "store:rm6p7yzy43",
+        "proc:5welzg3wor",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:rm6p7yzy43",
+      "target": "proc:5welzg3wor",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 227,
+          "end_line": 227,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
         }
       ]
     },
@@ -7938,7 +9806,7 @@
           "path": "src/PublicApi/CatalogItemEndpoints/CatalogItemListPagedEndpoint.cs",
           "start_line": 40,
           "end_line": 40,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:2b535b9bf9686318233c4e0c32b7f9855d9876f6372b5c415fa7effc844073c5",
           "symbol": "src/PublicApi/CatalogItemEndpoints/CatalogItemListPagedEndpoint.cs::CatalogItemListPagedEndpoint.HandleAsync"
         }
@@ -7972,6 +9840,38 @@
           "end_line": 68,
           "detector": "csharp@0.5",
           "content_hash": "sha256:7a529db80aea5e80d6dc42ab6ce9bedf1330ff47579feb0b0c8dfebeb32a4992"
+        }
+      ]
+    },
+    {
+      "id": "flow:y2zazxzvlv",
+      "identity": [
+        "flow",
+        "proc:pxnfjy6hrz",
+        "proc:3xfxq2vzrm",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:pxnfjy6hrz",
+      "target": "proc:3xfxq2vzrm",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls OrderWithItemsByIdSpec.OrderWithItemsByIdSpec",
+      "crosses_boundary": [
+        "bnd:lr4tcacvvd",
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/ApplicationCore/Specifications/OrderWithItemsByIdSpec.cs",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:777dba8c9ad3c9cd00b691cccebfeefa58a751278edf14ace8ef5ddd29516b5b",
+          "symbol": "src/ApplicationCore/Specifications/OrderWithItemsByIdSpec.cs::OrderWithItemsByIdSpec.OrderWithItemsByIdSpec"
         }
       ]
     },
@@ -8019,6 +9919,37 @@
           "pii"
         ]
       }
+    },
+    {
+      "id": "flow:ykrqzvcwkv",
+      "identity": [
+        "flow",
+        "store:rhgf2fevly",
+        "proc:oznnmifdpz",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:rhgf2fevly",
+      "target": "proc:oznnmifdpz",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "SignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Register.cshtml.cs",
+          "start_line": 88,
+          "end_line": 88,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:0d8d5bdc7e3c62bde1fb9d6bea39ff75b31869f4e29ed55c5c2ba1b1c8d2313c"
+        }
+      ]
     },
     {
       "id": "flow:yllyaegiuy",
@@ -8123,6 +10054,37 @@
       }
     },
     {
+      "id": "flow:z43twqauhk",
+      "identity": [
+        "flow",
+        "proc:vbcsvsg7b2",
+        "store:4ydow3qvy5",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:vbcsvsg7b2",
+      "target": "store:4ydow3qvy5",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "ResetAuthenticatorKeyAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 457,
+          "end_line": 457,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:28dcb3feb3e164aa01c2d3d694eeb52a87e180667b0a3f1067880356dc708079"
+        }
+      ]
+    },
+    {
       "id": "flow:z4nzhdznop",
       "identity": [
         "flow",
@@ -8148,9 +10110,40 @@
           "path": "src/Infrastructure/Identity/IdentityTokenClaimService.cs",
           "start_line": 23,
           "end_line": 23,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:bf84234586cd85bd54d9b61f8b3a9b588e0ed9dc646760c454adda9f484e2837",
           "symbol": "src/Infrastructure/Identity/IdentityTokenClaimService.cs::IdentityTokenClaimService.GetTokenAsync"
+        }
+      ]
+    },
+    {
+      "id": "flow:z6gr3z5tln",
+      "identity": [
+        "flow",
+        "proc:lcegmxday2",
+        "store:4ydow3qvy5",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "proc:lcegmxday2",
+      "target": "store:4ydow3qvy5",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "GenerateNewTwoFactorRecoveryCodesAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 434,
+          "end_line": 434,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:504fae83d508a4b024d3bfc4665fb1a747ef76f196794b164f5b7b01537b90a7"
         }
       ]
     },
@@ -8321,7 +10314,7 @@
           "path": "src/ApplicationCore/Services/BasketService.cs",
           "start_line": 40,
           "end_line": 40,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:f70515f38f2d901568510fd6ac7f25d80691d6b5c14e28575669bca7ec497c75",
           "symbol": "src/ApplicationCore/Services/BasketService.cs::BasketService.DeleteBasketAsync"
         },
@@ -8329,48 +10322,11 @@
           "path": "src/ApplicationCore/Services/BasketService.cs",
           "start_line": 47,
           "end_line": 47,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:6e3be7ec5ec73fc191fe96d202eb2c5e962630a67e5e2bad5274863788ec1924",
           "symbol": "src/ApplicationCore/Services/BasketService.cs::BasketService.SetQuantities"
         }
       ]
-    },
-    {
-      "id": "flow:zrqszl475j",
-      "identity": [
-        "flow",
-        "proc:vs7gzjemcv",
-        "store:7qlztwwe4i",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "proc:vs7gzjemcv",
-      "target": "store:7qlztwwe4i",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "AddAsync",
-      "crosses_boundary": [
-        "bnd:agjyyz7jmo",
-        "bnd:lr4tcacvvd"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "src/Web/Services/BasketViewModelService.cs",
-          "start_line": 44,
-          "end_line": 44,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:917599b7f8de053812c1d2379461381d6ce2851e9d07f23b160263a2e87ceaae"
-        }
-      ],
-      "payload": {
-        "name": "SQL Server: BasketItem record",
-        "data_classes": [
-          "financial"
-        ]
-      }
     },
     {
       "id": "flow:zs2oke7dvc",
@@ -8400,6 +10356,38 @@
           "end_line": 51,
           "detector": "csharp@0.5",
           "content_hash": "sha256:cdad9f85264bce7b9b9c20075908e803e87c1cafc08dcd78d00bd9d7dfa582a0"
+        }
+      ]
+    },
+    {
+      "id": "flow:zvdtkx5ktz",
+      "identity": [
+        "flow",
+        "proc:mnaobzic7c",
+        "proc:u3cucsejqu",
+        "in_process"
+      ],
+      "origin": "observed",
+      "source": "proc:mnaobzic7c",
+      "target": "proc:u3cucsejqu",
+      "protocol": "in_process",
+      "direction": "request_response",
+      "authentication": "none",
+      "encryption": "none",
+      "purpose": "calls CustomerOrdersSpecification.CustomerOrdersSpecification",
+      "crosses_boundary": [
+        "bnd:lr4tcacvvd",
+        "bnd:rfirrtwvda"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/ApplicationCore/Specifications/CustomerOrdersSpecification.cs",
+          "start_line": 8,
+          "end_line": 8,
+          "detector": "synth@0.12.0",
+          "content_hash": "sha256:dd24c4e10a96c1bc3fb2212d6ce66232a644f4991e30807a92844882e37b3495",
+          "symbol": "src/ApplicationCore/Specifications/CustomerOrdersSpecification.cs::CustomerOrdersSpecification.CustomerOrdersSpecification"
         }
       ]
     },
@@ -8439,6 +10427,44 @@
           "financial"
         ]
       }
+    },
+    {
+      "id": "flow:zzqr4hbk3u",
+      "identity": [
+        "flow",
+        "store:hbntbeoonr",
+        "proc:ybefvyi3ic",
+        "sql"
+      ],
+      "origin": "observed",
+      "source": "store:hbntbeoonr",
+      "target": "proc:ybefvyi3ic",
+      "protocol": "sql",
+      "direction": "one_way",
+      "authentication": "unknown",
+      "encryption": "unknown",
+      "purpose": "PasswordSignInAsync",
+      "crosses_boundary": [
+        "bnd:agjyyz7jmo",
+        "bnd:lr4tcacvvd"
+      ],
+      "controls": [],
+      "evidence": [
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:55b4a1d83b345f907c33c201d4ea4c98bfec4c7df8500d1883e26fd57e799d0d"
+        }
+      ],
+      "payload": {
+        "name": "SQL Server: AspNetUsers record",
+        "data_classes": [
+          "credential",
+          "pii"
+        ]
+      }
     }
   ],
   "entry_points": [
@@ -8463,7 +10489,12 @@
         "proc:kv6p662ydx"
       ],
       "reaches": [
-        "store:hbntbeoonr"
+        "store:4ydow3qvy5",
+        "store:7jf7cfktfj",
+        "store:dxgim6ne35",
+        "store:hbntbeoonr",
+        "store:rhgf2fevly",
+        "store:rm6p7yzy43"
       ],
       "evidence": [
         {
@@ -8495,10 +10526,12 @@
       ],
       "call_chain": [
         "proc:jgq3itkzrv",
-        "proc:mnaobzic7c"
+        "proc:mnaobzic7c",
+        "proc:u3cucsejqu"
       ],
       "reaches": [
-        "store:yhr5uxtyjy"
+        "store:yhr5uxtyjy",
+        "store:ztfkpqfjwc"
       ],
       "evidence": [
         {
@@ -8530,10 +10563,12 @@
       ],
       "call_chain": [
         "proc:khml2o7vi6",
-        "proc:pxnfjy6hrz"
+        "proc:pxnfjy6hrz",
+        "proc:3xfxq2vzrm"
       ],
       "reaches": [
-        "store:yhr5uxtyjy"
+        "store:yhr5uxtyjy",
+        "store:ztfkpqfjwc"
       ],
       "evidence": [
         {
@@ -8599,6 +10634,7 @@
         "proc:vagu6or3cb"
       ],
       "reaches": [
+        "store:4ydow3qvy5",
         "store:hbntbeoonr"
       ],
       "evidence": [
@@ -8704,7 +10740,11 @@
         "proc:5welzg3wor"
       ],
       "reaches": [
-        "store:hbntbeoonr"
+        "store:7jf7cfktfj",
+        "store:dxgim6ne35",
+        "store:hbntbeoonr",
+        "store:rhgf2fevly",
+        "store:rm6p7yzy43"
       ],
       "evidence": [
         {
@@ -8803,7 +10843,8 @@
       "controls": [],
       "call_chain": [
         "proc:4hokznvzjj",
-        "proc:vs7gzjemcv"
+        "proc:vs7gzjemcv",
+        "proc:i7yyazxs2l"
       ],
       "reaches": [
         "store:4sxghcjkne",
@@ -8936,6 +10977,7 @@
         "proc:jcyt5aryoc"
       ],
       "reaches": [
+        "store:bvhca4ddqk",
         "store:hbntbeoonr"
       ],
       "evidence": [
@@ -9039,6 +11081,8 @@
         "proc:kv6p662ydx"
       ],
       "reaches": [
+        "store:7jf7cfktfj",
+        "store:dxgim6ne35",
         "store:hbntbeoonr"
       ],
       "evidence": [
@@ -9101,12 +11145,18 @@
       "controls": [],
       "call_chain": [
         "proc:ybefvyi3ic",
-        "proc:nk7e7fsrjt"
+        "proc:nk7e7fsrjt",
+        "proc:i7yyazxs2l"
       ],
       "reaches": [
         "store:4sxghcjkne",
+        "store:4ydow3qvy5",
+        "store:7jf7cfktfj",
         "store:7qlztwwe4i",
-        "store:hbntbeoonr"
+        "store:dxgim6ne35",
+        "store:hbntbeoonr",
+        "store:rhgf2fevly",
+        "store:rm6p7yzy43"
       ],
       "evidence": [
         {
@@ -9252,6 +11302,37 @@
       ]
     },
     {
+      "id": "ep:hvifcfiz5a",
+      "identity": [
+        "entry_point",
+        "http",
+        "GET",
+        "*",
+        "src/Web"
+      ],
+      "origin": "observed",
+      "process": "proc:5di63fp6e2",
+      "protocol": "http",
+      "method": "GET",
+      "path": "*",
+      "exposure": "public",
+      "controls": [],
+      "call_chain": [
+        "proc:5di63fp6e2"
+      ],
+      "reaches": [],
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 186,
+          "end_line": 186,
+          "detector": "provided",
+          "content_hash": "sha256:97fea3b83fa53dff403811c36ac81dafe915937024275268ebb6d3aba78788a2"
+        }
+      ],
+      "provided_by": "Microsoft.AspNetCore.StaticFiles"
+    },
+    {
       "id": "ep:ijookx22k6",
       "identity": [
         "entry_point",
@@ -9337,6 +11418,7 @@
         "proc:2wr4szmvxj"
       ],
       "reaches": [
+        "store:4ydow3qvy5",
         "store:hbntbeoonr"
       ],
       "evidence": [
@@ -9434,7 +11516,11 @@
         "proc:oznnmifdpz"
       ],
       "reaches": [
-        "store:hbntbeoonr"
+        "store:7jf7cfktfj",
+        "store:dxgim6ne35",
+        "store:hbntbeoonr",
+        "store:rhgf2fevly",
+        "store:rm6p7yzy43"
       ],
       "evidence": [
         {
@@ -9502,14 +11588,14 @@
         "proc:hzlxxcqiha",
         "proc:nk7e7fsrjt",
         "proc:ihhrsmf3f7",
+        "proc:i7yyazxs2l",
         "proc:vs7gzjemcv"
       ],
       "reaches": [
         "store:4sxghcjkne",
         "store:7qlztwwe4i",
         "store:ghai53qfrs",
-        "store:yhr5uxtyjy",
-        "store:ztfkpqfjwc"
+        "store:yhr5uxtyjy"
       ],
       "evidence": [
         {
@@ -9608,6 +11694,7 @@
         "proc:mhdzlwi53a"
       ],
       "reaches": [
+        "store:bvhca4ddqk",
         "store:hbntbeoonr"
       ],
       "evidence": [
@@ -9643,7 +11730,11 @@
         "proc:xph2oe2enf"
       ],
       "reaches": [
-        "store:hbntbeoonr"
+        "store:7jf7cfktfj",
+        "store:dxgim6ne35",
+        "store:hbntbeoonr",
+        "store:rhgf2fevly",
+        "store:rm6p7yzy43"
       ],
       "evidence": [
         {
@@ -9678,6 +11769,7 @@
         "proc:2wr4szmvxj"
       ],
       "reaches": [
+        "store:4ydow3qvy5",
         "store:hbntbeoonr"
       ],
       "evidence": [
@@ -9783,6 +11875,7 @@
         "proc:tgsueck22a"
       ],
       "reaches": [
+        "store:4ydow3qvy5",
         "store:hbntbeoonr"
       ],
       "evidence": [
@@ -9848,7 +11941,12 @@
         "proc:jz6q6leliu"
       ],
       "reaches": [
-        "store:hbntbeoonr"
+        "store:7jf7cfktfj",
+        "store:bvhca4ddqk",
+        "store:dxgim6ne35",
+        "store:hbntbeoonr",
+        "store:rhgf2fevly",
+        "store:rm6p7yzy43"
       ],
       "evidence": [
         {
@@ -9945,7 +12043,8 @@
       ],
       "call_chain": [
         "proc:2msnlm4plj",
-        "proc:vs7gzjemcv"
+        "proc:vs7gzjemcv",
+        "proc:i7yyazxs2l"
       ],
       "reaches": [
         "store:4sxghcjkne",
@@ -10041,6 +12140,7 @@
       "call_chain": [
         "proc:kdv6ildq37",
         "proc:nk7e7fsrjt",
+        "proc:i7yyazxs2l",
         "proc:vs7gzjemcv"
       ],
       "reaches": [
@@ -10320,6 +12420,7 @@
         "proc:vbcsvsg7b2"
       ],
       "reaches": [
+        "store:4ydow3qvy5",
         "store:hbntbeoonr"
       ],
       "evidence": [
@@ -11073,6 +13174,35 @@
       ]
     },
     {
+      "id": "wk:legeaicfd7",
+      "identity": [
+        "weakness",
+        "unauthenticated_entry_point",
+        "ep:hvifcfiz5a"
+      ],
+      "origin": "observed",
+      "kind": "unauthenticated_entry_point",
+      "name": "no authentication control detected on GET *",
+      "severity": "info",
+      "cwe": "CWE-306",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "applies_to": [
+        "ep:hvifcfiz5a"
+      ],
+      "evidence": [
+        {
+          "path": "src/Web/Program.cs",
+          "start_line": 186,
+          "end_line": 186,
+          "detector": "provided",
+          "content_hash": "sha256:97fea3b83fa53dff403811c36ac81dafe915937024275268ebb6d3aba78788a2"
+        }
+      ]
+    },
+    {
       "id": "wk:mctctks2ay",
       "identity": [
         "weakness",
@@ -11798,16 +13928,20 @@
         "store:ztfkpqfjwc"
       ],
       "processed_by": [
+        "proc:3xfxq2vzrm",
         "proc:5csirimgwx",
         "proc:c3mdangvjb",
         "proc:eplq2vns3b",
+        "proc:fuyuvbjsw5",
         "proc:gxy2fdhhnj",
+        "proc:i7yyazxs2l",
         "proc:ihhrsmf3f7",
         "proc:kdv6ildq37",
         "proc:lzxyptjyqk",
-        "proc:nk7e7fsrjt",
         "proc:pwvfyyhmrd",
+        "proc:q43ae3cgbf",
         "proc:qmad7n5535",
+        "proc:u3cucsejqu",
         "proc:vs7gzjemcv",
         "proc:xhe7j23uej"
       ],
@@ -11970,7 +14104,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 7 data store(s), holds 2 secret(s) and processes 3 data asset(s)",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 12 data store(s), holds 2 secret(s) and processes 3 data asset(s)",
       "name": "Insider with access to container: eshopwebmvc",
       "access": "insider",
       "location": "bnd:lr4tcacvvd",
@@ -11978,6 +14112,7 @@
         "proc:2msnlm4plj",
         "proc:2wr4szmvxj",
         "proc:4hokznvzjj",
+        "proc:5di63fp6e2",
         "proc:5qcihovkx7",
         "proc:5welzg3wor",
         "proc:7dx66agij4",
@@ -11998,8 +14133,7 @@
         "proc:kdv6ildq37",
         "proc:khml2o7vi6",
         "proc:kyxghfbx6d",
-        "proc:l3k75kexwz",
-        "proc:lcegmxday2"
+        "proc:l3k75kexwz"
       ],
       "passes_controls": [
         "authn",
@@ -12068,7 +14202,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.9,
-      "rationale": "50 entry points are reachable from outside, 17 of them without a detected authentication control",
+      "rationale": "51 entry points are reachable from outside, 18 of them without a detected authentication control",
       "name": "Anonymous HTTP caller",
       "access": "anonymous",
       "entry": [
@@ -12098,16 +14232,21 @@
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 8 data store(s), holds 2 secret(s) and processes 3 data asset(s)",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 10 data store(s), holds 2 secret(s) and processes 3 data asset(s)",
       "name": "Insider with access to repository: eshoponweb",
       "access": "insider",
       "location": "bnd:rfirrtwvda",
       "entry": [
+        "proc:3xfxq2vzrm",
+        "proc:fuyuvbjsw5",
+        "proc:i7yyazxs2l",
         "proc:ihhrsmf3f7",
         "proc:kv6p662ydx",
         "proc:nk7e7fsrjt",
         "proc:oelyvev3kd",
+        "proc:q43ae3cgbf",
         "proc:qmad7n5535",
+        "proc:u3cucsejqu",
         "proc:ul5mpfv5b6",
         "proc:ulkxssl7ys",
         "proc:wujdvvaiom"
@@ -12134,7 +14273,7 @@
           "path": ".",
           "start_line": 1,
           "end_line": 1,
-          "detector": "synth@0.11.0",
+          "detector": "synth@0.12.0",
           "content_hash": "sha256:60d56aba200114d8f455023100cb7ed2e4c5425d6ed02bdbbdf181bbb01db984"
         }
       ],
@@ -12182,7 +14321,7 @@
       ],
       "origin": "inferred",
       "confidence": 0.8,
-      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 4 data store(s), holds 0 secret(s) and processes 3 data asset(s)",
+      "rationale": "one insider agent per trust boundary, placed inside it; it reaches 9 data store(s), holds 0 secret(s) and processes 3 data asset(s)",
       "name": "Insider with access to container: eshoppublicapi",
       "access": "insider",
       "location": "bnd:wewlnfj6py",
@@ -12255,6 +14394,12 @@
     },
     {
       "kind": "unknown_attribute",
+      "path": "src/Web/Areas/Identity/Pages/Account/Register.cshtml.cs",
+      "line": 88,
+      "detail": "Question: what is the authentication and encryption of the link to SQL Server: AspNetRoles?"
+    },
+    {
+      "kind": "unknown_attribute",
       "path": "src/Web/Services/BasketViewModelService.cs",
       "line": 31,
       "detail": "Question: what is the authentication and encryption of the link to SQL Server: Basket?"
@@ -12273,6 +14418,12 @@
     },
     {
       "kind": "unknown_attribute",
+      "path": "src/Infrastructure/Identity/AppIdentityDbContextSeed.cs",
+      "line": 29,
+      "detail": "Question: what is the authentication and encryption of the link to SQL Server: AspNetUserRoles?"
+    },
+    {
+      "kind": "unknown_attribute",
       "path": "src/PublicApi/CatalogBrandEndpoints/CatalogBrandListEndpoint.cs",
       "line": 40,
       "detail": "Question: what is the authentication and encryption of the link to SQL Server: CatalogBrand?"
@@ -12285,14 +14436,38 @@
     },
     {
       "kind": "unknown_attribute",
-      "path": "src/ApplicationCore/Services/BasketService.cs",
-      "line": 31,
+      "path": "src/Web/Controllers/ManageController.cs",
+      "line": 539,
+      "detail": "Question: what is the authentication and encryption of the link to SQL Server: AspNetUserTokens?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/ApplicationCore/Specifications/BasketWithItemsSpecification.cs",
+      "line": 12,
       "detail": "Question: what is the authentication and encryption of the link to SQL Server: BasketItem?"
     },
     {
       "kind": "unknown_attribute",
-      "path": "src/ApplicationCore/Services/OrderService.cs",
-      "line": 51,
+      "path": "src/Web/Controllers/ManageController.cs",
+      "line": 178,
+      "detail": "Question: what is the authentication and encryption of the link to SQL Server: AspNetUserClaims?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/PublicApi/AuthEndpoints/AuthenticateEndpoint.cs",
+      "line": 44,
+      "detail": "Question: what is the authentication and encryption of the link to SQL Server: AspNetRoleClaims?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/Web/Controllers/ManageController.cs",
+      "line": 242,
+      "detail": "Question: what is the authentication and encryption of the link to SQL Server: AspNetUserLogins?"
+    },
+    {
+      "kind": "unknown_attribute",
+      "path": "src/ApplicationCore/Specifications/CustomerOrdersWithItemsSpecification.cs",
+      "line": 11,
       "detail": "Question: what is the authentication and encryption of the link to SQL Server: OrderItem?"
     },
     {

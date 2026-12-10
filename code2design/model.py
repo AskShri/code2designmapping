@@ -148,9 +148,9 @@ class FactStore:
 # ------------------------------------------------------------------ vocabularies (mirror the IR schema)
 PROTOCOLS = ("http", "https", "grpc", "graphql", "websocket", "amqp", "kafka", "sqs", "pubsub", "sql", "redis", "mongo", "file", "s3", "smtp", "cli", "in_process", "unknown")
 TECH_PROTOCOL = {"postgres": "sql", "mysql": "sql", "sqlite": "sql", "mssql": "sql", "sql": "sql", "mongodb": "mongo", "dynamodb": "https", "redis": "redis", "memcached": "unknown",
-                 "elasticsearch": "https", "kafka": "kafka", "rabbitmq": "amqp", "sqs": "sqs", "s3": "s3", "gcs": "https", "filesystem": "file", "unknown": "unknown"}
+                 "elasticsearch": "https", "kafka": "kafka", "rabbitmq": "amqp", "nats": "pubsub", "sqs": "sqs", "s3": "s3", "gcs": "https", "filesystem": "file", "unknown": "unknown"}
 TECH_LABEL = {"postgres": "Postgres", "mysql": "MySQL", "sqlite": "SQLite", "mssql": "SQL Server", "sql": "SQL database", "mongodb": "MongoDB", "dynamodb": "DynamoDB", "redis": "Redis",
-              "memcached": "Memcached", "elasticsearch": "Elasticsearch", "kafka": "Kafka", "rabbitmq": "RabbitMQ", "sqs": "SQS", "s3": "S3", "gcs": "GCS", "filesystem": "Filesystem", "unknown": "Data store"}
+              "memcached": "Memcached", "elasticsearch": "Elasticsearch", "kafka": "Kafka", "rabbitmq": "RabbitMQ", "nats": "NATS", "sqs": "SQS", "s3": "S3", "gcs": "GCS", "filesystem": "Filesystem", "unknown": "Data store"}
 SQL_TECHS = ("postgres", "mysql", "sqlite", "mssql", "sql")
 SENSITIVE_CLASSES = ("pii", "financial", "health", "credential", "secret")
 

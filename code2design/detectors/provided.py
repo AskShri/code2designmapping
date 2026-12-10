@@ -127,16 +127,7 @@ def _django(idx, facts, made):
     py = {f.path: f for f in idx.files.values() if f.lang == "python"}
     for sf in sorted((f for p, f in py.items() if p.endswith("urls.py") and p in roots), key=lambda f: f.path):
         text = _mask_comments(sf.text, "python")
-        # only direct urlpatterns entries: an admin site nested in an include([...]) list has a prefix we do not join
-        for m in re.finditer(r"(?:url|re_path|path)\(\s*r?['\"]\^?([^'\"$]*)\$?['\"]\s*,\s*admin\.site\.urls", text):
-            if re.search(r"include\(\s*\[[^\]]*$", text[:m.start()]):
-                continue
-            line = sf.line_of_offset(m.start())
-            pre = "/" + m.group(1).strip("/")
-            # the admin index and every model page require a staff session; the login page is public
-            cid = facts.add("control", DET, evidence(sf, line, None, DET), file=sf.path, control_kind="authn", name="django admin staff session", scope="route")
-            _add(facts, sf, line, "ANY", pre, False, "django.contrib.admin", made, [cid])
-            _add(facts, sf, line, "ANY", pre + "/login", False, "django.contrib.admin", made)
+        # admin.site.urls: the admin's URL set is emitted by the Python detector, which knows the registered models
         seen = set()
         for m in re.finditer(r"(?:url|re_path|path)\(\s*r?['\"]\^?([^'\"$]*)\$?['\"]\s*,\s*include\(\s*(?:['\"]([\w.]+)['\"]|(\w+)\.urls)", text):
             pre = "/" + m.group(1).strip("/")
@@ -150,6 +141,72 @@ def _django(idx, facts, made):
             if has_root and pre not in seen:
                 seen.add(pre)
                 _add(facts, sf, sf.line_of_offset(m.start()), "GET", pre, False, "djangorestframework DefaultRouter", made)
+    _django_files(idx, facts, made, roots, py)
+
+
+# django-debug-toolbar: toolbar.get_urls() (render_panel) and the URLs of its default panels (SQL, templates, history)
+DJDT_ROUTES = [("GET", "render_panel"), ("POST", "sql_select"), ("POST", "sql_explain"), ("POST", "sql_profile"),
+               ("GET", "template_source"), ("GET", "history_sidebar"), ("GET", "history_refresh")]
+
+
+def _django_setting(pys, name):
+    """Literal value of a Django setting assigned in the settings modules (an f-string over module constants
+    resolved), else None when absent or computed."""
+    vals = set()
+    for sf in pys:
+        text = _mask_comments(sf.text, "python")
+        for m in re.finditer(r"^[ \t]*" + name + r"\s*(?::[^=\n]+)?=\s*(f?)(['\"])([^'\"\n]*)\2\s*$", text, re.M):
+            v = m.group(3)
+            if m.group(1):
+                def const(mm):
+                    c = {cm.group(1) for f in pys for cm in re.finditer(r"^[ \t]*" + re.escape(mm.group(1)) + r"\s*=\s*['\"]([^'\"\n]*)['\"]\s*$", f.text, re.M)}
+                    return c.pop() if len(c) == 1 else "\0"
+                v = re.sub(r"\{(\w+)\}", const, v)
+                if "\0" in v or "{" in v:
+                    return None
+            vals.add(v)
+        if re.search(r"^[ \t]*" + name + r"\s*=[ \t]*(?=\S)(?!f?['\"])", text, re.M):
+            return None
+    return vals.pop() if len(vals) == 1 else None
+
+
+def _django_files(idx, facts, made, roots, py):
+    """Django file serving and django-debug-toolbar:
+    - `urlpatterns += static(settings.MEDIA_URL, ...)` in the root URLconf serves <MEDIA_URL><path> (django.conf.urls.static;
+      Django adds it only while DEBUG is on, so a settings module that only sets DEBUG = False drops it);
+    - WhiteNoiseMiddleware in MIDDLEWARE serves <STATIC_URL><path> ahead of the URLconf;
+    - path("<prefix>", include("debug_toolbar.urls")) / include(debug_toolbar.urls) / debug_toolbar_urls(prefix=...) in the
+      root URLconf or a helper it calls mounts the toolbar's views."""
+    pys = [f for p, f in sorted(py.items()) if not TEST_PATH_RX.search(p)]
+    settings = [f for f in pys if re.search(r"^[ \t]*(INSTALLED_APPS|MIDDLEWARE|STATIC_URL|MEDIA_URL|DEBUG)\s*[:=+]", f.text, re.M)]
+    debugs = {m.group(1) for f in settings for m in re.finditer(r"^DEBUG\s*=\s*(.+?)\s*$", _mask_comments(f.text, "python"), re.M)}
+    debug_off = bool(debugs) and debugs == {"False"}
+    for sf in pys:
+        if sf.path not in roots or not sf.path.endswith("urls.py"):
+            continue
+        text = _mask_comments(sf.text, "python")
+        for m in re.finditer(r"\bstatic\(\s*settings\.(MEDIA_URL|STATIC_URL)\b", text):
+            if debug_off or not sf.bindings.get("static", "").startswith("django.conf.urls.static"):
+                continue
+            url = _django_setting(settings, m.group(1))
+            if url and not re.match(r"^\w+://", url):
+                _add(facts, sf, sf.line_of_offset(m.start()), "GET", "/" + url.strip("/") + "/{path}", False, "django.conf.urls.static", made)
+    mw = next(((f, m) for f in settings for m in [re.search(r"['\"]whitenoise\.middleware\.WhiteNoiseMiddleware['\"]", _mask_comments(f.text, "python"))] if m), None)
+    if mw:
+        url = _django_setting(settings, "STATIC_URL")
+        if url and not re.match(r"^\w+://", url):
+            _add(facts, mw[0], mw[0].line_of_offset(mw[1].start()), "GET", "/" + url.strip("/") + "/{path}", False, "whitenoise", made)
+    for sf in pys:
+        if "debug_toolbar" not in sf.text or (sf.path.endswith("urls.py") and sf.path not in roots):
+            continue                 # an included URLconf adds its own mount prefix, which is not joined here
+        text = _mask_comments(sf.text, "python")
+        hits = [(m.start(), m.group(1)) for m in re.finditer(r"(?:path|re_path|url)\(\s*r?['\"]\^?([^'\"$]*)\$?['\"]\s*,\s*include\(\s*(?:['\"]debug_toolbar\.urls['\"]|debug_toolbar\.urls)\s*[,)]", text)]
+        for m in re.finditer(r"\bdebug_toolbar_urls\(\s*(?:prefix\s*=\s*)?(?:['\"]([^'\"]*)['\"])?", text):
+            if sf.bindings.get("debug_toolbar_urls", "").startswith("debug_toolbar"):
+                hits.append((m.start(), m.group(1) if m.group(1) is not None else "__debug__"))
+        for at, pre in hits:
+            for method, view in DJDT_ROUTES:
+                _add(facts, sf, sf.line_of_offset(at), method, "/" + pre.strip("/") + "/" + view, False, "django-debug-toolbar", made)
 
 
 def _call_args(text, open_at):
@@ -337,6 +394,61 @@ def _swashbuckle(idx, facts, made):
                 _add(facts, sf, line, "GET", tpl, True, prov, made, conditional=cond)
 
 
+def _aspnet_static(idx, facts, made):
+    """ASP.NET Core static files and SPA fallback: UseStaticFiles() / UseFileServer() / MapStaticAssets() serve the
+    web root (wwwroot, or the RequestPath / StaticWebAssets prefix given in the options) as GET <prefix>/*;
+    MapFallbackToFile([pattern,] "index.html") serves the file for every unmatched path ("{*path:nonfile}") as GET
+    /* (or the given pattern). Without a RequestPath the middleware serves the project's wwwroot folder, so it needs one."""
+    import os
+    for sf in sorted(idx.files.values(), key=lambda f: f.path):
+        if sf.lang != "c_sharp" or TEST_PATH_RX.search(sf.path) or not re.search(r"\b(?:UseStaticFiles|UseFileServer|MapStaticAssets|MapFallbackToFile)\s*\(", sf.text):
+            continue
+        text = _mask_comments(sf.text, "c_sharp")
+        groups = _groups(text)
+        d, webroot = os.path.dirname(sf.path), False
+        while True:                    # the project folder (nearest .csproj upwards) holds wwwroot
+            if os.path.isdir(os.path.join(idx.root, d, "wwwroot")):
+                webroot = True
+                break
+            if not d or any(n.endswith(".csproj") for n in os.listdir(os.path.join(idx.root, d))):
+                break
+            d = os.path.dirname(d)
+        seen = set()
+        for m in re.finditer(r"(?P<recv>\w+)\s*\.\s*(UseStaticFiles|UseFileServer|MapStaticAssets|MapFallbackToFile)\s*\(", text):
+            args = _call_args(text, m.end() - 1) or ""
+            kind = m.group(2)
+            if kind == "MapFallbackToFile":
+                lits = re.findall(r"\"([^\"]*)\"", args)
+                if not lits:
+                    continue
+                pattern = lits[0] if len(lits) >= 2 else "{*path:nonfile}"
+                path = re.sub(r"\{\*{1,2}[^{}]*\}", "*", pattern)
+                gp = groups.get(m.group("recv"), "") if m.group("recv") in groups else ""
+                if gp is None:
+                    continue
+                path = (gp or "").rstrip("/") + "/" + path.strip("/")
+            else:
+                ident = re.fullmatch(r"\s*(?!true\b|false\b)([A-Za-z_]\w*)\s*", args)
+                if ident:                # options passed as a variable: what its initializer and assignments set
+                    v = re.escape(ident.group(1))
+                    parts = [text[o.end():o.end() + 2000].split("}", 1)[0] for o in re.finditer(r"\b" + v + r"\s*=\s*new\b[^;{]*\{", text)]
+                    parts += [a.group(0) for a in re.finditer(r"\b" + v + r"\s*\.\s*(?:RequestPath|FileProvider)\s*=[^;]*", text)]
+                    if not parts and not re.search(r"\b" + v + r"\s*=\s*new\b", text):
+                        continue         # options built elsewhere: the URL is unknown
+                    args = "\n".join(parts)
+                rp = re.search(r"RequestPath\s*=\s*(?:new\s+PathString\s*\(\s*)?\"([^\"]*)\"", args)
+                if re.search(r"RequestPath\s*=", args) and not rp:
+                    continue             # a computed request path: the URL is unknown
+                if not rp and not webroot and not re.search(r"FileProvider\s*=", args):
+                    continue             # nothing to serve: no web root folder and no file provider
+                path = (rp.group(1).rstrip("/") if rp else "") + "/*"
+            path = re.sub(r"\{(\w+)(?::[^{}]*)?\}", r"{\1}", path)
+            if path in seen:
+                continue
+            seen.add(path)
+            _add(facts, sf, sf.line_of_offset(m.start()), "GET", path, False, "Microsoft.AspNetCore.StaticFiles", made, conditional=_conditional(text, m.start()))
+
+
 def _next_meta(idx, facts, made):
     """Next.js app router metadata files: app/robots.ts and app/sitemap.ts are served as /robots.txt and /sitemap.xml."""
     for sf in sorted(idx.files.values(), key=lambda f: f.path):
@@ -382,3 +494,4 @@ def run(idx, facts):
     _flask_static(idx, facts, made)
     _swashbuckle(idx, facts, made)
     _next_meta(idx, facts, made)
+    _aspnet_static(idx, facts, made)

@@ -2,83 +2,82 @@
 flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_lr4tcacvvd["container: eshopwebmvc"]
-    proc_2dv3zxfyp3(["ManageController .. POST /Account/Logout... (+3)"])
-    proc_5gwmbwnwrz(["POST /Basket/Checkout... .. POST /Manage/Disable2... (+3)"])
-    proc_6dr33qsvmr(["GET /User handler .. GetOrderDetailsHandler (+3)"])
-    proc_akasniwndd(["GET /Account/Logout h... .. GET /Admin/EditCatalo... (+3)"])
-    proc_br3lyuzuwy(["GET /Basket handler .. GET /Basket/Success h... (+3)"])
+    proc_5kegekqv4w(["POST /Account/Logout... .. POST /Admin/EditCatal... (+3)"])
+    proc_6ankfthu47(["POST /Manage/Disable2... .. POST /Manage/Generate... (+3)"])
+    proc_bms5doaq4e(["GET /Manage/ResetAuth... .. GET /Manage/ShowRecov... (+3)"])
+    proc_bvh5zhbj7i(["GET /Account/Login ha... .. GET /Account/Register... (+3)"])
     proc_czp6ga7oxo(["BasketViewModelService .. CatalogViewModelService (+3)"])
-    proc_emldr3gvfl(["GET /Error handler .. GET /Manage/Disable2f... (+3)"])
-    proc_htsq6v6k7p(["POST /Manage/SendVeri... .. POST /User/Logout han... (+3)"])
-    proc_j3tigrl4ab(["GET /Manage/SetPasswo... .. GET /Manage/TwoFactor... (+3)"])
-    proc_jgq3itkzrv(["GET /Order/MyOrders handler"])
-    proc_khml2o7vi6(["GET /Order/Detail/{orderId} handler"])
-    proc_ldtaghgoob(["GET /Manage/LinkLogin... .. GET /Manage/ResetAuth... (+3)"])
-    proc_lzptudwhce(["GET /Privacy handler"])
-    proc_mmzrljornf(["POST /Account/Registe... .. POST /Basket handler (+3)"])
-    proc_odj55xl7ty(["GET /Manage/EnableAut... .. GET /Manage/GenerateR... (+3)"])
-    proc_rhntqj7bi7(["POST /Manage/MyAccoun... .. POST /Manage/ResetAut... (+3)"])
-    proc_sgvmef3i2y(["POST /Manage/EnableAu... .. POST /Manage/LinkLogi... (+3)"])
-    proc_toiddinazl(["GET / handler .. GET /Account/Login ha... (+3)"])
+    proc_edceh3jizz(["POST /Manage/LinkLogi... .. POST /Manage/RemoveLo... (+3)"])
+    proc_eees7mr3uf(["GET /Manage/Disable2f... .. GET /Manage/ExternalL... (+3)"])
+    proc_ftwevncmyi(["GET /Manage/GenerateR... .. GET /Manage/MyAccount... (+3)"])
+    proc_lv7o7uiwno(["GET /Admin/EditCatalo... .. GET /Basket/Checkout... (+3)"])
+    proc_nojuzygdik(["POST /User/Logout handler"])
+    proc_q6x23hqrpa(["POST /Basket handler .. POST /Manage/ChangePa... (+3)"])
+    proc_qwfyp6qftb(["GET * handler .. GET /Account/ConfirmE... (+3)"])
+    proc_szs5cwbpbo(["GET /Manage/TwoFactor... .. GET /Order/MyOrders h... (+3)"])
+    proc_t34obadwmu(["GET /Basket/Success h... .. GET /Manage/ChangePas... (+3)"])
+    proc_wliixrwbba(["GET /Privacy handler .. GetMyOrdersHandler (+3)"])
+    proc_wu4cbemea2(["POST /Manage/ResetAut... .. POST /Manage/SetPassw... (+3)"])
+    proc_wwrkiqw5qk(["GetOrderDetailsHandler .. POST /Account/Login h... (+3)"])
   end
   subgraph bnd_rfirrtwvda["repository: eshoponweb"]
-    proc_5323mf7rkn(["Infrastructure (+3)"])
-    proc_jzki2nlsx2(["ApplicationCore (+2)"])
+    proc_5323mf7rkn(["Infrastructure (+4)"])
+    proc_jzki2nlsx2(["ApplicationCore (+6)"])
   end
   subgraph bnd_agjyyz7jmo["container: sqlserver"]
-    store_ghai53qfrs[("SQL Server: CatalogItem")]
+    store_4ydow3qvy5[("SQL Server: AspNetUserTokens")]
     store_hbntbeoonr[("SQL Server: AspNetUsers")]
-    store_yhr5uxtyjy[("SQL Server: Order")]
+    store_rm6p7yzy43[("SQL Server: AspNetRoleClaims")]
   end
   subgraph bnd_62k6ejkhnu["Internet"]
     ext_sga4qktkap["HTTP client"]
   end
-  store_summary[("other data stores (+4)")]
-  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_2dv3zxfyp3
-  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_5gwmbwnwrz
-  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_6dr33qsvmr
-  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_akasniwndd
-  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_br3lyuzuwy
-  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_emldr3gvfl
-  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_htsq6v6k7p
-  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_j3tigrl4ab
-  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_jgq3itkzrv
-  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_khml2o7vi6
-  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_ldtaghgoob
-  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_lzptudwhce
-  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_mmzrljornf
-  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_odj55xl7ty
-  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_rhntqj7bi7
-  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_sgvmef3i2y
-  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_toiddinazl
-  proc_2dv3zxfyp3 -->|"call"| proc_jzki2nlsx2
-  proc_2dv3zxfyp3 -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| store_hbntbeoonr
-  proc_5gwmbwnwrz -->|"call"| proc_czp6ga7oxo
-  proc_5gwmbwnwrz -->|"call"| proc_jzki2nlsx2
-  proc_5gwmbwnwrz -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| store_hbntbeoonr
-  proc_6dr33qsvmr -->|"call"| proc_5323mf7rkn
-  proc_br3lyuzuwy -->|"call"| proc_czp6ga7oxo
-  proc_czp6ga7oxo -->|"⟨TLS? auth:?⟩ sql<br/>sql: SQL Server: BasketItem record (financial)"| store_summary
-  proc_htsq6v6k7p -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| store_hbntbeoonr
-  proc_mmzrljornf -->|"call"| proc_czp6ga7oxo
-  proc_rhntqj7bi7 -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| store_hbntbeoonr
-  proc_sgvmef3i2y -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| store_hbntbeoonr
-  store_ghai53qfrs -->|"⟨TLS? auth:?⟩ sql: SQL Server: CatalogItem record (financial)"| proc_czp6ga7oxo
-  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_5gwmbwnwrz
-  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_emldr3gvfl
-  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_htsq6v6k7p
-  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_j3tigrl4ab
-  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_ldtaghgoob
-  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_odj55xl7ty
-  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_rhntqj7bi7
-  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_sgvmef3i2y
-  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_czp6ga7oxo
-  store_yhr5uxtyjy -->|"⟨TLS? auth:?⟩ sql: SQL Server: Order record (pii)"| proc_6dr33qsvmr
+  store_summary[("other data stores (+9)")]
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_5kegekqv4w
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_6ankfthu47
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_bms5doaq4e
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_bvh5zhbj7i
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_edceh3jizz
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_eees7mr3uf
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_ftwevncmyi
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_lv7o7uiwno
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_nojuzygdik
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_q6x23hqrpa
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_qwfyp6qftb
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_szs5cwbpbo
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_t34obadwmu
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_wliixrwbba
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_wu4cbemea2
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_wwrkiqw5qk
+  proc_6ankfthu47 -->|"⟨TLS? auth:?⟩ sql"| store_4ydow3qvy5
+  proc_6ankfthu47 -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| store_hbntbeoonr
+  proc_czp6ga7oxo -->|"⟨TLS? auth:?⟩ sql<br/>sql: SQL Server: CatalogItem record (financial)"| store_summary
+  proc_edceh3jizz -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| store_hbntbeoonr
+  proc_lv7o7uiwno -->|"call"| proc_czp6ga7oxo
+  proc_q6x23hqrpa -->|"call"| proc_czp6ga7oxo
+  proc_q6x23hqrpa -->|"call"| proc_jzki2nlsx2
+  proc_wliixrwbba -->|"call"| proc_5323mf7rkn
+  proc_wu4cbemea2 -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| store_hbntbeoonr
+  proc_wwrkiqw5qk -->|"call"| proc_jzki2nlsx2
+  proc_wwrkiqw5qk -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| store_hbntbeoonr
+  store_4ydow3qvy5 -->|"⟨TLS? auth:?⟩ sql"| proc_wwrkiqw5qk
+  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_6ankfthu47
+  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_edceh3jizz
+  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_eees7mr3uf
+  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_ftwevncmyi
+  store_hbntbeoonr -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| proc_wu4cbemea2
+  store_rm6p7yzy43 -->|"⟨TLS? auth:?⟩ sql"| proc_5kegekqv4w
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_5kegekqv4w
+  store_summary -->|"⟨TLS? auth:?⟩ sql<br/>sql: SQL Server: CatalogItem record (financial)"| proc_czp6ga7oxo
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_edceh3jizz
+  store_summary -->|"⟨TLS? auth:?⟩ sql<br/>sql: SQL Server: CatalogItem record (financial)"| proc_q6x23hqrpa
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_wu4cbemea2
+  store_summary -->|"⟨TLS? auth:?⟩ sql<br/>sql: SQL Server: Order record (pii)"| proc_wwrkiqw5qk
   style bnd_lr4tcacvvd stroke-dasharray: 8 4,fill:none
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   style bnd_agjyyz7jmo stroke-dasharray: 8 4,fill:none
   style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
-  note_omitted["14 lower-weight flows not drawn (edge budget 40); all are in model.ir.json"]
+  note_omitted["29 lower-weight flows not drawn (edge budget 40); all are in model.ir.json"]
   style note_omitted stroke-dasharray: 3 3,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]

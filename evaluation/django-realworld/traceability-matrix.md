@@ -8,9 +8,9 @@ Control status: **MISSING** no control on the path stops this agent; **WEAK** a 
 
 | Key | Threat agent | Class | Asset | Attack surface | Weakest path | Control status | Blocking | Passed by agent | Mitigating | Weaknesses on path | Explanation |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| T1xA1 | Anonymous HTTP caller | unauthorized_external | Personal data (PII) | POST /api/users (http, unknown); also via 7 more entry points with no control that stops this agent | HTTP client -> POST /api/users handler -> serializers (apps/authentication) -> SQLite: profiles_profile | MISSING | - | - | - | CWE-306 | no blocking control on the weakest path: potential attack path |
-| T2xA1 | Insider with access to repository: django-realworld | authorized_internal | Personal data (PII) | inside the boundary (process or container access) | signals -> SQLite: profiles_profile | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
-| T3xA1 | Authenticated HTTP caller | authorized_external | Personal data (PII) | POST /api/profiles/{username}/follow (http, unknown); also via 21 more entry points with no control that stops this agent | HTTP client -> POST /api/profiles/{username}/follow handler -> SQLite: profiles_profile | MISSING (authorization not detected) | - | C2 IsAuthenticated | - | - | authentication only: no authorization control detected on the path (check object- and function-level access) |
+| T1xA1 | Anonymous HTTP caller | unauthorized_external | Personal data (PII) | GET /admin/login (http, unknown); also via 8 more entry points with no control that stops this agent | HTTP client -> GET /admin/login handler -> SQLite: authentication_user | MISSING | - | - | - | CWE-306 | no blocking control on the weakest path: potential attack path |
+| T2xA1 | Insider with access to repository: django-realworld | authorized_internal | Personal data (PII) | inside the boundary (process or container access) | GET /admin/auth/group handler -> SQLite: authentication_user | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
+| T3xA1 | Authenticated HTTP caller | authorized_external | Personal data (PII) | GET /admin/auth/group (http, unknown); also via 40 more entry points with no control that stops this agent | HTTP client -> GET /admin/auth/group handler -> SQLite: authentication_user | MISSING (authorization not detected) | - | C1 django admin staff session | - | - | authentication only: no authorization control detected on the path (check object- and function-level access) |
 
 ## Unguarded entry points per asset
 
@@ -18,7 +18,7 @@ Entry points an unauthenticated caller can use with no blocking control on the w
 
 | Asset | Entry points |
 |---|---|
-| A1 Personal data (PII) | ANY /admin/login, GET /api, GET /api/articles, GET /api/articles/{pk}, GET /api/profiles/{username}, GET /api/tags, POST /api/users, POST /api/users/login |
+| A1 Personal data (PII) | GET /admin/login, GET /api, GET /api/articles, GET /api/articles/{pk}, GET /api/profiles/{username}, GET /api/tags, POST /admin/login, POST /api/users, POST /api/users/login |
 
 ## Threat agent profiles
 
@@ -34,4 +34,4 @@ Agents with the same access, held controls, goals and origin produce the same ro
 
 | Key | Asset | Kind | Data classes | Held by | Processed by |
 |---|---|---|---|---|---|
-| A1 | Personal data (PII) | data | pii | SQLite: profiles_profile, SQLite: authentication_user | signals, POST /api/profiles/{username}/follow handler, views (apps/authentication), DELETE /api/profiles/{username}/follow handler, views (apps/articles), serializers (apps/authentication), backends, views (apps/profiles) |
+| A1 | Personal data (PII) | data | pii | SQLite: profiles_profile, SQLite: authentication_user | GET /admin/auth/group handler, GET /admin/auth handler, GET /admin/r/{content_type_id}/{object_id} handler, serializers (apps/profiles), POST /admin/logout handler, signals, GET /admin/auth/group/add handler, GET /admin/login handler (+26) |

@@ -1,6 +1,6 @@
 # code2design report: microservices-demo
 
-Commit `c7cb6d5bfd6e`, code2design 0.11.0, IR 0.4.
+Commit `c7cb6d5bfd6e`, code2design 0.12.0, IR 0.4.
 
 ## Threat model status
 
@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 22 source files, 41 deployment descriptors and 10 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 60 processes, 3 data stores, 8 external entities, 15 trust boundaries, 68 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 61 processes, 3 data stores, 8 external entities, 15 trust boundaries, 69 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 7 threat-agent groups, 1 assets, 22 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 0 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -41,20 +41,20 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 13 |
 | (test files, not modelled) | 18 |
 
-Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.11.0
+Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.12.0
 
-Facts: app 5, boundary_hint 52, call_edge 1, config_value 1, declared_link 18, dependencies 10, entry_point 33, listener 11, module 6, outbound_call 42, router 3, schema 2, service_host 39, store_access 23, weakness 7
+Facts: app 5, boundary_hint 52, call_edge 1, config_value 1, declared_link 18, dependencies 10, entry_point 34, listener 11, module 6, outbound_call 42, router 3, schema 2, service_host 39, store_access 23, weakness 7
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 60 |
+| processes | 61 |
 | entities | 8 |
 | stores | 3 |
 | boundaries | 15 |
-| flows | 68 |
-| entry_points | 33 |
+| flows | 69 |
+| entry_points | 34 |
 | controls | 0 |
 | weaknesses | 18 |
 | schemas | 1 |
@@ -66,7 +66,7 @@ Facts: app 5, boundary_hint 52, call_edge 1, config_value 1, declared_link 18, d
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **grpc**: 9 entry points, 9 without a detected authentication control (0 of them published outside the deployment); 9 infrastructure entry points (health, preflight, docs) not counted
+- **grpc**: 9 entry points, 9 without a detected authentication control (0 of them published outside the deployment); 10 infrastructure entry points (health, preflight, docs) not counted
 - **http**: 13 entry points, 13 without a detected authentication control (11 of them published outside the deployment); 2 infrastructure entry points (health, preflight, docs) not counted
 - **listeners**: src/adservice/src/main/java/hipstershop/AdService.java port port, src/cartservice/src/Program.cs port ?, src/cartservice/src/Startup.cs port ?, src/checkoutservice/main.go port fmt.Sprintf(":%s", port, src/emailservice/email_server.py port '[::]:'+port, src/frontend/main.go port addr+":"+srvPort, src/frontend/main.go port profiler.Config{, src/productcatalogservice/server.go port fmt.Sprintf(":%s", port, src/recommendationservice/recommendation_server.py port '[::]:'+port, src/shippingservice/main.go port port, src/shoppingassistantservice/shoppingassistantservice.py port 8080
 - **exit points carrying sensitive data**: none detected
@@ -214,6 +214,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | grpc ProductCatalogService | internal | none | Postgres |
 | POST /cart | public | none | - |
 | grpc Health (infrastructure) | internal | none | - |
+| grpc ServerReflection (infrastructure) (provided by grpc reflection) | internal | none | - |
 | grpc EmailService | internal | none | - |
 | ANY /_healthz (infrastructure) | public | none | - |
 | GET /cart | public | none | - |
@@ -285,7 +286,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd); 33 of 33 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd); 34 of 34 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
 ## Lint
 
@@ -295,6 +296,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /assistant handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: Internal gRPC client -> gRPC Health handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: Internal gRPC client -> gRPC Health handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: Internal gRPC client -> gRPC ServerReflection handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: Internal gRPC client -> gRPC Health handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY /robots.txt handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /cart handler
@@ -318,7 +320,6 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 - **warning** `weakness-unencrypted-transport` CWE-319 gRPC client with insecure credentials (src/checkoutservice/main.go:215)
 - **warning** `weakness-unencrypted-transport` CWE-319 gRPC client with insecure credentials (src/productcatalogservice/server.go:212)
 - **warning** `weakness-unencrypted-transport` CWE-319 gRPC channel usePlaintext() (src/adservice/src/main/java/hipstershop/AdServiceClient.java:45)
-- **info** `black-hole-or-miracle` process gRPC ShippingService handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process checkoutservice has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET / handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC CheckoutService handler has only inputs; a detector may be missing
@@ -330,26 +331,27 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 - **info** `black-hole-or-miracle` process gRPC AdService handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC CartService handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ANY /_healthz handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process gRPC ProductCatalogService handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC Health handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC Health handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC EmailService handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC PaymentService handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process gRPC ShippingService handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC Health handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process recommendation_server has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC Health handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process catalog_loader has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process gRPC ProductCatalogService handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC RecommendationService handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /logout handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process frontend has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ANY /robots.txt handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process gRPC ServerReflection handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC CurrencyService handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process shippingservice has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process email_server has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC Health handler has only inputs; a detector may be missing
 - **info** `unknown-link-attributes` frontend -> Google Cloud Profiler: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` rpc -> gRPC CurrencyService handler: authentication=unknown, encryption=none
-- **info** `unknown-link-attributes` checkoutservice -> gRPC ShippingService handler: authentication=unknown, encryption=none
 - **info** `unknown-link-attributes` POST /cart/checkout handler -> gRPC CheckoutService handler: authentication=unknown, encryption=none
 - **info** `unknown-link-attributes` frontend -> OTLP collector: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` checkoutservice -> gRPC CurrencyService handler: authentication=unknown, encryption=none
@@ -357,19 +359,18 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 - **info** `unknown-link-attributes` rpc -> gRPC RecommendationService handler: authentication=unknown, encryption=none
 - **info** `unknown-link-attributes` RedisCartStore -> Redis: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` rpc -> gRPC AdService handler: authentication=unknown, encryption=none
-- **info** `unknown-link-attributes` checkoutservice -> gRPC ProductCatalogService handler: authentication=unknown, encryption=none
 - **info** `unknown-link-attributes` shoppingassistantservice -> Google Cloud APIs: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` productcatalogservice -> Google Cloud Profiler: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` productcatalogservice -> OTLP collector: authentication=unknown, encryption=none
 - **info** `unknown-link-attributes` SQL database: CartItems -> SpannerCartStore: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` checkoutservice -> Google Cloud Profiler: authentication=unknown, encryption=tls
+- **info** `unknown-link-attributes` checkoutservice -> gRPC ProductCatalogService handler: authentication=unknown, encryption=none
 - **info** `unknown-link-attributes` Postgres -> shoppingassistantservice: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Redis -> RedisCartStore: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` rpc -> gRPC CartService handler: authentication=unknown, encryption=none
 - **info** `unknown-link-attributes` email_server -> OTLP collector: authentication=unknown, encryption=tls
-- **info** `unknown-link-attributes` Postgres -> catalog_loader: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` rpc -> gRPC ShippingService handler: authentication=unknown, encryption=none
-- ... 15 more
+- **info** `unknown-link-attributes` checkoutservice -> gRPC ShippingService handler: authentication=unknown, encryption=none
+- ... 17 more
 
 ## Inferred elements (dashed in diagrams)
 

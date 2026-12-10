@@ -15,7 +15,18 @@ from .index import JS_LANGS
 DET = f"synth@{__version__}"
 WRAPPER_DIRS = {"src", "lib", "app", "server", "backend", "api", "source", "main", "java", "cmd", "internal", "pkg"}
 INFRA_PATH_RX = re.compile(r"(^|/)(_?health[a-z_-]*|_?ready[a-z]*|_?live[a-z]*|metrics|ping|status|version|favicon\.ico|robots\.txt|docs|api-docs|swagger[\w./*:-]*|openapi[\w./*:-]*|actuator(/.*)?)/?$", re.I)
-USAGE_SKIP = ("client_init", "service_definition", "model_definition", "sdk_import")
+
+
+def infra_path(method, path):
+    """A health, metrics, version or docs route: read-only (GET/HEAD/ANY) and the matched segment is not below a
+    path parameter. PATCH /tasks/:id/status changes a resource's status; it is not a status probe."""
+    m = INFRA_PATH_RX.search(path or "")
+    if not m or (method or "").upper() not in ("GET", "HEAD", "ANY", "OPTIONS", "*"):
+        return False
+    return not re.search(r"[{:*<]", path[:m.start()])
+
+
+USAGE_SKIP = ("client_init","service_definition", "model_definition", "sdk_import")
 MAX_EVIDENCE = 6
 DATA_ASSET_NAMES = {"pii": "Personal data (PII)", "financial": "Financial data", "health": "Health data", "credential": "User credentials"}
 
@@ -293,6 +304,8 @@ class Synth:
                 lang = idx.files[f].lang
                 funcs = sorted(k for k in cg.functions if not k[1].startswith("<") and idx.files[k[0]].lang == lang and os.path.dirname(k[0]) == d)
                 methods = [k for k in funcs if "." in k[1]]
+                if cls:                      # the registered implementation type's own methods
+                    methods = [k for k in methods if k[1].startswith(cls + ".")] or methods
                 funcs = methods or funcs     # Go: the service is implemented by receiver methods; main/init are setup
             else:
                 funcs = sorted(k for k in cg.functions if k[0] == f)
@@ -353,7 +366,7 @@ class Synth:
             svc_key = self.service_key(f)
             route_ctls = [facts.get(c) for c in ep.get("route_controls", [])]
             key = self._handler_key(ep)
-            infra = bool(ep["infrastructure"]) if "infrastructure" in ep else ep["method"] == "OPTIONS" or bool(proto == "http" and INFRA_PATH_RX.search(full)) or (proto == "grpc" and ("health" in full.lower() or "reflection" in full.lower()))
+            infra = bool(ep["infrastructure"]) if "infrastructure" in ep else ep["method"] == "OPTIONS" or bool(proto == "http" and infra_path(ep["method"], full)) or (proto == "grpc" and ("health" in full.lower() or "reflection" in full.lower()))
             if ep.get("provided_by"):
                 key = None       # the handler is library code the application only enabled
             if infra and proto == "grpc" and ep.get("handler_scope") in ("file", "package"):
@@ -480,6 +493,9 @@ class Synth:
         self.hkeys = {k for k in self.handler_key.values() if k and len(k) == 2}
         for kind in ("store_access", "outbound_call", "schema", "weakness"):
             for fct in self.facts.by_kind(kind):
+                if fct.get("entry_fact"):        # library code behind a provided route: that route's own access
+                    self.owner_of[fct["id"]] = ("<entry>", fct["entry_fact"])
+                    continue
                 if fct.get("file") in self.idx.files and fct.get("operation") not in USAGE_SKIP:
                     own = cg.owner(fct["file"], fct["evidence"][0]["start_line"], self.hkeys)
                     if own == (fct["file"], "<module>"):     # class body outside any method (queryset = Model.objects...)
@@ -590,6 +606,8 @@ class Synth:
 
     def sources_for(self, fct):
         """Processes that perform a usage fact: the handler whose own function contains it, else its module."""
+        if fct.get("entry_fact") in self.ep_of_fact:        # performed by the provided route's library handler
+            return [self.handler_proc[self.ep_of_fact[fct["entry_fact"]]]]
         owner = self.owner_of.get(fct["id"])
         if owner in self.handlers_of_key:
             return [self.handler_proc[eid] for eid in self.handlers_of_key[owner]]

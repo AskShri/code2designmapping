@@ -7,12 +7,36 @@ flowchart LR
   subgraph bnd_rfirrtwvda["repository: compose-django"]
     proc_x2wt4ta5i7(["compose-django (+2)"])
   end
+  store_b3xkpkeeks[("SQLite: auth_user_groups")]
+  store_cqnzyep3sb[("SQLite: auth_user")]
+  store_cv4lt7x2ym[("SQLite: auth_user_user_permissions")]
+  store_f2mgvjmeyq[("SQLite: django_session")]
+  store_lh747ny4zf[("SQLite: django_content_type")]
+  store_mdtci2ottz[("SQLite: auth_permission")]
+  store_n7jax6bjcl[("SQLite: django_admin_log")]
+  store_ny5p4j45nb[("SQLite: auth_group_permissions")]
+  store_vx4ar2uk76[("SQLite: auth_group")]
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_b3xkpkeeks
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_cqnzyep3sb
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_f2mgvjmeyq
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_n7jax6bjcl
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_vx4ar2uk76
+  store_b3xkpkeeks -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_cqnzyep3sb -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_cv4lt7x2ym -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_f2mgvjmeyq -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_lh747ny4zf -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_mdtci2ottz -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_n7jax6bjcl -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_ny5p4j45nb -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_vx4ar2uk76 -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
   style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])
+    lg_s[("Data store")]
     lg_b["dashed box: trust boundary"]
     lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
     lg_n["(+N): N elements collapsed into this one"]

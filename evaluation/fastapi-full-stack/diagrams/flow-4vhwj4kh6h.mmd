@@ -3,13 +3,15 @@ sequenceDiagram
   autonumber
   actor ext_sga4qktkap as HTTP client
   participant ctl_wd5aciiryx as CORSMiddleware
+  participant ctl_zpmtxujtc4 as ItemUpdate (request schema)
   participant ctl_vfl3unjyef as get_current_user
   participant proc_ts34joskgz as PUT /api/v1/items/{id} handler
   participant proc_y2oca677vj as deps
   participant store_qxjued45lx as Postgres - item
   participant store_tvae56uepz as Postgres - user
   ext_sga4qktkap->>ctl_wd5aciiryx: PUT /api/v1/items/{id} (cors)
-  ctl_wd5aciiryx->>ctl_vfl3unjyef: PUT /api/v1/items/{id} (authn)
+  ctl_wd5aciiryx->>ctl_zpmtxujtc4: PUT /api/v1/items/{id} (input_validation)
+  ctl_zpmtxujtc4->>ctl_vfl3unjyef: PUT /api/v1/items/{id} (authn)
   opt authn fails
     ctl_vfl3unjyef-->>ext_sga4qktkap: rejected
   end

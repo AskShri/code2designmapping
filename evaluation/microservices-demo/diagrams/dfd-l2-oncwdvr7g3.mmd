@@ -5,15 +5,15 @@ flowchart LR
     proc_itmllrnkl4(["frontend (+14)"])
   end
   subgraph bnd_fpjzao3hbx["container: shippingservice"]
-    proc_2jsdr64wfk(["gRPC ShippingService handler"])
+    proc_jtwqmccuid(["gRPC ShippingService handler"])
     proc_txxhqj2in2(["shippingservice (txxh)"])
   end
   subgraph bnd_njyecf7fkf["container: checkoutservice"]
     proc_bnbkbzdihu(["checkoutservice (+2)"])
   end
   ext_wnxd2gtvsa["Google Cloud Profiler"]
-  proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_2jsdr64wfk
-  proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_2jsdr64wfk
+  proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_jtwqmccuid
+  proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_jtwqmccuid
   proc_txxhqj2in2 -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
   style bnd_yy7r6ylpud stroke-dasharray: 8 4,fill:none
   style bnd_fpjzao3hbx stroke-dasharray: 8 4,fill:none

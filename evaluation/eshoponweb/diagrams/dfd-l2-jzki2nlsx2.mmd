@@ -2,11 +2,15 @@
 flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_lr4tcacvvd["container: eshopwebmvc"]
-    proc_ry42e3kdkg(["eshopwebmvc (+48)"])
+    proc_ry42e3kdkg(["eshopwebmvc (+49)"])
   end
   subgraph bnd_rfirrtwvda["repository: eshoponweb"]
+    proc_3xfxq2vzrm(["OrderWithItemsByIdSpec"])
+    proc_i7yyazxs2l(["BasketWithItemsSpecification"])
     proc_ihhrsmf3f7(["OrderService"])
     proc_nk7e7fsrjt(["BasketService"])
+    proc_q43ae3cgbf(["CustomerOrdersWithItemsSpecification"])
+    proc_u3cucsejqu(["CustomerOrdersSpecification"])
   end
   subgraph bnd_agjyyz7jmo["container: sqlserver"]
     store_4sxghcjkne[("SQL Server: Basket")]
@@ -15,15 +19,22 @@ flowchart LR
     store_yhr5uxtyjy[("SQL Server: Order")]
     store_ztfkpqfjwc[("SQL Server: OrderItem")]
   end
+  proc_ihhrsmf3f7 -->|"call"| proc_i7yyazxs2l
   proc_ihhrsmf3f7 -->|"⟨TLS? auth:?⟩ sql: SQL Server: Order record (pii)"| store_yhr5uxtyjy
-  proc_ihhrsmf3f7 -->|"⟨TLS? auth:?⟩ sql: SQL Server: OrderItem record (financial)"| store_ztfkpqfjwc
+  proc_nk7e7fsrjt -->|"call"| proc_i7yyazxs2l
   proc_nk7e7fsrjt -->|"⟨TLS? auth:?⟩ sql"| store_4sxghcjkne
-  proc_nk7e7fsrjt -->|"⟨TLS? auth:?⟩ sql: SQL Server: BasketItem record (financial)"| store_7qlztwwe4i
+  proc_ry42e3kdkg -->|"call"| proc_3xfxq2vzrm
+  proc_ry42e3kdkg -->|"call"| proc_i7yyazxs2l
   proc_ry42e3kdkg -->|"call"| proc_ihhrsmf3f7
   proc_ry42e3kdkg -->|"call"| proc_nk7e7fsrjt
+  proc_ry42e3kdkg -->|"call"| proc_u3cucsejqu
   store_4sxghcjkne -->|"⟨TLS? auth:?⟩ sql"| proc_ihhrsmf3f7
   store_4sxghcjkne -->|"⟨TLS? auth:?⟩ sql"| proc_nk7e7fsrjt
+  store_7qlztwwe4i -->|"⟨TLS? auth:?⟩ sql: SQL Server: BasketItem record (financial)"| proc_i7yyazxs2l
   store_ghai53qfrs -->|"⟨TLS? auth:?⟩ sql: SQL Server: CatalogItem record (financial)"| proc_ihhrsmf3f7
+  store_ztfkpqfjwc -->|"⟨TLS? auth:?⟩ sql: SQL Server: OrderItem record (financial)"| proc_3xfxq2vzrm
+  store_ztfkpqfjwc -->|"⟨TLS? auth:?⟩ sql: SQL Server: OrderItem record (financial)"| proc_q43ae3cgbf
+  store_ztfkpqfjwc -->|"⟨TLS? auth:?⟩ sql: SQL Server: OrderItem record (financial)"| proc_u3cucsejqu
   style bnd_lr4tcacvvd stroke-dasharray: 8 4,fill:none
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   style bnd_agjyyz7jmo stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,13 @@
+openapi: 3.0.1
+info: {title: Pets, version: "1.0"}
+servers:
+  - url: http://localhost:8080/v1
+paths:
+  /pets:
+    get:
+      tags: [pets]
+      responses: {"200": {description: ok}}
+    post:
+      tags: [pets]
+      operationId: create-pet
+      responses: {"200": {description: ok}}

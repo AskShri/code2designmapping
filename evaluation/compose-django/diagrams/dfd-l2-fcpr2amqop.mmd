@@ -2,20 +2,84 @@
 flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_u5rsisolmh["container: web"]
-    proc_2vgj3zktep(["ANY /admin handler"])
-    proc_cak7mbh3hz(["ANY /admin/login handler"])
+    proc_2h3yxqdjm6(["GET /admin/auth/user/{object_id} handler"])
+    proc_3gmedt57xh(["GET /admin/auth/group... .. GET /admin/auth/group... (+2)"])
+    proc_46iq3if6bu(["POST /admin/login han... .. POST /admin/logout ha... (+2)"])
+    proc_5bazi6uq52(["GET /admin/auth/user... .. GET /admin/auth/user/... (+2)"])
+    proc_77wnh32np7(["POST /admin/auth/grou... .. POST /admin/auth/grou... (+2)"])
+    proc_7zueii3xto(["GET /admin/password_change handler"])
+    proc_agvdrby3jj(["GET /admin/jsi18n handler"])
+    proc_azupktv37b(["POST /admin/password_change handler"])
+    proc_by5xvsjx2o(["GET /admin/auth/user/{object_id}/delete handler"])
+    proc_doe6jq2qa7(["GET /admin/auth/user/{object_id}/change handler"])
+    proc_e6nynglzd2(["POST /admin/auth/user... .. POST /admin/auth/user... (+2)"])
+    proc_gmebajvvmv(["GET /admin/login handler"])
+    proc_hn5wllskum(["GET /admin/auth/group... .. GET /admin/auth/group... (+2)"])
+    proc_jrswfvssuu(["GET /admin/auth/group... .. GET /admin/auth/group... (+2)"])
+    proc_ndcv53nhp4(["GET /admin handler .. GET /admin/auth handler (+2)"])
+    proc_rih4hhuruw(["GET /admin/password_c... .. GET /admin/r/{content... (+2)"])
+    proc_sbjdtcox2a(["POST /admin/auth/grou... .. POST /admin/auth/grou... (+2)"])
+    proc_vqmaaixbo2(["GET /admin/auth/user/{object_id}/history handler"])
+    proc_yow7mrh2y4(["GET /admin/autocomplete handler"])
+    proc_zh2ruwqy6c(["POST /admin/auth/user... .. POST /admin/auth/user... (+2)"])
   end
   subgraph bnd_62k6ejkhnu["Internet"]
     ext_sga4qktkap["HTTP client"]
   end
-  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_2vgj3zktep
-  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_cak7mbh3hz
+  store_cqnzyep3sb[("SQLite: auth_user")]
+  store_f2mgvjmeyq[("SQLite: django_session")]
+  store_lh747ny4zf[("SQLite: django_content_type")]
+  store_summary[("other data stores (+6)")]
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_3gmedt57xh
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_46iq3if6bu
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_5bazi6uq52
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_77wnh32np7
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_7zueii3xto
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_agvdrby3jj
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_azupktv37b
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_e6nynglzd2
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_gmebajvvmv
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_hn5wllskum
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_jrswfvssuu
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_ndcv53nhp4
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_rih4hhuruw
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_sbjdtcox2a
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_yow7mrh2y4
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_zh2ruwqy6c
+  proc_46iq3if6bu -->|"⟨TLS? auth:?⟩ sql"| store_f2mgvjmeyq
+  proc_77wnh32np7 -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  proc_e6nynglzd2 -->|"⟨TLS? auth:?⟩ sql"| store_cqnzyep3sb
+  proc_e6nynglzd2 -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  proc_sbjdtcox2a -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  proc_zh2ruwqy6c -->|"⟨TLS? auth:?⟩ sql"| store_cqnzyep3sb
+  proc_zh2ruwqy6c -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  store_cqnzyep3sb -->|"⟨TLS? auth:?⟩ sql"| proc_3gmedt57xh
+  store_cqnzyep3sb -->|"⟨TLS? auth:?⟩ sql"| proc_46iq3if6bu
+  store_cqnzyep3sb -->|"⟨TLS? auth:?⟩ sql"| proc_5bazi6uq52
+  store_cqnzyep3sb -->|"⟨TLS? auth:?⟩ sql"| proc_77wnh32np7
+  store_lh747ny4zf -->|"⟨TLS? auth:?⟩ sql"| proc_3gmedt57xh
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_2h3yxqdjm6
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_3gmedt57xh
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_5bazi6uq52
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_77wnh32np7
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_by5xvsjx2o
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_doe6jq2qa7
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_e6nynglzd2
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_hn5wllskum
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_jrswfvssuu
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_sbjdtcox2a
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_vqmaaixbo2
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_zh2ruwqy6c
   style bnd_u5rsisolmh stroke-dasharray: 8 4,fill:none
   style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  note_omitted["50 lower-weight flows not drawn (edge budget 40); all are in model.ir.json"]
+  style note_omitted stroke-dasharray: 3 3,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]
     lg_p(["Process"])
+    lg_s[("Data store")]
     lg_b["dashed box: trust boundary"]
     lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
   end
   style legend stroke-dasharray: 8 4,fill:none
