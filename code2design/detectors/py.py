@@ -10,7 +10,7 @@ import os
 import re
 from ..model import classify_control, is_csrf_exemption, is_optional_control, is_secret_name, evidence, BLOCKING_KINDS
 from ..index import walk
-from .common import manifest_engine, sql_operation, sql_table, sql_schema, is_local, looks_like_secret_literal, grpc_service_name
+from .common import manifest_engine, sql_operation, sql_table, sql_tables, named_sql_files, sql_schema, is_local, looks_like_secret_literal, grpc_service_name
 
 DET = "py@0.5"
 STORE_PKGS = {"psycopg2": "postgres", "psycopg": "postgres", "asyncpg": "postgres", "aiopg": "postgres", "pymysql": "mysql", "mysql.connector": "mysql", "mysql": "mysql", "MySQLdb": "mysql", "aiomysql": "mysql", "sqlite3": "sqlite", "aiosqlite": "sqlite", "pyodbc": "mssql", "pymongo": "mongodb", "motor": "mongodb", "mongoengine": "mongodb", "flask_pymongo": "mongodb", "flask_mongoengine": "mongodb", "redis": "redis", "aioredis": "redis", "flask_caching": "unknown", "pymemcache": "memcached", "elasticsearch": "elasticsearch", "kafka": "kafka", "confluent_kafka": "kafka", "aiokafka": "kafka", "pika": "rabbitmq", "aio_pika": "rabbitmq", "kombu": "rabbitmq", "celery": "unknown", "sqlalchemy": "unknown", "flask_sqlalchemy": "unknown", "sqlmodel": "unknown", "peewee": "unknown", "tortoise": "unknown", "django.db": "unknown", "databases": "unknown", "langchain_google_alloydb_pg": "postgres", "langchain_postgres": "postgres", "pgvector": "postgres", "chromadb": "unknown", "pinecone": "unknown", "qdrant_client": "unknown", "weaviate": "unknown"}
@@ -195,8 +195,19 @@ def _deps_in(text):
     out = []
     for m in DEP_RX.finditer(text or ""):
         scopes = m.group(3) if m.group(1) == "Security" and m.group(3) and m.group(3) not in ("[]", "()", "None") else None
-        out.append((m.group(2), scopes))
+        dep = _Dep(m.group(2))
+        # Depends(get_user(required=False)): a factory asked for the variant that lets anonymous callers through
+        fm = re.match(r"\s*\(([^()]*)\)", (text or "")[m.end(2):])
+        dep.optional = bool(fm and re.search(r"\b(required|auto_error|strict)\s*=\s*False\b|\b(optional|anonymous)\s*=\s*True\b", fm.group(1)))
+        dep.factory = bool(fm)
+        out.append((dep, scopes))
     return out
+
+
+class _Dep(str):
+    """A dependency expression; `optional` marks a factory call made with required=False."""
+    optional = False
+    factory = False
 
 
 SQL_EXPR_HELPERS = {"func", "select", "col", "text", "and_", "or_", "not_", "insert", "update", "delete", "literal", "column", "table", "case", "cast", "desc", "asc", "exists", "Field", "Relationship"}
@@ -253,6 +264,12 @@ class _Repo:
             for m in re.finditer(r"^\s*([A-Z][A-Z0-9_]{2,})\s*(?::\s*[\w.\[\] |]+)?\s*=\s*[rbfu]{0,2}(['\"])([^'\"\n]*)\2\s*$", sf.text, re.M):
                 seen_const.setdefault(m.group(1), set()).add(m.group(3))
         self.constants = {k: sorted(v)[0] for k, v in seen_const.items() if len(v) == 1}
+        # settings fields: `api_prefix: str = "/api"` in a settings class, read as settings.api_prefix
+        seen_field = {}
+        for sf in self.files:
+            for m in re.finditer(r"^[ \t]+([a-z_][a-z0-9_]{2,})\s*:\s*(?:Optional\[)?str\]?\s*=\s*(['\"])([^'\"\n]*)\2\s*$", sf.text, re.M):
+                seen_field.setdefault(m.group(1), set()).add(m.group(3))
+        self.fields = {k: sorted(v)[0] for k, v in seen_field.items() if len(v) == 1}
         self._model_classes(idx)
         self.tech = self._engine()
         self.drf_defaults = [] # [(settings file, line, permission class names)] of REST_FRAMEWORK['DEFAULT_PERMISSION_CLASSES']
@@ -434,7 +451,9 @@ class _Repo:
                  if depfn and re.search(r":\s*" + re.escape(a) + r"\b", params)]
         out = set()
         for dfile, depfn, scopes in deps:
-            k = classify_control(depfn.split(".")[-1])
+            k = None if getattr(depfn, "optional", False) else classify_control(depfn.split(".")[-1])
+            if getattr(depfn, "optional", False):
+                continue                 # and whatever it depends on in turn is optional with it
             if k in BLOCKING_KINDS:
                 out.add(k)
             else:
@@ -449,7 +468,9 @@ class _Repo:
         if v is not None:
             return v
         name = (expr or "").strip().split(".")[-1]
-        return self.constants.get(name)
+        if name in self.constants:
+            return self.constants[name]
+        return self.fields.get(name) if "." in (expr or "") and re.fullmatch(r"[\w.]+", expr.strip()) else None
 
 
 def run(idx, facts):
@@ -458,6 +479,17 @@ def run(idx, facts):
         return
     for tgt, line, cls in repo.drf_auth:
         facts.add("route_hook", DET, _ev(tgt, line), file=tgt.path, ref=f"{cls}.authenticate", scope="use")
+    # aiosql / PugSQL: queries = aiosql.from_path("sql", ..); queries.get_user(conn) runs the statement named get_user
+    loaders = sorted({m.group(1) for sf in repo.files for m in re.finditer(r"\b(\w+)\s*=\s*(?:aiosql\.from_(?:path|str)|pugsql\.module)\(", sf.text)})
+    if loaders:
+        named = named_sql_files(idx.root)
+        call_rx = re.compile(r"\b(?:" + "|".join(map(re.escape, loaders)) + r")\.(\w+)\(")
+        for sf in repo.files:
+            for m in call_rx.finditer(sf.text) if named else ():
+                if m.group(1) in named:
+                    ln = sf.line_of_offset(m.start())
+                    for table, op in sql_tables(named[m.group(1)][2]):
+                        facts.add("store_access", DET, _ev(sf, ln), file=sf.path, technology=repo.tech, operation=op if op in ("read", "write") else "read", logical_name=table, method="named sql")
     # a DRF view's serializer_class reads (and saves) the serializer's model and those of its nested serializers
     for sf in repo.files:
         for sm in re.finditer(r"^[ \t]+serializer_class\s*=\s*(\w+)", sf.text, re.M):
@@ -860,9 +892,10 @@ class _PyFile:
         sf = self.sf
         out = []
         name = fn.split(".")[-1]
-        kind = classify_control(name)
+        optional = getattr(fn, "optional", False)
+        kind = None if optional else classify_control(name)
         kinds = [(kind, f"Depends({name})")] if kind else []
-        if kind not in BLOCKING_KINDS:
+        if kind not in BLOCKING_KINDS and not optional:
             kinds += [(k, f"Depends({name})") for k in sorted(self.repo.dep_kinds(origin or sf.path, fn))]
         if scopes and all(k != "authz" for k, _ in kinds):
             scope_list = ",".join(re.findall(r"[\w:.-]+", scopes))[:40]
@@ -883,7 +916,35 @@ class _PyFile:
             tfile, sym = sf.path, fn
         if tfile and caller_line:
             self.facts.add("call_edge", DET, _ev(sf, caller_line), file=sf.path, line=caller_line, target_file=tfile, target_symbol=sym or name)
+            if getattr(fn, "factory", False):
+                self._factory_returns(tfile, sym or name)
         return out
+
+    def _factory_returns(self, tfile, sym):
+        """Depends(make_dep(...)): FastAPI runs the function the factory returns. Each function of the
+        factory's file that it returns by name is reached from the factory."""
+        tf = self.idx.files.get(tfile)
+        done = self.repo.__dict__.setdefault("_factory_done", set())
+        if tf is None or (tfile, sym) in done:
+            return
+        done.add((tfile, sym))
+        m = re.search(r"^(?:async\s+)?def\s+" + re.escape(sym) + r"\s*\(", tf.text, re.M)
+        if not m:
+            return
+        start = tf.line_of_offset(m.start())
+        end = start
+        for j in range(start, len(tf.lines)):
+            if tf.lines[j].strip() and not tf.lines[j].startswith((" ", "\t", ")")):
+                break
+            end = j + 1
+        defined = set(re.findall(r"^(?:async\s+)?def\s+(\w+)\s*\(", tf.text, re.M))
+        for j in range(start, end):
+            rm = re.match(r"\s*return\s+(.+)", tf.lines[j])
+            if not rm:
+                continue
+            for name in re.findall(r"(?<![\w.])([A-Za-z_]\w*)\b(?!\s*[(.=])", rm.group(1)):
+                if name in defined and name != sym:
+                    self.facts.add("call_edge", DET, _ev(tf, j + 1), file=tfile, line=j + 1, target_file=tfile, target_symbol=name)
 
     # ------------------------------------------------------------------ decorated functions: routes, tasks, view controls
     def _decorated(self):

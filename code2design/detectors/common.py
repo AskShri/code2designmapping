@@ -24,6 +24,54 @@ def sql_table(sql):
     return None
 
 
+def sql_tables(sql):
+    """[(table, operation)] for one statement: its own table with the statement's operation, then every other
+    table it selects from or joins (read). Names of its own WITH clauses are not tables."""
+    sql = sql or ""
+    ctes = {m.lower() for m in re.findall(r"(?:\bWITH|,)\s+(\w+)\s+AS\s*\(", sql, re.I)}
+    out = {}
+    main = sql_table(sql)
+    if main and main.lower() in ctes:
+        main = None
+    if main:
+        out[main] = sql_operation(sql)
+    im = re.match(r"\s*(?:INSERT|REPLACE)\s+(?:IGNORE\s+)?(?!INTO\b)[`\"]?([A-Za-z_]\w*)[`\"]?\s+(?:SET\b|\()", sql, re.I)   # MySQL: INSERT t SET a=?
+    if im:
+        main = main or im.group(1)
+        out[im.group(1)] = "write"
+    for m in re.finditer(r"\b(FROM|JOIN|INTO|UPDATE)\s+[`\"\[]?([A-Za-z_][\w.]*)", sql, re.I):
+        t = m.group(2).split(".")[-1]
+        if t.lower() in SQL_KEYWORDS or t.lower() in ctes:
+            continue
+        if m.group(1).upper() in ("INTO", "UPDATE") or (m.group(1).upper() == "FROM" and re.search(r"\bDELETE\s+$", sql[:m.start()], re.I)):
+            out[t] = "write"
+        else:
+            out.setdefault(t, "read")
+    return sorted(out.items(), key=lambda kv: (kv[0] != main, kv[0]))
+
+
+def named_sql_files(root, skip=("node_modules", ".git", "vendor", "migrations", "test", "tests")):
+    """{query name: (relative path, line, sql)} from .sql files that name each statement with a `-- name: x` comment
+    (aiosql, PugSQL, yesql, sqlc). Dashes become underscores and the operator suffix (`!`, `<!`, `*!`, `^`, `$`) is dropped."""
+    import os
+    out = {}
+    for d, dirs, files in os.walk(root):
+        dirs[:] = sorted(x for x in dirs if x not in skip and not x.startswith("."))
+        for f in sorted(files):
+            if not f.endswith(".sql"):
+                continue
+            try:
+                text = open(os.path.join(d, f), encoding="utf-8", errors="replace").read()
+            except OSError:
+                continue
+            marks = list(re.finditer(r"^--\s*:?name:\s*([\w-]+)[^\n]*$", text, re.M))
+            for i, m in enumerate(marks):
+                body = text[m.end():marks[i + 1].start() if i + 1 < len(marks) else len(text)]
+                body = re.sub(r"--[^\n]*", "", body)
+                out.setdefault(m.group(1).replace("-", "_"), (os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/"), text[:m.start()].count("\n") + 1, body))
+    return out
+
+
 def sql_schema(sql):
     """(table, [columns]) from an INSERT/CREATE TABLE literal, or None."""
     for rx in SQL_COLUMNS_RX:

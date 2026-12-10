@@ -340,7 +340,18 @@ class CallGraph:
     def _go_result(sf, n):
         """A method's result types without package qualifiers or names: '(*Profile,error)'."""
         r = n.child_by_field_name("result")
-        return re.sub(r"\b\w+\.", "", re.sub(r"\s+", "", sf.node_text(r))).strip("()") if r is not None else ""
+        if r is None:
+            return ""
+        if r.type == "parameter_list":           # (res []Article, next string, err error): the types, once per name
+            parts = []
+            for p in r.named_children:
+                t = p.child_by_field_name("type")
+                names = [c for c in p.named_children if c.type == "identifier"]
+                parts += [sf.node_text(t) if t is not None else sf.node_text(p)] * max(1, len(names))
+            text = ",".join(parts)
+        else:
+            text = sf.node_text(r)
+        return re.sub(r"\b\w+\.", "", re.sub(r"\s+", "", text)).strip("()")
 
     def _go_function(self, sf, n, key, cls, name):
         d = os.path.dirname(sf.path)
@@ -366,6 +377,13 @@ class CallGraph:
             self._go_decls(sf, body, found)
         found.sort(key=lambda x: x[0])
         self._go_vars[key] = {v: spec for _b, v, spec in found}      # later declarations shadow earlier ones
+        recv = n.child_by_field_name("receiver")
+        for pd in (recv.named_children if recv is not None else ()):      # except the receiver: a same-named variable
+            if pd.type == "parameter_declaration":                         # of unknown type lives in a nested block
+                t = _go_type(sf, pd.child_by_field_name("type"))
+                for nm in pd.children_by_field_name("name"):
+                    if t and self._go_vars[key].get(sf.node_text(nm)) is None:
+                        self._go_vars[key][sf.node_text(nm)] = ("type",) + t
 
     def _go_decls(self, sf, node, found):
         """Variable declarations in a Go block, not descending into nested function literals."""
@@ -501,6 +519,8 @@ class CallGraph:
             mod = self._go_module_of(caller_dir if caller_dir is not None else tdir)
             want = self._go_iface_results.get((tdir, typ), {})
             cands = [ms for (d2, _t), ms in self._go_methods.items() if method in ms and iface <= set(ms) and self._go_module_of(d2) == mod]
+            real = [ms for ms in cands if not re.search(r"(^|/)mocks?(/|_)|_mock\.go$|(^|/)fakes?/", ms[method][0])]
+            cands = real or cands                # generated test doubles implement the interface too; they do not serve requests
             exact = [ms for ms in cands if all(self._go_results.get(ms[m], want.get(m)) == want.get(m) for m in iface)]
             return sorted(ms[method] for ms in (exact or cands))   # same method names and, when any type has them, the same result types
         for emb in self._go_embeds.get((tdir, typ), ()) if depth < 3 else ():
@@ -536,12 +556,18 @@ class CallGraph:
         if t is None or t is GO_EXTERNAL:
             return []
         tdir, typ = t
+        root_t = t
         for fld in members[:-1]:
             t = self._go_field(tdir, typ, fld)
             if t is None or t is GO_EXTERNAL:
                 return []
             tdir, typ = t
-        return self._go_type_method(tdir, typ, members[-1], caller_dir=os.path.dirname(f))
+        hits = self._go_type_method(tdir, typ, members[-1], caller_dir=os.path.dirname(f))
+        if len(hits) > 1 and len(members) > 1:
+            # x.field.M() where x's own type also satisfies the field's interface: the field holds another type
+            own = self._go_methods.get(root_t, {}).get(members[-1])
+            hits = [h for h in hits if h != own] or hits
+        return hits
 
     def _collect_reexports(self, sf):
         if sf.lang not in JS_LANGS:
@@ -592,9 +618,19 @@ class CallGraph:
                 name, val = n.child_by_field_name("name"), n.child_by_field_name("value")
                 while val is not None and val.type in ("await_expression", "parenthesized_expression", "as_expression", "non_null_expression", "satisfies_expression"):
                     val = val.named_children[0] if val.named_children else None
-                if name is None or name.type != "identifier" or val is None or val.type != "new_expression":
+                if name is None or name.type != "identifier" or val is None:
                     continue
-                ctor = val.child_by_field_name("constructor")
+                if val.type == "call_expression":     # a container lookup: Container.get(AuthService), container.resolve(Svc)
+                    fn_, args_ = val.child_by_field_name("function"), val.child_by_field_name("arguments")
+                    one = [a for a in args_.named_children] if args_ is not None else []
+                    if fn_ is None or len(one) != 1 or one[0].type != "identifier" or not sf.node_text(one[0])[:1].isupper() \
+                            or not re.fullmatch(r"[\w$.]*[cC]ontainer\.(get|resolve)|[\w$.]*(moduleRef|injector)\.(get|resolve)", sf.node_text(fn_)):
+                        continue
+                    ctor = one[0]
+                elif val.type != "new_expression":
+                    continue
+                else:
+                    ctor = val.child_by_field_name("constructor")
             elif sf.lang == "python" and n.type == "assignment":
                 name, val = n.child_by_field_name("left"), n.child_by_field_name("right")
                 if name is None or name.type != "identifier" or val is None or val.type != "call":
@@ -662,9 +698,18 @@ class CallGraph:
 
     def _instance_call(self, sf, file, name, members, line):
         ctor = self._instance_ctor(file, name, line)
+        csf = self.idx.files.get(file)
+        if not ctor and members and line is not None and csf is not None and csf.lang == "python":
+            # a parameter annotated with a repository class: def handler(repo: UsersRepository = Depends(...))
+            k = self.enclosing(file, line)
+            span = self.functions.get(k)
+            if span and k[1] != "<module>":
+                src = "\n".join(csf.lines[span[0] - 1:min(span[1], line)])
+                am = re.search(r"(?<![\w.])" + re.escape(name) + r"\s*:\s*(?:Optional\[\s*)?([A-Z]\w*)\b", src)
+                if am and self._class_of(csf, am.group(1)):
+                    ctor = am.group(1)
         if not ctor or not members:
             return None
-        csf = self.idx.files.get(file)
         c = self._class_of(csf, ctor) if csf is not None else None
         return self._class_method(c[0], c[1], members[0]) if c else None
 

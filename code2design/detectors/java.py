@@ -125,6 +125,7 @@ class _Repo:
         self.entities = {}     # entity class -> (table, file, line, end, tech kind)
         self.repos = {}        # repository type -> entity class
         self.repo_ops = {}     # (repository type, method) -> read | write from @Modifying / @Query
+        self.lazy = {}         # entity class -> {field: [related entity, "table:join"]} for LAZY JPA relations
         self.relations = {}    # entity class -> [(related entity or join table, eager, cascade)] from JPA mappings
         self.mapper_joins = {} # MyBatis mapper interface -> {method: [joined tables]}
         self.mappers = {}      # MyBatis mapper interface -> {method: (operation, table)}
@@ -152,7 +153,7 @@ class _Repo:
                 t = re.search(r"@Table\(\s*(?:name\s*=\s*)?\"(\w+)\"", ann) or re.search(r"@Document\(\s*(?:collection\s*=\s*)?\"(\w+)\"", ann) or re.search(r"@Entity\(\s*name\s*=\s*\"(\w+)\"", ann)
                 self.entities[cls] = (t.group(1) if t else cls, f, info["start"], info["end"], "mongodb" if "@Document" in ann else "sql")
                 body = "\n".join(sf.lines[info["start"] - 1:info["end"]])
-                for rm in re.finditer(r"@(OneToMany|ManyToMany|ManyToOne|OneToOne)\b(\([^)]*\))?((?:\s*@\w+(?:\((?:[^()]|\([^()]*\))*\))?)*)\s*(?:private|protected|public)?\s*(?:final\s+)?([\w.]+(?:<[^;=]*>)?)\s+\w+\s*[;=]", body):
+                for rm in re.finditer(r"@(OneToMany|ManyToMany|ManyToOne|OneToOne)\b(\([^)]*\))?((?:\s*@\w+(?:\((?:[^()]|\([^()]*\))*\))?)*)\s*(?:private|protected|public)?\s*(?:final\s+)?([\w.]+(?:<[^;=]*>)?)\s+(\w+)\s*[;=]", body):
                     kind, args, rest, typ = rm.group(1), rm.group(2) or "", rm.group(3) or "", rm.group(4)
                     eager = "EAGER" in args or (kind in ("ManyToOne", "OneToOne") and "LAZY" not in args)
                     cascade = bool(re.search(r"CascadeType\.(ALL|PERSIST|MERGE|REMOVE)", args))
@@ -161,6 +162,8 @@ class _Repo:
                     jt = re.search(r"@JoinTable\(\s*(?:name\s*=\s*)?\"(\w+)\"", rest)
                     if jt:
                         self.relations[cls].append(("table:" + jt.group(1), eager, True))
+                    if not eager:        # loaded when the getter is first called on a managed entity
+                        self.lazy.setdefault(cls, {})[rm.group(5)] = [target] + (["table:" + jt.group(1)] if jt else [])
             g = C.base_generic(f, cls, REPO_BASES)
             if g:
                 self.repos[cls] = g
@@ -535,7 +538,30 @@ def _functional_routes(idx, sf, facts):
         facts.add("unresolved", DET, _ev(sf, sf.line_of_offset(nm.start())), file=sf.path, detail="RouterFunction nest()/path() prefixes are not applied to the functional routes in this file")
 
 
+def _lazy_loads(sf, facts, repo):
+    """`user.getRoles()` on a variable declared as the entity: a LAZY relation is fetched at that call."""
+    if not repo.lazy:
+        return
+    text = sf.text
+    for ent, fields in sorted(repo.lazy.items()):
+        if ent not in text or sf.path == repo.entities.get(ent, (0, ""))[1]:
+            continue
+        names = set(re.findall(r"\b" + re.escape(ent) + r"\s+(\w+)\s*[,)=;:]", text))
+        if not names:
+            continue
+        for field, targets in sorted(fields.items()):
+            getter = "get" + field[0].upper() + field[1:]
+            for m in re.finditer(r"(?<![\w.])(\w+)\s*\.\s*" + getter + r"\s*\(\s*\)", text):
+                if m.group(1) not in names:
+                    continue
+                line = sf.line_of_offset(m.start())
+                for t in targets:
+                    name = t[6:] if t.startswith("table:") else repo.table(t)
+                    facts.add("store_access", DET, _ev(sf, line), file=sf.path, technology=repo.tech, operation="read", logical_name=name, method=getter, via="jpa_lazy")
+
+
 def _file(idx, sf, facts, repo):
+    _lazy_loads(sf, facts, repo)
     for fm in re.finditer(r"\bclass\s+(\w+)[^{]*\b(?:extends\s+(?:OncePerRequestFilter|GenericFilterBean)|implements\s+[^{]*\b(?:Filter|HandlerInterceptor))\b", sf.text):
         hm = re.search(r"\b(doFilterInternal|doFilter|preHandle)\s*\(", sf.text[fm.end():])
         if hm:                                    # a servlet filter or interceptor runs for the routes of its application
@@ -733,7 +759,8 @@ def _file(idx, sf, facts, repo):
                 op = repo.repo_ops.get((ftype, meth)) or ("read" if re.match(r"(find|get|read|query|count|exists|search|stream|load|fetch)", meth) else "write")
                 tech = "mongodb" if repo.entities.get(ent, (0, 0, 0, 0, "sql"))[4] == "mongodb" else repo.tech
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=tech, operation=op, logical_name=repo.table(ent), method=meth)
-                for rt in repo.related(ent, op == "write"):
+                # a count or existence query returns no entity, so nothing is fetched along with it
+                for rt in (() if re.match(r"(count|exists)", meth) else repo.related(ent, op == "write")):
                     facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=tech, operation=op, logical_name=rt, method=meth, via="jpa_relation")
             elif ftype in repo.mappers:
                 op, table = repo.mappers[ftype].get(meth) or (("read" if re.match(r"(find|get|select|count|exists|list|query|load|search)", meth) else "write"), None)

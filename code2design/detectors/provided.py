@@ -227,8 +227,15 @@ def _fastapi_docs(idx, facts, made):
         text = _mask_comments(sf.text, "python")
         for m in re.finditer(r"(?:(\w+)\s*(?::\s*[\w.]+\s*)?=|\breturn)\s*FastAPI\(", text):
             args = _call_args(text, m.end() - 1)
-            if re.search(r"\*\*\s*\w", args):
-                continue                 # FastAPI(**settings): the URLs are not visible here
+            km = re.search(r"\*\*\s*(?:[\w.]+\.)?(\w+)\s*(?:\(\s*\))?\s*,?\s*$", args.strip())
+            if km and args.strip().startswith("**"):
+                # FastAPI(**settings.fastapi_kwargs): the dict a method or property of that name returns
+                dicts = [_call_args(f.text, dm.end() - 1) for f in pys for dm in re.finditer(r"def\s+" + re.escape(km.group(1)) + r"\([^)]*\)[^:]*:\s*(?:\n\s*(?:\"\"\"[^\"]*\"\"\"|#[^\n]*))*\s*return\s*\{", f.text)]
+                if len(dicts) != 1:
+                    continue             # the URLs are not visible here
+                args = re.sub(r"['\"](\w+)['\"]\s*:", r"\1=", dicts[0])
+            elif re.search(r"\*\*\s*\w", args):
+                continue
             prefix = ""
             if m.group(1):               # a sub-application: app.mount("/api/v1", v1)
                 for f in pys:
@@ -284,6 +291,33 @@ def _flask_static(idx, facts, made):
             _add(facts, sf, sf.line_of_offset(m.start()), "GET", url.rstrip("/") + "/*", False, "flask static folder", made)
 
 
+def _swashbuckle(idx, facts, made):
+    """Swashbuckle.AspNetCore: `UseSwagger()` serves the generated document, `UseSwaggerUI()` the
+    UI under its route prefix ("swagger" unless RoutePrefix is set)."""
+    prov = "Swashbuckle.AspNetCore"
+    for sf in sorted(idx.files.values(), key=lambda f: f.path):
+        if sf.lang != "c_sharp" or TEST_PATH_RX.search(sf.path) or "UseSwagger" not in sf.text:
+            continue
+        text = _mask_comments(sf.text, "c_sharp")
+        for m in re.finditer(r"\.\s*UseSwagger(UI)?\s*\(", text):
+            args = _call_args(text, m.end() - 1) or ""
+            line, cond = sf.line_of_offset(m.start()), _conditional(text, m.start())
+            if m.group(1):
+                rp = re.search(r"RoutePrefix\s*=\s*(?:\"([^\"]*)\"|(string\.Empty|String\.Empty))", args)
+                if re.search(r"RoutePrefix\s*=", args) and not rp:
+                    continue            # a computed prefix: the path is unknown
+                prefix = ("/" + rp.group(1).strip("/") if rp.group(1) and rp.group(1).strip("/") else "") if rp else "/swagger"
+                for path in ((prefix or "/"), prefix + "/index.html") + ((prefix + "/*",) if prefix else ()):
+                    _add(facts, sf, line, "GET", path, True, prov, made, conditional=cond)
+            else:
+                rt = re.search(r"RouteTemplate\s*=\s*\"([^\"]+)\"", args)
+                if re.search(r"RouteTemplate\s*=", args) and not rt:
+                    continue
+                tpl = rt.group(1) if rt else "swagger/{documentName}/swagger.json"
+                tpl = re.sub(r"\{(\w+):(?:[^{}]|\{[^{}]*\})*\}", r"{\1}", tpl).replace("{extension}", "json")
+                _add(facts, sf, line, "GET", tpl, True, prov, made, conditional=cond)
+
+
 def _next_meta(idx, facts, made):
     """Next.js app router metadata files: app/robots.ts and app/sitemap.ts are served as /robots.txt and /sitemap.xml."""
     for sf in sorted(idx.files.values(), key=lambda f: f.path):
@@ -327,4 +361,5 @@ def run(idx, facts):
     _go_debug(idx, facts, made)
     _fastapi_docs(idx, facts, made)
     _flask_static(idx, facts, made)
+    _swashbuckle(idx, facts, made)
     _next_meta(idx, facts, made)

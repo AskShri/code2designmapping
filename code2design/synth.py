@@ -265,6 +265,10 @@ class Synth:
         hf = ep.get("handler_file") or f
         if ep.get("handler_symbol") and hf in self.idx.files:
             k = cg.function_at(hf, ep["handler_symbol"]) or cg.function_at(hf, ep["handler_symbol"].split(".")[-1])
+            if k and ep.get("handler_line"):       # overloads share the name: the one declared at this line
+                at = [(fk, sp) for fk, sp in cg.functions.items() if fk[0] == hf and fk[1].split("#")[0] == k[1].split("#")[0] and sp[0] <= ep["handler_line"] <= sp[1]]
+                if at:
+                    k = min(at, key=lambda x: (x[1][1] - x[1][0], x[0]))[0]
             if k:
                 return k
         if ep.get("handler_ref") and sf is not None:

@@ -218,7 +218,8 @@ class _Repo:
         C = idx.classes
         self.contexts = {"DbContext"}    # EF Core context types: classes declaring DbSet<T> members and their subclasses
         for sf in self.files:
-            for m in re.finditer(r"\bDbSet<\s*(\w+)\s*>\s+(\w+)", sf.text):
+            # a member declaration, not a parameter (`this DbSet<T> set`) or a local
+            for m in re.finditer(r"(?<![(,])(?<!\bthis)\s\bDbSet<\s*(\w+)\s*>\s+(\w+)\s*(?=[{;=])", sf.text):
                 ln = sf.line_of_offset(m.start())
                 self.entities.setdefault(m.group(1), (sf.path, ln, m.group(2)))
                 owner = C.class_at(sf.path, ln)
@@ -236,18 +237,43 @@ class _Repo:
             if hit and self.identity is None:
                 self.identity = (f, info["start"], hit[1] or "IdentityUser")
                 self.sets.setdefault("Users", "AspNetUsers")
+        self.ext = {}                    # query extension method -> [(file, class)]: `static X Name(this DbSet<T> q)`
+        for sf in self.files:
+            for m in re.finditer(r"\bstatic\s+[\w<>\[\]?., ]+?\s+(\w+)\s*\(\s*this\s+(?:DbSet|IQueryable)<", sf.text):
+                owner = C.class_at(sf.path, sf.line_of_offset(m.start()))
+                if owner:
+                    self.ext.setdefault(m.group(1), []).append((sf.path, owner))
+        self.nav = {}                    # entity -> {navigation property: related entity}
+        for ent, (f, _line, _set) in self.entities.items():
+            ef = idx.type_file(idx.files[f], ent)
+            info = idx.classes.classes.get((ef, ent)) if ef else None
+            if not info:
+                continue
+            body = "\n".join(idx.files[ef].lines[info["start"] - 1:info["end"]])
+            for pm in re.finditer(r"^\s*public\s+(?:virtual\s+|required\s+)*([\w<>\[\]?., ]+?)\s+(\w+)\s*\{\s*get", body, re.M):
+                t = pm.group(1).replace("?", "").strip()
+                g = re.match(r"\w+<\s*([\w.]+)\s*>$", t)
+                t = (g.group(1) if g else t).split(".")[-1].rstrip("[]")
+                if t in self.entities:
+                    self.nav.setdefault(ent, {})[pm.group(2)] = t
         self.mediatr = {}                # request type -> [(handler file, handler class)]
         for (f, cls), info in cs:
             for b, g in info["bases"]:
                 if b in MEDIATR_HANDLERS and g:
                     self.mediatr.setdefault(g, []).append((f, cls))
+        # A handler nested in a feature class (`class List { record Query; class QueryHandler }`):
+        # the outer class and the namespace tell same-named requests apart.
+        self.outer = {}                  # (file, class) -> innermost enclosing class name
+        for (f, cls), info in cs:
+            enc = [(i2["end"] - i2["start"], c2) for (f2, c2), i2 in cs if f2 == f and c2 != cls and i2["start"] <= info["start"] and i2["end"] >= info["end"]]
+            if enc:
+                self.outer[(f, cls)] = min(enc)[1]
         self.razor = "MapRazorPages" in text
 
 
 def _aggregates(idx, repo, facts):
-    """EF Core: an entity that owns a collection of another entity is saved together with those rows, and a
-    query that Include()s the collection reads them too."""
-    alltext = None
+    """EF Core: an entity that owns a collection of another entity is saved together with those rows.
+    (What an Include() loads is read per query chain, in `_includes`.)"""
     for ent, (f, line, _set) in sorted(repo.entities.items()):
         ef = idx.type_file(idx.files[f], ent)
         info = idx.classes.classes.get((ef, ent)) if ef else None
@@ -263,10 +289,6 @@ def _aggregates(idx, repo, facts):
                 continue
             ln = info["start"] + next((i for i, l in enumerate(body.splitlines()) if re.search(r"<\s*" + re.escape(child) + r"\s*>", l)), 0)
             facts.add("store_relation", DET, _ev(esf, ln), file=ef, source=ent, target=child, load="cascade_save")
-            if alltext is None:
-                alltext = "\n".join(sf.text for sf in repo.files)
-            if any(re.search(r"\.Include\(\s*\w+\s*=>\s*\w+\." + re.escape(p.lstrip("_")) + r"\b", alltext, re.I) for p in props):
-                facts.add("store_relation", DET, _ev(esf, ln), file=ef, source=ent, target=child, load="eager")
 
 
 def run(idx, facts):
@@ -292,8 +314,149 @@ def run(idx, facts):
         if uinfo:
             fields += [{"name": m.group(2), "type": m.group(1)[:30]} for m in re.finditer(r"^\s*public\s+(?:virtual\s+|required\s+)?([\w<>\[\]?., ]+?)\s+(\w+)\s*\{\s*get", "\n".join(idx.files[uf].lines[uinfo["start"] - 1:uinfo["end"]]), re.M)]
         facts.add("schema", DET, _ev(idx.files[f], line), file=f, name="AspNetUsers", fields=fields, schema_kind="model", class_name=tuser)
+    _route_prefix_convention(idx, repo, facts)
     for sf in repo.files:
         _file(idx, sf, facts, repo)
+
+
+def _route_prefix_convention(idx, repo, facts):
+    """An MVC application-model convention that combines one prefix into every controller's route
+    (`CombineAttributeRouteModel`), registered with `Conventions.Add(new X("api"))`. The prefix is
+    the string literal passed to the constructor; a configuration value with a `?? "literal"`
+    default counts as the literal."""
+    convs = set()
+    for sf in repo.files:
+        text = _strip_comments(sf.text)
+        for m in re.finditer(r"\bclass\s+(\w+)[^{;]*:\s*[^{;]*\bIApplicationModelConvention\b", text):
+            if "CombineAttributeRouteModel" in text and re.search(r"application\s*\.\s*Controllers|\.Controllers\b", text):
+                convs.add(m.group(1))
+    if not convs:
+        return
+    for sf in sorted(repo.files, key=lambda f: f.path):
+        text = _strip_comments(sf.text)
+        for m in re.finditer(r"Conventions\s*\.\s*(?:Add|Insert)\s*\(\s*(?:\d+\s*,\s*)?new\s+(\w+)\s*\(", text):
+            if m.group(1) not in convs:
+                continue
+            args = _balanced(text, m.end() - 1)
+            lits = re.findall(r'"([^"]*)"', args)
+            dflt = re.search(r'\?\?\s*"([^"]*)"\s*$', args.strip())
+            if dflt:
+                prefix = dflt.group(1)
+            elif len(lits) == 1 and not re.search(r"\[\s*\"", args):
+                prefix = lits[0]
+            else:
+                continue
+            if prefix.strip("/"):
+                facts.add("global_prefix", DET, _ev(sf, sf.line_of_offset(m.start())), file=sf.path, prefix="/" + prefix.strip("/"))
+                return
+
+
+def _includes(sf, facts, repo, scopes):
+    """`.Include(x => x.Author)` loads the related entity's table in the same query. The chain's root
+    is a DbSet (`context.Articles`), `Set<T>()`, or a value typed DbSet<T> / IQueryable<T>;
+    ThenInclude continues from the entity the previous step reached."""
+    if not repo.nav or ".Include(" not in sf.text:
+        return
+    text = _strip_comments(sf.text)
+    cur, chain_root, last_end = None, None, -1
+    for m in re.finditer(r"\.\s*(Include|ThenInclude)\s*\(\s*(\w+)\s*=>\s*\2\s*\.\s*(\w+)", text):
+        line = sf.line_of_offset(m.start())
+        same_chain = last_end >= 0 and ";" not in text[last_end:m.start()]
+        if m.group(1) == "ThenInclude":
+            base = cur if same_chain else None
+        elif same_chain and chain_root:
+            base = chain_root
+        else:
+            head = text[max(0, m.start() - 1500):m.start()]
+            head = head[max(head.rfind(";"), head.rfind("{")) + 1:] + "."
+            root = None
+            for sm in re.finditer(r"\.\s*(\w+)\b(?!\s*\()|\bSet<\s*([\w.]+)\s*>|(?<![\w.])(_?\w+)\s*(?=\.)", head):
+                if root is not None:
+                    break
+                if sm.group(1) and sm.group(1) in repo.sets:
+                    root = repo.sets[sm.group(1)]
+                elif sm.group(2) and sm.group(2).split(".")[-1] in repo.entities:
+                    root = sm.group(2).split(".")[-1]
+                elif sm.group(3):
+                    t = _scope_type(scopes, line, sm.group(3))
+                    if t and t[0] in ("DbSet", "IQueryable", "IIncludableQueryable") and t[1] in repo.entities:
+                        root = t[1]
+            base = chain_root = root
+        last_end = m.end()
+        target = repo.nav.get(base, {}).get(m.group(3)) if base else None
+        cur = target
+        if target:
+            facts.add("store_access", DET, _ev(sf, line), file=sf.path, technology=repo.tech, operation="read", logical_name=target, method="Include")
+
+
+LINQ_OPS = r"(?:Where|Any|All|Select|SelectMany|OrderBy|OrderByDescending|ThenBy|ThenByDescending|Count|LongCount|First|FirstOrDefault|Single|SingleOrDefault|GroupBy|Sum|Max|Min|Average)(?:Async)?"
+
+
+def _nav_filters(sf, facts, repo, scopes):
+    """A navigation property used inside a LINQ lambda of a method that queries the owning entity
+    (`articles.Where(x => x.Author.Username == name)`) joins the related table in that query."""
+    if not repo.nav:
+        return
+    for n in walk(sf.tree.root_node):
+        if n.type not in ("method_declaration", "local_function_statement"):
+            continue
+        body = sf.node_text(n)
+        if "=>" not in body:
+            continue
+        ents = {repo.sets[m.group(1)] for m in re.finditer(r"\.\s*(\w+)\b(?!\s*\()", body) if m.group(1) in repo.sets}
+        ents |= {m.group(1) for m in re.finditer(r"\b(?:DbSet|IQueryable)<\s*(\w+)\s*>", body) if m.group(1) in repo.entities}
+        ents |= {m.group(1) for m in re.finditer(r"\bSet<\s*(\w+)\s*>\s*\(", body) if m.group(1) in repo.entities}
+        if not ents:
+            continue
+        first = sf.line(n)
+        hits = []
+        for lm in re.finditer(r"\.\s*" + LINQ_OPS + r"\s*\(\s*(\w+)\s*=>", body):
+            inner = _balanced(body, body.index("(", lm.start()))
+            for um in re.finditer(r"(?<![\w.])" + re.escape(lm.group(1)) + r"\s*\.\s*(\w+)", inner):
+                hits.append((um.group(1), first + body[:lm.start()].count("\n")))
+        done = set()
+        for _ in range(3):
+            grew = False
+            for prop, line in hits:
+                for e in sorted(ents):
+                    t = repo.nav.get(e, {}).get(prop)
+                    if t and (t, line) not in done:
+                        done.add((t, line))
+                        facts.add("store_access", DET, _ev(sf, line), file=sf.path, technology=repo.tech, operation="read", logical_name=t, method="navigation")
+                        if t not in ents:
+                            ents.add(t); grew = True
+            if not grew:
+                break
+
+
+def _namespace(sf):
+    m = re.search(r"^\s*namespace\s+([\w.]+)", sf.text, re.M)
+    return m.group(1) if m else ""
+
+
+def _mediator_targets(idx, repo, sf, req):
+    """Handlers of a request type. Several handlers can share the short name (`Query`, `Command`
+    nested in feature classes); the qualifier written at the call and then the caller's namespace
+    narrow them. With no way to tell them apart, every candidate stays."""
+    parts = (req or "").split(".")
+    cands = list(repo.mediatr.get(parts[-1], ()))
+    if len(cands) > 1 and len(parts) > 1:
+        q = [c for c in cands if repo.outer.get(c) == parts[-2]]
+        cands = q or cands
+        if len(cands) > 1 and len(parts) > 2:
+            ns = ".".join(parts[:-2])
+            q = [c for c in cands if _namespace(idx.files[c[0]]).endswith(ns)]
+            cands = q or cands
+    if len(cands) > 1:
+        here = _namespace(sf)
+        q = [c for c in cands if _namespace(idx.files[c[0]]) == here]
+        if q:
+            cands = q
+        else:
+            used = set(re.findall(r"^\s*using\s+([\w.]+)\s*;", sf.text, re.M))
+            q = [c for c in cands if _namespace(idx.files[c[0]]) in used]
+            cands = q or cands
+    return cands
 
 
 def _file(idx, sf, facts, repo):
@@ -371,7 +534,7 @@ def _file(idx, sf, facts, repo):
                         absolute = False
                     path = path.replace("[action]", method_name).replace("[controller]", token)
                     facts.add("entry_point", DET, _ev(sf, top, sig), file=sf.path, protocol="http", method=verb, path=path, router=cls if not absolute else f"{cls}:abs", route_controls=ctl,
-                              handler_file=sf.path, handler_symbol=f"{cls}.{method_name}", anonymous="AllowAnonymous" in {n for n, _ in attrs})
+                              handler_file=sf.path, handler_symbol=f"{cls}.{method_name}", handler_line=top, anonymous="AllowAnonymous" in {n for n, _ in attrs})
                     if absolute:
                         facts.add("router", DET, _ev(sf, top), file=sf.path, local=f"{cls}:abs", own_prefix="", root=True)
         elif is_page:
@@ -428,6 +591,8 @@ def _file(idx, sf, facts, repo):
                                   ("MySqlConnector", "mysql"), ("MySql.Data", "mysql"), ("Microsoft.Data.Sqlite", "sqlite"), ("Dapper", repo.tech))
                     if re.search(r"^\s*using\s+" + re.escape(u) + r"\b", sf.text, re.M)), None)
     sql_consts = dict(re.findall(r"\bstring\s+(\w+)\s*=\s*\"(\w+)\"", sf.text)) if raw_sql else {}
+    _includes(sf, facts, repo, scopes)
+    _nav_filters(sf, facts, repo, scopes)
     for i, l in enumerate(lines, 1):
         s = l.strip()
         if s.startswith("//"):
@@ -513,18 +678,34 @@ def _file(idx, sf, facts, repo):
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, logical_name="AspNetUsers", method=meth, package="Microsoft.AspNetCore.Identity",
                           operation="write" if re.match(r"(Create|Update|Delete|Add|Remove|Change|Reset|Set|Confirm|Generate|Redeem|Enable|Disable|PasswordSignIn|AccessFailed)", meth) else "read")
             elif ftype in MEDIATOR_TYPES and meth in ("Send", "Publish", "CreateStream"):
-                arg = re.match(r"\s*new\s+([\w.]+)|\s*(\w+)\s*[,)]", l[cm.end():])
+                rest = l[cm.end():]
+                if not rest.strip() and i < len(lines):
+                    rest = lines[i]          # the argument starts on the next line
+                arg = re.match(r"\s*new\s+([\w.]+)|\s*(\w+)\s*[,)]", rest)
                 req = arg.group(1) if arg and arg.group(1) else None
                 if arg and arg.group(2):        # var q = new X(...); _mediator.Send(q)
                     decl = [d.group(1) for d in re.finditer(r"\b" + re.escape(arg.group(2)) + r"\s*=\s*new\s+([\w.]+)", "\n".join(lines[max(0, i - 20):i]))]
                     req = decl[-1] if decl else (_scope_type(scopes, i, arg.group(2)) or (None,))[0]
-                for hf, hcls in repo.mediatr.get((req or "").split(".")[-1], ()):
+                if arg and arg.group(2) and "." not in (req or "."):
+                    # the parameter's declared type with its qualifier: `Create.Command command`
+                    pm = re.findall(r"\b([A-Z]\w*(?:\.\w+)+)\s+" + re.escape(arg.group(2)) + r"\s*[,)]", "\n".join(lines[max(0, i - 30):i]))
+                    if pm and pm[-1].split(".")[-1] == req:
+                        req = pm[-1]
+                for hf, hcls in _mediator_targets(idx, repo, sf, req):
                     facts.add("call_edge", DET, _ev(sf, i), file=sf.path, line=i, target_file=hf, target_symbol=f"{hcls}.Handle")
         # DbContext sets: _context.Orders.Add(...), db.Customers.ToListAsync()
-        for cm in re.finditer(r"(?<![\w.])(_?\w+)\s*\.\s*(\w+)\s*\.\s*(\w+)\s*\(", l):
+        chain = l
+        cont = re.match(r"\s*\.\s*\w+\s*\.\s*\w+\s*\(", l)
+        if cont and i >= 2:          # a chain broken after the receiver: `context` / `.Orders.Include(...)`
+            recv = re.search(r"(?<![\w.])(_?\w+)\s*$", lines[i - 2])
+            if recv:
+                chain = recv.group(1) + l.strip()
+        for cm in re.finditer(r"(?<![\w.])(_?\w+)\s*\.\s*(\w+)\s*\.\s*(\w+)\s*\(", chain):
             ft = typed(cm.group(1))
             ent = repo.sets.get(cm.group(2))
             if ft and ent and (ft[0] in repo.contexts or ft[0].endswith("Context")):
+                for hf, hcls in repo.ext.get(cm.group(3), ()):       # a query extension: context.Orders.WithDetails()
+                    facts.add("call_edge", DET, _ev(sf, i), file=sf.path, line=i, target_file=hf, target_symbol=f"{hcls}.{cm.group(3)}")
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation="write" if WRITE_METHODS.match(cm.group(3)) else "read", logical_name=ent, method=cm.group(3))
         if raw_sql:               # ADO.NET command text: Npgsql, SqlClient, Spanner, Dapper
             sm = re.search(r"\"\s*((?:SELECT|INSERT|UPDATE|DELETE)\b[^\"]*)\"?", l)

@@ -29,7 +29,8 @@
     "GET /actuator/mappings",
     "GET /actuator/sbom",
     "GET /actuator/scheduledtasks",
-    "GET /actuator/threaddump"
+    "GET /actuator/threaddump",
+    "ANY /h2-console/*"
   ],
   "infrastructure": [
     "GET /actuator",
@@ -247,6 +248,7 @@
     ]
   ],
   "notes_audit": [
-    "vet_specialties join table read by the eager ManyToMany at vet/Vet.java:47-49"
+    "vet_specialties join table read by the eager ManyToMany at vet/Vet.java:47-49",
+    "ANY /h2-console/* exists only when spring-boot-devtools is on the classpath (pom.xml:115 with H2 at pom.xml:76): devtools sets spring.h2.console.enabled=true. The tool marks it conditional."
   ]
 }

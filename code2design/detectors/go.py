@@ -10,7 +10,7 @@ Coverage statement: literal or constant paths; a GORM call whose model type cann
 unresolved table; a chi Mount whose sub-router cannot be resolved reports an unresolved fact."""
 import os, re
 from ..model import classify_control, is_secret_name, evidence
-from .common import manifest_engine, sql_operation, sql_table, host_of_url, is_local, grpc_service_name
+from .common import manifest_engine, sql_operation, sql_table, sql_tables, host_of_url, is_local, grpc_service_name
 
 DET = "go@0.5"
 STORE_IMPORTS = [("github.com/go-redis/redis", "redis"), ("github.com/redis/go-redis", "redis"), ("github.com/gomodule/redigo", "redis"), ("go.mongodb.org/mongo-driver", "mongodb"), ("github.com/jackc/pgx", "postgres"),
@@ -801,6 +801,15 @@ def _file(idx, sf, facts, repo):
             tech = {"postgres": "postgres", "pgx": "postgres", "mysql": "mysql", "sqlite3": "sqlite", "sqlite": "sqlite", "sqlserver": "mssql", "mssql": "mssql"}.get(m.group(1), "sql")
             facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=tech, operation="client_init", package="database/sql")
     # ---- statements: GORM chains, raw SQL, redis/mongo calls
+    # a statement kept in a variable and run elsewhere (a helper, Prepare): query := `SELECT ... FROM article`
+    if repo.sql_tech and re.search(r'"database/sql"|sqlx|pgx|"gorm\.io|jinzhu/gorm', pkg_text):
+        for qm in re.finditer(r"(?m)^[ \t]*(?:var\s+)?\w*(?:[qQ]uery|[sS]ql|[sS]tmt|[sS]tatement)\w*\s*(?:string\s*)?:?=\s*(?:`([^`]*)`|\"((?:[^\"\\\n]|\\.)*)\")", sf.text):
+            lit = qm.group(1) if qm.group(1) is not None else qm.group(2)
+            if not re.match(r"\s*(SELECT|INSERT|UPDATE|DELETE|REPLACE|WITH)\b", lit, re.I):
+                continue
+            ln = sf.text.count("\n", 0, qm.start()) + 1 + (1 if sf.text[qm.start()] == "\n" else 0)
+            for table, op in sql_tables(lit):
+                facts.add("store_access", DET, _ev(sf, ln), file=sf.path, technology=repo.sql_tech, operation=op if op in ("read", "write") else "read", logical_name=table, method="sql variable")
     for start, t in stmts:
         if t.strip().startswith("//"):
             continue

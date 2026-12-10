@@ -702,6 +702,38 @@ def _scope_decl(sf, name, at):
     return False, None
 
 
+def _static_object(idx, sf, node, depth=0):
+    """(file, object literal node) an expression denotes: a literal, a constant bound to one (here or imported, a
+    default export included), or a property of such an object."""
+    node = _unwrap(node)
+    if node is None or depth > 6:
+        return None
+    if node.type == "object":
+        return (sf, node)
+    if node.type == "identifier":
+        name = sf.node_text(node)
+        found, v = _scope_decl(sf, name, node)
+        if found:
+            return _static_object(idx, sf, v, depth + 1) if v is not None and v.type not in FUNC_ALL else None
+        tgt, v = _imported_value(idx, sf, name)
+        if v is not None:
+            return _static_object(idx, idx.files[tgt], v, depth + 1)
+        if tgt and tgt in idx.files:                 # import config from './config' with `export default { ... }`
+            tsf = idx.files[tgt]
+            for c in tsf.tree.root_node.children:
+                if c.type == "export_statement" and "default" in [x.type for x in c.children]:
+                    val = c.child_by_field_name("value") or next((x for x in c.named_children if x.type == "object"), None)
+                    return _static_object(idx, tsf, val, depth + 1) if val is not None else None
+        return None
+    if node.type == "member_expression":
+        base = _static_object(idx, sf, node.child_by_field_name("object"), depth + 1)
+        prop = node.child_by_field_name("property")
+        if base is None or prop is None:
+            return None
+        return _static_object(idx, base[0], _object_pairs(base[0], base[1]).get(sf.node_text(prop)), depth + 1)
+    return None
+
+
 def _static_strings(idx, sf, node, depth=0):
     """The literal strings an expression denotes: a string; a template whose substitutions are constants; an
     identifier or `Obj.key` bound to a constant (same file or imported); an array or `+` of those. None when
@@ -745,6 +777,13 @@ def _static_strings(idx, sf, node, depth=0):
         return _static_strings(idx, idx.files[tgt], v, depth + 1) if v is not None else None
     if t == "member_expression":
         obj, prop = _unwrap(node.child_by_field_name("object")), node.child_by_field_name("property")
+        if obj is not None and prop is not None:      # config.api.prefix: walk object literals, across imports
+            base = _static_object(idx, sf, obj, depth + 1)
+            if base is not None:
+                pv = _object_pairs(base[0], base[1]).get(sf.node_text(prop))
+                got = _static_strings(idx, base[0], pv, depth + 1) if pv is not None else None
+                if got:
+                    return got
         if obj is None or prop is None or obj.type != "identifier":
             return None
         oname, pname = sf.node_text(obj), sf.node_text(prop)
@@ -1668,7 +1707,9 @@ class _JsFile:
         if local not in self._declared_routers:
             self._declared_routers.add(local)
             self.router_locals.add(local)
-            self.facts.add("router", DET, self.ev(node), file=self.sf.path, local=local, own_prefix="", root=False)
+            # a parameter typed as the application itself (`{ app }: { app: express.Application }`) is the server's root
+            typed_app = bool(re.search(r"\b" + re.escape(local) + r"\s*\??\s*:\s*(?:express\.)?(?:Application|Express)\b", self.sf.text))
+            self.facts.add("router", DET, self.ev(node), file=self.sf.path, local=local, own_prefix="", root=typed_app)
 
     def _is_routerish(self, root):
         if root in self.app_locals or root in self.router_locals or root in ("Router",):
@@ -1948,6 +1989,10 @@ class _JsFile:
                                 continue
                         self._mount(a, owner, prefixes, tfile, None)
                         continue
+                if cf is not None and cf.type == "identifier" and not _args(a.child_by_field_name("arguments")):
+                    ftgt = self.resolve_local(sf.node_text(cf))         # app.use('/api', routes()): an imported router factory
+                    if ftgt and self._file_is_router(ftgt) and not classify_control(sf.node_text(cf)):
+                        self._mount(a, owner, prefixes, ftgt, None); continue
             if a.type == "identifier":
                 target = self.resolve_local(at)
                 if at in self.router_locals and not target:
@@ -2468,6 +2513,22 @@ class _JsFile:
 
     def _stores(self, n, fn, ftxt, root, members, nargs):
         sf = self.sf
+        # a model handed out by a DI container under a name: @Inject('userModel') private userModel; Container.get('userModel')
+        if root is not None and members and re.search(r"['\"](?:typedi|tsyringe|inversify|awilix)['\"]", sf.text):
+            alias = members[0] if root == "this" and len(members) >= 2 else root
+            am = re.fullmatch(r"(\w+?)Models?", alias, re.I)
+            if am and alias not in self.model_locals and alias not in self.store_locals:
+                if not hasattr(self.idx, "_orm_model_names"):
+                    self.idx._orm_model_names = {}
+                    for f in sorted(self.idx.files.values(), key=lambda f: f.path):
+                        if f.lang in JS_LANGS:
+                            for mm in re.finditer(r"\bmodel(?:<[^>]*>)?\(\s*['\"](\w+)['\"]", f.text):
+                                self.idx._orm_model_names.setdefault(mm.group(1).lower(), mm.group(1))
+                hit_ = self.idx._orm_model_names.get(am.group(1).lower())
+                if hit_:
+                    self.model_locals[alias] = (hit_, "mongodb")
+            if root == "this" and len(members) >= 2 and members[0] in self.model_locals:
+                root, members = members[0], members[1:]
         if root is None or root in ("this",):
             return
         am = re.match(r"^(get|set|add|remove|has|count|create)([A-Z]\w*)$", members[-1]) if members else None
