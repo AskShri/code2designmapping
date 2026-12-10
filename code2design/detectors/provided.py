@@ -176,8 +176,12 @@ def _go_debug(idx, facts, made):
             if m and default_mux:
                 _add(facts, sf, sf.line_of_offset(m.start()), "GET", path, False, provider, made)
         if "github.com/gin-contrib/pprof" in text:
-            for m in re.finditer(r"\bpprof\.(?:Register|RouteRegister)\(\s*[\w.]+\s*(?:,\s*\"([^\"]*)\")?\s*\)", text):
-                _add(facts, sf, sf.line_of_offset(m.start()), "GET", (m.group(1) or "/debug/pprof").rstrip("/") + "/*", False, "gin-contrib/pprof", made)
+            groups = {}                      # g := r.Group("/admin"): the routes are registered under the group's prefix
+            for gm in re.finditer(r"\b(\w+)\s*:?=\s*(\w+)\.Group\(\s*\"([^\"]*)\"", text):
+                groups[gm.group(1)] = groups.get(gm.group(2), "").rstrip("/") + "/" + gm.group(3).strip("/")
+            for m in re.finditer(r"\bpprof\.(?:Register|RouteRegister)\(\s*([\w.]+)\s*(?:,\s*\"([^\"]*)\")?\s*\)", text):
+                pre = groups.get(m.group(1), "").rstrip("/")
+                _add(facts, sf, sf.line_of_offset(m.start()), "GET", pre + "/" + (m.group(2) or "/debug/pprof").strip("/") + "/*", False, "gin-contrib/pprof", made)
         for m in re.finditer(r"\.Mount\(\s*\"([^\"]+)\"\s*,\s*middleware\.Profiler\(\)", text):
             prefix = ""
             for rm in re.finditer(r"\.Route\(\s*\"([^\"]*)\"\s*,\s*func\s*\([^)]*\)\s*\{", text[:m.start()]):

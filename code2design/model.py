@@ -256,6 +256,8 @@ def classify_control(name, args=""):
     used only to recognise non-enforcing variants such as AuthMiddleware(false)."""
     name = (name or "").strip()
     base = name.split("(")[0]
+    if re.fullmatch(r"twilio\.webhook", base):      # Twilio's Express middleware answers 403 on a bad signature itself
+        return None if re.search(r"validate\s*:\s*false", args or "") else "authn"
     if _PLUMBING_RX.search(base):
         return None
     if _OPTIONAL_RX.search(name) or is_csrf_exemption(base) or _CSRF_PASSIVE_RX.search(base):

@@ -336,7 +336,10 @@ def _provided(repo, facts):
         if t:
             props.update({k: v for k, v in _spring_props(t, not name.endswith(".properties")).items() if k not in props})
     listval = lambda k: [x for x in re.split(r"\s*,\s*", props.get(k, "").strip("[]")) if x]
-    routes = []
+    cp = str(props.get("server.servlet.context-path", props.get("server.servlet.contextPath", ""))).strip().strip("'\"")
+    if re.fullmatch(r"/[\w/.-]+", cp):          # every route of the application, its own and the starters', sits under it
+        facts.add("global_prefix", DET, _ev(app, 1), file=app.path, prefix=cp.rstrip("/"))
+    routes, conditional = [], set()
     for rel, text in builds.items():
         lines = text.splitlines()
         m = re.search(r"spring-boot-starter-actuator", text)
@@ -370,15 +373,21 @@ def _provided(repo, facts):
             docs = props.get("springdoc.api-docs.path", "/v3/api-docs")
             routes.append(("GET", docs, True, "springdoc-openapi", rel, lines, ln))
             routes.append(("GET", docs + ".yaml", True, "springdoc-openapi", rel, lines, ln))
+            if any("GroupedOpenApi" in f.text for f in repo.files) or any(k.startswith("springdoc.group-configs") for k in props):
+                routes.append(("GET", docs.rstrip("/") + "/{group}", True, "springdoc-openapi", rel, lines, ln))   # one document per API group
             if re.search(r"springdoc-openapi(?:-starter-webmvc|-starter-webflux|-webflux)?-ui", btext) and not off("springdoc.swagger-ui.enabled"):
                 ui = props.get("springdoc.swagger-ui.path", "/swagger-ui.html")
                 routes.append(("GET", ui, True, "springdoc-openapi", rel, lines, ln))
                 routes.append(("GET", docs.rstrip("/") + "/swagger-config", True, "springdoc-openapi", rel, lines, ln))
                 routes.append(("GET", ui.rsplit("/", 1)[0] + "/swagger-ui/*", True, "springdoc-openapi", rel, lines, ln))   # resources sit beside the page
         m = re.search(r"(?m)^(?!.*\btest\w*\b).*com\.h2database|<artifactId>h2</artifactId>(?![^<]*(?:<(?!/dependency>)[^<]*)*<scope>\s*test)", btext)
-        if m and str(props.get("spring.h2.console.enabled", "")).strip().lower() == "true" and not any(r[3] == "h2 console" for r in routes):
+        h2 = str(props.get("spring.h2.console.enabled", "")).strip().lower()
+        devtools = h2 == "" and "spring-boot-devtools" in btext      # devtools turns the console on while it is on the classpath
+        if m and (h2 == "true" or devtools) and not any(r[3] == "h2 console" for r in routes):
             ln = btext[:m.start()].count("\n") + 1      # a database console in the application: a management entry point
             routes.append(("ANY", props.get("spring.h2.console.path", "/h2-console").rstrip("/") + "/*", False, "h2 console", rel, lines, ln))
+            if devtools:
+                conditional.add(routes[-1][1])
         m = re.search(r"graphql-dgs-spring-boot-starter", text)
         if m and props.get("dgs.graphql.graphiql.enabled") != "false" and not any(r[3] == "graphql-dgs-spring-boot-starter" for r in routes):
             ln = text[:m.start()].count("\n") + 1
@@ -390,7 +399,7 @@ def _provided(repo, facts):
     facts.add("router", DET, _ev(app, 1), file=app.path, local="<provided>", own_prefix="", root=True)
     for meth, path, infra, pkg, rel, lines, ln in routes:
         facts.add("entry_point", DET, text_evidence(rel, lines, ln, None, DET), file=app.path, protocol="http", method=meth, path=path, router="<provided>",
-                  route_controls=[], handler_scope="provided", provided_by=pkg, infrastructure=infra)
+                  route_controls=[], handler_scope="provided", provided_by=pkg, infrastructure=infra, **({"conditional": True} if path in conditional else {}))
 
 
 def run(idx, facts):
@@ -581,12 +590,19 @@ def _file(idx, sf, facts, repo):
         top = i
         block = []
         depth = 0
+        inline = None
         while i < len(lines) and (lines[i].lstrip().startswith("@") or depth > 0 or not lines[i].strip()):
+            if depth == 0 and lines[i].lstrip().startswith("@"):
+                rest = re.sub(r"@[\w.]+(\s*\((?:[^()]|\([^()]*\))*\))?", "", lines[i])
+                if re.search(r"\b(class|interface|record|enum)\b|\w\s*\(", rest):     # @GetMapping("/x") public String x() { on one line
+                    block.append(lines[i][:len(lines[i]) - len(rest.lstrip())] if lines[i].endswith(rest.lstrip()) else lines[i])
+                    inline = rest
+                    break
             block.append(lines[i]); depth += lines[i].count("(") - lines[i].count(")"); i += 1
         if i >= len(lines):
             break
         btxt = "\n".join(block)
-        decl = lines[i]
+        decl = inline if inline is not None else lines[i]
         j = i
         while j + 1 < len(lines) and "{" not in decl and ";" not in decl and j - i < 6:
             j += 1; decl += " " + lines[j].strip()
