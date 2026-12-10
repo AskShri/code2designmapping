@@ -1,6 +1,6 @@
 # code2design report: node-express-realworld
 
-Commit `30b68e1e8814`, code2design 0.10.0, IR 0.4.
+Commit `30b68e1e8814`, code2design 0.11.0, IR 0.4.
 
 ## Threat model status
 
@@ -38,7 +38,7 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 37 |
 | (test files, not modelled) | 11 |
 
-Detectors: config@0.5, js@0.5, synth@0.10.0
+Detectors: config@0.5, js@0.5, synth@0.11.0
 
 Facts: app 1, boundary_hint 1, config_value 2, control 13, dependencies 1, entry_point 20, listener 1, module 1, router 7, router_mount 6, schema 12, store_access 36, weakness 1
 

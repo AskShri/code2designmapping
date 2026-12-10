@@ -1,6 +1,6 @@
 # code2design report: koa-knex-realworld
 
-Commit `602e234139c4`, code2design 0.10.0, IR 0.4.
+Commit `602e234139c4`, code2design 0.11.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | javascript | 35 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, js@0.5, synth@0.10.0
+Detectors: config@0.5, js@0.5, synth@0.11.0
 
 Facts: app 1, control 14, dependencies 1, entry_point 19, listener 1, module 1, route_hook 8, router 7, router_mount 6, store_access 60, unresolved 1, weakness 1
 

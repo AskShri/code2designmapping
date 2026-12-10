@@ -4,7 +4,6 @@ flowchart LR
   subgraph bnd_rfirrtwvda["repository: aspnet-todoapi"]
     proc_x2wt4ta5i7(["aspnet-todoapi (+5)"])
   end
-  ext_miziwfdicw["Unresolved HTTP target"]
   ext_r4g3c7evv3["Auth0"]
   ext_sga4qktkap["HTTP client"]
   ext_wofsv7vvjo["Google"]
@@ -14,7 +13,6 @@ flowchart LR
   store_cklz4vfkdy[("SQLite: Todo")]
   store_vrbpidbu7n[("SQLite: AspNetUsers")]
   ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_x2wt4ta5i7
-  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
   proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_r4g3c7evv3
   proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_wofsv7vvjo
   proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_wpwawgc346

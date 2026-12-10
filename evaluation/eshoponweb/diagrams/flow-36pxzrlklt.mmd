@@ -1,0 +1,15 @@
+%% Control flow: GET /Manage/TwoFactorAuthentication
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_gizbmbiljp as Authorize
+  participant proc_vagu6or3cb as GET /Manage/TwoFactorAuthentication handler
+  participant store_hbntbeoonr as SQL Server - AspNetUsers
+  ext_sga4qktkap->>ctl_gizbmbiljp: GET /Manage/TwoFactorAuthentication (authn)
+  opt authn fails
+    ctl_gizbmbiljp-->>ext_sga4qktkap: rejected
+  end
+  ctl_gizbmbiljp->>proc_vagu6or3cb: dispatch
+  proc_vagu6or3cb->>store_hbntbeoonr: read
+  store_hbntbeoonr-->>proc_vagu6or3cb: sql - SQL Server - AspNetUsers record (credential,pii)
+  proc_vagu6or3cb-->>ext_sga4qktkap: response

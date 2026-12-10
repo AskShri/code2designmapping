@@ -5,7 +5,7 @@ flowchart LR
     proc_o3iuqswuye(["productcatalogservice (+3)"])
   end
   subgraph bnd_c76yxdhq2j["container: recommendationservice"]
-    proc_jtr2sudiig(["recommendationservice (+3)"])
+    proc_jtr2sudiig(["recommendationservice (+2)"])
   end
   subgraph bnd_fpjzao3hbx["container: shippingservice"]
     proc_oncwdvr7g3(["shippingservice (+2)"])
@@ -21,20 +21,20 @@ flowchart LR
   end
   ext_3nnzcvcul3["Internal HTTP client"]
   ext_5glqr7zsb5["OTLP collector"]
-  ext_summary["other external services (+3)"]
+  ext_summary["other external services (+2)"]
+  ext_vpmyo25x2y["Google Cloud APIs"]
   ext_wnxd2gtvsa["Google Cloud Profiler"]
-  ext_xwfpv7zyiv["Unresolved grpc target"]
   proc_73fxopenv6(["emailservice .. frontend (itml) (+2)"])
   proc_n7vfsdvttg(["adservice .. cartservice (+2)"])
   proc_ndykgbmcqz(["loadgenerator .. paymentservice (+2)"])
   proc_ybzq2fpcmp(["checkoutservice (bnbk) .. currencyservice (+2)"])
   store_ctwgzvsuvh[("Postgres")]
   store_f3254knbfs[("SQL database: CartItems")]
-  agent_T1>"T1 Insider with access to container: currencyservice (x4) - authorized internal"]
+  agent_T1>"T1 Insider with access to container: currencyservice (x5) - authorized internal"]
   style agent_T1 stroke-dasharray: 5 5
   agent_T2>"T2 Compromised external service - third party dependency"]
   style agent_T2 stroke-dasharray: 5 5
-  agent_T3>"T3 Insider with access to container: shippingservice (x6) - authorized internal"]
+  agent_T3>"T3 Insider with access to container: shippingservice (x5) - authorized internal"]
   style agent_T3 stroke-dasharray: 5 5
   agent_T4>"T4 Workload inside the deployment calling HTTP client endpoints (x2) - unauthorized int..."]
   style agent_T4 stroke-dasharray: 5 5
@@ -56,17 +56,15 @@ flowchart LR
   proc_73fxopenv6 -->|"⟨plaintext auth:?⟩ grpc"| proc_oncwdvr7g3
   proc_73fxopenv6 -->|"⟨plaintext auth:?⟩ grpc"| proc_ybzq2fpcmp
   proc_akjpgqrrcj -->|"⟨TLS auth:?⟩ https"| ext_summary
+  proc_akjpgqrrcj -->|"⟨TLS auth:?⟩ https"| ext_vpmyo25x2y
   proc_jtr2sudiig -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
-  proc_jtr2sudiig -->|"⟨plaintext auth:?⟩ grpc"| ext_xwfpv7zyiv
   proc_jtr2sudiig -->|"⟨plaintext auth:?⟩ grpc"| proc_o3iuqswuye
-  proc_n7vfsdvttg -->|"⟨plaintext auth:?⟩ grpc"| ext_xwfpv7zyiv
   proc_n7vfsdvttg -->|"⟨TLS? auth:?⟩ sql"| store_ctwgzvsuvh
   proc_n7vfsdvttg -->|"⟨TLS? auth:?⟩ sql"| store_f3254knbfs
   proc_n7vfsdvttg -->|"⟨TLS? auth:?⟩ redis"| store_uvgsvq5qlm
   proc_ndykgbmcqz -.->|"⟨TLS? auth:?⟩ unknown"| proc_73fxopenv6
-  proc_o3iuqswuye -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_o3iuqswuye -->|"⟨plaintext auth:?⟩ grpc"| ext_5glqr7zsb5
   proc_o3iuqswuye -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
-  proc_o3iuqswuye -->|"⟨plaintext auth:?⟩ grpc"| ext_xwfpv7zyiv
   proc_oncwdvr7g3 -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
   proc_ybzq2fpcmp -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
   proc_ybzq2fpcmp -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
@@ -80,14 +78,14 @@ flowchart LR
   store_ctwgzvsuvh -->|"⟨TLS? auth:?⟩ sql"| proc_o3iuqswuye
   store_f3254knbfs -->|"⟨TLS? auth:?⟩ sql"| proc_n7vfsdvttg
   store_uvgsvq5qlm -->|"⟨TLS? auth:?⟩ redis"| proc_n7vfsdvttg
+  agent_T1 -.->|"starts here"| proc_n7vfsdvttg
   agent_T1 -.->|"starts here"| proc_ndykgbmcqz
   agent_T1 -.->|"starts here"| proc_ybzq2fpcmp
   agent_T2 -.->|"starts here"| ext_5glqr7zsb5
+  agent_T2 -.->|"starts here"| ext_vpmyo25x2y
   agent_T2 -.->|"starts here"| ext_wnxd2gtvsa
-  agent_T2 -.->|"starts here"| ext_xwfpv7zyiv
   agent_T3 -.->|"starts here"| proc_73fxopenv6
   agent_T3 -.->|"starts here"| proc_jtr2sudiig
-  agent_T3 -.->|"starts here"| proc_n7vfsdvttg
   agent_T3 -.->|"starts here"| proc_oncwdvr7g3
   agent_T3 -.->|"starts here"| proc_ybzq2fpcmp
   agent_T4 -.->|"starts here"| ext_3nnzcvcul3

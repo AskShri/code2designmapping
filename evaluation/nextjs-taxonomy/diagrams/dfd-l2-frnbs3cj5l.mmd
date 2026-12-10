@@ -3,12 +3,9 @@ flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_rfirrtwvda["repository: nextjs-taxonomy"]
     proc_5i3qpun7gd(["GET /api/og handler"])
-    proc_pxwt46zi7m(["route (pxwt)"])
   end
-  ext_miziwfdicw["Unresolved HTTP target"]
   ext_sga4qktkap["HTTP client"]
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: ogImageSchema"| proc_5i3qpun7gd
-  proc_pxwt46zi7m -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]

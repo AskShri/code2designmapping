@@ -1,6 +1,6 @@
 # code2design report: aspnet-todoapi
 
-Commit `307a1eadbbd7`, code2design 0.10.0, IR 0.4.
+Commit `307a1eadbbd7`, code2design 0.11.0, IR 0.4.
 
 ## Threat model status
 
@@ -9,8 +9,8 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | Step | Done by the tool | Left to the team |
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
-| 2. Data gathering | 13 source files, 0 deployment descriptors and 0 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 28 processes, 2 data stores, 7 external entities, 1 trust boundaries, 38 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 2. Data gathering | 12 source files, 0 deployment descriptors and 0 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 27 processes, 2 data stores, 6 external entities, 1 trust boundaries, 37 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 4 threat-agent groups, 4 assets, 23 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 6 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -24,11 +24,11 @@ What the model was built from. The logical view comes from source code; the depl
 
 | Input | Files | Examples |
 |---|---|---|
-| Source code (logical view) | 13 | Todo.Api/Authorization/CurrentUserExtensions.cs, Todo.Api/Program.cs, Todo.Api/TodoDbContext.cs, Todo.Api/Todos/Todo.cs ... |
+| Source code (logical view) | 12 | Todo.Api/Authorization/CurrentUserExtensions.cs, Todo.Api/Program.cs, Todo.Api/TodoDbContext.cs, Todo.Api/Todos/Todo.cs ... |
 | Deployment descriptors (deployment view) | 0 | - |
 | Dependency manifests | 0 | - |
 | Overrides (human decisions) | 0 | - |
-| Source files read, nothing recognized | 14 | Todo.Api/Authorization/CheckCurrentUserAuthHandler.cs, Todo.Api/Authorization/CurrentUser.cs, Todo.Api/Extensions/OpenApiOptionsExtensions.cs, Todo.Api/Extensions/RateLimitExtensions.cs ... |
+| Source files read, nothing recognized | 15 | Todo.Api/Authorization/CheckCurrentUserAuthHandler.cs, Todo.Api/Authorization/CurrentUser.cs, Todo.Api/Extensions/OpenApiOptionsExtensions.cs, Todo.Api/Extensions/RateLimitExtensions.cs ... |
 
 ## Coverage
 
@@ -37,26 +37,26 @@ What the model was built from. The logical view comes from source code; the depl
 | c_sharp | 33 |
 | (test files, not modelled) | 6 |
 
-Detectors: csharp@0.5, provided, synth@0.10.0
+Detectors: csharp@0.5, provided, synth@0.11.0
 
-Facts: app 2, config_value 1, control 6, entry_point 28, listener 2, outbound_call 14, route_hook 1, router 7, router_mount 4, schema 2, store_access 13, weakness 4
+Facts: app 2, config_value 1, control 6, entry_point 28, listener 2, outbound_call 8, route_hook 1, router 7, router_mount 4, schema 2, store_access 13, weakness 4
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 28 |
-| entities | 7 |
+| processes | 27 |
+| entities | 6 |
 | stores | 2 |
 | boundaries | 1 |
-| flows | 38 |
+| flows | 37 |
 | entry_points | 28 |
 | controls | 4 |
 | weaknesses | 17 |
 | schemas | 2 |
 | assets | 4 |
 | threat_agents | 4 |
-| gaps | 11 |
+| gaps | 9 |
 
 ## Attack surface
 
@@ -126,7 +126,6 @@ Entry points are where a threat agent first touches the system; exit points are 
 
 | Entity | Kind | Host |
 |---|---|---|
-| Unresolved HTTP target | system | - |
 | Auth0 | system | - |
 | HTTP client | system | - |
 | Google | system | accounts.google.com |
@@ -177,12 +176,10 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - **info** `black-hole-or-miracle` process GET /scalar/{documentName} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ANY /alive handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /todos handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process TodoClient has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /auth/logout handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process DELETE /todos/{id} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CurrentUserExtensions has only inputs; a detector may be missing
 - **info** `unknown-link-attributes` SQLite: AspNetUsers -> POST /users/token/{provider} handler: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` TodoClient -> Unresolved HTTP target: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: AspNetUsers -> CurrentUserExtensions: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` GET /auth/login/{provider} handler -> Google: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` GET /auth/login/{provider} handler -> GitHub: authentication=unknown, encryption=tls
@@ -201,17 +198,15 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 ## Inferred elements (dashed in diagrams)
 
 - repository: aspnet-todoapi (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
-- Compromised external service (confidence 0.7): each of the 6 outbound dependencies is a potentially hostile responder
+- Compromised external service (confidence 0.7): each of the 5 outbound dependencies is a potentially hostile responder
 - Anonymous HTTP caller (confidence 0.9): 23 entry points are reachable from outside, 13 of them without a detected authentication control
 - Insider with access to repository: aspnet-todoapi (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 2 data store(s), holds 1 secret(s) and processes 2 data asset(s)
 - Authenticated HTTP caller (confidence 0.9): 10 entry points require authentication; a holder of valid credentials is a distinct agent
 
 ## Gaps and questions
 
-- `unresolved` Todo.Web/Client/TodoClient.cs:17: the target of an outbound call is built from a variable; the host is not resolvable statically
 - `no_boundary_info` : no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary
 - `unknown_attribute` Todo.Api/Users/UsersApi.cs:30: Question: what is the authentication and encryption of the link to SQLite: AspNetUsers?
-- `unknown_attribute` Todo.Web/Client/TodoClient.cs:17: Question: what is the authentication and encryption of the link to Unresolved HTTP target?
 - `unknown_attribute` Todo.Web/Server/AuthApi.cs:59: Question: what is the authentication of the link to Google?
 - `unknown_attribute` Todo.Web/Server/AuthApi.cs:59: Question: what is the authentication of the link to GitHub?
 - `unknown_attribute` Todo.Api/Todos/TodoApi.cs:59: Question: what is the authentication and encryption of the link to SQLite: Todo?

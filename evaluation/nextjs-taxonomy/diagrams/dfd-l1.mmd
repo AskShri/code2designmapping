@@ -7,7 +7,7 @@ flowchart LR
     proc_3m2w7akizr(["(editor) (+1)"])
     proc_7y5gptsaxc(["auth (+1)"])
     proc_cpwro3ihbs(["(marketing) (+1)"])
-    proc_frnbs3cj5l(["og (+2)"])
+    proc_frnbs3cj5l(["og (+1)"])
     proc_o5a5ylsx7y(["posts (+5)"])
     proc_qfrmhnntgt(["nextjs-taxonomy (+2)"])
     proc_vs2jnehpwb(["(dashboard) (+2)"])
@@ -16,7 +16,6 @@ flowchart LR
   ext_52judy3jgp["Postmark API"]
   ext_cko2m74tnx["api.github.com"]
   ext_ghfgitmo72["Github identity provider"]
-  ext_miziwfdicw["Unresolved HTTP target"]
   ext_sga4qktkap["HTTP client"]
   ext_slqdx4hifp["Stripe API"]
   store_l5phlxvgob[("MySQL: accounts")]
@@ -41,7 +40,6 @@ flowchart LR
   proc_7y5gptsaxc -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (financial,pii)"| store_mftq653qte
   proc_7y5gptsaxc -->|"⟨TLS? auth:?⟩ sql: MySQL: verification_tokens record (credential)"| store_rdgumuwf74
   proc_cpwro3ihbs -->|"⟨TLS auth:?⟩ https"| ext_cko2m74tnx
-  proc_frnbs3cj5l -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
   proc_o5a5ylsx7y -->|"call"| proc_qfrmhnntgt
   proc_o5a5ylsx7y -->|"⟨TLS? auth:?⟩ sql"| store_r5iv6zd6vf
   proc_qfrmhnntgt -->|"⟨TLS auth:?⟩ https"| ext_52judy3jgp

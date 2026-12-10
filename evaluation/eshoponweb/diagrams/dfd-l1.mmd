@@ -2,7 +2,7 @@
 flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_lr4tcacvvd["container: eshopwebmvc"]
-    proc_ry42e3kdkg(["eshopwebmvc (+44)"])
+    proc_ry42e3kdkg(["eshopwebmvc (+48)"])
   end
   subgraph bnd_wewlnfj6py["container: eshoppublicapi"]
     proc_us7c35x5j6(["eshoppublicapi (+15)"])
@@ -48,8 +48,6 @@ flowchart LR
   proc_us7c35x5j6 -->|"⟨TLS? auth:?⟩ sql: SQL Server: AspNetUsers record (credential,pii)"| store_hbntbeoonr
   store_4sxghcjkne -->|"⟨TLS? auth:?⟩ sql"| proc_jzki2nlsx2
   store_4sxghcjkne -->|"⟨TLS? auth:?⟩ sql"| proc_ry42e3kdkg
-  store_7qlztwwe4i -->|"⟨TLS? auth:?⟩ sql: SQL Server: BasketItem record (financial)"| proc_jzki2nlsx2
-  store_7qlztwwe4i -->|"⟨TLS? auth:?⟩ sql: SQL Server: BasketItem record (financial)"| proc_ry42e3kdkg
   store_fwdgr4gezx -->|"⟨TLS? auth:?⟩ sql"| proc_5323mf7rkn
   store_fwdgr4gezx -->|"⟨TLS? auth:?⟩ sql"| proc_ry42e3kdkg
   store_fwdgr4gezx -->|"⟨TLS? auth:?⟩ sql"| proc_us7c35x5j6
@@ -63,7 +61,6 @@ flowchart LR
   store_s7pw5swiz2 -->|"⟨TLS? auth:?⟩ sql"| proc_ry42e3kdkg
   store_s7pw5swiz2 -->|"⟨TLS? auth:?⟩ sql"| proc_us7c35x5j6
   store_yhr5uxtyjy -->|"⟨TLS? auth:?⟩ sql: SQL Server: Order record (pii)"| proc_ry42e3kdkg
-  store_ztfkpqfjwc -->|"⟨TLS? auth:?⟩ sql: SQL Server: OrderItem record (financial)"| proc_ry42e3kdkg
   style bnd_lr4tcacvvd stroke-dasharray: 8 4,fill:none
   style bnd_wewlnfj6py stroke-dasharray: 8 4,fill:none
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none

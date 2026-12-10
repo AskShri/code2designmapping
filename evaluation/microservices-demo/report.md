@@ -1,6 +1,6 @@
 # code2design report: microservices-demo
 
-Commit `c7cb6d5bfd6e`, code2design 0.10.0, IR 0.4.
+Commit `c7cb6d5bfd6e`, code2design 0.11.0, IR 0.4.
 
 ## Threat model status
 
@@ -9,8 +9,8 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | Step | Done by the tool | Left to the team |
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
-| 2. Data gathering | 23 source files, 41 deployment descriptors and 10 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 62 processes, 3 data stores, 9 external entities, 15 trust boundaries, 71 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 2. Data gathering | 22 source files, 41 deployment descriptors and 10 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 60 processes, 3 data stores, 8 external entities, 15 trust boundaries, 68 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 7 threat-agent groups, 1 assets, 22 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 0 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -24,11 +24,11 @@ What the model was built from. The logical view comes from source code; the depl
 
 | Input | Files | Examples |
 |---|---|---|
-| Source code (logical view) | 23 | src/adservice/src/main/java/hipstershop/AdService.java, src/adservice/src/main/java/hipstershop/AdServiceClient.java, src/cartservice/src/Program.cs, src/cartservice/src/Startup.cs ... |
+| Source code (logical view) | 22 | src/adservice/src/main/java/hipstershop/AdService.java, src/adservice/src/main/java/hipstershop/AdServiceClient.java, src/cartservice/src/Program.cs, src/cartservice/src/Startup.cs ... |
 | Deployment descriptors (deployment view) | 41 | .github/release-cluster/frontend-service.yaml, kubernetes-manifests/adservice.yaml, kubernetes-manifests/cartservice.yaml, kubernetes-manifests/checkoutservice.yaml ... |
 | Dependency manifests | 10 | src/checkoutservice/go.mod, src/currencyservice/package.json, src/emailservice/requirements.txt, src/frontend/go.mod ... |
 | Overrides (human decisions) | 0 | - |
-| Source files read, nothing recognized | 18 | kustomize/components/shopping-assistant/scripts/generate_sql_from_products.py, src/cartservice/src/cartstore/ICartStore.cs, src/cartservice/src/services/CartService.cs, src/cartservice/src/services/HealthCheckService.cs ... |
+| Source files read, nothing recognized | 19 | kustomize/components/shopping-assistant/scripts/generate_sql_from_products.py, src/cartservice/src/cartstore/ICartStore.cs, src/cartservice/src/services/CartService.cs, src/cartservice/src/services/HealthCheckService.cs ... |
 
 ## Coverage
 
@@ -41,26 +41,26 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 13 |
 | (test files, not modelled) | 18 |
 
-Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.10.0
+Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.11.0
 
-Facts: app 5, boundary_hint 52, call_edge 1, config_value 1, declared_link 18, dependencies 10, entry_point 33, listener 11, module 6, outbound_call 44, router 3, schema 2, service_host 39, store_access 23, weakness 8
+Facts: app 5, boundary_hint 52, call_edge 1, config_value 1, declared_link 18, dependencies 10, entry_point 33, listener 11, module 6, outbound_call 42, router 3, schema 2, service_host 39, store_access 23, weakness 7
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 62 |
-| entities | 9 |
+| processes | 60 |
+| entities | 8 |
 | stores | 3 |
 | boundaries | 15 |
-| flows | 71 |
+| flows | 68 |
 | entry_points | 33 |
 | controls | 0 |
-| weaknesses | 19 |
+| weaknesses | 18 |
 | schemas | 1 |
 | assets | 1 |
 | threat_agents | 17 |
-| gaps | 13 |
+| gaps | 11 |
 
 ## Attack surface
 
@@ -71,7 +71,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 - **listeners**: src/adservice/src/main/java/hipstershop/AdService.java port port, src/cartservice/src/Program.cs port ?, src/cartservice/src/Startup.cs port ?, src/checkoutservice/main.go port fmt.Sprintf(":%s", port, src/emailservice/email_server.py port '[::]:'+port, src/frontend/main.go port addr+":"+srvPort, src/frontend/main.go port profiler.Config{, src/productcatalogservice/server.go port fmt.Sprintf(":%s", port, src/recommendationservice/recommendation_server.py port '[::]:'+port, src/shippingservice/main.go port port, src/shoppingassistantservice/shoppingassistantservice.py port 8080
 - **exit points carrying sensitive data**: none detected
 - **third-party dependencies**: 390 declared in src/checkoutservice/go.mod, src/currencyservice/package.json, src/emailservice/requirements.txt, src/frontend/go.mod, src/loadgenerator/requirements.txt, src/paymentservice/package.json, src/productcatalogservice/go.mod, src/recommendationservice/requirements.txt, src/shippingservice/go.mod, src/shoppingassistantservice/requirements.txt; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
-- **weaknesses**: 2 high, 6 medium, 11 info (see stride-table.md and findings.sarif)
+- **weaknesses**: 2 high, 5 medium, 11 info (see stride-table.md and findings.sarif)
 
 ### Third-party components
 
@@ -249,7 +249,6 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | medium | CWE-319 | gRPC client with insecure credentials | src/frontend/main.go:230 |
 | medium | CWE-319 | gRPC client with insecure credentials | src/checkoutservice/main.go:215 |
 | medium | CWE-319 | gRPC client with insecure credentials | src/productcatalogservice/server.go:212 |
-| medium | CWE-319 | grpc.insecure_channel | src/recommendationservice/client.py:33 |
 | medium | CWE-319 | gRPC channel usePlaintext() | src/adservice/src/main/java/hipstershop/AdServiceClient.java:45 |
 | info | CWE-306 | no authentication control detected on GET /cart | src/frontend/main.go:152 |
 | info | CWE-306 | no authentication control detected on POST /bot | src/frontend/main.go:163 |
@@ -275,7 +274,6 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | HTTP client | system | - |
 | Google Cloud APIs | system | - |
 | Google Cloud Profiler | system | - |
-| Unresolved grpc target | system | - |
 
 ### Data stores
 
@@ -319,7 +317,6 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 - **warning** `weakness-unencrypted-transport` CWE-319 gRPC client with insecure credentials (src/frontend/main.go:230)
 - **warning** `weakness-unencrypted-transport` CWE-319 gRPC client with insecure credentials (src/checkoutservice/main.go:215)
 - **warning** `weakness-unencrypted-transport` CWE-319 gRPC client with insecure credentials (src/productcatalogservice/server.go:212)
-- **warning** `weakness-unencrypted-transport` CWE-319 grpc.insecure_channel (src/recommendationservice/client.py:33)
 - **warning** `weakness-unencrypted-transport` CWE-319 gRPC channel usePlaintext() (src/adservice/src/main/java/hipstershop/AdServiceClient.java:45)
 - **info** `black-hole-or-miracle` process gRPC ShippingService handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process checkoutservice has only outputs; a detector may be missing
@@ -328,7 +325,6 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 - **info** `black-hole-or-miracle` process POST /setCurrency handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC Health handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process productcatalogservice has only outputs; a detector may be missing
-- **info** `black-hole-or-miracle` process client has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC Health handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC Health handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC AdService handler has only inputs; a detector may be missing
@@ -347,14 +343,12 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 - **info** `black-hole-or-miracle` process GET /logout handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process frontend has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ANY /robots.txt handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process AdServiceClient has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC CurrencyService handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process shippingservice has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process email_server has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process gRPC Health handler has only inputs; a detector may be missing
 - **info** `unknown-link-attributes` frontend -> Google Cloud Profiler: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` rpc -> gRPC CurrencyService handler: authentication=unknown, encryption=none
-- **info** `unknown-link-attributes` productcatalogservice -> Unresolved grpc target: authentication=unknown, encryption=none
 - **info** `unknown-link-attributes` checkoutservice -> gRPC ShippingService handler: authentication=unknown, encryption=none
 - **info** `unknown-link-attributes` POST /cart/checkout handler -> gRPC CheckoutService handler: authentication=unknown, encryption=none
 - **info** `unknown-link-attributes` frontend -> OTLP collector: authentication=unknown, encryption=tls
@@ -366,12 +360,16 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 - **info** `unknown-link-attributes` checkoutservice -> gRPC ProductCatalogService handler: authentication=unknown, encryption=none
 - **info** `unknown-link-attributes` shoppingassistantservice -> Google Cloud APIs: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` productcatalogservice -> Google Cloud Profiler: authentication=unknown, encryption=tls
-- **info** `unknown-link-attributes` client -> Unresolved grpc target: authentication=unknown, encryption=none
+- **info** `unknown-link-attributes` productcatalogservice -> OTLP collector: authentication=unknown, encryption=none
 - **info** `unknown-link-attributes` SQL database: CartItems -> SpannerCartStore: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` checkoutservice -> Google Cloud Profiler: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` Postgres -> shoppingassistantservice: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Redis -> RedisCartStore: authentication=unknown, encryption=unknown
-- ... 21 more
+- **info** `unknown-link-attributes` rpc -> gRPC CartService handler: authentication=unknown, encryption=none
+- **info** `unknown-link-attributes` email_server -> OTLP collector: authentication=unknown, encryption=tls
+- **info** `unknown-link-attributes` Postgres -> catalog_loader: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` rpc -> gRPC ShippingService handler: authentication=unknown, encryption=none
+- ... 15 more
 
 ## Inferred elements (dashed in diagrams)
 
@@ -385,10 +383,9 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 - checkoutservice (3a2t) -> OTLP collector (confidence 0.6): the OTLP collector SDK is imported in src/checkoutservice/main.go but no call site could be resolved
 - recommendation_server -> OTLP collector (confidence 0.6): the OTLP collector SDK is imported in src/recommendationservice/recommendation_server.py but no call site could be resolved
 - loadgenerator -> frontend (itml) (confidence 0.7): FRONTEND_ADDR of service 'loadgenerator' names host 'frontend' in release/kubernetes-manifests.yaml; no call site was resolved in code
-- productcatalogservice (bd4e) -> OTLP collector (confidence 0.6): the OTLP collector SDK is imported in src/productcatalogservice/server.go but no call site could be resolved
 - shippingservice (txxh) -> Google Cloud Profiler (confidence 0.6): the Google Cloud Profiler SDK is imported in src/shippingservice/main.go but no call site could be resolved
 - Insider with access to container: currencyservice (confidence 0.5): one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic
-- Compromised external service (confidence 0.7): each of the 6 outbound dependencies is a potentially hostile responder
+- Compromised external service (confidence 0.7): each of the 5 outbound dependencies is a potentially hostile responder
 - Insider with access to container: loadgenerator (confidence 0.5): one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic
 - Insider with access to container: shippingservice (confidence 0.5): one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic
 - Workload inside the deployment calling HTTP client endpoints (confidence 0.7): these entry points are not published outside the deployment; a caller must already be inside it
@@ -407,12 +404,10 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 
 ## Gaps and questions
 
-- `unresolved` src/recommendationservice/client.py:33: the target of an outbound call is built from a variable; the host is not resolvable statically
 - `unknown_attribute` src/cartservice/src/Program.cs: Question: is TLS terminated in front of the HTTP listener of cartservice? Inbound flows are marked encryption=unknown until answered.
 - `unknown_attribute` src/frontend/main.go: Question: is TLS terminated in front of the HTTP listener of frontend? Inbound flows are marked encryption=unknown until answered.
 - `unknown_attribute` src/shoppingassistantservice/shoppingassistantservice.py: Question: is TLS terminated in front of the HTTP listener of shoppingassistantservice? Inbound flows are marked encryption=unknown until answered.
 - `unknown_attribute` src/frontend/main.go:24: Question: what is the authentication of the link to Google Cloud Profiler?
-- `unknown_attribute` src/productcatalogservice/server.go:211: Question: what is the authentication of the link to Unresolved grpc target?
 - `unknown_attribute` src/frontend/main.go:31: Question: what is the authentication of the link to OTLP collector?
 - `unknown_attribute` src/shoppingassistantservice/shoppingassistantservice.py:91: Question: what is the authentication and encryption of the link to Postgres?
 - `unknown_attribute` src/cartservice/src/cartstore/RedisCartStore.cs:60: Question: what is the authentication and encryption of the link to Redis?

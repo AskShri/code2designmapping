@@ -8,13 +8,10 @@ flowchart LR
     proc_o3iuqswuye(["productcatalogservice (+3)"])
   end
   subgraph bnd_c76yxdhq2j["container: recommendationservice"]
-    proc_folxjitwqd(["client"])
     proc_npaxwryfhd(["recommendation_server"])
     proc_qg26q4e5jh(["gRPC RecommendationService handler"])
   end
   ext_5glqr7zsb5["OTLP collector"]
-  ext_xwfpv7zyiv["Unresolved grpc target"]
-  proc_folxjitwqd -->|"⟨plaintext auth:?⟩ grpc"| ext_xwfpv7zyiv
   proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_qg26q4e5jh
   proc_npaxwryfhd -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
   proc_npaxwryfhd -->|"⟨plaintext auth:?⟩ grpc"| proc_o3iuqswuye

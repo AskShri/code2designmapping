@@ -110,6 +110,12 @@
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
+    "id": "flow:le2eyiwxrw",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> ANY /h2-console/* handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
     "id": "flow:lrz62j7fmy",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/loggers handler"
   },
@@ -274,6 +280,12 @@
     "rule": "black-hole-or-miracle",
     "id": "proc:f3jeipsgcf",
     "message": "process GET /actuator/sbom handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:fk4qq54fdj",
+    "message": "process ANY /h2-console/* handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",

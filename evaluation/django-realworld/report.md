@@ -1,6 +1,6 @@
 # code2design report: django-realworld
 
-Commit `29c9d42831fa`, code2design 0.10.0, IR 0.4.
+Commit `29c9d42831fa`, code2design 0.11.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 34 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, provided, py@0.5, synth@0.10.0
+Detectors: config@0.5, provided, py@0.5, synth@0.11.0
 
 Facts: call_edge 4, control 8, dependencies 1, entry_point 22, route_hook 1, router 5, router_mount 3, schema 17, store_access 51, weakness 1
 

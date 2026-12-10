@@ -5,13 +5,11 @@ flowchart LR
     proc_agdsyezt2j(["POST /auth/login handler"])
     proc_hxk56vsy6v(["GET /auth/signin/{provider} handler"])
     proc_od37ozgdde(["AuthClient"])
-    proc_pap5nkd7wi(["TodoClient"])
     proc_qn5dnkljbw(["POST /auth/logout handler"])
     proc_qwv746stz7(["POST /auth/register handler"])
     proc_qx7p3f24pb(["GET /auth/login/{provider} handler"])
     proc_xorw3ggk4u(["ANY /todos/{path} handler"])
   end
-  ext_miziwfdicw["Unresolved HTTP target"]
   ext_r4g3c7evv3["Auth0"]
   ext_sga4qktkap["HTTP client"]
   ext_wofsv7vvjo["Google"]
@@ -27,7 +25,6 @@ flowchart LR
   proc_agdsyezt2j -->|"call"| proc_od37ozgdde
   proc_hxk56vsy6v -->|"call"| proc_od37ozgdde
   proc_od37ozgdde -->|"⟨plaintext auth:?⟩ http"| ext_xr7vnejrp4
-  proc_pap5nkd7wi -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
   proc_qwv746stz7 -->|"call"| proc_od37ozgdde
   proc_qx7p3f24pb -->|"⟨TLS auth:?⟩ https"| ext_r4g3c7evv3
   proc_qx7p3f24pb -->|"⟨TLS auth:?⟩ https"| ext_wofsv7vvjo

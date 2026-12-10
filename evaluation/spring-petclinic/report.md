@@ -1,6 +1,6 @@
 # code2design report: spring-petclinic
 
-Commit `1a87d2987d2c`, code2design 0.10.0, IR 0.4.
+Commit `1a87d2987d2c`, code2design 0.11.0, IR 0.4.
 
 ## Threat model status
 
@@ -10,8 +10,8 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 14 source files, 3 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 42 processes, 7 data stores, 1 external entities, 1 trust boundaries, 83 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
-| 4. Attack model | 2 threat-agent groups, 1 assets, 30 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
+| 3. System model | 43 processes, 7 data stores, 1 external entities, 1 trust boundaries, 84 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 4. Attack model | 2 threat-agent groups, 1 assets, 31 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 2 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
 ## Scope
@@ -37,22 +37,22 @@ What the model was built from. The logical view comes from source code; the depl
 | java | 50 |
 | (test files, not modelled) | 20 |
 
-Detectors: config@0.5, java@0.5, synth@0.10.0
+Detectors: config@0.5, java@0.5, synth@0.11.0
 
-Facts: app 1, boundary_hint 4, call_edge 19, control 5, dependencies 1, entry_point 34, module 1, router 7, schema 4, service_host 2, store_access 56, weakness 3
+Facts: app 1, boundary_hint 4, call_edge 19, control 5, dependencies 1, entry_point 35, module 1, router 7, schema 4, service_host 2, store_access 56, weakness 3
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 42 |
+| processes | 43 |
 | entities | 1 |
 | stores | 7 |
 | boundaries | 1 |
-| flows | 83 |
-| entry_points | 34 |
+| flows | 84 |
+| entry_points | 35 |
 | controls | 3 |
-| weaknesses | 33 |
+| weaknesses | 34 |
 | schemas | 4 |
 | assets | 1 |
 | threat_agents | 2 |
@@ -62,10 +62,10 @@ Facts: app 1, boundary_hint 4, call_edge 19, control 5, dependencies 1, entry_po
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 30 entry points, 30 without a detected authentication control (0 of them published outside the deployment); 4 infrastructure entry points (health, preflight, docs) not counted
+- **http**: 31 entry points, 31 without a detected authentication control (0 of them published outside the deployment); 4 infrastructure entry points (health, preflight, docs) not counted
 - **exit points carrying sensitive data**: none detected
 - **third-party dependencies**: 24 declared in pom.xml; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
-- **weaknesses**: 3 high, 30 info (see stride-table.md and findings.sarif)
+- **weaknesses**: 3 high, 31 info (see stride-table.md and findings.sarif)
 
 ### Third-party components
 
@@ -125,6 +125,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | POST /owners/new | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits |
 | GET /owners/{ownerId}/edit | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /actuator/threaddump (provided by spring-boot-starter-actuator) | unknown | none | - |
+| ANY /h2-console/* (provided by h2 console) | unknown | none | - |
 | GET /actuator/beans (provided by spring-boot-starter-actuator) | unknown | none | - |
 | GET /owners | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /actuator/metrics (infrastructure) (provided by spring-boot-starter-actuator) | unknown | none | - |
@@ -153,6 +154,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | info | CWE-306 | no authentication control detected on GET /owners/{ownerId} | src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:178 |
 | info | CWE-306 | no authentication control detected on GET /actuator/threaddump | pom.xml:43 |
 | info | CWE-306 | no authentication control detected on GET /actuator/scheduledtasks | pom.xml:43 |
+| info | CWE-306 | no authentication control detected on ANY /h2-console/* | pom.xml:76 |
 | info | CWE-306 | no authentication control detected on GET /owners | src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:94 |
 | info | CWE-306 | no authentication control detected on POST /owners/{ownerId}/pets/{petId}/visits/new | src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:97 |
 | info | CWE-306 | no authentication control detected on GET /vets.html | src/main/java/org/springframework/samples/petclinic/vet/VetController.java:45 |
@@ -195,7 +197,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd); 34 of 34 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd); 35 of 35 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
 ## Lint
 
@@ -217,6 +219,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/scheduledtasks handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /vets.html handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /owners/new handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY /h2-console/* handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/loggers handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /actuator/sbom handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /oups handler
@@ -245,6 +248,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **info** `black-hole-or-miracle` process GET /actuator/threaddump handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process DELETE /actuator/caches/{param} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /actuator/sbom handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process ANY /h2-console/* handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /actuator/beans handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /actuator/info handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /actuator/health handler has only inputs; a detector may be missing
@@ -277,14 +281,12 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **info** `unknown-link-attributes` SQL database: vets -> VetController: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL database: owners -> VisitController: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /owners/{ownerId}/edit handler -> SQL database: visits: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: visits -> VisitController: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL database: specialties -> VetController: authentication=unknown, encryption=unknown
-- ... 23 more
+- ... 25 more
 
 ## Inferred elements (dashed in diagrams)
 
 - repository: spring-petclinic (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
-- Anonymous HTTP caller (confidence 0.9): 30 entry points are reachable from outside, 30 of them without a detected authentication control
+- Anonymous HTTP caller (confidence 0.9): 31 entry points are reachable from outside, 31 of them without a detected authentication control
 - Insider with access to repository: spring-petclinic (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 7 data store(s), holds 0 secret(s) and processes 1 data asset(s)
 
 ## Gaps and questions

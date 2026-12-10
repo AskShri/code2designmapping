@@ -1,6 +1,6 @@
 # code2design report: nextjs-taxonomy
 
-Commit `298a8857c712`, code2design 0.10.0, IR 0.4.
+Commit `298a8857c712`, code2design 0.11.0, IR 0.4.
 
 ## Threat model status
 
@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 28 source files, 0 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 37 processes, 4 data stores, 6 external entities, 1 trust boundaries, 50 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 36 processes, 4 data stores, 5 external entities, 1 trust boundaries, 49 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 4 threat-agent groups, 9 assets, 9 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 12 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -39,26 +39,26 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 29 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, js@0.5, provided, synth@0.10.0
+Detectors: config@0.5, js@0.5, provided, synth@0.11.0
 
-Facts: call_edge 18, config_value 6, control 6, dependencies 1, entry_point 10, module 1, outbound_call 14, router 8, schema 14, store_access 32
+Facts: call_edge 18, config_value 6, control 6, dependencies 1, entry_point 10, module 1, outbound_call 12, router 8, schema 14, store_access 32
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 37 |
-| entities | 6 |
+| processes | 36 |
+| entities | 5 |
 | stores | 4 |
 | boundaries | 1 |
-| flows | 50 |
+| flows | 49 |
 | entry_points | 10 |
 | controls | 5 |
 | weaknesses | 4 |
 | schemas | 14 |
 | assets | 9 |
 | threat_agents | 4 |
-| gaps | 16 |
+| gaps | 14 |
 
 ## Attack surface
 
@@ -177,7 +177,6 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | Postmark API | system | api.postmarkapp.com |
 | api.github.com | system | api.github.com |
 | Github identity provider | system | github.com |
-| Unresolved HTTP target | system | - |
 | HTTP client | system | - |
 | Stripe API | system | api.stripe.com |
 
@@ -219,7 +218,6 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 10 L2 views (dfd-l2-*.mmd)
 - **info** `black-hole-or-miracle` process page (dashboard/billing) has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process subscription has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process page has only outputs; a detector may be missing
-- **info** `black-hole-or-miracle` process route has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ANY /api/auth/{nextauth} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process [...nextauth] has only outputs; a detector may be missing
 - **info** `unknown-link-attributes` page -> api.github.com: authentication=unknown, encryption=tls
@@ -228,7 +226,6 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 10 L2 views (dfd-l2-*.mmd)
 - **info** `unknown-link-attributes` page (dashboard/billing) -> Stripe API: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` MySQL: users -> subscription: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` MySQL: posts -> GET /api/posts handler: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` route -> Unresolved HTTP target: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` MySQL: posts -> POST /api/posts handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` [...nextauth] -> Github identity provider: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` _route -> Github identity provider: authentication=unknown, encryption=tls
@@ -252,7 +249,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 10 L2 views (dfd-l2-*.mmd)
 ## Inferred elements (dashed in diagrams)
 
 - repository: nextjs-taxonomy (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
-- Compromised external service (confidence 0.7): each of the 5 outbound dependencies is a potentially hostile responder
+- Compromised external service (confidence 0.7): each of the 4 outbound dependencies is a potentially hostile responder
 - Anonymous HTTP caller (confidence 0.9): 9 entry points are reachable from outside, 4 of them without a detected authentication control
 - Insider with access to repository: nextjs-taxonomy (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 4 data store(s), holds 6 secret(s) and processes 3 data asset(s)
 - Authenticated HTTP caller (confidence 0.9): 5 entry points require authentication; a holder of valid credentials is a distinct agent
@@ -260,14 +257,12 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 10 L2 views (dfd-l2-*.mmd)
 ## Gaps and questions
 
 - `unresolved` prisma/schema.prisma:35: model sessions is defined but no code accesses it; not shown as a store
-- `unresolved` app/api/og/route.tsx:7: the target of an outbound call is built from a variable; the host is not resolvable statically
 - `no_boundary_info` : no docker compose, Dockerfile, Kubernetes or Terraform descriptors were found; the repository is the only trust boundary
 - `unknown_attribute` app/api/posts/route.ts: Question: is TLS terminated in front of the HTTP listener of nextjs-taxonomy? Inbound flows are marked encryption=unknown until answered.
 - `unknown_attribute` app/(marketing)/page.tsx:10: Question: what is the authentication of the link to api.github.com?
 - `unknown_attribute` app/api/webhooks/stripe/route.ts:35: Question: what is the authentication and encryption of the link to MySQL: users?
 - `unknown_attribute` app/api/posts/[postId]/route.ts:85: Question: what is the authentication and encryption of the link to MySQL: posts?
 - `unknown_attribute` app/(dashboard)/dashboard/billing/page.tsx:37: Question: what is the authentication of the link to Stripe API?
-- `unknown_attribute` app/api/og/route.tsx:7: Question: what is the authentication and encryption of the link to Unresolved HTTP target?
 - `unknown_attribute` pages/api/auth/[...nextauth].ts:6: Question: what is the authentication of the link to Github identity provider?
 - `unknown_attribute` app/api/auth/[...nextauth]/_route.ts:5: Question: what is the authentication and encryption of the link to MySQL: verification_tokens?
 - `unknown_attribute` pages/api/auth/[...nextauth].ts:6: Question: what is the authentication and encryption of the link to MySQL: accounts?

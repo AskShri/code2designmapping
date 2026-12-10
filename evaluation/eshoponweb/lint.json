@@ -98,6 +98,12 @@
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
+    "id": "flow:5hvn7llnce",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /swagger/index.html handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
     "id": "flow:6pobt2p3hq",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /api/catalog-brands handler"
   },
@@ -170,8 +176,26 @@
   {
     "severity": "warning",
     "rule": "unauthenticated-crossing",
+    "id": "flow:ldlvq7bfbp",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /swagger handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:modq5ualqs",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /swagger/* handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
     "id": "flow:sjqi5csi63",
     "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /Privacy handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:tue7uyesrp",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /swagger/{documentName}/swagger.json handler"
   },
   {
     "severity": "warning",
@@ -237,7 +261,7 @@
     "severity": "info",
     "rule": "black-hole-or-miracle",
     "id": "proc:dazvhi54g5",
-    "message": "process GET|POST /Manage/SetPassword handler has only inputs; a detector may be missing"
+    "message": "process GET /Manage/SetPassword handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -260,8 +284,20 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
+    "id": "proc:hhazntbsd2",
+    "message": "process GET /swagger handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
     "id": "proc:jcyt5aryoc",
     "message": "process GET /Manage/ExternalLogins handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:jnhfbni55u",
+    "message": "process GET /swagger/{documentName}/swagger.json handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -279,7 +315,7 @@
     "severity": "info",
     "rule": "black-hole-or-miracle",
     "id": "proc:l3k75kexwz",
-    "message": "process GET|POST /Manage/MyAccount handler has only inputs; a detector may be missing"
+    "message": "process GET /Manage/MyAccount handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -292,6 +328,12 @@
     "rule": "black-hole-or-miracle",
     "id": "proc:lzptudwhce",
     "message": "process GET /Privacy handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:mfe565cips",
+    "message": "process GET /swagger/index.html handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -345,7 +387,13 @@
     "severity": "info",
     "rule": "black-hole-or-miracle",
     "id": "proc:rvo73vfctc",
-    "message": "process GET|POST /Manage/ChangePassword handler has only inputs; a detector may be missing"
+    "message": "process GET /Manage/ChangePassword handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:tcobdvvkfb",
+    "message": "process GET /swagger/* handler has only inputs; a detector may be missing"
   },
   {
     "severity": "info",
@@ -404,6 +452,12 @@
   {
     "severity": "info",
     "rule": "black-hole-or-miracle",
+    "id": "proc:xph2oe2enf",
+    "message": "process POST /Manage/ChangePassword handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
     "id": "proc:z3zfkfhxp6",
     "message": "process CatalogTypeListEndpoint has only inputs; a detector may be missing"
   },
@@ -458,6 +512,12 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:3ptqe5eq52",
+    "message": "POST /Manage/MyAccount handler -> SQL Server: AspNetUsers: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:3r3l43pyzk",
     "message": "SQL Server: CatalogType -> CatalogTypeListEndpoint: authentication=unknown, encryption=unknown"
   },
@@ -472,6 +532,12 @@
     "rule": "unknown-link-attributes",
     "id": "flow:5f3pttdfxm",
     "message": "ManageController -> SQL Server: AspNetUsers: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:5giyfly36z",
+    "message": "SQL Server: AspNetUsers -> POST /Manage/ChangePassword handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -530,6 +596,12 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:c3x2acr5of",
+    "message": "SQL Server: AspNetUsers -> POST /Manage/MyAccount handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:cdgsu72wjd",
     "message": "POST /Manage/GenerateRecoveryCodes handler -> SQL Server: AspNetUsers: authentication=unknown, encryption=unknown"
   },
@@ -549,7 +621,7 @@
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:cux2gyt64d",
-    "message": "SQL Server: AspNetUsers -> GET|POST /Manage/SetPassword handler: authentication=unknown, encryption=unknown"
+    "message": "SQL Server: AspNetUsers -> GET /Manage/SetPassword handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -590,14 +662,32 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:gcjvmj66f7",
+    "message": "POST /Manage/EnableAuthenticator handler -> SQL Server: AspNetUsers: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:gumjl5tzzh",
     "message": "SQL Server: CatalogBrand -> CatalogViewModelService: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
+    "id": "flow:gwg37fodww",
+    "message": "POST /Manage/SetPassword handler -> SQL Server: AspNetUsers: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
     "id": "flow:hik5w6y4et",
     "message": "OrderService -> SQL Server: Order: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:hs77aksb4a",
+    "message": "SQL Server: AspNetUsers -> POST /Manage/EnableAuthenticator handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -638,8 +728,8 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:kumz2j4car",
-    "message": "SQL Server: OrderItem -> GetOrderDetailsHandler: authentication=unknown, encryption=unknown"
+    "id": "flow:kyfi5gqtln",
+    "message": "SQL Server: AspNetUsers -> POST /Manage/SetPassword handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -675,7 +765,7 @@
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:ogiedjkun3",
-    "message": "SQL Server: AspNetUsers -> GET|POST /Manage/MyAccount handler: authentication=unknown, encryption=unknown"
+    "message": "SQL Server: AspNetUsers -> GET /Manage/MyAccount handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -728,12 +818,6 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:rveu5r2gmh",
-    "message": "SQL Server: BasketItem -> BasketService: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
     "id": "flow:rxy2kbzfr5",
     "message": "SQL Server: Order -> GetOrderDetailsHandler: authentication=unknown, encryption=unknown"
   },
@@ -764,14 +848,8 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:u2s53rgjtl",
-    "message": "SQL Server: BasketItem -> OrderService: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
     "id": "flow:uneamhmcwk",
-    "message": "SQL Server: AspNetUsers -> GET|POST /Manage/ChangePassword handler: authentication=unknown, encryption=unknown"
+    "message": "SQL Server: AspNetUsers -> GET /Manage/ChangePassword handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
@@ -794,12 +872,6 @@
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
-    "id": "flow:wvoalaipgz",
-    "message": "SQL Server: OrderItem -> GetMyOrdersHandler: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
     "id": "flow:x5k44ycjcr",
     "message": "CatalogLookupDataService -> Unresolved HTTP target: authentication=unknown, encryption=unknown"
   },
@@ -807,19 +879,13 @@
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:x63b2om535",
-    "message": "SQL Server: AspNetUsers -> GET|POST /Manage/EnableAuthenticator handler: authentication=unknown, encryption=unknown"
+    "message": "SQL Server: AspNetUsers -> GET /Manage/EnableAuthenticator handler: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",
     "rule": "unknown-link-attributes",
     "id": "flow:xaejwr44g6",
     "message": "SQL Server: CatalogItem -> CatalogContextSeed: authentication=unknown, encryption=unknown"
-  },
-  {
-    "severity": "info",
-    "rule": "unknown-link-attributes",
-    "id": "flow:xcjso2fowd",
-    "message": "SQL Server: BasketItem -> BasketViewModelService: authentication=unknown, encryption=unknown"
   },
   {
     "severity": "info",

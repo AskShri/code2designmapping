@@ -16,17 +16,15 @@ flowchart LR
   ext_nrwrq4kokz["Service at $PACKAGING_SERVICE_URL"]
   ext_vpmyo25x2y["Google Cloud APIs"]
   ext_wnxd2gtvsa["Google Cloud Profiler"]
-  ext_xwfpv7zyiv["Unresolved grpc target"]
   store_ctwgzvsuvh[("Postgres")]
   store_f3254knbfs[("SQL database: CartItems")]
   ext_3nnzcvcul3 -->|"⟨TLS? auth:none⟩ http"| proc_x2wt4ta5i7
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_x2wt4ta5i7
-  proc_x2wt4ta5i7 -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_x2wt4ta5i7 -->|"⟨plaintext auth:?⟩ grpc<br/>https"| ext_5glqr7zsb5
   proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_e2lwbbcouh
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ unknown"| ext_nrwrq4kokz
   proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_vpmyo25x2y
   proc_x2wt4ta5i7 -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
-  proc_x2wt4ta5i7 -->|"⟨plaintext auth:?⟩ grpc"| ext_xwfpv7zyiv
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_ctwgzvsuvh
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_f3254knbfs
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ redis"| store_uvgsvq5qlm

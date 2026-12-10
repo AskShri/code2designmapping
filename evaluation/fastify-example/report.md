@@ -1,6 +1,6 @@
 # code2design report: fastify-example
 
-Commit `d87b6586d09d`, code2design 0.10.0, IR 0.4.
+Commit `d87b6586d09d`, code2design 0.11.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | javascript | 23 |
 | (test files, not modelled) | 5 |
 
-Detectors: config@0.5, js@0.5, synth@0.10.0
+Detectors: config@0.5, js@0.5, synth@0.11.0
 
 Facts: app 1, boundary_hint 1, call_edge 2, control 8, dependencies 1, entry_point 17, listener 1, module 1, outbound_call 1, route_hook 1, router 10, router_mount 9, schema 4, store_access 13, weakness 1
 

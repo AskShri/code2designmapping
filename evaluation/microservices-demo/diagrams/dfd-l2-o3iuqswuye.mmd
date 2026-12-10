@@ -11,18 +11,16 @@ flowchart LR
     proc_pqtppnqgpv(["gRPC ProductCatalogService handler"])
   end
   subgraph bnd_c76yxdhq2j["container: recommendationservice"]
-    proc_jtr2sudiig(["recommendationservice (+3)"])
+    proc_jtr2sudiig(["recommendationservice (+2)"])
   end
   subgraph bnd_njyecf7fkf["container: checkoutservice"]
     proc_bnbkbzdihu(["checkoutservice (+2)"])
   end
   ext_5glqr7zsb5["OTLP collector"]
   ext_wnxd2gtvsa["Google Cloud Profiler"]
-  ext_xwfpv7zyiv["Unresolved grpc target"]
   store_ctwgzvsuvh[("Postgres")]
-  proc_bd4eson57f -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_bd4eson57f -->|"⟨plaintext auth:?⟩ grpc"| ext_5glqr7zsb5
   proc_bd4eson57f -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
-  proc_bd4eson57f -->|"⟨plaintext auth:?⟩ grpc"| ext_xwfpv7zyiv
   proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_pqtppnqgpv
   proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_pqtppnqgpv
   proc_jtr2sudiig -->|"⟨plaintext auth:?⟩ grpc"| proc_o3iuqswuye

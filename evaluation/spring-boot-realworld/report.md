@@ -1,6 +1,6 @@
 # code2design report: spring-boot-realworld
 
-Commit `ee17e31aafe7`, code2design 0.10.0, IR 0.4.
+Commit `ee17e31aafe7`, code2design 0.11.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | java | 116 |
 | (test files, not modelled) | 23 |
 
-Detectors: java@0.5, synth@0.10.0
+Detectors: java@0.5, synth@0.11.0
 
 Facts: app 1, config_value 1, control 8, entry_point 22, route_hook 29, router 10, store_access 94, weakness 2
 

@@ -9,12 +9,11 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | MySQL: verification_tokens | Data store | T R I D | credential | in no boundary | encryption at rest: unknown | holds sensitive data: confirm encryption at rest, access control and retention |
 | page (nne7) -> api.github.com | Data flow | T I D | - | repository: nextjs-taxonomy | none | authentication=unknown, encryption=tls: question for the team |
 | POST /api/webhooks/stripe handler -> MySQL: users | Data flow | T I D | financial, pii | repository: nextjs-taxonomy | none | authentication=unknown, encryption=unknown: question for the team |
-| MySQL: posts -> route (wmhe) | Data flow | T I D | - | repository: nextjs-taxonomy | none | authentication=unknown, encryption=unknown: question for the team |
+| MySQL: posts -> route | Data flow | T I D | - | repository: nextjs-taxonomy | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /robots.txt handler | Data flow | T I D | - | repository: nextjs-taxonomy | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | page (dashboard/billing) -> Stripe API | Data flow | T I D | - | repository: nextjs-taxonomy | none | authentication=unknown, encryption=tls: question for the team |
 | MySQL: users -> subscription | Data flow | T I D | financial, pii | repository: nextjs-taxonomy | none | authentication=unknown, encryption=unknown: question for the team |
 | MySQL: posts -> GET /api/posts handler | Data flow | T I D | - | repository: nextjs-taxonomy | none | authentication=unknown, encryption=unknown: question for the team |
-| route (pxwt) -> Unresolved HTTP target | Data flow | T I D | - | repository: nextjs-taxonomy | none | authentication=unknown, encryption=unknown: question for the team |
 | MySQL: posts -> POST /api/posts handler | Data flow | T I D | - | repository: nextjs-taxonomy | none | authentication=unknown, encryption=unknown: question for the team |
 | (...nextauth) -> Github identity provider | Data flow | T I D | - | repository: nextjs-taxonomy | none | authentication=unknown, encryption=tls: question for the team |
 | _route -> Github identity provider | Data flow | T I D | - | repository: nextjs-taxonomy | none | authentication=unknown, encryption=tls: question for the team |
@@ -46,7 +45,6 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | Postmark API | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
 | api.github.com | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
 | Github identity provider | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
-| Unresolved HTTP target | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
 | HTTP client | External entity | S R | - | - | - | inbound caller: verify authentication on every entry point |
 | Stripe API | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
 | MySQL: posts | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
@@ -62,7 +60,6 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | subscription | Process | S T R I D E | - | - | n/a (internal) |  |
 | page | Process | S T R I D E | - | - | n/a (internal) |  |
 | page | Process | S T R I D E | - | - | n/a (internal) |  |
-| route | Process | S T R I D E | - | - | n/a (internal) |  |
 | POST /api/webhooks/stripe handler | Process | S T R I D E | - | - | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent | entry point |
 | page ((dashboard)/dashboard) | Process | S T R I D E | - | - | n/a (internal) |  |
 | ANY /api/auth/{nextauth} handler | Process | S T R I D E | - | - | none | entry point |

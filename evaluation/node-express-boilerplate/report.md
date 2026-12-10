@@ -1,6 +1,6 @@
 # code2design report: node-express-boilerplate
 
-Commit `179ae84efec6`, code2design 0.10.0, IR 0.4.
+Commit `179ae84efec6`, code2design 0.11.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | javascript | 49 |
 | (test files, not modelled) | 10 |
 
-Detectors: config@0.5, js@0.5, synth@0.10.0
+Detectors: config@0.5, js@0.5, synth@0.11.0
 
 Facts: app 1, auth_strategy 1, boundary_hint 7, control 25, declared_link 1, dependencies 1, entry_point 15, listener 1, module 1, outbound_call 6, route_hook 7, router 5, router_mount 4, schema 22, store_access 21, weakness 2
 

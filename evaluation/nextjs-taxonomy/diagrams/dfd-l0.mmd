@@ -7,7 +7,6 @@ flowchart LR
   ext_52judy3jgp["Postmark API"]
   ext_cko2m74tnx["api.github.com"]
   ext_ghfgitmo72["Github identity provider"]
-  ext_miziwfdicw["Unresolved HTTP target"]
   ext_sga4qktkap["HTTP client"]
   ext_slqdx4hifp["Stripe API"]
   store_l5phlxvgob[("MySQL: accounts")]
@@ -18,7 +17,6 @@ flowchart LR
   proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_52judy3jgp
   proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_cko2m74tnx
   proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_ghfgitmo72
-  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ unknown"| ext_miziwfdicw
   proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: MySQL: accounts record (credential)"| store_l5phlxvgob
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (financial,pii)"| store_mftq653qte

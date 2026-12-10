@@ -1,6 +1,6 @@
 # code2design report: golang-gin-realworld
 
-Commit `de2be2ab8832`, code2design 0.10.0, IR 0.4.
+Commit `de2be2ab8832`, code2design 0.11.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | go | 21 |
 | (test files, not modelled) | 4 |
 
-Detectors: config@0.5, go@0.5, synth@0.10.0
+Detectors: config@0.5, go@0.5, synth@0.11.0
 
 Facts: app 1, control 1, dependencies 1, entry_point 27, listener 1, module 1, router 10, router_mount 9, schema 7, store_access 55
 

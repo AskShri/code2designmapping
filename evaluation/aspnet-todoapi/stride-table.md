@@ -13,7 +13,6 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | SQLite: AspNetUsers -> POST /users/token/{provider} handler | Data flow | T I D | credential, pii | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /scalar handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | HTTP client -> GET /auth/signin/{provider} handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
-| TodoClient -> Unresolved HTTP target | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: AspNetUsers -> CurrentUserExtensions | Data flow | T I D | credential, pii | repository: aspnet-todoapi | none | authentication=unknown, encryption=unknown: question for the team |
 | GET /auth/login/{provider} handler -> Google | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=tls: question for the team |
 | HTTP client -> POST /auth/login handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
@@ -36,7 +35,6 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> ANY /health handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | HTTP client -> GET /scalar/{documentName} handler | Data flow | T I D | - | repository: aspnet-todoapi | none | inbound crossing without authentication |
 | GET /auth/login/{provider} handler -> Auth0 | Data flow | T I D | - | repository: aspnet-todoapi | none | authentication=unknown, encryption=tls: question for the team |
-| Unresolved HTTP target | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
 | Auth0 | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
 | HTTP client | External entity | S R | - | - | - | inbound caller: verify authentication on every entry point |
 | Google | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
@@ -60,7 +58,6 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | GET /auth/signin/{provider} handler | Process | S T R I D E | - | - | none | entry point |
 | AuthClient | Process | S T R I D E | - | - | n/a (internal) |  |
 | GET /todos handler | Process | S T R I D E | - | - | RequireAuthorization | entry point |
-| TodoClient | Process | S T R I D E | - | - | n/a (internal) |  |
 | POST /auth/logout handler | Process | S T R I D E | - | - | RequireAuthorization | entry point |
 | POST /auth/register handler | Process | S T R I D E | - | - | none | entry point |
 | GET /auth/login/{provider} handler | Process | S T R I D E | - | - | none | entry point |

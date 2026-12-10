@@ -50,6 +50,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | SQL database: owners -> PetController | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL database: types -> VisitController | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | PetController -> SQL database: visits | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| HTTP client -> ANY /h2-console/* handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /actuator/loggers handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /actuator/sbom handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /oups handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
@@ -97,6 +98,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | GET /actuator/threaddump handler | Process | S T R I D E | - | - | none | entry point |
 | DELETE /actuator/caches/{param} handler | Process | S T R I D E | - | - | none | entry point |
 | GET /actuator/sbom handler | Process | S T R I D E | - | - | none | entry point |
+| ANY /h2-console/* handler | Process | S T R I D E | - | - | none | entry point |
 | GET /actuator/beans handler | Process | S T R I D E | - | - | none | entry point |
 | POST /owners/new handler | Process | S T R I D E | - | - | Valid | entry point |
 | GET /owners/{ownerId}/pets/new handler | Process | S T R I D E | - | - | none | entry point |
@@ -131,6 +133,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | no authentication control detected on GET /owners/{ownerId} | Weakness (info) | S E | - | - | ep:w7xv2txfgq | CWE-306 Entry point without a detected authentication control (review) at src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:178 |
 | no authentication control detected on GET /actuator/threaddump | Weakness (info) | S E | - | - | ep:nzqerehoyp | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
 | no authentication control detected on GET /actuator/scheduledtasks | Weakness (info) | S E | - | - | ep:ltlzr6ycw2 | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
+| no authentication control detected on ANY /h2-console/* | Weakness (info) | S E | - | - | ep:oiyqf3xcxz | CWE-306 Entry point without a detected authentication control (review) at pom.xml:76 |
 | no authentication control detected on GET /owners | Weakness (info) | S E | - | - | ep:pudtvrm65y | CWE-306 Entry point without a detected authentication control (review) at src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:94 |
 | no authentication control detected on POST /owners/{ownerId}/pets/{petId}/visits/new | Weakness (info) | S E | - | - | ep:ssujljemwk | CWE-306 Entry point without a detected authentication control (review) at src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:97 |
 | no authentication control detected on GET /vets.html | Weakness (info) | S E | - | - | ep:vlufte7rcw | CWE-306 Entry point without a detected authentication control (review) at src/main/java/org/springframework/samples/petclinic/vet/VetController.java:45 |

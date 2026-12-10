@@ -9,7 +9,6 @@ flowchart LR
   ext_l2biskukaq["SMTP mail relay"]
   ext_sga4qktkap["HTTP client"]
   store_5tztetcxc7[("Postgres: task")]
-  store_ctwgzvsuvh[("Postgres (table unresolved)")]
   store_ec5chz4iwz[("Postgres: post")]
   store_fngxh5bbyu[("Redis: rq:*")]
   store_i7jsjm575z[("Elasticsearch")]
@@ -23,7 +22,6 @@ flowchart LR
   proc_qfrmhnntgt -->|"⟨TLS auth:?⟩ https"| ext_77pfc4anjp
   proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ smtp<br/>smtp: from ResetPasswordRequestForm (pii)"| ext_l2biskukaq
   proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_5tztetcxc7
-  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_ctwgzvsuvh
   proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_ec5chz4iwz
   proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ redis"| store_fngxh5bbyu
   proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ https"| store_i7jsjm575z
@@ -31,7 +29,6 @@ flowchart LR
   proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| store_tvae56uepz
   proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_ywqpbbusfu
   store_5tztetcxc7 -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
-  store_ctwgzvsuvh -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
   store_ec5chz4iwz -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
   store_i7jsjm575z -->|"⟨TLS? auth:?⟩ https"| proc_qfrmhnntgt
   store_kuwedioo2t -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt

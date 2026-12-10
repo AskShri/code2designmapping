@@ -1,6 +1,6 @@
 # code2design report: eshoponweb
 
-Commit `4da8212117e8`, code2design 0.10.0, IR 0.4.
+Commit `4da8212117e8`, code2design 0.11.0, IR 0.4.
 
 ## Threat model status
 
@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 50 source files, 4 deployment descriptors and 0 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 77 processes, 8 data stores, 2 external entities, 5 trust boundaries, 145 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 85 processes, 8 data stores, 2 external entities, 5 trust boundaries, 156 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 6 threat-agent groups, 9 assets, 50 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 15 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -37,20 +37,20 @@ What the model was built from. The logical view comes from source code; the depl
 | c_sharp | 244 |
 | (test files, not modelled) | 45 |
 
-Detectors: config@0.5, csharp@0.5, provided, synth@0.10.0
+Detectors: config@0.5, csharp@0.5, provided, synth@0.11.0
 
-Facts: app 2, boundary_hint 7, call_edge 2, config_value 4, control 21, entry_point 53, listener 2, outbound_call 6, router 25, schema 8, store_access 129, store_relation 4, weakness 3
+Facts: app 2, boundary_hint 7, call_edge 2, config_value 4, control 21, entry_point 57, listener 2, outbound_call 6, router 26, schema 8, store_access 120, store_relation 2, weakness 3
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 77 |
+| processes | 85 |
 | entities | 2 |
 | stores | 8 |
 | boundaries | 5 |
-| flows | 145 |
-| entry_points | 52 |
+| flows | 156 |
+| entry_points | 56 |
 | controls | 10 |
 | weaknesses | 20 |
 | schemas | 8 |
@@ -62,7 +62,7 @@ Facts: app 2, boundary_hint 7, call_edge 2, config_value 4, control 21, entry_po
 
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
-- **http**: 50 entry points, 17 without a detected authentication control (17 of them published outside the deployment); 2 infrastructure entry points (health, preflight, docs) not counted
+- **http**: 50 entry points, 17 without a detected authentication control (17 of them published outside the deployment); 6 infrastructure entry points (health, preflight, docs) not counted
 - **listeners**: src/PublicApi/Program.cs port ? (TLS), src/Web/Program.cs port ? (TLS)
 - **exit points carrying sensitive data**: none detected
 - **weaknesses**: 3 high, 17 info (see stride-table.md and findings.sarif)
@@ -72,8 +72,8 @@ Entry points are where a threat agent first touches the system; exit points are 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
 | POST /api/authenticate | public | none | SQL Server: AspNetUsers |
-| GET /Order/MyOrders | public | Authorize | SQL Server: Order, SQL Server: OrderItem |
-| GET /Order/Detail/{orderId} | public | Authorize | SQL Server: Order, SQL Server: OrderItem |
+| GET /Order/MyOrders | public | Authorize | SQL Server: Order |
+| GET /Order/Detail/{orderId} | public | Authorize | SQL Server: Order |
 | GET /Account/ConfirmEmail | public | none | SQL Server: AspNetUsers |
 | GET /Manage/TwoFactorAuthentication | public | Authorize | SQL Server: AspNetUsers |
 | PUT /api/catalog-items | public | Authorize | SQL Server: CatalogItem |
@@ -84,6 +84,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 | GET /Basket | public | none | SQL Server: Basket, SQL Server: BasketItem, SQL Server: CatalogItem |
 | POST /Account/Logout | public | none | - |
 | POST /User/Logout | public | Authorize | - |
+| GET /swagger/index.html (infrastructure) (provided by Swashbuckle.AspNetCore) | public | none | - |
 | GET /Manage/ExternalLogins | public | Authorize | SQL Server: AspNetUsers |
 | POST /Admin/EditCatalogItem | public | Authorize | SQL Server: CatalogItem |
 | GET /api/catalog-brands | public | none | SQL Server: CatalogBrand |
@@ -94,6 +95,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 | GET /Manage/ResetAuthenticatorWarning | public | Authorize | - |
 | GET /Manage/MyAccount | public | Authorize | SQL Server: AspNetUsers |
 | POST /api/catalog-items | public | Authorize | SQL Server: CatalogItem |
+| GET /swagger/{documentName}/swagger.json (infrastructure) (provided by Swashbuckle.AspNetCore) | public | none | - |
 | GET /Error | public | none | - |
 | POST /Manage/EnableAuthenticator | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
 | GET /Account/Register | public | none | - |
@@ -112,11 +114,13 @@ Entry points are where a threat agent first touches the system; exit points are 
 | GET /Account/Login | public | none | - |
 | POST /Manage/RemoveLogin | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
 | GET /api/catalog-types | public | none | SQL Server: CatalogType |
+| GET /swagger (infrastructure) (provided by Swashbuckle.AspNetCore) | public | none | - |
 | GET /Basket/Checkout | public | Authorize | SQL Server: Basket, SQL Server: BasketItem, SQL Server: CatalogItem |
 | GET /Account/Logout | public | none | - |
 | GET /Privacy | public | none | - |
 | POST /Basket | public | none | SQL Server: Basket, SQL Server: BasketItem, SQL Server: CatalogItem |
 | GET /Admin/EditCatalogItem | public | Authorize | - |
+| GET /swagger/* (infrastructure) (provided by Swashbuckle.AspNetCore) | public | none | - |
 | POST /Manage/MyAccount | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
 | GET /api/catalog-items | public | none | SQL Server: CatalogItem |
 | GET /Manage/GenerateRecoveryCodesWarning | public | Authorize | SQL Server: AspNetUsers |
@@ -171,9 +175,9 @@ Entry points are where a threat agent first touches the system; exit points are 
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd); 40 of 52 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd); 40 of 56 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
-Entry points with no sequence diagram (12): ANY /api_health_check, ANY /home_page_health_check, DELETE /api/catalog-items/{catalogItemId}, GET /Admin/EditCatalogItem, GET /Basket/Success, GET /Manage/ResetAuthenticatorWarning, GET /Manage/ShowRecoveryCodes, GET /Manage/TwoFactorAuthentication, GET /User, POST /User/Logout, POST /api/catalog-items, PUT /api/catalog-items
+Entry points with no sequence diagram (16): ANY /api_health_check, ANY /home_page_health_check, DELETE /api/catalog-items/{catalogItemId}, GET /Admin/EditCatalogItem, GET /Basket/Success, GET /Manage/ResetAuthenticatorWarning, GET /Manage/ShowRecoveryCodes, GET /Order/MyOrders, GET /User, GET /swagger, GET /swagger/*, GET /swagger/index.html, GET /swagger/{documentName}/swagger.json, POST /User/Logout, POST /api/catalog-items, PUT /api/catalog-items
 
 ## Lint
 
@@ -193,6 +197,7 @@ Entry points with no sequence diagram (12): ANY /api_health_check, ANY /home_pag
 - **warning** `asset-without-control` Insider with access to container: eshopwebmvc reaches Financial data with no control that stops it (row trace:2abxmen5z4)
 - **warning** `asset-without-control` Insider with access to repository: eshoponweb reaches Financial data with no control that stops it (row trace:dk55l73vdc)
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Basket handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /swagger/index.html handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/catalog-brands handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Account/ConfirmEmail handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/catalog-types handler
@@ -205,7 +210,10 @@ Entry points with no sequence diagram (12): ANY /api_health_check, ANY /home_pag
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /Account/Logout handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Error handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /Basket handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /swagger handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /swagger/* handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /Privacy handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /swagger/{documentName}/swagger.json handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/catalog-items handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/catalog-items/{catalogItemId} handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /Account/Login handler
@@ -216,16 +224,19 @@ Entry points with no sequence diagram (12): ANY /api_health_check, ANY /home_pag
 - **warning** `weakness-plaintext-credentials` CWE-798 hard-coded JWT_SECRET_KEY (src/ApplicationCore/Constants/AuthorizationConstants.cs:11)
 - **info** `black-hole-or-miracle` process GET /Manage/ResetAuthenticatorWarning handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CatalogBrandListEndpoint has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET|POST /Manage/SetPassword handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /Manage/SetPassword handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CatalogItemGetByIdEndpoint has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Manage/GenerateRecoveryCodesWarning handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Error handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /swagger handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Manage/ExternalLogins handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /swagger/{documentName}/swagger.json handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process IdentityTokenClaimService has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Basket/Success handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET|POST /Manage/MyAccount handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /Manage/MyAccount handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Admin/EditCatalogItem handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Privacy handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /swagger/index.html handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GetMyOrdersHandler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /User/Logout handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Manage/Disable2faWarning handler has only inputs; a detector may be missing
@@ -234,7 +245,8 @@ Entry points with no sequence diagram (12): ANY /api_health_check, ANY /home_pag
 - **info** `black-hole-or-miracle` process POST /Manage/LinkLogin handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GetOrderDetailsHandler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Account/Logout handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET|POST /Manage/ChangePassword handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /Manage/ChangePassword handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /swagger/* handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ANY /api_health_check handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CatalogLookupDataService has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Account/Login handler has only inputs; a detector may be missing
@@ -244,26 +256,18 @@ Entry points with no sequence diagram (12): ANY /api_health_check, ANY /home_pag
 - **info** `black-hole-or-miracle` process GET /Account/Register handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process HttpService has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CatalogViewModelService has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process POST /Manage/ChangePassword handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CatalogTypeListEndpoint has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Manage/ShowRecoveryCodes handler has only inputs; a detector may be missing
 - **info** `unknown-link-attributes` SQL Server: CatalogType -> CatalogContextSeed: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQL Server: AspNetUsers -> GET /Manage/ExternalLogins handler: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` POST /Account/Login handler -> SQL Server: AspNetUsers: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL Server: Basket -> BasketViewModelService: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` CustomAuthStateProvider -> Unresolved HTTP target: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL Server: CatalogItem -> UpdateCatalogItemEndpoint: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL Server: AspNetUsers -> POST /Manage/RemoveLogin handler: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL Server: CatalogType -> CatalogTypeListEndpoint: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL Server: CatalogBrand -> CatalogBrandListEndpoint: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` ManageController -> SQL Server: AspNetUsers: authentication=unknown, encryption=unknown
-- **info** `unknown-link-attributes` SQL Server: Order -> GetMyOrdersHandler: authentication=unknown, encryption=unknown
-- ... 64 more
+- ... 75 more
 
 ## Inferred elements (dashed in diagrams)
 
-- Internet (confidence 0.8): 52 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone
+- Internet (confidence 0.8): 56 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone
 - repository: eshoponweb (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
-- Insider with access to container: eshopwebmvc (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 8 data store(s), holds 2 secret(s) and processes 3 data asset(s)
+- Insider with access to container: eshopwebmvc (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 7 data store(s), holds 2 secret(s) and processes 3 data asset(s)
 - Compromised external service (confidence 0.7): each of the 1 outbound dependencies is a potentially hostile responder
 - Anonymous HTTP caller (confidence 0.9): 50 entry points are reachable from outside, 17 of them without a detected authentication control
 - Insider with access to repository: eshoponweb (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 8 data store(s), holds 2 secret(s) and processes 3 data asset(s)
@@ -280,8 +284,8 @@ Entry points with no sequence diagram (12): ANY /api_health_check, ANY /home_pag
 - `unknown_attribute` src/PublicApi/CatalogItemEndpoints/UpdateCatalogItemEndpoint.cs:41: Question: what is the authentication and encryption of the link to SQL Server: CatalogItem?
 - `unknown_attribute` src/PublicApi/CatalogBrandEndpoints/CatalogBrandListEndpoint.cs:40: Question: what is the authentication and encryption of the link to SQL Server: CatalogBrand?
 - `unknown_attribute` src/Web/Features/MyOrders/GetMyOrdersHandler.cs:22: Question: what is the authentication and encryption of the link to SQL Server: Order?
-- `unknown_attribute` src/Web/Features/OrderDetails/GetOrderDetailsHandler.cs:22: Question: what is the authentication and encryption of the link to SQL Server: OrderItem?
 - `unknown_attribute` src/ApplicationCore/Services/BasketService.cs:31: Question: what is the authentication and encryption of the link to SQL Server: BasketItem?
+- `unknown_attribute` src/ApplicationCore/Services/OrderService.cs:51: Question: what is the authentication and encryption of the link to SQL Server: OrderItem?
 - `unknown_attribute` src/Infrastructure/Data/CatalogContext.cs:20: Question: is SQL Server: BasketItem encrypted at rest? It holds financial.
 - `unknown_attribute` src/Infrastructure/Data/CatalogContext.cs:15: Question: is SQL Server: CatalogItem encrypted at rest? It holds financial.
 - `unknown_attribute` src/Infrastructure/Identity/AppIdentityDbContext.cs:7: Question: is SQL Server: AspNetUsers encrypted at rest? It holds credential, pii.

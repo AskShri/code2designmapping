@@ -1,6 +1,6 @@
 # code2design report: go-base-chi
 
-Commit `5f852fdb86c0`, code2design 0.10.0, IR 0.4.
+Commit `5f852fdb86c0`, code2design 0.11.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | go | 39 |
 | (test files, not modelled) | 1 |
 
-Detectors: config@0.5, go@0.5, synth@0.10.0
+Detectors: config@0.5, go@0.5, synth@0.11.0
 
 Facts: app 9, boundary_hint 3, control 3, declared_link 1, dependencies 1, entry_point 19, module 1, outbound_call 1, route_hook 3, router 13, router_mount 12, schema 3, store_access 32, weakness 1
 
