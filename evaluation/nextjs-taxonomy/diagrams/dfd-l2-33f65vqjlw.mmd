@@ -1,0 +1,26 @@
+%% L2 - pages
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: nextjs-taxonomy"]
+    proc_sjyastqro3(["ANY /api/auth/{nextauth} handler"])
+    proc_zdz2out7dd(["(...nextauth)"])
+  end
+  ext_ghfgitmo72["Github identity provider"]
+  ext_sga4qktkap["HTTP client"]
+  store_l5phlxvgob[("MySQL: accounts")]
+  store_mftq653qte[("MySQL: users")]
+  store_rdgumuwf74[("MySQL: verification_tokens")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_sjyastqro3
+  proc_zdz2out7dd -->|"⟨TLS auth:?⟩ https"| ext_ghfgitmo72
+  proc_zdz2out7dd -->|"⟨TLS? auth:?⟩ sql: MySQL: accounts record (credential)"| store_l5phlxvgob
+  proc_zdz2out7dd -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (financial,pii)"| store_mftq653qte
+  proc_zdz2out7dd -->|"⟨TLS? auth:?⟩ sql: MySQL: verification_tokens record (credential)"| store_rdgumuwf74
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,47 @@
+%% L2 - users
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: golang-gin-realworld"]
+    proc_2yqtn6nv32(["POST /api/users/login handler"])
+    proc_3dfhhpmn7b(["models (3dfh)"])
+    proc_a5ceoym3ks(["GET /api/profiles/{username} handler"])
+    proc_bpwpapi4pi(["PUT /api/user handler"])
+    proc_hmg6lls77t(["middlewares"])
+    proc_m6x4lthgvl(["POST /api/profiles/{username}/follow handler"])
+    proc_p4bb3jb5ao(["DELETE /api/profiles/{username}/follow handler"])
+    proc_spszvh56vd(["POST /api/users handler"])
+    proc_yz7v7j3spq(["GET /api/user handler"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_bsregusle5[("SQLite: FollowModel")]
+  store_cck43qyjgx[("SQLite: UserModel")]
+  store_zud464dxbb[("SQLite (table unresolved)")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_2yqtn6nv32
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_a5ceoym3ks
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_bpwpapi4pi
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_m6x4lthgvl
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_p4bb3jb5ao
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_spszvh56vd
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_yz7v7j3spq
+  proc_2yqtn6nv32 -->|"call"| proc_3dfhhpmn7b
+  proc_2yqtn6nv32 -->|"call"| proc_hmg6lls77t
+  proc_3dfhhpmn7b -->|"⟨TLS? auth:?⟩ sql"| store_bsregusle5
+  proc_3dfhhpmn7b -->|"⟨TLS? auth:?⟩ sql"| store_zud464dxbb
+  proc_a5ceoym3ks -->|"call"| proc_3dfhhpmn7b
+  proc_bpwpapi4pi -->|"call"| proc_3dfhhpmn7b
+  proc_bpwpapi4pi -->|"call"| proc_hmg6lls77t
+  proc_m6x4lthgvl -->|"call"| proc_3dfhhpmn7b
+  proc_p4bb3jb5ao -->|"call"| proc_3dfhhpmn7b
+  proc_spszvh56vd -->|"call"| proc_3dfhhpmn7b
+  store_bsregusle5 -->|"⟨TLS? auth:?⟩ sql"| proc_3dfhhpmn7b
+  store_cck43qyjgx -->|"⟨TLS? auth:?⟩ sql: SQLite: UserModel record (credential,pii)"| proc_3dfhhpmn7b
+  store_cck43qyjgx -->|"⟨TLS? auth:?⟩ sql: SQLite: UserModel record (credential,pii)"| proc_hmg6lls77t
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,13 @@
+%% Control flow: GET /api/tags
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_aybiz3atpu as GET /api/tags handler
+  participant proc_k4l4axmopg as models (k4l4)
+  participant store_jnxnsdv5hq as SQLite - TagModel
+  ext_sga4qktkap->>proc_aybiz3atpu: GET /api/tags
+  proc_aybiz3atpu->>proc_k4l4axmopg: call
+  proc_k4l4axmopg->>store_jnxnsdv5hq: read
+  store_jnxnsdv5hq-->>proc_k4l4axmopg: sql
+  proc_k4l4axmopg->>store_jnxnsdv5hq: sql
+  proc_aybiz3atpu-->>ext_sga4qktkap: response

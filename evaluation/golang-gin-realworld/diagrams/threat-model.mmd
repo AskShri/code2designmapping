@@ -1,0 +1,63 @@
+%% Threat model - golang-gin-realworld
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: golang-gin-realworld"]
+    proc_6wikaq5r2c(["users (+9)"])
+    proc_vymxnij242(["articles (+13)"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_bsregusle5[("SQLite: FollowModel")]
+  store_cck43qyjgx[("SQLite: UserModel · A1 PII, A2 Credential")]
+  store_dvzg2wjtrx[("SQLite: ArticleModel")]
+  store_iav35ozifz[("SQLite: ArticleUserModel")]
+  store_jnxnsdv5hq[("SQLite: TagModel")]
+  store_oq4q2ydfq6[("SQLite: FavoriteModel")]
+  store_pmmghu5vhb[("SQLite: article_tags")]
+  store_rie7k6es2q[("SQLite: CommentModel")]
+  store_zud464dxbb[("SQLite (table unresolved)")]
+  agent_T1>"T1 Anonymous HTTP caller - unauthorized external"]
+  style agent_T1 stroke-dasharray: 5 5
+  agent_T2>"T2 Insider with access to repository: golang-gin-realworld - authorized internal"]
+  style agent_T2 stroke-dasharray: 5 5
+  agent_T3>"T3 Authenticated HTTP caller - authorized external"]
+  style agent_T3 stroke-dasharray: 5 5
+  controls_key["Blocking controls: C1 users.AuthMiddleware (authn, 12 entry points)"]
+  style controls_key fill:none,stroke-dasharray: 3 3
+  ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨TLS? auth:none⟩ http"| proc_6wikaq5r2c
+  ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨TLS? auth:none⟩ http"| proc_vymxnij242
+  proc_6wikaq5r2c -->|"⟨TLS? auth:?⟩ sql"| store_bsregusle5
+  proc_6wikaq5r2c -->|"⟨TLS? auth:?⟩ sql"| store_zud464dxbb
+  proc_vymxnij242 -->|"⟨TLS? auth:?⟩ sql"| store_dvzg2wjtrx
+  proc_vymxnij242 -->|"⟨TLS? auth:?⟩ sql"| store_jnxnsdv5hq
+  proc_vymxnij242 -->|"⟨TLS? auth:?⟩ sql"| store_oq4q2ydfq6
+  proc_vymxnij242 -->|"⟨TLS? auth:?⟩ sql"| store_pmmghu5vhb
+  proc_vymxnij242 -->|"⟨TLS? auth:?⟩ sql"| store_rie7k6es2q
+  proc_vymxnij242 -->|"⟨TLS? auth:?⟩ sql"| store_zud464dxbb
+  store_bsregusle5 -->|"⟨TLS? auth:?⟩ sql"| proc_6wikaq5r2c
+  store_cck43qyjgx -->|"⟨TLS? auth:?⟩ sql: SQLite: UserModel record (credential,pii)"| proc_6wikaq5r2c
+  store_cck43qyjgx -->|"⟨TLS? auth:?⟩ sql: SQLite: UserModel record (credential,pii)"| proc_vymxnij242
+  store_dvzg2wjtrx -->|"⟨TLS? auth:?⟩ sql"| proc_vymxnij242
+  store_iav35ozifz -->|"⟨TLS? auth:?⟩ sql"| proc_vymxnij242
+  store_jnxnsdv5hq -->|"⟨TLS? auth:?⟩ sql"| proc_vymxnij242
+  store_oq4q2ydfq6 -->|"⟨TLS? auth:?⟩ sql"| proc_vymxnij242
+  store_pmmghu5vhb -->|"⟨TLS? auth:?⟩ sql"| proc_vymxnij242
+  store_rie7k6es2q -->|"⟨TLS? auth:?⟩ sql"| proc_vymxnij242
+  agent_T1 -.->|"missing control: A1,A2"| ext_sga4qktkap
+  agent_T2 -.->|"missing control: A1,A2"| proc_6wikaq5r2c
+  agent_T2 -.->|"missing control: A1,A2"| proc_vymxnij242
+  agent_T3 -.->|"missing control: A1,A2"| ext_sga4qktkap
+  linkStyle 19,20,21,22 stroke-width:4px
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_k["thick line: see its label"]
+    lg_n["(+N): N elements collapsed into this one"]
+    lg_a>"Threat agent group (dashed: inferred)"]
+    lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]
+    lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

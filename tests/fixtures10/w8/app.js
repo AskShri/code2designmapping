@@ -1,0 +1,11 @@
+const express = require('express')
+const crypto = require('crypto')
+const app = express()
+app.use(express.json())
+const { Webhook } = require('svix')
+const jwt = require('jsonwebtoken')
+app.get('/me', (req, res) => {
+  const claims = jwt.verify(req.headers.authorization, process.env.JWT)
+  res.json(claims)
+})
+app.listen(3000)

@@ -1,0 +1,29 @@
+%% Control flow: GET /api/test/admin
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_wivfkbrhwv as cors
+  participant ctl_54e76zb6wz as authJwt.verifyToken
+  participant ctl_gwbfyashcb as authJwt.isAdmin
+  participant proc_6ix5egrajn as GET /api/test/admin handler
+  participant proc_cdl4updssw as authJwt
+  participant store_mftq653qte as MySQL - users
+  participant store_gjcyihjzh7 as MySQL - user_roles
+  participant store_sdxeu7f3xi as MySQL - roles
+  ext_sga4qktkap->>ctl_wivfkbrhwv: GET /api/test/admin (cors)
+  ctl_wivfkbrhwv->>ctl_54e76zb6wz: GET /api/test/admin (authn)
+  opt authn fails
+    ctl_54e76zb6wz-->>ext_sga4qktkap: rejected
+  end
+  ctl_54e76zb6wz->>ctl_gwbfyashcb: GET /api/test/admin (authz)
+  opt authz fails
+    ctl_gwbfyashcb-->>ext_sga4qktkap: rejected
+  end
+  ctl_gwbfyashcb->>proc_6ix5egrajn: dispatch
+  proc_cdl4updssw->>store_mftq653qte: read
+  store_mftq653qte-->>proc_cdl4updssw: sql - MySQL - users record (credential,pii)
+  proc_cdl4updssw->>store_gjcyihjzh7: read
+  store_gjcyihjzh7-->>proc_cdl4updssw: sql - MySQL - user_roles record (credential,pii)
+  proc_cdl4updssw->>store_sdxeu7f3xi: read
+  store_sdxeu7f3xi-->>proc_cdl4updssw: sql
+  proc_6ix5egrajn-->>ext_sga4qktkap: response

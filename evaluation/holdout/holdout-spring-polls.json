@@ -1,0 +1,254 @@
+{
+ "entry_points": [
+  "POST /api/auth/signin",
+  "POST /api/auth/signup",
+  "GET /api/polls",
+  "POST /api/polls",
+  "GET /api/polls/:param",
+  "POST /api/polls/:param/votes",
+  "GET /api/user/me",
+  "GET /api/user/checkUsernameAvailability",
+  "GET /api/user/checkEmailAvailability",
+  "GET /api/users/:param",
+  "GET /api/users/:param/polls",
+  "GET /api/users/:param/votes"
+ ],
+ "infrastructure": [],
+ "authenticated": [
+  "POST /api/polls",
+  "POST /api/polls/:param/votes",
+  "GET /api/user/me"
+ ],
+ "stores": [
+  "mysql:users",
+  "mysql:user_roles",
+  "mysql:roles",
+  "mysql:polls",
+  "mysql:choices",
+  "mysql:votes"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "POST /api/auth/signin",
+   "mysql:users"
+  ],
+  [
+   "POST /api/auth/signin",
+   "mysql:user_roles"
+  ],
+  [
+   "POST /api/auth/signin",
+   "mysql:roles"
+  ],
+  [
+   "POST /api/auth/signup",
+   "mysql:users"
+  ],
+  [
+   "POST /api/auth/signup",
+   "mysql:user_roles"
+  ],
+  [
+   "POST /api/auth/signup",
+   "mysql:roles"
+  ],
+  [
+   "GET /api/polls",
+   "mysql:users"
+  ],
+  [
+   "GET /api/polls",
+   "mysql:user_roles"
+  ],
+  [
+   "GET /api/polls",
+   "mysql:roles"
+  ],
+  [
+   "GET /api/polls",
+   "mysql:polls"
+  ],
+  [
+   "GET /api/polls",
+   "mysql:choices"
+  ],
+  [
+   "GET /api/polls",
+   "mysql:votes"
+  ],
+  [
+   "POST /api/polls",
+   "mysql:users"
+  ],
+  [
+   "POST /api/polls",
+   "mysql:user_roles"
+  ],
+  [
+   "POST /api/polls",
+   "mysql:roles"
+  ],
+  [
+   "POST /api/polls",
+   "mysql:polls"
+  ],
+  [
+   "POST /api/polls",
+   "mysql:choices"
+  ],
+  [
+   "GET /api/polls/:param",
+   "mysql:users"
+  ],
+  [
+   "GET /api/polls/:param",
+   "mysql:user_roles"
+  ],
+  [
+   "GET /api/polls/:param",
+   "mysql:roles"
+  ],
+  [
+   "GET /api/polls/:param",
+   "mysql:polls"
+  ],
+  [
+   "GET /api/polls/:param",
+   "mysql:choices"
+  ],
+  [
+   "GET /api/polls/:param",
+   "mysql:votes"
+  ],
+  [
+   "POST /api/polls/:param/votes",
+   "mysql:users"
+  ],
+  [
+   "POST /api/polls/:param/votes",
+   "mysql:user_roles"
+  ],
+  [
+   "POST /api/polls/:param/votes",
+   "mysql:roles"
+  ],
+  [
+   "POST /api/polls/:param/votes",
+   "mysql:polls"
+  ],
+  [
+   "POST /api/polls/:param/votes",
+   "mysql:choices"
+  ],
+  [
+   "POST /api/polls/:param/votes",
+   "mysql:votes"
+  ],
+  [
+   "GET /api/user/me",
+   "mysql:users"
+  ],
+  [
+   "GET /api/user/me",
+   "mysql:user_roles"
+  ],
+  [
+   "GET /api/user/me",
+   "mysql:roles"
+  ],
+  [
+   "GET /api/user/checkUsernameAvailability",
+   "mysql:users"
+  ],
+  [
+   "GET /api/user/checkUsernameAvailability",
+   "mysql:user_roles"
+  ],
+  [
+   "GET /api/user/checkUsernameAvailability",
+   "mysql:roles"
+  ],
+  [
+   "GET /api/user/checkEmailAvailability",
+   "mysql:users"
+  ],
+  [
+   "GET /api/user/checkEmailAvailability",
+   "mysql:user_roles"
+  ],
+  [
+   "GET /api/user/checkEmailAvailability",
+   "mysql:roles"
+  ],
+  [
+   "GET /api/users/:param",
+   "mysql:users"
+  ],
+  [
+   "GET /api/users/:param",
+   "mysql:user_roles"
+  ],
+  [
+   "GET /api/users/:param",
+   "mysql:roles"
+  ],
+  [
+   "GET /api/users/:param",
+   "mysql:polls"
+  ],
+  [
+   "GET /api/users/:param",
+   "mysql:votes"
+  ],
+  [
+   "GET /api/users/:param/polls",
+   "mysql:users"
+  ],
+  [
+   "GET /api/users/:param/polls",
+   "mysql:user_roles"
+  ],
+  [
+   "GET /api/users/:param/polls",
+   "mysql:roles"
+  ],
+  [
+   "GET /api/users/:param/polls",
+   "mysql:polls"
+  ],
+  [
+   "GET /api/users/:param/polls",
+   "mysql:choices"
+  ],
+  [
+   "GET /api/users/:param/polls",
+   "mysql:votes"
+  ],
+  [
+   "GET /api/users/:param/votes",
+   "mysql:users"
+  ],
+  [
+   "GET /api/users/:param/votes",
+   "mysql:user_roles"
+  ],
+  [
+   "GET /api/users/:param/votes",
+   "mysql:roles"
+  ],
+  [
+   "GET /api/users/:param/votes",
+   "mysql:polls"
+  ],
+  [
+   "GET /api/users/:param/votes",
+   "mysql:choices"
+  ],
+  [
+   "GET /api/users/:param/votes",
+   "mysql:votes"
+  ]
+ ],
+ "notes": "Server is polling-app-server (Spring Boot 2.x, spring-boot-starter-web/security/data-jpa, no actuator, no springdoc/swagger in pom.xml:28-87); polling-app-client is a browser frontend (ignored). No context-path in application.properties; paths are class @RequestMapping + method mapping: AuthController.java:33 (/api/auth) :51 signin :67 signup; PollController.java:23 (/api/polls) :40 GET, :47 POST, :60 GET /{pollId}, :66 POST /{pollId}/votes; UserController.java:20 (/api) :37 /user/me, :44, :50, :56 /users/{username}, :69 .../polls, :77 .../votes. Auth: SecurityConfig.java:73-91: /api/auth/** permitAll, the two check*Availability permitAll, GET /api/polls/** and GET /api/users/** permitAll (handlers take @CurrentUser which may be null = optional auth, not counted), anyRequest authenticated -> GET /api/user/me, POST /api/polls, POST /api/polls/{id}/votes (these also carry @PreAuthorize hasRole('USER'), method security enabled SecurityConfig.java:24-28). 401 via JwtAuthenticationEntryPoint. Mechanism: Bearer JWT in JwtAuthenticationFilter (added SecurityConfig.java:94); it runs on every request and when a valid token is present calls CustomUserDetailsService.loadUserById (JwtAuthenticationFilter.java:42) -> userRepository.findById + UserPrincipal.create (UserPrincipal.java:38-41) which iterates user.getRoles() (lazy @ManyToMany via join table user_roles, User.java:44-48, loaded inside @Transactional). Following the spring-boot-realworld precedent, users/user_roles/roles edges are therefore recorded on every route (for signin they also come from loadUserByUsername; for signup from existsByUsername/existsByEmail, roleRepository.findByName and userRepository.save which inserts users + user_roles). Handler-only reach (without the filter): me = none; check* = users; GET /api/users/:param = users, polls (countByCreatedBy), votes (countByUserId); the list routes and GET poll = polls, choices, votes, users; POST poll = polls, choices; POST vote = polls, choices, users (getOne reference + creator findById), votes. Store: MySQL (application.properties spring.datasource.url jdbc:mysql, MySQL5InnoDBDialect; docker-compose mysql:5.7). Tables from @Table: users, roles, polls, choices, votes; join table user_roles. Poll.choices is @OneToMany EAGER cascade ALL (Poll.java:26-35) so every Poll load/save touches choices; countByCreatedBy is a count and does not load choices. POST /api/polls does not touch votes (PollService.createPoll). Vote queries are JPQL in VoteRepository (implicit joins only on FK ids). JPA auditing (AuditingConfig) reads the security context, no DB. Not listed: Spring Boot default /error and default static-resource handler (/**, /webjars/**; no static files exist under src/main/resources), consistent with the other Spring ground truths; CORS is global config (WebMvcConfig) with no app-registered OPTIONS route. data.sql and db/migration are seed/migration (ignored). No outbound calls (no RestTemplate/WebClient/mail); JWT signing is local (JwtTokenProvider)."
+}

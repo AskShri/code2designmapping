@@ -1,0 +1,557 @@
+{
+ "holdout3-flask-realworld": {
+  "entry_points": {
+   "precision": 1.0,
+   "recall": 0.95,
+   "predicted": 19,
+   "truth": 20,
+   "missed": [
+    "GET /static/:param"
+   ],
+   "spurious": []
+  },
+  "infrastructure": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 12,
+   "truth": 12,
+   "missed": [],
+   "spurious": []
+  },
+  "stores": {
+   "precision": 0.83,
+   "recall": 0.62,
+   "predicted": 6,
+   "truth": 8,
+   "missed": [
+    "postgres:favoritor_assoc",
+    "postgres:followers_assoc",
+    "postgres:tag_assoc"
+   ],
+   "spurious": [
+    "postgres:*"
+   ]
+  },
+  "entities": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": 1.0,
+   "recall": 0.18,
+   "predicted": 15,
+   "truth": 84,
+   "missed": [
+    "('DELETE /api/articles/:param', 'postgres:comment')",
+    "('DELETE /api/articles/:param', 'postgres:favoritor_assoc')",
+    "('DELETE /api/articles/:param', 'postgres:tag_assoc')",
+    "('DELETE /api/articles/:param', 'postgres:tags')",
+    "('DELETE /api/articles/:param', 'postgres:userprofile')",
+    "('DELETE /api/articles/:param', 'postgres:users')",
+    "('DELETE /api/articles/:param/comments/:param', 'postgres:comment')",
+    "('DELETE /api/articles/:param/comments/:param', 'postgres:userprofile')",
+    "('DELETE /api/articles/:param/comments/:param', 'postgres:users')",
+    "('DELETE /api/articles/:param/favorite', 'postgres:favoritor_assoc')",
+    "('DELETE /api/articles/:param/favorite', 'postgres:followers_assoc')",
+    "('DELETE /api/articles/:param/favorite', 'postgres:tag_assoc')",
+    "('DELETE /api/articles/:param/favorite', 'postgres:tags')",
+    "('DELETE /api/articles/:param/favorite', 'postgres:userprofile')",
+    "('DELETE /api/articles/:param/favorite', 'postgres:users')"
+   ],
+   "spurious": []
+  }
+ },
+ "holdout3-nestjs-boilerplate": {
+  "entry_points": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 22,
+   "truth": 21,
+   "missed": [
+    "DELETE /api/v1/auth/me",
+    "DELETE /api/v1/users/:param",
+    "GET /api/v1/auth/me",
+    "GET /api/v1/files/:param",
+    "GET /api/v1/users",
+    "GET /api/v1/users/:param",
+    "PATCH /api/v1/auth/me",
+    "PATCH /api/v1/users/:param",
+    "POST /api/v1/auth/apple/login",
+    "POST /api/v1/auth/email/confirm",
+    "POST /api/v1/auth/email/confirm/new",
+    "POST /api/v1/auth/email/login",
+    "POST /api/v1/auth/email/register",
+    "POST /api/v1/auth/facebook/login",
+    "POST /api/v1/auth/forgot/password"
+   ],
+   "spurious": [
+    "DELETE /v1/auth/me",
+    "DELETE /v1/users/:param",
+    "GET /",
+    "GET /v1/auth/me",
+    "GET /v1/files/:param",
+    "GET /v1/users",
+    "GET /v1/users/:param",
+    "PATCH /v1/auth/me",
+    "PATCH /v1/users/:param",
+    "POST /v1/auth/apple/login",
+    "POST /v1/auth/email/confirm",
+    "POST /v1/auth/email/confirm/new",
+    "POST /v1/auth/email/login",
+    "POST /v1/auth/email/register",
+    "POST /v1/auth/facebook/login"
+   ]
+  },
+  "infrastructure": {
+   "precision": 1.0,
+   "recall": 0.43,
+   "predicted": 3,
+   "truth": 7,
+   "missed": [
+    "GET /",
+    "GET /docs/docs/swagger-ui-init.js",
+    "GET /docs/index.html",
+    "GET /docs/swagger-ui-init.js"
+   ],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 11,
+   "truth": 11,
+   "missed": [
+    "DELETE /api/v1/auth/me",
+    "DELETE /api/v1/users/:param",
+    "GET /api/v1/auth/me",
+    "GET /api/v1/users",
+    "GET /api/v1/users/:param",
+    "PATCH /api/v1/auth/me",
+    "PATCH /api/v1/users/:param",
+    "POST /api/v1/auth/logout",
+    "POST /api/v1/auth/refresh",
+    "POST /api/v1/files/upload",
+    "POST /api/v1/users"
+   ],
+   "spurious": [
+    "DELETE /v1/auth/me",
+    "DELETE /v1/users/:param",
+    "GET /v1/auth/me",
+    "GET /v1/users",
+    "GET /v1/users/:param",
+    "PATCH /v1/auth/me",
+    "PATCH /v1/users/:param",
+    "POST /v1/auth/logout",
+    "POST /v1/auth/refresh",
+    "POST /v1/files/upload",
+    "POST /v1/users"
+   ]
+  },
+  "stores": {
+   "precision": 0.56,
+   "recall": 0.83,
+   "predicted": 9,
+   "truth": 6,
+   "missed": [
+    "filesystem:files"
+   ],
+   "spurious": [
+    "mongodb:fileschemaclass",
+    "mongodb:sessionschemaclass",
+    "mongodb:userschemaclass",
+    "s3:*"
+   ]
+  },
+  "entities": {
+   "precision": 0.5,
+   "recall": 0.25,
+   "predicted": 2,
+   "truth": 4,
+   "missed": [
+    "apple",
+    "facebook",
+    "google"
+   ],
+   "spurious": [
+    "Unresolved HTTP target"
+   ]
+  },
+  "edges": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 111,
+   "truth": 83,
+   "missed": [
+    "('DELETE /api/v1/auth/me', 'postgres:user')",
+    "('DELETE /api/v1/users/:param', 'postgres:user')",
+    "('GET /api/v1/auth/me', 'postgres:file')",
+    "('GET /api/v1/auth/me', 'postgres:role')",
+    "('GET /api/v1/auth/me', 'postgres:status')",
+    "('GET /api/v1/auth/me', 'postgres:user')",
+    "('GET /api/v1/files/:param', 'filesystem:files')",
+    "('GET /api/v1/users', 'postgres:file')",
+    "('GET /api/v1/users', 'postgres:role')",
+    "('GET /api/v1/users', 'postgres:status')",
+    "('GET /api/v1/users', 'postgres:user')",
+    "('GET /api/v1/users/:param', 'postgres:file')",
+    "('GET /api/v1/users/:param', 'postgres:role')",
+    "('GET /api/v1/users/:param', 'postgres:status')",
+    "('GET /api/v1/users/:param', 'postgres:user')"
+   ],
+   "spurious": [
+    "('DELETE /v1/auth/me', 'mongodb:userschemaclass')",
+    "('DELETE /v1/auth/me', 'postgres:user')",
+    "('DELETE /v1/users/:param', 'mongodb:userschemaclass')",
+    "('DELETE /v1/users/:param', 'postgres:user')",
+    "('GET /v1/auth/me', 'mongodb:userschemaclass')",
+    "('GET /v1/auth/me', 'postgres:file')",
+    "('GET /v1/auth/me', 'postgres:role')",
+    "('GET /v1/auth/me', 'postgres:status')",
+    "('GET /v1/auth/me', 'postgres:user')",
+    "('GET /v1/users', 'mongodb:userschemaclass')",
+    "('GET /v1/users', 'postgres:file')",
+    "('GET /v1/users', 'postgres:role')",
+    "('GET /v1/users', 'postgres:status')",
+    "('GET /v1/users', 'postgres:user')",
+    "('GET /v1/users/:param', 'mongodb:userschemaclass')"
+   ]
+  }
+ },
+ "holdout3-go-wtf": {
+  "entry_points": {
+   "precision": 0.79,
+   "recall": 0.86,
+   "predicted": 24,
+   "truth": 22,
+   "missed": [
+    "GET /assets/*",
+    "GET /events",
+    "TASK monitor"
+   ],
+   "spurious": [
+    "ANY /",
+    "ANY /assets",
+    "ANY /events",
+    "GET /debug/commit",
+    "GET /debug/pprof/*"
+   ]
+  },
+  "infrastructure": {
+   "precision": 0.5,
+   "recall": 0.33,
+   "predicted": 2,
+   "truth": 3,
+   "missed": [
+    "GET /debug/commit",
+    "GET /metrics"
+   ],
+   "spurious": [
+    "ANY /metrics"
+   ]
+  },
+  "authenticated": {
+   "precision": 0.88,
+   "recall": 0.93,
+   "predicted": 16,
+   "truth": 15,
+   "missed": [
+    "GET /events"
+   ],
+   "spurious": [
+    "ANY /events",
+    "GET /"
+   ]
+  },
+  "stores": {
+   "precision": 0.75,
+   "recall": 0.6,
+   "predicted": 4,
+   "truth": 5,
+   "missed": [
+    "sqlite:auths",
+    "sqlite:dial_values"
+   ],
+   "spurious": [
+    "sqlite:migrations"
+   ]
+  },
+  "entities": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 2,
+   "truth": 3,
+   "missed": [
+    "GitHub",
+    "Let's Encrypt",
+    "Rollbar"
+   ],
+   "spurious": [
+    "Unresolved HTTP target",
+    "Unresolved https target"
+   ]
+  },
+  "edges": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 95,
+   "missed": [
+    "('DELETE /dial-memberships/:param', 'Rollbar')",
+    "('DELETE /dial-memberships/:param', 'sqlite:auths')",
+    "('DELETE /dial-memberships/:param', 'sqlite:dial_memberships')",
+    "('DELETE /dial-memberships/:param', 'sqlite:dial_values')",
+    "('DELETE /dial-memberships/:param', 'sqlite:dials')",
+    "('DELETE /dial-memberships/:param', 'sqlite:users')",
+    "('DELETE /dials/:param', 'Rollbar')",
+    "('DELETE /dials/:param', 'sqlite:auths')",
+    "('DELETE /dials/:param', 'sqlite:dial_memberships')",
+    "('DELETE /dials/:param', 'sqlite:dial_values')",
+    "('DELETE /dials/:param', 'sqlite:dials')",
+    "('DELETE /dials/:param', 'sqlite:users')",
+    "('DELETE /logout', 'Rollbar')",
+    "('GET /', 'Rollbar')",
+    "('GET /', 'sqlite:auths')"
+   ],
+   "spurious": []
+  }
+ },
+ "holdout3-jhipster-sample": {
+  "entry_points": {
+   "precision": 0.97,
+   "recall": 0.66,
+   "predicted": 38,
+   "truth": 56,
+   "missed": [
+    "DELETE /management/caches",
+    "DELETE /management/caches/:param",
+    "GET /**",
+    "GET /h2-console/**",
+    "GET /management/caches",
+    "GET /management/caches/:param",
+    "GET /management/configprops",
+    "GET /management/configprops/:param",
+    "GET /management/env",
+    "GET /management/env/:param",
+    "GET /management/jhimetrics",
+    "GET /management/liquibase",
+    "GET /management/loggers",
+    "GET /management/loggers/:param",
+    "GET /management/prometheus"
+   ],
+   "spurious": [
+    "ANY /h2-console/*"
+   ]
+  },
+  "infrastructure": {
+   "precision": 0.5,
+   "recall": 0.2,
+   "predicted": 4,
+   "truth": 10,
+   "missed": [
+    "GET /.well-known/oauth-protected-resource",
+    "GET /management",
+    "GET /management/health",
+    "GET /management/health/**",
+    "GET /management/info",
+    "GET /management/jhiopenapigroups",
+    "GET /v3/api-docs.yaml/:param",
+    "GET /v3/api-docs/:param"
+   ],
+   "spurious": [
+    "GET /actuator",
+    "GET /actuator/health"
+   ]
+  },
+  "authenticated": {
+   "precision": 1.0,
+   "recall": 0.61,
+   "predicted": 31,
+   "truth": 51,
+   "missed": [
+    "DELETE /management/caches",
+    "DELETE /management/caches/:param",
+    "GET /management",
+    "GET /management/caches",
+    "GET /management/caches/:param",
+    "GET /management/configprops",
+    "GET /management/configprops/:param",
+    "GET /management/env",
+    "GET /management/env/:param",
+    "GET /management/jhimetrics",
+    "GET /management/jhiopenapigroups",
+    "GET /management/liquibase",
+    "GET /management/loggers",
+    "GET /management/loggers/:param",
+    "GET /management/threaddump"
+   ],
+   "spurious": []
+  },
+  "stores": {
+   "precision": 1.0,
+   "recall": 0.88,
+   "predicted": 7,
+   "truth": 8,
+   "missed": [
+    "*:databasechangelog"
+   ],
+   "spurious": []
+  },
+  "entities": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 1,
+   "truth": 1,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": 1.0,
+   "recall": 0.18,
+   "predicted": 37,
+   "truth": 201,
+   "missed": [
+    "('DELETE /api/admin/users/:param', '*:jhi_authority')",
+    "('DELETE /api/authorities/:param', '*:jhi_user')",
+    "('DELETE /api/authorities/:param', '*:jhi_user_authority')",
+    "('DELETE /api/bank-accounts/:param', '*:jhi_authority')",
+    "('DELETE /api/bank-accounts/:param', '*:jhi_user')",
+    "('DELETE /api/bank-accounts/:param', '*:jhi_user_authority')",
+    "('DELETE /api/labels/:param', '*:jhi_authority')",
+    "('DELETE /api/labels/:param', '*:jhi_user')",
+    "('DELETE /api/labels/:param', '*:jhi_user_authority')",
+    "('DELETE /api/operations/:param', '*:jhi_authority')",
+    "('DELETE /api/operations/:param', '*:jhi_user')",
+    "('DELETE /api/operations/:param', '*:jhi_user_authority')",
+    "('DELETE /management/caches', '*:jhi_authority')",
+    "('DELETE /management/caches', '*:jhi_user')",
+    "('DELETE /management/caches', '*:jhi_user_authority')"
+   ],
+   "spurious": []
+  }
+ },
+ "holdout3-ardalis-clean-arch": {
+  "entry_points": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 20,
+   "missed": [
+    "DELETE /Contributors/:param",
+    "DELETE /Projects/:param",
+    "GET /Contributors",
+    "GET /Contributors/:param",
+    "GET /Products",
+    "GET /Products/:param",
+    "GET /Projects",
+    "GET /Projects/:param",
+    "GET /Projects/:param/IncompleteItems",
+    "GET /cart/:param",
+    "GET /listservices",
+    "POST /Contributors",
+    "POST /Products",
+    "POST /Projects",
+    "POST /Projects/:param/ToDoItems"
+   ],
+   "spurious": []
+  },
+  "infrastructure": {
+   "precision": 0.5,
+   "recall": 0.1,
+   "predicted": 2,
+   "truth": 10,
+   "missed": [
+    "GET /alive",
+    "GET /health",
+    "GET /openapi/v1.json",
+    "GET /scalar/favicon.svg",
+    "GET /scalar/scalar.aspnetcore.js",
+    "GET /scalar/scalar.js",
+    "GET /swagger",
+    "GET /swagger/index.html",
+    "GET /swagger/v1/swagger.json"
+   ],
+   "spurious": [
+    "GET /scalar"
+   ]
+  },
+  "authenticated": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "stores": {
+   "precision": 0.1,
+   "recall": 0.11,
+   "predicted": 10,
+   "truth": 9,
+   "missed": [
+    "sqlite:projects",
+    "sqlite:todoitems",
+    "sqlserver:cartitems",
+    "sqlserver:carts",
+    "sqlserver:guestusers",
+    "sqlserver:orderitems",
+    "sqlserver:orders",
+    "sqlserver:products"
+   ],
+   "spurious": [
+    "sql:cart",
+    "sql:cartitem",
+    "sql:guestuser",
+    "sql:order",
+    "sql:orderitem",
+    "sql:product",
+    "sql:project",
+    "sql:tentitybase",
+    "sql:todoitem"
+   ]
+  },
+  "entities": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 1,
+   "truth": 1,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 34,
+   "missed": [
+    "('DELETE /Contributors/:param', '*:contributors')",
+    "('DELETE /Contributors/:param', 'smtp')",
+    "('DELETE /Contributors/:param', 'sqlite:projects')",
+    "('DELETE /Contributors/:param', 'sqlite:todoitems')",
+    "('DELETE /Projects/:param', 'sqlite:projects')",
+    "('GET /Contributors', '*:contributors')",
+    "('GET /Contributors/:param', '*:contributors')",
+    "('GET /Products', 'sqlserver:products')",
+    "('GET /Products/:param', 'sqlserver:products')",
+    "('GET /Projects', 'sqlite:projects')",
+    "('GET /Projects/:param', 'sqlite:projects')",
+    "('GET /Projects/:param', 'sqlite:todoitems')",
+    "('GET /Projects/:param/IncompleteItems', 'sqlite:todoitems')",
+    "('GET /cart/:param', 'sqlserver:cartitems')",
+    "('GET /cart/:param', 'sqlserver:carts')"
+   ],
+   "spurious": []
+  }
+ }
+}

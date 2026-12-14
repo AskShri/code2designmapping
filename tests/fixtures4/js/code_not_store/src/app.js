@@ -1,0 +1,11 @@
+const express = require('express');
+const pool = require('./db');
+const userService = require('./services/userService');
+const ItemController = require('./controllers/ItemController');
+const app = express();
+const controller = new ItemController();
+app.get('/users', async (req, res) => res.json(await userService.findAll()));
+app.post('/users', async (req, res) => res.json(await userService.create(req.body)));
+app.post('/items', (req, res) => controller.create(req, res));
+app.get('/ping', async (req, res) => res.json((await pool.query('SELECT 1 FROM heartbeat')).rows));
+app.listen(3000);

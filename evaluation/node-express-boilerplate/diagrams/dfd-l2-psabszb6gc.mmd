@@ -1,0 +1,42 @@
+%% L2 - services
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_wbcaoy3p2d["network: node-network"]
+    subgraph bnd_3bw6z3ysco["container: mongodb"]
+      store_x3kis6s6op[("MongoDB: User")]
+      store_yc7brpyrnt[("MongoDB: Token")]
+    end
+    subgraph bnd_4tjp4yui4o["container: node-app"]
+      proc_2luhvtdfn2(["auth.service"])
+      proc_oze5wwgneu(["email.service"])
+      proc_pdhtew2ivt(["user.service"])
+      proc_pynyo2p73x(["routes (+13)"])
+      proc_yisafo5ptd(["token.service"])
+    end
+  end
+  ext_l2biskukaq["SMTP mail relay"]
+  proc_2luhvtdfn2 -->|"call"| proc_pdhtew2ivt
+  proc_2luhvtdfn2 -->|"call"| proc_yisafo5ptd
+  proc_2luhvtdfn2 -->|"⟨TLS? auth:?⟩ mongo: from request fields (logout) (+3) (credential)"| store_yc7brpyrnt
+  proc_oze5wwgneu -->|"⟨TLS? auth:?⟩ smtp: from request fields (forgotPassword) (pii)"| ext_l2biskukaq
+  proc_pdhtew2ivt -->|"⟨TLS? auth:?⟩ mongo: from createUser.body (+3) (credential,pii)"| store_x3kis6s6op
+  proc_pynyo2p73x -->|"call"| proc_2luhvtdfn2
+  proc_pynyo2p73x -->|"call"| proc_oze5wwgneu
+  proc_pynyo2p73x -->|"call"| proc_pdhtew2ivt
+  proc_pynyo2p73x -->|"call"| proc_yisafo5ptd
+  proc_yisafo5ptd -->|"⟨TLS? auth:?⟩ mongo"| store_yc7brpyrnt
+  store_x3kis6s6op -->|"⟨TLS? auth:?⟩ mongo: MongoDB: User record (credential,pii)"| proc_pdhtew2ivt
+  store_yc7brpyrnt -->|"⟨TLS? auth:?⟩ mongo: MongoDB: Token record (credential)"| proc_2luhvtdfn2
+  store_yc7brpyrnt -->|"⟨TLS? auth:?⟩ mongo: MongoDB: Token record (credential)"| proc_yisafo5ptd
+  style bnd_3bw6z3ysco stroke-dasharray: 8 4,fill:none
+  style bnd_4tjp4yui4o stroke-dasharray: 8 4,fill:none
+  style bnd_wbcaoy3p2d stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

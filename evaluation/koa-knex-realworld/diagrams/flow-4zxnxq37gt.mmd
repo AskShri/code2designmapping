@@ -1,0 +1,40 @@
+%% Control flow: DELETE /api/articles/{slug}/favorite
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_6shbmdddyn as helmet
+  participant ctl_oisldm2ugi as cors
+  participant ctl_rz5wpys3cy as auth
+  participant proc_htr3fjghdk as DELETE /api/articles/{slug}/favorite handler
+  participant proc_4ug5u53ghe as user-middleware
+  participant proc_pkefi7lcez as articles-controller
+  participant store_4knq4gwwpj as Postgres - favorites
+  participant store_yhtoa6pgwu as Postgres - articles
+  participant store_tvae56uepz as Postgres - users
+  participant store_djzdz5kkua as Postgres - articles_tags
+  participant store_th364fo75v as Postgres - tags
+  participant store_o5rne2ddh4 as Postgres - followers
+  ext_sga4qktkap->>ctl_6shbmdddyn: DELETE /api/articles/{slug}/favorite (security_headers)
+  ctl_6shbmdddyn->>ctl_oisldm2ugi: DELETE /api/articles/{slug}/favorite (cors)
+  ctl_oisldm2ugi->>ctl_rz5wpys3cy: DELETE /api/articles/{slug}/favorite (authn)
+  opt authn fails
+    ctl_rz5wpys3cy-->>ext_sga4qktkap: rejected
+  end
+  ctl_rz5wpys3cy->>proc_htr3fjghdk: dispatch
+  proc_htr3fjghdk->>store_4knq4gwwpj: sql
+  proc_htr3fjghdk->>store_yhtoa6pgwu: sql
+  proc_4ug5u53ghe->>store_tvae56uepz: read
+  store_tvae56uepz-->>proc_4ug5u53ghe: sql
+  proc_pkefi7lcez->>store_yhtoa6pgwu: read
+  store_yhtoa6pgwu-->>proc_pkefi7lcez: sql
+  proc_pkefi7lcez->>store_djzdz5kkua: read
+  store_djzdz5kkua-->>proc_pkefi7lcez: sql
+  proc_pkefi7lcez->>store_th364fo75v: read
+  store_th364fo75v-->>proc_pkefi7lcez: sql
+  proc_pkefi7lcez->>store_tvae56uepz: read
+  store_tvae56uepz-->>proc_pkefi7lcez: sql
+  proc_pkefi7lcez->>store_o5rne2ddh4: read
+  store_o5rne2ddh4-->>proc_pkefi7lcez: sql
+  proc_pkefi7lcez->>store_4knq4gwwpj: read
+  store_4knq4gwwpj-->>proc_pkefi7lcez: sql
+  proc_htr3fjghdk-->>ext_sga4qktkap: response

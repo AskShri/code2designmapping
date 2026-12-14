@@ -1,0 +1,14 @@
+%% Control flow: GET /api/test/user
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_wivfkbrhwv as cors
+  participant ctl_54e76zb6wz as authJwt.verifyToken
+  participant proc_kycahwvhgw as GET /api/test/user handler
+  ext_sga4qktkap->>ctl_wivfkbrhwv: GET /api/test/user (cors)
+  ctl_wivfkbrhwv->>ctl_54e76zb6wz: GET /api/test/user (authn)
+  opt authn fails
+    ctl_54e76zb6wz-->>ext_sga4qktkap: rejected
+  end
+  ctl_54e76zb6wz->>proc_kycahwvhgw: dispatch
+  proc_kycahwvhgw-->>ext_sga4qktkap: response

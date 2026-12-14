@@ -1,0 +1,41 @@
+%% L2 - Todo.Web
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: aspnet-todoapi"]
+    proc_agdsyezt2j(["POST /auth/login handler"])
+    proc_hxk56vsy6v(["GET /auth/signin/{provider} handler"])
+    proc_od37ozgdde(["AuthClient"])
+    proc_qn5dnkljbw(["POST /auth/logout handler"])
+    proc_qwv746stz7(["POST /auth/register handler"])
+    proc_qx7p3f24pb(["GET /auth/login/{provider} handler"])
+    proc_xorw3ggk4u(["ANY /todos/{path} handler"])
+  end
+  ext_r4g3c7evv3["Auth0"]
+  ext_sga4qktkap["HTTP client"]
+  ext_wofsv7vvjo["Google"]
+  ext_wpwawgc346["Microsoft identity platform"]
+  ext_xr7vnejrp4["todoapi"]
+  ext_xro6posx3d["GitHub"]
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_agdsyezt2j
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_hxk56vsy6v
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_qn5dnkljbw
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_qwv746stz7
+  ext_sga4qktkap -->|"⟨TLS auth:none⟩ https"| proc_qx7p3f24pb
+  ext_sga4qktkap -->|"⟨TLS auth:credentials⟩ https"| proc_xorw3ggk4u
+  proc_agdsyezt2j -->|"call"| proc_od37ozgdde
+  proc_hxk56vsy6v -->|"call"| proc_od37ozgdde
+  proc_od37ozgdde -->|"⟨plaintext auth:?⟩ http"| ext_xr7vnejrp4
+  proc_qwv746stz7 -->|"call"| proc_od37ozgdde
+  proc_qx7p3f24pb -->|"⟨TLS auth:?⟩ https"| ext_r4g3c7evv3
+  proc_qx7p3f24pb -->|"⟨TLS auth:?⟩ https"| ext_wofsv7vvjo
+  proc_qx7p3f24pb -->|"⟨TLS auth:?⟩ https"| ext_wpwawgc346
+  proc_qx7p3f24pb -->|"⟨TLS auth:?⟩ https"| ext_xro6posx3d
+  proc_xorw3ggk4u -->|"⟨plaintext auth:?⟩ http"| ext_xr7vnejrp4
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

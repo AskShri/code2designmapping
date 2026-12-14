@@ -1,0 +1,106 @@
+{
+ "entry_points": [
+  "GET /_app/refresh",
+  "PUT /_app/redirect",
+  "POST /_app/redirect",
+  "DELETE /_app/redirect",
+  "GET /_app/redirects",
+  "GET /_app/login/github",
+  "GET /_app/login/github/callback",
+  "GET /_app",
+  "GET /_app/public/*",
+  "GET /*"
+ ],
+ "infrastructure": [
+  "GET /documentation",
+  "GET /documentation/json",
+  "GET /documentation/yaml",
+  "GET /documentation/*", "GET /documentation/uiConfig", "GET /documentation/initOAuth",
+  "GET /_app/status"
+ ],
+ "authenticated": [
+  "GET /_app/refresh",
+  "PUT /_app/redirect",
+  "POST /_app/redirect",
+  "DELETE /_app/redirect",
+  "GET /_app/redirects"
+ ],
+ "stores": [
+  "elasticsearch:fastify-app-shortened-url",
+  "elasticsearch:fastify-app-rate-limit"
+ ],
+ "entities": [
+  "github"
+ ],
+ "edges": [
+  [
+   "GET /_app/refresh",
+   "github"
+  ],
+  [
+   "PUT /_app/redirect",
+   "github"
+  ],
+  [
+   "POST /_app/redirect",
+   "github"
+  ],
+  [
+   "DELETE /_app/redirect",
+   "github"
+  ],
+  [
+   "GET /_app/redirects",
+   "github"
+  ],
+  [
+   "PUT /_app/redirect",
+   "elasticsearch:fastify-app-shortened-url"
+  ],
+  [
+   "POST /_app/redirect",
+   "elasticsearch:fastify-app-shortened-url"
+  ],
+  [
+   "DELETE /_app/redirect",
+   "elasticsearch:fastify-app-shortened-url"
+  ],
+  [
+   "GET /_app/redirects",
+   "elasticsearch:fastify-app-shortened-url"
+  ],
+  [
+   "GET /_app/login/github",
+   "elasticsearch:fastify-app-rate-limit"
+  ],
+  [
+   "GET /_app/login/github/callback",
+   "elasticsearch:fastify-app-rate-limit"
+  ],
+  [
+   "GET /_app",
+   "elasticsearch:fastify-app-rate-limit"
+  ],
+  [
+   "GET /_app/public/*",
+   "elasticsearch:fastify-app-rate-limit"
+  ],
+  [
+   "GET /*",
+   "elasticsearch:fastify-app-rate-limit"
+  ],
+  [
+   "GET /_app/refresh",
+   "elasticsearch:fastify-app-rate-limit"
+  ],
+  [
+   "GET /_app/login/github/callback",
+   "github"
+  ],
+  [
+   "GET /*",
+   "elasticsearch:fastify-app-shortened-url"
+  ]
+ ],
+ "notes": "[\"app.js:51-60 AutoLoad routes dirNameRoutePrefix:false; routes/redirect/index.js has no autoPrefix so GET /* at root (index.js:44-48)\", \"routes/admin.js:3,26 autoPrefix /_app and onRequest authorize hook -> all five admin routes authenticated; authorize calls GitHub API via isUserAllowed (plugins/authorization.js:91-153)\", \"plugins/authorization.js:30-43 OAuth startRedirectPath /_app/login/github\", \"routes/frontend.js:59-62 static at /_app/public; :100 GET / under /_app -> /_app\", \"routes/status.js:45 GET /_app/status listed as app route; infrastructure left to swagger docs (plugins/swagger.js:47-51, only non-production)\", \"plugins/rate-limit.js:96-101 global rate limit uses elasticsearch rate-limit index; admin write routes set rateLimit:false but /refresh does not\", \"plugins/elasticsearch.js:40-48 index names used as logical store names\", \"routes/redirect/update-count.js bulk updates shortened-url index; reached from GET /*\"]"
+}

@@ -1,0 +1,40 @@
+%% L1 component view - fastapi-full-stack
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_j3ktzp2k6o["container: backend"]
+    proc_mkjr3pfrsr(["backend (+27)"])
+  end
+  subgraph bnd_li56z6okmf["container: db"]
+    store_qxjued45lx[("Postgres: item")]
+    store_tvae56uepz[("Postgres: user")]
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  subgraph bnd_u3vw7t5il3["container: playwright"]
+    proc_5dsfoqvwny(["playwright"])
+  end
+  ext_l2biskukaq["SMTP mail relay"]
+  ext_lhns7pymnw["Sentry"]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: ItemCreate (+1)<br/>http: ItemPublic<br/>..."| proc_mkjr3pfrsr
+  proc_5dsfoqvwny -.->|"⟨TLS? auth:?⟩ unknown"| proc_mkjr3pfrsr
+  proc_mkjr3pfrsr -->|"⟨TLS? auth:?⟩ smtp: from UserCreate (credential,pii)"| ext_l2biskukaq
+  proc_mkjr3pfrsr -->|"⟨TLS auth:?⟩ https"| ext_lhns7pymnw
+  proc_mkjr3pfrsr -->|"⟨TLS? auth:?⟩ sql"| store_qxjued45lx
+  proc_mkjr3pfrsr -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)<br/>sql: from Message (credential)<br/>sql: from PrivateUserCreate (credential,pii)<br/>..."| store_tvae56uepz
+  store_qxjued45lx -->|"⟨TLS? auth:?⟩ sql"| proc_mkjr3pfrsr
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_mkjr3pfrsr
+  style bnd_j3ktzp2k6o stroke-dasharray: 8 4,fill:none
+  style bnd_li56z6okmf stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  style bnd_u3vw7t5il3 stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_f["dashed arrow: inferred flow"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

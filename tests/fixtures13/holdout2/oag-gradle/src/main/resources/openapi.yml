@@ -1,0 +1,32 @@
+openapi: 3.0.1
+info:
+  title: Pets
+  version: "1.0"
+paths:
+  /pets:
+    get:
+      tags: [pets]
+      operationId: listPets
+      responses:
+        "200":
+          description: ok
+  /pets/{petId}:
+    get:
+      tags: [pets]
+      operationId: getPet
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: ok
+  /oops:
+    get:
+      tags: [oops]
+      operationId: failingRequest
+      responses:
+        "200":
+          description: never

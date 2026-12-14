@@ -1,0 +1,56 @@
+[
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:dpi3u5nw2q",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET /healthz handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "unauthenticated-crossing",
+    "id": "flow:usselgzyis",
+    "message": "inbound flow crosses a boundary without authentication: HTTP client -> GET / handler"
+  },
+  {
+    "severity": "warning",
+    "rule": "weakness-plaintext-credentials",
+    "id": "wk:ahcgvkrbcl",
+    "message": "CWE-798 MYSQL_ROOT_PASSWORD_FILE set in compose service 'db' (compose.yaml:47)"
+  },
+  {
+    "severity": "warning",
+    "rule": "weakness-plaintext-credentials",
+    "id": "wk:wxk473ikbk",
+    "message": "CWE-798 DATABASE_PASSWORD set in compose service 'backend' (compose.yaml:12)"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:d4oc5yioyz",
+    "message": "process GET /healthz handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:elzvu7g7ze",
+    "message": "process healthcheck has only outputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "black-hole-or-miracle",
+    "id": "proc:n76uwene7g",
+    "message": "process GET / handler has only inputs; a detector may be missing"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:4w5wiigwue",
+    "message": "MySQL -> GET / handler: authentication=unknown, encryption=unknown"
+  },
+  {
+    "severity": "info",
+    "rule": "unknown-link-attributes",
+    "id": "flow:d5vyeunley",
+    "message": "healthcheck -> Unresolved HTTP target: authentication=unknown, encryption=unknown"
+  }
+]

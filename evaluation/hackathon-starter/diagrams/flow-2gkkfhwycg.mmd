@@ -1,0 +1,18 @@
+%% Control flow: POST /api/twilio
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_iwvfpmtyc6 as morganLogger
+  participant ctl_yjrquqjv4q as limiter
+  participant ctl_u2ny7jn3of as lusca.xframe
+  participant ctl_5lleffjdvl as lusca.xssProtection
+  participant proc_enjeq7sjjk as POST /api/twilio handler
+  participant ext_gcjovy76hh as api.twilio.com
+  ext_sga4qktkap->>ctl_iwvfpmtyc6: POST /api/twilio (audit_log)
+  ctl_iwvfpmtyc6->>ctl_yjrquqjv4q: POST /api/twilio (rate_limit)
+  ctl_yjrquqjv4q->>ctl_u2ny7jn3of: POST /api/twilio (security_headers)
+  ctl_u2ny7jn3of->>ctl_5lleffjdvl: POST /api/twilio (security_headers)
+  ctl_5lleffjdvl->>proc_enjeq7sjjk: dispatch
+  proc_enjeq7sjjk->>ext_gcjovy76hh: https
+  ext_gcjovy76hh-->>proc_enjeq7sjjk: response
+  proc_enjeq7sjjk-->>ext_sga4qktkap: response

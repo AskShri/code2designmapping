@@ -1,0 +1,12 @@
+%% Control flow: DELETE /api/tokens
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_zd4p4dv3gh as token_auth.login_required
+  participant proc_bxd3yusk4p as DELETE /api/tokens handler
+  ext_sga4qktkap->>ctl_zd4p4dv3gh: DELETE /api/tokens (authn)
+  opt authn fails
+    ctl_zd4p4dv3gh-->>ext_sga4qktkap: rejected
+  end
+  ctl_zd4p4dv3gh->>proc_bxd3yusk4p: dispatch
+  proc_bxd3yusk4p-->>ext_sga4qktkap: response

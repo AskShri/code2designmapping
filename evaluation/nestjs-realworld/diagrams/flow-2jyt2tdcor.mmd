@@ -1,0 +1,12 @@
+%% Control flow: GET /api/tags
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_r5q7ctd7k7 as GET /api/tags handler
+  participant proc_xpdjhhzc7h as tag.service
+  participant store_if72rnkr3g as MySQL - tag
+  ext_sga4qktkap->>proc_r5q7ctd7k7: GET /api/tags
+  proc_r5q7ctd7k7->>proc_xpdjhhzc7h: call
+  proc_xpdjhhzc7h->>store_if72rnkr3g: read
+  store_if72rnkr3g-->>proc_xpdjhhzc7h: sql
+  proc_r5q7ctd7k7-->>ext_sga4qktkap: response

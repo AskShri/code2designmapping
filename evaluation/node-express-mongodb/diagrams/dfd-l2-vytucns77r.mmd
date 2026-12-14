@@ -1,0 +1,36 @@
+%% L2 - routes
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: node-express-mongodb"]
+    proc_akz6bfql4r(["DELETE /api/tutorials/{id} handler"])
+    proc_fshg65sphg(["PUT /api/tutorials/{id} handler"])
+    proc_j5utt3atoi(["GET /api/tutorials handler"])
+    proc_nb4kicbwbu(["GET /api/tutorials/{id} handler"])
+    proc_nfd3owk45k(["DELETE /api/tutorials handler"])
+    proc_sm3jd4davq(["GET /api/tutorials/published handler"])
+    proc_w44opm4do4(["POST /api/tutorials handler"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_uujc2npyud[("MongoDB: tutorial")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_akz6bfql4r
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_fshg65sphg
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (findAll)"| proc_j5utt3atoi
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_nb4kicbwbu
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_nfd3owk45k
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_sm3jd4davq
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (create)"| proc_w44opm4do4
+  proc_fshg65sphg -->|"⟨TLS? auth:?⟩ mongo"| store_uujc2npyud
+  proc_nfd3owk45k -->|"⟨TLS? auth:?⟩ mongo"| store_uujc2npyud
+  proc_w44opm4do4 -->|"⟨TLS? auth:?⟩ mongo"| store_uujc2npyud
+  store_uujc2npyud -->|"⟨TLS? auth:?⟩ mongo"| proc_j5utt3atoi
+  store_uujc2npyud -->|"⟨TLS? auth:?⟩ mongo"| proc_nb4kicbwbu
+  store_uujc2npyud -->|"⟨TLS? auth:?⟩ mongo"| proc_sm3jd4davq
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

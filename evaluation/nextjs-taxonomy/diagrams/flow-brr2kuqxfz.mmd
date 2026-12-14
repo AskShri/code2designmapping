@@ -1,0 +1,24 @@
+%% Control flow: POST /api/posts
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_bmqngrtt6u as getServerSession
+  participant proc_g6w5gfjocy as POST /api/posts handler
+  participant proc_25osmt3qui as auth (25os)
+  participant proc_mo6ydzyolk as subscription
+  participant store_r5iv6zd6vf as MySQL - posts
+  participant store_mftq653qte as MySQL - users
+  ext_sga4qktkap->>ctl_bmqngrtt6u: POST /api/posts (authn)
+  opt authn fails
+    ctl_bmqngrtt6u-->>ext_sga4qktkap: rejected
+  end
+  ctl_bmqngrtt6u->>proc_g6w5gfjocy: dispatch
+  proc_g6w5gfjocy->>proc_25osmt3qui: call
+  proc_g6w5gfjocy->>store_r5iv6zd6vf: read
+  store_r5iv6zd6vf-->>proc_g6w5gfjocy: sql
+  proc_g6w5gfjocy->>store_r5iv6zd6vf: sql
+  proc_25osmt3qui->>store_mftq653qte: read
+  store_mftq653qte-->>proc_25osmt3qui: sql - MySQL - users record (financial,pii)
+  proc_mo6ydzyolk->>store_mftq653qte: read
+  store_mftq653qte-->>proc_mo6ydzyolk: sql - MySQL - users record (financial,pii)
+  proc_g6w5gfjocy-->>ext_sga4qktkap: response

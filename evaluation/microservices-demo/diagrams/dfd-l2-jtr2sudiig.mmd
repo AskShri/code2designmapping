@@ -1,0 +1,29 @@
+%% L2 - recommendationservice
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_yy7r6ylpud["container: frontend"]
+    proc_itmllrnkl4(["frontend (+14)"])
+  end
+  subgraph bnd_3nvgex5y4a["container: productcatalogservice"]
+    proc_o3iuqswuye(["productcatalogservice (+3)"])
+  end
+  subgraph bnd_c76yxdhq2j["container: recommendationservice"]
+    proc_npaxwryfhd(["recommendation_server"])
+    proc_qg26q4e5jh(["gRPC RecommendationService handler"])
+  end
+  ext_5glqr7zsb5["OTLP collector"]
+  proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_qg26q4e5jh
+  proc_npaxwryfhd -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_npaxwryfhd -->|"⟨plaintext auth:?⟩ grpc"| proc_o3iuqswuye
+  style bnd_yy7r6ylpud stroke-dasharray: 8 4,fill:none
+  style bnd_3nvgex5y4a stroke-dasharray: 8 4,fill:none
+  style bnd_c76yxdhq2j stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_f["dashed arrow: inferred flow"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

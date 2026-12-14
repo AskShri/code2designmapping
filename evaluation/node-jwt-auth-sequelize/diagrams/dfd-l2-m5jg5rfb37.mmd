@@ -1,0 +1,22 @@
+%% L2 - middleware
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: node-jwt-auth-sequelize"]
+    proc_cdl4updssw(["authJwt"])
+    proc_ttw3oxbyd5(["verifySignUp"])
+  end
+  store_gjcyihjzh7[("MySQL: user_roles")]
+  store_mftq653qte[("MySQL: users")]
+  store_sdxeu7f3xi[("MySQL: roles")]
+  store_gjcyihjzh7 -->|"⟨TLS? auth:?⟩ sql: MySQL: user_roles record (credential,pii)"| proc_cdl4updssw
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (credential,pii)"| proc_cdl4updssw
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (credential,pii)"| proc_ttw3oxbyd5
+  store_sdxeu7f3xi -->|"⟨TLS? auth:?⟩ sql"| proc_cdl4updssw
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

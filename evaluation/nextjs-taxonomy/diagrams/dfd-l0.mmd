@@ -1,0 +1,36 @@
+%% L0 context - nextjs-taxonomy
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: nextjs-taxonomy"]
+    proc_x2wt4ta5i7(["nextjs-taxonomy (+16)"])
+  end
+  ext_52judy3jgp["Postmark API"]
+  ext_cko2m74tnx["api.github.com"]
+  ext_ghfgitmo72["Github identity provider"]
+  ext_sga4qktkap["HTTP client"]
+  ext_slqdx4hifp["Stripe API"]
+  store_l5phlxvgob[("MySQL: accounts")]
+  store_mftq653qte[("MySQL: users")]
+  store_r5iv6zd6vf[("MySQL: posts")]
+  store_rdgumuwf74[("MySQL: verification_tokens")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: ogImageSchema<br/>http: postCreateSchema<br/>..."| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_52judy3jgp
+  proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_cko2m74tnx
+  proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_ghfgitmo72
+  proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: MySQL: accounts record (credential)"| store_l5phlxvgob
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (financial,pii)"| store_mftq653qte
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_r5iv6zd6vf
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: MySQL: verification_tokens record (credential)"| store_rdgumuwf74
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (financial,pii)"| proc_x2wt4ta5i7
+  store_r5iv6zd6vf -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

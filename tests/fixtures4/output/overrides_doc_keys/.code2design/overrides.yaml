@@ -1,0 +1,18 @@
+# Keys exactly as in docs/design.md section 5.3 "Override merge" (from:/id:), with this fixture's element names.
+rename:
+  - from: "hooks.example.com"
+    to: "Notification webhook"
+    author: "a.person@example.com"
+suppress:
+  - id: "GET /health"
+    reason: "health probe, not a dependency"
+    author: "a.person@example.com"
+    expires: 2027-06-30
+set_attribute:
+  - id: "Postgres: customers"
+    encryption_at_rest: "yes"
+    author: "a.person@example.com"
+set_data_class:
+  - id: "Postgres: customers"
+    value: "pii"
+    author: "a.person@example.com"

@@ -1,0 +1,23 @@
+%% Control flow: GET /api/articles
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_4hynhrg5gc as GET /api/articles handler
+  participant proc_hi7cm7zwl7 as views (apps/articles)
+  participant proc_tvior4wcwp as backends
+  participant store_p5paxv5bh3 as SQLite - profiles_profile
+  participant store_vkcz6qda64 as SQLite - articles_article
+  participant store_xtmonnto7q as SQLite - articles_tag
+  participant store_wiv72wsmmb as SQLite - authentication_user
+  ext_sga4qktkap->>proc_4hynhrg5gc: GET /api/articles
+  proc_hi7cm7zwl7->>store_p5paxv5bh3: read
+  store_p5paxv5bh3-->>proc_hi7cm7zwl7: sql - SQLite - profiles_profile record (pii)
+  proc_hi7cm7zwl7->>store_vkcz6qda64: read
+  store_vkcz6qda64-->>proc_hi7cm7zwl7: sql
+  proc_hi7cm7zwl7->>store_xtmonnto7q: read
+  store_xtmonnto7q-->>proc_hi7cm7zwl7: sql
+  proc_hi7cm7zwl7->>store_wiv72wsmmb: read
+  store_wiv72wsmmb-->>proc_hi7cm7zwl7: sql - SQLite - authentication_user record (pii)
+  proc_tvior4wcwp->>store_wiv72wsmmb: read
+  store_wiv72wsmmb-->>proc_tvior4wcwp: sql - SQLite - authentication_user record (pii)
+  proc_4hynhrg5gc-->>ext_sga4qktkap: response

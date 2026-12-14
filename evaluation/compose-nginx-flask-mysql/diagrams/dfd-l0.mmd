@@ -1,0 +1,30 @@
+%% L0 context - compose-nginx-flask-mysql
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_c4gzvnzigs["network: backnet"]
+    subgraph bnd_li56z6okmf["container: db"]
+      store_ahjjfkyans[("MySQL: blog")]
+    end
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  subgraph bnd_rfirrtwvda["repository: compose-nginx-flask-mysql"]
+    proc_x2wt4ta5i7(["compose-nginx-flask-mysql (+1)"])
+  end
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_ahjjfkyans
+  store_ahjjfkyans -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  style bnd_li56z6okmf stroke-dasharray: 8 4,fill:none
+  style bnd_c4gzvnzigs stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

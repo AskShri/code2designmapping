@@ -1,0 +1,50 @@
+%% Control flow: POST /graphql
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_opvydaoog2 as POST /graphql handler
+  participant proc_xcnd5sa7wm as ArticleQueryService
+  participant proc_csbfvv7mn4 as MyBatisUserRepository
+  participant proc_xlxwmcrbmp as MyBatisArticleRepository
+  participant proc_gcb6lnkxfp as MyBatisArticleFavoriteRepository
+  participant proc_5twkdeeqkx as CommentQueryService
+  participant proc_ba7uftt2bi as MyBatisCommentRepository
+  participant proc_yu346bjnoy as UserQueryService
+  participant proc_h67qpbzofs as ProfileQueryService
+  participant proc_6fmom7sgal as TagsQueryService
+  participant store_2puquqk3wg as SQLite - articles
+  participant store_pmmghu5vhb as SQLite - article_tags
+  participant store_cjwetcz3jn as SQLite - tags
+  participant store_slwfxwdsxt as SQLite - users
+  participant store_gf4s7lyshx as SQLite - article_favorites
+  participant store_g3bojxzjvx as SQLite - follows
+  ext_sga4qktkap->>proc_opvydaoog2: POST /graphql
+  proc_opvydaoog2->>proc_xcnd5sa7wm: call
+  proc_xcnd5sa7wm->>store_2puquqk3wg: read
+  store_2puquqk3wg-->>proc_xcnd5sa7wm: sql
+  proc_xcnd5sa7wm->>store_pmmghu5vhb: read
+  store_pmmghu5vhb-->>proc_xcnd5sa7wm: sql
+  proc_xcnd5sa7wm->>store_cjwetcz3jn: read
+  store_cjwetcz3jn-->>proc_xcnd5sa7wm: sql
+  proc_xcnd5sa7wm->>store_slwfxwdsxt: read
+  store_slwfxwdsxt-->>proc_xcnd5sa7wm: sql
+  proc_xcnd5sa7wm->>store_gf4s7lyshx: read
+  store_gf4s7lyshx-->>proc_xcnd5sa7wm: sql
+  proc_xcnd5sa7wm->>store_g3bojxzjvx: read
+  store_g3bojxzjvx-->>proc_xcnd5sa7wm: sql
+  proc_csbfvv7mn4->>store_slwfxwdsxt: read
+  store_slwfxwdsxt-->>proc_csbfvv7mn4: sql
+  proc_csbfvv7mn4->>store_slwfxwdsxt: sql
+  proc_csbfvv7mn4->>store_g3bojxzjvx: sql
+  proc_csbfvv7mn4->>store_g3bojxzjvx: read
+  store_g3bojxzjvx-->>proc_csbfvv7mn4: sql
+  proc_xlxwmcrbmp->>store_2puquqk3wg: read
+  store_2puquqk3wg-->>proc_xlxwmcrbmp: sql
+  proc_xlxwmcrbmp->>store_cjwetcz3jn: read
+  store_cjwetcz3jn-->>proc_xlxwmcrbmp: sql
+  proc_xlxwmcrbmp->>store_pmmghu5vhb: read
+  store_pmmghu5vhb-->>proc_xlxwmcrbmp: sql
+  proc_xlxwmcrbmp->>store_2puquqk3wg: sql
+  proc_xlxwmcrbmp->>store_cjwetcz3jn: sql
+  proc_xlxwmcrbmp->>store_pmmghu5vhb: sql
+  proc_opvydaoog2-->>ext_sga4qktkap: response

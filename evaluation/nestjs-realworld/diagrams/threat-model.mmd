@@ -1,0 +1,64 @@
+%% Threat model - nestjs-realworld
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: nestjs-realworld"]
+    proc_2nj5poiwak(["article (+12)"])
+    proc_2tueeb7cfm(["profile (+4)"])
+    proc_b5kg6gauux(["tag (+2)"])
+    proc_qfrmhnntgt(["nestjs-realworld (+1)"])
+    proc_s6z4q4mctl(["user (+6)"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_fl5io5fd7z[("MySQL: comment")]
+  store_if72rnkr3g[("MySQL: tag")]
+  store_mftq653qte[("MySQL: user · A1 PII, A2 Credential")]
+  store_ta2srbelhd[("MySQL: article")]
+  store_vpkm3wcqot[("MySQL: follows")]
+  agent_T1>"T1 Anonymous HTTP caller - unauthorized external"]
+  style agent_T1 stroke-dasharray: 5 5
+  agent_T2>"T2 Insider with access to repository: nestjs-realworld - authorized internal"]
+  style agent_T2 stroke-dasharray: 5 5
+  agent_T3>"T3 Authenticated HTTP caller - authorized external"]
+  style agent_T3 stroke-dasharray: 5 5
+  controls_key["Blocking controls: C1 AuthMiddleware (authn, 2 entry points), C2 AuthMiddleware (authn, 8 entry points), C3 AuthMiddleware (authn, 2 entry points)"]
+  style controls_key fill:none,stroke-dasharray: 3 3
+  ext_sga4qktkap -->|"⟨C2 authn⟩ ⟨TLS? auth:none⟩ http"| proc_2nj5poiwak
+  ext_sga4qktkap -->|"⟨C3 authn⟩ ⟨TLS? auth:none⟩ http"| proc_2tueeb7cfm
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_b5kg6gauux
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_qfrmhnntgt
+  ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨TLS? auth:none⟩ http"| proc_s6z4q4mctl
+  proc_2nj5poiwak -->|"⟨TLS? auth:?⟩ sql"| store_fl5io5fd7z
+  proc_2nj5poiwak -->|"⟨TLS? auth:?⟩ sql: MySQL: user record (credential,pii)"| store_mftq653qte
+  proc_2nj5poiwak -->|"⟨TLS? auth:?⟩ sql"| store_ta2srbelhd
+  proc_2tueeb7cfm -->|"⟨TLS? auth:?⟩ sql"| store_vpkm3wcqot
+  proc_s6z4q4mctl -->|"⟨TLS? auth:?⟩ sql: MySQL: user record (credential,pii)"| store_mftq653qte
+  store_fl5io5fd7z -->|"⟨TLS? auth:?⟩ sql"| proc_2nj5poiwak
+  store_if72rnkr3g -->|"⟨TLS? auth:?⟩ sql"| proc_b5kg6gauux
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: user record (credential,pii)"| proc_2nj5poiwak
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: user record (credential,pii)"| proc_2tueeb7cfm
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: user record (credential,pii)"| proc_s6z4q4mctl
+  store_ta2srbelhd -->|"⟨TLS? auth:?⟩ sql"| proc_2nj5poiwak
+  store_vpkm3wcqot -->|"⟨TLS? auth:?⟩ sql"| proc_2nj5poiwak
+  store_vpkm3wcqot -->|"⟨TLS? auth:?⟩ sql"| proc_2tueeb7cfm
+  agent_T1 -.->|"missing control: A1,A2"| ext_sga4qktkap
+  agent_T2 -.->|"missing control: A1,A2"| proc_2nj5poiwak
+  agent_T2 -.->|"missing control: A1,A2"| proc_2tueeb7cfm
+  agent_T2 -.->|"missing control: A1,A2"| proc_b5kg6gauux
+  agent_T2 -.->|"missing control: A1,A2"| proc_qfrmhnntgt
+  agent_T2 -.->|"missing control: A1,A2"| proc_s6z4q4mctl
+  agent_T3 -.->|"missing control: A1,A2"| ext_sga4qktkap
+  linkStyle 18,19,20,21,22,23,24 stroke-width:4px
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_k["thick line: see its label"]
+    lg_n["(+N): N elements collapsed into this one"]
+    lg_a>"Threat agent group (dashed: inferred)"]
+    lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]
+    lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

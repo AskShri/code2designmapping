@@ -1,0 +1,11 @@
+%% Control flow: POST /api/users/login
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_ouwl2rgwdq as POST /api/users/login handler
+  participant proc_tvior4wcwp as backends
+  participant store_wiv72wsmmb as SQLite - authentication_user
+  ext_sga4qktkap->>proc_ouwl2rgwdq: POST /api/users/login
+  proc_tvior4wcwp->>store_wiv72wsmmb: read
+  store_wiv72wsmmb-->>proc_tvior4wcwp: sql - SQLite - authentication_user record (pii)
+  proc_ouwl2rgwdq-->>ext_sga4qktkap: response

@@ -1,0 +1,65 @@
+%% Threat model - koa-knex-realworld
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: koa-knex-realworld"]
+    proc_pynyo2p73x(["routes (+19)"])
+    proc_qet65ua52j(["middleware (+1)"])
+    proc_rrsqqckh6j(["controllers (+3)"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_4knq4gwwpj[("Postgres: favorites")]
+  store_djzdz5kkua[("Postgres: articles_tags")]
+  store_o5rne2ddh4[("Postgres: followers")]
+  store_rkhg3lsuir[("Postgres: comments")]
+  store_th364fo75v[("Postgres: tags")]
+  store_tvae56uepz[("Postgres: users")]
+  store_yhtoa6pgwu[("Postgres: articles")]
+  agent_T1>"T1 Anonymous HTTP caller - unauthorized external"]
+  style agent_T1 stroke-dasharray: 5 5
+  agent_T2>"T2 Insider with access to repository: koa-knex-realworld - authorized internal"]
+  style agent_T2 stroke-dasharray: 5 5
+  agent_T3>"T3 Authenticated HTTP caller - authorized external"]
+  style agent_T3 stroke-dasharray: 5 5
+  controls_key["Blocking controls: C3 auth (authn, 2 entry points), C4 auth (authn, 8 entry points), C5 auth (authn, 2 entry points)"]
+  style controls_key fill:none,stroke-dasharray: 3 3
+  ext_sga4qktkap -->|"⟨C3 authn⟩ ⟨C4 authn⟩ ⟨C5 authn⟩ ⟨TLS? auth:none⟩ http"| proc_pynyo2p73x
+  proc_pynyo2p73x -->|"⟨TLS? auth:?⟩ sql"| store_4knq4gwwpj
+  proc_pynyo2p73x -->|"⟨TLS? auth:?⟩ sql"| store_djzdz5kkua
+  proc_pynyo2p73x -->|"⟨TLS? auth:?⟩ sql"| store_o5rne2ddh4
+  proc_pynyo2p73x -->|"⟨TLS? auth:?⟩ sql"| store_rkhg3lsuir
+  proc_pynyo2p73x -->|"⟨TLS? auth:?⟩ sql"| store_th364fo75v
+  proc_pynyo2p73x -->|"⟨TLS? auth:?⟩ sql"| store_tvae56uepz
+  proc_pynyo2p73x -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
+  store_4knq4gwwpj -->|"⟨TLS? auth:?⟩ sql"| proc_pynyo2p73x
+  store_4knq4gwwpj -->|"⟨TLS? auth:?⟩ sql"| proc_rrsqqckh6j
+  store_djzdz5kkua -->|"⟨TLS? auth:?⟩ sql"| proc_pynyo2p73x
+  store_djzdz5kkua -->|"⟨TLS? auth:?⟩ sql"| proc_rrsqqckh6j
+  store_o5rne2ddh4 -->|"⟨TLS? auth:?⟩ sql"| proc_pynyo2p73x
+  store_o5rne2ddh4 -->|"⟨TLS? auth:?⟩ sql"| proc_rrsqqckh6j
+  store_rkhg3lsuir -->|"⟨TLS? auth:?⟩ sql"| proc_pynyo2p73x
+  store_rkhg3lsuir -->|"⟨TLS? auth:?⟩ sql"| proc_rrsqqckh6j
+  store_th364fo75v -->|"⟨TLS? auth:?⟩ sql"| proc_pynyo2p73x
+  store_th364fo75v -->|"⟨TLS? auth:?⟩ sql"| proc_rrsqqckh6j
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql"| proc_pynyo2p73x
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql"| proc_qet65ua52j
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql"| proc_rrsqqckh6j
+  store_yhtoa6pgwu -->|"⟨TLS? auth:?⟩ sql"| proc_pynyo2p73x
+  store_yhtoa6pgwu -->|"⟨TLS? auth:?⟩ sql"| proc_rrsqqckh6j
+  agent_T1 -.->|"starts here"| ext_sga4qktkap
+  agent_T2 -.->|"starts here"| proc_pynyo2p73x
+  agent_T2 -.->|"starts here"| proc_qet65ua52j
+  agent_T2 -.->|"starts here"| proc_rrsqqckh6j
+  agent_T3 -.->|"starts here"| ext_sga4qktkap
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+    lg_a>"Threat agent group (dashed: inferred)"]
+    lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]
+    lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,7 @@
+# local development only
+services:
+  orders:
+    build: ./orders
+    network_mode: host
+    environment:
+      - PAYMENTS_URL=http://localhost:4001

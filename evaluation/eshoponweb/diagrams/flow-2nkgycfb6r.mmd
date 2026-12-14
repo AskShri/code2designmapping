@@ -1,0 +1,22 @@
+%% Control flow: GET /Order/Detail/{orderId}
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_55mr3r2ora as Authorize
+  participant proc_khml2o7vi6 as GET /Order/Detail/{orderId} handler
+  participant proc_pxnfjy6hrz as GetOrderDetailsHandler
+  participant proc_3xfxq2vzrm as OrderWithItemsByIdSpec
+  participant store_yhr5uxtyjy as SQL Server - Order
+  participant store_ztfkpqfjwc as SQL Server - OrderItem
+  ext_sga4qktkap->>ctl_55mr3r2ora: GET /Order/Detail/{orderId} (authn)
+  opt authn fails
+    ctl_55mr3r2ora-->>ext_sga4qktkap: rejected
+  end
+  ctl_55mr3r2ora->>proc_khml2o7vi6: dispatch
+  proc_khml2o7vi6->>proc_pxnfjy6hrz: call
+  proc_pxnfjy6hrz->>proc_3xfxq2vzrm: call
+  proc_pxnfjy6hrz->>store_yhr5uxtyjy: read
+  store_yhr5uxtyjy-->>proc_pxnfjy6hrz: sql - SQL Server - Order record (pii)
+  proc_3xfxq2vzrm->>store_ztfkpqfjwc: read
+  store_ztfkpqfjwc-->>proc_3xfxq2vzrm: sql - SQL Server - OrderItem record (financial)
+  proc_khml2o7vi6-->>ext_sga4qktkap: response

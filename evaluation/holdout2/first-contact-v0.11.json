@@ -1,0 +1,586 @@
+{
+ "holdout2-django-styleguide": {
+  "entry_points": {
+   "precision": 0.43,
+   "recall": 0.05,
+   "predicted": 23,
+   "truth": 211,
+   "missed": [
+    "GET /__debug__/history_refresh",
+    "GET /__debug__/history_sidebar",
+    "GET /__debug__/render_panel",
+    "GET /__debug__/template_source",
+    "GET /admin",
+    "GET /admin/auth",
+    "GET /admin/auth/group",
+    "GET /admin/auth/group/:param",
+    "GET /admin/auth/group/:param/change",
+    "GET /admin/auth/group/:param/delete",
+    "GET /admin/auth/group/:param/history",
+    "GET /admin/auth/group/add",
+    "GET /admin/autocomplete",
+    "GET /admin/blog_examples",
+    "GET /admin/blog_examples/usertwofactorauthdata"
+   ],
+   "spurious": [
+    "ANY /admin",
+    "ANY /admin/login",
+    "GET /api/auth/logout",
+    "GET /api/google-oauth2/raw/callback",
+    "GET /api/google-oauth2/raw/redirect",
+    "GET /api/google-oauth2/sdk/callback",
+    "GET /api/google-oauth2/sdk/redirect",
+    "POST /api/auth/login",
+    "POST /api/auth/logout",
+    "POST /api/files/finish",
+    "POST /api/files/local/:param",
+    "POST /api/files/standard",
+    "POST /api/files/start"
+   ]
+  },
+  "infrastructure": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 1,
+   "truth": 182,
+   "missed": [
+    "GET /admin",
+    "GET /admin/auth",
+    "GET /admin/auth/group",
+    "GET /admin/auth/group/:param",
+    "GET /admin/auth/group/:param/change",
+    "GET /admin/auth/group/:param/delete",
+    "GET /admin/auth/group/:param/history",
+    "GET /admin/auth/group/add",
+    "GET /admin/autocomplete",
+    "GET /admin/blog_examples",
+    "GET /admin/blog_examples/usertwofactorauthdata",
+    "GET /admin/blog_examples/usertwofactorauthdata/:param",
+    "GET /admin/blog_examples/usertwofactorauthdata/:param/change",
+    "GET /admin/blog_examples/usertwofactorauthdata/:param/delete",
+    "GET /admin/blog_examples/usertwofactorauthdata/:param/history"
+   ],
+   "spurious": [
+    "ANY /admin"
+   ]
+  },
+  "stores": {
+   "precision": 0.41,
+   "recall": 0.28,
+   "predicted": 17,
+   "truth": 25,
+   "missed": [
+    "postgres:auth_group",
+    "postgres:auth_group_permissions",
+    "postgres:auth_permission",
+    "postgres:blog_examples_usertwofactorauthdata",
+    "postgres:django_admin_log",
+    "postgres:django_celery_beat_clockedschedule",
+    "postgres:django_celery_beat_crontabschedule",
+    "postgres:django_celery_beat_intervalschedule",
+    "postgres:django_celery_beat_periodictask",
+    "postgres:django_celery_beat_periodictasks",
+    "postgres:django_celery_beat_solarschedule",
+    "postgres:django_celery_results_groupresult",
+    "postgres:django_celery_results_taskresult",
+    "postgres:django_content_type",
+    "postgres:django_session"
+   ],
+   "spurious": [
+    "postgres:*",
+    "postgres:admin_2fa_usertwofactorauthdata",
+    "postgres:blog_examples_timestampsopinionated",
+    "postgres:blog_examples_timestampswithauto",
+    "postgres:blog_examples_timestampswithautoanddefault",
+    "postgres:blog_examples_timestampswithdefault",
+    "postgres:common_randommodel",
+    "postgres:common_simplemodel",
+    "postgres:f_expressions_somedatamodel",
+    "rabbitmq:*"
+   ]
+  },
+  "entities": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 3,
+   "truth": 1,
+   "missed": [
+    "Google"
+   ],
+   "spurious": [
+    "AWS SDK",
+    "Sentry",
+    "Unresolved HTTP target"
+   ]
+  },
+  "edges": {
+   "precision": 0.27,
+   "recall": 0.0,
+   "predicted": 15,
+   "truth": 870,
+   "missed": [
+    "('GET /admin', 'postgres:django_admin_log')",
+    "('GET /admin', 'postgres:django_session')",
+    "('GET /admin', 'postgres:users_baseuser')",
+    "('GET /admin/auth', 'postgres:django_session')",
+    "('GET /admin/auth', 'postgres:users_baseuser')",
+    "('GET /admin/auth/group', 'postgres:auth_group')",
+    "('GET /admin/auth/group', 'postgres:auth_group_permissions')",
+    "('GET /admin/auth/group', 'postgres:auth_permission')",
+    "('GET /admin/auth/group', 'postgres:django_content_type')",
+    "('GET /admin/auth/group', 'postgres:django_session')",
+    "('GET /admin/auth/group', 'postgres:users_baseuser')",
+    "('GET /admin/auth/group/:param', 'postgres:auth_group')",
+    "('GET /admin/auth/group/:param', 'postgres:auth_group_permissions')",
+    "('GET /admin/auth/group/:param', 'postgres:auth_permission')",
+    "('GET /admin/auth/group/:param', 'postgres:django_content_type')"
+   ],
+   "spurious": [
+    "('GET /api/google-oauth2/raw/callback', 'Unresolved HTTP target')",
+    "('GET /api/google-oauth2/raw/callback', 'postgres:*')",
+    "('GET /api/google-oauth2/raw/callback', 'postgres:users_baseuser')",
+    "('GET /api/google-oauth2/sdk/callback', 'Unresolved HTTP target')",
+    "('GET /api/google-oauth2/sdk/callback', 'postgres:*')",
+    "('GET /api/google-oauth2/sdk/callback', 'postgres:users_baseuser')",
+    "('POST /api/files/finish', 'postgres:files_file')",
+    "('POST /api/files/local/:param', 'postgres:files_file')",
+    "('POST /api/files/standard', 'postgres:files_file')",
+    "('POST /api/files/start', 'AWS SDK')",
+    "('POST /api/files/start', 'postgres:files_file')"
+   ]
+  }
+ },
+ "holdout2-koa-ts-rest": {
+  "entry_points": {
+   "precision": 1.0,
+   "recall": 0.14,
+   "predicted": 1,
+   "truth": 7,
+   "missed": [
+    "DELETE /testusers",
+    "DELETE /users/:param",
+    "GET /users",
+    "GET /users/:param",
+    "POST /users",
+    "PUT /users/:param"
+   ],
+   "spurious": []
+  },
+  "infrastructure": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 2,
+   "missed": [
+    "GET /swagger-html",
+    "GET /swagger-json"
+   ],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 6,
+   "missed": [
+    "DELETE /testusers",
+    "DELETE /users/:param",
+    "GET /users",
+    "GET /users/:param",
+    "POST /users",
+    "PUT /users/:param"
+   ],
+   "spurious": []
+  },
+  "stores": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 1,
+   "truth": 1,
+   "missed": [],
+   "spurious": []
+  },
+  "entities": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 6,
+   "missed": [
+    "('DELETE /testusers', 'postgres:user')",
+    "('DELETE /users/:param', 'postgres:user')",
+    "('GET /users', 'postgres:user')",
+    "('GET /users/:param', 'postgres:user')",
+    "('POST /users', 'postgres:user')",
+    "('PUT /users/:param', 'postgres:user')"
+   ],
+   "spurious": []
+  }
+ },
+ "holdout2-go-clean-template": {
+  "entry_points": {
+   "precision": 0.92,
+   "recall": 0.35,
+   "predicted": 13,
+   "truth": 34,
+   "missed": [
+    "CONSUME nats/rpc_server v1.auth.login",
+    "CONSUME nats/rpc_server v1.auth.register",
+    "CONSUME nats/rpc_server v1.task.create",
+    "CONSUME nats/rpc_server v1.task.delete",
+    "CONSUME nats/rpc_server v1.task.get",
+    "CONSUME nats/rpc_server v1.task.list",
+    "CONSUME nats/rpc_server v1.task.transition",
+    "CONSUME nats/rpc_server v1.task.update",
+    "CONSUME nats/rpc_server v1.translation.getHistory",
+    "CONSUME nats/rpc_server v1.translation.translate",
+    "CONSUME rabbitmq/rpc_server v1.auth.login",
+    "CONSUME rabbitmq/rpc_server v1.auth.register",
+    "CONSUME rabbitmq/rpc_server v1.task.create",
+    "CONSUME rabbitmq/rpc_server v1.task.delete",
+    "CONSUME rabbitmq/rpc_server v1.task.get"
+   ],
+   "spurious": [
+    "grpc TranslationService"
+   ]
+  },
+  "infrastructure": {
+   "precision": 0.67,
+   "recall": 0.5,
+   "predicted": 3,
+   "truth": 4,
+   "missed": [
+    "GET /metrics",
+    "grpc ServerReflection"
+   ],
+   "spurious": [
+    "PATCH /v1/tasks/:param/status"
+   ]
+  },
+  "authenticated": {
+   "precision": 1.0,
+   "recall": 0.3,
+   "predicted": 8,
+   "truth": 27,
+   "missed": [
+    "CONSUME nats/rpc_server v1.task.create",
+    "CONSUME nats/rpc_server v1.task.delete",
+    "CONSUME nats/rpc_server v1.task.get",
+    "CONSUME nats/rpc_server v1.task.list",
+    "CONSUME nats/rpc_server v1.task.transition",
+    "CONSUME nats/rpc_server v1.task.update",
+    "CONSUME nats/rpc_server v1.translation.getHistory",
+    "CONSUME nats/rpc_server v1.translation.translate",
+    "CONSUME rabbitmq/rpc_server v1.task.create",
+    "CONSUME rabbitmq/rpc_server v1.task.delete",
+    "CONSUME rabbitmq/rpc_server v1.task.get",
+    "CONSUME rabbitmq/rpc_server v1.task.list",
+    "CONSUME rabbitmq/rpc_server v1.task.transition",
+    "CONSUME rabbitmq/rpc_server v1.task.update",
+    "CONSUME rabbitmq/rpc_server v1.translation.getHistory"
+   ],
+   "spurious": []
+  },
+  "stores": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 2,
+   "truth": 5,
+   "missed": [
+    "nats:rpc_server",
+    "postgres:history",
+    "postgres:tasks",
+    "postgres:users",
+    "rabbitmq:rpc_server"
+   ],
+   "spurious": [
+    "postgres:*",
+    "rabbitmq:*"
+   ]
+  },
+  "entities": {
+   "precision": 1.0,
+   "recall": 0.5,
+   "predicted": 1,
+   "truth": 2,
+   "missed": [
+    "Google Translate"
+   ],
+   "spurious": []
+  },
+  "edges": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 38,
+   "missed": [
+    "('CONSUME nats/rpc_server v1.auth.login', 'postgres:users')",
+    "('CONSUME nats/rpc_server v1.auth.register', 'postgres:users')",
+    "('CONSUME nats/rpc_server v1.task.create', 'postgres:tasks')",
+    "('CONSUME nats/rpc_server v1.task.delete', 'postgres:tasks')",
+    "('CONSUME nats/rpc_server v1.task.get', 'postgres:tasks')",
+    "('CONSUME nats/rpc_server v1.task.list', 'postgres:tasks')",
+    "('CONSUME nats/rpc_server v1.task.transition', 'postgres:tasks')",
+    "('CONSUME nats/rpc_server v1.task.update', 'postgres:tasks')",
+    "('CONSUME nats/rpc_server v1.translation.getHistory', 'postgres:history')",
+    "('CONSUME nats/rpc_server v1.translation.translate', 'Google Translate')",
+    "('CONSUME nats/rpc_server v1.translation.translate', 'postgres:history')",
+    "('CONSUME rabbitmq/rpc_server v1.auth.login', 'postgres:users')",
+    "('CONSUME rabbitmq/rpc_server v1.auth.register', 'postgres:users')",
+    "('CONSUME rabbitmq/rpc_server v1.task.create', 'postgres:tasks')",
+    "('CONSUME rabbitmq/rpc_server v1.task.delete', 'postgres:tasks')"
+   ],
+   "spurious": []
+  }
+ },
+ "holdout2-petclinic-rest": {
+  "entry_points": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 1,
+   "truth": 38,
+   "missed": [
+    "DELETE /petclinic/api/owners/:param",
+    "DELETE /petclinic/api/pets/:param",
+    "DELETE /petclinic/api/pettypes/:param",
+    "DELETE /petclinic/api/specialties/:param",
+    "DELETE /petclinic/api/vets/:param",
+    "DELETE /petclinic/api/visits/:param",
+    "GET /petclinic/api/owners",
+    "GET /petclinic/api/owners/:param",
+    "GET /petclinic/api/owners/:param/pets/:param",
+    "GET /petclinic/api/pets",
+    "GET /petclinic/api/pets/:param",
+    "GET /petclinic/api/pettypes",
+    "GET /petclinic/api/pettypes/:param",
+    "GET /petclinic/api/specialties",
+    "GET /petclinic/api/specialties/:param"
+   ],
+   "spurious": [
+    "ANY /petclinic"
+   ]
+  },
+  "infrastructure": {
+   "precision": 1.0,
+   "recall": 0.78,
+   "predicted": 7,
+   "truth": 9,
+   "missed": [
+    "GET /petclinic",
+    "GET /petclinic/actuator/health/*"
+   ],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": 0.0,
+   "recall": null,
+   "predicted": 1,
+   "truth": 0,
+   "missed": [],
+   "spurious": [
+    "ANY /petclinic"
+   ]
+  },
+  "stores": {
+   "precision": 0.9,
+   "recall": 1.0,
+   "predicted": 10,
+   "truth": 9,
+   "missed": [],
+   "spurious": [
+    "sql:*"
+   ]
+  },
+  "entities": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 102,
+   "missed": [
+    "('DELETE /petclinic/api/owners/:param', '*:owners')",
+    "('DELETE /petclinic/api/owners/:param', '*:pets')",
+    "('DELETE /petclinic/api/owners/:param', '*:types')",
+    "('DELETE /petclinic/api/owners/:param', '*:visits')",
+    "('DELETE /petclinic/api/pets/:param', '*:owners')",
+    "('DELETE /petclinic/api/pets/:param', '*:pets')",
+    "('DELETE /petclinic/api/pets/:param', '*:types')",
+    "('DELETE /petclinic/api/pets/:param', '*:visits')",
+    "('DELETE /petclinic/api/pettypes/:param', '*:owners')",
+    "('DELETE /petclinic/api/pettypes/:param', '*:pets')",
+    "('DELETE /petclinic/api/pettypes/:param', '*:types')",
+    "('DELETE /petclinic/api/pettypes/:param', '*:visits')",
+    "('DELETE /petclinic/api/specialties/:param', '*:specialties')",
+    "('DELETE /petclinic/api/specialties/:param', '*:vet_specialties')",
+    "('DELETE /petclinic/api/vets/:param', '*:specialties')"
+   ],
+   "spurious": []
+  }
+ },
+ "holdout2-dotnet-clean-arch": {
+  "entry_points": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 11,
+   "truth": 21,
+   "missed": [
+    "DELETE /api/TodoItems/:param",
+    "DELETE /api/TodoLists/:param",
+    "GET /*",
+    "GET /api/TodoLists",
+    "GET /api/Users/confirmEmail",
+    "GET /api/Users/manage/info",
+    "GET /api/WeatherForecasts",
+    "PATCH /api/TodoItems/UpdateDetail/:param",
+    "POST /api/TodoItems",
+    "POST /api/TodoLists",
+    "POST /api/Users/forgotPassword",
+    "POST /api/Users/login",
+    "POST /api/Users/logout",
+    "POST /api/Users/manage/2fa",
+    "POST /api/Users/manage/info"
+   ],
+   "spurious": [
+    "ANY /",
+    "GET /confirmEmail",
+    "GET /manage/info",
+    "POST /forgotPassword",
+    "POST /login",
+    "POST /manage/2fa",
+    "POST /manage/info",
+    "POST /refresh",
+    "POST /register",
+    "POST /resendConfirmationEmail",
+    "POST /resetPassword"
+   ]
+  },
+  "infrastructure": {
+   "precision": 0.4,
+   "recall": 0.4,
+   "predicted": 5,
+   "truth": 5,
+   "missed": [
+    "GET /alive",
+    "GET /health",
+    "GET /openapi/:param.json"
+   ],
+   "spurious": [
+    "ANY /alive",
+    "ANY /health",
+    "GET /openapi/v1.json"
+   ]
+  },
+  "authenticated": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 3,
+   "truth": 13,
+   "missed": [
+    "DELETE /api/TodoItems/:param",
+    "DELETE /api/TodoLists/:param",
+    "GET /api/TodoLists",
+    "GET /api/Users/manage/info",
+    "GET /api/WeatherForecasts",
+    "PATCH /api/TodoItems/UpdateDetail/:param",
+    "POST /api/TodoItems",
+    "POST /api/TodoLists",
+    "POST /api/Users/logout",
+    "POST /api/Users/manage/2fa",
+    "POST /api/Users/manage/info",
+    "PUT /api/TodoItems/:param",
+    "PUT /api/TodoLists/:param"
+   ],
+   "spurious": [
+    "GET /manage/info",
+    "POST /manage/2fa",
+    "POST /manage/info"
+   ]
+  },
+  "stores": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 3,
+   "truth": 8,
+   "missed": [
+    "sqlite:aspnetroleclaims",
+    "sqlite:aspnetroles",
+    "sqlite:aspnetuserclaims",
+    "sqlite:aspnetuserroles",
+    "sqlite:aspnetusers",
+    "sqlite:aspnetusertokens",
+    "sqlite:todoitems",
+    "sqlite:todolists"
+   ],
+   "spurious": [
+    "sql:aspnetusers",
+    "sql:todoitem",
+    "sql:todolist"
+   ]
+  },
+  "entities": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 10,
+   "truth": 39,
+   "missed": [
+    "('DELETE /api/TodoItems/:param', 'sqlite:aspnetusers')",
+    "('DELETE /api/TodoItems/:param', 'sqlite:todoitems')",
+    "('DELETE /api/TodoLists/:param', 'sqlite:aspnetusers')",
+    "('DELETE /api/TodoLists/:param', 'sqlite:todoitems')",
+    "('DELETE /api/TodoLists/:param', 'sqlite:todolists')",
+    "('GET /api/TodoLists', 'sqlite:aspnetusers')",
+    "('GET /api/TodoLists', 'sqlite:todoitems')",
+    "('GET /api/TodoLists', 'sqlite:todolists')",
+    "('GET /api/Users/confirmEmail', 'sqlite:aspnetusers')",
+    "('GET /api/Users/manage/info', 'sqlite:aspnetusers')",
+    "('GET /api/WeatherForecasts', 'sqlite:aspnetusers')",
+    "('PATCH /api/TodoItems/UpdateDetail/:param', 'sqlite:aspnetusers')",
+    "('PATCH /api/TodoItems/UpdateDetail/:param', 'sqlite:todoitems')",
+    "('POST /api/TodoItems', 'sqlite:aspnetusers')",
+    "('POST /api/TodoItems', 'sqlite:todoitems')"
+   ],
+   "spurious": [
+    "('GET /confirmEmail', 'sql:aspnetusers')",
+    "('GET /manage/info', 'sql:aspnetusers')",
+    "('POST /forgotPassword', 'sql:aspnetusers')",
+    "('POST /login', 'sql:aspnetusers')",
+    "('POST /manage/2fa', 'sql:aspnetusers')",
+    "('POST /manage/info', 'sql:aspnetusers')",
+    "('POST /refresh', 'sql:aspnetusers')",
+    "('POST /register', 'sql:aspnetusers')",
+    "('POST /resendConfirmationEmail', 'sql:aspnetusers')",
+    "('POST /resetPassword', 'sql:aspnetusers')"
+   ]
+  }
+ }
+}

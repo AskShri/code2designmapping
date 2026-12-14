@@ -1,0 +1,51 @@
+%% Threat model - node-jwt-auth-sequelize
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: node-jwt-auth-sequelize"]
+    proc_m5jg5rfb37(["middleware (+2)"])
+    proc_qfrmhnntgt(["node-jwt-auth-sequelize (+2)"])
+    proc_vytucns77r(["routes · A1 Priv. function"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_gjcyihjzh7[("MySQL: user_roles · A2 PII, A3 Credential")]
+  store_mftq653qte[("MySQL: users · A2 PII, A3 Credential")]
+  store_sdxeu7f3xi[("MySQL: roles")]
+  agent_T1>"T1 Anonymous HTTP caller - unauthorized external"]
+  style agent_T1 stroke-dasharray: 5 5
+  agent_T2>"T2 Insider with access to repository: node-jwt-auth-sequelize - authorized internal"]
+  style agent_T2 stroke-dasharray: 5 5
+  agent_T3>"T3 Authenticated HTTP caller - authorized external"]
+  style agent_T3 stroke-dasharray: 5 5
+  controls_key["Blocking controls: C1 authJwt.verifyToken (authn, 3 entry points), C2 authJwt.isModerator (authn, 1 entry points), C3 authJwt.isAdmin (authz, 1 entry points)"]
+  style controls_key fill:none,stroke-dasharray: 3 3
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_qfrmhnntgt
+  ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨C2 authn⟩ ⟨C3 authz⟩ ⟨TLS? auth:none⟩ http<br/>http: request fields (signin) (credential,pii)<br/>http: request fields (signup) (credential,pii)"| proc_vytucns77r
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_sdxeu7f3xi
+  proc_vytucns77r -->|"⟨TLS? auth:?⟩ sql: from request fields (signup) (credential,pii)"| store_gjcyihjzh7
+  proc_vytucns77r -->|"⟨TLS? auth:?⟩ sql: from request fields (signup) (credential,pii)"| store_mftq653qte
+  store_gjcyihjzh7 -->|"⟨TLS? auth:?⟩ sql: MySQL: user_roles record (credential,pii)"| proc_m5jg5rfb37
+  store_gjcyihjzh7 -->|"⟨TLS? auth:?⟩ sql: MySQL: user_roles record (credential,pii)"| proc_vytucns77r
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (credential,pii)"| proc_m5jg5rfb37
+  store_mftq653qte -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (credential,pii)"| proc_vytucns77r
+  store_sdxeu7f3xi -->|"⟨TLS? auth:?⟩ sql"| proc_m5jg5rfb37
+  store_sdxeu7f3xi -->|"⟨TLS? auth:?⟩ sql"| proc_vytucns77r
+  agent_T1 -.->|"missing control: A2,A3"| ext_sga4qktkap
+  agent_T2 -.->|"missing control: A2,A3"| proc_m5jg5rfb37
+  agent_T2 -.->|"missing control: A2,A3"| proc_qfrmhnntgt
+  agent_T2 -.->|"missing control: A2,A3"| proc_vytucns77r
+  agent_T3 -.->|"missing control: A2,A3"| ext_sga4qktkap
+  linkStyle 11,12,13,14,15 stroke-width:4px
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_k["thick line: see its label"]
+    lg_n["(+N): N elements collapsed into this one"]
+    lg_a>"Threat agent group (dashed: inferred)"]
+    lg_m["missing control: A# = the agent reaches asset A# with no control that stops it"]
+    lg_x["· A# = asset held here; ⟨C# authn⟩ = blocking control on the edge"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,35 @@
+%% L0 context - orders-service
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_uvq3irjstn["container: api"]
+    proc_x2wt4ta5i7(["orders-service (+4)"])
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  subgraph bnd_li56z6okmf["container: db"]
+    store_2whm26363j[("Postgres: orders")]
+  end
+  subgraph bnd_quz6xm3rfj["container: cache"]
+    store_ligqz7jge4[("Redis: order:*")]
+  end
+  ext_slqdx4hifp["Stripe Payments API"]
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http<br/>http: CreateOrderRequest (+1) (financial,pii)"| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS auth:credentials⟩ https: from CreateOrderRequest (financial)"| ext_slqdx4hifp
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: from CreateOrderRequest (financial,pii)"| store_2whm26363j
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ redis: from CreateOrderRequest (financial,pii)"| store_ligqz7jge4
+  store_2whm26363j -->|"⟨TLS? auth:?⟩ sql: Postgres: orders record (financial,pii)"| proc_x2wt4ta5i7
+  store_ligqz7jge4 -->|"⟨TLS? auth:?⟩ redis: Redis: order:* record (financial,pii)"| proc_x2wt4ta5i7
+  style bnd_uvq3irjstn stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  style bnd_li56z6okmf stroke-dasharray: 8 4,fill:none
+  style bnd_quz6xm3rfj stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,14 @@
+import express from 'express';
+import basicAuth from 'express-basic-auth';
+import { expressjwt } from 'express-jwt';
+import { registerStats } from './routes';
+const app = express();
+const admin = express();
+const ops = express();
+admin.use(basicAuth({ users: { a: 'b' } }));
+ops.use(expressjwt({ secret: 's', algorithms: ['HS256'] }));
+registerStats(admin);
+registerStats(ops);
+app.use('/admin', admin);
+app.use('/ops', ops);
+app.listen(3000);

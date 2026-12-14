@@ -1,0 +1,33 @@
+%% Control flow: POST /admin/auth/group/{object_id}/delete
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_o7nci3jrqy as django admin staff session
+  participant proc_vh23vcrmib as POST /admin/auth/group/{object_id}/delete handler
+  participant store_n7jax6bjcl as SQLite - django_admin_log
+  participant store_f2mgvjmeyq as SQLite - django_session
+  participant store_mdtci2ottz as SQLite - auth_permission
+  participant store_lh747ny4zf as SQLite - django_content_type
+  participant store_vx4ar2uk76 as SQLite - auth_group
+  participant store_ny5p4j45nb as SQLite - auth_group_permissions
+  participant store_b3xkpkeeks as SQLite - auth_user_groups
+  participant store_cqnzyep3sb as SQLite - auth_user
+  ext_sga4qktkap->>ctl_o7nci3jrqy: POST /admin/auth/group/{object_id}/delete (authn)
+  opt authn fails
+    ctl_o7nci3jrqy-->>ext_sga4qktkap: rejected
+  end
+  ctl_o7nci3jrqy->>proc_vh23vcrmib: dispatch
+  proc_vh23vcrmib->>store_n7jax6bjcl: sql
+  proc_vh23vcrmib->>store_f2mgvjmeyq: read
+  store_f2mgvjmeyq-->>proc_vh23vcrmib: sql
+  proc_vh23vcrmib->>store_mdtci2ottz: read
+  store_mdtci2ottz-->>proc_vh23vcrmib: sql
+  proc_vh23vcrmib->>store_lh747ny4zf: read
+  store_lh747ny4zf-->>proc_vh23vcrmib: sql
+  proc_vh23vcrmib->>store_vx4ar2uk76: sql
+  proc_vh23vcrmib->>store_ny5p4j45nb: read
+  store_ny5p4j45nb-->>proc_vh23vcrmib: sql
+  proc_vh23vcrmib->>store_b3xkpkeeks: sql
+  proc_vh23vcrmib->>store_cqnzyep3sb: read
+  store_cqnzyep3sb-->>proc_vh23vcrmib: sql
+  proc_vh23vcrmib-->>ext_sga4qktkap: response

@@ -1,0 +1,11 @@
+%% Control flow: POST /users/token/{provider}
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_s6j2zyru2u as POST /users/token/{provider} handler
+  participant store_vrbpidbu7n as SQLite - AspNetUsers
+  ext_sga4qktkap->>proc_s6j2zyru2u: POST /users/token/{provider}
+  proc_s6j2zyru2u->>store_vrbpidbu7n: read
+  store_vrbpidbu7n-->>proc_s6j2zyru2u: sql - SQLite - AspNetUsers record (credential,pii)
+  proc_s6j2zyru2u->>store_vrbpidbu7n: sql - SQLite - AspNetUsers record (credential,pii)
+  proc_s6j2zyru2u-->>ext_sga4qktkap: response

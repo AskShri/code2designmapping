@@ -1,0 +1,210 @@
+{
+ "entry_points": [
+  "GET /Contributors",
+  "GET /Contributors/:param",
+  "POST /Contributors",
+  "PUT /Contributors/:param",
+  "DELETE /Contributors/:param",
+  "GET /Projects",
+  "POST /Projects",
+  "GET /Projects/:param",
+  "PUT /Projects/:param",
+  "DELETE /Projects/:param",
+  "POST /Projects/:param/ToDoItems",
+  "POST /Projects/:param/ToDoItems/:param",
+  "GET /Projects/:param/IncompleteItems",
+  "GET /Products",
+  "GET /Products/:param",
+  "POST /Products",
+  "POST /cart",
+  "GET /cart/:param",
+  "POST /cart/:param/checkout",
+  "GET /listservices"
+ ],
+ "infrastructure": [
+  "GET /health",
+  "GET /alive",
+  "GET /openapi/v1.json",
+  "GET /swagger/v1/swagger.json",
+  "GET /swagger",
+  "GET /swagger/index.html",
+  "GET /scalar/:param",
+  "GET /scalar/scalar.js",
+  "GET /scalar/scalar.aspnetcore.js",
+  "GET /scalar/favicon.svg"
+ ],
+ "authenticated": [],
+ "stores": [
+  "*:contributors",
+  "sqlite:projects",
+  "sqlite:todoitems",
+  "sqlserver:products",
+  "sqlserver:carts",
+  "sqlserver:cartitems",
+  "sqlserver:guestusers",
+  "sqlserver:orders",
+  "sqlserver:orderitems"
+ ],
+ "entities": [
+  "smtp"
+ ],
+ "edges": [
+  [
+   "GET /Contributors",
+   "*:contributors"
+  ],
+  [
+   "GET /Contributors/:param",
+   "*:contributors"
+  ],
+  [
+   "POST /Contributors",
+   "*:contributors"
+  ],
+  [
+   "PUT /Contributors/:param",
+   "*:contributors"
+  ],
+  [
+   "PUT /Contributors/:param",
+   "smtp"
+  ],
+  [
+   "DELETE /Contributors/:param",
+   "*:contributors"
+  ],
+  [
+   "DELETE /Contributors/:param",
+   "smtp"
+  ],
+  [
+   "DELETE /Contributors/:param",
+   "sqlite:projects"
+  ],
+  [
+   "DELETE /Contributors/:param",
+   "sqlite:todoitems"
+  ],
+  [
+   "GET /Projects",
+   "sqlite:projects"
+  ],
+  [
+   "POST /Projects",
+   "sqlite:projects"
+  ],
+  [
+   "GET /Projects/:param",
+   "sqlite:projects"
+  ],
+  [
+   "GET /Projects/:param",
+   "sqlite:todoitems"
+  ],
+  [
+   "PUT /Projects/:param",
+   "sqlite:projects"
+  ],
+  [
+   "DELETE /Projects/:param",
+   "sqlite:projects"
+  ],
+  [
+   "POST /Projects/:param/ToDoItems",
+   "sqlite:projects"
+  ],
+  [
+   "POST /Projects/:param/ToDoItems",
+   "sqlite:todoitems"
+  ],
+  [
+   "POST /Projects/:param/ToDoItems/:param",
+   "sqlite:projects"
+  ],
+  [
+   "POST /Projects/:param/ToDoItems/:param",
+   "sqlite:todoitems"
+  ],
+  [
+   "POST /Projects/:param/ToDoItems/:param",
+   "smtp"
+  ],
+  [
+   "GET /Projects/:param/IncompleteItems",
+   "sqlite:todoitems"
+  ],
+  [
+   "GET /Products",
+   "sqlserver:products"
+  ],
+  [
+   "GET /Products/:param",
+   "sqlserver:products"
+  ],
+  [
+   "POST /Products",
+   "sqlserver:products"
+  ],
+  [
+   "POST /cart",
+   "sqlserver:products"
+  ],
+  [
+   "POST /cart",
+   "sqlserver:carts"
+  ],
+  [
+   "POST /cart",
+   "sqlserver:cartitems"
+  ],
+  [
+   "GET /cart/:param",
+   "sqlserver:carts"
+  ],
+  [
+   "GET /cart/:param",
+   "sqlserver:cartitems"
+  ],
+  [
+   "POST /cart/:param/checkout",
+   "sqlserver:carts"
+  ],
+  [
+   "POST /cart/:param/checkout",
+   "sqlserver:cartitems"
+  ],
+  [
+   "POST /cart/:param/checkout",
+   "sqlserver:guestusers"
+  ],
+  [
+   "POST /cart/:param/checkout",
+   "sqlserver:orders"
+  ],
+  [
+   "POST /cart/:param/checkout",
+   "sqlserver:orderitems"
+  ]
+ ],
+ "notes": "SCOPE. Repository ardalis/CleanArchitecture at commit 0c0517ff. Three runnable ASP.NET Core web applications were covered, all built on FastEndpoints 9.0.0 (Directory.Packages.props): (A) main template src/Clean.Architecture.Web (with src/Clean.Architecture.Core, .UseCases, .Infrastructure, .ServiceDefaults); (B) minimal variant MinimalClean/src/MinimalClean.Architecture.Web (single project + MinimalClean.Architecture.ServiceDefaults); (C) sample sample/src/NimblePros.SampleToDo.Web (with NimblePros.SampleToDo.Core, .UseCases, .Infrastructure, .ServiceDefaults). Not covered as web apps: the three Aspire AppHost projects (src/Clean.Architecture.AspireHost, MinimalClean/src/MinimalClean.Architecture.AspireHost, sample/src/NimblePros.SampleToDo.AspireHost) - they are orchestrators that start the Web project plus SQL Server / Papercut containers and define no routes of their own (the Aspire dashboard is not application code); tests/ and sample/tests/ ignored. ENVIRONMENT ASSUMED: Development. Every Web project's Properties/launchSettings.json sets ASPNETCORE_ENVIRONMENT=Development (what `dotnet run` uses) and the AppHosts pass their own environment name through. In Production (no launch profile) the following disappear: A and B lose /openapi/v1.json, /swagger*, /scalar*, /health, /alive, /listservices (all guarded by IsDevelopment: A MiddlewareConfig.cs:11,25-42, B MiddlewareConfig.cs:15-36, ServiceDefaults/Extensions.cs:113); C keeps the swagger routes (unconditional, sample MiddlewareConfig.cs:23-24) but loses /health, /alive (Extensions.cs:113) and /listservices (MiddlewareConfig.cs:13-16). ROUTES. No global route prefix in any app (UseFastEndpoints() called without config). Paths kept in the case written in source. A: src/Clean.Architecture.Web/Contributors/List.cs:14 GET /Contributors; Create.cs:25,64 POST /Contributors; GetById.cs:18 + GetById.GetContributorByIdRequest.cs:5 GET /Contributors/{ContributorId:int}; Update.cs:20 PUT same path; Delete.cs:19 DELETE same path. C: sample Web/Contributors/* registers the SAME five labels (List.cs:13, Create.cs:24,63, GetById.cs:16, Update.cs:18, Delete.cs:18) - so the five Contributors labels are served by BOTH app A and app C; each is listed once and its edges are the union of both apps (see EDGES). C also: Projects/List.cs:14 GET /Projects ($\"/{nameof(Project)}s\"); Create.cs:14 POST /Projects; GetById.cs:16 GET /Projects/{ProjectId:int}; Update.cs:18 PUT; Delete.cs:18 DELETE; CreateToDoItem.cs:19 POST /Projects/{ProjectId:int}/ToDoItems; MarkItemComplete.cs:15 POST /Projects/{ProjectId:int}/ToDoItems/{ToDoItemId:int}; ListIncompleteItems.cs:19 GET /Projects/{ProjectId}/IncompleteItems. B: ProductFeatures/List/ListEndpoint.cs:31 GET /Products; Create/CreateEndpoint.cs:23 POST /Products; GetById/GetByIdEndpoint.cs:11,24 GET /Products/{ProductId}; CartFeatures/AddToCart/AddToCartEndpoint.cs:9,27 POST /cart; GetById/GetByIdEndpoint.cs:10,24 GET /cart/{CartId}; Checkout/CheckoutEndpoint.cs:10,28 POST /cart/{CartId}/checkout. No MVC controllers, minimal-API MapGet/MapPost, Razor pages, UseStaticFiles or MapStaticAssets anywhere (grep), so the wwwroot folders (sample has css/js/lib) are NOT served. GET /listservices (entry_points, apps A, B and C, Development only): Ardalis.ListStartupServices 1.1.4 UseShowAllServicesMiddleware with config.Path=\"/listservices\" (A OptionConfigs.cs:29 + MiddlewareConfig.cs:14; B OptionConfigs.cs:30 + MiddlewareConfig.cs:18; C Program.cs:59 / OptionConfigs.cs:33 + MiddlewareConfig.cs:15). It is terminal middleware that compares Request.Path with the configured PathString and answers ANY method (no route, no method check - assembly metadata shows only UseMiddleware + PathString compare); listed once as GET. Put under entry_points, not infrastructure, because it dumps every DI registration (management endpoint exposing internals, README v0.8 rule). A reader could defensibly file it under infrastructure/diagnostics. INFRASTRUCTURE. GET /health and GET /alive: MapHealthChecks in each ServiceDefaults/Extensions.cs:116,119 (three identical copies), called from A Program.cs:32, B Program.cs:29, C MiddlewareConfig.cs:30; MapHealthChecks has no method restriction, listed as GET. GET /openapi/v1.json (A and B): FastEndpoints.Swagger 9.0.0 UseSwaggerGen with options.Path=\"/openapi/{documentName}.json\" (A MiddlewareConfig.cs:27-35, B MiddlewareConfig.cs:31-34); FastEndpoints.Swagger 9.0.0 depends on NSwag.AspNetCore 14.7.1 (nuspec) and SwaggerDocument() sets no DocumentName, so the NSwag default document name \"v1\" applies (A's s.Version=\"v1\" at Program.cs:22 is the API version, not the document name). GET /swagger/v1/swagger.json (C only): UseSwaggerGen() with no arguments (sample MiddlewareConfig.cs:23-24) -> NSwag default path \"/swagger/{documentName}/swagger.json\". GET /swagger and GET /swagger/index.html (A, B and C): NSwag UseSwaggerUi, which UseSwaggerGen always adds; path \"/swagger\" (explicit in A MiddlewareConfig.cs:33, NSwag default in B and C); /swagger redirects to /swagger/index.html. NSwag also serves the embedded Swagger-UI asset files under /swagger/* through a file server (not routes; not listed). In B the UI is left pointing at the default /swagger/v1/swagger.json, which B does not serve (only /openapi/v1.json) - so /swagger/v1/swagger.json is listed for C only. Scalar (A MiddlewareConfig.cs:37-41, B MiddlewareConfig.cs:35): Scalar.AspNetCore 3.4.4 MapScalarApiReference() with default prefix \"/scalar\" maps GET /scalar/{documentName?} (listed as GET /scalar/:param; it also answers bare /scalar and /scalar/) plus static-asset endpoints scalar.js, scalar.aspnetcore.js and favicon.svg under the prefix. The route pattern and file names were read from the string table/metadata of the pinned package (MapStaticAssetsEndpoints with three handlers; literals \"/scalar\", \"/{documentName?}\", \"scalar.js\", \"scalar.aspnetcore.js\", \"favicon.svg\"); the assembly was not decompiled, so the three asset routes are the least certain items in this file. The sample (C) does not use Scalar. LIBRARY VERIFICATION: nupkgs for Scalar.AspNetCore 3.4.4, FastEndpoints.Swagger 9.0.0, NSwag.AspNetCore 14.7.1 and Ardalis.ListStartupServices 1.1.4 were downloaded and inspected (nuspec + assembly strings only, nothing executed). AUTH. None of the apps registers authentication or authorization (no AddAuthentication/UseAuthentication/UseAuthorization; grep) and every endpoint calls AllowAnonymous(); authenticated is empty. No CORS middleware. STORES. A: single EF Core entity Contributor -> table Contributors (Infrastructure/Data/AppDbContext.cs:6; raw SQL \"FROM Contributors\" in Queries/ListContributorsQueryService.cs:19); PhoneNumber is an owned type stored in the same table (ContributorConfiguration.cs:19). Engine is configurable (InfrastructureServiceExtensions.cs:19-43): SQL Server when the Aspire connection string \"cleanarchitecture\" exists or on Windows / USE_SQL_SERVER=true with DefaultConnection, otherwise SQLite \"Data Source=database.sqlite\" (appsettings.json) - the default when the Web project is run directly on Linux/macOS. C: always SQLite (sample Infrastructure/InfrastructureServiceExtensions.cs:41-52, Program.cs:44-49, appsettings SqliteConnection); tables Contributors, Projects, ToDoItems (AppDbContext.cs:12-14; raw SQL in Data/Queries). Because apps A and C share the Contributors route labels and A's engine is configurable, the table is written once as \"*:contributors\"; C's other tables are sqlite:projects and sqlite:todoitems. B: always SQL Server (MinimalClean Infrastructure/InfrastructureServiceExtensions.cs:16,26; connection string AppDb); tables Products, Carts, CartItems, GuestUsers, Orders, OrderItems (AppDbContext.cs:12-17, Migrations/AppDbContextModelSnapshot.cs:38,63,78,101,126,145). __EFMigrationsHistory (A on SQL Server, B) is touched only at startup, not by a route, and is not listed. IMemoryCache used by the sample's CachingBehavior (in-process) and Serilog file/console sinks are not stores. ENTITIES. \"smtp\": the SMTP server reached with MailKit SmtpClient in MimeKitEmailSender (A Infrastructure/Email/MimeKitEmailSender.cs:15-28; C Infrastructure/Email/MimeKitEmailSender.cs:21-29), host localhost:25 by default (MailserverConfiguration; Papercut container under Aspire). MimeKitEmailSender is the registered IEmailSender in Development and Production in A (ServiceConfigs.cs:18,25) and C (InfrastructureServiceExtensions.cs:60,80). B registers MimeKitEmailSender too (ServiceConfigs.cs:18,26) but nothing in B ever calls IEmailSender.SendEmailAsync (grep), so B contributes no smtp edge. Not listed as entities: the OTLP collector (OpenTelemetry exporter only when OTEL_EXPORTER_OTLP_ENDPOINT is set, Extensions.cs:83-88; the sample also configures a Serilog \"OpenTelemetry\" sink in appsettings.json) - telemetry export, not reached from a route handler in a way the code shows; the sample's named HttpClient \"Default\" (ServiceConfigs.cs:18) is never used. EDGES (each followed through endpoint -> Mediator handler -> repository/query service -> EF; domain events are dispatched after SaveChanges by EventDispatchInterceptor -> MediatorDomainEventDispatcher -> INotificationHandler). App A: List -> ListContributorsHandler -> ListContributorsQueryService (Contributors). GetById -> GetContributorByIdHandler -> IReadRepository.FirstOrDefaultAsync(ContributorByIdSpec). Create -> CreateContributorHandler -> repository.AddAsync (no event). Update -> UpdateContributorHandler.cs:11-19 GetByIdAsync + UpdateName, which registers ContributorNameUpdatedEvent when the name changes (Core/ContributorAggregate/Contributor.cs:21) -> ContributorNameUpdatedEmailNotificationHandler.cs:14 -> IEmailSender -> smtp. Delete -> DeleteContributorHandler -> DeleteContributorService.cs:21-26 (GetByIdAsync, DeleteAsync, mediator.Publish(ContributorDeletedEvent)) -> ContributorDeletedHandler.cs:13 -> smtp. App C (same labels): List/GetById/Create/Update touch only Contributors (ContributorNameUpdatedEventLoggingHandler only logs, so C's PUT has no smtp edge; the PUT smtp edge comes from A). C's Delete -> DeleteContributorService.cs:26-31 -> ContributorDeletedHandler.cs:24-32 loads projects with items by ProjectsWithItemsByContributorIdSpec (Include Items) and UpdateAsync each -> sqlite:projects and sqlite:todoitems. So DELETE /Contributors/:param carries *:contributors (A and C), smtp (A only), sqlite:projects and sqlite:todoitems (C only). C projects: GET /Projects -> ListProjectsShallowQueryService.cs:13 \"SELECT Id, Name FROM Projects\" (Projects only). POST /Projects -> CreateProjectHandler AddAsync. GET /Projects/:param -> GetProjectWithAllItemsHandler with ProjectByIdWithItemsSpec (Include Items) -> projects + todoitems. PUT /Projects/:param -> UpdateProjectHandler GetByIdAsync (no Include) + UpdateAsync -> projects only. DELETE /Projects/:param -> DeleteProjectHandler GetByIdAsync + DeleteAsync -> projects only: the ToDoItem->Project FK is a shadow, optional FK (Project.Items collection, no required/cascade configuration, no migrations - EnsureCreated), so there is no cascade delete of ToDoItems and items are not loaded; todoitems is deliberately NOT listed for this route (ambiguous: with existing items SQLite would reject the delete on the FK). POST /Projects/:param/ToDoItems -> AddToDoItemHandler.cs:18-32 loads project with items, adds a ToDoItem, UpdateAsync -> projects + todoitems; the NewItemAdded / ContributorAddedToItem handlers only log; the optional ContributorId is stored without reading the Contributors table. POST /Projects/:param/ToDoItems/:param -> MarkToDoItemCompleteHandler.cs:18-26 loads project with items, MarkComplete registers ToDoItemCompletedEvent (ToDoItem.cs:36, only when not already done) -> ItemCompletedEmailNotificationHandler.cs:23 -> smtp; plus projects + todoitems. GET /Projects/:param/IncompleteItems -> ListIncompleteItemsQueryService.cs:20-21 raw SQL on ToDoItems only. The sample's query messages are ICacheable (CachingBehavior), so a cached response may skip the database; the edges are still listed. IToDoItemSearchService is registered but used by no endpoint. App B: GET /Products -> ListProductsQueryService (Products); GET /Products/:param -> GetProductHandler (ProductByIdSpec); POST /Products -> CreateEndpoint.cs:50-51 repository.AddAsync directly. POST /cart -> AddToCartHandler.cs:18-48 reads Products, reads Cart with Items (CartByIdSpec Include) or inserts a Cart, adds a CartItem and UpdateAsync -> products, carts, cartitems. GET /cart/:param -> GetCartHandler (carts + cartitems). POST /cart/:param/checkout -> CheckoutHandler.cs:23-56 reads cart + items, reads/inserts GuestUser, inserts Order with OrderItems, soft-deletes the cart (UpdateAsync) -> carts, cartitems, guestusers, orders, orderitems; Products is not read (ProductId is only wrapped). No edges for /listservices or any infrastructure route (health checks are the single in-process \"self\" check, Extensions.cs:104). STARTUP-ONLY ACCESS (not edges): A seeds Contributors (SeedData.cs), B migrates/seeds Products (and drops the DB in Development with DatabaseOptions:RecreateOnStartup=true), C EnsureCreated + seeds all three tables.",
+ "second_reader": {
+  "changes": [
+   {
+    "what": "No item added, removed or changed. Every route, the empty authenticated list, all 9 stores, the smtp entity and all 34 edges were re-derived from the source and agree with the first reader.",
+    "evidence": "Routes: src/Clean.Architecture.Web/Contributors/List.cs:14, Create.cs:25,64, GetById.cs:18, Update.cs:20, Delete.cs:19 (same five in sample/src/NimblePros.SampleToDo.Web/Contributors); sample Web/Projects/List.cs:14, Create.cs:14, GetById.cs:16, Update.cs:18, Delete.cs:18, CreateToDoItem.cs:19, MarkItemComplete.cs:15, ListIncompleteItems.cs:19; MinimalClean Web ProductFeatures/List/ListEndpoint.cs:31, Create/CreateEndpoint.cs:23, GetById/GetByIdEndpoint.cs:24, CartFeatures/AddToCart/AddToCartEndpoint.cs:27, GetById/GetByIdEndpoint.cs:24, Checkout/CheckoutEndpoint.cs:28. No MapGet/MapPost/controllers/hosted services/static files anywhere (grep). Provided routes: src MiddlewareConfig.cs:14,27-41, MinimalClean MiddlewareConfig.cs:18,31-35, sample MiddlewareConfig.cs:15,23-24,30, ServiceDefaults/Extensions.cs:113-122; library literals re-read from the pinned packages (Scalar.AspNetCore 3.4.4: '/scalar', '/{documentName?}', 'scalar.js', 'scalar.aspnetcore.js', 'favicon.svg'; NSwag.AspNetCore 14.7.1, the version FastEndpoints.Swagger 9.0.0's nuspec depends on: '/swagger', '/swagger/{documentName}/swagger.json', '/index.html'). Auth: every endpoint calls AllowAnonymous() and no app registers authentication (grep). Edges: src UpdateContributorHandler.cs:11-19 + Contributor.cs:21 + ContributorNameUpdatedEmailNotificationHandler.cs:14 (smtp); src DeleteContributorService.cs:21-26 + ContributorDeletedHandler.cs:13 (smtp); sample DeleteContributorService.cs:26-31 + ContributorDeletedHandler.cs:24-32 + ProjectsWithItemsByContributorId.cs:9-11 (projects, todoitems; no email); sample MarkToDoItemCompleteHandler.cs:18-26 + ToDoItem.cs:36 + ItemCompletedEmailNotificationHandler.cs:23 (smtp); sample AddToDoItemHandler.cs:18-32, GetProjectWithAllItemsHandler.cs:20-21, UpdateProjectHandler.cs:16-24, DeleteProjectHandler.cs:16-22, ListProjectsShallowQueryService.cs:13, ListIncompleteItemsQueryService.cs:20-21; MinimalClean AddToCartHandler.cs:18-48, GetCartHandler.cs:12-13, CheckoutHandler.cs:23-56, CartByIdSpec.cs:5-8 (Include Items), ListProductsQueryService.cs:13-21, CreateEndpoint.cs:50-51; no caller of IEmailSender in MinimalClean (grep)."
+   }
+  ],
+  "open_questions": [
+   "DELETE /Projects/:param has no sqlite:todoitems edge. This rests on EF Core convention: ToDoItem has no ProjectId property and no relationship configuration (sample Project.cs:9-10, ToDoItemConfiguration.cs:8-35), so the shadow foreign key is optional and deleting the principal does not cascade to ToDoItems; the handler does not load items (DeleteProjectHandler.cs:16-22). Not confirmable from the application source alone; the first reader's decision is kept.",
+   "The sample registers AppDbContext twice: with the event-dispatch interceptor (sample InfrastructureServiceExtensions.cs:46-52) and again without it (sample Program.cs:44-49). The smtp edge of POST /Projects/:param/ToDoItems/:param needs the first registration's interceptor to stay active. Under EF Core 11 both option actions are expected to be applied (and under older versions the first wins), so the edge is kept, but this is EF Core behaviour not visible in the source.",
+   "The file merges three separately runnable web applications. The five /Contributors labels are served by both the main template and the sample, and their edges are the union: the smtp edges of PUT and DELETE /Contributors/:param come only from the main template, the sqlite:projects and sqlite:todoitems edges of DELETE /Contributors/:param only from the sample. A tool that analyses one application at a time will not produce the union.",
+   "The provided routes and /health, /alive, /listservices exist only in the Development environment (launchSettings.json of each Web project), except the sample's swagger routes, which are unconditional (sample MiddlewareConfig.cs:23-24). In Production the main template and the minimal variant expose none of the infrastructure routes.",
+   "GET /listservices is under entry_points as a management endpoint that exposes internals (the dependency-injection registrations). It is middleware matched on path only, with no method check visible in the package metadata, so it answers any method and is listed once as GET. Filing it under infrastructure as a diagnostics page would also be defensible.",
+   "GET /scalar/:param stands for Scalar's '/scalar/{documentName?}'; the parameter is optional, so bare GET /scalar is answered by the same endpoint and is not listed separately. The three Scalar asset routes come from string literals of the pinned assembly, not from decompiled code.",
+   "No telemetry entity is listed. The sample's appsettings.json:26-28 configures a Serilog 'OpenTelemetry' sink unconditionally, and all three apps export over OTLP when OTEL_EXPORTER_OTLP_ENDPOINT is set (ServiceDefaults/Extensions.cs:83-88). That is an outbound connection to a collector made by logging, not by a route handler; the first reader's decision to leave it out is kept.",
+   "The entity is named 'smtp' (MailKit SmtpClient to Mailserver:Hostname:Port, default localhost:25; the Aspire hosts run a Papercut container). A tool may name it after MailKit, Papercut or 'mail server' instead; the matching substring is a judgement call.",
+   "The main template's Contributors table is SQL Server under Aspire or on Windows and SQLite otherwise (src InfrastructureServiceExtensions.cs:19-43), hence '*:contributors'. The sample's tables are always SQLite and the minimal variant's always SQL Server."
+  ]
+ },
+ "label_normalization": []
+}

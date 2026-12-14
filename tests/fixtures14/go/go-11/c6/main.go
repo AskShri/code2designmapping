@@ -1,0 +1,20 @@
+package main
+
+import (
+	"context"
+	"database/sql"
+
+	"example.com/md/config"
+	"example.com/md/server"
+	_ "github.com/lib/pq"
+)
+
+func main() {
+	var cfg config.Config
+	db, _ := sql.Open("postgres", "postgres://localhost/app")
+	srv, err := server.New(cfg.AMQP.URL, cfg.AMQP.Exchange, server.Routes(db, []byte("k")))
+	if err != nil {
+		panic(err)
+	}
+	_ = srv.Run(context.Background())
+}

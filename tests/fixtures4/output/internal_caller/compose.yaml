@@ -1,0 +1,8 @@
+services:
+  backend:
+    build:
+      context: backend
+    depends_on:
+      - db
+  db:
+    image: postgres

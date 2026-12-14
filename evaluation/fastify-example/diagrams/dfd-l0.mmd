@@ -1,0 +1,26 @@
+%% L0 context - fastify-example
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: fastify-example"]
+    proc_x2wt4ta5i7(["fastify-example (+7)"])
+  end
+  ext_cko2m74tnx["api.github.com"]
+  ext_sga4qktkap["HTTP client"]
+  store_bg4gqs54zs[("Elasticsearch: fastify-app-shortened-url")]
+  store_edi6t4nc2i[("Elasticsearch: fastify-app-rate-limit")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (onAddRedirect)<br/>http: request fields (onDeleteRedirect)<br/>..."| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_cko2m74tnx
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ https"| store_bg4gqs54zs
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ https"| store_edi6t4nc2i
+  store_bg4gqs54zs -->|"⟨TLS? auth:?⟩ https"| proc_x2wt4ta5i7
+  store_edi6t4nc2i -->|"⟨TLS? auth:?⟩ https"| proc_x2wt4ta5i7
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

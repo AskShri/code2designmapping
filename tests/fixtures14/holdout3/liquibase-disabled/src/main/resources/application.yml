@@ -1,0 +1,9 @@
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,liquibase
+spring:
+  liquibase:
+    enabled: false
+    change-log: classpath:db/master.xml

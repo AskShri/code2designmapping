@@ -1,0 +1,268 @@
+{
+ "entry_points": [
+  "POST /api/users",
+  "POST /api/users/login",
+  "GET /api/user",
+  "PUT /api/user",
+  "GET /api/profiles/:param",
+  "POST /api/profiles/:param/follow",
+  "DELETE /api/profiles/:param/follow",
+  "GET /api/articles",
+  "GET /api/articles/feed",
+  "GET /api/articles/:param",
+  "POST /api/articles",
+  "PUT /api/articles/:param",
+  "DELETE /api/articles/:param",
+  "POST /api/articles/:param/comments",
+  "GET /api/articles/:param/comments",
+  "DELETE /api/articles/:param/comments/:param",
+  "POST /api/articles/:param/favorite",
+  "DELETE /api/articles/:param/favorite",
+  "GET /api/tags"
+ ],
+ "infrastructure": [
+  "GET /swagger/:param/swagger.json",
+  "GET /swagger",
+  "GET /swagger/index.html",
+  "GET /swagger/*"
+ ],
+ "authenticated": [
+  "GET /api/user",
+  "PUT /api/user",
+  "POST /api/profiles/:param/follow",
+  "DELETE /api/profiles/:param/follow",
+  "GET /api/articles/feed",
+  "POST /api/articles",
+  "PUT /api/articles/:param",
+  "DELETE /api/articles/:param",
+  "POST /api/articles/:param/comments",
+  "DELETE /api/articles/:param/comments/:param",
+  "POST /api/articles/:param/favorite",
+  "DELETE /api/articles/:param/favorite"
+ ],
+ "stores": [
+  "*:persons",
+  "*:articles",
+  "*:comments",
+  "*:tags",
+  "*:articletags",
+  "*:articlefavorites",
+  "*:followedpeople"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "POST /api/users",
+   "*:persons"
+  ],
+  [
+   "POST /api/users/login",
+   "*:persons"
+  ],
+  [
+   "GET /api/user",
+   "*:persons"
+  ],
+  [
+   "PUT /api/user",
+   "*:persons"
+  ],
+  [
+   "GET /api/profiles/:param",
+   "*:persons"
+  ],
+  [
+   "GET /api/profiles/:param",
+   "*:followedpeople"
+  ],
+  [
+   "POST /api/profiles/:param/follow",
+   "*:persons"
+  ],
+  [
+   "POST /api/profiles/:param/follow",
+   "*:followedpeople"
+  ],
+  [
+   "DELETE /api/profiles/:param/follow",
+   "*:persons"
+  ],
+  [
+   "DELETE /api/profiles/:param/follow",
+   "*:followedpeople"
+  ],
+  [
+   "GET /api/articles",
+   "*:articles"
+  ],
+  [
+   "GET /api/articles",
+   "*:persons"
+  ],
+  [
+   "GET /api/articles",
+   "*:articletags"
+  ],
+  [
+   "GET /api/articles",
+   "*:articlefavorites"
+  ],
+  [
+   "GET /api/articles",
+   "*:followedpeople"
+  ],
+  [
+   "GET /api/articles/feed",
+   "*:articles"
+  ],
+  [
+   "GET /api/articles/feed",
+   "*:persons"
+  ],
+  [
+   "GET /api/articles/feed",
+   "*:articletags"
+  ],
+  [
+   "GET /api/articles/feed",
+   "*:articlefavorites"
+  ],
+  [
+   "GET /api/articles/feed",
+   "*:followedpeople"
+  ],
+  [
+   "GET /api/articles/:param",
+   "*:articles"
+  ],
+  [
+   "GET /api/articles/:param",
+   "*:persons"
+  ],
+  [
+   "GET /api/articles/:param",
+   "*:articletags"
+  ],
+  [
+   "GET /api/articles/:param",
+   "*:articlefavorites"
+  ],
+  [
+   "POST /api/articles",
+   "*:articles"
+  ],
+  [
+   "POST /api/articles",
+   "*:persons"
+  ],
+  [
+   "POST /api/articles",
+   "*:tags"
+  ],
+  [
+   "POST /api/articles",
+   "*:articletags"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "*:articles"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "*:persons"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "*:tags"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "*:articletags"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "*:articlefavorites"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "*:articles"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "*:persons"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "*:articles"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "*:comments"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "*:persons"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "*:articles"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "*:comments"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "*:persons"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "*:articles"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "*:comments"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "*:persons"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "*:articles"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "*:persons"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "*:articlefavorites"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "*:articletags"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "*:articles"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "*:persons"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "*:articlefavorites"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "*:articletags"
+  ],
+  [
+   "GET /api/tags",
+   "*:tags"
+  ]
+ ],
+ "notes": "Paths are relative to src/Conduit. Prefix: Program.cs:52-54 adds ApiRoutePrefixConvention(Configuration['ApiPrefix'] ?? 'api'), which combines 'api' with every controller [Route] (Infrastructure/ApiRoutePrefixConvention.cs:17-27); no appsettings file overrides ApiPrefix, so all controller routes are /api/... Controllers: Features/*/*Controller.cs ([Route('articles')] shared by ArticlesController, CommentsController, FavoritesController; [Route('profiles')] by ProfilesController and FollowersController; UserController [Route('user')] and UsersController [Route('users')] are POCO controllers discovered by the Controller name suffix). Auth: JWT bearer (ServicesExtensions.cs:153-217, token read from 'Authorization: Token ...' at :196-205); enforcing guard is [Authorize(AuthenticationSchemes = JwtIssuerOptions.Schemes)] per action (ArticlesController.cs:25,44,51,59; CommentsController.cs:15,31; FavoritesController.cs:15,22; FollowersController.cs:15,22) and class-level on UserController.cs:12. No fallback policy (Program.cs:70 plain AddAuthorization), so GET /api/articles, GET /api/articles/:slug, GET /api/articles/:slug/comments, GET /api/profiles/:username, GET /api/tags, POST /api/users and POST /api/users/login are anonymous/optional-auth (handlers read ICurrentUserAccessor.GetCurrentPersonId() which may be null). Stores: EF Core ConduitContext (Infrastructure/ConduitContext.cs:21-27) with DbSets Articles, Comments, Persons, Tags, ArticleTags, ArticleFavorites, FollowedPeople; no ToTable/[Table] overrides so table names equal DbSet names. Provider is configurable (ServicesExtensions.cs:32-67: sqlite default 'Data Source=realworld.db', or sqlserver), hence '*:' technology. Edges per handler (Mediator request handlers under Features/): Users/Create, Login (may rehash and SaveChanges), Details, Edit -> Persons only. ProfileReader.cs:24-41 reads Persons and, when a caller is identified, Persons.Include(Following).Include(Followers) -> FollowedPeople; used by Profiles/Details, Followers/Add, Followers/Delete (which also read/write context.FollowedPeople). Articles/List.cs (both GET /api/articles and /feed, IsFeed flag): Articles, Author (Persons), ArticleTags, ArticleFavorites (+ Person for favorited filter), context.FollowedPeople in feed filter and in the author 'following' projection; Tags table is not joined (TagId read from ArticleTags). ArticleExtensions.GetAllData (ArticleExtensions.cs:9-14) eager-loads Author, ArticleFavorites, ArticleTags (no ThenInclude Tag); used by Articles/Details, Articles/Edit, Favorites/Add, Favorites/Delete. Articles/Create.cs:54-101: Persons, Tags (Find/Add), Articles, ArticleTags; returns the in-memory article so ArticleFavorites is not queried. Articles/Edit.cs:69-154: Articles+ArticleTags+Author, Tags read/insert, ArticleTags add/remove, then GetAllData. Articles/Delete.cs:28-38: Articles.Include(Author) then Remove; dependent Comments/ArticleTags/ArticleFavorites rows are removed only by database cascade, not by application code, so no edges listed for them. Comments/Create, List, Delete: Articles.Include(Comments)[.ThenInclude(Author)] + Persons + Comments. Favorites/Add, Delete: Articles, Persons, ArticleFavorites, then GetAllData. Tags/List: Tags only. Token validation side effect: JwtBearer OnTokenValidated (ServicesExtensions.cs:158-192) queries Persons for every request carrying a valid token; all authenticated routes already have a Persons edge. For anonymous routes this lookup happens only if a token is supplied; not listed as an edge (affects only GET /api/tags, whose handler otherwise never touches Persons). Infrastructure: Swashbuckle.AspNetCore 11.0.0 (Directory.Packages.props:22). Program.cs:86 UseSwagger with RouteTemplate 'swagger/{documentName}/swagger.json' -> GET /swagger/:param/swagger.json (document 'v1'); Program.cs:89 UseSwaggerUI with default RoutePrefix 'swagger' -> GET /swagger (redirect to index.html), GET /swagger/index.html (the middleware also serves index.js) and embedded static UI assets under GET /swagger/*. Both are enabled unconditionally (no environment check). No health endpoint, no static files middleware, no explicit OPTIONS route (CORS middleware only, Program.cs:79). No outbound HTTP/mail/payment calls; Serilog writes to console only. Startup-only DatabaseInitializer (migrations) ignored."
+}

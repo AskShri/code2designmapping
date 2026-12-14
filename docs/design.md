@@ -1,6 +1,6 @@
 # code2design: Design Document
 
-**Status:** Proposal, v0.1
+**Status:** v0.6. Design plus a working prototype (`code2design/`) evaluated on 23 sample applications with ground-truth precision/recall on ten (`evaluation.md`). Section 3.4 states what is implemented; `review-findings.md` records four review rounds and their resolution; `threat-modeling-alignment.md` maps the outputs to the Black Duck approach.
 **Scope:** A tool that takes a repository snapshot or a pull request and produces a design view of the system: a leveled data flow diagram (DFD), per-entry-point control flows, and a machine-readable element inventory suitable for threat modeling.
 
 ---
@@ -35,6 +35,10 @@ The tool uses the classic DFD element set with a few security-oriented attribute
 | Data flow          | Directed movement of data between two elements, with a protocol and a data classification.        | Call edges between elements, request/response schemas, message payload types. |
 | Trust boundary     | A line across which the level of trust changes. Contains elements.                                | Network edge (ingress), process/container boundary, auth middleware, IAM role, VPC/subnet from IaC. |
 | Control            | A security-relevant mechanism attached to a flow or element.                                      | Auth middleware, input validation, TLS config, rate limiter, encryption calls, authorization checks. |
+| Asset              | Something worth protecting: sensitive data, a credential or key, a privileged function.           | Schema fields with sensitive data classes, the stores that hold them, secrets read from config. |
+| Threat agent       | Who could attack, with their access level, location and goals. Defaults are derived, one per way into the system, and edited by the team. | Public entry points (anonymous and authenticated callers), each trust boundary (insider), each external dependency (hostile responder). |
+
+The asset, threat agent, control and trust boundary elements, together with the component diagram, are the "security model of the system" that Black Duck's threat modeling guidance asks for; `threat-modeling-alignment.md` maps that guidance step by step.
 
 **Levels.**
 * **L0 (context):** the whole repository as one process, plus every external entity and data store it touches.
@@ -51,12 +55,14 @@ This section is the heart of the design. Everything in later sections exists to 
 
 ### 3.1 Accuracy
 
-**Evidence-first model.** The IR forbids an element or flow without at least one `evidence` entry (`path`, `line range`, `commit`, and the detector that produced it). The renderer refuses to draw an unevidenced element. This is a schema constraint, not a convention.
+**Evidence-first model.** The IR forbids an element or flow without at least one `evidence` entry (`path`, `line range`, the detector that produced it, and a `content_hash` of the referenced text). The renderer refuses to draw an unevidenced element. This is a schema constraint, not a convention. The hash lets `verify` report elements whose underlying code changed even when the line numbers still resolve (the pattern vibeX uses for "anchored" claims).
 
 **Observed vs. inferred.** Every element and flow carries `origin: observed | inferred | declared`:
 * `observed` comes from a deterministic detector reading code or config.
 * `declared` comes from a human override file checked into the repo.
 * `inferred` comes from the LLM enrichment stage or from a heuristic. It carries a `confidence` in [0,1] and a `rationale` string. Inferred items render with a dashed outline and are listed separately in the report.
+
+**Say "unknown" explicitly.** Security attributes that a detector cannot determine (`authentication`, `encryption`, `encryption_at_rest`) are recorded as `unknown`, never guessed, and the report lists each unknown as a question for the team, the way FlowStrider reports missing metadata.
 
 **Static analysis does the structure; the language model does the labeling.** The call graph, entry points, store clients, and outbound clients are found by parsers and framework recognizers. The language model is only allowed to: name and describe processes, group functions into a process when the module structure is ambiguous, classify data sensitivity of a schema, and propose a purpose for a flow. It cannot create an element or a flow. Every LLM proposal must reference existing fact IDs; proposals that reference nothing are discarded.
 
@@ -71,12 +77,17 @@ This section is the heart of the design. Everything in later sections exists to 
 **Single canonical IR.** All inputs converge to one JSON document (`schema/dfd-ir.schema.json`). All outputs are produced from it. No renderer reads source code.
 
 **Content-addressed stable IDs.** An element's ID is a hash of its *identity tuple*, not its position or discovery order:
-* Process: `(kind=process, repo-relative module path, symbol name)`
+* Process: L0 `(process, L0)`; L1 `(process, L1, module or service directory)`; module `(process, module, file)`; handler `(process, handler, service key, fn, file, qualified function name[, class])` for a resolved handler function, `(process, handler, service key, inline, file, "METHOD path")` for an anonymous inline handler (the call graph names those by line, and lines never enter an ID), `(process, handler, service key, route, registering file, "METHOD path")` when the handler is unresolved (or is a library gRPC health or reflection service)
+* Entry point: `(entry_point, protocol, method, normalized path, service key)`, plus the deployable unit (the deepest manifest directory) when several units serve that route and the declaring file when several files of one unit declare it; every declaration of such a route gets the suffix, so the choice does not depend on fact order. The *service key* is a directory under the analysed root: the build context of the service the file belongs to, the L1 module directory in a multi-service repository, else `.`. It is never a display name: `--name`, the model name derived from a manifest, git remote or checkout directory, and compose service labels are display fields only, so changing them re-IDs nothing. Adding a compose file whose build context is a subdirectory still re-keys the routes below it.
+* Repository boundary: `(boundary, repository)`
+* Control: `(control, kind, file, name[, detail][, conditional])`: `name` is the bare identifier in every language, `detail` a captured policy argument, and a conditional registration is a different control from an unconditional one
 * External entity: `(kind=external, canonical host or SDK service name, direction)`
 * Data store: `(kind=store, technology, logical name)` where the logical name is the table/bucket/topic/collection when known, else the client variable's declaring module.
 * Flow: `(source id, target id, protocol, payload type)`
 
 IDs survive refactors that move files only when the identity tuple is unchanged; a rename is a delete plus an add, which is what a reviewer would expect. Renames can be reconciled in the override file.
+
+**Run manifest.** `provenance` records the commit, the tool and recognizer versions, the hash of every input file that produced a fact, and the LLM model and prompt hash, so two runs can be compared and a changed output can be attributed.
 
 **Deterministic pipeline.** No wall-clock time, no random seeds, no map iteration order leaks. All collections are sorted by ID before serialization and before layout. The LLM stage runs at temperature 0 with a pinned model, its output is cached by input hash, and its proposals are *validated and canonicalized* before entering the IR, so an upstream model change can alter a label but never the graph structure.
 
@@ -88,7 +99,7 @@ IDs survive refactors that move files only when the identity tuple is unchanged;
 
 ### 3.3 Clarity
 
-**Leveling with hard budgets.** Each rendered diagram has a maximum of 25 nodes and 40 edges by default. When an L1 view exceeds the budget, the tool collapses the smallest processes into their parent and emits an L2 view for the parent instead. Collapsing is deterministic (smallest by evidence count, ties by ID).
+**Leveling with hard budgets.** Each rendered diagram has a maximum of 25 nodes and 40 edges. L1 processes are drawn with the count of their hidden children ("payments (+4)") and get their own L2 view. When a view is still over the node budget, the least-connected external services and stores are collapsed into "other ..." nodes, then the deepest processes are grouped (by first route segment, else by module, else into name-ordered chunks), each group drawn as one node with its member count. When flows are over the edge budget, every drawn node keeps its heaviest flow and the rest of the budget goes by weight; the number of flows not drawn is shown in a note on the diagram. Collapsing is deterministic and nothing is silently removed: model.ir.json has every element. Sequence diagrams are written for the first 40 entry points in priority order (public and unauthenticated first); the report names the rest.
 
 **One notation.** Gane-Sarson shapes: rectangles for external entities, rounded rectangles for processes, open-ended rectangles for stores, dashed boxes for trust boundaries. Edge labels carry `protocol: payload`. A legend is always rendered.
 
@@ -99,6 +110,17 @@ IDs survive refactors that move files only when the identity tuple is unchanged;
 **Boundaries are always drawn.** A DFD without trust boundaries is not useful for threat modeling, so if no boundary can be derived, the tool draws the single default boundary ("this repository") and flags the gap in the report.
 
 ---
+
+## 3.4 What the prototype implements (v0.6)
+
+| Stage | Implemented | Not yet |
+|---|---|---|
+| Ingest | tree-sitter for JavaScript, TypeScript, TSX, Python, Go, Java, C#; import resolution with tsconfig paths, re-exports, Python submodules and Go import paths; a class index (typed fields, DI constructors, generic bases, interface implementations); a function-level call graph across all six languages with interface fan-out; test, generated and minified files skipped; other languages reported as gaps | SCIP cross-references, monorepo workspaces as services |
+| Facts | A registry of 19 fact kinds with required fields, checked on every `add` ([facts.md](facts.md)) | |
+| Detectors | Express/Fastify (mount tables, chained and anonymous routers, wrapped handlers, middleware arrays, in-handler validation), NestJS (controllers, guards, global prefix, `forRoutes` middleware, TypeORM repositories), Flask/FastAPI/Django (blueprints, routers, stacked decorators, `Depends` and `Annotated` aliases), Go (net/http with Go 1.22 patterns, gin, gorilla, chi, groups passed across packages, gRPC, database/sql, GORM, go-redis, Mongo), Spring (class and method mappings, Security filter chain, Spring Data repositories to tables, JdbcTemplate, RedisTemplate, Kafka), ASP.NET Core (controller tokens, `[Authorize]`/`[AllowAnonymous]`, minimal APIs, Razor Pages, gRPC, EF Core, IDistributedCache); ORMs resolved to tables; ~50 SDKs including LLM APIs; compose, Kubernetes, Dockerfile, Terraform; weaknesses with CWE | Ruby, PHP, Kotlin, Rust; GraphQL schemas; declarative recognizer packs |
+| Synthesis | One routing model for every framework (full paths, ordered controls by scope); one handler process per handler function; function-level attribution of every access; per-entry-point `reaches` and `call_chain`; exposure (public/internal) from deployment descriptors; ORM model schemas mapped to store data classes; request data classes propagated along call paths; stores with candidate engines when configuration selects one; declared links from deployment environment; boundaries without duplicates; weaknesses with severity, CWE and STRIDE and line-free identities; assets; threat agents by exposure; gaps and questions; human overrides | LLM enrichment |
+| Validation | JSON Schema, structural and security lint including every reference field, `verify` (content-hash re-check of every evidence span), 34 tests, 23-sample evaluation with ground truth on 10 | Evidence re-verification at an arbitrary past commit |
+| Rendering and export | Mermaid L0/L1/L2 with budgets and unique sanitised labels; sequence diagrams from ordered controls, call chain and reaches; STRIDE table with weaknesses first; traceability matrix on the least-controlled path; report; design delta; OTM 0.2.0 with threats and mitigations; SARIF 2.1.0 | Threagile, Threat Dragon, pytm, DOT, HTML report, PR comment posting |
 
 ## 4. Architecture
 
@@ -181,6 +203,7 @@ Fact kinds:
 | `module`          | Package/module structure with a size metric.                                                   |
 | `schema`          | Request/response/message/row types: TypeScript interfaces, Pydantic models, protobufs, OpenAPI, JSON Schema, ORM models. Field names and types are kept for data classification. |
 | `control`         | Auth middleware registration, validation decorators, TLS settings, rate limiters, crypto calls, authorization checks (`@PreAuthorize`, `requireRole`). |
+| `weakness`        | Negative findings a detector can prove: plaintext credentials in code or config, `http://` to a non-local host, TLS verification disabled, an entry point registered before any auth middleware, a secret read from env at import time. Modeled after Code2DFD's `plaintext_credentials`, `ssl` and `http_security` extractors. |
 | `boundary_hint`   | Dockerfiles, compose services, Kubernetes manifests, Terraform resources (VPC, subnet, security group, IAM role), serverless configs, env-var reads of secrets. |
 | `config_value`    | Resolved string constants for hosts, ports, bucket names, topic names, table names, when they are literal or trace to an env var name. |
 
@@ -199,6 +222,11 @@ Design rules for detectors:
 | Go         | net/http, chi, gin, gRPC servers, cobra       | net/http client, database/sql, GORM, go-redis, sarama, aws-sdk-go |
 | Java       | Spring MVC/WebFlux, JAX-RS, Kafka listeners   | RestTemplate, WebClient, JPA, JDBC, Lettuce, Kafka producers   |
 | Config     | OpenAPI, protobuf, GraphQL SDL                | Dockerfile, compose, Kubernetes, Terraform, serverless.yml     |
+| LLM APIs   | n/a                                           | OpenAI, Anthropic, Bedrock, Vertex SDK clients, recognized as external entities of kind `llm_api` so that PII reaching a model provider is an explicit exit point |
+
+Two ways to add recognizers without touching the core, borrowed from Structurizr's component-finder strategies and Semgrep rule packs:
+* **Declarative recognizers** in YAML: a tree-sitter query or a Semgrep pattern plus the fact it emits (`kind`, `technology`, `operation`, `protocol`). Teams can add their in-house HTTP client or ORM wrapper in a few lines.
+* **Rule-pack import.** A detector runs a curated Semgrep (or CodeQL) rule pack whose sink and source definitions already cover the mainstream frameworks, and converts matches to facts. This covers most of the catalog above at low cost and is the Phase 2 path to breadth.
 
 ### 5.3 Model synthesis
 
@@ -207,9 +235,11 @@ Synthesis turns flat facts into the hierarchical IR. It is deterministic and doe
 1. **Process tree.** Build the process hierarchy from module structure. Repo root is the L0 process. L1 processes are chosen by repo shape: one per service in a monorepo (detected via workspaces, compose services, or `cmd/*`), else one per top-level package. L2 processes are entry-point handlers and the internal modules they call, discovered by walking `call_edge` facts from each entry point with a bounded depth.
 2. **Entity and store nodes.** `outbound_call` facts become external entities keyed by canonical host or SDK service. `store_access` facts become stores keyed by technology plus logical name. Multiple facts with the same identity tuple merge into one node with multiple evidence entries.
 3. **Flows.** Flows are always recorded between the finest-level elements (L2 processes, entities, stores). Higher-level views roll flows up to the ancestor process at that level and merge duplicates, so one IR serves every level. For each entry point, the caller is an external entity named by the protocol and any auth control (`HTTP client (authenticated)`), unless a consumer is identified elsewhere in the repo. Each `store_access` reachable from a process becomes a flow in the direction of the operation (read: store to process; write: process to store; unknown: bidirectional and flagged). Each `outbound_call` becomes a flow to the external entity, with a response flow back if the call site uses the result.
-4. **Payloads.** Flows pick up a payload type from `schema` facts attached to the entry point, ORM model, or message type. Data classification is computed from field names using a rule list (`email`, `ssn`, `card_number`, `password`, `token`), then optionally refined by the LLM stage with a rationale.
-5. **Boundaries.** Boundaries are built from `boundary_hint` facts: each container/service is a boundary; each IaM role or network segment from IaC is a boundary; the public ingress is the outermost. Entities are placed outside all boundaries unless IaC places them inside (an RDS instance inside the VPC). A flow that crosses a boundary gets `crosses_boundary: [ids]`.
-6. **Controls.** `control` facts attach to the entry points or flows they guard, resolved through middleware registration order.
+4. **Security attributes.** Each flow gets `authentication` (none, credentials, session_id, token, client_certificate, two_factor, unknown) and `encryption` (tls, none, unknown), derived from the controls on its entry point, the protocol, and client configuration (for example `rejectUnauthorized: false` yields `encryption: none` plus a weakness). Each store gets `encryption_at_rest` (yes, no, unknown) from IaC when available. The values are modelled on Threagile's; `docs/standards.md` gives the mapping and what has no Threagile equivalent.
+5. **Payloads.** Flows pick up a payload type from `schema` facts attached to the entry point, ORM model, or message type. Data classification is computed from field names using a rule list (`email`, `ssn`, `card_number`, `password`, `token`), then optionally refined by the LLM stage with a rationale.
+6. **Boundaries.** Boundaries are built from `boundary_hint` facts: each container/service is a boundary; each IaM role or network segment from IaC is a boundary; the public ingress is the outermost. Entities are placed outside all boundaries unless IaC places them inside (an RDS instance inside the VPC). A flow that crosses a boundary gets `crosses_boundary: [ids]`.
+7. **Assets and threat agents.** Assets are derived from schema fields with sensitive data classes (grouped by class), the stores that hold them, and secrets read from config. Default threat agents are derived one per way in: an anonymous caller at each public entry point, an authenticated caller where an `authn` control exists, an insider per trust boundary, and a potentially hostile responder per external dependency. Both carry `origin: inferred` until the team declares or edits them in overrides.
+8. **Controls and weaknesses.** `weakness` facts become entries in the `weaknesses` collection, attached to the element or flow they concern. `control` facts attach to the entry points or flows they guard, resolved through middleware registration order.
 
 **LLM enrichment (constrained).** Runs after synthesis with the IR and relevant source excerpts as input, and returns a list of *proposals* in a fixed JSON format:
 
@@ -219,32 +249,48 @@ Synthesis turns flat facts into the hierarchical IR. It is deterministic and doe
 {"op": "group", "targets": ["proc_1", "proc_2"], "name": "Payment processing", "confidence": 0.6, "refs": ["fact_3"]}
 ```
 
-Allowed ops are only: `set_description`, `set_display_name` (when the identifier is uninformative), `set_data_class`, `set_purpose`, `group`. Proposals that reference unknown facts, target unknown nodes, or use any other op are rejected and logged. Accepted proposals are applied with `origin: inferred`. Prompts and model are pinned and recorded in provenance. The stage is optional (`--no-llm`), and the tool is fully functional without it.
+Allowed ops are only: `set_description`, `set_display_name` (when the identifier is uninformative), `set_data_class`, `set_purpose`, `group`. Proposals that reference unknown facts, target unknown nodes, or use any other op are rejected and kept in an `unverified` list in the report (StrideGPT's pattern), so reviewers can see what the model wanted to add without it ever entering the IR. Accepted proposals are applied with `origin: inferred`. Prompts and model are pinned and recorded in provenance. The stage is optional (`--no-llm`), and the tool is fully functional without it.
 
 **Override merge.** A checked-in `.code2design/overrides.yaml` lets a team correct and extend the model durably:
 
 ```yaml
 rename:
-  - from: "ext:api.stripe.com"
+  - target: "api.stripe.com"            # an element name, an ID such as ext:k3jd9s0a1m, or "METHOD /path"
     to: "Stripe Payments API"
+    author: "a.person@example.com"
 add_boundary:
   - name: "PCI zone"
-    contains: ["proc:src/payments", "store:postgres:payments"]
+    kind: network_segment
+    contains: ["POST /payments handler", "Postgres: payments"]
+    author: "a.person@example.com"
 suppress:
-  - id: "ext:localhost:9229"
-    reason: "debugger, not a dependency"
+  - target: "telemetry.example.com"
+    reason: "test double, not a production dependency"
+    author: "a.person@example.com"
+    expires: 2027-06-30
+set_attribute:
+  - target: "flow:p4k2m7xq3a"           # flows have no name; use the ID from model.ir.json
+    encryption: tls
+    authentication: credentials
+    author: "a.person@example.com"
 set_data_class:
-  - id: "flow:...:ordersrow"
-    value: "pii"
+  - target: "Postgres: orders"
+    value: pii
+    author: "a.person@example.com"
+mark_infrastructure:
+  - target: "GET /api/health"
+    author: "a.person@example.com"
 ```
 
-Overrides are applied last, carry `origin: declared`, and are validated against the IR (an override for an ID that no longer exists is a warning that shows up in the report, which is how stale annotations are caught).
+The other operations are `add_asset`, `add_threat_agent`, `add_control`, `mark_out_of_scope` and `assess` (see the docstring of `code2design/overrides.py`). `id` and `from` are accepted as aliases of `target`. A name that matches several elements is ambiguous and is not applied; the gap lists the IDs to use.
+
+Overrides are applied last and carry `origin: declared`. Values are checked against the IR's vocabularies before they are written: a value outside them is skipped with an `unresolved` gap, unquoted YAML `yes`/`no` for `encryption_at_rest` is read as the string, and a single string where a list is expected is a one-element list. Problems with the file itself (unreadable, not YAML, an unknown or misspelled operation, an operation that is not a list, an entry without its required keys) are `override_invalid` gaps, which lint reports as errors, so the run fails rather than silently ignoring them. After applying, the passes synthesis derives are re-run for what changed (unauthenticated-entry-point weaknesses, inbound flow authentication, the inferred authenticated caller, open questions). Every entry names an `author`; an optional `expires` date turns the entry into a warning after that date. An override for an ID that no longer exists is a warning in the report. Both are how stale human assertions are caught (vibeX's "asserted" claims with expiry).
 
 ### 5.4 Validation
 
 Two layers, both blocking:
 
-**Schema validation** against `schema/dfd-ir.schema.json`.
+**Schema validation** against `schema/dfd-ir.schema.json`, run by `lint` (and so by `analyze`, `export` and `diff`) with a dependency-free validator. Element definitions are closed (`unevaluatedProperties: false`), every ID reference names the collection it must point into, and a weakness kind fixes its CWE and severity. A violation is a lint error with its JSON path; `export` and `diff` refuse such a model.
 
 **DFD lint** (classic structural rules plus security rules):
 
@@ -254,13 +300,16 @@ Two layers, both blocking:
 | Flow endpoint missing          | error    | Graph integrity.                                            |
 | Store to store direct flow     | error    | DFD rule; a process must mediate.                           |
 | Entity to entity direct flow   | error    | Same.                                                       |
+| Flow with `authentication: unknown` or `encryption: unknown` crossing a boundary | warning | Listed as a question for the team in the report. |
 | Process with inputs but no outputs (or vice versa) | warning | "Black hole" / "miracle" processes usually indicate a missing detector. |
 | Flow crosses boundary with no control | warning | Highlighted for threat modeling.                      |
 | Flow carries `pii`/`secret` over `http` (not `https`) | warning | Security hygiene.                           |
 | Diagram exceeds node budget    | info     | Triggers automatic collapsing.                              |
 | Override targets missing ID    | warning  | Stale annotations.                                          |
+| Asset reachable by an agent with no effective control (`asset-without-control`) | warning | One per agent group and asset with a MISSING matrix row the team has not assessed. |
+| Threat agent with `origin: inferred` older than N releases | info | Derived agents should be reviewed and declared. |
 
-**Evidence verification** re-opens every evidence span at the recorded commit and checks that the referenced symbol still exists there.
+**Evidence verification** re-opens every evidence span at the recorded commit, checks that the referenced symbol still exists there, and compares the span's `content_hash`; a mismatch is reported as "evidence changed" even when the lines still resolve. Lint errors veto the run before any quality score is computed (the veto-then-rubric ordering from drawing-agent).
 
 ### 5.5 Rendering and exports
 
@@ -276,19 +325,24 @@ Formats:
 | Format            | Use                                                                 |
 |-------------------|---------------------------------------------------------------------|
 | Mermaid           | Renders natively in GitHub, GitLab, and most wikis. Default for PR comments. |
-| Graphviz DOT      | Higher-quality layout for large views; SVG/PNG output.              |
-| PlantUML          | Teams already standardised on it.                                   |
-| Structurizr DSL   | For teams that keep C4 models; L0/L1 map onto Context and Container. |
-| OWASP Threat Dragon JSON | Direct import into Threat Dragon for threat enumeration.      |
-| pytm Python       | OWASP pytm script, so its rule engine can run on the model.          |
+| Graphviz DOT (planned) | Higher-quality layout for large views; SVG/PNG output.              |
+| PlantUML (planned) | Teams already standardised on it.                                   |
+| Structurizr DSL (planned) | For teams that keep C4 models; L0/L1 map onto Context and Container. |
+| Open Threat Model (OTM) | IriusRisk's open interchange format (CC-BY-SA, schema 0.2.0). Boundaries map to trust zones, elements to components with a single parent, flows to dataflows, schemas to assets, evidence to `code` representations with `file` and `line`. Consumed by IriusRisk and StartLeft tooling. |
+| Threagile YAML (planned) | Technical assets, communication links (protocol, authentication, authorization, data assets sent/received), data assets and trust boundaries, so Threagile's rule set runs unchanged. |
+| OWASP Threat Dragon JSON (planned) | Direct import into Threat Dragon for threat enumeration.      |
+| pytm Python (planned) | OWASP pytm script, so its rule engine can run on the model. `order`, `isResponse` and `sourceFiles` are populated from `call_chain`, `direction` and evidence. |
 | STRIDE table (Markdown/CSV) | One row per element with applicable STRIDE categories, data classes handled, boundary crossings, and existing controls. |
-| HTML report       | Self-contained page with all views, legend, coverage, and the inferred-items list. |
+| Traceability matrix (Markdown, JSON, CSV) | Black Duck's matrix: one row per (threat agent, asset) pair with the attack surface, the flow-directed path crossing the fewest blocking controls, control status (MISSING, WEAK, UNVERIFIED, PRESENT, INSIDE HOLDER), weaknesses on the path, a stable `row_id` and a `path_fingerprint`. The CSV has Black Duck's core and optional columns, leaving attack, impact and likelihood blank for the team. See `trace.py` and `threat-modeling-alignment.md`. |
+| Threat-model diagram (Mermaid) | `diagrams/threat-model.mmd`: the L1 component view overlaid with threat-agent groups, asset badges, blocking controls and missing-control paths. |
+| SARIF 2.1.0 | Weaknesses with CWE, severity and location, for code scanning. |
+| HTML report (planned) | Self-contained page with all views, legend, coverage, and the inferred-items list. |
 
 Rendering rules: nodes sorted by ID within each subgraph; edge labels `protocol: payload [data-class]`; inferred elements dashed; boundaries as nested subgraphs; a legend block in every diagram.
 
 ### 5.6 PR mode and design diff
 
-In PR mode the tool runs on base and head and diffs the two IRs by stable ID. The diff is itself a schema'd document and is rendered as a PR comment:
+In PR mode the tool runs on base and head and diffs the two IRs by stable ID. The base IR is cached by commit, and head is computed incrementally: files outside the PR's change set reuse their cached facts, so a PR run costs roughly the size of the change rather than the size of the repository (CodeBoarding's incremental mode). The diff is itself a schema'd document and is rendered as a PR comment:
 
 ```
 ## Design delta for #482 (3 files changed in scope)
@@ -307,7 +361,7 @@ In PR mode the tool runs on base and head and diffs the two IRs by stable ID. Th
 [L1 diagram with changes highlighted]
 ```
 
-Severity hints in the delta are rule-based (new boundary crossing without control, removed control, new store, new external entity, new PII in a payload) and are listed before cosmetic changes. The delta is what makes the tool useful in review: a reviewer sees architectural change, not a diagram to re-read.
+Severity hints in the delta are rule-based (new boundary crossing without control, removed control, new store, new external entity, new weakness, new PII in a payload, and new *exit points*: flows to an external entity carrying `pii`, `financial`, `credential` or `secret`, with LLM API clients called out separately) and are listed before cosmetic changes. The delta is what makes the tool useful in review: a reviewer sees architectural change, not a diagram to re-read.
 
 Scope handling: the diff is computed on the whole IR, but the comment lists only elements whose evidence intersects the PR's changed files, plus any element whose flows changed. The full diff is attached as a file.
 
@@ -318,30 +372,37 @@ Scope handling: the diff is computed on the whole IR, but the comment lists only
 The normative definition is `schema/dfd-ir.schema.json`. Summary:
 
 ```
-Model
-  provenance   { tool_version, commit, inputs, detectors[], llm?: {model, prompt_hash} }
-  processes[]  { id, name, display_name?, level, parent?, module, description?, origin, confidence?, evidence[] }
-  entities[]   { id, name, kind: human|system, host?, sdk_service?, origin, evidence[] }
-  stores[]     { id, name, technology, logical_name?, origin, evidence[] }
-  boundaries[] { id, name, kind, contains[], parent?, origin, evidence[] }
-  flows[]      { id, source, target, protocol, direction, payload?: {schema_ref, data_classes[]},
-                 crosses_boundary[], controls[], origin, confidence?, evidence[] }
-  entry_points[] { id, process, protocol, method?, path?, topic?, command?, controls[], evidence[] }
-  controls[]   { id, kind, name, applies_to[], origin, evidence[] }
-  schemas[]    { id, name, fields[]: {name, type, data_class?}, evidence[] }
-  gaps[]       { kind: unresolved|unsupported_file|no_boundary_info, path?, detail }
+Model (IR 0.2)
+  provenance   { tool_version, commit, generated_from, detectors[], scope, input_hashes, overrides_file? }
+  processes[]  { id, identity, name, code_name?, level 0|1|2, parent?, module, origin, confidence?, rationale?, evidence[] }
+  entities[]   { id, identity, name, kind: human|system|llm_api, host?, sdk_service?, origin, evidence[] }
+  stores[]     { id, identity, name, technology, logical_name?, candidate_engines?, data_classes[], encryption_at_rest, origin, evidence[] }
+  boundaries[] { id, identity, name, kind, contains[], origin, evidence[] }
+  flows[]      { id, identity, source, target, protocol, direction, authentication, encryption, purpose?,
+                 payload?: {schema_ref?, name, data_classes[]}, crosses_boundary[], controls[], origin, confidence?, evidence[] }
+  entry_points[] { id, identity, process, protocol, method, path, exposure: public|internal|unknown, infrastructure?,
+                   controls[] (execution order), call_chain[], reaches[], evidence[] }
+  controls[]   { id, identity, kind, name, scope: route|router|service|handler, conditional?, applies_to[], evidence[] }
+  weaknesses[] { id, identity, kind, name, severity, cwe, stride[], applies_to[], evidence[] }
+  schemas[]    { id, identity, name, fields[]: {name, type, data_class}, evidence[] }
+  assets[]     { id, identity, name, kind, data_classes[], held_by[], processed_by[], origin, evidence[] }
+  threat_agents[] { id, identity, name, access, location?, entry[], passes_controls[], goals[], origin, confidence?, evidence[] }
+  gaps[]       { kind: unresolved|unsupported_file|no_boundary_info|override_target_missing|unknown_attribute, path?, line?, detail }
 ```
 
-Enumerations (closed, extensible only by a schema change):
+Enumerations (closed, extensible only by a schema change; the schema's lists are tested against `code2design/model.py` and `code2design/overrides.py`):
 
 * `protocol`: `http`, `https`, `grpc`, `graphql`, `websocket`, `amqp`, `kafka`, `sqs`, `pubsub`, `sql`, `redis`, `mongo`, `file`, `s3`, `smtp`, `cli`, `in_process`, `unknown`
-* `technology` (stores): `postgres`, `mysql`, `sqlite`, `mssql`, `mongodb`, `dynamodb`, `redis`, `memcached`, `elasticsearch`, `kafka`, `rabbitmq`, `sqs`, `s3`, `gcs`, `filesystem`, `unknown`
+* `technology` (stores): `postgres`, `mysql`, `sqlite`, `mssql`, `sql` (engine chosen by configuration), `mongodb`, `dynamodb`, `redis`, `memcached`, `elasticsearch`, `kafka`, `rabbitmq`, `sqs`, `s3`, `gcs`, `filesystem`, `unknown`
 * `data_class`: `public`, `internal`, `pii`, `financial`, `health`, `credential`, `secret`, `unknown`
-* `control.kind`: `authn`, `authz`, `input_validation`, `rate_limit`, `tls`, `encryption_at_rest`, `signing`, `audit_log`, `csrf`, `cors`
+* `control.kind`: `authn`, `authz` (the two blocking kinds), `input_validation`, `rate_limit`, `tls`, `encryption_at_rest`, `signing`, `audit_log`, `csrf`, `cors`, `security_headers`
+* `weakness.kind` (with CWE): `plaintext_credentials` (798), `tls_verification_disabled` (295), `unencrypted_transport` (319), `permissive_cors` (942), `csrf_disabled` (352), `public_data_store` (668), `unencrypted_data_store` (312), `debug_mode_enabled` (489), `unauthenticated_entry_point` (306)
+* `flow.authentication`: `none`, `credentials`, `session_id`, `token`, `client_certificate`, `two_factor`, `unknown` (modelled on Threagile; see the mapping in `standards.md`)
+* `flow.encryption`: `tls`, `none`, `unknown`; `store.encryption_at_rest`: `yes`, `no`, `unknown`
 * `boundary.kind`: `internet`, `network_segment`, `host`, `container`, `process`, `iam_role`, `auth_context`, `repository`
 * `origin`: `observed`, `inferred`, `declared`
 
-ID format: `<kind>:<base32(sha256(identity tuple))[:10]>`, for example `proc:k3jd9s0a1m`. The identity tuple is also stored in the clear in `identity` so IDs can be debugged.
+ID format: `<kind>:<base32(sha256(identity tuple))[:10]>`, for example `proc:k3jd9s0a1m`. The identity tuple is also stored in the clear in `identity` so IDs can be debugged. Identity tuples never contain line numbers or absolute paths, so IDs survive reformatting, code moves within a file and a different checkout directory (tested).
 
 ---
 
@@ -360,9 +421,11 @@ The tool is designed so that corrections are cheap and durable:
 The model already contains what STRIDE-per-element needs. The exporter adds:
 
 * **Element applicability table.** External entity: S, R. Process: S, T, R, I, D, E. Data store: T, R, I, D. Data flow: T, I, D. Standard STRIDE mapping.
-* **Priority hints.** Flows that cross a boundary without a control, flows carrying `pii`/`credential`/`secret`, stores holding those classes, and entry points without `authn` are listed first.
-* **Threat Dragon export** preserves IDs in `properties.code2design_id` so re-exports update rather than duplicate.
-* **pytm export** emits `Boundary`, `Actor`, `Server`, `Datastore`, `Dataflow` objects with `protocol`, `data`, `isEncrypted`, `authenticatesSource` populated from controls, so pytm's built-in threat library can run unchanged.
+* **Priority hints.** Exit points first (flows to an external entity carrying `pii`, `financial`, `credential` or `secret`; LLM API clients called out), then weaknesses, then flows that cross a boundary without a control or with unknown authentication or encryption, stores holding sensitive classes, and entry points without `authn`.
+* **Control-path traceability matrix.** For every threat agent and asset, the flow-directed path from the agent's entry to the asset's holder, the controls on it and Black Duck's control status (missing or weak), worst first. Team judgements are recorded with `assess` and go stale when the path changes; see `threat-modeling-alignment.md`.
+* **Data asset view.** For each data class, where it is processed and where it is stored (Threagile's `data_assets_processed` and `data_assets_stored`), so a reviewer can answer "where does PII live" without reading the diagram.
+* **Threat Dragon export (planned)** preserves IDs in `properties.code2design_id` so re-exports update rather than duplicate.
+* **pytm export (planned)** emits `Boundary`, `Actor`, `Server`, `Datastore`, `Dataflow` objects with `protocol`, `data`, `isEncrypted`, `authenticatesSource` populated from controls, so pytm's built-in threat library can run unchanged.
 
 Threat modeling needs the model to stay current, which is why PR mode and stable IDs matter more than any single diagram.
 
@@ -376,10 +439,12 @@ Threat modeling needs the model to stay current, which is why PR mode and stable
 code2design analyze <path|url> [--ref <sha>] [--out .code2design] [--no-llm] [--level l0|l1|l2]
 code2design render <ir.json> --view l1 --format mermaid
 code2design diff <base.ir.json> <head.ir.json> --format markdown
-code2design export <ir.json> --format threat-dragon|pytm|stride-table
+code2design export <ir.json> --format otm|sarif          # threat-dragon and pytm are planned
 code2design lint <ir.json>
 code2design verify <ir.json> --repo <path>
 ```
+
+**MCP server and assistant skill.** `code2design serve --mcp` exposes `analyze`, `query` (elements, flows, neighborhoods by ID or name) and `diff` so coding assistants can ask "what does this handler talk to" and get evidence-backed answers; a thin Claude Code skill wraps the same commands. This is how the most-adopted tools in this space are used today.
 
 **GitHub Action** runs `analyze` on base and head, posts the design delta as a sticky PR comment, uploads the HTML report as an artifact, and can fail the check on configurable lint severities (for example, "new boundary crossing without control" blocks until an override with a reason is added).
 
@@ -391,8 +456,10 @@ code2design verify <ir.json> --repo <path>
 
 | What is measured             | How                                                                                         | Target for v1 |
 |------------------------------|---------------------------------------------------------------------------------------------|---------------|
-| Node precision / recall      | Against hand-made ground-truth IRs for 20 benchmark repos (small, mid, monorepo) across the four languages. Matched by identity tuple. | P ≥ 0.9, R ≥ 0.8 for entities and stores; R ≥ 0.7 for L2 processes |
-| Flow precision / recall      | Same benchmark.                                                                             | P ≥ 0.85, R ≥ 0.75 |
+| Node precision / recall      | Against ground-truth IRs: microSecEnD's 17 hand-made, security-annotated Java microservice DFDs (TUHH, MSR 2023) plus hand-made IRs for 8 TypeScript/Python/Go repos. Matched by identity tuple. | P ≥ 0.9, R ≥ 0.8 for entities and stores; R ≥ 0.7 for L2 processes |
+| Flow precision / recall (headline) | Same benchmark, edge-level F1. Reported twice: with and without the LLM stage, as an ablation. | F1 ≥ 0.8 |
+| Security attribute accuracy  | `authentication`, `encryption`, controls and weaknesses against microSecEnD's annotations. `unknown` counts as neither hit nor miss but is reported as a coverage figure. | P ≥ 0.9 on non-unknown values |
+| Clarity rubric               | Automated score per diagram: node budget respected, every boundary labeled, no edge without protocol and payload, no name collisions, legend present. | 100% on benchmark |
 | Determinism                  | Run twice per benchmark repo, compare bytes.                                               | 100% |
 | Stability under no-op change | Apply whitespace/comment-only commits; IR diff must be empty.                              | 100% |
 | Stability under file move    | Move a module; only `evidence.path` changes.                                                | 100% |
@@ -423,11 +490,11 @@ Testing layers: unit tests per detector with fixture files; golden IR tests per 
 
 **Phase 1 (MVP, ~6 weeks).** TypeScript/Express and Python/FastAPI recognizers; stores: Postgres drivers, Redis, S3; outbound: fetch/axios/requests/httpx. IR, lint, Mermaid L0/L1, STRIDE table. Benchmark with 6 repos. No LLM.
 
-**Phase 2.** L2 and control-flow views; boundaries from Dockerfile/compose/Kubernetes; overrides; PR mode and GitHub Action; HTML report; Threat Dragon export.
+**Phase 2.** L2 and control-flow views; boundaries from Dockerfile/compose/Kubernetes; overrides with author and expiry; PR mode with cached base IR, design delta and GitHub Action; HTML report with unknowns and unverified proposals; Semgrep rule-pack fact source; OTM and Threat Dragon exports.
 
-**Phase 3.** Go and Java recognizers; Terraform boundaries; LLM enrichment with proposal validation; pytm and Structurizr exports; evaluation study on clarity.
+**Phase 3.** Go and Java recognizers (Java validated on microSecEnD); Terraform boundaries with reference-derived flows (StartLeft-style mappings); LLM enrichment with proposal validation; declarative YAML recognizers; pytm, Threagile and Structurizr exports; MCP server; evaluation study on clarity.
 
-**Phase 4.** Optional runtime evidence (OpenTelemetry traces) to confirm or add flows; CodeQL/Semgrep fact sources; monorepo cross-service flows resolved through service discovery config.
+**Phase 4.** Optional runtime evidence (OpenTelemetry traces, AppMap recordings) to confirm or add flows; CodeQL or Joern taint queries from schema fields to outbound call sites for field-level payload accuracy; monorepo cross-service flows resolved through service discovery config; compliance mode that diffs a declared model (overrides or an imported OTM file) against the extracted one.
 
 ---
 
@@ -438,6 +505,7 @@ Testing layers: unit tests per detector with fixture files; golden IR tests per 
 * **Over-collapsing.** Node budgets can hide important detail. Mitigation: focus views and a per-view budget override.
 * **LLM drift.** A new model version could change labels across the whole repo in one run. Mitigation: pinned model, cache by input hash, labels only (never structure), and the diff shows label-only changes as cosmetic.
 * **Ground truth cost.** Hand-made DFDs for 20 repos are expensive. Start with 6 and grow with real user corrections from `overrides.yaml`.
+* **Prior art says the hard part is not the first diagram but keeping it true.** Every tool surveyed in `research.md` that is used in anger (Apiiro, AppMap, CodeBoarding, vibeX) converged on continuous regeneration and drift detection. The first full model still needs a human read; from then on the tool guards it.
 * **Open question:** should L1 processes in a single-service repo be packages or bounded contexts? Packages are deterministic; bounded contexts are clearer. Proposal: packages by default, with an override to group them, and use that override data to inform a later heuristic.
 
 ---

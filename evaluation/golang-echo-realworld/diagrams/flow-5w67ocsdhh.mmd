@@ -1,0 +1,20 @@
+%% Control flow: GET /api/user
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_735eh7xvz6 as middleware.CORSWithConfig
+  participant ctl_fq5tqyzetu as jwtMiddleware
+  participant proc_x7phhny7ob as GET /api/user handler
+  participant proc_2mvbznzwh6 as user (2mvb)
+  participant store_slwfxwdsxt as SQLite - User
+  ext_sga4qktkap->>ctl_735eh7xvz6: GET /api/user (cors)
+  ctl_735eh7xvz6->>ctl_fq5tqyzetu: GET /api/user (authn)
+  opt authn fails
+    ctl_fq5tqyzetu-->>ext_sga4qktkap: rejected
+  end
+  ctl_fq5tqyzetu->>proc_x7phhny7ob: dispatch
+  proc_x7phhny7ob->>proc_2mvbznzwh6: call
+  proc_2mvbznzwh6->>store_slwfxwdsxt: read
+  store_slwfxwdsxt-->>proc_2mvbznzwh6: sql - SQLite - User record (credential,pii)
+  proc_2mvbznzwh6->>store_slwfxwdsxt: sql - SQLite - User record (credential,pii)
+  proc_x7phhny7ob-->>ext_sga4qktkap: response

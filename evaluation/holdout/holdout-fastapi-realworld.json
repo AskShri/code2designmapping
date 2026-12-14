@@ -1,0 +1,376 @@
+{
+ "entry_points": [
+  "POST /api/users/login",
+  "POST /api/users",
+  "GET /api/user",
+  "PUT /api/user",
+  "GET /api/profiles/:param",
+  "POST /api/profiles/:param/follow",
+  "DELETE /api/profiles/:param/follow",
+  "GET /api/articles/feed",
+  "POST /api/articles/:param/favorite",
+  "DELETE /api/articles/:param/favorite",
+  "GET /api/articles",
+  "POST /api/articles",
+  "GET /api/articles/:param",
+  "PUT /api/articles/:param",
+  "DELETE /api/articles/:param",
+  "GET /api/articles/:param/comments",
+  "POST /api/articles/:param/comments",
+  "DELETE /api/articles/:param/comments/:param",
+  "GET /api/tags"
+ ],
+ "infrastructure": [
+  "GET /docs",
+  "GET /docs/oauth2-redirect",
+  "GET /redoc",
+  "GET /openapi.json"
+ ],
+ "authenticated": [
+  "GET /api/user",
+  "PUT /api/user",
+  "POST /api/profiles/:param/follow",
+  "DELETE /api/profiles/:param/follow",
+  "GET /api/articles/feed",
+  "POST /api/articles/:param/favorite",
+  "DELETE /api/articles/:param/favorite",
+  "POST /api/articles",
+  "PUT /api/articles/:param",
+  "DELETE /api/articles/:param",
+  "POST /api/articles/:param/comments",
+  "DELETE /api/articles/:param/comments/:param"
+ ],
+ "stores": [
+  "postgres:articles",
+  "postgres:users",
+  "postgres:tags",
+  "postgres:articles_to_tags",
+  "postgres:favorites",
+  "postgres:followers_to_followings",
+  "postgres:commentaries"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "POST /api/users/login",
+   "postgres:users"
+  ],
+  [
+   "POST /api/users",
+   "postgres:users"
+  ],
+  [
+   "GET /api/user",
+   "postgres:users"
+  ],
+  [
+   "PUT /api/user",
+   "postgres:users"
+  ],
+  [
+   "GET /api/profiles/:param",
+   "postgres:users"
+  ],
+  [
+   "GET /api/profiles/:param",
+   "postgres:followers_to_followings"
+  ],
+  [
+   "POST /api/profiles/:param/follow",
+   "postgres:users"
+  ],
+  [
+   "POST /api/profiles/:param/follow",
+   "postgres:followers_to_followings"
+  ],
+  [
+   "DELETE /api/profiles/:param/follow",
+   "postgres:users"
+  ],
+  [
+   "DELETE /api/profiles/:param/follow",
+   "postgres:followers_to_followings"
+  ],
+  [
+   "GET /api/articles/feed",
+   "postgres:articles"
+  ],
+  [
+   "GET /api/articles/feed",
+   "postgres:users"
+  ],
+  [
+   "GET /api/articles/feed",
+   "postgres:tags"
+  ],
+  [
+   "GET /api/articles/feed",
+   "postgres:articles_to_tags"
+  ],
+  [
+   "GET /api/articles/feed",
+   "postgres:favorites"
+  ],
+  [
+   "GET /api/articles/feed",
+   "postgres:followers_to_followings"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "postgres:articles"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "postgres:users"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "postgres:tags"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "postgres:articles_to_tags"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "postgres:favorites"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "postgres:followers_to_followings"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "postgres:articles"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "postgres:users"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "postgres:tags"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "postgres:articles_to_tags"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "postgres:favorites"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "postgres:followers_to_followings"
+  ],
+  [
+   "GET /api/articles",
+   "postgres:articles"
+  ],
+  [
+   "GET /api/articles",
+   "postgres:users"
+  ],
+  [
+   "GET /api/articles",
+   "postgres:tags"
+  ],
+  [
+   "GET /api/articles",
+   "postgres:articles_to_tags"
+  ],
+  [
+   "GET /api/articles",
+   "postgres:favorites"
+  ],
+  [
+   "GET /api/articles",
+   "postgres:followers_to_followings"
+  ],
+  [
+   "POST /api/articles",
+   "postgres:articles"
+  ],
+  [
+   "POST /api/articles",
+   "postgres:users"
+  ],
+  [
+   "POST /api/articles",
+   "postgres:tags"
+  ],
+  [
+   "POST /api/articles",
+   "postgres:articles_to_tags"
+  ],
+  [
+   "POST /api/articles",
+   "postgres:favorites"
+  ],
+  [
+   "POST /api/articles",
+   "postgres:followers_to_followings"
+  ],
+  [
+   "GET /api/articles/:param",
+   "postgres:articles"
+  ],
+  [
+   "GET /api/articles/:param",
+   "postgres:users"
+  ],
+  [
+   "GET /api/articles/:param",
+   "postgres:tags"
+  ],
+  [
+   "GET /api/articles/:param",
+   "postgres:articles_to_tags"
+  ],
+  [
+   "GET /api/articles/:param",
+   "postgres:favorites"
+  ],
+  [
+   "GET /api/articles/:param",
+   "postgres:followers_to_followings"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "postgres:articles"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "postgres:users"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "postgres:tags"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "postgres:articles_to_tags"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "postgres:favorites"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "postgres:followers_to_followings"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "postgres:articles"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "postgres:users"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "postgres:tags"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "postgres:articles_to_tags"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "postgres:favorites"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "postgres:followers_to_followings"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "postgres:articles"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "postgres:users"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "postgres:tags"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "postgres:articles_to_tags"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "postgres:favorites"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "postgres:followers_to_followings"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "postgres:commentaries"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "postgres:articles"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "postgres:users"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "postgres:tags"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "postgres:articles_to_tags"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "postgres:favorites"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "postgres:followers_to_followings"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "postgres:commentaries"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "postgres:articles"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "postgres:users"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "postgres:tags"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "postgres:articles_to_tags"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "postgres:favorites"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "postgres:followers_to_followings"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "postgres:commentaries"
+  ],
+  [
+   "GET /api/tags",
+   "postgres:tags"
+  ]
+ ],
+ "notes": "Prefixes: app/main.py:40 include_router(api_router, prefix=settings.api_prefix), api_prefix='/api' (app/core/settings/app.py:27). app/api/routes/api.py:7-16: authentication router at /users, users router at /user, profiles at /profiles, articles (no prefix; app/api/routes/articles/api.py:7-8 mounts articles_common and articles_resource both at /articles), comments at /articles/{slug}/comments, tags at /tags. Infrastructure: FastAPI(**settings.fastapi_kwargs) (main.py:18) with docs_url=/docs, openapi_url=/openapi.json, redoc_url=/redoc (settings/app.py:14-17,41-49); swagger_ui_oauth2_redirect_url is not overridden so FastAPI 0.79 also registers GET /docs/oauth2-redirect. These are at the root, not under /api. CORSMiddleware (main.py:20-26) answers preflight without a route: not listed. No health route. Auth: app/api/dependencies/authentication.py: get_current_user_authorizer() (required=True) -> _get_current_user, which needs an 'Authorization: Token <jwt>' header (RWAPIKeyHeader, auto_error) and loads the user from users (lines 77-99); required=False -> _get_current_user_optional (optional, not counted). Enforcing guard on: GET/PUT /api/user (users.py:20,41), follow/unfollow (profiles.py:34,64), feed and favorite/unfavorite (articles_common.py:30,54,84), POST /api/articles (articles_resource.py:61), PUT/DELETE /api/articles/{slug} via route-level dependencies=[Depends(check_article_modification_permissions)] (articles_resource.py:93,113; dependencies/articles.py:51-54), POST comment (comments.py:49), DELETE comment via dependencies=[Depends(check_comment_modification_permissions)] (comments.py:64; dependencies/comments.py:39-42). Optional auth only: GET /api/profiles/{username}, GET /api/articles, GET /api/articles/{slug}, GET comments. Stores: PostgreSQL via asyncpg pool (app/db/events.py:11), raw SQL with aiosql in app/db/queries/sql/*.sql plus pypika in ArticlesRepository.filter_articles. Tables: users, articles, tags, articles_to_tags, favorites, commentaries (comments table is named commentaries, comments.sql), followers_to_followings (profiles.sql). Edges: every Article is built by ArticlesRepository._get_article_from_db_record (repositories/articles.py:294-324) which reads users (+followers_to_followings when a requesting user is present, via ProfilesRepository.get_profile_by_username, repositories/profiles.py:19-34), tags+articles_to_tags (get-tags-for-article-by-slug), favorites (favorites count always; is-article-in-favorites when user present). So every route that loads an article (dependency get_article_by_slug_from_path, list, feed, create) reaches all six of those tables; optional-auth GET routes reach followers_to_followings only when a token is supplied (still listed as reachable). Comment routes additionally reach commentaries; comment authors are profiles (users, followers_to_followings). DELETE comment loads the article and the comment through dependencies before deleting. POST /api/articles also writes tags and articles_to_tags (create-new-tags, add-tags-to-article). GET /api/profiles/{username} reads followers_to_followings only when authenticated. Entities: none. No outbound HTTP, mail or other external calls in app/ (httpx is a dev/test dependency only). Excluded: tests/, app/db/migrations/, postman/."
+}
