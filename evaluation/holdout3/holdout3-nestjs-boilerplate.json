@@ -1,0 +1,419 @@
+{
+ "entry_points": [
+  "POST /api/v1/auth/email/login",
+  "POST /api/v1/auth/email/register",
+  "POST /api/v1/auth/email/confirm",
+  "POST /api/v1/auth/email/confirm/new",
+  "POST /api/v1/auth/forgot/password",
+  "POST /api/v1/auth/reset/password",
+  "GET /api/v1/auth/me",
+  "POST /api/v1/auth/refresh",
+  "POST /api/v1/auth/logout",
+  "PATCH /api/v1/auth/me",
+  "DELETE /api/v1/auth/me",
+  "POST /api/v1/auth/facebook/login",
+  "POST /api/v1/auth/google/login",
+  "POST /api/v1/auth/apple/login",
+  "POST /api/v1/users",
+  "GET /api/v1/users",
+  "GET /api/v1/users/:param",
+  "PATCH /api/v1/users/:param",
+  "DELETE /api/v1/users/:param",
+  "POST /api/v1/files/upload",
+  "GET /api/v1/files/:param"
+ ],
+ "infrastructure": [
+  "GET /",
+  "GET /docs",
+  "GET /docs/index.html",
+  "GET /docs-json",
+  "GET /docs-yaml",
+  "GET /docs/swagger-ui-init.js",
+  "GET /docs/docs/swagger-ui-init.js"
+ ],
+ "authenticated": [
+  "GET /api/v1/auth/me",
+  "POST /api/v1/auth/refresh",
+  "POST /api/v1/auth/logout",
+  "PATCH /api/v1/auth/me",
+  "DELETE /api/v1/auth/me",
+  "POST /api/v1/users",
+  "GET /api/v1/users",
+  "GET /api/v1/users/:param",
+  "PATCH /api/v1/users/:param",
+  "DELETE /api/v1/users/:param",
+  "POST /api/v1/files/upload"
+ ],
+ "stores": [
+  "postgres:user",
+  "postgres:session",
+  "postgres:file",
+  "postgres:role",
+  "postgres:status",
+  "filesystem:files"
+ ],
+ "entities": [
+  "mail",
+  "facebook",
+  "google",
+  "apple"
+ ],
+ "edges": [
+  [
+   "POST /api/v1/auth/email/login",
+   "postgres:user"
+  ],
+  [
+   "POST /api/v1/auth/email/login",
+   "postgres:file"
+  ],
+  [
+   "POST /api/v1/auth/email/login",
+   "postgres:role"
+  ],
+  [
+   "POST /api/v1/auth/email/login",
+   "postgres:status"
+  ],
+  [
+   "POST /api/v1/auth/email/login",
+   "postgres:session"
+  ],
+  [
+   "POST /api/v1/auth/email/register",
+   "postgres:user"
+  ],
+  [
+   "POST /api/v1/auth/email/register",
+   "postgres:file"
+  ],
+  [
+   "POST /api/v1/auth/email/register",
+   "postgres:role"
+  ],
+  [
+   "POST /api/v1/auth/email/register",
+   "postgres:status"
+  ],
+  [
+   "POST /api/v1/auth/email/register",
+   "mail"
+  ],
+  [
+   "POST /api/v1/auth/email/confirm",
+   "postgres:user"
+  ],
+  [
+   "POST /api/v1/auth/email/confirm",
+   "postgres:file"
+  ],
+  [
+   "POST /api/v1/auth/email/confirm",
+   "postgres:role"
+  ],
+  [
+   "POST /api/v1/auth/email/confirm",
+   "postgres:status"
+  ],
+  [
+   "POST /api/v1/auth/email/confirm/new",
+   "postgres:user"
+  ],
+  [
+   "POST /api/v1/auth/email/confirm/new",
+   "postgres:file"
+  ],
+  [
+   "POST /api/v1/auth/email/confirm/new",
+   "postgres:role"
+  ],
+  [
+   "POST /api/v1/auth/email/confirm/new",
+   "postgres:status"
+  ],
+  [
+   "POST /api/v1/auth/forgot/password",
+   "postgres:user"
+  ],
+  [
+   "POST /api/v1/auth/forgot/password",
+   "postgres:file"
+  ],
+  [
+   "POST /api/v1/auth/forgot/password",
+   "postgres:role"
+  ],
+  [
+   "POST /api/v1/auth/forgot/password",
+   "postgres:status"
+  ],
+  [
+   "POST /api/v1/auth/forgot/password",
+   "mail"
+  ],
+  [
+   "POST /api/v1/auth/reset/password",
+   "postgres:user"
+  ],
+  [
+   "POST /api/v1/auth/reset/password",
+   "postgres:file"
+  ],
+  [
+   "POST /api/v1/auth/reset/password",
+   "postgres:role"
+  ],
+  [
+   "POST /api/v1/auth/reset/password",
+   "postgres:status"
+  ],
+  [
+   "POST /api/v1/auth/reset/password",
+   "postgres:session"
+  ],
+  [
+   "GET /api/v1/auth/me",
+   "postgres:user"
+  ],
+  [
+   "GET /api/v1/auth/me",
+   "postgres:file"
+  ],
+  [
+   "GET /api/v1/auth/me",
+   "postgres:role"
+  ],
+  [
+   "GET /api/v1/auth/me",
+   "postgres:status"
+  ],
+  [
+   "POST /api/v1/auth/refresh",
+   "postgres:user"
+  ],
+  [
+   "POST /api/v1/auth/refresh",
+   "postgres:file"
+  ],
+  [
+   "POST /api/v1/auth/refresh",
+   "postgres:role"
+  ],
+  [
+   "POST /api/v1/auth/refresh",
+   "postgres:status"
+  ],
+  [
+   "POST /api/v1/auth/refresh",
+   "postgres:session"
+  ],
+  [
+   "POST /api/v1/auth/logout",
+   "postgres:session"
+  ],
+  [
+   "PATCH /api/v1/auth/me",
+   "postgres:user"
+  ],
+  [
+   "PATCH /api/v1/auth/me",
+   "postgres:file"
+  ],
+  [
+   "PATCH /api/v1/auth/me",
+   "postgres:role"
+  ],
+  [
+   "PATCH /api/v1/auth/me",
+   "postgres:status"
+  ],
+  [
+   "PATCH /api/v1/auth/me",
+   "postgres:session"
+  ],
+  [
+   "PATCH /api/v1/auth/me",
+   "mail"
+  ],
+  [
+   "DELETE /api/v1/auth/me",
+   "postgres:user"
+  ],
+  [
+   "POST /api/v1/auth/facebook/login",
+   "postgres:user"
+  ],
+  [
+   "POST /api/v1/auth/facebook/login",
+   "postgres:file"
+  ],
+  [
+   "POST /api/v1/auth/facebook/login",
+   "postgres:role"
+  ],
+  [
+   "POST /api/v1/auth/facebook/login",
+   "postgres:status"
+  ],
+  [
+   "POST /api/v1/auth/facebook/login",
+   "postgres:session"
+  ],
+  [
+   "POST /api/v1/auth/facebook/login",
+   "facebook"
+  ],
+  [
+   "POST /api/v1/auth/google/login",
+   "postgres:user"
+  ],
+  [
+   "POST /api/v1/auth/google/login",
+   "postgres:file"
+  ],
+  [
+   "POST /api/v1/auth/google/login",
+   "postgres:role"
+  ],
+  [
+   "POST /api/v1/auth/google/login",
+   "postgres:status"
+  ],
+  [
+   "POST /api/v1/auth/google/login",
+   "postgres:session"
+  ],
+  [
+   "POST /api/v1/auth/google/login",
+   "google"
+  ],
+  [
+   "POST /api/v1/auth/apple/login",
+   "postgres:user"
+  ],
+  [
+   "POST /api/v1/auth/apple/login",
+   "postgres:file"
+  ],
+  [
+   "POST /api/v1/auth/apple/login",
+   "postgres:role"
+  ],
+  [
+   "POST /api/v1/auth/apple/login",
+   "postgres:status"
+  ],
+  [
+   "POST /api/v1/auth/apple/login",
+   "postgres:session"
+  ],
+  [
+   "POST /api/v1/auth/apple/login",
+   "apple"
+  ],
+  [
+   "POST /api/v1/users",
+   "postgres:user"
+  ],
+  [
+   "POST /api/v1/users",
+   "postgres:file"
+  ],
+  [
+   "POST /api/v1/users",
+   "postgres:role"
+  ],
+  [
+   "POST /api/v1/users",
+   "postgres:status"
+  ],
+  [
+   "GET /api/v1/users",
+   "postgres:user"
+  ],
+  [
+   "GET /api/v1/users",
+   "postgres:file"
+  ],
+  [
+   "GET /api/v1/users",
+   "postgres:role"
+  ],
+  [
+   "GET /api/v1/users",
+   "postgres:status"
+  ],
+  [
+   "GET /api/v1/users/:param",
+   "postgres:user"
+  ],
+  [
+   "GET /api/v1/users/:param",
+   "postgres:file"
+  ],
+  [
+   "GET /api/v1/users/:param",
+   "postgres:role"
+  ],
+  [
+   "GET /api/v1/users/:param",
+   "postgres:status"
+  ],
+  [
+   "PATCH /api/v1/users/:param",
+   "postgres:user"
+  ],
+  [
+   "PATCH /api/v1/users/:param",
+   "postgres:file"
+  ],
+  [
+   "PATCH /api/v1/users/:param",
+   "postgres:role"
+  ],
+  [
+   "PATCH /api/v1/users/:param",
+   "postgres:status"
+  ],
+  [
+   "DELETE /api/v1/users/:param",
+   "postgres:user"
+  ],
+  [
+   "POST /api/v1/files/upload",
+   "postgres:file"
+  ],
+  [
+   "POST /api/v1/files/upload",
+   "filesystem:files"
+  ],
+  [
+   "GET /api/v1/files/:param",
+   "filesystem:files"
+  ]
+ ],
+ "notes": "Read at commit 9620f159. DEFAULT CONFIGURATION = relational (PostgreSQL) database + local file driver. How decided: src/database/config/database.config.ts:79 isDocumentDatabase is true only when DATABASE_TYPE=='mongodb', so the relational branch is the fall-through in app.module.ts:32-43, users.module.ts:16-20, files.module.ts:18-22, session.module.ts; no .env is checked in, and the Dockerfile:19 copies env-example-relational to .env (DATABASE_TYPE=postgres), Dockerfile:22 runs startup.relational.dev.sh, docker-compose.yaml ships postgres, Procfile runs migration:run + seed:run:relational; 'pg' is the only relational driver in package.json, so technology is written postgres rather than '*'. The document variant (env-example-document, document.Dockerfile, mongoose schemas) is NOT described. File driver: file.config.ts:40 defaults to 'local' and both env examples set FILE_DRIVER=local, so FilesLocalModule (files.module.ts:24-29) is mounted; the s3 and s3-presigned controllers (POST files/upload only, AWS S3 entity) are not part of the default app and no S3 entity is listed. PREFIXES: main.ts:37-42 setGlobalPrefix(app.apiPrefix, exclude ['/']) with app.config.ts:78 default 'api'; main.ts:43 URI versioning, every controller except Home declares version '1' -> /api/v1/... (confirmed by test/*.e2e-spec.ts paths). HomeController (home.controller.ts:7-10, no version, no path) is excluded from the prefix -> GET /. ROUTES: auth.controller.ts:42 login, :51 register, :57 confirm, :65 confirm/new, :73 forgot/password, :81 reset/password, :94 GET me, :113 refresh, :126 logout, :141 PATCH me, :155 DELETE me; auth-facebook/google/apple controllers POST auth/<provider>/login; users.controller.ts:56,68,98,115,129; files local controller files.controller.ts:38 POST files/upload, :58 GET files/:path. No tasks, consumers, cron, gRPC, websockets or TypeORM subscribers exist in src (typeorm-config 'subscribersDir' is only a CLI setting; WORKER_HOST in the env example is unused). Seeds/migrations are CLI scripts, not entry points. INFRASTRUCTURE: GET / returns only {name: app.name} (home.service.ts:10) - treated as an app-info/metadata route; AMBIGUOUS, it could equally be listed under entry_points (it is unauthenticated and reaches no store). Swagger: main.ts:70 SwaggerModule.setup('docs', app, document) with no options (useGlobalPrefix false, so no /api prefix). Verified against the published @nestjs/swagger 11.2.6 tarball (package-lock.json:3893), dist/swagger-module.js: line 135 GET /docs, 136 GET /docs/index.html, 141 GET /docs/ (trailing-slash twin, not listed), 84 GET /docs/swagger-ui-init.js, 98 GET /docs/docs/swagger-ui-init.js, 148/159 GET /docs-json and /docs-yaml (defaults `${finalPath}-json|-yaml`, lines 184-189); line 137 GET /docs/LICENSE only throws 404 (not listed); line 50 useStaticAssets serves swagger-ui-dist static files under /docs/* (middleware, not listed individually). CORS is enableCors middleware (main.ts:32), no OPTIONS route. AUTHENTICATED: AuthGuard('jwt') (jwt.strategy.ts, bearer token, HS256) on GET/PATCH/DELETE auth/me, auth/logout, files/upload and class-level on UsersController together with RolesGuard + @Roles(admin) (users.controller.ts:40-41; role check is authorization from the token payload, roles.guard.ts:21). POST auth/refresh uses AuthGuard('jwt-refresh') (refresh token as bearer, jwt-refresh.strategy.ts) - counted as authenticated since it rejects requests without a valid signed token. Neither strategy touches the database (jwt.strategy.ts:19-20 says so explicitly), so guards add no edges. GET files/:path has no guard (public download). Hash-bearing routes (email/confirm, confirm/new, reset/password) verify a mailed JWT in the body but have no guard: not authenticated. AnonymousStrategy is registered but used by no route. STORES: TypeORM entities with explicit names: user (user.entity.ts:20), session (session.entity.ts:15), file (file.entity.ts:9), role (role.entity.ts:5), status (status.entity.ts:5). filesystem:files is the local upload directory ./files (multer diskStorage destination, uploader/local/files.module.ts:51; read by response.sendFile root './files', files.controller.ts:61) - listed because it holds user-uploaded data; the technology word 'filesystem' is my choice (README gives no form) and a reader who restricts stores to databases would drop it and its 2 edges. EDGE RULES: every UserEntity find reads user plus file, role and status because photo/role/status are eager relations (user.entity.ts:50-64) and are JOINed by find/findOne; that is why role and status appear although no code queries them directly (they are only written by seeds). If eager-join reads are not counted, drop all postgres:role and postgres:status edges and the postgres:file edges except POST files/upload and the routes that call FilesService.findById when a photo id is supplied (POST/PATCH users, PATCH auth/me, social logins and confirm/reset through UsersService.update, users.service.ts:60,214). SessionEntity.user is eager too (session.entity.ts:22). Per route: login - UsersService.findByEmail (auth.service.ts:43) + SessionService.create (:79). register - UsersService.create -> findByEmail + insert (users.service.ts:43,116), then MailService.userSignUp (auth.service.ts:226). confirm / confirm/new - findById + UsersService.update (auth.service.ts:257,273 / 302,316). forgot/password - findByEmail + MailService.forgotPassword (:320,358). reset/password - findById, SessionService.deleteByUserId, UsersService.update (:384,415,419). GET me - findById. refresh - SessionService.updateByHash (update + findOne with eager user, session.repository relational :63-82) + UsersService.findById (auth.service.ts:531,540). logout - session softDelete only (:567). PATCH me - findById, optional deleteByUserIdWithExclude (session), findByEmail, MailService.confirmNewEmail when the email changes, UsersService.update (:430-520). DELETE auth/me and DELETE users/:id - usersRepository.softDelete(id) only, a single UPDATE on user, no select and no session cleanup (user.repository relational :123-125), hence only postgres:user. Social logins - provider call, then AuthService.validateSocialLogin: findByEmail, findBySocialIdAndProvider, update or create, session create (auth.service.ts:99-198). Users admin CRUD - users.service.ts. POST files/upload - multer writes ./files, FileRepository.create inserts into file (uploader/local/files.service.ts:30). GET files/:path - sendFile from ./files, no database. ENTITIES: 'mail' = SMTP server via nodemailer transporter.sendMail (mailer.service.ts:12,41; maildev in docker-compose) - reached by register, forgot/password, PATCH auth/me (only when email changes). 'facebook' = Graph API fetch to graph.facebook.com (auth-facebook.service.ts:11,34,114). 'google' = google-auth-library OAuth2Client.verifyIdToken, which fetches Google's public certs (auth-google.service.ts:26). 'apple' = apple-signin-auth verifyIdToken, which fetches Apple's JWKS from appleid.apple.com (auth-apple.service.ts:19). The google/apple outbound calls are inside the libraries (documented behaviour, library source not read). FacebookService.exchangeForLongLivedToken is never called. Mail templates and i18n JSON read from local disk are not stores.",
+ "second_reader": {
+  "changes": [
+   {
+    "what": "No item added, removed or changed. Routes, authenticated set, stores, entities and all 83 edges were re-derived independently from the source and match the first reader. The Swagger infrastructure paths were re-verified against the library tarball at the pinned version rather than taken from the notes.",
+    "evidence": "routes: src/main.ts:37-45,70; src/home/home.controller.ts:7-11; src/auth/auth.controller.ts:32-35,42,51,57,65,73,81,94,113,126,141,155; src/auth-facebook|auth-google|auth-apple/*.controller.ts:16-19,32; src/users/users.controller.ts:41-46,56,68,98,115,129; src/files/infrastructure/uploader/local/files.controller.ts:26-29,38,58 (paths confirmed by test/user/auth.e2e-spec.ts and test/admin/users.e2e-spec.ts). guards: auth.controller.ts:95,114,127,142,156; users.controller.ts:41; files.controller.ts:37; strategies do no I/O (src/auth/strategies/jwt.strategy.ts:21-27, jwt-refresh.strategy.ts:24-32). eager joins: src/users/infrastructure/persistence/relational/entities/user.entity.ts:50-64; session.entity.ts:22-24. soft deletes touch one table: user.repository.ts:123-125, session.repository.ts:85-109. swagger: package-lock.json:3893-3895 pins @nestjs/swagger 11.2.6; dist/swagger-module.js:84,98,135,136,141,148,159,186,189 (defaults /docs-json, /docs-yaml; useGlobalPrefix unset so no /api prefix)."
+   }
+  ],
+  "open_questions": [
+   "GET / (home.controller.ts:11, home.service.ts:10) returns only {name: APP_NAME}. Kept under infrastructure as a metadata route (first reader's choice); it reports neither liveness nor a version, so entry_points would also be defensible. It is unauthenticated and has no edges either way.",
+   "GET /docs/LICENSE is a registered route (@nestjs/swagger 11.2.6 dist/swagger-module.js:137-139) whose handler only throws NotFoundException. Left unlisted (first reader's choice); a tool that lists every registered route would show it as one extra infrastructure item.",
+   "Swagger UI assets are served by app.useStaticAssets(swagger-ui-dist, {prefix: '/docs'}) (swagger-module.js:50-52), i.e. express.static middleware with no route of its own. Left unlisted by analogy with the README's middleware-only CORS rule; the README also says static files go under entry_points, so a 'GET /docs/*' item could be argued.",
+   "Store filesystem:files (multer diskStorage './files', uploader/local/files.module.ts:51; sendFile root './files', files.controller.ts:61): the README gives no technology word for a local upload directory. Kept as the first reader wrote it; dropping it removes 1 store and 2 edges.",
+   "postgres:role and postgres:status are reached only through TypeORM eager relations (user.entity.ts:56-64) being LEFT JOINed by find/findOne, and nested under SessionEntity.user (session.entity.ts:22). No code queries or writes them at run time (seeds only). This is TypeORM 0.3.28 behaviour not confirmed from library source here; kept the first reader's decision (16 role + 16 status edges, and the postgres:file edges on routes that never pass a photo id).",
+   "Technology 'postgres' rests on deployment files (env-example-relational DATABASE_TYPE=postgres, Dockerfile:19, docker-compose.yaml, 'pg' the only SQL driver in package.json); the code takes the type from DATABASE_TYPE (typeorm-config.service.ts:12) and switches to Mongoose when it is 'mongodb' (database.config.ts:79). '*:user' etc. would be the cautious form.",
+   "Default-configuration branches: FILE_DRIVER must be set (file.config.ts:8-9, no @IsOptional) and both env examples say 'local'. With s3 or s3-presigned the route GET /api/v1/files/:param disappears, filesystem:files is replaced by an S3 entity, and POST files/upload reaches it. Not described, as the first reader decided.",
+   "Conditional edges kept as reachable: PATCH /api/v1/auth/me -> mail only when the email changes (auth.service.ts:480-512) and -> postgres:session only when the password changes (:441-477); POST /api/v1/auth/forgot/password -> mail only when the user exists (:322-358).",
+   "google and apple entities: the outbound HTTPS calls (Google certs, Apple JWKS) happen inside google-auth-library 10.6.2 verifyIdToken (auth-google.service.ts:26) and apple-signin-auth 2.0.0 verifyIdToken (auth-apple.service.ts:19); library source not read by either reader.",
+   "Entity label 'mail' matches names such as nodemailer, maildev or 'mail server' but not a tool that names the entity 'SMTP' only.",
+   "POST /api/v1/auth/refresh is counted as authenticated: AuthGuard('jwt-refresh') enforces a signed refresh token (auth.controller.ts:114), not the access token.",
+   "nestjs-i18n is loaded with watch: true (app.module.ts:67), a file watcher over src/i18n. It is not a scheduled job and reaches no store, so no TASK entry point is listed."
+  ]
+ },
+ "label_normalization": []
+}
