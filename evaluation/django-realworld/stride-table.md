@@ -102,7 +102,6 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | serializers (apps/authentication) -> SQLite: authentication_user | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: auth_permission -> GET /admin/auth/group/{object_id}/change handler | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | POST /admin/auth/group/add handler -> SQLite: auth_group | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
-| HTTP client -> GET /api handler | Data flow | T I D | - | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQLite: authentication_user -> GET /admin/login handler | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: auth_permission -> POST /admin/auth/group/{object_id}/change handler | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | POST /admin/password_change handler -> SQLite: authentication_user | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
@@ -141,6 +140,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | SQLite: django_session -> POST /admin/auth/group/{object_id}/change handler | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | POST /admin/auth/group/{object_id}/change handler -> SQLite: django_admin_log | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | SQLite: authentication_user -> GET /admin/password_change/done handler | Data flow | T I D | pii | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
+| HTTP client -> GET /api handler | Data flow | T I D | - | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQLite: django_session -> GET /admin/password_change/done handler | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /api/articles handler | Data flow | T I D | - | repository: django-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQLite: django_content_type -> GET /admin/auth/group handler | Data flow | T I D | - | repository: django-realworld | none | authentication=unknown, encryption=unknown: question for the team |
@@ -178,6 +178,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | GET\|PATCH\|PUT /api/user handler | Process | S T R I D E | - | - | IsAuthenticated | entry point |
 | GET /admin/auth/group handler | Process | S T R I D E | - | - | django admin staff session | entry point |
 | GET /admin/auth handler | Process | S T R I D E | - | - | django admin staff session | entry point |
+| GET /api handler | Process | S T R I D E | - | - | none | entry point |
 | relations | Process | S T R I D E | - | - | n/a (internal) |  |
 | GET /api/articles handler | Process | S T R I D E | - | - | none | entry point |
 | GET /admin/r/{content_type_id}/{object_id} handler | Process | S T R I D E | - | - | django admin staff session | entry point |
@@ -212,7 +213,6 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | GET /admin/password_change/done handler | Process | S T R I D E | - | - | django admin staff session | entry point |
 | serializers (apps/articles) | Process | S T R I D E | - | - | n/a (internal) |  |
 | GET /api/tags handler | Process | S T R I D E | - | - | none | entry point |
-| GET /api handler | Process | S T R I D E | - | - | none | entry point |
 | serializers (apps/authentication) | Process | S T R I D E | - | - | n/a (internal) |  |
 | GET /admin handler | Process | S T R I D E | - | - | django admin staff session | entry point |
 | PUT /api/articles/{pk} handler | Process | S T R I D E | - | - | IsAuthenticatedOrReadOnly | entry point |
@@ -229,7 +229,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | no authentication control detected on POST /api/users | Weakness (info) | S E | - | - | ep:xdkawybe2a | CWE-306 Entry point without a detected authentication control (review) at conduit/apps/authentication/urls.py:9 |
 | no authentication control detected on GET /api/profiles/{username} | Weakness (info) | S E | - | - | ep:jn7ylv2ipt | CWE-306 Entry point without a detected authentication control (review) at conduit/apps/profiles/urls.py:6 |
 | no authentication control detected on GET /api/articles/{article_slug}/comments | Weakness (info) | S E | - | - | ep:kky32qvqnk | CWE-306 Entry point without a detected authentication control (review) at conduit/apps/articles/urls.py:21 |
-| no authentication control detected on GET /api | Weakness (info) | S E | - | - | ep:2nzbpspygo | CWE-306 Entry point without a detected authentication control (review) at conduit/urls.py:22 |
+| no authentication control detected on GET /api | Weakness (info) | S E | - | - | ep:2nzbpspygo | CWE-306 Entry point without a detected authentication control (review) at conduit/apps/articles/urls.py:14 |
 | no authentication control detected on GET /api/articles/{pk} | Weakness (info) | S E | - | - | ep:elw44m5kgr | CWE-306 Entry point without a detected authentication control (review) at conduit/apps/articles/urls.py:14 |
 | no authentication control detected on POST /admin/login | Weakness (info) | S E | - | - | ep:ls4sjpwsyp | CWE-306 Entry point without a detected authentication control (review) at conduit/urls.py:20 |
 

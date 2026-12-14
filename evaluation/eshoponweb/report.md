@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 55 source files, 4 deployment descriptors and 0 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 91 processes, 14 data stores, 2 external entities, 5 trust boundaries, 206 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 91 processes, 14 data stores, 2 external entities, 5 trust boundaries, 205 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 6 threat-agent groups, 9 assets, 51 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 15 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -49,7 +49,7 @@ Facts: app 2, boundary_hint 7, call_edge 17, config_value 4, control 21, entry_p
 | entities | 2 |
 | stores | 14 |
 | boundaries | 5 |
-| flows | 206 |
+| flows | 205 |
 | entry_points | 57 |
 | controls | 10 |
 | weaknesses | 21 |
@@ -233,6 +233,7 @@ Entry points with no sequence diagram (17): ANY /api_health_check, ANY /home_pag
 - **warning** `weakness-plaintext-credentials` CWE-798 hard-coded JWT_SECRET_KEY (src/ApplicationCore/Constants/AuthorizationConstants.cs:11)
 - **info** `black-hole-or-miracle` process OrderWithItemsByIdSpec has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET * handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process POST /Manage/SendVerificationEmail handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Manage/ResetAuthenticatorWarning handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process CatalogBrandListEndpoint has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Manage/SetPassword handler has only inputs; a detector may be missing
@@ -268,7 +269,6 @@ Entry points with no sequence diagram (17): ANY /api_health_check, ANY /home_pag
 - **info** `black-hole-or-miracle` process POST /Account/Logout handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /Account/Register handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process HttpService has only outputs; a detector may be missing
-- **info** `black-hole-or-miracle` process CatalogViewModelService has only inputs; a detector may be missing
 - ... 124 more
 
 ## Inferred elements (dashed in diagrams)

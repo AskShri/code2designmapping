@@ -37,9 +37,9 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 34 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, provided, py@0.5, synth@0.12.0
+Detectors: config@0.5, py@0.5, synth@0.12.0
 
-Facts: call_edge 4, control 8, dependencies 1, entry_point 41, route_hook 1, router 6, router_mount 4, schema 17, store_access 160, weakness 1
+Facts: call_edge 4, control 8, dependencies 1, entry_point 41, route_hook 1, router 5, router_mount 4, schema 17, store_access 160, weakness 1
 
 ## Model
 
@@ -138,7 +138,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | info | CWE-306 | no authentication control detected on POST /api/users | conduit/apps/authentication/urls.py:9 |
 | info | CWE-306 | no authentication control detected on GET /api/profiles/{username} | conduit/apps/profiles/urls.py:6 |
 | info | CWE-306 | no authentication control detected on GET /api/articles/{article_slug}/comments | conduit/apps/articles/urls.py:21 |
-| info | CWE-306 | no authentication control detected on GET /api | conduit/urls.py:22 |
+| info | CWE-306 | no authentication control detected on GET /api | conduit/apps/articles/urls.py:14 |
 | info | CWE-306 | no authentication control detected on GET /api/articles/{pk} | conduit/apps/articles/urls.py:14 |
 | info | CWE-306 | no authentication control detected on POST /admin/login | conduit/urls.py:20 |
 
@@ -181,14 +181,15 @@ Entry points with no sequence diagram (1): PUT /api/user
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/tags handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /admin/login handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /api/users/login handler
-- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/profiles/{username} handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /admin/login handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /api/articles handler
 - **warning** `weakness-plaintext-credentials` CWE-798 hard-coded SECRET_KEY (conduit/settings.py:23)
 - **info** `black-hole-or-miracle` process GET|PATCH|PUT /api/user handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /admin/auth/group handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /admin/auth handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process GET /api handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/articles handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /admin/r/{content_type_id}/{object_id} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/articles/{pk} handler has only inputs; a detector may be missing
@@ -211,7 +212,6 @@ Entry points with no sequence diagram (1): PUT /api/user
 - **info** `black-hole-or-miracle` process POST /api/users/login handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /admin/password_change/done handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/tags handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /api handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /admin handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process PUT /api/articles/{pk} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process backends has only inputs; a detector may be missing

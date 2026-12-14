@@ -172,6 +172,36 @@
       }
     },
     {
+      "id": "proc:2u5m5j65fj",
+      "name": "GET /api handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:gtjqsuifap"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:2u5m5j65fj-code",
+          "file": "conduit/apps/articles/urls.py",
+          "line": 14
+        }
+      ],
+      "threats": [
+        {
+          "threat": "wk:pk35fkib4w",
+          "state": "exposed",
+          "mitigations": []
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "conduit/apps/articles/urls.py"
+      }
+    },
+    {
       "id": "proc:33wzzzoyv2",
       "name": "relations",
       "type": "process",
@@ -1463,36 +1493,6 @@
       ],
       "attributes": {
         "module": "conduit/apps/articles/urls.py"
-      }
-    },
-    {
-      "id": "proc:rxtbrjemed",
-      "name": "GET /api handler",
-      "type": "process",
-      "parent": {
-        "component": "proc:gtjqsuifap"
-      },
-      "representations": [
-        {
-          "representation": "code",
-          "id": "proc:rxtbrjemed-code",
-          "file": "conduit/urls.py",
-          "line": 22
-        }
-      ],
-      "threats": [
-        {
-          "threat": "wk:pk35fkib4w",
-          "state": "exposed",
-          "mitigations": []
-        }
-      ],
-      "tags": [
-        "level:2",
-        "origin:observed"
-      ],
-      "attributes": {
-        "module": "conduit/urls.py"
       }
     },
     {
@@ -4361,25 +4361,6 @@
       }
     },
     {
-      "id": "flow:nkcttspucp",
-      "name": "GET /api",
-      "source": "ext:sga4qktkap",
-      "destination": "proc:rxtbrjemed",
-      "bidirectional": true,
-      "assets": [],
-      "tags": [
-        "protocol:http",
-        "origin:observed"
-      ],
-      "threats": [],
-      "attributes": {
-        "authentication": "none",
-        "encryption": "unknown",
-        "controls": "",
-        "evidence": "conduit/urls.py:22"
-      }
-    },
-    {
       "id": "flow:np6m76yxhk",
       "name": "django admin",
       "source": "store:wiv72wsmmb",
@@ -5216,6 +5197,25 @@
       }
     },
     {
+      "id": "flow:v2yiosjffh",
+      "name": "GET /api",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:2u5m5j65fj",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "none",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "conduit/apps/articles/urls.py:14"
+      }
+    },
+    {
       "id": "flow:v6dzj7styx",
       "name": "django admin",
       "source": "store:f2mgvjmeyq",
@@ -5931,7 +5931,7 @@
         "kind:unauthenticated_entry_point"
       ],
       "attributes": {
-        "evidence": "conduit/urls.py:22",
+        "evidence": "conduit/apps/articles/urls.py:14",
         "likelihoodRated": false
       }
     },

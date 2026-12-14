@@ -122,7 +122,6 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | SQL Server: OrderItem -> CustomerOrdersSpecification | Data flow | T I D | financial | container: sqlserver, repository: eshoponweb | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL Server: Order -> GetOrderDetailsHandler | Data flow | T I D | pii | container: sqlserver, container: eshopwebmvc | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL Server: CatalogItem -> CatalogItemListPagedEndpoint | Data flow | T I D | financial | container: sqlserver, container: eshoppublicapi | none | authentication=unknown, encryption=unknown: question for the team |
-| POST /Manage/SendVerificationEmail handler -> SQL Server: AspNetUsers | Data flow | T I D | credential, pii | container: sqlserver, container: eshopwebmvc | none | authentication=unknown, encryption=unknown: question for the team |
 | CatalogContextSeed -> SQL Server: CatalogType | Data flow | T I D | - | container: sqlserver, repository: eshoponweb | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL Server: AspNetUsers -> POST /api/authenticate handler | Data flow | T I D | credential, pii | container: sqlserver, container: eshoppublicapi | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /Privacy handler | Data flow | T I D | - | Internet, container: eshopwebmvc | none | inbound crossing without authentication |

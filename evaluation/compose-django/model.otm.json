@@ -607,6 +607,41 @@
       }
     },
     {
+      "id": "proc:gcwb3zxpp7",
+      "name": "GET /admin/auth/user/{object_id}/password handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:fcpr2amqop"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:gcwb3zxpp7-code",
+          "file": "app/example/urls.py",
+          "line": 20
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:gcwb3zxpp7:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:o7nci3jrqy",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/example/urls.py"
+      }
+    },
+    {
       "id": "proc:gmebajvvmv",
       "name": "GET /admin/login handler",
       "type": "process",
@@ -1146,6 +1181,41 @@
       }
     },
     {
+      "id": "proc:xudg5yotga",
+      "name": "POST /admin/auth/user/{object_id}/password handler",
+      "type": "process",
+      "parent": {
+        "component": "proc:fcpr2amqop"
+      },
+      "representations": [
+        {
+          "representation": "code",
+          "id": "proc:xudg5yotga-code",
+          "file": "app/example/urls.py",
+          "line": 20
+        }
+      ],
+      "threats": [
+        {
+          "threat": "stride:proc:xudg5yotga:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:o7nci3jrqy",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "level:2",
+        "origin:observed"
+      ],
+      "attributes": {
+        "module": "app/example/urls.py"
+      }
+    },
+    {
       "id": "proc:yow7mrh2y4",
       "name": "GET /admin/autocomplete handler",
       "type": "process",
@@ -1582,6 +1652,25 @@
       }
     },
     {
+      "id": "flow:3c7jokqqgo",
+      "name": "django admin",
+      "source": "store:mdtci2ottz",
+      "destination": "proc:gcwb3zxpp7",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
       "id": "flow:3h3ven4kqt",
       "name": "django admin",
       "source": "store:cv4lt7x2ym",
@@ -1673,6 +1762,36 @@
         "authentication": "unknown",
         "encryption": "unknown",
         "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
+      "id": "flow:3zyq3dkgkj",
+      "name": "GET /admin/auth/user/{object_id}/password",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:gcwb3zxpp7",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:3zyq3dkgkj:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:o7nci3jrqy",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "session_id",
+        "encryption": "unknown",
+        "controls": "django admin staff session",
         "evidence": "app/example/urls.py:20"
       }
     },
@@ -2063,6 +2182,25 @@
       }
     },
     {
+      "id": "flow:5pmj6c7ryr",
+      "name": "django admin",
+      "source": "store:mdtci2ottz",
+      "destination": "proc:xudg5yotga",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
       "id": "flow:5yd6lwbijc",
       "name": "django admin",
       "source": "store:ny5p4j45nb",
@@ -2305,6 +2443,36 @@
       }
     },
     {
+      "id": "flow:7pmdmosjkv",
+      "name": "POST /admin/auth/user/{object_id}/password",
+      "source": "ext:sga4qktkap",
+      "destination": "proc:xudg5yotga",
+      "bidirectional": true,
+      "assets": [],
+      "tags": [
+        "protocol:http",
+        "origin:observed"
+      ],
+      "threats": [
+        {
+          "threat": "stride:flow:7pmdmosjkv:S",
+          "state": "exposed",
+          "mitigations": [
+            {
+              "mitigation": "ctl:o7nci3jrqy",
+              "state": "implemented"
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "authentication": "session_id",
+        "encryption": "unknown",
+        "controls": "django admin staff session",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
       "id": "flow:7x7tjbbibe",
       "name": "django admin",
       "source": "store:n7jax6bjcl",
@@ -2423,6 +2591,25 @@
       "name": "django admin",
       "source": "store:mdtci2ottz",
       "destination": "proc:vh23vcrmib",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
+      "id": "flow:ag4ddxxj22",
+      "name": "django admin",
+      "source": "store:cv4lt7x2ym",
+      "destination": "proc:xudg5yotga",
       "bidirectional": false,
       "assets": [],
       "tags": [
@@ -2775,6 +2962,25 @@
       }
     },
     {
+      "id": "flow:d2dya3b6hx",
+      "name": "django admin",
+      "source": "store:f2mgvjmeyq",
+      "destination": "proc:xudg5yotga",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
       "id": "flow:d3rpbytjea",
       "name": "django admin",
       "source": "store:f2mgvjmeyq",
@@ -2923,6 +3129,25 @@
       "name": "django admin",
       "source": "store:f2mgvjmeyq",
       "destination": "proc:vqmaaixbo2",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
+      "id": "flow:dwziztjcqr",
+      "name": "django admin",
+      "source": "store:vx4ar2uk76",
+      "destination": "proc:gcwb3zxpp7",
       "bidirectional": false,
       "assets": [],
       "tags": [
@@ -3807,6 +4032,25 @@
       }
     },
     {
+      "id": "flow:l55ebu4tzd",
+      "name": "django admin",
+      "source": "store:lh747ny4zf",
+      "destination": "proc:xudg5yotga",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
       "id": "flow:l6bieuw2qf",
       "name": "django admin",
       "source": "store:b3xkpkeeks",
@@ -4038,6 +4282,25 @@
       }
     },
     {
+      "id": "flow:mvrkeaiw3c",
+      "name": "django admin",
+      "source": "store:lh747ny4zf",
+      "destination": "proc:gcwb3zxpp7",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
       "id": "flow:n2pgwpe23o",
       "name": "django admin",
       "source": "store:mdtci2ottz",
@@ -4190,6 +4453,25 @@
       }
     },
     {
+      "id": "flow:o5g4lb2s5b",
+      "name": "django admin",
+      "source": "store:cqnzyep3sb",
+      "destination": "proc:gcwb3zxpp7",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
       "id": "flow:o7nw7gw2yg",
       "name": "django admin",
       "source": "store:lh747ny4zf",
@@ -4239,6 +4521,25 @@
       }
     },
     {
+      "id": "flow:ogqqbvtnlm",
+      "name": "django admin",
+      "source": "store:b3xkpkeeks",
+      "destination": "proc:gcwb3zxpp7",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
       "id": "flow:omt56zlxlb",
       "name": "django admin",
       "source": "store:ny5p4j45nb",
@@ -4281,6 +4582,25 @@
       "name": "django admin",
       "source": "proc:s3nmmswg3m",
       "destination": "store:f2mgvjmeyq",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
+      "id": "flow:orpjeptvyi",
+      "name": "django admin",
+      "source": "store:ny5p4j45nb",
+      "destination": "proc:xudg5yotga",
       "bidirectional": false,
       "assets": [],
       "tags": [
@@ -4943,6 +5263,25 @@
       }
     },
     {
+      "id": "flow:thternbueu",
+      "name": "django admin",
+      "source": "store:b3xkpkeeks",
+      "destination": "proc:xudg5yotga",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
       "id": "flow:tn3q6ustzz",
       "name": "POST /admin/auth/group",
       "source": "ext:sga4qktkap",
@@ -4977,6 +5316,25 @@
       "name": "django admin",
       "source": "store:cqnzyep3sb",
       "destination": "proc:evpfv7bncs",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
+      "id": "flow:tuif44fjeo",
+      "name": "django admin",
+      "source": "store:f2mgvjmeyq",
+      "destination": "proc:gcwb3zxpp7",
       "bidirectional": false,
       "assets": [],
       "tags": [
@@ -5159,6 +5517,25 @@
       "name": "django admin",
       "source": "proc:bazzdmo73z",
       "destination": "store:cqnzyep3sb",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
+      "id": "flow:vwtm53fly2",
+      "name": "django admin",
+      "source": "proc:xudg5yotga",
+      "destination": "store:n7jax6bjcl",
       "bidirectional": false,
       "assets": [],
       "tags": [
@@ -5652,6 +6029,63 @@
       }
     },
     {
+      "id": "flow:ystdnspdeg",
+      "name": "django admin",
+      "source": "store:cv4lt7x2ym",
+      "destination": "proc:gcwb3zxpp7",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
+      "id": "flow:z3oz2dvnpr",
+      "name": "django admin",
+      "source": "store:ny5p4j45nb",
+      "destination": "proc:gcwb3zxpp7",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
+      "id": "flow:z3t7p3njrt",
+      "name": "django admin",
+      "source": "proc:xudg5yotga",
+      "destination": "store:cqnzyep3sb",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
       "id": "flow:zajio4movh",
       "name": "django admin",
       "source": "store:cqnzyep3sb",
@@ -5781,6 +6215,25 @@
       "name": "django admin",
       "source": "store:f2mgvjmeyq",
       "destination": "proc:by5xvsjx2o",
+      "bidirectional": false,
+      "assets": [],
+      "tags": [
+        "protocol:sql",
+        "origin:observed"
+      ],
+      "threats": [],
+      "attributes": {
+        "authentication": "unknown",
+        "encryption": "unknown",
+        "controls": "",
+        "evidence": "app/example/urls.py:20"
+      }
+    },
+    {
+      "id": "flow:zy2qe5scun",
+      "name": "django admin",
+      "source": "store:vx4ar2uk76",
+      "destination": "proc:xudg5yotga",
       "bidirectional": false,
       "assets": [],
       "tags": [
@@ -6166,6 +6619,27 @@
       }
     },
     {
+      "id": "stride:proc:gcwb3zxpp7:S",
+      "name": "Spoofing of GET /admin/auth/user/{object_id}/password handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
       "id": "stride:proc:joqzunrav6:S",
       "name": "Spoofing of POST /admin/auth/user/{object_id}/delete handler",
       "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
@@ -6439,6 +6913,27 @@
       }
     },
     {
+      "id": "stride:proc:xudg5yotga:S",
+      "name": "Spoofing of POST /admin/auth/user/{object_id}/password handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
       "id": "stride:proc:yow7mrh2y4:S",
       "name": "Spoofing of GET /admin/autocomplete handler",
       "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
@@ -6462,6 +6957,27 @@
     {
       "id": "stride:proc:ytagq5waob:S",
       "name": "Spoofing of GET /admin/auth/user/add handler",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:3zyq3dkgkj:S",
+      "name": "Spoofing of GET /admin/auth/user/{object_id}/password",
       "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
       "categories": [
         "Spoofing"
@@ -6609,6 +7125,27 @@
     {
       "id": "stride:flow:7mlirihm5v:S",
       "name": "Spoofing of GET /admin",
+      "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
+      "categories": [
+        "Spoofing"
+      ],
+      "risk": {
+        "likelihood": null,
+        "likelihoodComment": "not rated: likelihood is a team judgement",
+        "impact": 50,
+        "impactComment": "not rated: default impact"
+      },
+      "tags": [
+        "stride-per-element"
+      ],
+      "attributes": {
+        "likelihoodRated": false,
+        "impactRated": false
+      }
+    },
+    {
+      "id": "stride:flow:7pmdmosjkv:S",
+      "name": "Spoofing of POST /admin/auth/user/{object_id}/password",
       "description": "STRIDE category Spoofing on this element, addressed by the controls detected on it",
       "categories": [
         "Spoofing"

@@ -5431,13 +5431,6 @@
           "end_line": 72,
           "detector": "csharp@0.5",
           "content_hash": "sha256:958b1b0cefa2f78f2645863e8beacee2d0623ebf3762919b6c96439817900524"
-        },
-        {
-          "path": "src/Web/Areas/Identity/Pages/Account/Register.cshtml.cs",
-          "start_line": 77,
-          "end_line": 77,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:6671249a7e103b5e74d5d59d3b5e9198296bc914ef29cadbb673e1b890b619ff"
         }
       ],
       "payload": {
@@ -6416,7 +6409,7 @@
       "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
-      "purpose": "GetUserAsync",
+      "purpose": "GenerateEmailConfirmationTokenAsync",
       "crosses_boundary": [
         "bnd:agjyyz7jmo",
         "bnd:lr4tcacvvd"
@@ -6429,6 +6422,13 @@
           "end_line": 115,
           "detector": "csharp@0.5",
           "content_hash": "sha256:8e48e437b8bff98695f49bed79da7ace78b634b58428797e85fde19c0c772212"
+        },
+        {
+          "path": "src/Web/Controllers/ManageController.cs",
+          "start_line": 121,
+          "end_line": 121,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:6671249a7e103b5e74d5d59d3b5e9198296bc914ef29cadbb673e1b890b619ff"
         }
       ],
       "payload": {
@@ -7300,13 +7300,20 @@
       "direction": "one_way",
       "authentication": "unknown",
       "encryption": "unknown",
-      "purpose": "SignInAsync",
+      "purpose": "GenerateEmailConfirmationTokenAsync",
       "crosses_boundary": [
         "bnd:agjyyz7jmo",
         "bnd:lr4tcacvvd"
       ],
       "controls": [],
       "evidence": [
+        {
+          "path": "src/Web/Areas/Identity/Pages/Account/Register.cshtml.cs",
+          "start_line": 77,
+          "end_line": 77,
+          "detector": "csharp@0.5",
+          "content_hash": "sha256:6671249a7e103b5e74d5d59d3b5e9198296bc914ef29cadbb673e1b890b619ff"
+        },
         {
           "path": "src/Web/Areas/Identity/Pages/Account/Register.cshtml.cs",
           "start_line": 88,
@@ -8745,44 +8752,6 @@
         "name": "SQL Server: CatalogItem record",
         "data_classes": [
           "financial"
-        ]
-      }
-    },
-    {
-      "id": "flow:sfksel7pqc",
-      "identity": [
-        "flow",
-        "proc:5qcihovkx7",
-        "store:hbntbeoonr",
-        "sql"
-      ],
-      "origin": "observed",
-      "source": "proc:5qcihovkx7",
-      "target": "store:hbntbeoonr",
-      "protocol": "sql",
-      "direction": "one_way",
-      "authentication": "unknown",
-      "encryption": "unknown",
-      "purpose": "GenerateEmailConfirmationTokenAsync",
-      "crosses_boundary": [
-        "bnd:agjyyz7jmo",
-        "bnd:lr4tcacvvd"
-      ],
-      "controls": [],
-      "evidence": [
-        {
-          "path": "src/Web/Controllers/ManageController.cs",
-          "start_line": 121,
-          "end_line": 121,
-          "detector": "csharp@0.5",
-          "content_hash": "sha256:6671249a7e103b5e74d5d59d3b5e9198296bc914ef29cadbb673e1b890b619ff"
-        }
-      ],
-      "payload": {
-        "name": "SQL Server: AspNetUsers record",
-        "data_classes": [
-          "credential",
-          "pii"
         ]
       }
     },
