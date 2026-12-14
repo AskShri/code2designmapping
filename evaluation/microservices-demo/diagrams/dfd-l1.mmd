@@ -59,17 +59,17 @@ flowchart LR
   proc_6szydlmwb4 -->|"⟨TLS? auth:?⟩ redis"| store_uvgsvq5qlm
   proc_akjpgqrrcj -->|"⟨TLS auth:?⟩ https"| ext_e2lwbbcouh
   proc_akjpgqrrcj -->|"⟨TLS auth:?⟩ https"| ext_vpmyo25x2y
-  proc_bnbkbzdihu -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
-  proc_bnbkbzdihu -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_bnbkbzdihu -->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_bnbkbzdihu -->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
   proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_6szydlmwb4
   proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_o3iuqswuye
   proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_oncwdvr7g3
   proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_rglwblfhhl
   proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_t4o55ayhsh
   proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_xdhze24det
-  proc_itmllrnkl4 -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_itmllrnkl4 -->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
   proc_itmllrnkl4 -->|"⟨TLS? auth:?⟩ unknown"| ext_nrwrq4kokz
-  proc_itmllrnkl4 -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_itmllrnkl4 -->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
   proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_6szydlmwb4
   proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ http"| proc_akjpgqrrcj
   proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_bnbkbzdihu
@@ -80,9 +80,9 @@ flowchart LR
   proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_xdhze24det
   proc_jtr2sudiig -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
   proc_jtr2sudiig -->|"⟨plaintext auth:?⟩ grpc"| proc_o3iuqswuye
-  proc_o3iuqswuye -->|"⟨plaintext auth:?⟩ grpc"| ext_5glqr7zsb5
-  proc_o3iuqswuye -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
-  proc_oncwdvr7g3 -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_o3iuqswuye -->|"⟨plaintext auth:?⟩ grpc<br/>https"| ext_5glqr7zsb5
+  proc_o3iuqswuye -->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_oncwdvr7g3 -->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
   proc_rglwblfhhl -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
   store_ctwgzvsuvh -->|"⟨TLS? auth:?⟩ sql"| proc_6szydlmwb4
   store_ctwgzvsuvh -->|"⟨TLS? auth:?⟩ sql"| proc_akjpgqrrcj

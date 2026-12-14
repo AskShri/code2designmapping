@@ -28,6 +28,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> GET /articles/{slug}/comments handler | Data flow | T I D | - | repository: spring-boot-realworld | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /user handler | Data flow | T I D | - | repository: spring-boot-realworld | Spring Security authenticated(/**) | authentication=credentials, encryption=unknown: question for the team |
 | HTTP client -> POST /articles/{slug}/favorite handler | Data flow | T I D | - | repository: spring-boot-realworld | Spring Security authenticated(/**) | authentication=credentials, encryption=unknown: question for the team |
+| RealWorldApplication -> SQLite: flyway_schema_history | Data flow | T I D | - | repository: spring-boot-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> DELETE /articles/{slug} handler | Data flow | T I D | - | repository: spring-boot-realworld | Spring Security authenticated(/**) | authentication=credentials, encryption=unknown: question for the team |
 | SQLite: comments -> MyBatisCommentRepository | Data flow | T I D | - | repository: spring-boot-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | MyBatisArticleFavoriteRepository -> SQLite: article_favorites | Data flow | T I D | - | repository: spring-boot-realworld | none | authentication=unknown, encryption=unknown: question for the team |
@@ -57,6 +58,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | MyBatisUserRepository -> SQLite: follows | Data flow | T I D | - | repository: spring-boot-realworld | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client | External entity | S R | - | - | - | inbound caller: verify authentication on every entry point |
 | SQLite: articles | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
+| SQLite: flyway_schema_history | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | SQLite: tags | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | SQLite: follows | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | SQLite: article_favorites | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
@@ -67,6 +69,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | DELETE /profiles/{username}/follow handler | Process | S T R I D E | - | - | Spring Security authenticated(/**) | entry point |
 | POST /users/login handler | Process | S T R I D E | - | - | Valid | entry point |
 | CommentQueryService | Process | S T R I D E | - | - | n/a (internal) |  |
+| RealWorldApplication | Process | S T R I D E | - | - | n/a (internal) |  |
 | TagsQueryService | Process | S T R I D E | - | - | n/a (internal) |  |
 | GET /articles/{slug} handler | Process | S T R I D E | - | - | none | entry point |
 | GET /articles/{slug}/comments handler | Process | S T R I D E | - | - | none | entry point |

@@ -30,13 +30,19 @@
     "GET /actuator/sbom",
     "GET /actuator/scheduledtasks",
     "GET /actuator/threaddump",
-    "ANY /h2-console/*"
+    "ANY /h2-console/*",
+    "GET /actuator/caches/:param",
+    "GET /actuator/configprops/:param",
+    "GET /actuator/env/:param",
+    "GET /actuator/loggers/:param",
+    "GET /actuator/sbom/:param"
   ],
   "infrastructure": [
     "GET /actuator",
     "GET /actuator/health",
     "GET /actuator/info",
-    "GET /actuator/metrics"
+    "GET /actuator/metrics",
+    "GET /actuator/metrics/:param"
   ],
   "authenticated": [],
   "stores": [
@@ -250,5 +256,6 @@
   "notes_audit": [
     "vet_specialties join table read by the eager ManyToMany at vet/Vet.java:47-49",
     "ANY /h2-console/* exists only when spring-boot-devtools is on the classpath (pom.xml:115 with H2 at pom.xml:76): devtools sets spring.h2.console.enabled=true. The tool marks it conditional."
-  ]
+  ],
+  "notes": "\nRound 15: application.properties:21 exposes every Actuator endpoint (management.endpoints.web.exposure.include=*), so the @Selector operations are mapped too: env/{toMatch}, configprops/{prefix}, loggers/{name}, caches/{cache}, sbom/{id} (entry points, like their parents) and metrics/{requiredMetricName} (infrastructure, like metrics)."
 }

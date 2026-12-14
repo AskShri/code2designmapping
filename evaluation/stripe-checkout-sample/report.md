@@ -1,6 +1,6 @@
 # code2design report: stripe-checkout-sample
 
-Commit `c834ba3ae155`, code2design 0.12.0, IR 0.4.
+Commit `c834ba3ae155`, code2design 0.13.0, IR 0.4.
 
 ## Threat model status
 
@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 10 source files, 0 deployment descriptors and 6 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 32 processes, 0 data stores, 2 external entities, 1 trust boundaries, 34 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 33 processes, 0 data stores, 2 external entities, 1 trust boundaries, 39 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 4 threat-agent groups, 2 assets, 23 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 2 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -47,19 +47,19 @@ What the model was built from. The logical view comes from source code; the depl
 | no recognizer for .rb | 5 (not analyzed) |
 | syntax errors at lines 18 (server/nextjs/app/layout.tsx); code in these regions may be missing | 1 (not analyzed) |
 
-Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.12.0, webhooks
+Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.13.0, webhooks
 
-Facts: app 3, config_value 12, control 12, dependencies 6, entry_point 23, listener 4, module 5, outbound_call 29, router 8, schema 6, weakness 1
+Facts: app 3, config_value 12, control 12, dependencies 6, entry_point 23, listener 4, module 5, outbound_call 34, router 8, schema 6, weakness 1
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 32 |
+| processes | 33 |
 | entities | 2 |
 | stores | 0 |
 | boundaries | 1 |
-| flows | 34 |
+| flows | 39 |
 | entry_points | 23 |
 | controls | 10 |
 | weaknesses | 19 |
@@ -89,7 +89,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | react-dom | ^16.13.1 | npm | client/react-cra/package.json | - |
 | react-router-dom | ^5.1.2 | npm | client/react-cra/package.json | - |
 | github.com/joho/godotenv | - | go | server/go/go.mod | - |
-| github.com/stripe/stripe-go/v84 | - | go | server/go/go.mod | - |
+| github.com/stripe/stripe-go/v84 | - | go | server/go/go.mod | external service client (Stripe API) |
 | com.google.code.gson:gson | - | maven | server/java/pom.xml | - |
 | com.sparkjava:spark-core | - | maven | server/java/pom.xml | - |
 | com.stripe:stripe-java | - | maven | server/java/pom.xml | - |
@@ -114,10 +114,10 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 |---|---|---|---|
 | POST /webhook | unknown | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent (conditional) | - |
 | GET /checkout-session | unknown | none | Stripe API |
-| ANY /config | unknown | none | - |
+| ANY /config | unknown | none | Stripe API |
 | GET /config | unknown | none | Stripe API |
 | GET /api/checkout-session | unknown | none | Stripe API |
-| ANY /webhook | unknown | stripe:webhook.ConstructEvent, signature:stripe:webhook.ConstructEvent | - |
+| ANY /webhook | unknown | stripe:webhook.ConstructEvent, signature:stripe:webhook.ConstructEvent | Stripe API |
 | POST /create-checkout-session | unknown | none | Stripe API |
 | POST /webhook | unknown | stripe:EventUtility.ConstructEvent, signature:stripe:EventUtility.ConstructEvent | - |
 | POST /api/webhook | unknown | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent (conditional) | - |
@@ -128,9 +128,9 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | GET /config | unknown | none | Stripe API |
 | POST /webhook | unknown | stripe:Webhook.construct_event, signature:stripe:Webhook.construct_event (conditional) | Stripe API |
 | GET / | unknown | none | - |
-| ANY /create-checkout-session | unknown | none | - |
+| ANY /create-checkout-session | unknown | none | Stripe API |
 | GET /api/config | unknown | none | Stripe API |
-| ANY /checkout-session | unknown | none | - |
+| ANY /checkout-session | unknown | none | Stripe API |
 | GET / | unknown | none | - |
 | POST /create-checkout-session | unknown | none | - |
 | ANY / | unknown | none | - |
@@ -199,19 +199,16 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd);
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /checkout-session handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> ANY / handler
 - **warning** `weakness-debug-mode-enabled` CWE-489 debug=True on the application server (server/python/server.py:119)
-- **info** `black-hole-or-miracle` process ANY /config handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ANY / handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /api/webhook handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET / handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /create-checkout-session handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /webhook handler has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process go has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /config handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process ANY /webhook handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process ANY /create-checkout-session handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET / handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /checkout-session handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /webhook handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process ANY /checkout-session handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process python has only outputs; a detector may be missing
 - **info** `unknown-link-attributes` HTTP client -> POST /webhook handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` HTTP client -> POST /api/webhook handler: authentication=unknown, encryption=unknown

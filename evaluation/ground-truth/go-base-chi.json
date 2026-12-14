@@ -17,7 +17,7 @@
   "DELETE /api/account/token/:tokenID",
   "GET /api/profile",
   "PUT /api/profile",
-  "GET /*"
+  "GET /*", "TASK choresTicker"
  ],
  "infrastructure": [
   "GET /healthz"
@@ -159,7 +159,7 @@
   [
    "PUT /api/profile",
    "postgres:profiles"
-  ]
+  ], ["TASK choresTicker", "postgres:token"]
  ],
- "notes": "[\"api/api.go:70-76 /admin and /api mounted in group with jwt Verifier+Authenticator\", \"api/admin/api.go:46 RequiresRole admin\", \"auth/pwdless/api.go:74-79 refresh/logout need refresh JWT\", \"api/api.go:84 SPA catch-all GET /*; api/api.go:80 /healthz\", \"api/app/profile.go:46 profileCtx loads/creates profile\", \"database/admAccountStore.go:109-175 create inserts profile; delete removes tokens and profiles\", \"email/smtp.go:34 SMTP host empty falls back to mock mailer; login sends email\"]"
+ "notes": "[\"api/api.go:70-76 /admin and /api mounted in group with jwt Verifier+Authenticator\", \"api/admin/api.go:46 RequiresRole admin\", \"auth/pwdless/api.go:74-79 refresh/logout need refresh JWT\", \"api/api.go:84 SPA catch-all GET /*; api/api.go:80 /healthz\", \"api/app/profile.go:46 profileCtx loads/creates profile\", \"database/admAccountStore.go:109-175 create inserts profile; delete removes tokens and profiles\", \"email/smtp.go:34 SMTP host empty falls back to mock mailer; login sends email\"]\nRound 15: auth/pwdless/chores.go:9-18 starts an hourly time.Ticker goroutine (called from NewResource, api.go:63) that runs rs.Store.PurgeExpiredToken(), deleting expired rows of token: a background task, TASK choresTicker."
 }

@@ -3,7 +3,7 @@ flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_rfirrtwvda["repository: stripe-checkout-sample"]
     proc_3yoob36mel(["python (3yoo) · A1 Secret, A2 Secret"])
-    proc_6peg6ns2yh(["go · A1 Secret, A2 Secret"])
+    proc_6peg6ns2yh(["go (6peg) · A1 Secret, A2 Secret"])
     proc_du3yifa2g3(["node · A1 Secret, A2 Secret"])
     proc_klv52ksg5m(["dotnet · A1 Secret, A2 Secret"])
     proc_xh5puafmw6(["nextjs · A1 Secret, A2 Secret"])
@@ -26,6 +26,7 @@ flowchart LR
   ext_sga4qktkap -->|"⟨C1 authn⟩ ⟨TLS? auth:none⟩ http"| proc_klv52ksg5m
   ext_sga4qktkap -->|"⟨C5 authn⟩ ⟨TLS? auth:none⟩ http"| proc_xh5puafmw6
   proc_3yoob36mel -->|"⟨TLS auth:credentials⟩ https"| ext_slqdx4hifp
+  proc_6peg6ns2yh -->|"⟨TLS auth:credentials⟩ https"| ext_slqdx4hifp
   proc_du3yifa2g3 -->|"⟨TLS auth:credentials⟩ https"| ext_slqdx4hifp
   proc_xh5puafmw6 -->|"⟨TLS auth:?⟩ https"| ext_slqdx4hifp
   agent_T1 -.->|"missing control: A1,A2"| ext_slqdx4hifp
@@ -36,7 +37,7 @@ flowchart LR
   agent_T3 -.->|"starts here"| proc_klv52ksg5m
   agent_T3 -.->|"starts here"| proc_xh5puafmw6
   agent_T4 -.->|"starts here"| ext_sga4qktkap
-  linkStyle 8 stroke-width:4px
+  linkStyle 9 stroke-width:4px
   style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]

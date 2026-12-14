@@ -19,8 +19,8 @@ flowchart LR
   ext_5glqr7zsb5["OTLP collector"]
   ext_wnxd2gtvsa["Google Cloud Profiler"]
   store_ctwgzvsuvh[("Postgres")]
-  proc_bd4eson57f -->|"⟨plaintext auth:?⟩ grpc"| ext_5glqr7zsb5
-  proc_bd4eson57f -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_bd4eson57f -->|"⟨plaintext auth:?⟩ grpc<br/>https"| ext_5glqr7zsb5
+  proc_bd4eson57f -->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
   proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_ihvrrar4al
   proc_itmllrnkl4 -->|"⟨plaintext auth:?⟩ grpc"| proc_ihvrrar4al
   proc_jtr2sudiig -->|"⟨plaintext auth:?⟩ grpc"| proc_o3iuqswuye
@@ -34,7 +34,6 @@ flowchart LR
     lg_p(["Process"])
     lg_s[("Data store")]
     lg_b["dashed box: trust boundary"]
-    lg_f["dashed arrow: inferred flow"]
     lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
     lg_n["(+N): N elements collapsed into this one"]
   end

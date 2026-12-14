@@ -49,6 +49,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | profileStore | Process | S T R I D E | - | - | n/a (internal) |  |
 | DELETE /api/account/token/{tokenID} handler | Process | S T R I D E | - | - | jwt.Authenticator | entry point |
 | GET * handler | Process | S T R I D E | - | - | none | entry point |
+| TASK choresTicker handler | Process | S T R I D E | - | - | none | entry point |
 | smtp | Process | S T R I D E | - | - | n/a (internal) |  |
 | accountStore | Process | S T R I D E | - | - | n/a (internal) |  |
 | POST /auth/login handler | Process | S T R I D E | - | - | none | entry point |

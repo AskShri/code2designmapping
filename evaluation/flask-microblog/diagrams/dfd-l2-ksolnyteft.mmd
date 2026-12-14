@@ -19,8 +19,10 @@ flowchart LR
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (login) (+1) (credential,pii)"| proc_zs73t7pxze
   proc_2yz7pc46sn -->|"call"| proc_qfrmhnntgt
   proc_ibuknxentd -->|"call"| proc_qfrmhnntgt
+  proc_jvxeg2zft2 -->|"call"| proc_qfrmhnntgt
   proc_jvxeg2zft2 -->|"⟨TLS? auth:?⟩ sql: from RegistrationForm (credential,pii)"| store_tvae56uepz
   proc_uosqbg3j7w -->|"call"| proc_qfrmhnntgt
+  proc_zs73t7pxze -->|"call"| proc_qfrmhnntgt
   store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_ibuknxentd
   store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_uosqbg3j7w
   store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_zs73t7pxze

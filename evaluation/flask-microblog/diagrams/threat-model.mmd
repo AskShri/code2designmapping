@@ -13,6 +13,7 @@ flowchart LR
   store_fngxh5bbyu[("Redis: rq:*")]
   store_i7jsjm575z[("Elasticsearch")]
   store_kuwedioo2t[("Postgres: notification")]
+  store_o5rne2ddh4[("Postgres: followers")]
   store_tvae56uepz[("Postgres: user · A2 PII, A3 Credential")]
   store_ywqpbbusfu[("Postgres: message")]
   agent_T1>"T1 Compromised external service - third party dependency"]
@@ -36,12 +37,14 @@ flowchart LR
   proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ redis"| store_fngxh5bbyu
   proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ https"| store_i7jsjm575z
   proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_kuwedioo2t
+  proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_o5rne2ddh4
   proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| store_tvae56uepz
   proc_qfrmhnntgt -->|"⟨TLS? auth:?⟩ sql"| store_ywqpbbusfu
   store_5tztetcxc7 -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
   store_ec5chz4iwz -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
   store_i7jsjm575z -->|"⟨TLS? auth:?⟩ https"| proc_qfrmhnntgt
   store_kuwedioo2t -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
+  store_o5rne2ddh4 -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
   store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_ksolnyteft
   store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_qfrmhnntgt
   store_ywqpbbusfu -->|"⟨TLS? auth:?⟩ sql"| proc_qfrmhnntgt
@@ -51,7 +54,7 @@ flowchart LR
   agent_T3 -.->|"missing control: A2,A3"| ext_sga4qktkap
   agent_T4 -.->|"missing control: A2,A3"| proc_ksolnyteft
   agent_T4 -.->|"missing control: A2,A3"| proc_qfrmhnntgt
-  linkStyle 20,21,22,23,24,25 stroke-width:4px
+  linkStyle 22,23,24,25,26,27 stroke-width:4px
   style bnd_ycbot7mf4h stroke-dasharray: 8 4,fill:none
   subgraph legend["Legend"]
     lg_e["External entity"]

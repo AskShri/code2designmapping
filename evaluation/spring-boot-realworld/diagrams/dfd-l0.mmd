@@ -6,6 +6,7 @@ flowchart LR
   end
   ext_sga4qktkap["HTTP client"]
   store_2puquqk3wg[("SQLite: articles")]
+  store_7wzydz6e3h[("SQLite: flyway_schema_history")]
   store_cjwetcz3jn[("SQLite: tags")]
   store_g3bojxzjvx[("SQLite: follows")]
   store_gf4s7lyshx[("SQLite: article_favorites")]
@@ -14,6 +15,7 @@ flowchart LR
   store_soasszmlvf[("SQLite: comments")]
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_x2wt4ta5i7
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_2puquqk3wg
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_7wzydz6e3h
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_cjwetcz3jn
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_g3bojxzjvx
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_gf4s7lyshx

@@ -28,3 +28,25 @@ against `GET /assets/*`); they are counted as misses here.
 
 `python3 scripts/holdout.py --set holdout3 -v` re-runs the comparison against the current tool; add
 `--code <checkout>` to score another version. Any later score on these five is no longer a hold-out score.
+
+## After the fixes (no longer hold-out)
+
+Every miss and extra was traced to a cause in the tool or the scoring (71 causes); the 52 general ones were fixed (`docs/review-findings.md`, Round 15). At v0.13.0:
+
+| Application | Entry points | Infrastructure | Authenticated | Stores | Edges |
+|---|---|---|---|---|---|
+| flask-realworld | 1.00/0.95 | - | 1.00/1.00 | 1.00/1.00 | 0.99/0.95 |
+| nestjs-boilerplate | 0.95/1.00 | 1.00/0.86 | 1.00/1.00 | 0.67/1.00 | 0.72/1.00 |
+| go-wtf | 0.84/0.95 | 0.50/0.33 | 0.93/0.93 | 0.83/1.00 | 0.97/0.89 |
+| jhipster-sample | 0.95/0.95 | 0.86/0.60 | 0.98/0.90 | 1.00/1.00 | 0.98/0.90 |
+| ardalis-clean-arch | 1.00/0.95 | 0.62/0.50 | - | 0.33/0.33 | 0.62/0.62 |
+| **Mean** | **0.95/0.96** | **0.74/0.57** | **0.98/0.96** | **0.77/0.87** | **0.86/0.87** |
+
+These show the fixes work on these five; they are not a prediction for a new application. What remains:
+
+* Label forms: `ANY` against `GET` for routes registered without a method (go-wtf `/`, `/assets`, `/events`, `/metrics`; ardalis `/health`, `/alive`), `mssql:` against `sqlserver:` (ardalis), `ANY /h2-console/*` against `GET`/`POST /h2-console/**` (jhipster).
+* nestjs-boilerplate: its two Dockerfiles copy different env files into place, one selecting PostgreSQL and one MongoDB, so the tool describes both persistence implementations and reports the choice as a gap. The readers described the PostgreSQL one.
+* Judgement calls: Flask's default static route, ORM side effects of deleting an article, the `migrations` bookkeeping table, `GET /` of the NestJS app as infrastructure, `prometheus` and `jhiopenapigroups` as infrastructure or not.
+* Scoring: the readers list authentication and edges on infrastructure routes, which the scorer does not count (jhipster `/management`, `/v3/api-docs`).
+* Not fixed because the rounds' readers disagree: Scalar's asset routes and Actuator's `health/**`.
+

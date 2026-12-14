@@ -12,6 +12,7 @@ flowchart LR
   store_fngxh5bbyu[("Redis: rq:*")]
   store_i7jsjm575z[("Elasticsearch")]
   store_kuwedioo2t[("Postgres: notification")]
+  store_o5rne2ddh4[("Postgres: followers")]
   store_tvae56uepz[("Postgres: user")]
   store_ywqpbbusfu[("Postgres: message")]
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: EditProfileForm (pii)<br/>http: EmptyForm<br/>..."| proc_x2wt4ta5i7
@@ -22,12 +23,14 @@ flowchart LR
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ redis"| store_fngxh5bbyu
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ https"| store_i7jsjm575z
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_kuwedioo2t
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_o5rne2ddh4
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)<br/>sql: from RegistrationForm (credential,pii)"| store_tvae56uepz
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_ywqpbbusfu
   store_5tztetcxc7 -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
   store_ec5chz4iwz -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
   store_i7jsjm575z -->|"⟨TLS? auth:?⟩ https"| proc_x2wt4ta5i7
   store_kuwedioo2t -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_o5rne2ddh4 -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
   store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: user record (credential,pii)"| proc_x2wt4ta5i7
   store_ywqpbbusfu -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
   style bnd_ycbot7mf4h stroke-dasharray: 8 4,fill:none

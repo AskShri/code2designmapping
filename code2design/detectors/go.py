@@ -2008,11 +2008,19 @@ def _file(idx, sf, facts, repo):
         t = lines[i]; start = i + 1
         # a comment line never continues into the next statement (`// Remove row from database.`); a raw string
         # literal left open (`db.Query(ctx, \``) runs on until its closing backtick
-        while i + 1 < len(lines) and not t.lstrip().startswith("//") and len(t) < 2000:
+        # a grouped declaration (`var (`, `const (`, `import (`, `type (`) opens a block, not a continued statement;
+        # comment lines inside a continued statement are skipped, not glued in (a `//` mid-statement would hide the rest)
+        while i + 1 < len(lines) and not t.lstrip().startswith("//") and len(t) < 2000 \
+                and not re.match(r"\s*(?:var|const|import|type)\s*\($", _no_comments(t).rstrip()):
             code = _no_comments(t).rstrip()
             if not (_open_raw(t) or lines[i + 1].lstrip().startswith(".") or code.endswith((".", ",", "("))):
                 break
-            i += 1; t = (t.rstrip() if code.endswith(".") and not _open_raw(t) else t + " ") + lines[i].strip()
+            if not _open_raw(t) and lines[i + 1].lstrip().startswith("//"):
+                i += 1
+                continue
+            raw = _open_raw(t)
+            head = t if raw else code                # a trailing `// comment` would swallow every line joined after it
+            i += 1; t = (head if code.endswith(".") and not raw else head + " ") + lines[i].strip()
         stmts.append((start, t)); i += 1
 
     for i, l in enumerate(lines, 1):

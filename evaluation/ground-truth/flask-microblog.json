@@ -71,10 +71,11 @@
   "*:notification",
   "*:task",
   "elasticsearch:*",
-  "redis:*"
+  "redis:*", "postgres:followers"
  ],
  "entities": [
   "SMTP",
   "translator"
- ]
+ ],
+  "notes": "Round 15: the many-to-many association table `followers` (app/models.py:88, sa.Table('followers', ...), used as relationship secondary) is a table of the application's database and is listed as a store."
 }

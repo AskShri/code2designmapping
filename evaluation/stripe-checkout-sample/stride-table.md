@@ -34,10 +34,15 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client | External entity | S R | - | - | - | inbound caller: verify authentication on every entry point |
 | Stripe API | External entity | S R | - | - | - | outbound dependency: confirm credential storage, TLS and timeouts |
 | GET /checkout-session handler (szei) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
+| ANY /checkout-session handler -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
 | GET /config handler (g7oc) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
+| ANY /webhook handler -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
 | GET /config handler (oqg3) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
+| ANY /config handler -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
+| ANY /create-checkout-session handler -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
 | GET /checkout-session handler (pjea) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
 | POST /create-checkout-session handler (bxf4) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
+| go (ngfl) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
 | POST /create-checkout-session handler (iu66) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
 | POST /webhook handler (fgwf) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
 | python (zyjt) -> Stripe API | Data flow | T I D | - | repository: stripe-checkout-sample | none |  |
@@ -53,6 +58,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | POST /webhook handler | Process | S T R I D E | - | - | stripe:EventUtility.ConstructEvent, signature:stripe:EventUtility.ConstructEvent | entry point |
 | POST /create-checkout-session handler | Process | S T R I D E | - | - | none | entry point |
 | GET /api/config handler | Process | S T R I D E | - | - | none | entry point |
+| go | Process | S T R I D E | - | - | n/a (internal) |  |
 | GET /config handler | Process | S T R I D E | - | - | none | entry point |
 | ANY /webhook handler | Process | S T R I D E | - | - | stripe:webhook.ConstructEvent, signature:stripe:webhook.ConstructEvent | entry point |
 | ANY /create-checkout-session handler | Process | S T R I D E | - | - | none | entry point |

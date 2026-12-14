@@ -1,6 +1,6 @@
 # code2design report: eshoponweb
 
-Commit `4da8212117e8`, code2design 0.12.0, IR 0.4.
+Commit `4da8212117e8`, code2design 0.13.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,9 +37,9 @@ What the model was built from. The logical view comes from source code; the depl
 | c_sharp | 244 |
 | (test files, not modelled) | 45 |
 
-Detectors: config@0.5, csharp@0.5, provided, synth@0.12.0
+Detectors: config@0.5, csharp@0.5, provided, synth@0.13.0
 
-Facts: app 2, boundary_hint 7, call_edge 17, config_value 4, control 21, entry_point 58, listener 2, outbound_call 6, router 26, schema 8, store_access 164, store_relation 3, weakness 3
+Facts: app 2, boundary_hint 7, call_edge 26, config_value 4, control 21, entry_point 58, listener 2, outbound_call 6, router 26, schema 8, store_access 164, store_relation 3, weakness 3
 
 ## Model
 

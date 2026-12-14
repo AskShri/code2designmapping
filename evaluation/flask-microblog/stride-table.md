@@ -29,17 +29,20 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> GET /auth/logout handler | Data flow | T I D | - | container: app | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET/POST /auth/reset_password/{token} handler | Data flow | T I D | credential | container: app | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> POST /follow/{username} handler | Data flow | T I D | internal | container: app | login_required | authentication=session_id, encryption=unknown: question for the team |
+| Postgres: notification -> models | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /unfollow/{username} handler | Data flow | T I D | internal | container: app | login_required | authentication=session_id, encryption=unknown: question for the team |
 | HTTP client -> GET /messages handler | Data flow | T I D | internal | container: app | login_required | authentication=session_id, encryption=unknown: question for the team |
 | HTTP client -> PUT /api/users/{id} handler | Data flow | T I D | - | container: app | token_auth.login_required | authentication=token, encryption=unknown: question for the team |
 | POST /api/users handler -> Postgres: user | Data flow | T I D | credential, pii | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /api/users handler | Data flow | T I D | internal | container: app | token_auth.login_required | authentication=token, encryption=unknown: question for the team |
 | Elasticsearch -> search | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
+| Postgres: followers -> tests | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /explore handler | Data flow | T I D | internal | container: app | login_required | authentication=session_id, encryption=unknown: question for the team |
 | HTTP client -> GET /api/users/{id} handler | Data flow | T I D | - | container: app | token_auth.login_required | authentication=token, encryption=unknown: question for the team |
 | Postgres: user -> GET/POST /auth/reset_password_request handler | Data flow | T I D | credential, pii | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | Postgres: post -> tasks | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | Postgres: user -> POST /unfollow/{username} handler | Data flow | T I D | credential, pii | container: app | none | authentication=unknown, encryption=unknown: question for the team |
+| Postgres: message -> GET /messages handler | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | Postgres: post -> models | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | Postgres: task -> tasks | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | Postgres: user -> forms (ibuk) | Data flow | T I D | credential, pii | container: app | none | authentication=unknown, encryption=unknown: question for the team |
@@ -61,6 +64,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> POST /translate handler | Data flow | T I D | - | container: app | login_required | authentication=session_id, encryption=unknown: question for the team |
 | HTTP client -> GET /search handler | Data flow | T I D | internal | container: app | login_required | authentication=session_id, encryption=unknown: question for the team |
 | GET/POST /send_message/{recipient} handler -> Postgres: message | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
+| models -> Postgres: followers | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | Postgres: task -> models | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET/POST /auth/reset_password_request handler | Data flow | T I D | pii | container: app | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | models -> Postgres: user | Data flow | T I D | credential, pii | container: app | none | authentication=unknown, encryption=unknown: question for the team |
@@ -69,6 +73,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | Postgres: user -> auth (hde2) | Data flow | T I D | credential, pii | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /user/{username} handler | Data flow | T I D | internal | container: app | login_required | authentication=session_id, encryption=unknown: question for the team |
 | models -> Postgres: task | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
+| Postgres: followers -> models | Data flow | T I D | - | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET/POST /edit_profile handler | Data flow | T I D | pii | container: app | login_required | authentication=session_id, encryption=unknown: question for the team |
 | Postgres: user -> GET /api/users/{id} handler | Data flow | T I D | credential, pii | container: app | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET/POST /auth/login handler | Data flow | T I D | credential, pii | container: app | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
@@ -80,6 +85,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | Redis: rq:* | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | Elasticsearch | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | Postgres: notification | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
+| Postgres: followers | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | Postgres: message | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | GET\|POST /auth/reset_password/{token} handler | Process | S T R I D E | - | - | none | entry point |
 | search | Process | S T R I D E | - | - | n/a (internal) |  |

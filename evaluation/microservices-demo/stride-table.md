@@ -11,12 +11,12 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | gRPC client with insecure credentials | Weakness (medium) | T I | - | - | checkoutservice (3a2t) | CWE-319 Cleartext transport to a non-local host at src/checkoutservice/main.go:215 |
 | gRPC client with insecure credentials | Weakness (medium) | T I | - | - | productcatalogservice (bd4e) | CWE-319 Cleartext transport to a non-local host at src/productcatalogservice/server.go:212 |
 | gRPC channel usePlaintext() | Weakness (medium) | T I | - | - | adservice | CWE-319 Cleartext transport to a non-local host at src/adservice/src/main/java/hipstershop/AdServiceClient.java:45 |
-| frontend (s53a) -> Google Cloud Profiler | Data flow (inferred) | T I D | - | container: frontend | none | authentication=unknown, encryption=tls: question for the team |
+| frontend (s53a) -> Google Cloud Profiler | Data flow | T I D | - | container: frontend | none | authentication=unknown, encryption=tls: question for the team |
 | rpc -> gRPC CurrencyService handler | Data flow | T I D | - | container: currencyservice, container: frontend | none | authentication=unknown, encryption=none: question for the team |
 | Internal gRPC client -> gRPC Health handler (vdtc) | Data flow | T I D | - | container: emailservice | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | POST /cart/checkout handler -> gRPC CheckoutService handler | Data flow | T I D | - | container: checkoutservice, container: frontend | none | authentication=unknown, encryption=none: question for the team |
 | Internal gRPC client -> gRPC Health handler (maty) | Data flow | T I D | - | container: recommendationservice | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
-| frontend (s53a) -> OTLP collector | Data flow (inferred) | T I D | - | container: frontend | none | authentication=unknown, encryption=tls: question for the team |
+| frontend (s53a) -> OTLP collector | Data flow | T I D | - | container: frontend | none | authentication=unknown, encryption=tls: question for the team |
 | checkoutservice (3a2t) -> gRPC CurrencyService handler | Data flow | T I D | - | container: checkoutservice, container: currencyservice | none | authentication=unknown, encryption=none: question for the team |
 | HTTP client -> GET / handler (eadh) | Data flow | T I D | - | Internet, container: frontend | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | Postgres -> POST / handler | Data flow | T I D | - | container: shoppingassistantservice | none | authentication=unknown, encryption=unknown: question for the team |
@@ -32,12 +32,12 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | rpc -> gRPC AdService handler | Data flow | T I D | - | container: adservice, container: frontend | none | authentication=unknown, encryption=none: question for the team |
 | HTTP client -> POST /cart/checkout handler | Data flow | T I D | - | Internet, container: frontend | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | shoppingassistantservice (nbwu) -> Google Cloud APIs | Data flow | T I D | - | container: shoppingassistantservice | none | authentication=unknown, encryption=tls: question for the team |
-| productcatalogservice (bd4e) -> Google Cloud Profiler | Data flow (inferred) | T I D | - | container: productcatalogservice | none | authentication=unknown, encryption=tls: question for the team |
+| productcatalogservice (bd4e) -> Google Cloud Profiler | Data flow | T I D | - | container: productcatalogservice | none | authentication=unknown, encryption=tls: question for the team |
 | HTTP client -> POST /setCurrency handler | Data flow | T I D | - | Internet, container: frontend | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> POST /bot handler | Data flow | T I D | - | Internet, container: frontend | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | productcatalogservice (bd4e) -> OTLP collector | Data flow | T I D | - | container: productcatalogservice | none | authentication=unknown, encryption=none: question for the team |
 | SQL database: CartItems -> SpannerCartStore | Data flow | T I D | - | container: cartservice | none | authentication=unknown, encryption=unknown: question for the team |
-| checkoutservice (3a2t) -> Google Cloud Profiler | Data flow (inferred) | T I D | - | container: checkoutservice | none | authentication=unknown, encryption=tls: question for the team |
+| checkoutservice (3a2t) -> Google Cloud Profiler | Data flow | T I D | - | container: checkoutservice | none | authentication=unknown, encryption=tls: question for the team |
 | Internal gRPC client -> gRPC Health handler (ilcf) | Data flow | T I D | - | container: shippingservice | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | Internal gRPC client -> gRPC Health handler (ak4v) | Data flow | T I D | - | container: checkoutservice | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | checkoutservice (3a2t) -> gRPC ProductCatalogService handler | Data flow | T I D | - | container: productcatalogservice, container: checkoutservice | none | authentication=unknown, encryption=none: question for the team |
@@ -55,18 +55,19 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> POST /cart/empty handler | Data flow | T I D | - | Internet, container: frontend | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /product/{id} handler | Data flow | T I D | - | Internet, container: frontend | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | checkoutservice (3a2t) -> gRPC PaymentService handler | Data flow | T I D | - | container: paymentservice, container: checkoutservice | none | authentication=unknown, encryption=none: question for the team |
-| checkoutservice (3a2t) -> OTLP collector | Data flow (inferred) | T I D | - | container: checkoutservice | none | authentication=unknown, encryption=tls: question for the team |
+| checkoutservice (3a2t) -> OTLP collector | Data flow | T I D | - | container: checkoutservice | none | authentication=unknown, encryption=tls: question for the team |
 | recommendation_server -> OTLP collector | Data flow (inferred) | T I D | - | container: recommendationservice | none | authentication=unknown, encryption=tls: question for the team |
 | loadgenerator -> frontend (itml) | Data flow (inferred) | T I D | - | container: loadgenerator, container: frontend | none | authentication=unknown, encryption=unknown: question for the team |
 | checkoutservice (3a2t) -> gRPC EmailService handler | Data flow | T I D | - | container: checkoutservice, container: emailservice | none | authentication=unknown, encryption=none: question for the team |
 | SpannerCartStore -> SQL database: CartItems | Data flow | T I D | - | container: cartservice | none | authentication=unknown, encryption=unknown: question for the team |
+| productcatalogservice (bd4e) -> OTLP collector | Data flow | T I D | - | container: productcatalogservice | none | authentication=unknown, encryption=tls: question for the team |
 | POST /bot handler -> shoppingassistantservice (akjp) | Data flow | T I D | - | container: shoppingassistantservice, container: frontend | none | authentication=unknown, encryption=none: question for the team |
 | packaging_info -> Service at $PACKAGING_SERVICE_URL | Data flow | T I D | - | container: frontend | none | authentication=unknown, encryption=unknown: question for the team |
 | recommendation_server -> productcatalogservice (o3iu) | Data flow | T I D | - | container: productcatalogservice, container: recommendationservice | none | authentication=unknown, encryption=none: question for the team |
 | Postgres -> AlloyDBCartStore | Data flow | T I D | - | container: cartservice | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /logout handler | Data flow | T I D | - | Internet, container: frontend | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | POST / handler -> Google Gemini API | Data flow | T I D | - | container: shoppingassistantservice | none | authentication=unknown, encryption=tls: question for the team |
-| shippingservice (txxh) -> Google Cloud Profiler | Data flow (inferred) | T I D | - | container: shippingservice | none | authentication=unknown, encryption=tls: question for the team |
+| shippingservice (txxh) -> Google Cloud Profiler | Data flow | T I D | - | container: shippingservice | none | authentication=unknown, encryption=tls: question for the team |
 | Internal gRPC client -> gRPC Health handler (g3hd) | Data flow | T I D | - | container: adservice | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | AlloyDBCartStore -> Postgres | Data flow | T I D | - | container: cartservice | none | authentication=unknown, encryption=unknown: question for the team |
 | rpc -> gRPC ProductCatalogService handler | Data flow | T I D | - | container: productcatalogservice, container: frontend | none | authentication=unknown, encryption=none: question for the team |

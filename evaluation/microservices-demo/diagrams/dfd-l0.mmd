@@ -24,7 +24,7 @@ flowchart LR
   proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_e2lwbbcouh
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ unknown"| ext_nrwrq4kokz
   proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_vpmyo25x2y
-  proc_x2wt4ta5i7 -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_x2wt4ta5i7 -->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_ctwgzvsuvh
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql"| store_f3254knbfs
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ redis"| store_uvgsvq5qlm
@@ -39,7 +39,6 @@ flowchart LR
     lg_p(["Process"])
     lg_s[("Data store")]
     lg_b["dashed box: trust boundary"]
-    lg_f["dashed arrow: inferred flow"]
     lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
     lg_n["(+N): N elements collapsed into this one"]
   end

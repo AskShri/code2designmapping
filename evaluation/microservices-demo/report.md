@@ -1,6 +1,6 @@
 # code2design report: microservices-demo
 
-Commit `c7cb6d5bfd6e`, code2design 0.12.0, IR 0.4.
+Commit `c7cb6d5bfd6e`, code2design 0.13.0, IR 0.4.
 
 ## Threat model status
 
@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 22 source files, 41 deployment descriptors and 10 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 61 processes, 3 data stores, 8 external entities, 15 trust boundaries, 69 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 61 processes, 3 data stores, 8 external entities, 15 trust boundaries, 70 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 7 threat-agent groups, 1 assets, 22 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 0 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -41,9 +41,9 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 13 |
 | (test files, not modelled) | 18 |
 
-Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.12.0
+Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.13.0
 
-Facts: app 5, boundary_hint 52, call_edge 1, config_value 1, declared_link 18, dependencies 10, entry_point 34, listener 11, module 6, outbound_call 42, router 3, schema 2, service_host 39, store_access 23, weakness 7
+Facts: app 5, boundary_hint 52, call_edge 1, config_value 1, declared_link 18, dependencies 10, entry_point 34, listener 11, module 6, outbound_call 48, router 3, schema 2, service_host 39, store_access 23, weakness 7
 
 ## Model
 
@@ -53,7 +53,7 @@ Facts: app 5, boundary_hint 52, call_edge 1, config_value 1, declared_link 18, d
 | entities | 8 |
 | stores | 3 |
 | boundaries | 15 |
-| flows | 69 |
+| flows | 70 |
 | entry_points | 34 |
 | controls | 0 |
 | weaknesses | 18 |
@@ -102,7 +102,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp | - | go | src/checkoutservice/go.mod | - |
 | go.opentelemetry.io/otel | - | go | src/checkoutservice/go.mod | - |
 | go.opentelemetry.io/otel/exporters/otlp/otlptrace | - | go | src/checkoutservice/go.mod | - |
-| go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc | - | go | src/checkoutservice/go.mod | - |
+| go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc | - | go | src/checkoutservice/go.mod | external service client (OTLP collector) |
 | go.opentelemetry.io/otel/metric | - | go | src/checkoutservice/go.mod | - |
 | go.opentelemetry.io/otel/sdk | - | go | src/checkoutservice/go.mod | - |
 | go.opentelemetry.io/otel/trace | - | go | src/checkoutservice/go.mod | - |
@@ -370,21 +370,15 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 - **info** `unknown-link-attributes` rpc -> gRPC CartService handler: authentication=unknown, encryption=none
 - **info** `unknown-link-attributes` email_server -> OTLP collector: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` checkoutservice -> gRPC ShippingService handler: authentication=unknown, encryption=none
-- ... 17 more
+- ... 18 more
 
 ## Inferred elements (dashed in diagrams)
 
 - Internet (confidence 0.8): 13 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone
 - repository: microservices-demo (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
-- frontend (s53a) -> Google Cloud Profiler (confidence 0.6): the Google Cloud Profiler SDK is imported in src/frontend/main.go but no call site could be resolved
-- frontend (s53a) -> OTLP collector (confidence 0.6): the OTLP collector SDK is imported in src/frontend/main.go but no call site could be resolved
-- productcatalogservice (bd4e) -> Google Cloud Profiler (confidence 0.6): the Google Cloud Profiler SDK is imported in src/productcatalogservice/server.go but no call site could be resolved
-- checkoutservice (3a2t) -> Google Cloud Profiler (confidence 0.6): the Google Cloud Profiler SDK is imported in src/checkoutservice/main.go but no call site could be resolved
 - email_server -> OTLP collector (confidence 0.6): the OTLP collector SDK is imported in src/emailservice/email_server.py but no call site could be resolved
-- checkoutservice (3a2t) -> OTLP collector (confidence 0.6): the OTLP collector SDK is imported in src/checkoutservice/main.go but no call site could be resolved
 - recommendation_server -> OTLP collector (confidence 0.6): the OTLP collector SDK is imported in src/recommendationservice/recommendation_server.py but no call site could be resolved
 - loadgenerator -> frontend (itml) (confidence 0.7): FRONTEND_ADDR of service 'loadgenerator' names host 'frontend' in release/kubernetes-manifests.yaml; no call site was resolved in code
-- shippingservice (txxh) -> Google Cloud Profiler (confidence 0.6): the Google Cloud Profiler SDK is imported in src/shippingservice/main.go but no call site could be resolved
 - Insider with access to container: currencyservice (confidence 0.5): one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic
 - Compromised external service (confidence 0.7): each of the 5 outbound dependencies is a potentially hostile responder
 - Insider with access to container: loadgenerator (confidence 0.5): one insider agent per trust boundary, placed inside it; nothing sensitive was detected inside it, so its goals are generic
@@ -408,8 +402,8 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 - `unknown_attribute` src/cartservice/src/Program.cs: Question: is TLS terminated in front of the HTTP listener of cartservice? Inbound flows are marked encryption=unknown until answered.
 - `unknown_attribute` src/frontend/main.go: Question: is TLS terminated in front of the HTTP listener of frontend? Inbound flows are marked encryption=unknown until answered.
 - `unknown_attribute` src/shoppingassistantservice/shoppingassistantservice.py: Question: is TLS terminated in front of the HTTP listener of shoppingassistantservice? Inbound flows are marked encryption=unknown until answered.
-- `unknown_attribute` src/frontend/main.go:24: Question: what is the authentication of the link to Google Cloud Profiler?
-- `unknown_attribute` src/frontend/main.go:31: Question: what is the authentication of the link to OTLP collector?
+- `unknown_attribute` src/frontend/main.go:199: Question: what is the authentication of the link to Google Cloud Profiler?
+- `unknown_attribute` src/frontend/main.go:180: Question: what is the authentication of the link to OTLP collector?
 - `unknown_attribute` src/shoppingassistantservice/shoppingassistantservice.py:91: Question: what is the authentication and encryption of the link to Postgres?
 - `unknown_attribute` src/cartservice/src/cartstore/RedisCartStore.cs:60: Question: what is the authentication and encryption of the link to Redis?
 - `unknown_attribute` src/shoppingassistantservice/shoppingassistantservice.py:35: Question: what is the authentication of the link to Google Cloud APIs?

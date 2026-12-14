@@ -1,6 +1,6 @@
 # code2design report: golang-echo-realworld
 
-Commit `e578590b51e9`, code2design 0.12.0, IR 0.4.
+Commit `e578590b51e9`, code2design 0.13.0, IR 0.4.
 
 ## Threat model status
 
@@ -9,7 +9,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | Step | Done by the tool | Left to the team |
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
-| 2. Data gathering | 8 source files, 1 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 2. Data gathering | 7 source files, 1 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
 | 3. System model | 33 processes, 7 data stores, 1 external entities, 1 trust boundaries, 58 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 3 threat-agent groups, 2 assets, 19 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 6 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
@@ -24,11 +24,11 @@ What the model was built from. The logical view comes from source code; the depl
 
 | Input | Files | Examples |
 |---|---|---|
-| Source code (logical view) | 8 | handler/routes.go, main.go, model/article.go, model/user.go ... |
+| Source code (logical view) | 7 | handler/routes.go, main.go, model/article.go, model/user.go ... |
 | Deployment descriptors (deployment view) | 1 | Dockerfile |
 | Dependency manifests | 1 | go.mod |
 | Overrides (human decisions) | 0 | - |
-| Source files read, nothing recognized | 13 | article/article.go, db/db.go, docs/docs.go, handler/article.go ... |
+| Source files read, nothing recognized | 14 | article/article.go, db/db.go, docs/docs.go, handler/article.go ... |
 
 ## Coverage
 
@@ -37,9 +37,9 @@ What the model was built from. The logical view comes from source code; the depl
 | go | 24 |
 | (test files, not modelled) | 3 |
 
-Detectors: config@0.5, go@0.5, synth@0.12.0
+Detectors: config@0.5, go@0.5, synth@0.13.0
 
-Facts: app 3, boundary_hint 1, control 4, dependencies 1, entry_point 20, listener 1, module 1, router 10, router_mount 9, schema 5, store_access 99
+Facts: app 2, boundary_hint 1, control 4, dependencies 1, entry_point 20, listener 1, module 1, router 9, router_mount 8, schema 5, store_access 99
 
 ## Model
 

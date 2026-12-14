@@ -205,3 +205,34 @@ def test_mux_route_builder_methods_after_handler_and_host_first_chain():
     eps, _s, _e = run("go-mux-route-builder-forms")
     assert {"POST /a", "PUT /b", "ANY /c", "DELETE /d", "GET /static/*"} <= set(eps)
     assert "ANY /a" not in eps and len([k for k in eps if not k.startswith("TASK")]) == 5
+
+
+def test_statement_joiner_does_not_swallow_code_after_comments(tmp_path):
+    """A grouped `var (` block with comments, and a struct literal with trailing `// comments`, end where Go ends them:
+    a later query keeps its own line and its route keeps its table (regression found on go-base-chi)."""
+    root = tmp_path / "svc"
+    (root / "store").mkdir(parents=True)
+    (root / "go.mod").write_text("module example.com/svc\n\ngo 1.21\n\nrequire github.com/uptrace/bun v1.1.14\n")
+    (root / "store" / "store.go").write_text(
+        'package store\n\nimport (\n\t"context"\n\t"errors"\n\n\t"github.com/uptrace/bun"\n)\n\n'
+        'var (\n\t// ErrNotFound is returned when nothing matches.\n\tErrNotFound = errors.New("not found")\n)\n\n'
+        'type Item struct {\n\tbun.BaseModel `bun:"table:items"`\n\tID int\n}\n\n'
+        'type Filter struct {\n\tLimit int\n\tOffset int\n}\n\n'
+        'func NewFilter() *Filter {\n\treturn &Filter{\n\t\tLimit:  10, // default limit\n\t\tOffset: 0,  // default offset\n\t}\n}\n\n'
+        'type Store struct{ db *bun.DB }\n\n'
+        '// List returns the items.\nfunc (s *Store) List() ([]Item, error) {\n\tvar a []Item\n'
+        '\terr := s.db.NewSelect().\n\t\tModel(&a).\n\t\tScan(context.Background())\n\treturn a, err\n}\n')
+    (root / "main.go").write_text(
+        'package main\n\nimport (\n\t"net/http"\n\n\t"example.com/svc/store"\n)\n\n'
+        'func main() {\n\ts := &store.Store{}\n\thttp.HandleFunc("/items", func(w http.ResponseWriter, r *http.Request) {\n'
+        '\t\ts.List()\n\t})\n\thttp.ListenAndServe(":8080", nil)\n}\n')
+    from code2design.pipeline import analyze
+    idx, facts, cg, ir = analyze(str(root))
+    lines = [f["evidence"][0]["start_line"] for f in facts.by_kind("store_access") if f["file"] == "store/store.go" and f.get("operation") == "read"]
+    src = (root / "store" / "store.go").read_text().splitlines()
+    at = lambda needle: next(i for i, l in enumerate(src, 1) if needle in l)  # noqa: E731
+    assert at("NewSelect") in lines                                    # the NewSelect at its own line
+    assert at("var (") not in lines and at("Limit:  10") not in lines   # not glued onto an earlier statement
+    names = {x["id"]: x.get("logical_name") or x["name"] for x in ir["stores"]}
+    ep = next(e for e in ir["entry_points"] if e["path"] == "/items")
+    assert any(names.get(t, "").lower().startswith("item") for t in ep["reaches"])

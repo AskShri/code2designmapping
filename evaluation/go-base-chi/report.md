@@ -1,6 +1,6 @@
 # code2design report: go-base-chi
 
-Commit `5f852fdb86c0`, code2design 0.12.0, IR 0.4.
+Commit `5f852fdb86c0`, code2design 0.13.0, IR 0.4.
 
 ## Threat model status
 
@@ -9,9 +9,9 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 | Step | Done by the tool | Left to the team |
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
-| 2. Data gathering | 17 source files, 2 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 32 processes, 3 data stores, 2 external entities, 3 trust boundaries, 49 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
-| 4. Attack model | 4 threat-agent groups, 3 assets, 18 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
+| 2. Data gathering | 18 source files, 2 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
+| 3. System model | 33 processes, 3 data stores, 2 external entities, 3 trust boundaries, 51 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 4. Attack model | 4 threat-agent groups, 3 assets, 19 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 6 MISSING, 0 WEAK, 2 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
 ## Scope
@@ -24,11 +24,11 @@ What the model was built from. The logical view comes from source code; the depl
 
 | Input | Files | Examples |
 |---|---|---|
-| Source code (logical view) | 17 | api/admin/accounts.go, api/admin/api.go, api/api.go, api/app/account.go ... |
+| Source code (logical view) | 18 | api/admin/accounts.go, api/admin/api.go, api/api.go, api/app/account.go ... |
 | Deployment descriptors (deployment view) | 2 | Dockerfile, docker-compose.yml |
 | Dependency manifests | 1 | go.mod |
 | Overrides (human decisions) | 0 | - |
-| Source files read, nothing recognized | 21 | api/admin/errors.go, api/app/errors.go, auth/authorize/errors.go, auth/authorize/roles.go ... |
+| Source files read, nothing recognized | 20 | api/admin/errors.go, api/app/errors.go, auth/authorize/errors.go, auth/authorize/roles.go ... |
 
 ## Coverage
 
@@ -37,20 +37,20 @@ What the model was built from. The logical view comes from source code; the depl
 | go | 39 |
 | (test files, not modelled) | 1 |
 
-Detectors: config@0.5, go@0.5, synth@0.12.0
+Detectors: config@0.5, go@0.5, synth@0.13.0
 
-Facts: app 9, boundary_hint 3, control 3, declared_link 1, dependencies 1, entry_point 19, module 1, outbound_call 1, route_hook 3, router 13, router_mount 12, schema 3, store_access 32, weakness 1
+Facts: app 9, boundary_hint 3, control 3, declared_link 1, dependencies 1, entry_point 20, module 1, outbound_call 1, route_hook 3, router 13, router_mount 12, schema 3, store_access 32, weakness 1
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 32 |
+| processes | 33 |
 | entities | 2 |
 | stores | 3 |
 | boundaries | 3 |
-| flows | 49 |
-| entry_points | 19 |
+| flows | 51 |
+| entry_points | 20 |
 | controls | 3 |
 | weaknesses | 4 |
 | schemas | 3 |
@@ -63,6 +63,7 @@ Facts: app 9, boundary_hint 3, control 3, declared_link 1, dependencies 1, entry
 Entry points are where a threat agent first touches the system; exit points are where data leaves it; dependencies are code the team did not write.
 
 - **http**: 18 entry points, 3 without a detected authentication control (3 of them published outside the deployment); 1 infrastructure entry points (health, preflight, docs) not counted
+- **in_process**: 1 entry points, 1 without a detected authentication control (0 of them published outside the deployment)
 - **exit points carrying sensitive data**: none detected
 - **third-party dependencies**: 72 declared in go.mod; those recognized as stores, SDKs or auth middleware appear in the model, the rest are unmodelled attack surface
 - **weaknesses**: 1 high, 3 info (see stride-table.md and findings.sarif)
@@ -158,6 +159,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | POST /auth/logout | public | jwt.AuthenticateRefreshJWT | Postgres: Token |
 | GET * | public | none | - |
 | PUT /admin/accounts/{accountID} | public | jwt.Authenticator, authorize.RequiresRole | Postgres: Account |
+| TASK choresTicker | internal | none | Postgres: Token |
 | GET /admin | public | jwt.Authenticator, authorize.RequiresRole | - |
 | PUT /api/profile | public | jwt.Authenticator | Postgres: Profile |
 | PUT /api/account/token/{tokenID} | public | jwt.Authenticator | Postgres: Token, Postgres: Account |
@@ -196,7 +198,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 ## Diagrams
 
-diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd); 19 of 19 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
+diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd); 20 of 20 entry points have a sequence diagram (flow-*.mmd), chosen public and unauthenticated first, then by the stores and services they reach. Each DFD keeps at most 25 nodes and 40 edges: lower-weight elements are collapsed into nodes marked (+N) and omitted flows are counted in a note on the diagram; model.ir.json has everything.
 
 ## Lint
 
@@ -208,6 +210,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd);
 - **warning** `asset-without-control` Insider with access to container: server reaches User credentials with no control that stops it (row trace:xjmvaqbst2)
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET * handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET /healthz handler
+- **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> TASK choresTicker handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /auth/login handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> POST /auth/token handler
 - **warning** `weakness-plaintext-credentials` CWE-798 POSTGRES_PASSWORD set in compose service 'postgres' (docker-compose.yml:33)
@@ -238,7 +241,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 5 L2 views (dfd-l2-*.mmd);
 
 - Internet (confidence 0.8): 19 entry points are published outside the deployment (compose ports, LoadBalancer, NodePort or Ingress); their callers are placed in the Internet zone
 - Compromised external service (confidence 0.7): each of the 1 outbound dependencies is a potentially hostile responder
-- Anonymous HTTP caller (confidence 0.9): 18 entry points are reachable from outside, 3 of them without a detected authentication control
+- Anonymous HTTP caller (confidence 0.9): 19 entry points are reachable from outside, 4 of them without a detected authentication control
 - Insider with access to container: server (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 3 data store(s), holds 0 secret(s) and processes 2 data asset(s)
 - Authenticated HTTP caller (confidence 0.9): 15 entry points require authentication; a holder of valid credentials is a distinct agent
 

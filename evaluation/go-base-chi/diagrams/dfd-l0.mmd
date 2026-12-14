@@ -13,7 +13,7 @@ flowchart LR
     ext_sga4qktkap["HTTP client"]
   end
   ext_l2biskukaq["SMTP mail relay"]
-  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_x2wt4ta5i7
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ call<br/>http"| proc_x2wt4ta5i7
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ smtp"| ext_l2biskukaq
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: Postgres: Token record (credential,pii)"| store_2sxqfiik2d
   proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: Postgres: Account record (credential,pii)"| store_6usb6zpafq

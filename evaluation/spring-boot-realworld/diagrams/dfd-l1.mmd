@@ -2,10 +2,11 @@
 flowchart LR
   classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
   subgraph bnd_rfirrtwvda["repository: spring-boot-realworld"]
-    proc_e5efcdrk42(["spring (io/spring) (+29)"])
+    proc_e5efcdrk42(["spring (io/spring) (+30)"])
   end
   ext_sga4qktkap["HTTP client"]
   store_2puquqk3wg[("SQLite: articles")]
+  store_7wzydz6e3h[("SQLite: flyway_schema_history")]
   store_cjwetcz3jn[("SQLite: tags")]
   store_g3bojxzjvx[("SQLite: follows")]
   store_gf4s7lyshx[("SQLite: article_favorites")]
@@ -14,6 +15,7 @@ flowchart LR
   store_soasszmlvf[("SQLite: comments")]
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_e5efcdrk42
   proc_e5efcdrk42 -->|"⟨TLS? auth:?⟩ sql"| store_2puquqk3wg
+  proc_e5efcdrk42 -->|"⟨TLS? auth:?⟩ sql"| store_7wzydz6e3h
   proc_e5efcdrk42 -->|"⟨TLS? auth:?⟩ sql"| store_cjwetcz3jn
   proc_e5efcdrk42 -->|"⟨TLS? auth:?⟩ sql"| store_g3bojxzjvx
   proc_e5efcdrk42 -->|"⟨TLS? auth:?⟩ sql"| store_gf4s7lyshx

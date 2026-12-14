@@ -3,5 +3,8 @@ sequenceDiagram
   autonumber
   actor ext_sga4qktkap as HTTP client
   participant proc_6mb2qgc5qf as ANY /config handler
+  participant ext_slqdx4hifp as Stripe API
   ext_sga4qktkap->>proc_6mb2qgc5qf: ANY /config
+  proc_6mb2qgc5qf->>ext_slqdx4hifp: https
+  ext_slqdx4hifp-->>proc_6mb2qgc5qf: response
   proc_6mb2qgc5qf-->>ext_sga4qktkap: response

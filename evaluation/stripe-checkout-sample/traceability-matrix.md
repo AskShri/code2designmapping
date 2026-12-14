@@ -8,10 +8,10 @@ Control status: **MISSING** no control on the path stops this agent; **WEAK** a 
 
 | Key | Threat agent | Class | Asset | Attack surface | Weakest path | Control status | Blocking | Passed by agent | Mitigating | Weaknesses on path | Explanation |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| T1xA1 | Compromised external service | third_party_dependency | Secret STRIPE_SECRET_KEY | response to an outbound https call | Stripe API -> python (zyjt) | MISSING | - | - | - | CWE-489 | no blocking control on the weakest path: potential attack path |
-| T1xA2 | Compromised external service | third_party_dependency | Secret STRIPE_WEBHOOK_SECRET | response to an outbound https call | Stripe API -> python (zyjt) | MISSING | - | - | - | CWE-489 | no blocking control on the weakest path: potential attack path |
-| T3xA1 | Insider with access to repository: stripe-checkout-sample | authorized_internal | Secret STRIPE_SECRET_KEY | inside the boundary (process or container access) | python (zyjt) (inside) | INSIDE HOLDER | - | - | - | CWE-489 | the agent starts at the asset holder: no flow-level control can apply |
-| T3xA2 | Insider with access to repository: stripe-checkout-sample | authorized_internal | Secret STRIPE_WEBHOOK_SECRET | inside the boundary (process or container access) | python (zyjt) (inside) | INSIDE HOLDER | - | - | - | CWE-489 | the agent starts at the asset holder: no flow-level control can apply |
+| T1xA1 | Compromised external service | third_party_dependency | Secret STRIPE_SECRET_KEY | response to an outbound https call | Stripe API -> go (ngfl) | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
+| T1xA2 | Compromised external service | third_party_dependency | Secret STRIPE_WEBHOOK_SECRET | response to an outbound https call | Stripe API -> go (ngfl) | MISSING | - | - | - | - | no blocking control on the weakest path: potential attack path |
+| T3xA1 | Insider with access to repository: stripe-checkout-sample | authorized_internal | Secret STRIPE_SECRET_KEY | inside the boundary (process or container access) | go (ngfl) (inside) | INSIDE HOLDER | - | - | - | - | the agent starts at the asset holder: no flow-level control can apply |
+| T3xA2 | Insider with access to repository: stripe-checkout-sample | authorized_internal | Secret STRIPE_WEBHOOK_SECRET | inside the boundary (process or container access) | go (ngfl) (inside) | INSIDE HOLDER | - | - | - | - | the agent starts at the asset holder: no flow-level control can apply |
 
 ## Pairs with no modelled path
 
@@ -35,5 +35,5 @@ Agents with the same access, held controls, goals and origin produce the same ro
 
 | Key | Asset | Kind | Data classes | Held by | Processed by |
 |---|---|---|---|---|---|
-| A1 | Secret STRIPE_SECRET_KEY | credential | secret | go, node, dotnet, nextjs, python (zyjt) | go, node, dotnet, nextjs, python (zyjt) |
-| A2 | Secret STRIPE_WEBHOOK_SECRET | credential | secret | go, node, dotnet, nextjs, python (zyjt) | go, node, dotnet, nextjs, python (zyjt) |
+| A1 | Secret STRIPE_SECRET_KEY | credential | secret | node, dotnet, go (ngfl), nextjs, python (zyjt) | node, dotnet, go (ngfl), nextjs, python (zyjt) |
+| A2 | Secret STRIPE_WEBHOOK_SECRET | credential | secret | node, dotnet, go (ngfl), nextjs, python (zyjt) | node, dotnet, go (ngfl), nextjs, python (zyjt) |

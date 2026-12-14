@@ -28,8 +28,8 @@ flowchart LR
   end
   ext_5glqr7zsb5["OTLP collector"]
   ext_wnxd2gtvsa["Google Cloud Profiler"]
-  proc_3a2tuduotc -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
-  proc_3a2tuduotc -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_3a2tuduotc -->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_3a2tuduotc -->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
   proc_3a2tuduotc -->|"⟨plaintext auth:?⟩ grpc"| proc_6szydlmwb4
   proc_3a2tuduotc -->|"⟨plaintext auth:?⟩ grpc"| proc_o3iuqswuye
   proc_3a2tuduotc -->|"⟨plaintext auth:?⟩ grpc"| proc_oncwdvr7g3
@@ -49,7 +49,6 @@ flowchart LR
     lg_e["External entity"]
     lg_p(["Process"])
     lg_b["dashed box: trust boundary"]
-    lg_f["dashed arrow: inferred flow"]
     lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
     lg_n["(+N): N elements collapsed into this one"]
   end

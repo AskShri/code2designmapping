@@ -1,6 +1,6 @@
 # code2design report: flask-microblog
 
-Commit `a975ef648643`, code2design 0.12.0, IR 0.4.
+Commit `a975ef648643`, code2design 0.13.0, IR 0.4.
 
 ## Threat model status
 
@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 20 source files, 1 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 41 processes, 7 data stores, 3 external entities, 1 trust boundaries, 85 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 41 processes, 8 data stores, 3 external entities, 1 trust boundaries, 105 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 4 threat-agent groups, 4 assets, 36 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 8 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -37,9 +37,9 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 24 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, provided, py@0.5, synth@0.12.0
+Detectors: config@0.5, provided, py@0.5, synth@0.13.0
 
-Facts: app 1, boundary_hint 1, config_value 2, control 24, dependencies 1, entry_point 36, outbound_call 7, router 7, router_mount 5, schema 27, store_access 72
+Facts: app 1, boundary_hint 1, call_edge 62, config_value 2, control 24, dependencies 1, entry_point 36, outbound_call 7, router 7, router_mount 5, schema 27, store_access 101
 
 ## Model
 
@@ -47,16 +47,16 @@ Facts: app 1, boundary_hint 1, config_value 2, control 24, dependencies 1, entry
 |---|---|
 | processes | 41 |
 | entities | 3 |
-| stores | 7 |
+| stores | 8 |
 | boundaries | 1 |
-| flows | 85 |
+| flows | 105 |
 | entry_points | 36 |
 | controls | 4 |
 | weaknesses | 11 |
 | schemas | 24 |
 | assets | 4 |
 | threat_agents | 4 |
-| gaps | 11 |
+| gaps | 12 |
 
 ## Attack surface
 
@@ -135,38 +135,38 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | GET /auth/login | unknown | none | Postgres: user |
 | POST /auth/register | unknown | none | Postgres: user |
 | DELETE /api/tokens | unknown | token_auth.login_required | - |
-| GET /index | unknown | login_required | Postgres: post |
+| GET /index | unknown | login_required | Postgres: post, Postgres: user |
 | PUT /api/users/{id} | unknown | token_auth.login_required | Postgres: user |
 | POST /auth/login | unknown | none | Postgres: user |
 | GET /api/users/{id}/following | unknown | token_auth.login_required | Postgres: user |
 | POST /api/tokens | unknown | basic_auth.login_required | - |
 | GET /send_message/{recipient} | unknown | login_required | Postgres: user, Postgres: message |
 | GET /api/users/{id} | unknown | token_auth.login_required | Postgres: user |
-| GET /messages | unknown | login_required | - |
-| POST /translate | unknown | login_required | api.cognitive.microsofttranslator.com |
+| GET /messages | unknown | login_required | Postgres: notification, Postgres: user, Postgres: message |
+| POST /translate | unknown | login_required | api.cognitive.microsofttranslator.com, Postgres: user |
 | GET /user/{username} | unknown | login_required | Postgres: user |
 | GET /api/users | unknown | token_auth.login_required | - |
-| GET / | unknown | login_required | Postgres: post |
-| GET /explore | unknown | login_required | - |
-| GET /search | unknown | login_required | Postgres: post, Elasticsearch |
-| GET /export_posts | unknown | login_required | - |
-| POST /unfollow/{username} | unknown | login_required | Postgres: user |
+| GET / | unknown | login_required | Postgres: post, Postgres: user |
+| GET /explore | unknown | login_required | Postgres: user |
+| GET /search | unknown | login_required | Postgres: post, Elasticsearch, Postgres: user |
+| GET /export_posts | unknown | login_required | Postgres: task, Redis: rq:*, Postgres: user |
+| POST /unfollow/{username} | unknown | login_required | Postgres: followers, Postgres: user |
 | GET /user/{username}/popup | unknown | login_required | Postgres: user |
-| POST /index | unknown | login_required | Postgres: post |
+| POST /index | unknown | login_required | Postgres: post, Postgres: user |
 | GET /auth/logout | unknown | none | - |
-| POST /follow/{username} | unknown | login_required | Postgres: user |
+| POST /follow/{username} | unknown | login_required | Postgres: followers, Postgres: user |
 | GET /static/* (provided by flask static folder) | unknown | none | - |
-| POST / | unknown | login_required | Postgres: post |
+| POST / | unknown | login_required | Postgres: post, Postgres: user |
 | POST /send_message/{recipient} | unknown | login_required | Postgres: user, Postgres: message |
-| GET /edit_profile | unknown | login_required | - |
+| GET /edit_profile | unknown | login_required | Postgres: user |
 | POST /auth/reset_password_request | unknown | none | SMTP mail relay, Postgres: user |
 | GET /auth/reset_password_request | unknown | none | SMTP mail relay, Postgres: user |
-| POST /api/users | unknown | none | Postgres: post, Postgres: user |
+| POST /api/users | unknown | none | Postgres: post, Postgres: followers, Postgres: user |
 | GET /auth/reset_password/{token} | unknown | none | Postgres: user |
-| POST /edit_profile | unknown | login_required | - |
+| POST /edit_profile | unknown | login_required | Postgres: user |
 | POST /auth/reset_password/{token} | unknown | none | Postgres: user |
 | GET /auth/register | unknown | none | Postgres: user |
-| GET /notifications | unknown | login_required | Postgres: notification |
+| GET /notifications | unknown | login_required | Postgres: notification, Postgres: user |
 | GET /api/users/{id}/followers | unknown | token_auth.login_required | Postgres: user |
 
 ### Weaknesses
@@ -202,6 +202,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | Redis: rq:* | redis | - | unknown | - |
 | Elasticsearch | elasticsearch | - | unknown | - |
 | Postgres: notification | postgres | - | unknown | - |
+| Postgres: followers | postgres | - | unknown | - |
 | Postgres: user | postgres | credential, pii | unknown | - |
 | Postgres: message | postgres | - | unknown | - |
 
@@ -226,25 +227,15 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET|POST /auth/register handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET|POST /auth/reset_password_request handler
 - **warning** `unauthenticated-crossing` inbound flow crosses a boundary without authentication: HTTP client -> GET|POST /auth/login handler
-- **info** `black-hole-or-miracle` process GET /export_posts handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /follow/{username} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/users/{id}/following handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /auth/logout handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process DELETE /api/tokens handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /messages handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process POST /unfollow/{username} handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /user/{username} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process PUT /api/users/{id} handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/users/{id}/followers handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /notifications handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /static/* handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/users handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /api/users/{id} handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /user/{username}/popup handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET /explore handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET|POST /edit_profile handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process POST /api/tokens handler has only inputs; a detector may be missing
-- **info** `black-hole-or-miracle` process GET|POST /auth/login handler has only inputs; a detector may be missing
 - **info** `unknown-link-attributes` app -> SMTP mail relay: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: user -> POST /api/users handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` models -> Postgres: notification: authentication=unknown, encryption=unknown
@@ -261,11 +252,14 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - **info** `unknown-link-attributes` translate -> api.cognitive.microsofttranslator.com: authentication=unknown, encryption=tls
 - **info** `unknown-link-attributes` Postgres: user -> forms: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: user -> tasks: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: notification -> models: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` POST /api/users handler -> Postgres: user: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Elasticsearch -> search: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: followers -> tests: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: user -> GET|POST /auth/reset_password_request handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: post -> tasks: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: user -> POST /unfollow/{username} handler: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: message -> GET /messages handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: post -> models: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: task -> tasks: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: user -> forms: authentication=unknown, encryption=unknown
@@ -279,11 +273,13 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - **info** `unknown-link-attributes` Postgres: user -> GET|POST /auth/login handler: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` search -> Elasticsearch: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` GET|POST /send_message/{recipient} handler -> Postgres: message: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` models -> Postgres: followers: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: task -> models: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` models -> Postgres: user: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` GET|POST /auth/register handler -> Postgres: user: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: user -> auth: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` models -> Postgres: task: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` Postgres: followers -> models: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` Postgres: user -> GET /api/users/{id} handler: authentication=unknown, encryption=unknown
 
 ## Inferred elements (dashed in diagrams)
@@ -291,7 +287,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - Compromised external service (confidence 0.7): each of the 2 outbound dependencies is a potentially hostile responder
 - Anonymous HTTP caller (confidence 0.9): 36 entry points are reachable from outside, 11 of them without a detected authentication control
 - Authenticated HTTP caller (confidence 0.9): 25 entry points require authentication; a holder of valid credentials is a distinct agent
-- Insider with access to container: app (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 7 data store(s), holds 2 secret(s) and processes 2 data asset(s)
+- Insider with access to container: app (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 8 data store(s), holds 2 secret(s) and processes 2 data asset(s)
 
 ## Gaps and questions
 
@@ -303,6 +299,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 2 L2 views (dfd-l2-*.mmd);
 - `unknown_attribute` app/models.py:210: Question: what is the authentication and encryption of the link to Redis: rq:*?
 - `unknown_attribute` app/translate.py:14: Question: what is the authentication of the link to api.cognitive.microsofttranslator.com?
 - `unknown_attribute` app/search.py:22: Question: what is the authentication and encryption of the link to Elasticsearch?
+- `unknown_attribute` tests.py:45: Question: what is the authentication and encryption of the link to Postgres: followers?
+- `unknown_attribute` app/main/routes.py:206: Question: what is the authentication and encryption of the link to Postgres: message?
 - `unknown_attribute` app/tasks.py:20: Question: what is the authentication and encryption of the link to Postgres: task?
-- `unknown_attribute` app/models.py:199: Question: what is the authentication and encryption of the link to Postgres: message?
 - `unknown_attribute` app/models.py:98: Question: is Postgres: user encrypted at rest? It holds credential, pii.

@@ -5,7 +5,7 @@ flowchart LR
     proc_nhnzsg6zn6(["admin (+6)"])
     proc_qcbj3oswym(["database (+4)"])
     proc_qfrmhnntgt(["server (+8)"])
-    proc_xxa3qowvzg(["auth (+4)"])
+    proc_xxa3qowvzg(["auth (+5)"])
     proc_z2e42cpzve(["email (+1)"])
   end
   subgraph bnd_3sndb7dob5["container: postgres"]
@@ -19,7 +19,7 @@ flowchart LR
   ext_l2biskukaq["SMTP mail relay"]
   ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_nhnzsg6zn6
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_qfrmhnntgt
-  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_xxa3qowvzg
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ call<br/>http"| proc_xxa3qowvzg
   proc_nhnzsg6zn6 -->|"call"| proc_qcbj3oswym
   proc_qcbj3oswym -->|"⟨TLS? auth:?⟩ sql: Postgres: Token record (credential,pii)"| store_2sxqfiik2d
   proc_qcbj3oswym -->|"⟨TLS? auth:?⟩ sql: Postgres: Account record (credential,pii)"| store_6usb6zpafq

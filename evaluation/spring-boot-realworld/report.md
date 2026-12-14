@@ -1,6 +1,6 @@
 # code2design report: spring-boot-realworld
 
-Commit `ee17e31aafe7`, code2design 0.12.0, IR 0.4.
+Commit `ee17e31aafe7`, code2design 0.13.0, IR 0.4.
 
 ## Threat model status
 
@@ -10,7 +10,7 @@ Black Duck's five steps (scoping, data gathering, system model, attack model, ri
 |---|---|---|
 | 1. Scoping | include **; exclude nothing; 0 elements marked out of scope | agree scope and depth with stakeholders; record it with `mark_out_of_scope` |
 | 2. Data gathering | 30 source files, 0 deployment descriptors and 1 manifests produced facts | interviews, architecture documents, runtime configuration not in the repository |
-| 3. System model | 34 processes, 7 data stores, 1 external entities, 1 trust boundaries, 84 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
+| 3. System model | 35 processes, 8 data stores, 1 external entities, 1 trust boundaries, 85 flows; diagrams/dfd-*.mmd, diagrams/threat-model.mmd | review names, boundaries and anything listed under Gaps |
 | 4. Attack model | 3 threat-agent groups, 1 assets, 20 entry points | add agents with motivation and capability, and assets code cannot show (`add_threat_agent`, `add_asset`) |
 | 5. Risk analysis | not performed by the tool: 0 MISSING, 0 WEAK, 0 UNVERIFIED rows in traceability-matrix.md; 0 assessed by the team | rate likelihood and impact, decide mitigations, record decisions with `assess` |
 
@@ -37,26 +37,26 @@ What the model was built from. The logical view comes from source code; the depl
 | java | 116 |
 | (test files, not modelled) | 23 |
 
-Detectors: java@0.5, synth@0.12.0
+Detectors: java@0.5, synth@0.13.0
 
-Facts: app 1, config_value 1, control 8, entry_point 22, route_hook 29, router 10, store_access 94, weakness 2
+Facts: app 1, call_edge 1, config_value 1, control 8, entry_point 22, route_hook 29, router 10, store_access 95, weakness 2
 
 ## Model
 
 | Collection | Count |
 |---|---|
-| processes | 34 |
+| processes | 35 |
 | entities | 1 |
-| stores | 7 |
+| stores | 8 |
 | boundaries | 1 |
-| flows | 84 |
+| flows | 85 |
 | entry_points | 22 |
 | controls | 7 |
 | weaknesses | 10 |
 | schemas | 0 |
 | assets | 1 |
 | threat_agents | 3 |
-| gaps | 9 |
+| gaps | 10 |
 
 ## Attack surface
 
@@ -119,6 +119,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 | Store | Technology | Data classes | Encryption at rest | Boundary |
 |---|---|---|---|---|
 | SQLite: articles | sqlite | - | unknown | - |
+| SQLite: flyway_schema_history | sqlite | - | unknown | - |
 | SQLite: tags | sqlite | - | unknown | - |
 | SQLite: follows | sqlite | - | unknown | - |
 | SQLite: article_favorites | sqlite | - | unknown | - |
@@ -144,6 +145,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **warning** `weakness-csrf-disabled` CWE-352 Spring Security CSRF protection disabled (src/main/java/io/spring/api/security/WebSecurityConfig.java:38)
 - **warning** `weakness-plaintext-credentials` CWE-798 jwt.secret has a literal value in application.properties (src/main/resources/application.properties:9)
 - **info** `black-hole-or-miracle` process CommentQueryService has only inputs; a detector may be missing
+- **info** `black-hole-or-miracle` process RealWorldApplication has only outputs; a detector may be missing
 - **info** `black-hole-or-miracle` process TagsQueryService has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process GET /graphiql handler has only inputs; a detector may be missing
 - **info** `black-hole-or-miracle` process ProfileQueryService has only inputs; a detector may be missing
@@ -161,6 +163,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - **info** `unknown-link-attributes` SQLite: articles -> MyBatisArticleRepository: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: tags -> MyBatisArticleRepository: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` MyBatisArticleRepository -> SQLite: tags: authentication=unknown, encryption=unknown
+- **info** `unknown-link-attributes` RealWorldApplication -> SQLite: flyway_schema_history: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` SQLite: comments -> MyBatisCommentRepository: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` MyBatisArticleFavoriteRepository -> SQLite: article_favorites: authentication=unknown, encryption=unknown
 - **info** `unknown-link-attributes` MyBatisArticleRepository -> SQLite: articles: authentication=unknown, encryption=unknown
@@ -182,7 +185,7 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 
 - repository: spring-boot-realworld (confidence 0.5): no container, Kubernetes or IaC boundary covers these processes; the repository itself is used as the trust boundary
 - Anonymous HTTP caller (confidence 0.9): 20 entry points are reachable from outside, 8 of them without a detected authentication control
-- Insider with access to repository: spring-boot-realworld (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 7 data store(s), holds 1 secret(s) and processes 0 data asset(s)
+- Insider with access to repository: spring-boot-realworld (confidence 0.8): one insider agent per trust boundary, placed inside it; it reaches 8 data store(s), holds 1 secret(s) and processes 0 data asset(s)
 - Authenticated HTTP caller (confidence 0.9): 12 entry points require authentication; a holder of valid credentials is a distinct agent
 
 ## Gaps and questions
@@ -194,5 +197,6 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 1 L2 views (dfd-l2-*.mmd);
 - `unknown_attribute` src/main/java/io/spring/application/TagsQueryService.java:14: Question: what is the authentication and encryption of the link to SQLite: tags?
 - `unknown_attribute` src/main/java/io/spring/application/ArticleQueryService.java:82: Question: what is the authentication and encryption of the link to SQLite: follows?
 - `unknown_attribute` src/main/java/io/spring/infrastructure/repository/MyBatisArticleRepository.java:22: Question: what is the authentication and encryption of the link to SQLite: articles?
+- `unknown_attribute` build.gradle:40: Question: what is the authentication and encryption of the link to SQLite: flyway_schema_history?
 - `unknown_attribute` src/main/java/io/spring/infrastructure/repository/MyBatisCommentRepository.java:26: Question: what is the authentication and encryption of the link to SQLite: comments?
 - `unknown_attribute` src/main/java/io/spring/application/ArticleQueryService.java:31: Question: what is the authentication and encryption of the link to SQLite: article_tags?

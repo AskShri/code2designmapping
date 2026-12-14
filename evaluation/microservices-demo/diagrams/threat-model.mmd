@@ -46,9 +46,9 @@ flowchart LR
   style agent_T7 stroke-dasharray: 5 5
   ext_3nnzcvcul3 -->|"⟨TLS? auth:none⟩ http"| proc_n7vfsdvttg
   ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_73fxopenv6
-  proc_73fxopenv6 -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_73fxopenv6 -->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
   proc_73fxopenv6 -->|"⟨TLS? auth:?⟩ unknown"| ext_summary
-  proc_73fxopenv6 -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_73fxopenv6 -->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
   proc_73fxopenv6 -->|"⟨plaintext auth:?⟩ http"| proc_akjpgqrrcj
   proc_73fxopenv6 -->|"⟨plaintext auth:?⟩ grpc"| proc_jtr2sudiig
   proc_73fxopenv6 -->|"⟨plaintext auth:?⟩ grpc"| proc_n7vfsdvttg
@@ -63,11 +63,11 @@ flowchart LR
   proc_n7vfsdvttg -->|"⟨TLS? auth:?⟩ sql"| store_f3254knbfs
   proc_n7vfsdvttg -->|"⟨TLS? auth:?⟩ redis"| store_uvgsvq5qlm
   proc_ndykgbmcqz -.->|"⟨TLS? auth:?⟩ unknown"| proc_73fxopenv6
-  proc_o3iuqswuye -->|"⟨plaintext auth:?⟩ grpc"| ext_5glqr7zsb5
-  proc_o3iuqswuye -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
-  proc_oncwdvr7g3 -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
-  proc_ybzq2fpcmp -.->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
-  proc_ybzq2fpcmp -.->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_o3iuqswuye -->|"⟨plaintext auth:?⟩ grpc<br/>https"| ext_5glqr7zsb5
+  proc_o3iuqswuye -->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_oncwdvr7g3 -->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
+  proc_ybzq2fpcmp -->|"⟨TLS auth:?⟩ https"| ext_5glqr7zsb5
+  proc_ybzq2fpcmp -->|"⟨TLS auth:?⟩ https"| ext_wnxd2gtvsa
   proc_ybzq2fpcmp -->|"⟨plaintext auth:?⟩ grpc"| proc_73fxopenv6
   proc_ybzq2fpcmp -->|"⟨plaintext auth:?⟩ grpc"| proc_n7vfsdvttg
   proc_ybzq2fpcmp -->|"⟨plaintext auth:?⟩ grpc"| proc_ndykgbmcqz

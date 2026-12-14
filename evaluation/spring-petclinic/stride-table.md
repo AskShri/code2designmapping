@@ -18,6 +18,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | PetController -> SQL database: pets | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> POST /owners/{ownerId}/edit handler | Data flow | T I D | pii | repository: spring-petclinic | Valid | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQL database: visits -> PetController | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| HTTP client -> GET /actuator/sbom/{param} handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | POST /owners/{ownerId}/pets/{petId}/visits/new handler -> SQL database: visits | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /actuator/beans handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQL database: pets -> PetController | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
@@ -36,6 +37,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> GET /actuator/threaddump handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQL database: visits -> VisitController | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /actuator handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET /actuator/caches/{param} handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQL database: specialties -> VetController | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL database: specialties -> GET /vets handler | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | POST /owners/{ownerId}/pets/{petId}/visits/new handler -> SQL database: owners | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
@@ -50,7 +52,9 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | SQL database: owners -> PetController | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL database: types -> VisitController | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | PetController -> SQL database: visits | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| HTTP client -> GET /actuator/configprops/{param} handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> ANY /h2-console/* handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
+| HTTP client -> GET /actuator/env/{param} handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /actuator/loggers handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /actuator/sbom handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /oups handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
@@ -70,6 +74,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> GET /actuator/health handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | HTTP client -> GET /actuator/mappings handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQL database: types -> OwnerController | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| HTTP client -> GET /actuator/loggers/{param} handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQL database: types -> PetTypeFormatter | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL database: pets -> VisitController | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL database: types -> GET /owners/{ownerId} handler | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
@@ -79,6 +84,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | HTTP client -> GET /owners/{ownerId}/pets/{petId}/visits/new handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | POST /owners/{ownerId}/pets/{petId}/visits/new handler -> SQL database: pets | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL database: vet_specialties -> GET /vets handler | Data flow | T I D | - | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
+| HTTP client -> GET /actuator/metrics/{param} handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
 | SQL database: owners -> GET /owners/{ownerId} handler | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | SQL database: pets -> OwnerController | Data flow | T I D | pii | repository: spring-petclinic | none | authentication=unknown, encryption=unknown: question for the team |
 | HTTP client -> GET /actuator/caches handler | Data flow | T I D | - | repository: spring-petclinic | none | inbound crossing without authentication; authentication=none, encryption=unknown: question for the team |
@@ -88,6 +94,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | SQL database: vets | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | SQL database: visits | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
 | SQL database: types | Data store | T R I D | - | in no boundary | encryption at rest: unknown |  |
+| GET /actuator/loggers/{param} handler | Process | S T R I D E | - | - | none | entry point |
 | GET /owners/{ownerId}/pets/{petId}/visits/new handler | Process | S T R I D E | - | - | none | entry point |
 | GET /owners/{ownerId}/edit handler | Process | S T R I D E | - | - | none | entry point |
 | GET /actuator/conditions handler | Process | S T R I D E | - | - | none | entry point |
@@ -102,9 +109,11 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | GET /actuator/beans handler | Process | S T R I D E | - | - | none | entry point |
 | POST /owners/new handler | Process | S T R I D E | - | - | Valid | entry point |
 | GET /owners/{ownerId}/pets/new handler | Process | S T R I D E | - | - | none | entry point |
+| GET /actuator/env/{param} handler | Process | S T R I D E | - | - | none | entry point |
 | GET /actuator/mappings handler | Process | S T R I D E | - | - | none | entry point |
 | GET /actuator/scheduledtasks handler | Process | S T R I D E | - | - | none | entry point |
 | VisitController | Process | S T R I D E | - | - | n/a (internal) |  |
+| GET /actuator/sbom/{param} handler | Process | S T R I D E | - | - | none | entry point |
 | GET /oups handler | Process | S T R I D E | - | - | none | entry point |
 | GET /actuator/caches handler | Process | S T R I D E | - | - | none | entry point |
 | PetTypeFormatter | Process | S T R I D E | - | - | n/a (internal) |  |
@@ -112,6 +121,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | POST /owners/{ownerId}/pets/{petId}/visits/new handler | Process | S T R I D E | - | - | Valid | entry point |
 | POST /owners/{ownerId}/pets/{petId}/edit handler | Process | S T R I D E | - | - | Valid | entry point |
 | GET /vets handler | Process | S T R I D E | - | - | none | entry point |
+| GET /actuator/caches/{param} handler | Process | S T R I D E | - | - | none | entry point |
 | POST /actuator/loggers/{param} handler | Process | S T R I D E | - | - | none | entry point |
 | GET /owners handler | Process | S T R I D E | - | - | none | entry point |
 | GET / handler | Process | S T R I D E | - | - | none | entry point |
@@ -121,6 +131,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | PetController | Process | S T R I D E | - | - | n/a (internal) |  |
 | GET /actuator/loggers handler | Process | S T R I D E | - | - | none | entry point |
 | GET /actuator/configprops handler | Process | S T R I D E | - | - | none | entry point |
+| GET /actuator/configprops/{param} handler | Process | S T R I D E | - | - | none | entry point |
 | DELETE /actuator/caches handler | Process | S T R I D E | - | - | none | entry point |
 | GET /actuator/env handler | Process | S T R I D E | - | - | none | entry point |
 | GET /owners/{ownerId} handler | Process | S T R I D E | - | - | none | entry point |
@@ -132,6 +143,8 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | no authentication control detected on GET /actuator/env | Weakness (info) | S E | - | - | ep:6wdfvoi5oa | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
 | no authentication control detected on GET /owners/{ownerId} | Weakness (info) | S E | - | - | ep:w7xv2txfgq | CWE-306 Entry point without a detected authentication control (review) at src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:178 |
 | no authentication control detected on GET /actuator/threaddump | Weakness (info) | S E | - | - | ep:nzqerehoyp | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
+| no authentication control detected on GET /actuator/caches/{param} | Weakness (info) | S E | - | - | ep:kkcehjcfrz | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
+| no authentication control detected on GET /actuator/env/{param} | Weakness (info) | S E | - | - | ep:4mpz3fttqj | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
 | no authentication control detected on GET /actuator/scheduledtasks | Weakness (info) | S E | - | - | ep:ltlzr6ycw2 | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
 | no authentication control detected on ANY /h2-console/* | Weakness (info) | S E | - | - | ep:oiyqf3xcxz | CWE-306 Entry point without a detected authentication control (review) at pom.xml:76 |
 | no authentication control detected on GET /owners | Weakness (info) | S E | - | - | ep:pudtvrm65y | CWE-306 Entry point without a detected authentication control (review) at src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:94 |
@@ -142,8 +155,10 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | no authentication control detected on GET /actuator/configprops | Weakness (info) | S E | - | - | ep:b34a4zre57 | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
 | no authentication control detected on GET /actuator/loggers | Weakness (info) | S E | - | - | ep:6s5xd5ilxq | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
 | no authentication control detected on POST /owners/{ownerId}/pets/new | Weakness (info) | S E | - | - | ep:dvk6sn73aa | CWE-306 Entry point without a detected authentication control (review) at src/main/java/org/springframework/samples/petclinic/owner/PetController.java:107 |
+| no authentication control detected on GET /actuator/loggers/{param} | Weakness (info) | S E | - | - | ep:ozimcdjw7h | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
 | no authentication control detected on GET /owners/{ownerId}/pets/new | Weakness (info) | S E | - | - | ep:xe3yizhaku | CWE-306 Entry point without a detected authentication control (review) at src/main/java/org/springframework/samples/petclinic/owner/PetController.java:100 |
 | no authentication control detected on GET /owners/{ownerId}/pets/{petId}/visits/new | Weakness (info) | S E | - | - | ep:sbwbbaqanv | CWE-306 Entry point without a detected authentication control (review) at src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:90 |
+| no authentication control detected on GET /actuator/sbom/{param} | Weakness (info) | S E | - | - | ep:jgz3iu2rrr | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
 | no authentication control detected on POST /owners/{ownerId}/edit | Weakness (info) | S E | - | - | ep:5o2qqyrs4j | CWE-306 Entry point without a detected authentication control (review) at src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:153 |
 | no authentication control detected on GET /owners/{ownerId}/pets/{petId}/edit | Weakness (info) | S E | - | - | ep:taqvdu3ck6 | CWE-306 Entry point without a detected authentication control (review) at src/main/java/org/springframework/samples/petclinic/owner/PetController.java:139 |
 | no authentication control detected on GET /actuator/caches | Weakness (info) | S E | - | - | ep:67slzpig2c | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
@@ -151,6 +166,7 @@ Weaknesses first (by severity), then exit points and unanswered link questions, 
 | no authentication control detected on GET /actuator/beans | Weakness (info) | S E | - | - | ep:phjv7f5vxx | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
 | no authentication control detected on GET /owners/{ownerId}/edit | Weakness (info) | S E | - | - | ep:nsydvaqkea | CWE-306 Entry point without a detected authentication control (review) at src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:148 |
 | no authentication control detected on GET /owners/new | Weakness (info) | S E | - | - | ep:mgm5fnuq6r | CWE-306 Entry point without a detected authentication control (review) at src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:72 |
+| no authentication control detected on GET /actuator/configprops/{param} | Weakness (info) | S E | - | - | ep:utux3trppn | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
 | no authentication control detected on GET /vets | Weakness (info) | S E | - | - | ep:jhqpwwkfkk | CWE-306 Entry point without a detected authentication control (review) at src/main/java/org/springframework/samples/petclinic/vet/VetController.java:72 |
 | no authentication control detected on DELETE /actuator/caches | Weakness (info) | S E | - | - | ep:uwhu3ydjlv | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
 | no authentication control detected on GET /actuator/conditions | Weakness (info) | S E | - | - | ep:aufgejb7jv | CWE-306 Entry point without a detected authentication control (review) at pom.xml:43 |
