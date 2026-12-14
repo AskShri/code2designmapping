@@ -251,42 +251,86 @@ def questions(base, head):
         sens = [t for t in ids if set(hst[t].get("data_classes", [])) & set(SENSITIVE_CLASSES)]
         return ids, sens
 
+    def route_key(e):
+        return f"{e['path']} {e['method']}"
+
+    def listing(es, cap=4):
+        """Routes of a grouped question: those reaching sensitive stores first, then by path and method."""
+        es = sorted(es, key=lambda e: (not reached(e)[1], e["path"], e["method"]))
+        return ", ".join(label(e) for e in es[:cap]) + (f" and {len(es) - cap} more" if len(es) > cap else "")
+
     unvalidated = []
-    for i in sorted(set(he) - set(be)):
+    open_eps = {}           # rank -> new entry points callable without authentication (grouped per rank)
+    infra_open = {}         # (rank, provided_by) -> new infrastructure routes reachable without authentication
+    for i in sorted(set(he) - set(be), key=lambda i: route_key(he[i])):
         e, k = he[i], kinds(he[i], hctl)
         ids, sens = reached(e)
         reach = (" It reaches " + ", ".join(names[t] for t in (sens or ids)[:4]) + ("." if len(sens or ids) <= 4 else " and more.")) if ids else ""
         if e.get("infrastructure"):
-            if e.get("exposure") == "public" and not k & set(BLOCKING_KINDS):
-                when = " It is registered only in some environments." if e.get("conditional") else ""
-                out.append((2, "entry", i, f"[attack surface] {label(e)}" + (f", provided by {e['provided_by']}," if e.get("provided_by") else "") + f" is public{at(e)}.{when} Should it be reachable in production?"))
+            # public: asked; unknown exposure: asked one rank lower, only for routes a library provides (docs,
+            # debug pages), so plain health probes do not fill the list
+            if not k & set(BLOCKING_KINDS) and (e.get("exposure") == "public" or (e.get("exposure") != "internal" and e.get("provided_by"))):
+                infra_open.setdefault((2 if e.get("exposure") == "public" else 3, e.get("provided_by") or ""), []).append(e)
             continue
         # unknown exposure (no deployment descriptor places the route) is not internal: still ask, one rank lower
         if e.get("exposure") != "internal" and not k & set(BLOCKING_KINDS):
             hook = re.search(r"webhook|callback|/hooks?(/|$)", e["path"], re.I) and "signing" not in k
-            ask = "No signature check was found: how is the sender verified?" if hook else "Is that intended, and what limits what an anonymous caller can do?"
             public = e.get("exposure") == "public"
-            note = "" if public else " Its exposure is unknown: no deployment descriptor shows whether it is reachable from outside."
-            out.append((0 if public else 1, "entry", i, f"[attack surface] New entry point {label(e)} can be called without authentication{at(e)}.{note}{reach} {ask}"))
+            if hook:
+                note = "" if public else " Its exposure is unknown: no deployment descriptor shows whether it is reachable from outside."
+                out.append((0 if public else 1, "entry", route_key(e), f"[attack surface] New entry point {label(e)} can be called without authentication{at(e)}.{note}{reach} "
+                                                                       "No signature check was found: how is the sender verified?"))
+            else:
+                open_eps.setdefault(0 if public else 1, []).append((e, reach))
         elif "authn" in k and "authz" not in k and (sens or e["method"] in WRITE_METHODS):
-            out.append((1, "entry", i, f"[controls] New entry point {label(e)} requires a login but no authorization check was found{at(e)}.{reach} Can a signed-in user act on another user's data?"))
+            out.append((1, "entry", route_key(e), f"[controls] New entry point {label(e)} requires a login but no authorization check was found{at(e)}.{reach} Can a signed-in user act on another user's data?"))
         if e["method"] in ("POST", "PUT", "PATCH") and ids and "input_validation" not in k:
             unvalidated.append(label(e))
+    ask = "Is that intended, and what limits what an anonymous caller can do?"
+    for rank, lst in sorted(open_eps.items()):
+        note = "" if rank == 0 else " Its exposure is unknown: no deployment descriptor shows whether it is reachable from outside."
+        if len(lst) == 1:
+            e, reach = lst[0]
+            out.append((rank, "entry", route_key(e), f"[attack surface] New entry point {label(e)} can be called without authentication{at(e)}.{note}{reach} {ask}"))
+            continue
+        es = [e for e, _r in lst]
+        sens = sorted({names[t] for e in es for t in reached(e)[1]})
+        reach = (" Among them, some reach " + ", ".join(sens[:4]) + (" and more" if len(sens) > 4 else "") + ".") if sens else ""
+        note = note.replace("Its exposure is", "Their exposure is").replace("whether it is", "whether they are")
+        out.append((rank, "entry", route_key(min(es, key=route_key)), f"[attack surface] {len(es)} new entry points can be called without authentication: {listing(es)}.{note}{reach} {ask}"))
+    for (rank, prov), es in sorted(infra_open.items()):
+        by = f", provided by {prov}," if prov else ""
+        when = " It is registered only in some environments." if all(e.get("conditional") for e in es) else \
+            " Some are registered only in some environments." if any(e.get("conditional") for e in es) else ""
+        if len(es) == 1:
+            e = es[0]
+            state = "is public" if rank == 2 else "can be reached without authentication; its exposure is unknown"
+            out.append((rank, "entry", route_key(e), f"[attack surface] {label(e)}{by} {state}{at(e)}.{when} Should it be reachable in production?"))
+        else:
+            state = "are public" if rank == 2 else "can be reached without authentication; their exposure is unknown"
+            when = when.replace("It is", "They are")
+            out.append((rank, "entry", route_key(min(es, key=route_key)), f"[attack surface] {listing(es)}{by} {state}.{when} Should they be reachable in production?"))
     if unvalidated:
         more = f" and {len(unvalidated) - 5} more" if len(unvalidated) > 5 else ""
         out.append((2, "validation", "~validation", f"[controls] No input validation was found on {', '.join(unvalidated[:5])}{more}. What checks the request before it is stored?"))
-    now_known = []
-    for i in sorted(set(be) & set(he)):
+    now_known, published = [], {}
+    for i in sorted(set(be) & set(he), key=lambda i: route_key(he[i])):
         lost = sorted((bctl[c]["kind"], bctl[c]["name"]) for c in be[i].get("controls", []) if c in bctl and c not in he[i].get("controls", [])
                       and bctl[c]["kind"] not in kinds(he[i], hctl))
         for kind, name in lost:
-            out.append((0 if kind in BLOCKING_KINDS else 1, "control", i + kind, f"[controls] {label(he[i])} no longer has {name} ({kind.replace('_', ' ')}){at(he[i])}. What protects it now?"))
+            out.append((0 if kind in BLOCKING_KINDS else 1, "control", route_key(he[i]) + " " + kind, f"[controls] {label(he[i])} no longer has {name} ({kind.replace('_', ' ')}){at(he[i])}. What protects it now?"))
         was = be[i].get("exposure")
         if was != he[i].get("exposure") and he[i].get("exposure") == "public":
             if was in (None, "unknown"):     # the model learned the exposure (e.g. a descriptor was added): a refinement, asked once
                 now_known.append(he[i])
             else:
-                out.append((0, "exposure", i + "~exp", f"[attack surface] {label(he[i])} is now public (was {was}){at(he[i])}. Are its controls enough for callers from outside?"))
+                published.setdefault(was, []).append(he[i])
+    for was, es in sorted(published.items()):     # internal -> public: one question per former exposure
+        if len(es) == 1:
+            out.append((0, "exposure", route_key(es[0]) + "~exp", f"[attack surface] {label(es[0])} is now public (was {was}){at(es[0])}. Are its controls enough for callers from outside?"))
+        else:
+            out.append((0, "exposure", route_key(min(es, key=route_key)) + "~exp",
+                        f"[attack surface] {len(es)} routes are now public (were {was}): {listing(es)}. Are their controls enough for callers from outside?"))
     if now_known:
         shown = ", ".join(label(e) for e in now_known[:4]) + (" and more" if len(now_known) > 4 else "")
         n = len(now_known)
@@ -350,9 +394,24 @@ def questions(base, head):
             out.append((0 if w["severity"] == "high" else 1, "weakness", w["id"], f"[controls] New weakness: {w['name']}{at(w)}. Is it accepted, or should it be fixed before this merges?"))
     # within a rank: new weaknesses and lost controls first, then new attack surface, then changes of the model's knowledge
     out.sort(key=lambda x: (x[0], QUESTION_ORDER.index(x[1]), x[2]))
-    lines = [f"{n}. {t}" for n, (_r, _c, _k, t) in enumerate(out[:MAX_QUESTIONS], 1)]
+    shown = out[:MAX_QUESTIONS]
     if len(out) > MAX_QUESTIONS:
-        lower = out[MAX_QUESTIONS][0] > out[MAX_QUESTIONS - 1][0]
+        # every kind of question present at the top rank gets a slot before the rest are filled in order
+        first = []
+        for cat in QUESTION_ORDER:
+            hit = next((q for q in out if q[0] == out[0][0] and q[1] == cat), None)
+            if hit is not None:
+                first.append(hit)
+        keep = set(map(id, first[:MAX_QUESTIONS]))
+        for q in out:
+            if len(keep) >= MAX_QUESTIONS:
+                break
+            keep.add(id(q))
+        shown = [q for q in out if id(q) in keep]
+    lines = [f"{n}. {t}" for n, (_r, _c, _k, t) in enumerate(shown, 1)]
+    if len(out) > MAX_QUESTIONS:
+        rest = [q for q in out if q not in shown]
+        lower = min(q[0] for q in rest) > max(q[0] for q in shown)
         lines.append(f"\n{len(out) - MAX_QUESTIONS} more questions{' of lower priority' if lower else ''} are not listed.")
     return lines
 

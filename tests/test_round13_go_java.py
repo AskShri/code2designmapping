@@ -191,7 +191,11 @@ def test_twilio_webhook_member_expression_enforcing_and_unresolved(tmp_path):
     eps = run(str(root))[0]
     assert eps["POST /member"][0] == [("authn", "twilio.webhook")]
     assert eps["POST /cfgtok"][0] == [("authn", "twilio.webhook")]
-    assert eps["POST /unknown"][0] == []
+    # round 14 (javascript-diff-3): options that cannot be resolved keep the control, marked conditional (it was dropped)
+    assert eps["POST /unknown"][0] == [("authn", "twilio.webhook")]
+    idx, facts, cg, ir = analyze(str(root))
+    unknown = next(e for e in ir["entry_points"] if e["path"] == "/unknown")
+    assert all(c.get("conditional") for c in ir["controls"] if c["id"] in unknown["controls"])
 
 
 def test_go_dial_argument_not_resolved_through_an_unrelated_functions_local():

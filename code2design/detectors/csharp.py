@@ -192,16 +192,41 @@ def _scopes(sf, sets=None, is_ctx=None):
             for m in re.finditer(r"\bvar\s+(\w+)\s*=\s*[\w.]*\.Get(?:Required)?Service<\s*([\w.]+)(?:<\s*([\w.]+)[^>]*>)?\s*>", sf.node_text(n)):
                 names.setdefault(m.group(1), (m.group(2).split(".")[-1], m.group(3).split(".")[-1] if m.group(3) else None))
             body = sf.node_text(n)
-            for m in re.finditer(r"\b(?:IQueryable|IOrderedQueryable)<\s*([\w.]+)\s*>\s+(\w+)\s*=", body):
-                names.setdefault(m.group(2), ("IQueryable", m.group(1).split(".")[-1]))
+            ents = set((sets or {}).values())
+            for m in re.finditer(r"\b(?:IQueryable|IOrderedQueryable)<\s*([\w.]+)\s*>\s+(\w+)\s*=\s*(?:(\w+)\s*\.\s*)?(\w+)?", body):
+                elem = m.group(1).split(".")[-1]
+                if elem not in ents and sets and m.group(4) in sets and is_ctx is not None \
+                        and is_ctx(m.group(3), sf.line(n) + body[:m.start()].count("\n"), names):
+                    elem = sets[m.group(4)]      # a projection of a set (IQueryable<OrderDto> q = ctx.Orders.Select(...)) queries its table
+                names.setdefault(m.group(2), ("IQueryable", elem))
             if sets:
                 for m in re.finditer(r"\bvar\s+(\w+)\s*=\s*(?:(\w+)\s*\.\s*)?(\w+)\s*\.\s*(?:AsQueryable|AsNoTracking|AsTracking|AsSplitQuery|Where|Include|OrderBy\w*)\b", body):
                     if m.group(3) in sets and is_ctx is not None and is_ctx(m.group(2), sf.line(n) + body[:m.start()].count("\n"), names):
+                        if _materialised(_statement(body, m.start())):
+                            continue             # `var x = ctx.Orders.Where(...).ToList()` is an in-memory list
                         names.setdefault(m.group(1), ("IQueryable", sets[m.group(3)]))
         if names:
             out.append((sf.line(n), sf.end_line(n), names))
     out.sort(key=lambda s: (s[1] - s[0], s[0]))
     return out
+
+
+MATERIALISE_RX = re.compile(r"(?:ToList|ToArray|ToDictionary|ToHashSet|ToLookup|AsEnumerable|First|FirstOrDefault|Single|SingleOrDefault|Last|LastOrDefault"
+                            r"|Count|LongCount|Any|All|Find|Sum|Min|Max|Average|ElementAt|ElementAtOrDefault|Contains|Aggregate)(?:Async)?$")
+
+
+def _materialised(stmt):
+    """Does the statement's top-level call chain end in a call that runs the query and returns objects or a value
+    (ToList, First, Count, ...) rather than a query?"""
+    flat = stmt
+    for _ in range(20):
+        nxt = re.sub(r"\([^()]*\)", "()", flat)
+        nxt = re.sub(r"\{[^{}]*\}", "{}", nxt)
+        if nxt == flat:
+            break
+        flat = nxt
+    calls = re.findall(r"\.\s*(\w+)\s*(?:<[^<>]*>)?\s*\(\)", flat)
+    return bool(calls) and bool(MATERIALISE_RX.match(calls[-1]))
 
 
 def _scope_type(scopes, line, name):
@@ -241,8 +266,8 @@ def _identity_tables(repo, text):
                 break
             top_commas += ch == "," and depth == 1
         roles = roles or top_commas >= 1
-    elif re.search(r"\bIdentityDbContext\b(?!\s*<)", header):
-        roles = True                    # the non-generic context is IdentityDbContext<IdentityUser, IdentityRole, string>
+    # the non-generic IdentityDbContext has a role type (IdentityRole), but like IdentityDbContext<IdentityUser> the
+    # role tables are reachable only once roles are registered (AddRoles, AddIdentity<TUser, TRole>) or used
     if re.search(r"\bIdentityUserContext\s*<", header):
         roles = False                   # the user-only context has no role tables
     if not roles:
@@ -261,18 +286,67 @@ def _identity_tables(repo, text):
     return out
 
 
+# IdentityDbContext<TUser, TRole, TKey, TUserClaim, TUserRole, TUserLogin, TRoleClaim, TUserToken>: argument -> table role
+IDENTITY_CONTEXT_ARGS = {0: "users", 1: "roles", 3: "claims", 4: "userroles", 5: "logins", 6: "roleclaims", 7: "tokens"}
+
+
+def _identity_types(repo):
+    """{entity type name: table role} for the Identity entity types: the built-in ones, the context's generic
+    arguments (IdentityDbContext<AppUser, AppRole, Guid>) and in-repo classes derived from an Identity type
+    (`class AppRole : IdentityRole<Guid>`)."""
+    out = {k: v[0] for k, v in IDENTITY_ENTITY_TABLES.items()}
+    out[repo.identity[2].split(".")[-1]] = "users"
+    header = getattr(repo, "identity_header", "")
+    gm = re.search(r"\b(?:IdentityDbContext|IdentityUserContext)\s*<", header)
+    if gm:
+        depth, args, cur = 0, [], ""
+        for ch in header[gm.end() - 1:]:
+            depth += (ch == "<") - (ch == ">")
+            if depth == 0:
+                break
+            if ch == "," and depth == 1:
+                args.append(cur); cur = ""
+            elif depth >= 1 and not (ch == "<" and depth == 1):
+                cur += ch
+        args.append(cur)
+        user_only = header[gm.start():gm.end()].startswith("IdentityUserContext")
+        for k, a in enumerate(args):
+            role = ("users", None, "claims", "logins", "tokens")[k] if user_only and k < 5 else (None if user_only else IDENTITY_CONTEXT_ARGS.get(k))
+            nm = re.match(r"\s*(?:[\w.]+\.)?(\w+)", a)
+            if role and nm and nm.group(1) not in ("string", "Guid", "int", "long"):
+                out.setdefault(nm.group(1), role)
+    for (f, c), info in repo.idx.classes.classes.items():
+        if repo.idx.files.get(f) is None or repo.idx.files[f].lang != "c_sharp":
+            continue
+        for b, _g in info["bases"]:
+            b = b.split(".")[-1]
+            if b in IDENTITY_ENTITY_TABLES:
+                out.setdefault(c, IDENTITY_ENTITY_TABLES[b][0])
+    return out
+
+
 def _identity_rename(code, repo, out):
-    """ToTable overrides in OnModelCreating rename the Identity tables in `out` (role -> table)."""
-    tuser = repo.identity[2]
+    """ToTable overrides rename the Identity tables in `out` (role -> table): `Entity<T>().ToTable("X")` or
+    `Entity<T>(b => b.ToTable("X"))` in OnModelCreating, and `builder.ToTable("X")` in an
+    IEntityTypeConfiguration<T> class, for the built-in Identity types and the application's own ones."""
+    types = _identity_types(repo)
     for m in re.finditer(r"\bEntity\s*<\s*([\w.]+)(?:\s*<[^<>]*>)?\s*>\s*\(", code):
         args = _balanced(code, m.end() - 1)
         tail = code[m.end() - 1 + len(args) + 2:m.end() + len(args) + 200]
         tm = re.search(r"\bToTable\s*\(\s*\"(\w+)\"", args) or re.match(r"\s*\.\s*ToTable\s*\(\s*\"(\w+)\"", tail)
         if not tm:
             continue
-        ent = m.group(1).split(".")[-1]
-        role = "users" if ent == tuser else IDENTITY_ENTITY_TABLES.get(ent, (None,))[0]
+        role = types.get(m.group(1).split(".")[-1])
         if role in out:
+            out[role] = tm.group(1)
+    for m in re.finditer(r"\bclass\s+\w+[^{;]*\bIEntityTypeConfiguration\s*<\s*(?:[\w.]+\.)?(\w+)(?:\s*<[^<>]*>)?\s*>[^{;]*\{", code):
+        role = types.get(m.group(1))
+        if role not in out:
+            continue
+        body = _braced(code, m.end() - 1)
+        pm = re.search(r"\bConfigure\s*\(\s*EntityTypeBuilder\s*<[^()]*>\s+(\w+)\s*\)", body)
+        tm = re.search(r"\b" + re.escape(pm.group(1)) + r"\s*\.\s*ToTable\s*\(\s*\"(\w+)\"", body) if pm else None
+        if tm:
             out[role] = tm.group(1)
 
 
@@ -280,7 +354,10 @@ def _identity_access(repo, ftype, meth):
     """[(table, operation)] that a UserManager / SignInManager / RoleManager / user store call touches."""
     t = repo.id_tbl
     m = re.sub(r"Async$", "", meth)
-    write = bool(re.match(r"(Create|Update|Delete|Add|Remove|Change|Reset|Set|Confirm|Generate|Redeem|Enable|Disable|PasswordSignIn|AccessFailed|Replace)", m))
+    # Generate*Token builds a data-protection token from the security stamp and stores nothing; only new recovery
+    # codes are written (to the user tokens)
+    write = bool(re.match(r"(Create|Update|Delete|Add|Remove|Change|Reset|Set|Confirm|Redeem|Enable|Disable|PasswordSignIn|AccessFailed|Replace)", m)) \
+        or m == "GenerateNewTwoFactorRecoveryCodes"
     op = "write" if write else "read"
     principal = [("users", "read"), ("claims", "read"), ("userroles", "read"), ("roles", "read"), ("roleclaims", "read")]
     if ftype == "RoleManager":
@@ -309,35 +386,75 @@ def _identity_access(repo, ftype, meth):
     return list(dict.fromkeys((t[r], o) for r, o in out if r in t))
 
 
-def _mediatr_pipeline(repo, cs, text):
+def _mediatr_pipeline(repo, cs):
     """MediatR pipeline behaviours and pre/post-processors -> [(file, class, method, request type or None, stream)].
     Open generics run on every Send once registered (AddOpenBehavior, AddOpenRequestPreProcessor,
     AddOpenRequestPostProcessor, AddOpenStreamBehavior, AddBehavior or services.AddX(typeof(IPipelineBehavior<,>),
     typeof(X<,>))); a closed one (`IPipelineBehavior<CreateOrder, int>`) only for its request type. MediatR's
     assembly scan registers closed pre/post-processors by itself; behaviours always need a registration."""
-    code = _strip_comments(text)
-    registered = set()
-    for m in re.finditer(r"\b(?:AddOpenBehavior|AddOpenStreamBehavior|AddOpenRequestPreProcessor|AddOpenRequestPostProcessor|AddBehavior|AddStreamBehavior|AddRequestPreProcessor|AddRequestPostProcessor"
-                         r"|Add(?:Transient|Scoped|Singleton))\s*(<[^;()]*>)?\s*\(", code):
-        args = _balanced(code, m.end() - 1)
-        if m.group(0).lstrip().startswith(("AddTransient", "AddScoped", "AddSingleton")) and not re.search(r"\b(?:IPipelineBehavior|IStreamPipelineBehavior|IRequestPreProcessor|IRequestPostProcessor)\b", (m.group(1) or "") + args):
+    registered = {}                  # class -> {project directory of a file that registers it}
+    scanned = False
+    for sf in repo.files:
+        if "Add" not in sf.text:
             continue
-        # the generic arguments (`AddTransient<IPipelineBehavior<A, B>, X>()`) and every `typeof(X<,>)` argument
-        registered |= set(re.findall(r"\w+", m.group(1) or "")) | set(re.findall(r"\btypeof\s*\(\s*(?:\w+\.)*(\w+)", args))
-    scanned = bool(re.search(r"\bAddMediatR\s*\(", code))
+        code = _strip_comments(sf.text)
+        proj = repo.project_of(sf.path)
+        for m in re.finditer(r"\b(?:AddOpenBehavior|AddOpenStreamBehavior|AddOpenRequestPreProcessor|AddOpenRequestPostProcessor|AddBehavior|AddStreamBehavior|AddRequestPreProcessor|AddRequestPostProcessor"
+                             r"|Add(?:Transient|Scoped|Singleton))\s*(<[^;()]*>)?\s*\(", code):
+            args = _balanced(code, m.end() - 1)
+            if m.group(0).lstrip().startswith(("AddTransient", "AddScoped", "AddSingleton")) and not re.search(r"\b(?:IPipelineBehavior|IStreamPipelineBehavior|IRequestPreProcessor|IRequestPostProcessor)\b", (m.group(1) or "") + args):
+                continue
+            # the generic arguments (`AddTransient<IPipelineBehavior<A, B>, X>()`) and every `typeof(X<,>)` argument
+            for c in set(re.findall(r"\w+", m.group(1) or "")) | set(re.findall(r"\btypeof\s*\(\s*(?:\w+\.)*(\w+)", args)):
+                registered.setdefault(c, set()).add(proj)
+        scanned = scanned or bool(re.search(r"\bAddMediatR\s*\(", code))
     out = []
     for (f, cls), info in cs:
-        pm = re.match(r"\s*<([^>]*)>", info.get("header", ""))
+        header = info.get("header", "")
+        pm = re.match(r"\s*<([^>]*)>", header)
         params = set(re.findall(r"\w+", pm.group(1))) if pm else set()
         for b, g in info["bases"]:
             meth = MEDIATR_PIPELINE.get(b)
             if not meth:
                 continue
             req = None if (g is None or g in params) else g.split(".")[-1]
+            # `where TRequest : ICommand<TResponse>`: the container closes the open behaviour only for requests
+            # that satisfy the constraint
+            cons = ()
+            if req is None and g:
+                cm = re.search(r"\bwhere\s+" + re.escape(g) + r"\s*:\s*(.*?)(?=\bwhere\b|$)", header, re.S)
+                if cm:
+                    cons = tuple(c for c in (re.match(r"\s*(?:[\w.]+\.)?(\w+)", x).group(1) for x in re.split(r",(?![^<>]*>)", cm.group(1)) if re.match(r"\s*[\w.]", x))
+                                 if c not in ("class", "struct", "notnull", "unmanaged", "new"))
             processor = b in ("IRequestPreProcessor", "IRequestPostProcessor")
             if cls in registered or (processor and req is not None and scanned):
-                out.append((f, cls, meth, req, b == "IStreamPipelineBehavior"))
+                projs = frozenset(registered[cls]) if cls in registered and None not in registered[cls] else None
+                out.append((f, cls, meth, req, b == "IStreamPipelineBehavior", cons, projs))
     return out
+
+
+def _pipeline_applies(repo, sf, req, cons, projs):
+    """Does a registered pipeline component run around a Send of `req` from file `sf`? Only in a host that
+    registers it (the registering project is the host or one it references), and, for a constrained open
+    behaviour, only when the request type satisfies the in-repo constraint types. Unknown -> it runs."""
+    if projs is not None and not repo.runs_with(sf.path, projs):
+        return False
+    if cons and req:
+        known = getattr(repo, "_bases_by_name", None)
+        if known is None:                # C# type name -> its direct base names
+            known = repo._bases_by_name = {}
+            for (f, c), info in repo.idx.classes.classes.items():
+                if repo.idx.files.get(f) is not None and repo.idx.files[f].lang == "c_sharp":
+                    known.setdefault(c, set()).update(b.split(".")[-1] for b, _g in info["bases"])
+        if req not in known:
+            return True
+        bases, todo = set(), [req]
+        while todo and len(bases) < 200:
+            for b in known.get(todo.pop(), ()):
+                if b not in bases:
+                    bases.add(b); todo.append(b)
+        return all(c in bases or c == req for c in cons if c in known)
+    return True
 
 
 class _Repo:
@@ -377,9 +494,12 @@ class _Repo:
                 self.identity = (f, info["start"], hit[1] or "IdentityUser")
                 self.identity_header = info.get("header", "")
         self.id_tbl = _identity_tables(self, text) if self.identity else {}
+        self.alias = {}                  # Identity entity type (AppUser, AppRole) -> its Identity table
         if self.identity:
             self.sets.setdefault("Users", self.id_tbl["users"])
-        self.pipeline = _mediatr_pipeline(self, cs, text)
+            self.alias = {t: self.id_tbl[r] for t, r in _identity_types(self).items() if r in self.id_tbl}
+        self._projects(idx)
+        self.pipeline = _mediatr_pipeline(self, cs)
         self.ext = {}                    # query extension method -> [(file, class, element type T)]: `static X Name(this DbSet<T> q)`
         for sf in self.files:
             for m in re.finditer(r"\bstatic\s+[\w<>\[\]?., ]+?\s+(\w+)\s*\(\s*this\s+(?:DbSet|IQueryable)<\s*([\w.]+)", sf.text):
@@ -387,6 +507,7 @@ class _Repo:
                 if owner and (sf.path, owner, m.group(2).split(".")[-1]) not in self.ext.get(m.group(1), ()):
                     self.ext.setdefault(m.group(1), []).append((sf.path, owner, m.group(2).split(".")[-1]))
         self.nav = {}                    # entity -> {navigation property: related entity}
+        self.coll_nav = set()            # (entity, navigation) pairs that are collections
         for ent, (f, _line, _set) in self.entities.items():
             ef = idx.type_file(idx.files[f], ent)
             info = idx.classes.classes.get((ef, ent)) if ef else None
@@ -398,8 +519,10 @@ class _Repo:
                 t = pm.group(1).replace("?", "").strip()
                 g = re.match(r"\w+<\s*([\w.]+)\s*>$", t)
                 t = (g.group(1) if g else t).split(".")[-1].rstrip("[]")
-                if t in self.entities:
+                if t in self.entities or t in self.alias:
                     self.nav.setdefault(ent, {})[pm.group(2)] = t
+                    if g or pm.group(1).replace("?", "").strip().endswith("[]"):
+                        self.coll_nav.add((ent, pm.group(2)))
         self.mediatr = {}                # request type -> [(handler file, handler class)]
         for (f, cls), info in cs:
             for b, g in info["bases"]:
@@ -426,6 +549,59 @@ class _Repo:
             if any(b in ("Specification", "SingleResultSpecification") and g for b, g in info["bases"]):
                 self.specs.setdefault(cls, []).append(f)
 
+    def _projects(self, idx):
+        """.csproj projects: directory -> the project directories it references (transitively, itself included), and
+        the hosts (projects with a program entry point) that run them."""
+        import os
+        dirs = {}
+        for p in getattr(idx, "config_files", ()):
+            if not p.endswith(".csproj"):
+                continue
+            d = os.path.dirname(p)
+            try:
+                with open(os.path.join(idx.root, p), encoding="utf-8", errors="replace") as fh:
+                    xml = fh.read()
+            except OSError:
+                xml = ""
+            refs = set()
+            for rm in re.finditer(r"<ProjectReference\s+Include\s*=\s*\"([^\"]+)\"", xml):
+                target = os.path.normpath(os.path.join(d, rm.group(1).replace("\\", "/"))).replace(os.sep, "/")
+                refs.add(os.path.dirname(target) if target != "." else "")
+            dirs.setdefault(d, set()).update(refs)
+        closure = {}
+        for d in dirs:
+            seen, todo = {d}, [d]
+            while todo:
+                for r in dirs.get(todo.pop(), ()):
+                    if r not in seen:
+                        seen.add(r); todo.append(r)
+            closure[d] = seen
+        self.proj_closure = closure
+        hosts = {self.project_of(sf.path) for sf in self.files
+                 if re.search(r"WebApplication\.Create(?:Slim)?(?:Builder)?\(|Host\.Create(?:Default|Application)Builder\(|\.UseStartup<|\bstatic\s+(?:async\s+)?\S+\s+Main\s*\(", sf.text)}
+        hosts.discard(None)
+        self.proj_hosts = hosts or set(closure)
+
+    def project_of(self, path):
+        """The directory of the nearest .csproj above `path`, or None."""
+        best = None
+        for d in getattr(self, "proj_closure", ()):
+            if (d == "" or path.startswith(d + "/")) and (best is None or len(d) > len(best)):
+                best = d
+        return best
+
+    def runs_with(self, path, projs):
+        """Is code registered in one of the projects `projs` part of a host that runs the code in `path`?"""
+        if not self.proj_closure:
+            return True
+        s = self.project_of(path)
+        if s is None:
+            return True
+        hosts = [h for h in self.proj_hosts if s in self.proj_closure.get(h, ())]
+        if not hosts:
+            return True                  # no host found that runs this project: unknown
+        return any(r in self.proj_closure.get(h, ()) for h in hosts for r in projs)
+
 
 def _aggregates(idx, repo, facts):
     """EF Core: an entity that owns a collection of another entity is saved together with those rows.
@@ -449,33 +625,101 @@ def _aggregates(idx, repo, facts):
                 facts.add("store_relation", DET, _ev(esf, ln), file=ef, source=ent, target=child, load="cascade_delete")
 
 
+def _delete_config(repo):
+    """The model configuration that decides delete behaviour, read once per repository:
+    -> ([(file, offset, owner entity or None, statement, OnDelete behaviour or None, IsRequired flag or None)],
+        [(file, offset, behaviour)] of model-wide `fk.DeleteBehavior = DeleteBehavior.X` loops over GetForeignKeys()).
+    The owner entity is the type the statement configures: `Entity<X>()` in the statement, the enclosing
+    `Entity<X>(b => ...)` call, the enclosing `IEntityTypeConfiguration<X>` class, or an `EntityTypeBuilder<X>`
+    parameter before it."""
+    if getattr(repo, "_delete_cfg", None) is not None:
+        return repo._delete_cfg
+    stmts, defaults = [], []
+    for x in repo.files:
+        t = x.text
+        if "OnDelete" not in t and "IsRequired" not in t and "DeleteBehavior" not in t:
+            continue
+        code = _strip_comments(t)
+        if "GetForeignKeys" in code:
+            for dm in re.finditer(r"\.\s*DeleteBehavior\s*=\s*(?:[\w.]+\.)?DeleteBehavior\s*\.\s*(\w+)", code):
+                defaults.append((x.path, dm.start(), dm.group(1)))
+        calls = []                   # Entity<X>(...) spans: a lambda configuring X inside the parentheses
+        for em in re.finditer(r"\bEntity\s*<\s*(?:[\w.]+\.)?(\w+)\s*>\s*\(", code):
+            calls.append((em.end() - 1, em.end() + len(_balanced(code, em.end() - 1)), em.group(1)))
+        confs = []                   # IEntityTypeConfiguration<X> class bodies
+        for cm in re.finditer(r"\bclass\s+\w+[^{;]*\bIEntityTypeConfiguration\s*<\s*(?:[\w.]+\.)?(\w+)\s*>[^{;]*\{", code):
+            confs.append((cm.end() - 1, cm.end() + len(_braced(code, cm.end() - 1)), cm.group(1)))
+        builders = [(bm.start(), bm.group(1)) for bm in re.finditer(r"\bEntityTypeBuilder\s*<\s*(?:[\w.]+\.)?(\w+)\s*>", code)]
+        for m in re.finditer(r"\bOnDelete\s*\(\s*(?:[\w.]+\.)?DeleteBehavior\s*\.\s*(\w+)|\bIsRequired\s*\(\s*(true|false)?\s*\)", code):
+            start = max(code.rfind(";", 0, m.start()), code.rfind("{", 0, m.start()), code.rfind("}", 0, m.start())) + 1
+            stmt = code[start:m.end()]
+            own = re.findall(r"\bEntity\s*<\s*(?:[\w.]+\.)?(\w+)\s*>", stmt)
+            owner = own[-1] if own else None
+            if owner is None:
+                inner = [c for c in calls if c[0] < m.start() <= c[1]]
+                owner = max(inner)[2] if inner else None
+            if owner is None:
+                inner = [c for c in confs if c[0] < m.start() <= c[1]]
+                owner = max(inner)[2] if inner else None
+            if owner is None:
+                prev = [b for b in builders if b[0] < m.start()]
+                owner = prev[-1][1] if prev else None
+            stmts.append((x.path, m.start(), owner, stmt, m.group(1), (m.group(2) != "false") if m.group(0).startswith("IsRequired") else None))
+    repo._delete_cfg = (stmts, defaults)
+    return repo._delete_cfg
+
+
 def _cascade_delete(idx, repo, parent, child, coll_navs):
     """EF Core's delete behaviour for the relationship parent (1) -> child (many): Cascade by convention when the
     dependent's foreign key is required -- a non-nullable value-type `<Nav>Id` / `<Parent>Id` / `<Parent>Key`
     property, or [Required] / IsRequired() on it or its reference navigation -- and ClientSetNull (no database
-    cascade) when it is optional or a shadow property. OnDelete(DeleteBehavior.X) in the model configuration
-    overrides the convention."""
+    cascade) when it is optional or a shadow property. OnDelete(DeleteBehavior.X) on this relationship in the
+    model configuration overrides the convention, and a model-wide `fk.DeleteBehavior = DeleteBehavior.X` loop
+    over GetForeignKeys() overrides both when it runs later (or nothing specific is configured)."""
     cf = idx.type_file(idx.files[repo.entities[child][0]], child)
     info = idx.classes.classes.get((cf, child)) if cf else None
     if not info:
         return False
     body = "\n".join(idx.files[cf].lines[info["start"] - 1:info["end"]])
     refs = [m.group(1) for m in re.finditer(r"\bpublic\s+(?:virtual\s+|required\s+)*(?:[\w.]+\.)?" + re.escape(parent) + r"\??\s+(\w+)\s*\{", body)]
-    # an explicit OnDelete (or IsRequired) on this relationship, from either side
-    required = None
-    for x in repo.files:
-        code = _strip_comments(x.text)
-        for m in re.finditer(r"\bOnDelete\s*\(\s*(?:[\w.]+\.)?DeleteBehavior\s*\.\s*(\w+)|\bIsRequired\s*\(\s*(true|false)?\s*\)", code):
-            start = max(code.rfind(";", 0, m.start()), code.rfind("{", 0, m.start())) + 1
-            stmt = code[start:m.end()]
-            members = set(re.findall(r"=>\s*\w+\s*\.\s*(\w+)", stmt))
-            typed = set(re.findall(r"\b(?:Entity|EntityTypeBuilder|IEntityTypeConfiguration)\s*<\s*(?:[\w.]+\.)?(\w+)\s*>", code[:m.start()]))
-            if (members & set(coll_navs) and (parent in typed or not typed)) or (members & set(refs) and (child in typed or not typed)) \
-                    or re.search(r"\bWithMany\s*\(\s*\w+\s*=>\s*\w+\s*\.\s*(?:" + "|".join(map(re.escape, coll_navs)) + r")\b", stmt):
-                if m.group(1):
-                    return m.group(1) in ("Cascade", "ClientCascade")
-                if re.search(r"\b(?:HasOne|HasMany|WithOne|WithMany|HasForeignKey)\s*\(", stmt):
-                    required = m.group(2) != "false"
+    stmts, defaults = _delete_config(repo)
+
+    def nav(kind, stmt):
+        """Members named by HasOne/HasMany/WithOne/WithMany lambdas (or strings) and their generic types."""
+        names = set(re.findall(r"\b" + kind + r"\s*\(\s*(?:\w+\s*=>\s*\w+\s*\.\s*(\w+)|\"(\w+)\")", stmt))
+        types = set(re.findall(r"\b" + kind + r"\s*<\s*(?:[\w.]+\.)?(\w+)\s*>", stmt))
+        return {a or b for a, b in names}, types
+
+    def configures(owner, stmt):
+        """Does the statement configure the parent -> child relationship?"""
+        has_one, has_one_t = nav("HasOne", stmt)
+        has_many, has_many_t = nav("HasMany", stmt)
+        with_many, _ = nav("WithMany", stmt)
+        with_one, _ = nav("WithOne", stmt)
+        if owner == child and (has_one & set(refs) or parent in has_one_t):
+            return not with_many or bool(with_many & set(coll_navs))
+        if owner == parent and (has_many & set(coll_navs) or child in has_many_t):
+            return not with_one or bool(with_one & set(refs))
+        if owner is None:            # the configured type is unknown: both ends must name this relationship
+            return bool((has_one & set(refs) and (with_many & set(coll_navs) or not with_many))
+                        or (has_many & set(coll_navs) and (with_one & set(refs) or not with_one)))
+        return False
+
+    required, explicit = None, None
+    for f, off, owner, stmt, behaviour, req in stmts:
+        if not configures(owner, stmt):
+            continue
+        if behaviour:
+            explicit = (f, off, behaviour)
+            break
+        if req is not None and re.search(r"\b(?:HasOne|HasMany|WithOne|WithMany|HasForeignKey)\b", stmt):
+            required = req
+    if defaults:
+        f, off, behaviour = defaults[-1]
+        if explicit is None or (explicit[0] == f and off > explicit[1]):
+            return behaviour in ("Cascade", "ClientCascade")
+    if explicit is not None:
+        return explicit[2] in ("Cascade", "ClientCascade")
     if required is not None:
         return required
     fks = [n + "Id" for n in refs] + [parent + "Id", parent + "Key"]
@@ -496,8 +740,11 @@ def run(idx, facts):
     repo = _Repo(idx)
     if not repo.files:
         return
+    first = len(facts.facts)
     _aggregates(idx, repo, facts)
     for ent, (f, line, setname) in sorted(repo.entities.items()):
+        if ent in repo.alias:
+            continue                     # DbSet<AppUser>: the Identity user table, modelled below
         facts.add("store_access", DET, _ev(idx.files[f], line), file=f, technology=repo.tech, operation="model_definition", logical_name=ent)
         ef = idx.type_file(idx.files[f], ent)
         info = idx.classes.classes.get((ef, ent)) if ef else None
@@ -519,6 +766,15 @@ def run(idx, facts):
     _route_prefix_convention(idx, repo, facts)
     for sf in repo.files:
         _file(idx, sf, facts, repo)
+    if repo.alias:                       # the Identity entity types are their Identity tables
+        for f in facts.facts[first:]:
+            if f.get("detector") != DET:
+                continue
+            if f["kind"] == "store_access" and f.get("logical_name") in repo.alias:
+                f["logical_name"] = repo.alias[f["logical_name"]]
+            elif f["kind"] == "store_relation":
+                f["source"] = repo.alias.get(f["source"], f["source"])
+                f["target"] = repo.alias.get(f["target"], f["target"])
 
 
 def _route_prefix_convention(idx, repo, facts):
@@ -526,7 +782,7 @@ def _route_prefix_convention(idx, repo, facts):
     (`CombineAttributeRouteModel`), registered with `Conventions.Add(new X("api"))`. The prefix is
     the string literal passed to the constructor; a configuration value with a `?? "literal"`
     default counts as the literal."""
-    convs = set()
+    convs = {}                           # convention class -> does it also prefix controllers without a route?
     for sf in repo.files:
         text = _strip_comments(sf.text)
         for m in re.finditer(r"\bclass\s+(\w+)[^{;]*:\s*[^{;]*\bIApplicationModelConvention\b[^{;]*\{", text):
@@ -539,9 +795,16 @@ def _route_prefix_convention(idx, repo, facts):
                 continue
             if _filters_controllers(body):
                 continue
-            convs.add(m.group(1))
+            # CombineAttributeRouteModel(prefix, null) is the prefix: a convention that combines every selector, or
+            # assigns in the branch for selectors without a route model, prefixes controllers without [Route] too;
+            # one guarded by `AttributeRouteModel != null` alone leaves them as they are
+            guarded = re.search(r"AttributeRouteModel\s*(?:!=\s*null|is\s+not\s+null|is\s*\{)", body)
+            unrouted = not guarded or bool(re.search(r"AttributeRouteModel\s*(?:==\s*null|is\s+null)\b", body)) \
+                or bool(re.search(r"\belse\b[^;]*?\.\s*AttributeRouteModel\s*=(?!=)", body, re.S))
+            convs[m.group(1)] = convs.get(m.group(1), False) or unrouted
     if not convs:
         return
+    done = {}                            # project -> the first registration in it
     for sf in sorted(repo.files, key=lambda f: f.path):
         text = _strip_comments(sf.text)
         for m in re.finditer(r"Conventions\s*\.\s*(?:Add|Insert)\s*\(\s*(?:\d+\s*,\s*)?new\s+(\w+)\s*\(", text):
@@ -564,9 +827,15 @@ def _route_prefix_convention(idx, repo, facts):
                         vals |= {_literal_arg(_balanced(xt, cm.end() - 1)) for cm in re.finditer(r"\.\s*" + re.escape(ext.group(1)) + r"\s*\(", xt)}
                     vals.discard(None)
                     prefix = vals.pop() if len(vals) == 1 else None
-            if prefix is not None and prefix.strip("/"):
-                facts.add("global_prefix", DET, _ev(sf, sf.line_of_offset(m.start())), file=sf.path, prefix="/" + prefix.strip("/"), scope="mvc_controllers")
-                return
+            proj = repo.project_of(sf.path)
+            if prefix is not None and prefix.strip("/") and proj not in done:
+                done[proj] = (sf, m.start(), "/" + prefix.strip("/"), convs[m.group(1)])
+    # one registration: the service's prefix; several (one per API project): each for its project and the projects it references
+    for proj, (sf, at, prefix, unrouted) in done.items():
+        dirs = [None] if len(done) == 1 or proj is None else sorted(repo.proj_closure.get(proj, {proj}), key=lambda d: (d != proj, d))
+        for d in dirs:
+            extra = dict(module_dir=d) if d is not None else {}
+            facts.add("global_prefix", DET, _ev(sf, sf.line_of_offset(at)), file=sf.path, prefix=prefix, scope="mvc_controllers", unrouted=unrouted, **extra)
 
 
 def _filters_controllers(body):
@@ -664,9 +933,10 @@ def _includes(sf, facts, repo, scopes):
 LINQ_OPS = r"(?:Where|Any|All|Select|SelectMany|OrderBy|OrderByDescending|ThenBy|ThenByDescending|Count|LongCount|First|FirstOrDefault|Single|SingleOrDefault|GroupBy|Sum|Max|Min|Average)(?:Async)?"
 
 
-def _nav_filters(sf, facts, repo, scopes):
+def _nav_filters(sf, facts, repo, scopes, not_ctx=None):
     """A navigation property used inside a LINQ lambda of a method that queries the owning entity
-    (`articles.Where(x => x.Author.Username == name)`) joins the related table in that query."""
+    (`articles.Where(x => x.Author.Username == name)`) joins the related table in that query. A set name on a
+    receiver typed as something other than a DbContext (`cart.Orders`, an in-memory collection) is no query."""
     if not repo.nav:
         return
     for n in walk(sf.tree.root_node):
@@ -675,12 +945,13 @@ def _nav_filters(sf, facts, repo, scopes):
         body = sf.node_text(n)
         if "=>" not in body:
             continue
-        ents = {repo.sets[m.group(1)] for m in re.finditer(r"\.\s*(\w+)\b(?!\s*\()", body) if m.group(1) in repo.sets}
+        first = sf.line(n)
+        ents = {repo.sets[m.group(2)] for m in re.finditer(r"(?:(?<![\w.])(\w+)\s*)?\.\s*(\w+)\b(?!\s*\()", body)
+                if m.group(2) in repo.sets and not (m.group(1) and not_ctx and not_ctx(m.group(1), first + body[:m.start()].count("\n")))}
         ents |= {m.group(1) for m in re.finditer(r"\b(?:DbSet|IQueryable)<\s*(\w+)\s*>", body) if m.group(1) in repo.entities}
         ents |= {m.group(1) for m in re.finditer(r"\bSet<\s*(\w+)\s*>\s*\(", body) if m.group(1) in repo.entities}
         if not ents:
             continue
-        first = sf.line(n)
         hits = []
         for lm in re.finditer(r"\.\s*" + LINQ_OPS + r"\s*\(\s*(\w+)\s*=>", body):
             inner = _balanced(body, body.index("(", lm.start()))
@@ -768,8 +1039,17 @@ def _projections(idx, sf, facts, repo, scopes):
                 if prop in ignored:
                     continue
                 # an exact member of the entity wins over flattening (`ListId` <- ListId, not List.Id)
+                # AutoMapper's aggregate flattening on a collection navigation: `LinesCount` <- Lines.Count(),
+                # `LinesSumTotal` <- Lines.Sum(l => l.Total): a correlated subquery on the related table
+                def flattens(n, rest):
+                    if rest in _class_props(idx, sf, navs[n]):
+                        return True
+                    if (ent, n) not in repo.coll_nav:
+                        return False
+                    am = re.fullmatch(r"(Count|LongCount|Any)|(Sum|Min|Max|Average)(\w+)", rest)
+                    return bool(am) and (am.group(1) is not None or am.group(3) in _class_props(idx, sf, navs[n]))
                 nav = prop if prop in navs else None if prop in own else \
-                    next((n for n in sorted(navs, key=len, reverse=True) if prop.startswith(n) and prop[len(n):] in _class_props(idx, sf, navs[n])), None)
+                    next((n for n in sorted(navs, key=len, reverse=True) if prop.startswith(n) and flattens(n, prop[len(n):])), None)
                 if nav:
                     hit.add(nav)
                 if nav == prop and et not in repo.entities and et != dto:
@@ -834,9 +1114,12 @@ def _file(idx, sf, facts, repo):
         ln = sf.line_of_offset(re.search(r"WebApplication\.Create(Builder)?\(|Host\.CreateDefaultBuilder\(|\.UseStartup<|IApplicationBuilder\s+\w+", text).start())
         facts.add("app", DET, _ev(sf, ln), file=sf.path, framework="aspnetcore")
         facts.add("listener", DET, _ev(sf, ln), file=sf.path, port="?", tls="UseHttpsRedirection" in text or "UseHsts" in text)
-        if re.search(r"FallbackPolicy\s*=|RequireAuthenticatedUser\(\)", text):
-            m = re.search(r"FallbackPolicy\s*=|RequireAuthenticatedUser\(\)", text)
-            facts.add("control", DET, _ev(sf, sf.line_of_offset(m.start())), file=sf.path, control_kind="authn", name="authorization fallback policy", scope="service")
+        # only a fallback policy guards every endpoint; RequireAuthenticatedUser() inside a named policy
+        # (AddPolicy("Admin", p => p.RequireAuthenticatedUser())) guards only the endpoints that name it
+        ccode = _strip_comments(text)
+        fb = next((m for m in re.finditer(r"\bFallbackPolicy\s*=(?![=>])(?!\s*(?:null|default)\b)|\bSetFallbackPolicy\s*\((?!\s*(?:null|default)\b)", ccode)), None)
+        if fb:
+            facts.add("control", DET, _ev(sf, sf.line_of_offset(fb.start())), file=sf.path, control_kind="authn", name="authorization fallback policy", scope="service")
         if "AllowAnyOrigin" in text:
             facts.add("weakness", DET, _ev(sf, sf.line_of_offset(text.index("AllowAnyOrigin"))), file=sf.path, weakness_kind="permissive_cors", name="CORS AllowAnyOrigin")
     if re.search(r"ServerCertificateCustomValidationCallback\s*=\s*(\([^)]*\)\s*=>\s*true|HttpClientHandler\.DangerousAcceptAnyServerCertificateValidator)", text):
@@ -864,7 +1147,8 @@ def _file(idx, sf, facts, repo):
             own = re.match(r'\s*"([^"]*)"', rm[-1]).group(1).replace("[controller]", token) if rm else ""
             # an application-model convention prefix combines with the controller's template unless it is absolute
             mvc = not (own.startswith("/") or own.startswith("~/"))
-            facts.add("router", DET, _ev(sf, start), file=sf.path, local=cls, own_prefix=own.lstrip("~").replace("/[action]", "").replace("[action]", ""), root=True, mvc_controller=mvc)
+            facts.add("router", DET, _ev(sf, start), file=sf.path, local=cls, own_prefix=own.lstrip("~").replace("/[action]", "").replace("[action]", ""), root=True, mvc_controller=mvc,
+                      class_route=bool(rm))
             action_in_prefix = "[action]" in own
             class_auth = _authorize_controls(own_attrs) + [c for _c, attrs, _m in inherited for c in _authorize_controls(attrs)]
             for kind, name in list(dict.fromkeys(class_auth)):
@@ -956,12 +1240,28 @@ def _file(idx, sf, facts, repo):
         ft = names.get(recv) or (C.field_type(sf.path, owner, recv) if owner else None)
         return bool(ft) and (ft[0] in repo.contexts or ft[0].endswith("Context"))
     scopes = _scopes(sf, repo.sets, is_ctx)
+    spans = []
+
+    def method_spans():
+        """(start, end) lines of the file's methods, constructors and local functions."""
+        if not spans:
+            spans.extend((sf.line(n), sf.end_line(n)) for n in walk(sf.tree.root_node)
+                         if n.type in ("method_declaration", "constructor_declaration", "local_function_statement", "accessor_declaration"))
+            spans.append((0, 0))
+        return spans
     raw_sql = next((t for u, t in (("Npgsql", "postgres"), ("Google.Cloud.Spanner.Data", "sql"), ("Microsoft.Data.SqlClient", "mssql"), ("System.Data.SqlClient", "mssql"),
                                   ("MySqlConnector", "mysql"), ("MySql.Data", "mysql"), ("Microsoft.Data.Sqlite", "sqlite"), ("Dapper", repo.tech))
                     if re.search(r"^\s*using\s+" + re.escape(u) + r"\b", sf.text, re.M)), None)
     sql_consts = dict(re.findall(r"\bstring\s+(\w+)\s*=\s*\"(\w+)\"", sf.text)) if raw_sql else {}
     _includes(sf, facts, repo, scopes)
-    _nav_filters(sf, facts, repo, scopes)
+    def not_ctx(recv, ln):
+        """Is `recv` typed (parameter, local or field) as something other than an EF Core context?"""
+        if recv == "this":
+            return False
+        owner = C.class_at(sf.path, ln)
+        ft = _scope_type(scopes, ln, recv) or (C.field_type(sf.path, owner, recv) if owner else None)
+        return bool(ft) and not (ft[0] in repo.contexts or ft[0].endswith("Context"))
+    _nav_filters(sf, facts, repo, scopes, not_ctx)
     _projections(idx, sf, facts, repo, scopes)
     for i, l in enumerate(lines, 1):
         s = l.strip()
@@ -991,12 +1291,38 @@ def _file(idx, sf, facts, repo):
             for pname, phost, pline, pfile in repo.idps:      # the challenge hands the browser to a registered external provider
                 if pfile.split("/")[0] == sf.path.split("/")[0]:
                     facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol="https", operation="challenge", sdk_service=pname, host=phost, entity_kind="system", package="Microsoft.AspNetCore.Authentication")
-        m = re.search(r"\b(\w+)\s*\.\s*MapIdentityApi<\s*[\w.]+\s*>\s*\(", l)
-        if m:                                     # ASP.NET Core Identity's built-in endpoints, relative to the receiver's prefix
-            recv = m.group(1)
+        mi = re.search(r"\.\s*MapIdentityApi\s*<\s*[\w.]+\s*>\s*\(", code_lines[i - 1]) if i <= len(code_lines) else None
+        hm = None
+        if mi:
+            # the receiver chain: `app.MapIdentityApi<U>()`, `group.MapIdentityApi<U>()` or
+            # `app.MapGroup("/account").RequireAuthorization().MapIdentityApi<U>()` (on one line or several)
+            pos = offsets[i - 1] + mi.start()
+            head = code[max(code.rfind(";", 0, pos), code.rfind("{", 0, pos), code.rfind("}", 0, pos)) + 1:pos]
+            hm = re.fullmatch(r"\s*(?:return\s+)?(\w+)\s*((?:\.\s*\w+\s*(?:<[^<>]*>)?\s*\((?:[^()]|\([^()]*\))*\)\s*)*)", head)
+        if hm and not re.search(r"\.\s*MapGroup\s*\(\s*(?!\"[^\"]*\"\s*\))", hm.group(2)):   # a computed group prefix: the paths are unknown
+            m = hm
+            recv, chain = hm.group(1), hm.group(2)
             if recv not in groups and f"minimal:{recv}" not in groups:
                 groups.add(f"minimal:{recv}")
                 facts.add("router", DET, _ev(sf, i), file=sf.path, local=recv, own_prefix="", root=True)
+            prefixes = re.findall(r"\.\s*MapGroup\s*\(\s*\"([^\"]*)\"\s*\)", chain)
+            chain_authed = bool(_require_authorization(chain))
+            chain_anon = bool(re.search(r"\.\s*AllowAnonymous\s*\(", chain))
+            if prefixes or chain_authed or chain_anon:
+                # an inline group: a router of its own under the receiver, carrying the group's controls
+                g = f"{recv}:identity:{i}"
+                facts.add("router", DET, _ev(sf, i), file=sf.path, local=g, own_prefix="", root=False)
+                facts.add("router_mount", DET, _ev(sf, i), file=sf.path, parent=recv, prefix="/" + "/".join(p.strip("/") for p in prefixes if p.strip("/")),
+                          child_file=sf.path, child_local=g)
+                for kind, name in _require_authorization(chain):
+                    facts.add("control", DET, _ev(sf, i), file=sf.path, control_kind=kind, name=name, scope="router", router=g, ordered=False)
+                parent[g] = recv
+                if chain_authed:
+                    group_auth.add(g)
+                if chain_anon:
+                    anon_groups.add(g)
+                recv = g
+            tail_ctl = _require_authorization(_statement(code, pos)[len(mi.group(0)):])
             # each route is library code: what it touches follows IdentityApiEndpointRouteBuilderExtensions
             # (login and refresh build the claims principal from the user, claims and roles; login and
             # manage/2fa read and write the authenticator key and recovery codes in the user tokens)
@@ -1008,8 +1334,19 @@ def _file(idx, sf, facts, repo):
                                                 ("POST", "/resetPassword", 0, [("users", "write")]), ("POST", "/manage/2fa", 1, [("users", "write"), ("tokens", "write")]),
                                                 ("GET", "/manage/info", 1, [("users", "read")]), ("POST", "/manage/info", 1, [("users", "write")])):
                 ctl = [facts.add("control", DET, _ev(sf, i), file=sf.path, control_kind="authn", name="MapIdentityApi.RequireAuthorization", scope="route")] if authed else []
+                ctl += [facts.add("control", DET, _ev(sf, i), file=sf.path, control_kind=k, name=n, scope="route") for k, n in tail_ctl]
+                # the library's own endpoints carry no [AllowAnonymous]: a group's RequireAuthorization still guards them
+                anon, g2 = None, recv
+                for _ in range(10):          # the nearest group that decides
+                    if g2 in anon_groups or g2 in group_auth:
+                        anon = g2 in anon_groups
+                        break
+                    if g2 not in parent:
+                        break
+                    g2 = parent[g2]
+                anon = (not authed) if anon is None else anon
                 eid = facts.add("entry_point", DET, _ev(sf, i), file=sf.path, protocol="http", method=verb, path=path, router=recv, route_controls=ctl,
-                                anonymous=not authed, handler_scope="provided", provided_by="Microsoft.AspNetCore.Identity", infrastructure=False)
+                                anonymous=anon, handler_scope="provided", provided_by="Microsoft.AspNetCore.Identity", infrastructure=False)
                 for role, op in touches:
                     if role in tbl:
                         facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation=op, logical_name=tbl[role], method="MapIdentityApi",
@@ -1040,6 +1377,12 @@ def _file(idx, sf, facts, repo):
                 continue
             ftype, generic = ft
             if ftype in REPO_TYPES and generic:
+                if ftype in ("IQueryable", "IOrderedQueryable", "DbSet"):
+                    if generic not in repo.entities and ftype != "DbSet":
+                        continue         # a query of a projection (IQueryable<string>, IQueryable<OrderDto>) names no table
+                    for hf, hcls, et in repo.ext.get(meth, ()):       # a query extension: query.WithLines()
+                        if et == generic or et not in repo.entities:
+                            facts.add("call_edge", DET, _ev(sf, i), file=sf.path, line=i, target_file=hf, target_symbol=f"{hcls}.{meth}")
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology="mongodb" if ftype == "IMongoCollection" else repo.tech, operation="write" if WRITE_METHODS.match(meth) else "read", logical_name=generic, method=meth)
             elif ftype in ("IDistributedCache", "IDatabase", "IConnectionMultiplexer", "IMemoryCache") and re.match(r"(Get|Set|Remove|String|Hash|Key|List|Refresh)", meth):
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology="redis" if ftype != "IMemoryCache" else "memcached", operation="write" if re.match(r"(Set|Remove|StringSet|HashSet|KeyDelete|ListPush)", meth) else "read", logical_name=None, method=meth) if ftype != "IMemoryCache" else None
@@ -1069,8 +1412,9 @@ def _file(idx, sf, facts, repo):
                     rest = lines[i]          # the argument starts on the next line
                 arg = re.match(r"\s*new\s+([\w.]+)|\s*(\w+)\s*[,)]", rest)
                 req = arg.group(1) if arg and arg.group(1) else None
-                if arg and arg.group(2):        # var q = new X(...); _mediator.Send(q)
-                    decl = [d.group(1) for d in re.finditer(r"\b" + re.escape(arg.group(2)) + r"\s*=\s*new\s+([\w.]+)", "\n".join(lines[max(0, i - 20):i]))]
+                if arg and arg.group(2):        # var q = new X(...); _mediator.Send(q), within the enclosing method
+                    lo = max([s0 for s0, e0 in method_spans() if s0 <= i <= e0] or [i - 20])
+                    decl = [d.group(1) for d in re.finditer(r"\b" + re.escape(arg.group(2)) + r"\s*=\s*new\s+([\w.]+)", "\n".join(lines[max(0, lo - 1):i]))]
                     req = decl[-1] if decl else (_scope_type(scopes, i, arg.group(2)) or (None,))[0]
                 if arg and arg.group(2) and "." not in (req or "."):
                     # the parameter's declared type with its qualifier: `Create.Command command`
@@ -1082,10 +1426,11 @@ def _file(idx, sf, facts, repo):
                     facts.add("call_edge", DET, _ev(sf, i), file=sf.path, line=i, target_file=hf, target_symbol=f"{hcls}.Handle")
                 if meth != "Publish":         # Send and CreateStream run the request pipeline around the handler
                     short = (req or "").split(".")[-1]
-                    for pf, pcls, pmeth, preq, stream in repo.pipeline:
+                    for pf, pcls, pmeth, preq, stream, cons, projs in repo.pipeline:
                         if stream != (meth == "CreateStream"):
                             continue
-                        if preq is None or (preq == short and short):
+                        if (preq is None and _pipeline_applies(repo, sf, short, cons, projs)) or \
+                                (preq == short and short and _pipeline_applies(repo, sf, short, (), projs)):
                             facts.add("call_edge", DET, _ev(sf, i), file=sf.path, line=i, target_file=pf, target_symbol=f"{pcls}.{pmeth}")
         if repo.specs and "new " in l:
             for nm in re.finditer(r"\bnew\s+(\w+)\s*\(", l):
@@ -1121,10 +1466,12 @@ def _file(idx, sf, facts, repo):
             ft = typed(cm.group(1))
             ent = repo.sets.get(cm.group(2))
             if ft and ent and (ft[0] in repo.contexts or ft[0].endswith("Context")):
-                for hf, hcls, et in repo.ext.get(cm.group(3), ()):       # a query extension on this set's entity: context.Orders.WithDetails()
-                    if et != ent and et in repo.entities:
-                        continue
-                    facts.add("call_edge", DET, _ev(sf, i), file=sf.path, line=i, target_file=hf, target_symbol=f"{hcls}.{cm.group(3)}")
+                # a query extension on this set's entity anywhere in the chain: context.Orders.Where(...).WithDetails()
+                for name in dict.fromkeys([cm.group(3)] + re.findall(r"\.\s*(\w+)\s*(?:<[^<>]*>)?\s*\(", chain[cm.end():])):
+                    for hf, hcls, et in repo.ext.get(name, ()):
+                        if et != ent and et in repo.entities:
+                            continue
+                        facts.add("call_edge", DET, _ev(sf, i), file=sf.path, line=i, target_file=hf, target_symbol=f"{hcls}.{name}")
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation="write" if WRITE_METHODS.match(cm.group(3)) else "read", logical_name=ent, method=cm.group(3))
         if raw_sql:               # ADO.NET command text: Npgsql, SqlClient, Spanner, Dapper
             sm = re.search(r"\"\s*((?:SELECT|INSERT|UPDATE|DELETE)\b[^\"]*)\"?", l)

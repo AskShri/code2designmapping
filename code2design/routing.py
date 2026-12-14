@@ -34,10 +34,14 @@ class Routing:
         self.mvc_prefix = {}          # scope "mvc_controllers": an MVC convention prefix, only for routers marked mvc_controller
         self.module_prefix = {}       # module_dir set: the prefix applies only to routers in that directory
         for g in sorted(facts.by_kind("global_prefix"), key=lambda g: g["id"]):
-            if g.get("module_dir") is not None and g.get("scope") != "mvc_controllers":
+            if g.get("scope") == "mvc_controllers":
+                # per project directory (module_dir) when given; `unrouted` False: only controllers with a route of their own
+                self.mvc_prefix.setdefault(service_of(g["file"]), {}).setdefault(g.get("module_dir"), (g["prefix"], g.get("unrouted", True)))
+                continue
+            if g.get("module_dir") is not None:
                 self.module_prefix.setdefault(service_of(g["file"]), {}).setdefault(g["module_dir"], g["prefix"])
                 continue
-            (self.mvc_prefix if g.get("scope") == "mvc_controllers" else self.global_prefix).setdefault(service_of(g["file"]), g["prefix"])
+            self.global_prefix.setdefault(service_of(g["file"]), g["prefix"])
         self.router_controls = {}
         self.service_controls = {}
         for c in facts.by_kind("control"):
@@ -54,37 +58,98 @@ class Routing:
         best = max((d for d in mods if path.startswith(d)), key=len, default=None)
         return mods[best] if best is not None else self.global_prefix.get(svc, "")
 
+    def _mvc(self, path, r):
+        """The MVC convention prefix for controller router `r` defined in `path`: the one registered in the innermost
+        project directory that holds it (else service-wide); none for a controller without a class route when the
+        convention only combines existing route models."""
+        mods = self.mvc_prefix.get(self.service_of(path)) or {}
+        best = max((d for d in mods if d is not None and (d == "" or path.startswith(d.rstrip("/") + "/"))), key=len, default=None)
+        prefix, unrouted = mods.get(best) if best is not None else mods.get(None, ("", True))
+        if not unrouted and r.get("class_route") is False:
+            return ""
+        return prefix
+
     def _mounts_of(self, key):
         exact = [m for m in self.mounts if m["child_file"] == key[0] and m["child_local"] == key[1] and (m["file"], m["parent"]) != key]
         if exact:
             return exact
         return [m for m in self.mounts if m["child_file"] == key[0] and m["child_local"] is None and (m["file"], m["parent"]) != key]
 
-    def _chain(self, key, before_line, depth, seen):
-        """-> (base prefix of `key`, [(router key, (line, pos) before which controls apply, base prefix)], rooted)."""
+    def _mounted_root(self, key, r):
+        """A root router that is served through a mount: an app mounted on another app (`app.use('/admin', admin)`,
+        an exact mount of that local), or a typed `app` parameter whose callers pass it a router. Every mount is a
+        copy of its routes (see _chains), so callers that disagree (the root app and a sub-app, two sub-apps) each get
+        their own copy with their own prefix and controls."""
+        if r.get("root_unless_mounted"):
+            ms = self._mounts_of(key)
+        else:
+            ms = [m for m in self.mounts if m["child_file"] == key[0] and m["child_local"] == key[1] and (m["file"], m["parent"]) != key]
+        return bool(ms)
+
+    MAX_CHAINS = 16
+
+    def _chains(self, key, before_line, depth, seen):
+        """Every way `key` is served: a router mounted several times (two sub-apps passed to one register function,
+        a factory result mounted twice) serves its routes once per mount.
+        -> [(base prefix of `key`, [(router key, (line, pos) before which controls apply, base prefix)], rooted)]."""
         r = self.routers.get(key)
         own = (r or {}).get("own_prefix") or ""
-        if r and r["root"] and r.get("root_unless_mounted") and self._mounts_of(key):
-            r = dict(r, root=False)      # a typed `app` parameter that a caller passes a (mounted) sub-app to
+        if r and r["root"] and self._mounted_root(key, r):
+            r = dict(r, root=False)      # a sub-app mounted on another app, or a typed `app` parameter a caller passes one to
         if (r and r["root"]) or depth > 8 or key in seen:
             base = own if (r and r.get("no_global_prefix")) else join_path(self._gp(key[0]), own)
             if r and r.get("mvc_controller") and not r.get("no_global_prefix"):
-                base = join_path(self._gp(key[0]), self.mvc_prefix.get(self.service_of(key[0]), ""), own)
-            return base, [(key, before_line, base)], bool(r and r["root"])
+                base = join_path(self._gp(key[0]), self._mvc(key[0], r), own)
+            return [(base, [(key, before_line, base)], bool(r and r["root"]))]
         ms = self._mounts_of(key)
         if not ms:
             base = join_path(self._gp(key[0]), own)
-            return base, [(key, before_line, base)], False
-        m = ms[0]
-        pbase, pctx, rooted = self._chain((m["file"], m["parent"]), (m["evidence"][0]["start_line"], _pos(m)), depth + 1, seen | {key})
-        base = join_path(pbase, m["prefix"], own)
-        return base, pctx + [(key, before_line, base)], rooted
+            return [(base, [(key, before_line, base)], False)]
+        out = []
+        for m in ms:
+            for pbase, pctx, rooted in self._chains((m["file"], m["parent"]), (m["evidence"][0]["start_line"], _pos(m)), depth + 1, seen | {key}):
+                base = join_path(pbase, m["prefix"], own)
+                out.append((base, pctx + [(key, before_line, base)], rooted))
+                if len(out) >= self.MAX_CHAINS:
+                    return out
+        return out
+
+    def _chain(self, key, before_line, depth, seen):
+        """-> the first of _chains: (base prefix, context, rooted)."""
+        return self._chains(key, before_line, depth, seen)[0]
 
     def resolve(self, ep):
-        """-> (full normalized path, [control facts], rooted) for an entry_point fact."""
+        """-> (full normalized path, [control facts], rooted) for an entry_point fact: its first copy."""
+        return self.resolve_all(ep)[0]
+
+    def resolve_all(self, ep):
+        """-> [(full normalized path, [control facts], rooted)], one per distinct path the route is served at. Two
+        mounts that serve it at the same path keep the controls both apply; a control only one applies is kept
+        marked conditional (the request may be answered by the other copy)."""
         key = (ep.get("router_file") or ep["file"], ep["router"])
         line = ep["evidence"][0]["start_line"]
-        base, ctx, rooted = self._chain(key, (line, _pos(ep)), 0, frozenset())
+        by_path = {}
+        for base, ctx, rooted in self._chains(key, (line, _pos(ep)), 0, frozenset()):
+            full, ctls, rooted = self._resolve_chain(ep, base, ctx, rooted)
+            by_path.setdefault(full, []).append((ctls, rooted))
+        res = []
+        for full, copies in by_path.items():
+            if len(copies) == 1:
+                res.append((full, copies[0][0], copies[0][1]))
+                continue
+            ids = [{c["id"] for c in ctls} for ctls, _r in copies]
+            common = set.intersection(*ids)
+            merged, seen_ids = [], set()
+            for ctls, _r in copies:
+                for c in ctls:
+                    if c["id"] in seen_ids:
+                        continue
+                    seen_ids.add(c["id"])
+                    merged.append(c if c["id"] in common else dict(c, conditional=True))
+            res.append((full, merged, any(r for _c, r in copies)))
+        return res
+
+    def _resolve_chain(self, ep, base, ctx, rooted):
         full = norm_path(join_path(base, ep["path"])) if ep["path"] != "*" else "*"
         out = []
         for rkey, (bline, bpos), rbase in ctx:
@@ -98,8 +163,18 @@ class Routing:
                     want = norm_path(join_path(rbase, c["path_prefix"]))
                     if not (full == want or full.startswith(want.rstrip("/") + "/")):
                         continue
-                if c.get("unless_paths") and Routing._unless(c["unless_paths"], full):
-                    continue                       # mw.unless({ path }): skipped for these request paths
+                if c.get("unless_paths"):
+                    # mw.unless({ path }): skipped for these request paths; useOriginalUrl: false tests the path below
+                    # the middleware's mount point (req.url)
+                    tested = full
+                    if c.get("unless_relative"):
+                        mp = norm_path(join_path(rbase, c.get("path_prefix") or ""))
+                        tested = norm_path(full[len(mp.rstrip("/")):]) if mp != "/" and full.startswith(mp.rstrip("/")) else full
+                    hit = Routing._unless(c["unless_paths"], tested)
+                    if hit is True:
+                        continue
+                    if hit == "maybe":
+                        c = dict(c, conditional=True)   # skipped for some values of the route's parameters
                 out.append(c)
         gp = self._gp(ep["file"])
         for c in self.service_controls.get(self.service_of(ep["file"]), ()):
@@ -107,24 +182,49 @@ class Routing:
                 continue
             if ("routes" in c or "router_names" in c) and not self._selected(c, ep, full, gp):
                 continue
-            if c.get("unless_paths") and Routing._unless(c["unless_paths"], full):
-                continue
+            if c.get("unless_paths"):
+                hit = Routing._unless(c["unless_paths"], full)
+                if hit is True:
+                    continue
+                if hit == "maybe" or c.get("unless_relative"):
+                    c = dict(c, conditional=True)
             out.append(c)
         return full, out, rooted
 
+    _SAMPLES = ("1", "42", "abc", "file.pdf", "a-b_1.json", "550e8400-e29b-41d4-a716-446655440000")
+
     @staticmethod
     def _unless(entries, full):
-        """koa-unless / express-unless path rules: a string matches the path exactly, a RegExp is tested on it."""
+        """koa-unless / express-unless path rules, which test the request URL: a string is compared with it exactly,
+        a RegExp is tested on it. -> True (every request of the route is skipped), "maybe" (only some values of the
+        route's parameters are: the control is conditional) or False. The route template is not a URL: a string
+        holding a `:param` never equals one, and a parameter segment is tried with sample values."""
+        params = re.findall(r"\{[^}]*\}", full)
+        samples = [re.sub(r"\{[^}]*\}", v, full) for v in Routing._SAMPLES] if params else [full]
+        tmpl_rx = "^" + re.sub(r"\\\{[^}]*?\\\}", "[^/]+", re.escape(full)) + "/?$" if params else None
+        maybe = False
         for e in entries:
-            if "exact" in e and e["exact"] is not None and norm_path(e["exact"]) == full:
-                return True
+            if "exact" in e and e["exact"] is not None:
+                x = e["exact"]
+                if ":" in x or "{" in x:
+                    continue                             # '/reports/:year' never equals a request URL
+                if not params:
+                    if norm_path(x) == full:
+                        return True
+                elif re.match(tmpl_rx, norm_path(x)):
+                    maybe = True                         # '/users/42' on GET /users/{id}: that one value only
             if "regex" in e:
                 try:
-                    if re.search(e["regex"], full, re.I if "i" in (e.get("flags") or "") else 0):
-                        return True
+                    rx = re.compile(e["regex"], re.I if "i" in (e.get("flags") or "") else 0)
                 except re.error:
+                    maybe = True                         # a pattern that cannot be evaluated: keep the control, conditional
                     continue
-        return False
+                hits = [bool(rx.search(u)) for u in samples]
+                if all(hits) and (not params or rx.search(full)):
+                    return True
+                if any(hits):
+                    maybe = True
+        return "maybe" if maybe else False
 
     @staticmethod
     def _selected(c, ep, full, gp):

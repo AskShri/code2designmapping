@@ -1,0 +1,11 @@
+import Koa from 'koa';
+import jwt from 'koa-jwt';
+import { SwaggerRouter } from 'koa-swagger-decorator';
+import UserController from './ctl';
+const app = new Koa();
+const router = new SwaggerRouter();
+router.map(UserController, {});
+router.get('/users', jwt({ secret: 's' }), UserController.list);
+router.delete('/users/:id', jwt({ secret: 's' }), UserController.del);
+app.use(router.routes());
+app.listen(3000);

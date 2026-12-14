@@ -214,6 +214,7 @@ class _Module:
     def __init__(self, sf):
         self.sf = sf
         self.decls, self.exports = {}, {}
+        self.star_sources = []          # export * from './x': every named export of that module
         for st in sf.tree.root_node.named_children:
             self._stmt(st)
 
@@ -247,6 +248,8 @@ class _Module:
                 self.exports["default"] = val
             else:
                 src = st.child_by_field_name("source")
+                if src is not None and not any(c.type in ("export_clause", "namespace_export") for c in st.named_children):
+                    self.star_sources.append(sf.node_text(src).strip("'\"`"))
                 for c in walk(st):
                     if c.type == "export_specifier":
                         nm, al = c.child_by_field_name("name"), c.child_by_field_name("alias")
@@ -302,6 +305,12 @@ def _module_lookup(idx, mod, name, depth=0):
         v = mod.decls.get(name)
     if v is None and name != "default" and name in sf.bindings and name not in mod.decls:
         v = ("ref", name)
+    if v is None and name != "default":
+        for src in mod.star_sources:                     # export * from './http.js'
+            tgt = idx.resolve(sf, src)
+            f, r = _module_lookup(idx, _module(idx, tgt), name, depth + 1) if tgt else (None, None)
+            if r is not None:
+                return f, r
     for _ in range(6):
         if isinstance(v, tuple):
             if v[0] == "from":
@@ -364,6 +373,19 @@ def _import_original(sf, local):
                 cache[sf.node_text(n)] = "default"
             elif n.type == "identifier" and n.parent is not None and n.parent.type == "namespace_import":
                 cache[sf.node_text(n)] = "*"
+            elif n.type == "variable_declarator":
+                # const ns = require('pkg') -> '*'; const X = require('pkg').Member -> 'Member'
+                nm, v = n.child_by_field_name("name"), _unwrap(n.child_by_field_name("value"))
+                if nm is None or nm.type != "identifier" or v is None:
+                    continue
+                member = None
+                if v.type == "member_expression" and _unwrap(v.child_by_field_name("object")) is not None:
+                    member = sf.node_text(v.child_by_field_name("property"))
+                    v = _unwrap(v.child_by_field_name("object"))
+                if v is not None and v.type == "call_expression" and _txt(sf, v.child_by_field_name("function")) == "require":
+                    ra = _args(v.child_by_field_name("arguments"))
+                    if ra and ra[0].type == "string":
+                        cache.setdefault(sf.node_text(nm), member or "*")
         for m in re.finditer(r"\{([^{}]*)\}\s*=\s*require\(\s*['\"][^'\"]+['\"]\s*\)", sf.text):   # const { A: b } = require('x')
             for part in m.group(1).split(","):
                 bits = [x.strip() for x in part.split(":")]
@@ -508,6 +530,29 @@ def _imported_value(idx, sf, local, member=None):
         if v is not None:
             return f, v
     return tgt, None
+
+
+_APP_TYPE_RX = re.compile(r"^:\s*(?:express\.)?(?:Application|Express)\s*$")
+
+
+def _typed_app_param(sf, fn):
+    """The first parameter of `fn` when it is a plain identifier typed as the Express application itself
+    (`function register(app: express.Application)`), else None."""
+    ps = fn.child_by_field_name("parameters") if fn is not None else None
+    first = next((c for c in ps.named_children if c.type != "comment"), None) if ps is not None else None
+    if first is None or first.type not in ("required_parameter", "optional_parameter"):
+        return None
+    pat, ty = first.child_by_field_name("pattern"), first.child_by_field_name("type")
+    if pat is None or pat.type != "identifier" or ty is None or not _APP_TYPE_RX.match(sf.node_text(ty)):
+        return None
+    return sf.node_text(pat)
+
+
+def _typed_app_key(sf, fn):
+    """Router key of a typed-application parameter: one per function (`app@line`), so that each register
+    function of a file is mounted by its own callers."""
+    p = _typed_app_param(sf, fn)
+    return f"{p}@{sf.line(fn)}" if p else None
 
 
 def _registers_on(sf, fn, param):
@@ -989,7 +1034,7 @@ def _url_text(idx, sf, node, depth=0):
         if rh and not is_local(rh) and (left is None or left.startswith("${")):
             return right
         mv = re.fullmatch(r"\$\{process\.env\.(\w+)\}", left or "")
-        if rh and is_local(rh) and mv and _env_only_loopback(idx, mv.group(1)):
+        if rh and is_local(rh) and mv and _env_only_loopback(idx, mv.group(1), sf.path):
             return right                   # every value the repo's deployment files give the variable is loopback too
         return left if left is not None else right
     if t in ("identifier", "shorthand_property_identifier"):
@@ -1008,23 +1053,173 @@ def _url_text(idx, sf, node, depth=0):
     return None
 
 
-def _env_only_loopback(idx, var):
-    """True when the repository's deployment files (compose environment or build args, .env files, Dockerfile
-    ENV/ARG, Kubernetes manifests) assign `var` at least once and only ever a loopback URL or host."""
-    cache = idx.__dict__.setdefault("_js_env_values", {})
-    if var not in cache:
-        vals = []
-        rx = re.compile(r"(?:^|[\s\-\"'])" + re.escape(var) + r"\b[\"']?\s*[:=]\s*[\"']?([^\s\"'#]+)", re.M)
-        kx = re.compile(r"name:\s*[\"']?" + re.escape(var) + r"[\"']?\s*\n\s*value:\s*[\"']?([^\s\"'#]+)")
-        for rel in list(idx.config_files) + list(idx.k8s_files):
-            try:
-                with open(os.path.join(idx.root, rel), encoding="utf-8", errors="replace") as fh:
-                    text = fh.read(400000)
-            except OSError:
+_DEV_DESCRIPTOR_RX = re.compile(r"(?:^|[./_-])(dev|development|test|tests|testing|local|override|debug|ci|e2e|example|sample|template|dist|defaults?)(?:[./_-]|$)", re.I)
+
+
+def _env_values_index(idx):
+    """{NAME: [(scope directory, value)]} of the values the repository's deployment descriptors give environment
+    variables, read once per repository: compose `environment` and build `args` (scoped to the service's build
+    context; compose files named for development, testing or overrides are left out), Dockerfile ENV (not ARG
+    defaults), `.env` / `.env.production` (not .env.example, .env.development, ...) scoped to their directory,
+    and Kubernetes manifests (env name/value pairs, ConfigMap data through the workloads that reference it) scoped
+    to the source directory of the workload; a workload that cannot be tied to one gives no value."""
+    cached = idx.__dict__.get("_js_env_index")
+    if cached is not None:
+        return cached
+    out = {}
+
+    def add(name, scope, value):
+        value = str(value).strip().strip("\"'")
+        if name and value and not value.startswith("$"):
+            out.setdefault(str(name), []).append((scope, value))
+
+    def read(rel):
+        try:
+            with open(os.path.join(idx.root, rel), encoding="utf-8", errors="replace") as fh:
+                return fh.read(400000)
+        except OSError:
+            return None
+    kv_rx = re.compile(r"^[ \t-]*[\"']?([A-Za-z_]\w*)[\"']?\s*[:=]\s*[\"']?([^\s\"'#]+)", re.M)
+    for rel in idx.config_files:
+        fn = os.path.basename(rel)
+        d = os.path.dirname(rel)
+        if fn.startswith(("docker-compose", "compose.")) and fn.endswith((".yml", ".yaml")):
+            stem = re.sub(r"^(docker-)?compose", "", fn)
+            if _DEV_DESCRIPTOR_RX.search(stem):
                 continue
-            vals += [v for v in rx.findall(text) + kx.findall(text) if not v.startswith("$")]
-        cache[var] = bool(vals) and all(is_local(host_of_url(v)[0] or v.split(":")[0]) for v in vals)
-    return cache[var]
+            text = read(rel)
+            if text is None:
+                continue
+            try:
+                import yaml
+                doc = yaml.safe_load(text) or {}
+            except Exception:
+                doc = None
+            services = doc.get("services") if isinstance(doc, dict) else None
+            if not isinstance(services, dict):
+                for k, v in kv_rx.findall(text):          # unreadable: every assignment counts, repository-wide
+                    add(k, "", v)
+                continue
+            for svc in services.values():
+                if not isinstance(svc, dict) or svc.get("build") is None:
+                    continue                               # an image-only service runs no code of this repository
+                b = svc["build"]
+                ctx = b if isinstance(b, str) else (b.get("context") or ".") if isinstance(b, dict) else "."
+                scope = os.path.normpath(os.path.join(d, str(ctx))).replace(os.sep, "/")
+                scope = "" if scope in (".", "") else scope
+                env = svc.get("environment") or {}
+                if isinstance(env, list):
+                    env = dict((str(e).split("=", 1) + [""])[:2] for e in env)
+                args = b.get("args") if isinstance(b, dict) else None
+                if isinstance(args, list):
+                    args = dict((str(e).split("=", 1) + [""])[:2] for e in args)
+                for m in (env, args):
+                    if isinstance(m, dict):
+                        for k, v in m.items():
+                            if v is not None:
+                                add(k, scope, v)
+        elif fn.startswith("Dockerfile") or fn.endswith(".Dockerfile"):
+            if _DEV_DESCRIPTOR_RX.search(fn[len("Dockerfile"):] if fn.startswith("Dockerfile") else fn):
+                continue
+            text = read(rel) or ""
+            for line in re.findall(r"^\s*ENV\s+(.+)$", text, re.M | re.I):
+                if "=" in line:
+                    for k, v in re.findall(r"([A-Za-z_]\w*)=(\"[^\"]*\"|'[^']*'|\S+)", line):
+                        add(k, d, v)
+                else:
+                    kv = line.split(None, 1)
+                    if len(kv) == 2:
+                        add(kv[0], d, kv[1])
+        elif fn.startswith(".env") and not _DEV_DESCRIPTOR_RX.search(fn[len(".env"):]):
+            for k, v in re.findall(r"^\s*(?:export\s+)?([A-Za-z_]\w*)\s*=\s*[\"']?([^\s\"'#]+)", read(rel) or "", re.M):
+                add(k, d, v)
+    from ..index import IGNORE_DIRS
+    yamls = []
+    for dirpath, dirnames, filenames in os.walk(idx.root):      # ConfigMaps are not in k8s_files
+        dirnames[:] = sorted(x for x in dirnames if x not in IGNORE_DIRS and not x.startswith("."))
+        yamls += [os.path.relpath(os.path.join(dirpath, f), idx.root).replace(os.sep, "/") for f in sorted(filenames) if f.endswith((".yml", ".yaml"))]
+    # Kubernetes: a value counts only for the source directory of the workload that receives it (found from the
+    # workload's name, its containers' names and images); a ConfigMap's data for the workloads that reference it.
+    # A workload that cannot be tied to a directory gives no value, so the variable is kept.
+    pkg_dirs = {os.path.dirname(f) for f in idx.config_files if os.path.basename(f) == "package.json" and "node_modules/" not in f}
+
+    def contexts(names, images):
+        cands = []
+        for nm in list(names) + [str(i).split("/")[-1].split(":")[0].split("@")[0] for i in images]:
+            if nm:
+                cands += [f"src/{nm}", nm, f"services/{nm}", f"apps/{nm}", f"packages/{nm}", f"cmd/{nm}"]
+        found = sorted({c for c in cands if any(p.startswith(c + "/") for p in idx.files)})
+        if not found and len(pkg_dirs) == 1 and next(iter(pkg_dirs)) == "":
+            found = [""]                    # a repository with a single JavaScript project at its root
+        return found
+    cm_data, cm_users = {}, {}
+    for rel in sorted(set(yamls) | set(idx.k8s_files)):
+        fn = os.path.basename(rel)
+        if fn.startswith(("docker-compose", "compose")) or _DEV_DESCRIPTOR_RX.search(rel):
+            continue
+        text = read(rel)
+        if not text or not re.search(r"^kind:\s*\w+", text, re.M):
+            continue
+        try:
+            import yaml
+            docs = list(yaml.safe_load_all(text))
+        except Exception:
+            docs = []
+        for doc in docs:
+            if not isinstance(doc, dict):
+                continue
+            if doc.get("kind") == "ConfigMap" and isinstance(doc.get("data"), dict):
+                nm = str((doc.get("metadata") or {}).get("name") or "")
+                for k, v in doc["data"].items():
+                    if isinstance(v, (str, int, float)):
+                        cm_data.setdefault(nm, []).append((k, v))
+                continue
+            pod = doc.get("spec") if isinstance(doc.get("spec"), dict) else {}
+            for k in ("jobTemplate", "template"):            # CronJob -> Job -> Pod template -> Pod spec
+                if isinstance(pod.get(k), dict):
+                    pod = pod[k].get("spec") if isinstance(pod[k].get("spec"), dict) else {}
+            ctrs = [c for c in (pod.get("containers") or []) + (pod.get("initContainers") or []) if isinstance(c, dict)]
+            if not ctrs:
+                continue
+            wname = str((doc.get("metadata") or {}).get("name") or "")
+            for c in ctrs:
+                scopes = contexts([wname, str(c.get("name") or "")], [c.get("image") or ""])
+                for e in c.get("env") or []:
+                    if not isinstance(e, dict):
+                        continue
+                    ref = ((e.get("valueFrom") or {}).get("configMapKeyRef") or {}) if isinstance(e.get("valueFrom"), dict) else {}
+                    if ref.get("name"):
+                        cm_users.setdefault(str(ref["name"]), []).append((scopes, str(ref.get("key") or ""), str(e.get("name") or "")))
+                    elif e.get("name") and e.get("value") is not None:
+                        for sc in scopes:
+                            add(e["name"], sc, e["value"])
+                for ef in c.get("envFrom") or []:
+                    ref = (ef.get("configMapRef") or {}) if isinstance(ef, dict) else {}
+                    if ref.get("name"):
+                        cm_users.setdefault(str(ref["name"]), []).append((scopes, None, str(ef.get("prefix") or "")))
+    for nm, uses in cm_users.items():
+        for scopes, key, alias in uses:
+            for k, v in cm_data.get(nm, ()):
+                if key is None:
+                    for sc in scopes:
+                        add(alias + str(k), sc, v)
+                elif str(k) == key:
+                    for sc in scopes:
+                        add(alias, sc, v)
+    idx.__dict__["_js_env_index"] = out
+    return out
+
+
+def _env_only_loopback(idx, var, path=""):
+    """True when the deployment descriptors of the service that holds `path` (see _env_values_index) assign `var`
+    at least once and only ever a loopback URL or host. Developer defaults (.env.example, a dev compose file, a
+    Dockerfile ARG) do not count: without a deployed value the variable is kept."""
+    cache = idx.__dict__.setdefault("_js_env_values", {})
+    key = (var, path)
+    if key not in cache:
+        vals = [v for scope, v in _env_values_index(idx).get(var, ()) if not scope or path == scope or path.startswith(scope.rstrip("/") + "/")]
+        cache[key] = bool(vals) and all(is_local(host_of_url(v)[0] or v.split(":")[0]) for v in vals)
+    return cache[key]
 
 
 def _client_factory(sf, v):
@@ -1837,6 +2032,12 @@ class _JsFile:
             lib_router = v is not None and nm is not None and v.type == "new_expression" and _lib_router_class(sf, _txt(sf, v.child_by_field_name("constructor")))
             if lib_router:
                 self.has_server = True        # the file builds a router from a koa-router subclass (new SwaggerRouter())
+            elif v is not None and nm is not None and v.type == "new_expression" and \
+                    sf.bindings.get(_txt(sf, v.child_by_field_name("constructor")).split(".")[0]) in LIB_ROUTER_CLASSES and \
+                    re.search(r"\b" + re.escape(sf.node_text(nm)) + r"\s*\.\s*(get|post|put|patch|delete|del|all|map|mapDir)\s*\(", sf.text):
+                self.facts.add("unresolved", DET, self.ev(n), file=sf.path,
+                               detail=f"'{sf.node_text(nm)}' is built by new {_txt(sf, v.child_by_field_name('constructor'))[:40]}() from "
+                                      f"{sf.bindings.get(_txt(sf, v.child_by_field_name('constructor')).split('.')[0])}, a class not recognised as a router; its routes are not modelled")
             if v is not None and nm is not None and v.type == "new_expression" and self.has_server:
                 ctor = _txt(sf, v.child_by_field_name("constructor"))
                 if ctor in ("Hono", "Koa", "Elysia") and sf.node_text(nm) not in declared:
@@ -1863,11 +2064,20 @@ class _JsFile:
         routes, hooks or plugins on it is a router, whatever its name; a function registered inline (or by
         name) in this file gets a router of its own."""
         sf = self.sf
+        if self.has_server and sf.lang in ("typescript", "tsx"):
+            # `function registerX(app: express.Application)`: a router per function, mounted by that function's callers
+            for fn in walk(sf.tree.root_node):
+                if fn.type not in FUNC_ALL:
+                    continue
+                p, key = _typed_app_param(sf, fn), _typed_app_key(sf, fn)
+                if p and p not in self.app_locals and _registers_on(sf, fn, p):
+                    self._plugin_fns[(fn.start_byte, fn.end_byte)] = (p, key)
+                    self._ensure_router(key, fn, typed_app=True)
         targets = _plugin_targets(self.idx)
         if sf.path in targets:
             self.has_server = True
             for fn in walk(sf.tree.root_node):
-                if fn.type not in FUNC_ALL:
+                if fn.type not in FUNC_ALL or (fn.start_byte, fn.end_byte) in self._plugin_fns:
                     continue
                 ps = _params(sf, fn)
                 if ps and ps[0] and ps[0] not in self.app_locals and _registers_on(sf, fn, ps[0]):
@@ -1892,13 +2102,14 @@ class _JsFile:
                 self.has_server = True
                 self._ensure_router(key, v)
 
-    def _ensure_router(self, local, node):
+    def _ensure_router(self, local, node, typed_app=None):
         """Routes registered on a function parameter (module.exports = app => {...}, fastify plugins)."""
         if local not in self._declared_routers:
             self._declared_routers.add(local)
             self.router_locals.add(local)
             # a parameter typed as the application itself (`{ app }: { app: express.Application }`) is the server's root
-            typed_app = bool(re.search(r"\b" + re.escape(local) + r"\s*\??\s*:\s*(?:express\.)?(?:Application|Express)\b", self.sf.text))
+            if typed_app is None:
+                typed_app = bool(re.search(r"\b" + re.escape(local) + r"\s*\??\s*:\s*(?:express\.)?(?:Application|Express)\b", self.sf.text))
             extra = {"root_unless_mounted": True} if typed_app else {}
             self.facts.add("router", DET, self.ev(node), file=self.sf.path, local=local, own_prefix="", root=typed_app, **extra)
 
@@ -1992,25 +2203,83 @@ class _JsFile:
         return None
 
     def _twilio_options(self, node):
-        """The whole argument text of twilio.webhook(..) (over several lines), with an identifier argument replaced by
-        the object it is bound to; None when an identifier cannot be resolved (its `validate` setting is unknown)."""
+        """-> (argument text, conditional) for twilio.webhook(..): the arguments with an options object (inline,
+        bound to an identifier or member chain, or spread into a literal) reduced to its `validate` setting, which
+        is resolved through bindings. `conditional` when that setting is not a literal (an environment test, a
+        binding or spread that cannot be resolved): validation may be off, so the control is not unconditional."""
         al = node.child_by_field_name("arguments")
         if al is None:
-            return ""
-        parts = []
-        for a in al.named_children:
+            return "", False
+        parts, cond = [], False
+        for a in _args(al):
+            a = _unwrap(a)
             if a.type == "member_expression" and re.match(r"process\s*\.\s*env\b", self.sf.node_text(a)):
                 parts.append(self.sf.node_text(a)); continue          # the auth token from the environment
-            if a.type not in ("identifier", "member_expression"):
+            if a.type in ("string", "template_string"):
                 parts.append(self.sf.node_text(a)); continue
-            vsf, v = self._bound_value(self.sf, a, 0)
+            vsf, v = (self.sf, a) if a.type == "object" else self._bound_value(self.sf, a, 0) if a.type in ("identifier", "member_expression") else (None, None)
             if v is None:
                 prop = a.child_by_field_name("property") if a.type == "member_expression" else None
                 if prop is not None and re.search(r"(?i)token|secret|key$", self.sf.node_text(prop)):
                     parts.append(self.sf.node_text(a)); continue      # config.authToken: the token, not the options
-                return None
-            parts.append(vsf.node_text(v))
-        return ", ".join(parts)
+                if a.type == "identifier" and re.search(r"(?i)token|secret|key$", self.sf.node_text(a)):
+                    parts.append(self.sf.node_text(a)); continue
+                cond = True; continue                                 # options whose `validate` setting is unknown
+            if v.type != "object":
+                if v.type not in ("string", "template_string", "member_expression", "call_expression", "binary_expression"):
+                    cond = True
+                parts.append(vsf.node_text(v)); continue
+            val, c = self._twilio_validate(vsf, v, 0)
+            cond = cond or c
+            if val is not None:
+                parts.append(f"{{ validate: {val} }}")
+        return ", ".join(parts), cond
+
+    def _twilio_validate(self, sf, obj, depth):
+        """-> ('true' | 'false' | None, conditional) for the `validate` property of an options object literal; the
+        last setting wins (spread elements included, as in JavaScript)."""
+        val, cond = None, False
+        if depth > 4:
+            return None, True
+        for ch in obj.named_children:
+            if ch.type == "spread_element":
+                e = ch.named_children[0] if ch.named_children else None
+                ssf, sv = self._bound_value(sf, e, depth + 1) if e is not None else (None, None)
+                sv = _unwrap(sv)
+                if sv is not None and sv.type == "object":
+                    v2, c2 = self._twilio_validate(ssf, sv, depth + 1)
+                    if v2 is not None or c2:
+                        val, cond = v2, c2
+                else:
+                    val, cond = None, True                     # a spread that cannot be read may set validate
+                continue
+            if ch.type == "shorthand_property_identifier" and sf.node_text(ch) == "validate":
+                vnode, vsf = ch, sf
+            elif ch.type == "pair" and sf.node_text(ch.child_by_field_name("key")).strip("'\"`") == "validate":
+                vnode, vsf = _unwrap(ch.child_by_field_name("value")), sf
+            else:
+                continue
+            if vnode is not None and vnode.type in ("true", "false"):
+                val, cond = vsf.node_text(vnode), False
+                continue
+            if vnode is not None and vnode.type in ("identifier", "member_expression", "shorthand_property_identifier"):
+                if vnode.type == "shorthand_property_identifier":
+                    found, d = _scope_decl(vsf, "validate", vnode)
+                    rsf, rv = (vsf, _unwrap(d)) if found else self._imported_binding(vsf, "validate")
+                    if rv is not None and rv.type in ("identifier", "member_expression"):
+                        rsf, rv = self._bound_value(rsf, rv, depth + 1)
+                else:
+                    rsf, rv = self._bound_value(vsf, vnode, depth + 1)
+                rv = _unwrap(rv)
+                if rv is not None and rv.type in ("true", "false"):
+                    val, cond = rsf.node_text(rv), False
+                    continue
+            val, cond = None, True                             # an environment test, a computed or unknown value
+        return val, cond
+
+    def _imported_binding(self, sf, name):
+        tgt, v = _imported_value(self.idx, sf, name)
+        return (self.idx.files.get(tgt) if tgt else None), (_unwrap(v) if v is not None else None)
 
     def _bound_value(self, sf, node, depth):
         """-> (file, value node) an identifier or a member chain (config.twilio) is bound to, following local
@@ -2053,10 +2322,9 @@ class _JsFile:
         text = text.split("\n")[0][:80]
         name = text.split("(")[0]
         args = text[len(name):].strip("()") if "(" in text else ""
+        cond_opts = False
         if name == "twilio.webhook" and node.type == "call_expression" and not kind:
-            args = self._twilio_options(node)
-            if args is None:
-                return None
+            args, cond_opts = self._twilio_options(node)
         kind = kind or classify_control(name, args)
         if not kind:
             return None
@@ -2087,6 +2355,8 @@ class _JsFile:
             if order:
                 attrs["order"] = order
             attrs.update(self._unless_options(node))
+        if cond_opts:
+            attrs["conditional"] = True              # its options may turn enforcement off (twilio.webhook validate)
         return self.facts.add("control", DET, self.ev(node), **attrs)
 
     def _unless_options(self, node):
@@ -2129,7 +2399,12 @@ class _JsFile:
                     methods = sorted({m.upper() for m in ms if m})
                 else:
                     cond = True
-            elif k not in ("useOriginalUrl",):
+            elif k == "useOriginalUrl":
+                if v is not None and sf.node_text(v) == "false":
+                    out["unless_relative"] = True      # tested against req.url: the path below the mount point
+                elif v is None or sf.node_text(v) != "true":
+                    cond = True
+            else:
                 cond = True
         if methods and not cond:
             out["skip_methods"] = methods          # skipped only for these methods: unconditional for the others
@@ -2245,6 +2520,39 @@ class _JsFile:
         if len(prefixes) > 1:
             self.facts.add("unresolved", DET, self.ev(at_node), file=sf.path, detail=f"router '{sf.node_text(at_node)[:40]}' is mounted at several prefixes ({', '.join(p or '/' for p in prefixes)}); only {prefixes[0]} is modelled")
 
+    def _factory_mount(self, cf, has_args=True):
+        """(file, child_local) of the router built by the function a call's callee names (a same-file or imported
+        function, or `mod.fn` on an imported module), when that function's body builds a router; else None."""
+        sf = self.sf
+        if cf.type == "identifier":
+            cname = sf.node_text(cf)
+            found, fnode = _scope_decl(sf, cname, cf)
+            ffile = sf.path if found else None
+            if not found:
+                ffile, fnode = _imported_value(self.idx, sf, cname)
+            fnode = _unwrap(fnode)
+            if fnode is not None and fnode.type in FUNC_ALL and ffile:
+                shape = _factory_shape(self.idx, ffile, fnode)
+                return (ffile, shape[1]) if shape else None
+            if not found and not has_args:
+                ftgt = self.resolve_local(cname)                 # the function is not resolvable: the old file-level test
+                if ftgt and self._file_is_router(ftgt) and not classify_control(cname):
+                    return ftgt, None
+            return None
+        obj, prop = cf.child_by_field_name("object"), cf.child_by_field_name("property")
+        if obj is None or prop is None or obj.type != "identifier" or not sf.bindings.get(sf.node_text(obj), "").startswith("."):
+            return None
+        ffile, fnode = _imported_value(self.idx, sf, sf.node_text(obj), member=sf.node_text(prop))
+        fnode = _unwrap(fnode)
+        if fnode is not None and fnode.type in ("identifier", "shorthand_property_identifier") and ffile in self.idx.files:
+            fsf = self.idx.files[ffile]                          # { publicRoutes, adminRoutes }: the module's own binding
+            found, d = _scope_decl(fsf, fsf.node_text(fnode), fnode)
+            fnode = _unwrap(d) if found else None
+        if fnode is not None and fnode.type in FUNC_ALL and ffile:
+            shape = _factory_shape(self.idx, ffile, fnode)
+            return (ffile, shape[1]) if shape else None
+        return None
+
     def _use(self, n, reg, owner, nargs):
         sf, facts = self.sf, self.facts
         paths, rest = None, nargs
@@ -2292,25 +2600,25 @@ class _JsFile:
                                 continue
                         self._mount(a, owner, prefixes, tfile, None)
                         continue
-                if cf is not None and cf.type == "identifier" and not _args(a.child_by_field_name("arguments")):
-                    # app.use('/api', routes()): a router factory, judged by the called function's own body (a file
-                    # may hold middleware factories next to a router factory), and mounted as that function's router
-                    cname = sf.node_text(cf)
-                    found, fnode = _scope_decl(sf, cname, cf)
-                    ffile = sf.path if found else None
-                    if not found:
-                        ffile, fnode = _imported_value(self.idx, sf, cname)
-                    fnode = _unwrap(fnode)
-                    if fnode is not None and fnode.type in FUNC_ALL and ffile:
-                        shape = _factory_shape(self.idx, ffile, fnode)
-                        if shape:
-                            self._mount(a, owner, prefixes, ffile, shape[1]); continue
-                    elif not found:
-                        ftgt = self.resolve_local(cname)                 # the function is not resolvable: the old file-level test
-                        if ftgt and self._file_is_router(ftgt) and not classify_control(cname):
-                            self._mount(a, owner, prefixes, ftgt, None); continue
+                if cf is not None and cf.type in ("identifier", "member_expression"):
+                    # app.use('/api', routes(db)) / routes.adminRoutes(): a router factory, judged by the called
+                    # function's own body (a file may hold middleware factories next to a router factory), and
+                    # mounted as that function's router
+                    hit = self._factory_mount(cf, bool(_args(a.child_by_field_name("arguments"))))
+                    if hit:
+                        self._mount(a, owner, prefixes, hit[0], hit[1]); continue
+            if a.type == "identifier" and at not in self.router_locals and at not in self.app_locals and not self.resolve_local(at):
+                found, d = _scope_decl(sf, at, a)          # const admin = makeAdmin(db); app.use('/admin', auth, admin)
+                d = _unwrap(d) if found else None
+                if d is not None and d.type == "call_expression":
+                    dcf = d.child_by_field_name("function")
+                    hit = self._factory_mount(dcf, bool(_args(d.child_by_field_name("arguments")))) if dcf is not None and dcf.type in ("identifier", "member_expression") else None
+                    if hit:
+                        self._mount(a, owner, prefixes, hit[0], hit[1]); continue
             if a.type == "identifier":
                 target = self.resolve_local(at)
+                if at in self.app_locals and at != owner and not target:
+                    self._mount(a, owner, prefixes, sf.path, at); continue        # app.use('/admin', admin): an express() sub-app
                 if at in self.router_locals and not target:
                     self._mount(a, owner, prefixes, sf.path, self._owner_of(a, at)); continue
                 if target:
@@ -2499,6 +2807,108 @@ class _JsFile:
                            handler_scope="provided", provided_by="koa-swagger-decorator", infrastructure=True, order=_pos(sf, reg),
                            **({"conditional": True} if _in_condition(n) else {}))
 
+    def _swagger_map(self, n, reg, owner, root, verb, nargs):
+        """koa-swagger-decorator `router.map(Class)` / `router.mapDir(dir)`: every static method decorated with
+        `@request(method, path)` of the class (of every class exported by a file under dir) is registered as
+        router[method](@prefix + path, ...@middlewaresAll, ...@middlewares, handler). A class or directory that
+        cannot be resolved is a gap. A route this router registers explicitly before the mapping is not repeated (the
+        explicit one serves it); one registered after it is kept, since the mapped copy answers first."""
+        sf, idx = self.sf, self.idx
+        if owner not in self._declared_routers:
+            self._ensure_router(owner, reg)
+        classes = []                                   # (file, class node, decorator holder)
+        a0 = _unwrap(nargs[0]) if nargs else None
+        if verb == "map" and a0 is not None and a0.type == "identifier":
+            found, d = _scope_decl(sf, sf.node_text(a0), a0)
+            cf, d = (sf.path, d) if found else _imported_value(idx, sf, sf.node_text(a0))
+            d = _unwrap(d)
+            if d is not None and d.type in ("class_declaration", "class", "abstract_class_declaration") and cf in idx.files:
+                classes.append((cf, d))
+        elif verb == "mapDir" and a0 is not None:
+            parts = [_str(sf, x) for x in ([a0] + _args(a0.child_by_field_name("arguments")) if a0.type == "call_expression" else [a0])
+                     if x.type == "string"]
+            uses_dirname = "__dirname" in sf.node_text(a0)
+            if parts or uses_dirname:
+                base = os.path.dirname(sf.path) if uses_dirname or (parts and parts[0].startswith(".")) else ""
+                d = os.path.normpath(os.path.join(base, *parts)).replace(os.sep, "/")
+                d = "" if d == "." else d
+                for f in idx.files:
+                    if (not d or f.startswith(d + "/")) and idx.files[f].lang in JS_LANGS and f != sf.path:
+                        fsf = idx.files[f]
+                        for c in walk(fsf.tree.root_node):
+                            if c.type in ("class_declaration", "abstract_class_declaration") and c.parent is not None and c.parent.type == "export_statement":
+                                classes.append((f, c))
+                if not classes and not any(not d or f.startswith(d + "/") for f in idx.files):
+                    classes = None
+            else:
+                classes = None
+        if not classes:
+            if classes is None or verb == "map":
+                self.facts.add("unresolved", DET, self.ev(reg), file=sf.path,
+                               detail=f"koa-swagger-decorator {verb}({sf.node_text(a0)[:40] if a0 is not None else ''}) at {sf.path}:{sf.line(reg)}: "
+                                      f"the routes it maps from decorated classes could not be resolved; they are not modelled")
+            return
+        explicit = set()
+        for c in self.calls:                          # router.get('/users', ...) registered before the mapping
+            if c.start_byte >= n.start_byte:
+                continue
+            f_ = c.child_by_field_name("function")
+            if f_ is not None and f_.type == "member_expression" and _txt(sf, f_.child_by_field_name("object")) == root:
+                v = sf.node_text(f_.child_by_field_name("property"))
+                ca = _args(c.child_by_field_name("arguments"))
+                if v in HTTP_VERBS and ca and ca[0].type == "string":
+                    explicit.add((v.upper(), (_str(sf, ca[0]) or "/").rstrip("/") or "/"))
+        for cf, cls in classes:
+            csf = idx.files[cf]
+            other = self if cf == sf.path else _JsFile(idx, csf, self.facts)
+            holder = cls.parent if cls.parent is not None and cls.parent.type == "export_statement" else cls
+            cdecs = [c for c in holder.children if c.type == "decorator"] + ([c for c in cls.children if c.type == "decorator"] if holder is not cls else [])
+            prefix, class_mw = "", []
+            for dname, dargs, dn in (self._swagger_decorator(csf, x) for x in cdecs):
+                if dname == "prefix" and dargs and dargs[0].type == "string":
+                    prefix = _str(csf, dargs[0]) or ""
+                elif dname == "middlewaresAll" and dargs:
+                    class_mw += _args(dargs[0]) if dargs[0].type == "array" else [dargs[0]]
+            body = cls.child_by_field_name("body")
+            pending = []
+            for ch in (body.named_children if body is not None else ()):
+                if ch.type == "decorator":
+                    pending.append(ch); continue
+                if ch.type != "method_definition":
+                    pending = []; continue
+                req, mw = None, []
+                for dname, dargs, dn in (self._swagger_decorator(csf, x) for x in pending + [x for x in ch.children if x.type == "decorator"]):
+                    if dname == "request" and len(dargs) >= 2 and dargs[0].type == "string" and dargs[1].type == "string":
+                        req = ((_str(csf, dargs[0]) or "").lower(), _str(csf, dargs[1]) or "")
+                    elif dname == "middlewares" and dargs:
+                        mw += _args(dargs[0]) if dargs[0].type == "array" else [dargs[0]]
+                pending = []
+                if req is None or req[0] not in HTTP_VERBS:
+                    continue
+                path = re.sub(r"\{(\w+)\}", r":\1", join_path(prefix, req[1]) if (prefix or req[1]) else "/")
+                path = path if path.startswith("/") else "/" + path
+                if (req[0].upper(), path.rstrip("/") or "/") in explicit:
+                    continue
+                controls = [c for c in (other._control(x, csf.node_text(x), "route") for x in class_mw + mw
+                                        if x.type in ("identifier", "member_expression", "call_expression")) if c]
+                self.facts.add("entry_point", DET, evidence(csf, csf.line(ch), csf.end_line(ch), DET), file=cf, protocol="http",
+                               method=req[0].upper() if req[0] != "all" else "ANY", path=path, router=owner,
+                               **({"router_file": sf.path} if cf != sf.path else {}), route_controls=controls,
+                               handler_span=(csf.line(ch), csf.end_line(ch)), library_mapped=True, **({"conditional": True} if _in_condition(n) else {}))
+
+    @staticmethod
+    def _swagger_decorator(sf, dec):
+        """(original name, [argument nodes], node) of a koa-swagger-decorator decorator, else (None, [], node)."""
+        e = dec.named_children[0] if dec.named_children else None
+        if e is None or e.type != "call_expression":
+            return None, [], dec
+        callee = _txt(sf, e.child_by_field_name("function"))
+        root, _, member = callee.partition(".")
+        if sf.bindings.get(root) != "koa-swagger-decorator":
+            return None, [], dec
+        name = member if member and _import_original(sf, root) in ("*", "default") else (_import_original(sf, root) or root) if not member else None
+        return name, _args(e.child_by_field_name("arguments")), dec
+
     def _export_is_fp(self, target):
         mod = _module(self.idx, target)
         d = _unwrap(mod.value("default")) if mod is not None else None
@@ -2599,6 +3009,9 @@ class _JsFile:
         owner = self._owner_of(n, self._chain_owner(n, root))
         if verb == "swagger" and len(members) == 1 and root in self._swagger_routers():
             self._swagger_docs(n, reg, owner, nargs, root)
+            return
+        if verb in ("map", "mapDir") and len(members) == 1 and root in self._swagger_routers():
+            self._swagger_map(n, reg, owner, root, verb, nargs)
             return
         # fastify.register(plugin, { prefix })
         if verb == "register" and nargs and (root in self.app_locals | self.router_locals or owner in self.router_locals
@@ -2733,6 +3146,13 @@ class _JsFile:
             target = None
             if fn.type == "identifier":
                 target = self.resolve_local(sf.node_text(fn))
+                tf, tnode = _imported_value(idx, sf, sf.node_text(fn)) if target else (None, None)
+                tnode = _unwrap(tnode)
+                if tf and tnode is not None and tnode.type in FUNC_ALL and tf in idx.files and _typed_app_key(idx.files[tf], tnode):
+                    # registerAdmin(admin): that function's own router is mounted on the router passed to it
+                    facts.add("router_mount", DET, self.ev(n), file=sf.path, parent=sf.node_text(a0), prefix="", child_file=tf,
+                              child_local=_typed_app_key(idx.files[tf], tnode), order=_pos(sf, n))
+                    continue
             elif fn.type == "call_expression" and _txt(sf, fn.child_by_field_name("function")) == "require":
                 ra = fn.child_by_field_name("arguments")
                 spec = _str(sf, ra.named_children[0]) if ra is not None and ra.named_child_count else None
@@ -3179,13 +3599,17 @@ class _JsFile:
                     continue
                 direct, ns = set(), set()
                 for local, spec in osf.bindings.items():
-                    if self.idx.resolve(osf, spec) != sf.path:
+                    # by what the import stands for, so that re-exports through barrels (lib/index.js) count
+                    tgt = self.idx.resolve(osf, spec)
+                    if not tgt or tgt not in self.idx.files:
                         continue
                     f, v = _imported_value(self.idx, osf, local)
                     if f == sf.path and _same(_unwrap(v), fn):
                         direct.add(local)
                     elif re.search(r"\b" + re.escape(local) + r"\s*\.\s*" + re.escape(fname) + r"\b", osf.text):
-                        ns.add(local)
+                        f2, v2 = _imported_value(self.idx, osf, local, member=fname)
+                        if tgt == sf.path or (f2 == sf.path and _same(_unwrap(v2), fn)):
+                            ns.add(local)
                 if direct or ns:
                     callers.append((osf, direct, ns))
         for csf, direct, ns in callers:

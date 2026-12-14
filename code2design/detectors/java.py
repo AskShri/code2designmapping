@@ -187,6 +187,7 @@ class _Repo:
         self.class_ann = {}    # (file, cls) -> annotation text before the declaration
         self.ifaces = set()    # (file, cls) declared as interfaces
         self.variants = set()  # routers already emitted for handlers that lift a class-level control
+        self.file_chains = {}  # file -> its Spring Security filter chains (see _filter_chains)
         self.mapper_fqn = {}   # fully qualified mapper interface name -> simple name
         mapper_pkgs = sorted({m.group(1) for sf in self.files for m in re.finditer(r"@MapperScan\(\s*(?:basePackages\s*=\s*|value\s*=\s*)?\{?\s*\"([\w.]+)\"", sf.text)})
         for (f, cls), info in sorted(C.classes.items()):
@@ -247,24 +248,79 @@ class _Repo:
         themselves, so a resource file keeps every family."""
         return None if "ws.rs" in text else self.method_sec
 
+    def sec_cond(self, name, text):
+        """{"conditional": True} for a method-security annotation whose enablement is conditional (see _spring_beans)."""
+        return {"conditional": True} if "ws.rs" not in text and SEC_FAMILY.get(name.lstrip("@")) in self.method_sec_cond else {}
+
     def config(self, path):
-        """(properties, active profiles) of the Spring Boot module a source file belongs to."""
+        """The configurations ([_ModuleConfig]) a bean declared in this source file is registered under: those of its
+        own module when that is a Spring Boot application (or has application.* resources), else those of every
+        application module of the repository -- a library module's beans load in the applications that use it."""
         mod = path.split("src/main/")[0] if "src/main/" in path else ""
-        if mod not in self._cfg:
-            self._cfg[mod] = _app_props(self.idx, mod)
-        return self._cfg[mod]
+        if mod in self.app_mods or not self.app_mods:
+            mods = [mod] if mod in self.app_mods or self._app_files(mod) else [None]
+        else:
+            # a library module: its beans run in each application. The application's classpath resource of the same
+            # name comes first and shadows the library's file; where the library has a file the application lacks,
+            # either may be in force, so both configurations are kept (a verdict they disagree on stays undecided)
+            mods, lib = [], self._app_files(mod)
+            for a in self.app_mods:
+                mods += [a] + ([mod] if lib - self._app_files(a) else [])
+            mods = list(dict.fromkeys(mods))
+        for m in mods:
+            if m not in self._cfg:
+                self._cfg[m] = _ModuleConfig(self.idx, m)
+        return [self._cfg[m] for m in mods]
+
+    def _app_files(self, mod):
+        """The Spring Boot configuration files (application*.properties / .yml / .yaml, classpath root and config/) of
+        a module, as classpath resource names."""
+        out = set()
+        for sub in ("", "config/"):
+            try:
+                names = os.listdir(os.path.join(self.idx.root, f"{mod}src/main/resources/{sub}"))
+            except OSError:
+                continue
+            out |= {sub + n for n in names if re.fullmatch(r"application(?:-[\w\-]+)?\.(?:properties|ya?ml)", n)}
+        return out
+
+    def holds(self, path, ann):
+        """True / False / None for the registration conditions in an annotation block of a class or @Bean method."""
+        if "@Profile" not in ann and "@ConditionalOnProperty" not in ann:
+            return True
+        return _conditions_hold(ann, self.config(path), self.consts)
 
     def _spring_beans(self, idx):
         """Bean registration conditions (@Profile, @ConditionalOnProperty), method-security enablement and
         Spring Data repositories behind domain interfaces."""
         C = idx.classes
         self._cfg = {}
+        self._path_gaps = set()
+        self.app_mods = sorted({sf.path.split("src/main/")[0] if "src/main/" in sf.path else "" for sf in self.files
+                                if "@SpringBootApplication" in sf.text and not re.search(r"(?:^|/)src/(?:test|it|integrationTest)\w*/", sf.path)})
+        # String constants, for annotations that name a profile through one: @Profile(AppProfiles.PROD)
+        self.consts, bare = {}, {}
+        for sf in self.files:
+            if "String" not in sf.text:
+                continue
+            for cm in re.finditer(r"\b(?:static\s+final|final\s+static)\s+String\s+(\w+)\s*=\s*\"([^\"]*)\"\s*;", sf.text):
+                cls = C.class_at(sf.path, sf.line_of_offset(cm.start()))
+                self.consts.setdefault(f"{cls}.{cm.group(1)}", cm.group(2))
+                bare.setdefault(cm.group(1), set()).add(cm.group(2))
+            for cm in re.finditer(r"^\s*String\s+(\w+)\s*=\s*\"([^\"]*)\"\s*;", sf.text, re.M):    # an interface constant
+                cls = C.class_at(sf.path, sf.line_of_offset(cm.start() + len(cm.group(0)) - 1))
+                if (sf.path, cls) in self.ifaces:
+                    self.consts.setdefault(f"{cls}.{cm.group(1)}", cm.group(2))
+                    bare.setdefault(cm.group(1), set()).add(cm.group(2))
+        for n, vals in bare.items():
+            if len(vals) == 1:
+                self.consts.setdefault(n, next(iter(vals)))
         self.inactive = set()      # (file, cls) whose @Profile / @ConditionalOnProperty is false: never a bean
         self.uncertain = set()     # (file, cls) whose condition cannot be decided from the files
         for key, ann in self.class_ann.items():
             if "@Profile" not in ann and "@ConditionalOnProperty" not in ann:
                 continue
-            ok = _conditions_hold(ann, *self.config(key[0]))
+            ok = self.holds(key[0], ann)
             (self.inactive if ok is False else self.uncertain if ok is None else set()).add(key)
         if self.inactive:          # an inactive bean neither serves routes nor runs behind an interface
             for k, lst in C.impls.items():
@@ -272,6 +328,7 @@ class _Repo:
         # @PreAuthorize/@PostAuthorize need prePostEnabled, @Secured securedEnabled, @RolesAllowed jsr250Enabled on an
         # @Enable(Global|Reactive)MethodSecurity of an active configuration (None: no such annotation in the sources)
         self.method_sec = None
+        sure, maybe = set(), set()  # families enabled by a configuration that is surely / only possibly registered
         for key, ann in sorted(self.class_ann.items()):
             for m in re.finditer(r"@Enable(Global|Reactive)?MethodSecurity\b(?:\s*\(((?:[^()]|\([^()]*\))*)\))?", ann):
                 self.method_sec = self.method_sec if self.method_sec is not None else set()
@@ -279,14 +336,14 @@ class _Repo:
                     continue
                 args = m.group(2) or ""
                 flag = lambda n, dflt: (re.search(n + r"\s*=\s*(true|false)", args) or [None, dflt])[1] == "true"
-                if flag("prePostEnabled", "false" if m.group(1) == "Global" else "true"):
-                    self.method_sec.add("prepost")
-                if flag("securedEnabled", "false"):
-                    self.method_sec.add("secured")
-                if flag("jsr250Enabled", "false"):
-                    self.method_sec.add("jsr250")
+                fams = {f for f, on in (("prepost", flag("prePostEnabled", "false" if m.group(1) == "Global" else "true")),
+                                        ("secured", flag("securedEnabled", "false")), ("jsr250", flag("jsr250Enabled", "false"))) if on}
+                self.method_sec |= fams
+                (maybe if key in self.uncertain else sure).update(fams)
+        # a family only a conditionally registered configuration enables: its annotations are conditional controls
+        self.method_sec_cond = maybe - sure
         # Spring Data: `interface SpringDataX extends X, Repository<T, ID>` is the bean behind the domain interface X
-        self.domain = {}           # domain interface -> Spring Data repository interface
+        self.domain = {}           # domain interface -> [(Spring Data repository interface, type argument of the domain interface)]
         self.fragments = {}        # Spring Data repository interface -> [(file, class)] custom implementations
         names = {c: (f, c) for (f, c) in self.ifaces}
         bycls = {}
@@ -296,9 +353,9 @@ class _Repo:
             if cls not in self.repos or (f, cls) in self.inactive:
                 continue
             bases = [b for b, _g in info.get("bases", ()) if b not in REPO_BASES]
-            for b in bases:
-                if b in names and b not in self.repos:
-                    self.domain.setdefault(b, cls)
+            for b, g in info.get("bases", ()):
+                if b not in REPO_BASES and b in names and b not in self.repos:
+                    self.domain.setdefault(b, []).append((cls, g))
             # custom implementations: <repository interface>Impl and <fragment interface>Impl
             self.fragments[cls] = [k for n in [cls] + bases for k in bycls.get(n + "Impl", ()) if k not in self.inactive and k not in self.ifaces]
 
@@ -365,6 +422,41 @@ class _Repo:
                     todo.append(target)
         return out
 
+    def repo_type(self, ft):
+        """The Spring Data repository behind a field of type `ft` (type, type argument): the type itself, or the one
+        repository that extends this domain interface -- with several, the one that extends it with the field's type
+        argument (Store<Pet> -> the repository extending Store<Pet>); None when that does not single one out."""
+        cands = self.domain.get(ft[0])
+        if not cands:
+            return ft[0]
+        if ft[1] and all(c[1] for c in cands):
+            cands = [c for c in cands if c[1] == ft[1]]
+            if not cands:      # no Spring Data repository serves this type argument: a hand-written bean does
+                return ft[0]
+        elif any(c[1] for c in cands) and any(k not in self.ifaces and k not in self.inactive for k in self.idx.classes.impls.get(ft[0], ())):
+            return None        # a raw field, and hand-written implementations beside the repository: not decided
+        return cands[0][0] if len(cands) == 1 else None
+
+    def path(self, facts, sf, line, p):
+        """A mapping path with its property placeholders resolved as Spring does: ${key:default} is the value the
+        module's files give the key, else the default. A placeholder with neither is left out of the path and
+        reported, instead of becoming a literal segment."""
+        if "${" not in p:
+            return p
+
+        def sub(m):
+            key, dflt = m.group(1).strip(), m.group(2)
+            vals = [v for c in self.config(sf.path) for props in c.scenarios[:1] for v in [props.get(key)] if v is not None and not _is_placeholder(v)]
+            if vals:
+                return str(vals[0])
+            if dflt is not None:
+                return dflt
+            if (sf.path, key) not in self._path_gaps:
+                self._path_gaps.add((sf.path, key))
+                facts.add("unresolved", DET, _ev(sf, line), file=sf.path, detail=f"mapping path placeholder ${{{key}}} has no value in the application properties and no default; the path is reported without it")
+            return ""
+        return re.sub(r"\$\{([^:{}]+)(?::([^{}]*))?\}", sub, p)
+
     def table(self, entity):
         return self.entities[entity][0] if entity in self.entities else entity
 
@@ -403,7 +495,7 @@ def _read_rel(idx, rel):
 
 def _spring_props(text, yaml):
     """Flat `a.b.c -> value` map from application.properties or a simple application.yml (comments skipped)."""
-    out, stack = {}, []
+    out, stack, lists = {}, [], set()
     for raw in text.splitlines():
         line = raw.split(" #")[0].rstrip() if yaml else raw.rstrip()
         if not line.strip() or line.lstrip().startswith(("#", "!")) or line.strip() == "---":
@@ -414,6 +506,13 @@ def _spring_props(text, yaml):
                 out.setdefault(m.group(1), m.group(2).strip())
             continue
         m = re.match(r"^(\s*)([\w.\-]+)\s*:\s*(.*)$", line)
+        li = None if m else re.match(r"^(\s*)-\s+([^:{}\[\]]+?)\s*$", line)
+        if li and stack:          # a scalar item of a block list: the key's value is the comma-joined items
+            key = ".".join(k for _, k in stack)
+            if key in lists or key not in out:
+                lists.add(key)
+                out[key] = (out[key] + "," if key in out else "") + li.group(2).strip().strip("'\"")
+            continue
         if not m:
             continue
         ind = len(m.group(1))
@@ -427,17 +526,38 @@ def _spring_props(text, yaml):
     return {k: v.strip().strip("'\"") for k, v in out.items()}
 
 
-def _app_props(idx, mod):
-    """Spring Boot externalized configuration of one module: application.properties/.yml, then the
-    application-{profile} files of each profile named in spring.profiles.active / spring.profiles.include,
-    a profile file overriding the base values (later profiles win). -> (props, active profiles or None
-    when no profile is set)."""
-    def docs(stem):
-        """[(gate or None, props)]: one entry per document of each file (`---` in YAML, `#---` in properties); a document
-        with spring.config.activate.on-profile (or the legacy spring.profiles key) applies only under that profile."""
-        out = []
+def _is_placeholder(v):
+    """A value the files do not decide: ${ENV_VAR}, ${x:default} (the environment can still override the default)
+    or a Maven resource-filtering token @project.property@."""
+    v = str(v or "")
+    return "${" in v or bool(re.search(r"@[\w.\-]+@", v))
+
+
+def _split_profiles(v):
+    """Profile names of a spring.profiles.active / include value, or None when any of them is a placeholder."""
+    v = str(v or "").strip().strip("'\"")
+    if _is_placeholder(v) or v.startswith("$"):
+        return None
+    return [x for x in re.split(r"\s*,\s*", v.strip("[]")) if x]
+
+
+def _gate_holds(gate, active):
+    # "prod", "!prod", "prod & cloud", "prod | dev", "prod, dev"; with no active profile only "default" is
+    act = set(active) or {"default"}
+    one = lambda e: (e[1:].strip() not in act) if e.startswith("!") else (e in act)
+    return any(all(one(x.strip().strip("()")) for x in alt.split("&") if x.strip())
+               for alt in re.split(r"[|,]", str(gate).strip("[]")) if alt.strip())
+
+
+def _config_docs(idx, mod, stem):
+    """[(gate or None, props)]: one entry per document of each file (`---` in YAML, `#---` in properties) of the
+    classpath root and then of classpath:/config/ (a default Spring Boot location that overrides the root); a
+    document with spring.config.activate.on-profile (or the legacy spring.profiles key) applies only under that
+    profile."""
+    out = []
+    for sub in ("", "config/"):
         for ext in ("properties", "yml", "yaml"):
-            t = _read_rel(idx, f"{mod}src/main/resources/{stem}.{ext}")
+            t = _read_rel(idx, f"{mod}src/main/resources/{sub}{stem}.{ext}")
             if not t:
                 continue
             sep = r"^---\s*$" if ext != "properties" else r"^#---\s*$"
@@ -447,67 +567,257 @@ def _app_props(idx, mod):
                 if gate is None and ext != "properties" and "spring.profiles.active" not in d and "spring.profiles.include" not in d:
                     gate = d.pop("spring.profiles", None)
                 out.append((gate, d))
-        return out
+    return out
 
-    def gate_holds(gate, active):
-        # "prod", "!prod", "prod & cloud", "prod | dev", "prod, dev"; with no active profile only "default" is
-        act = set(active) or {"default"}
-        one = lambda e: (e[1:].strip() not in act) if e.startswith("!") else (e in act)
-        return any(all(one(x.strip().strip("()")) for x in alt.split("&") if x.strip())
-                   for alt in re.split(r"[|,]", str(gate).strip("[]")) if alt.strip())
 
-    split = lambda v: [x for x in re.split(r"\s*,\s*", str(v or "").strip("[]")) if x and "${" not in x]
-    base_docs = docs("application")
+def _props_under(idx, mod, base_docs, active):
+    """The properties in force when exactly the profiles `active` are: ungated documents, then the gated ones
+    that hold, then each application-{profile} file (later profiles win)."""
     props = {}
     for gate, d in base_docs:
         if gate is None:
             props.update(d)
-    active = split(props.get("spring.profiles.active")) + split(props.get("spring.profiles.include"))
     for gate, d in base_docs:
-        if gate is not None and gate_holds(gate, active):
+        if gate is not None and _gate_holds(gate, active):
             props.update(d)
     for p in dict.fromkeys(active):
-        for gate, d in docs("application-" + p):
-            if gate is None or gate_holds(gate, active):
+        for gate, d in _config_docs(idx, mod, "application-" + p):
+            if gate is None or _gate_holds(gate, active):
                 props.update(d)
-    return props, (list(dict.fromkeys(active)) if "spring.profiles.active" in props else None)
+    return props
 
 
-def _conditions_hold(ann, props, profiles):
-    """True / False / None (unknown) for the @ConditionalOnProperty and @Profile annotations of a bean class:
+def _file_profiles(base_docs):
+    """Profiles the ungated documents activate: a list, or None when the files set none or only a placeholder."""
+    props = {}
+    for gate, d in base_docs:
+        if gate is None:
+            props.update(d)
+    if "spring.profiles.active" not in props:
+        return None
+    act, inc = _split_profiles(props.get("spring.profiles.active")), _split_profiles(props.get("spring.profiles.include"))
+    return None if act is None or inc is None else list(dict.fromkeys(act + inc))
+
+
+def _profile_groups(base_docs):
+    """spring.profiles.group.<name> -> [member profiles] of the ungated documents (None: a member is a placeholder)."""
+    props = {}
+    for gate, d in base_docs:
+        if gate is None:
+            props.update(d)
+    return {k[len("spring.profiles.group."):]: _split_profiles(v) for k, v in props.items() if k.startswith("spring.profiles.group.")}
+
+
+def _expand_groups(profiles, groups):
+    """The active profiles with the members of their profile groups added (transitively), as Spring Boot does; None
+    when a group the profiles use cannot be read. With no active profile, the group of `default` applies."""
+    if profiles is None:
+        return None
+    out = list(profiles) or (["default"] if "default" in groups else [])
+    k = 0
+    while k < len(out):
+        g = groups.get(out[k], [])
+        if g is None:
+            return None
+        out += [x for x in g if x not in out]
+        k += 1
+    return out
+
+
+_CODE_PROFILE_RX = re.compile(r"\b(?:setAdditionalProfiles|addActiveProfile|setActiveProfiles|setDefaultProfiles)\s*\("
+                              r"|\bSystem\.setProperty\s*\(\s*\"spring\.profiles\.(?:active|include)\"\s*,"
+                              r"|\.profiles\s*\(")
+
+
+def _code_profiles(idx, mod):
+    """Profiles a module's main sources activate in code (SpringApplication.setAdditionalProfiles("p"),
+    SpringApplicationBuilder.profiles("p"), environment.addActiveProfile / setActiveProfiles, System.setProperty(
+    "spring.profiles.active", ..)): a list of profile lists, None for one that is not a literal."""
+    out = []
+    for sf in sorted(idx.files.values(), key=lambda f: f.path):
+        if sf.lang != "java" or sf.is_test or not sf.path.startswith(f"{mod}src/main/") or "rofile" not in sf.text:
+            continue
+        for m in _CODE_PROFILE_RX.finditer(sf.text):
+            if m.group(0).startswith(".profiles") and "SpringApplicationBuilder" not in sf.text:
+                continue
+            rest = sf.text[m.end():]
+            args = rest.split(")", 1)[0] if m.group(0).startswith("System") else _call_args("(" + rest)
+            parts = [x.strip() for x in args.split(",") if x.strip()]
+            lits = [re.fullmatch(r"\"([^\"]*)\"", x) for x in parts]
+            prof = [x for lt in lits for x in re.split(r"\s*,\s*", lt.group(1)) if x] if parts and all(lits) else None
+            if prof is None or prof not in out:
+                out.append(prof)
+    return out
+
+
+def _app_props(idx, mod):
+    """Spring Boot externalized configuration of one module: application.properties/.yml (classpath root and
+    config/), then the application-{profile} files of each profile named in spring.profiles.active /
+    spring.profiles.include, a profile file overriding the base values (later profiles win). -> (props, active
+    profiles or None when the files do not decide them: no profile set, or set to a placeholder such as
+    ${SPRING_PROFILES_ACTIVE} or a Maven @token@)."""
+    base_docs = _config_docs(idx, mod, "application")
+    profiles = _expand_groups(_file_profiles(base_docs), _profile_groups(base_docs))
+    return _props_under(idx, mod, base_docs, profiles or []), profiles
+
+
+_UNKNOWN = object()      # a value some source gives but the files do not spell out
+
+
+def _deployment_settings(idx):
+    """What the repository's deployment files hand to the JVM, which Spring Boot ranks above application.properties:
+    environment variables (Dockerfile ENV, compose `environment:`, .env files, Kubernetes env) and command-line
+    settings (-Dkey=value system properties, --key=value arguments). -> ({ENV_NAME: {values}}, {property: {values}});
+    a value given through another variable is _UNKNOWN."""
+    cached = idx.__dict__.get("_java_deploy")
+    if cached is not None:
+        return cached
+    env, args = {}, {}
+    val = lambda v: _UNKNOWN if "$" in v or _is_placeholder(v) else v
+    for rel in sorted(set(idx.config_files) | set(getattr(idx, "k8s_files", ()))):
+        fn = os.path.basename(rel)
+        k8s = rel in getattr(idx, "k8s_files", ())
+        if not (k8s or fn.startswith(("Dockerfile", "docker-compose", "compose", ".env"))):
+            continue
+        text = _read_rel(idx, rel)
+        if not text:
+            continue
+        text = "\n".join(l for l in text[:400000].splitlines() if not l.lstrip().startswith("#"))
+        for m in re.finditer(r"(?:^|[\s\-\"'\[,])([A-Z][A-Z0-9_]*)[\"']?[ \t]*[:=][ \t]*[\"']?([^\s\"'#\]]+)", text, re.M):
+            env.setdefault(m.group(1), set()).add(val(m.group(2).rstrip(",")))
+        for m in re.finditer(r"^\s*ENV\s+([A-Z][A-Z0-9_]*)[ \t]+[\"']?([^\s\"'=]+)[\"']?\s*$", text, re.M):
+            env.setdefault(m.group(1), set()).add(val(m.group(2)))
+        for m in re.finditer(r"name:\s*[\"']?([A-Z][A-Z0-9_]*)[\"']?\s*\n\s*value:\s*[\"']?([^\s\"'#]+)", text):
+            env.setdefault(m.group(1), set()).add(val(m.group(2)))
+        for m in re.finditer(r"(?<![\w$\-])(?:-D|--)([a-z][\w.\-]*\.[\w.\-]+)=[\"']?([^\s\"',\]]+)", text):
+            args.setdefault(m.group(1), set()).add(val(m.group(2)))
+    idx.__dict__["_java_deploy"] = (env, args)
+    return env, args
+
+
+class _ModuleConfig:
+    """Every configuration a Spring Boot module may run under, as far as the repository shows: the application
+    files under the profiles they activate, under each other profile they describe when the profile is not fixed
+    by the files, and the settings of the deployment files. A condition is decided only when every one agrees."""
+
+    def __init__(self, idx, mod):
+        self.present = mod is not None
+        self.scenarios = []           # property maps, one per profile set the module may run under
+        self.profile_sets = []        # profile lists (None: not decided by the files)
+        env, args = _deployment_settings(idx)
+        self.env, self.args = env, args
+        if mod is None:               # no Spring Boot application module in the repository: nothing is known
+            self.profile_sets = [None]
+            return
+        base_docs = _config_docs(idx, mod, "application")
+        self.present = bool(base_docs)
+        named = set()                 # profiles the files describe
+        for gate, _d in base_docs:
+            if gate is not None:
+                named.update(x for x in re.findall(r"[\w\-]+", str(gate)))
+        for sub in ("", "config/"):
+            try:
+                names = sorted(os.listdir(os.path.join(idx.root, f"{mod}src/main/resources/{sub}")))
+            except OSError:
+                names = []
+            for fn in names:
+                m = re.fullmatch(r"application-([\w\-]+)\.(?:properties|ya?ml)", fn)
+                if m:
+                    named.add(m.group(1))
+        cands = [_file_profiles(base_docs)]
+        for v in sorted(env.get("SPRING_PROFILES_ACTIVE", set()) | args.get("spring.profiles.active", set()), key=str):
+            p = None if v is _UNKNOWN else _split_profiles(v)
+            if p not in cands:
+                cands.append(p)
+        # profiles the code adds: each configuration so far, also with them (the call may not run on every start)
+        for extra in _code_profiles(idx, mod):
+            for p in list(cands):
+                q = None if extra is None or p is None else list(dict.fromkeys(p + extra))
+                if q not in cands:
+                    cands.append(q)
+        groups = _profile_groups(base_docs)
+        cands = [_expand_groups(p, groups) for p in cands]
+        for p in cands:
+            self.profile_sets.append(p)
+            if p is not None:
+                self.scenarios.append(_props_under(idx, mod, base_docs, p))
+            else:                     # the environment decides: the default run and each profile the files describe
+                self.scenarios.append(_props_under(idx, mod, base_docs, []))
+                for n in sorted(named):
+                    self.scenarios.append(_props_under(idx, mod, base_docs, _expand_groups([n], groups) or [n]))
+
+    def values(self, key):
+        """The values a property may have: None for 'not set', _UNKNOWN for a placeholder."""
+        out = set()
+        for props in self.scenarios:
+            v = props.get(key)
+            out.add(None if v is None else _UNKNOWN if _is_placeholder(v) else str(v).strip())
+        if not self.scenarios:
+            out.add(None)
+        # relaxed binding: APP_SECURITY_ENABLED is app.security.enabled (dots to underscores, dashes dropped)
+        out |= self.args.get(key, set()) | self.env.get(re.sub(r"[^A-Za-z0-9]", "_", key.replace("-", "")).upper(), set())
+        return out
+
+
+def _merge(verdicts):
+    """One verdict from several possible configurations: the common one, else None (cannot be decided)."""
+    vs = set(verdicts)
+    return vs.pop() if len(vs) == 1 else None
+
+
+def _conditions_hold(ann, cfgs, consts=None):
+    """True / False / None (unknown) for the @ConditionalOnProperty and @Profile annotations of a bean class or
+    @Bean method, under the module configurations `cfgs` (see _ModuleConfig):
     @ConditionalOnProperty(prefix, name|value, havingValue, matchIfMissing) matches when the property is set and
-    not "false" (or equals havingValue, case-insensitively); @Profile("p") / ("!p") against the active profiles
-    (unknown when the files set none)."""
-    verdict = True
+    not "false" (or equals havingValue, case-insensitively); @Profile("p") / ("!p") against the active profiles.
+    Unknown, never False, when the answer is not in the files: a property no file sets (the environment or a
+    location that is not read may), a placeholder value, a profile that the files leave open or that an
+    annotation names through an expression or an unresolved constant, or configurations that disagree."""
+    if isinstance(cfgs, _ModuleConfig):
+        cfgs = [cfgs]
+    return _merge(_conditions_one(ann, c, consts or {}) for c in cfgs) if cfgs else None
+
+
+def _conditions_one(ann, cfg, consts):
+    results = []
     for m in re.finditer(r"@ConditionalOnProperty\s*\(((?:[^()]|\([^()]*\))*)\)", ann):
         a = m.group(1)
         pre = re.search(r"\bprefix\s*=\s*\"([^\"]*)\"", a)
         nm = re.search(r"\b(?:name|value)\s*=\s*(\{[^}]*\}|\"[^\"]*\")", a) or re.match(r"\s*(\{[^}]*\}|\"[^\"]*\")", a)
         hv = re.search(r"\bhavingValue\s*=\s*\"([^\"]*)\"", a)
         mim = re.search(r"\bmatchIfMissing\s*=\s*(true|false)", a)
-        if not nm:
-            return None
+        if not nm or (re.search(r"\bprefix\s*=", a) and not pre) or (re.search(r"\bhavingValue\s*=", a) and not hv):
+            results.append(None)       # a name, prefix or value that is not a literal
+            continue
         for name in re.findall(r"\"([^\"]*)\"", nm.group(1)):
             key = (pre.group(1).rstrip(".") + "." if pre and pre.group(1) else "") + name
-            val = props.get(key)
-            if val is None:
-                ok = bool(mim and mim.group(1) == "true")
-            elif "${" in val:
-                return None
+            oks = set()
+            for val in cfg.values(key):
+                if val is _UNKNOWN:
+                    oks.add(None)
+                elif val is None:
+                    oks.add(True if mim and mim.group(1) == "true" else None)
+                else:
+                    oks.add(val.lower() == hv.group(1).lower() if hv and hv.group(1) else val.lower() != "false")
+            results.append(_merge(oks))
+    for pm in re.finditer(r"@Profile\s*\(((?:[^()\"]|\"(?:[^\"\\]|\\.)*\"|\([^()]*\))*)\)", ann):
+        body = re.sub(r"^\s*value\s*=\s*", "", pm.group(1).strip()).strip().strip("{}")
+        exprs = []
+        for part in [x.strip() for x in re.split(r",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", body) if x.strip()]:
+            lit = re.fullmatch(r"\"([^\"]*)\"", part)
+            exprs.append(lit.group(1) if lit else consts.get(".".join(part.split(".")[-2:])))
+        if not exprs or any(e is None or re.search(r"[&|()]", e) for e in exprs):
+            results.append(None)       # a profile expression, or a constant that is not found
+            continue
+        oks = set()
+        for active in cfg.profile_sets:
+            if active is None:         # the profiles may come from the environment or the command line
+                oks.add(None)
             else:
-                ok = val.strip().lower() == hv.group(1).lower() if hv and hv.group(1) else val.strip().lower() != "false"
-            if not ok:
-                verdict = False
-    pm = re.search(r"@Profile\s*\(\s*(?:value\s*=\s*)?(\{[^}]*\}|\"[^\"]*\")", ann)
-    if pm:
-        exprs = re.findall(r"\"([^\"]*)\"", pm.group(1))
-        if profiles is None or any(re.search(r"[&|()]", e) for e in exprs):
-            # no spring.profiles.active in the files: the profiles may come from the environment or the command line
-            return None if verdict else False
-        active = profiles or ["default"]
-        if not any((e[1:] not in active) if e.startswith("!") else (e in active) for e in exprs):
-            verdict = False
-    return verdict
+                act = active or ["default"]
+                oks.add(any((e[1:].strip() not in act) if e.startswith("!") else (e in act) for e in exprs))
+        results.append(_merge(oks))
+    return False if False in results else None if None in results else True
 
 
 # Actuator endpoints that exist without extra beans or dependencies (Spring Boot 2.x/3.x), and whether each only
@@ -598,7 +908,9 @@ def _provided_app(repo, facts, app, mod, scoped=False):
         devtools = h2 == "" and "spring-boot-devtools" in btext      # devtools turns the console on while it is on the classpath
         # H2ConsoleAutoConfiguration is @ConditionalOnWebApplication(type = SERVLET): a WebFlux application has no console
         allb = " ".join(builds.values())
-        reactive = re.search(r"webflux", allb) and not re.search(r"spring-boot-starter-web\b(?!flux)|spring-boot-starter-jersey|webmvc|servlet-api|spring-boot-starter-(?:tomcat|jetty|undertow)\b", allb)
+        reactive = re.search(r"webflux", allb) and not re.search(r"spring-boot-starter-web\b(?!flux)|spring-boot-starter-jersey|webmvc|servlet-api|spring-boot-starter-(?:tomcat|jetty|undertow)\b"
+                                                               # starters that bring Spring MVC with them: Boot then runs a servlet application even with WebFlux present
+                                                               r"|spring-boot-starter-(?:data-rest|websocket|hateoas|web-services|oauth2-authorization-server)\b|spring-data-rest|vaadin", allb)
         if m and not reactive and (h2 == "true" or devtools) and not any(r[3] == "h2 console" for r in routes):
             ln = btext[:m.start()].count("\n") + 1      # a database console in the application: a management entry point
             routes.append(("ANY", props.get("spring.h2.console.path", "/h2-console").rstrip("/") + "/*", False, "h2 console", rel, lines, ln))
@@ -653,6 +965,12 @@ def _oag_operation_id(opid, verb, path):
     return name
 
 
+# a task of the GenerateTask type, its registration arguments possibly over several lines:
+# tasks.register<GenerateTask>(\n "x"\n) {, task x(type: GenerateTask) {, register("x", GenerateTask::class.java) {,
+# tasks.withType<GenerateTask>().configureEach {
+GRADLE_GENTASK_RX = re.compile(r"\bGenerateTask\b(?:::class(?:\.java)?)?\s*>?\s*\)?\s*(?:\((?:[^(){};]|\([^(){};]*\))*\)\s*)?(?:\.\s*\w+\s*(?:\(\s*\)\s*)?)?\{")
+
+
 def _oag_configs(idx):
     """openapi-generator `spring` server generations declared in Maven (openapi-generator-maven-plugin) or Gradle
     (org.openapi.generator, openApiGenerate {}) build files -> [dict(build, spec, api_package, interface_only,
@@ -680,18 +998,19 @@ def _oag_configs(idx):
                         out.append(dict(build=rel, dir=bdir, generator=get("generatorName"), library=get("library"), spec=get("inputSpec"),
                                         api_package=get("apiPackage"), props=pprops, opt=get))
             else:
-                bm = re.search(r"openApiGenerate\s*\{", text) or re.search(r"\bGenerateTask\b[^{]*\{", text)
-                if not bm:
-                    continue
-                body = _call_args("(" + text[bm.end():].replace("{", "(").replace("}", ")"))
-                body = text[bm.end():bm.end() + len(body)]
+                # one generation per block: the extension, and every task registered with the GenerateTask type
+                # (tasks.register<GenerateTask>("x") {, task x(type: ..GenerateTask) {); import lines and comments are not blocks
+                text = re.sub(r"(?m)^\s*(?:import\b|//).*$", "", text)
+                for bm in list(re.finditer(r"\bopenApiGenerate\s*\{", text)) + list(re.finditer(GRADLE_GENTASK_RX, text)):
+                    body = _call_args("(" + text[bm.end():].replace("{", "(").replace("}", ")"))
+                    body = text[bm.end():bm.end() + len(body)]
 
-                def get(k, body=body):
-                    m = re.search(r"\b" + k + r"\s*(?:=|\.set\(|\s)\s*[\"']([^\"']*)[\"']", body) or \
-                        re.search(r"[\"']?\b" + k + r"[\"']?\s*(?::|to|=)\s*[\"']([^\"']*)[\"']", body)
-                    return m.group(1) if m else None
-                out.append(dict(build=rel, dir=bdir, generator=get("generatorName"), library=get("library"), spec=get("inputSpec"),
-                                api_package=get("apiPackage"), props={}, opt=get))
+                    def get(k, body=body):
+                        m = re.search(r"\b" + k + r"\s*(?:=|\.set\(|\s)\s*[\"']([^\"']*)[\"']", body) or \
+                            re.search(r"[\"']?\b" + k + r"[\"']?\s*(?::|to|=)\s*[\"']([^\"']*)[\"']", body)
+                        return m.group(1) if m else None
+                    out.append(dict(build=rel, dir=bdir, generator=get("generatorName"), library=get("library"), spec=get("inputSpec"),
+                                    api_package=get("apiPackage"), props={}, opt=get))
     res = []
     for c in out:
         if (c["generator"] or "").strip() != "spring" or (c["library"] or "") in ("spring-cloud", "spring-http-interface") or not c["spec"]:
@@ -740,7 +1059,12 @@ def _oag_operations(idx, cfg):
     servers = doc.get("servers") or []
     url = servers[0].get("url", "") if servers and isinstance(servers[0], dict) else doc.get("basePath", "") or ""
     base = re.sub(r"^\w+://[^/]*", "", str(url)).rstrip("/")
-    groups = {}
+    groups, line_of = {}, {}
+    key_rx = re.compile(r"\s*(?:\"([^\"]*)\"|'([^']*)'|(/[^\s:]*(?::[^\s:]+)*))\s*:")
+    for k, l in enumerate(lines):                 # one pass: the first line that opens each path key
+        km = key_rx.match(l) if "/" in l else None
+        if km:
+            line_of.setdefault(next(g for g in km.groups() if g is not None), k + 1)
     for path, item in doc["paths"].items():
         if not isinstance(item, dict):
             continue
@@ -751,7 +1075,7 @@ def _oag_operations(idx, cfg):
             except Exception:
                 item = {}
             item = item if isinstance(item, dict) else {}
-        ln = next((k + 1 for k, l in enumerate(lines) if re.match(r"\s*[\"']?" + re.escape(str(path)) + r"[\"']?\s*:", l)), 1)
+        ln = line_of.get(str(path), 1)
         for verb in OAG_VERBS:
             op = item.get(verb)
             if not isinstance(op, dict):
@@ -810,8 +1134,14 @@ def _openapi_generated(idx, repo, facts):
                     if sig is None:
                         sig = next((k + 1 for k in range(info["start"], info["end"]) if re.search(r"[\w>\]]\s+" + re.escape(opid) + r"\s*\(", sf2.lines[k])), None)
                     sec, opened = _security(mann, skip=(), families=fams)
-                    cids = [facts.add("control", DET, _ev(sf2, sig or info["start"]), file=f2, control_kind=k, name=n, scope="route") for k, n, _f in sec]
-                    r = _router_for(idx, repo, facts, f2, router, opened, cctl) if router == c2 else router
+                    cids = [facts.add("control", DET, _ev(sf2, sig or info["start"]), file=f2, control_kind=k, name=n, scope="route", **repo.sec_cond(n, sf2.text)) for k, n, _f in sec]
+                    if router == c2:
+                        r = _router_for(idx, repo, facts, f2, router, opened, cctl)
+                    else:
+                        # the delegate is a proxied bean, not a controller: its class-level method security guards every
+                        # operation whose own annotation does not replace it
+                        r = router
+                        cids += [facts.add("control", DET, _ev(sf2, cl), file=cf, control_kind=k, name=n, scope="route", **repo.sec_cond(n, sf2.text)) for k, n, cl, fam, cf in cctl if fam not in opened]
                     full = (prefix.rstrip("/") + "/" + path.lstrip("/")) if prefix else path
                     facts.add("entry_point", DET, _ev(sf2, sig or info["start"]) if sig else text_evidence(cfg["spec"], slines, ln, None, DET), file=f2, protocol="http",
                               method=verb, path=full, router=r, route_controls=cids, handler_file=f2, handler_symbol=f"{c2}.{opid}", generated_from=cfg["spec"])
@@ -844,6 +1174,7 @@ def run(idx, facts):
                     lit = dm.group(1) if dm else (None if val.startswith("${") else val)
                     if lit and len(lit) >= 3 and not re.search(r"(changeme|example|your)", lit, re.I):
                         facts.add("weakness", DET, text_evidence(rel, lines, i, detector=DET), file=rel, weakness_kind="plaintext_credentials", name=f"{m.group(1)} has a literal {'default ' if dm else ''}value in {fn}")
+    _security_chains(idx, repo, facts)
     for sf in repo.files:
         _file(idx, sf, facts, repo)
     _openapi_generated(idx, repo, facts)
@@ -898,10 +1229,10 @@ def _router_for(idx, repo, facts, rfile, rcls, opened, cctl):
         repo.variants.add((rfile, var))
         info = idx.classes.classes.get((rfile, rcls))
         rsf = idx.files[rfile]
-        facts.add("router", DET, _ev(rsf, info["start"] if info else 1), file=rfile, local=var, own_prefix=_own_prefix(repo.class_ann.get((rfile, rcls), "")), root=True)
+        facts.add("router", DET, _ev(rsf, info["start"] if info else 1), file=rfile, local=var, own_prefix=repo.path(facts, rsf, info["start"] if info else 1, _own_prefix(repo.class_ann.get((rfile, rcls), ""))), root=True)
         for kind, name, ln, fam, cfile in cctl:
             if fam not in lifted:
-                facts.add("control", DET, _ev(idx.files[cfile], ln), file=cfile, control_kind=kind, name=name, scope="router", router=var, router_file=rfile, ordered=False)
+                facts.add("control", DET, _ev(idx.files[cfile], ln), file=cfile, control_kind=kind, name=name, scope="router", router=var, router_file=rfile, ordered=False, **repo.sec_cond(name, idx.files[cfile].text))
     return var
 
 
@@ -956,18 +1287,25 @@ def _lazy_loads(sf, facts, repo):
     if not repo.lazy:
         return
     text = sf.text
+    alldecls = None
     for ent, fields in sorted(repo.lazy.items()):
         if ent not in text or sf.path == repo.entities.get(ent, (0, ""))[1]:
             continue
+        if alldecls is None:       # every variable declaration of the file, whatever its type
+            alldecls = list(re.finditer(r"\b([A-Z]\w*(?:\.[A-Z]\w*)*)(?:<[^<>()]*(?:<[^<>()]*>[^<>()]*)*>)?(?:\[\])*\s+(\w+)\s*([,)=;:])", text))
         # declarations of the entity type: (offset, name, managed). A @RequestBody / @ModelAttribute parameter is built by
         # the request binder and a `new Ent(..)` local by the code: neither is attached to a persistence context
+        # A declaration of the same name with another type (a DTO parameter in a later method) hides the entity one
         decls = []
-        for d in re.finditer(r"\b" + re.escape(ent) + r"\s+(\w+)\s*([,)=;:])", text):
+        for d in alldecls:
+            if d.group(1).split(".")[-1] != ent:
+                decls.append((d.start(), d.group(2), False))
+                continue
             before = text[max(0, d.start() - 200):d.start()]
             bound = re.search(r"@(?:RequestBody|ModelAttribute|RequestPart)\b(?:\s*\([^()]*\))?\s*(?:@[\w.]+(?:\s*\([^()]*\))?\s*)*(?:final\s+)?$", before)
-            new = d.group(2) == "=" and re.match(r"\s*new\s+" + re.escape(ent) + r"\b", text[d.end():])
-            decls.append((d.start(), d.group(1), not (bound or new)))
-        if not decls:
+            new = d.group(3) == "=" and re.match(r"\s*new\s+" + re.escape(ent) + r"\b", text[d.end():])
+            decls.append((d.start(), d.group(2), not (bound or new)))
+        if not any(x[2] for x in decls):
             continue
         seen = set()
         for field, targets in sorted(fields.items()):
@@ -983,6 +1321,114 @@ def _lazy_loads(sf, facts, repo):
                         continue
                     seen.add((line, name))
                     facts.add("store_access", DET, _ev(sf, line), file=sf.path, technology=repo.tech, operation="read", logical_name=name, method=getter, via="jpa_lazy")
+
+
+# a method declaration line: optional modifiers, a return type, the name; not `return x(`, `new X(` or an assignment
+_METHOD_DECL_RX = re.compile(r"\s*(?:@[\w.]+(?:\([^()]*\))?\s+)*(?:(?:public|protected|private|static|final|default|abstract|synchronized)\s+)*"
+                             r"(?!(?:return|new|throw|else|case|yield|assert)\b)(?:<[^>]*>\s*)?[A-Za-z_][\w.]*(?:<[^=;(]*>)?(?:\[\])*\s+(\w+)\s*\(")
+
+
+# the same, at the start of a line and allowed to continue over line breaks (List<Object[]>\n computeStats() {)
+_METHOD_DECL_ML_RX = re.compile(r"^" + _METHOD_DECL_RX.pattern, re.M)
+
+
+def _block_end(text, start):
+    """Offset just past the `}` that closes the first `{` at or after `start` (string literals skipped)."""
+    i = text.find("{", start)
+    if i < 0:
+        return len(text)
+    depth, q, n = 0, None, len(text)
+    while i < n:
+        ch = text[i]
+        if q:
+            if ch == "\\":
+                i += 1
+            elif ch == q:
+                q = None
+        elif ch in "\"'":
+            q = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    return n
+
+
+CHAIN_METHOD_RX = re.compile(r"\b(?:SecurityFilterChain|SecurityWebFilterChain)\s+(\w+)\s*\(|\bvoid\s+(configure)\s*\(\s*(?:final\s+)?(?:HttpSecurity|ServerHttpSecurity)\b")
+CHAIN_DSL_RX = r"authorizeHttpRequests|authorizeRequests|authorizeExchange"
+CHAIN_SCOPE_RX = re.compile(r"\.(securityMatchers?|antMatcher|mvcMatcher|regexMatcher|requestMatcher|requestMatchers(?=\(\s*(?:\)|\(?\s*\w+\s*\)?\s*->)))\s*\(")
+
+
+def _filter_chains(sf, repo, C):
+    """The Spring Security filter chains a file declares, in the order Spring consults them (@Order, then declaration):
+    [dict(body, offset, cond, scope, scope_unknown)]. Each SecurityFilterChain / SecurityWebFilterChain @Bean method (or
+    WebSecurityConfigurerAdapter.configure(HttpSecurity)) is one chain with its own rule list; `scope` holds the path
+    patterns of its securityMatcher (empty: every request). A chain whose class or method @Profile /
+    @ConditionalOnProperty is false is left out; `cond` marks one whose registration cannot be decided. Rules written
+    outside those methods: the whole file is read as one chain, as far as its class is active."""
+    text = sf.text
+    first = re.search(CHAIN_DSL_RX, text)
+    if not first:
+        return []
+    methods = {(name, sig): ann for name, ann, _top, sig in _annotated_methods(sf.lines, 1, len(sf.lines))}
+    spans = []
+    for m in CHAIN_METHOD_RX.finditer(text):
+        end = _block_end(text, m.end())
+        semi = text.find(";", m.end())
+        if 0 <= semi < text.find("{", m.end()) or (spans and m.start() < spans[-1][1]):
+            continue                              # an abstract declaration, or a match inside the previous method
+        spans.append((m.start(), end, m.group(1) or m.group(2)))
+    dsl = [x.start() for x in re.finditer(SEC_RULE_RX, text)] + [x.start() for x in re.finditer(CHAIN_DSL_RX, text)]
+    whole = not spans or any(not any(s <= o < e for s, e, _n in spans) for o in dsl)
+    out = []
+    for k, (s, e, name) in enumerate([(0, len(text), None)] if whole else spans):
+        cls = C.class_at(sf.path, sf.line_of_offset(first.start() if whole else s))
+        if (sf.path, cls) in repo.inactive:
+            continue
+        cond = (sf.path, cls) in repo.uncertain
+        anns = [repo.class_ann.get((sf.path, cls), "")]
+        for (_s, _e, n) in (spans if whole else [(s, e, name)]):
+            line = sf.line_of_offset(_s)
+            anns.append(next((a for (mn, sig), a in methods.items() if mn == n and abs(sig - line) <= 2), ""))
+        if whole:                                 # several methods read as one list: any condition makes it uncertain
+            cond = cond or any(repo.holds(sf.path, a) is not True for a in anns[1:])
+        else:
+            ok = repo.holds(sf.path, anns[1])
+            if ok is False:
+                continue
+            cond = cond or ok is None
+        # a registration condition this reader does not evaluate (@ConditionalOnMissingBean, @ConditionalOnExpression, ..)
+        cond = cond or any(re.search(r"@Conditional(?!OnProperty\b)\w*", a) for a in anns)
+        body = text[s:e]
+        scope, unknown = [], False
+        # the authorization rules themselves: a matcher inside them (requestMatchers(AntPathRequestMatcher.antMatcher(
+        # "/h2/**")).permitAll()) belongs to a rule, not to the chain's scope
+        rule_spans = []
+        for dm in re.finditer(r"\b(?:" + CHAIN_DSL_RX + r")\s*\(", body):
+            rule_spans.append((dm.end(), dm.end() + len(_call_args(body[dm.end() - 1:]))))
+        for sm in () if whole else CHAIN_SCOPE_RX.finditer(body):
+            if any(a <= sm.start() < b for a, b in rule_spans) or re.search(r"RequestMatchers?\s*$", body[:sm.start()]):
+                continue
+            args = _call_args(body[sm.end() - 1:])
+            if sm.group(1) == "requestMatchers" and not args.strip():  # http.requestMatchers().antMatchers("/api/**").and()
+                nxt = re.match(r"\s*\)\s*\.\w+\s*\(", body[sm.end():])
+                args = _call_args(body[sm.end() + nxt.end() - 1:]) if nxt else ""
+            pats = [] if sm.group(1) == "regexMatcher" else re.findall(r"\"([^\"]*)\"", args)
+            scope += pats
+            unknown = unknown or not pats
+        om = next((o for o in (re.search(r"@Order\s*\(\s*(?:value\s*=\s*)?([^)]*)\)", a) for a in reversed(anns)) if o), None)
+        order = float("inf")
+        if om:
+            o = om.group(1).strip()
+            order = float(o) if re.fullmatch(r"-?\d+", o) else float("-inf") if "HIGHEST" in o else float("inf") if "LOWEST" in o else None
+            if order is None:                     # an order this reader cannot rank
+                order, cond = float("inf"), True
+        out.append(dict(body=body, offset=s, cond=cond or unknown, scope=[] if unknown else list(dict.fromkeys(scope)), scope_unknown=unknown, order=(order, k)))
+    out.sort(key=lambda c: c["order"])
+    return out
 
 
 def _file(idx, sf, facts, repo):
@@ -1002,39 +1448,93 @@ def _file(idx, sf, facts, repo):
             facts.add("outbound_call", DET, _ev(sf, line), file=sf.path, protocol="smtp" if "SMTP" in sdk[0] else "https", operation="sdk_import", sdk_service=sdk[0], host=sdk[1], entity_kind=sdk[2], package=spec)
     if "@SpringBootApplication" in text:
         facts.add("app", DET, _ev(sf, sf.line_of_offset(text.index("@SpringBootApplication"))), file=sf.path, framework="spring-boot")
-    # ---- Spring Security filter chain: a service-wide, path-conditional control
-    chain = re.search(r"(authorizeHttpRequests|authorizeRequests|authorizeExchange)", text)
-    ccls = C.class_at(sf.path, sf.line_of_offset(chain.start())) if chain else None
-    # a configuration whose @Profile / @ConditionalOnProperty is false registers no filter chain
-    off_chain = (sf.path, ccls) in repo.inactive
-    cond_chain = (sf.path, ccls) in repo.uncertain
-    if "org.springframework.security" in text and chain and not off_chain:
-        ln = sf.line_of_offset(chain.start())
-        rules = list(re.finditer(SEC_RULE_RX, text))
-        if rules:
-            earlier = []
-            for r in rules:                       # first matching rule wins, as in Spring Security
-                if r.group(3) is None:
-                    args = r.group(1)
-                    meth = re.match(r"\s*HttpMethod\.(\w+)", args)
-                    pats = re.findall(r"\"([^\"]*)\"", args) or ["/**"]
-                    routes = [(meth.group(1) if meth else "ANY", pt) for pt in pats]
-                    verdict = r.group(2)
-                else:
-                    routes, verdict = [("ANY", "/**")], r.group(3)
-                kind = "authn" if verdict in ("authenticated", "fullyAuthenticated") else "authz" if verdict in ("hasRole", "hasAnyRole", "hasAuthority", "hasAnyAuthority", "access", "denyAll") else None
-                if kind:
-                    facts.add("control", DET, _ev(sf, sf.line_of_offset(r.start())), file=sf.path, control_kind=kind, scope="service",
-                              name=f"Spring Security {verdict}({', '.join(p for _m, p in routes)})"[:60], routes=routes, except_routes=list(earlier), **({"conditional": True} if cond_chain else {}))
-                earlier += routes
-        elif re.search(r"\.authenticated\(\)|hasRole|hasAuthority|hasAnyRole", text):
-            # rules the matcher parser could not read: role checks are authorization, authenticated() is authentication
-            if re.search(r"hasRole|hasAnyRole|hasAuthority|hasAnyAuthority", text):
-                facts.add("control", DET, _ev(sf, ln), file=sf.path, control_kind="authz", name="Spring Security filter chain (roles)", scope="service", conditional=cond_chain or bool(re.search(r"permitAll\(\)", text)))
-            if re.search(r"\.(authenticated|fullyAuthenticated)\(\)", text):
-                facts.add("control", DET, _ev(sf, ln), file=sf.path, control_kind="authn", name="Spring Security filter chain", scope="service", conditional=cond_chain or bool(re.search(r"permitAll\(\)", text)))
+    # ---- Spring Security filter chains: emitted repository-wide by _security_chains (they are ordered together)
+    chains = repo.file_chains.get(sf.path, [])
+    off_chain = "org.springframework.security" in text and not chains and bool(re.search(r"authorizeHttpRequests|authorizeRequests|authorizeExchange", text))
     for m in () if off_chain else re.finditer(r"csrf\(\)\s*\.disable\(\)|\.csrf\(\s*\w+\s*->\s*\w+\.disable\(\)\s*\)|csrf\(AbstractHttpConfigurer::disable\)", text):
         facts.add("weakness", DET, _ev(sf, sf.line_of_offset(m.start())), file=sf.path, weakness_kind="csrf_disabled", name="Spring Security CSRF protection disabled")
+    _controllers(idx, sf, facts, repo)
+
+
+def _scope_base(p):
+    return re.sub(r"/?\*\*?$", "", p).rstrip("/")
+
+
+def _scopes_overlap(a, b):
+    """Whether two chain scopes (path patterns; [] for every request) can match the same request."""
+    if not a or not b:
+        return True
+    for x in a:
+        for y in b:
+            bx, by = _scope_base(x), _scope_base(y)
+            if "*" in bx or "*" in by or "{" in bx or "{" in by or bx == by or bx.startswith(by + "/") or by.startswith(bx + "/") or not bx or not by:
+                return True
+    return False
+
+
+def _security_chains(idx, repo, facts):
+    """Every Spring Security filter chain of the repository, in the order Spring consults them: by @Order, and for
+    chains of one file with the same order, by declaration. Chains of different files with the same order have no
+    order the sources fix (bean registration order): neither takes requests away from the other, and a chain that
+    may lose requests to such a one, or to an uncertain earlier chain, is conditional."""
+    C = idx.classes
+    allc = []
+    for sf in sorted(repo.files, key=lambda f: f.path):
+        if "org.springframework.security" not in sf.text:
+            continue
+        chs = _filter_chains(sf, repo, C)
+        repo.file_chains[sf.path] = chs
+        for ch in chs:
+            ch["sf"] = sf
+            allc.append(ch)
+    allc.sort(key=lambda c: (c["order"][0], c["sf"].path, c["order"][1]))
+    for n, ch in enumerate(allc):
+        taken, shadowed = [], False       # routes the chains before this one handle; whether one of those is uncertain
+        for k, e in enumerate(allc):
+            same_file = e["sf"].path == ch["sf"].path
+            if k == n or (same_file and k > n) or e["order"][0] > ch["order"][0]:
+                continue                  # this chain itself, or one Spring consults after it
+            definite = same_file or e["order"][0] < ch["order"][0]
+            if e["cond"] or e["scope_unknown"] or not definite:
+                shadowed = shadowed or _scopes_overlap(e["scope"] if not e["scope_unknown"] else [], ch["scope"])
+            else:
+                taken += [("ANY", pt) for pt in e["scope"]] if e["scope"] else [("ANY", "/**")]
+        _emit_chain(ch["sf"], facts, ch, taken, shadowed)
+
+
+def _emit_chain(sf, facts, ch, taken, shadowed):
+    body, off, cond_chain = ch["body"], ch["offset"], ch["cond"] or shadowed
+    scope = [("ANY", pt) for pt in ch["scope"]] if ch["scope"] else [("ANY", "/**")]
+    rules = list(re.finditer(SEC_RULE_RX, body))
+    if rules:
+        earlier = list(taken)
+        for r in rules:                       # first matching rule wins, as in Spring Security
+            if r.group(3) is None:
+                args = r.group(1)
+                meth = re.match(r"\s*HttpMethod\.(\w+)", args)
+                pats = re.findall(r"\"([^\"]*)\"", args) or [pt for _m, pt in scope]
+                routes = [(meth.group(1) if meth else "ANY", pt) for pt in pats]
+                verdict = r.group(2)
+            else:
+                routes, verdict = list(scope), r.group(3)
+            kind = "authn" if verdict in ("authenticated", "fullyAuthenticated") else "authz" if verdict in ("hasRole", "hasAnyRole", "hasAuthority", "hasAnyAuthority", "access", "denyAll") else None
+            if kind:
+                facts.add("control", DET, _ev(sf, sf.line_of_offset(off + r.start())), file=sf.path, control_kind=kind, scope="service",
+                          name=f"Spring Security {verdict}({', '.join(p for _m, p in routes)})"[:60], routes=routes, except_routes=list(earlier), **({"conditional": True} if cond_chain else {}))
+            earlier += routes
+    elif re.search(r"\.authenticated\(\)|hasRole|hasAuthority|hasAnyRole", body):
+        # rules the matcher parser could not read: role checks are authorization, authenticated() is authentication
+        ln = sf.line_of_offset(off + (re.search(CHAIN_DSL_RX, body) or re.search(r"\.authenticated\(\)|hasRole|hasAuthority|hasAnyRole", body)).start())
+        sel = dict(routes=scope, except_routes=list(taken)) if ch["scope"] or taken else {}
+        if re.search(r"hasRole|hasAnyRole|hasAuthority|hasAnyAuthority", body):
+            facts.add("control", DET, _ev(sf, ln), file=sf.path, control_kind="authz", name="Spring Security filter chain (roles)", scope="service", conditional=cond_chain or bool(re.search(r"permitAll\(\)", body)), **sel)
+        if re.search(r"\.(authenticated|fullyAuthenticated)\(\)", body):
+            facts.add("control", DET, _ev(sf, ln), file=sf.path, control_kind="authn", name="Spring Security filter chain", scope="service", conditional=cond_chain or bool(re.search(r"permitAll\(\)", body)), **sel)
+
+
+def _controllers(idx, sf, facts, repo):
+    text, lines = sf.text, sf.lines
+    C = idx.classes
     # ---- controllers: annotation blocks before a class or a method
     classes = sorted((info["start"], info["end"], cls) for (f, cls), info in C.classes.items() if f == sf.path)
     class_prefix, class_controls, model_attrs, handlers, clients = {}, {}, {}, [], {}
@@ -1068,7 +1568,7 @@ def _file(idx, sf, facts, repo):
             cls = cm.group(1)
             mm = MAPPING_RX.search(btxt)
             if mm and mm.group(1) == "Request":
-                class_prefix[cls] = _paths(mm.group(2))[0]
+                class_prefix[cls] = repo.path(facts, sf, line_no, _paths(mm.group(2))[0])
             elif jaxrs and JAXRS_PATH_RX.search(btxt):
                 class_prefix[cls] = JAXRS_PATH_RX.search(btxt).group(1)
             ap = re.search(r"@ApplicationPath\(\s*(?:value\s*=\s*)?\"([^\"]*)\"", btxt)
@@ -1104,7 +1604,7 @@ def _file(idx, sf, facts, repo):
                         re.findall(r"\b(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b", (re.search(r"\bmethod\s*=\s*(\{[^}]*\}|\w+)", mm.group(2) or "") or [""])[0]) or ["ANY"]
                 else:
                     verbs = [verb]
-                mappings.append((verbs, _paths(mm.group(2))))
+                mappings.append((verbs, [repo.path(facts, sf, line_no, pth) for pth in _paths(mm.group(2))]))
             jverbs = JAXRS_VERB_RX.findall(btxt) if jaxrs and not mappings else []
             if jverbs:
                 pm = JAXRS_PATH_RX.search(btxt)
@@ -1128,7 +1628,7 @@ def _file(idx, sf, facts, repo):
         info = C.classes.get((sf.path, cls))
         facts.add("router", DET, _ev(sf, info["start"] if info else 1), file=sf.path, local=cls, own_prefix=class_prefix[cls], root=True)
         for kind, name, ln, _fam in class_controls.get(cls, []):
-            facts.add("control", DET, _ev(sf, ln), file=sf.path, control_kind=kind, name=name, scope="router", router=cls, ordered=False)
+            facts.add("control", DET, _ev(sf, ln), file=sf.path, control_kind=kind, name=name, scope="router", router=cls, ordered=False, **repo.sec_cond(name, text))
     for cls, (ann, args, ln) in sorted(clients.items()):
         _client(sf, facts, cls, ann, args, ln, [h for h in handlers if h[0] == cls])
     for cls, method, verbs, paths, ctl, line_no, sig_line, payload, opened in handlers:
@@ -1141,9 +1641,13 @@ def _file(idx, sf, facts, repo):
                 facts.add("router", DET, _ev(sf, line_no), file=sf.path, local=cls, own_prefix="", root=True); class_prefix[cls] = ""
             targets = [(sf.path, cls, "", ctl, opened, own_ctl)]
         for rfile, rcls, iprefix, tctl, topened, cctl in targets:
-            cids = [facts.add("control", DET, _ev(sf, line_no), file=sf.path, control_kind=k, name=nm, scope="route") for k, nm in tctl]
+            cids = [facts.add("control", DET, _ev(sf, line_no), file=sf.path, control_kind=k, name=nm, scope="route", **repo.sec_cond(nm, text)) for k, nm in tctl]
             router = _router_for(idx, repo, facts, rfile, rcls, topened, cctl)
             extra = {"router_file": rfile} if rfile != sf.path else {}
+            # a controller whose @Profile / @ConditionalOnProperty is false or undecided under the files: the route is
+            # kept (the files' profile is not the last word on a deployment) and marked as conditionally registered
+            if {(rfile, rcls), (sf.path, cls)} & (repo.inactive | repo.uncertain):
+                extra["conditional"] = True
             for path in paths:
                 path = (iprefix.rstrip("/") + "/" + path.lstrip("/")) if iprefix else path
                 for verb in verbs:
@@ -1168,6 +1672,7 @@ def _file(idx, sf, facts, repo):
         facts.add("listener", DET, _ev(sf, sf.line_of_offset(text.index("forPort"))), file=sf.path, port=m.group(1)[:40], tls="useTransportSecurity" in text)
         facts.add("app", DET, _ev(sf, sf.line_of_offset(text.index("forPort"))), file=sf.path, framework="grpc-java")
     # ---- line-level: data access through typed fields, outbound, secrets
+    ambiguous = set()
     for i, l in enumerate(lines, 1):
         s = l.strip()
         if s.startswith(("//", "*", "import ")):
@@ -1183,14 +1688,27 @@ def _file(idx, sf, facts, repo):
             ft = C.field_type(sf.path, cls, recv) if cls else None
             if not ft:
                 continue
-            ftype = repo.domain.get(ft[0], ft[0])      # a domain interface served by a Spring Data repository proxy
+            ftype = repo.repo_type(ft)                 # a domain interface served by a Spring Data repository proxy
+            if ftype is None:
+                if (i, recv) not in ambiguous:
+                    ambiguous.add((i, recv))
+                    facts.add("unresolved", DET, _ev(sf, i), file=sf.path, detail=f"{ft[0]} is implemented by several beans (Spring Data repositories or classes) and the type of '{recv}' does not select one; the table of {recv}.{meth}() is unknown")
+                continue
             if ftype in repo.repos:
                 ent = repo.repos[ftype]
+                custom = False
                 for ff, fc in repo.fragments.get(ftype, ()):     # a custom implementation of the method runs instead
                     finfo = C.classes.get((ff, fc))
                     fsf = idx.files.get(ff)
-                    if finfo and fsf and re.search(r"[\w>\]]\s+" + re.escape(meth) + r"\s*\(", "\n".join(fsf.lines[finfo["start"]:finfo["end"]])):
+                    fbody = "\n".join(fsf.lines[finfo["start"]:finfo["end"]]) if finfo and fsf else ""
+                    if fbody and re.search(r"[\w>\]]\s+" + re.escape(meth) + r"\s*\(", fbody):
                         facts.add("call_edge", DET, _ev(sf, i), file=sf.path, line=i, target_file=ff, target_symbol=f"{fc}.{meth}")
+                        # a declaration of the method, its return type and name possibly on separate lines
+                        custom = custom or any(d.group(1) == meth for d in _METHOD_DECL_ML_RX.finditer(fbody))
+                # Spring Data runs the custom implementation in place of a derived query: the stores the call touches
+                # are whatever that method does, reached through the edge, not the repository's entity table
+                if custom:
+                    continue
                 op = repo.repo_ops.get((ftype, meth)) or ("read" if re.match(r"(find|get|read|query|count|exists|search|stream|load|fetch)", meth) else "write")
                 tech = "mongodb" if repo.entities.get(ent, (0, 0, 0, 0, "sql"))[4] == "mongodb" else repo.tech
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=tech, operation=op, logical_name=repo.table(ent), method=meth)
@@ -1268,8 +1786,14 @@ def _file(idx, sf, facts, repo):
             host = arg.strip('"').split(":")[0] if arg.startswith('"') else None
             if host is None:
                 getenv = r"System\.getenv(?:\(\s*|\(\s*\)\s*\.getOrDefault\(\s*)\"([A-Z0-9_]+"
-                env = (re.match(r"^\w+$", arg) and re.search(r"\b(?:String\s+)?" + re.escape(arg) + r"\s*=\s*(?:Objects\.requireNonNullElse\(\s*)?" + getenv + r")\"", text)) or \
-                    re.search(getenv + r"(?:_ADDR|_HOST|_URL|_ENDPOINT|_TARGET))\"", text)
+                env = re.match(r"^\w+$", arg) and re.search(r"\b(?:String\s+)?" + re.escape(arg) + r"\s*=\s*(?:Objects\.requireNonNullElse\(\s*)?" + getenv + r")\"", text)
+                # an address variable of the file, only when the argument has no visible value of its own: a variable
+                # assigned from something else (props.getBillingTarget()) is that something, not another env var
+                # also a field or parameter declared with its own binding (@Value("${x}") String target, a constructor
+                # argument): its value comes from there, not from another variable of the file
+                assigned = re.match(r"^\w+$", arg) and (re.search(r"(?<![\w.])" + re.escape(arg) + r"\s*=(?!=)", text) or
+                                                       re.search(r"\b[A-Z][\w.]*(?:<[^<>;()]*>)?\s+" + re.escape(arg) + r"\s*[,);]", text))
+                env = env or (not assigned and re.search(getenv + r"(?:_ADDR|_HOST|_URL|_ENDPOINT|_TARGET))\"", text))
                 host = ("env:" + env.group(1)) if env else "variable:" + arg[:30]
                 # the address is a variable whose only value in this file defaults to the local machine (a test client's main);
                 # the fallback of a configuration lookup, getOrDefault("X_HOST", "localhost") or getProperty(.., "localhost"), is not that

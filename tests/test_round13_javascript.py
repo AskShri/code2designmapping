@@ -31,8 +31,9 @@ def test_javascript_2_exported_http_helper_considers_callers_in_other_files():
 
 def test_javascript_3_typed_app_parameter_given_a_mounted_sub_app_keeps_its_auth():
     r, facts, _ir = run("javascript-3")
-    assert r["GET /dashboard"][0] == ["authn"]
-    assert r["POST /users/{id}/ban"][0] == ["authn"]
+    # round 14 (javascript-diff-7): the sub-app is served under its mount path
+    assert r["GET /admin/dashboard"][0] == ["authn"]
+    assert r["POST /admin/users/{id}/ban"][0] == ["authn"]
     assert r["GET /"][0] == []
 
 

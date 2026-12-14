@@ -9,7 +9,11 @@ DET = "provided"
 
 TEST_PATH_RX = re.compile(r"(^|/)(tests?|__tests__|spec|e2e)/|\.(test|spec)\.[jt]sx?$|Tests?\.cs$|(^|/)test_[^/]*\.py$|_test\.py$|\.Tests?/", re.I)
 # A registration inside a branch on the environment exists only in some deployments.
-DEV_COND_RX = re.compile(r"\bif\s*\(\s*!?\s*[\w.]*(IsDevelopment|IsProduction|IsEnvironment|NODE_ENV|isDev\w*|isProd\w*)", re.I)
+# The test is a whole member: IsDevelopment() / IsProduction() / IsStaging() / IsEnvironment(...) (on any receiver),
+# NODE_ENV, or an isDev / isProd / isDevelopment / isProduction flag (case-sensitive: `thisProduct` and
+# `IsDeviceLoginEnabled` are no environment tests).
+DEV_COND_RX = re.compile(r"\bif\s*\(\s*!?\s*(?:(?:[\w.]+\.)?(?:IsDevelopment|IsProduction|IsStaging|IsEnvironment)\s*\(|[\w.]*\bNODE_ENV\b"
+                         r"|(?:[\w.]+\.)?(?:is|IS_?)(?:Dev|Prod|DEV|PROD)(?:elopment|uction|ELOPMENT|UCTION)?\b)")
 
 # (language, regex, [(method, path template, infrastructure)], provider). {0} is the first captured path,
 # {0|default} uses the default when the argument is absent. The receiver is group "recv".
@@ -55,13 +59,42 @@ def _fill(tpl, m):
     return re.sub(r"\{([^{}]+?(?:\{[^{}]*\}[^{}]*)?)\}", rep, tpl)
 
 
+def _match_back(text, close_at, o, c):
+    """Index of the bracket `o` that opens the one closing at text[close_at], or -1."""
+    depth, i = 0, close_at
+    while i >= 0:
+        ch = text[i]
+        if ch == c:
+            depth += 1
+        elif ch == o:
+            depth -= 1
+            if depth == 0:
+                return i
+        i -= 1
+    return -1
+
+
+def _match_forward(text, open_at, o="(", c=")"):
+    """Offset of the bracket closing the one at text[open_at], or -1."""
+    d = 0
+    for k in range(open_at, len(text)):
+        if text[k] == o:
+            d += 1
+        elif text[k] == c:
+            d -= 1
+            if d == 0:
+                return k
+    return -1
+
+
 def _conditional(text, offset):
     """True when the registration sits inside an `if` on the environment (the nearest enclosing open brace,
-    or the statement right after a brace-less `if`)."""
+    or the statement right after a brace-less `if`), or in the `else` branch of one (blocks with nested braces
+    included, else-if chains followed upwards)."""
     head = text[:offset]
 
     def env_if(seg):
-        """`seg` ends with an `if (<environment test> ...)` (or its `else`) and nothing after it."""
+        """`seg` ends with an `if (<environment test> ...)` and nothing after it."""
         last = None
         for m in DEV_COND_RX.finditer(seg):
             last = m
@@ -70,7 +103,51 @@ def _conditional(text, offset):
         rest = seg[last.end():]
         if not re.search(r"[;{}]", rest):
             return bool(re.search(r"\)\s*(?:[\w.]+\s*)?$", rest))       # `if (...)` then the call's receiver
-        return bool(re.fullmatch(r"[^;{}]*\)\s*\{[^{}]*\}\s*else\s*(?:[\w.]+\s*)?", rest))     # if (env) { ... } else { <here> }     # if (env) { ... } else { <here> }
+        return False
+
+    def guarded(end, depth=0):
+        """Does code that starts at head[end] run only in some environments, judged by what precedes it:
+        `if (env) <here>`, `if (env) {...} else <here>`, `if (env) ... else if (x) ... else <here>`?"""
+        if depth > 10:
+            return False
+        seg = head[:end].rstrip()
+        em = re.search(r"\belse\s*$", seg)
+        if em:
+            before = seg[:em.start()].rstrip()
+            if before.endswith("}"):
+                o = _match_back(before, len(before) - 1, "{", "}")
+                return o >= 0 and guarded(o, depth + 1)
+            if before.endswith(";"):
+                # a brace-less branch: `if (c) stmt; else <here>` or `else if (c) stmt; else <here>`
+                j, d = len(before) - 2, 0
+                while j >= 0:
+                    ch = before[j]
+                    if ch in ")]":
+                        d += 1
+                    elif ch in "([":
+                        d -= 1
+                    elif ch in ";{}" and d == 0:
+                        break
+                    j -= 1
+                im = re.match(r"\s*(?:else\s+)?(if)\s*\(", before[j + 1:])
+                if not im:
+                    return False
+                p_if = j + 1 + im.start(1)
+                close = _match_forward(before, j + 1 + im.end() - 1)
+                if close < 0:
+                    return False
+                if DEV_COND_RX.match("if " + before[j + 1 + im.end() - 1:close + 1]):
+                    return True
+                return bool(re.search(r"\belse\s*$", before[:p_if])) and guarded(p_if, depth + 1)
+            return False
+        if seg.endswith(")"):
+            o = _match_back(seg, len(seg) - 1, "(", ")")
+            if o >= 0 and re.search(r"\bif\s*$", seg[:o]):
+                if DEV_COND_RX.match("if " + seg[o:]):
+                    return True
+                im = re.search(r"\bif\s*$", seg[:o])
+                return bool(re.search(r"\belse\s*$", seg[:im.start()])) and guarded(im.start(), depth + 1)
+        return False
     depth, i, boundary = 0, len(head) - 1, None
     while i >= 0:
         ch = head[i]
@@ -82,15 +159,20 @@ def _conditional(text, offset):
             if depth == 0:
                 if boundary is None:
                     boundary = i
-                if env_if(head[max(0, i - 200):i]):
+                if guarded(i):
                     return True               # an enclosing block guarded by the environment
             else:
                 depth -= 1
         elif ch == ";" and depth == 0 and boundary is None:
             boundary = i
         i -= 1
-    # a brace-less `if (env.IsDevelopment()) app.UseSwagger();`: the condition right before the call
-    return env_if(head[(boundary + 1) if boundary is not None else 0:])
+    # a brace-less `if (env.IsDevelopment()) app.UseSwagger();` or `... else app.UseSwagger();`: the condition right before the call
+    start = (boundary + 1) if boundary is not None else 0
+    if env_if(head[start:]):
+        return True
+    em = re.match(r"\s*else\b", head[start:])
+    return boundary is not None and head[boundary] in "};" and em is not None \
+        and re.fullmatch(r"\s*(?:[\w.]+\s*)?", head[start + em.end():]) is not None and guarded(start + em.end())
 
 
 def _router(facts, sf, made):
@@ -99,12 +181,14 @@ def _router(facts, sf, made):
         made.add(sf.path)
 
 
-def _add(facts, sf, line, method, path, infra, provider, made, controls=(), conditional=False):
+def _add(facts, sf, line, method, path, infra, provider, made, controls=(), conditional=False, anonymous=False):
     _router(facts, sf, made)
     path = "/" + path.strip("/") if path.strip("/") else "/"
     attrs = dict(route_controls=list(controls), handler_scope="provided", provided_by=provider, infrastructure=infra)
     if conditional:
         attrs["conditional"] = True
+    if anonymous:
+        attrs["anonymous"] = True
     facts.add("entry_point", DET, evidence(sf, line, None, DET), file=sf.path, protocol="http", method=method, path=path, router="<provided>", **attrs)
 
 
@@ -122,11 +206,16 @@ def _nest_global(text):
     return m.group(1).strip("/") if m else ""
 
 
+_URLCONF_RX = re.compile(r"^urlpatterns\s*(?::[^=\n]+)?\+?=", re.M)
+
+
 def _django(idx, facts, made):
     roots = {r["file"] for r in facts.by_kind("router") if r.get("root") and r.get("detector") != DET}
     py = {f.path: f for f in idx.files.values() if f.lang == "python"}
     for sf in sorted((f for p, f in py.items() if p.endswith("urls.py") and p in roots), key=lambda f: f.path):
         text = _mask_comments(sf.text, "python")
+        if _URLCONF_RX.search(text):
+            continue                 # a URLconf: the Python detector emits the API root on the URL list that mounts it (prefixes joined)
         # admin.site.urls: the admin's URL set is emitted by the Python detector, which knows the registered models
         seen = set()
         for m in re.finditer(r"(?:url|re_path|path)\(\s*r?['\"]\^?([^'\"$]*)\$?['\"]\s*,\s*include\(\s*(?:['\"]([\w.]+)['\"]|(\w+)\.urls)", text):
@@ -189,8 +278,8 @@ def _django_files(idx, facts, made, roots, py):
             if debug_off or not sf.bindings.get("static", "").startswith("django.conf.urls.static"):
                 continue
             url = _django_setting(settings, m.group(1))
-            if url and not re.match(r"^\w+://", url):
-                _add(facts, sf, sf.line_of_offset(m.start()), "GET", "/" + url.strip("/") + "/{path}", False, "django.conf.urls.static", made)
+            if url and not re.match(r"^\w+://", url):      # static() returns no URL unless DEBUG is on: conditional
+                _add(facts, sf, sf.line_of_offset(m.start()), "GET", "/" + url.strip("/") + "/{path}", False, "django.conf.urls.static", made, conditional=True)
     mw = next(((f, m) for f in settings for m in [re.search(r"['\"]whitenoise\.middleware\.WhiteNoiseMiddleware['\"]", _mask_comments(f.text, "python"))] if m), None)
     if mw:
         url = _django_setting(settings, "STATIC_URL")
@@ -200,6 +289,8 @@ def _django_files(idx, facts, made, roots, py):
         if "debug_toolbar" not in sf.text or (sf.path.endswith("urls.py") and sf.path not in roots):
             continue                 # an included URLconf adds its own mount prefix, which is not joined here
         text = _mask_comments(sf.text, "python")
+        if _URLCONF_RX.search(text):
+            continue                 # a URLconf: the Python detector emits the toolbar on the URL list that mounts it
         hits = [(m.start(), m.group(1)) for m in re.finditer(r"(?:path|re_path|url)\(\s*r?['\"]\^?([^'\"$]*)\$?['\"]\s*,\s*include\(\s*(?:['\"]debug_toolbar\.urls['\"]|debug_toolbar\.urls)\s*[,)]", text)]
         for m in re.finditer(r"\bdebug_toolbar_urls\(\s*(?:prefix\s*=\s*)?(?:['\"]([^'\"]*)['\"])?", text):
             if sf.bindings.get("debug_toolbar_urls", "").startswith("debug_toolbar"):
@@ -367,6 +458,51 @@ def _flask_static(idx, facts, made):
             _add(facts, sf, sf.line_of_offset(m.start()), "GET", url.rstrip("/") + "/*", False, "flask static folder", made)
 
 
+def _before_authorization(text, offset):
+    """ASP.NET Core middleware registered before UseAuthorization() in the same pipeline answers requests that the
+    authorization middleware never sees: the fallback policy does not cover it (static files, Swagger). Only when
+    UseAuthorization() is called later in the same method body (or lambda, or the top-level statements) and nowhere
+    earlier in the file: text order is pipeline order only within one body. Otherwise (a helper method called from
+    elsewhere, a branch pipeline) the order is unknown and the service-wide controls stay."""
+    rx = re.compile(r"\.\s*UseAuthorization\s*\(")
+    if rx.search(text[:offset]):
+        return False
+    body = _enclosing_body(text, offset)
+    return body is not None and any(_enclosing_body(text, m.start()) == body for m in rx.finditer(text, offset))
+
+
+_FLOW_HEAD_RX = re.compile(r"(?:\b(?:if|for|foreach|while|using|lock|switch|catch|fixed)\s*$|\b(?:else|try|finally|do|checked|unchecked|unsafe)\s*$)")
+
+
+def _enclosing_body(text, offset):
+    """The opening-brace offset of the method, constructor, local function or lambda body that holds `offset`
+    (if/else/loop/using/try blocks are looked through); -1 for top-level statements; None inside a type or
+    namespace body outside any member (unknown)."""
+    depth, i = 0, offset - 1
+    while i >= 0:
+        ch = text[i]
+        if ch == "}":
+            depth += 1
+        elif ch == "{":
+            if depth:
+                depth -= 1
+            else:
+                seg = text[:i].rstrip()
+                if seg.endswith(")"):
+                    o = _match_back(seg, len(seg) - 1, "(", ")")
+                    if o >= 0 and _FLOW_HEAD_RX.search(seg[:o].rstrip()):
+                        i -= 1
+                        continue
+                elif _FLOW_HEAD_RX.search(seg):
+                    i -= 1
+                    continue
+                if re.search(r"\b(?:class|struct|record|interface|namespace)\b[^;{}()]*$", seg) or seg.endswith("="):
+                    return None              # a type or namespace body, or an object/collection initialiser
+                return i
+        i -= 1
+    return -1
+
+
 def _swashbuckle(idx, facts, made):
     """Swashbuckle.AspNetCore: `UseSwagger()` serves the generated document, `UseSwaggerUI()` the
     UI under its route prefix ("swagger" unless RoutePrefix is set)."""
@@ -378,20 +514,46 @@ def _swashbuckle(idx, facts, made):
         for m in re.finditer(r"\.\s*UseSwagger(UI)?\s*\(", text):
             args = _call_args(text, m.end() - 1) or ""
             line, cond = sf.line_of_offset(m.start()), _conditional(text, m.start())
+            anon = _before_authorization(text, m.start())
             if m.group(1):
                 rp = re.search(r"RoutePrefix\s*=\s*(?:\"([^\"]*)\"|(string\.Empty|String\.Empty))", args)
                 if re.search(r"RoutePrefix\s*=", args) and not rp:
                     continue            # a computed prefix: the path is unknown
                 prefix = ("/" + rp.group(1).strip("/") if rp.group(1) and rp.group(1).strip("/") else "") if rp else "/swagger"
                 for path in ((prefix or "/"), prefix + "/index.html") + ((prefix + "/*",) if prefix else ()):
-                    _add(facts, sf, line, "GET", path, True, prov, made, conditional=cond)
+                    _add(facts, sf, line, "GET", path, True, prov, made, conditional=cond, anonymous=anon)
             else:
                 rt = re.search(r"RouteTemplate\s*=\s*\"([^\"]+)\"", args)
                 if re.search(r"RouteTemplate\s*=", args) and not rt:
                     continue
                 tpl = rt.group(1) if rt else "swagger/{documentName}/swagger.json"
                 tpl = re.sub(r"\{(\w+):(?:[^{}]|\{[^{}]*\})*\}", r"{\1}", tpl).replace("{extension}", "json")
-                _add(facts, sf, line, "GET", tpl, True, prov, made, conditional=cond)
+                _add(facts, sf, line, "GET", tpl, True, prov, made, conditional=cond, anonymous=anon)
+
+
+def _top_args(args):
+    """The top-level arguments of a call's argument text (brackets, braces and string literals respected)."""
+    out, depth, cur, q, i = [], 0, [], None, 0
+    while i < len(args):
+        ch = args[i]
+        cur.append(ch)
+        if q:
+            if ch == "\\" and q == '"' and i + 1 < len(args):
+                cur.append(args[i + 1]); i += 1
+            elif ch == q:
+                q = None
+        elif ch in "\"'":
+            q = ch
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            cur.pop(); out.append("".join(cur)); cur = []
+        i += 1
+    if "".join(cur).strip() or out:
+        out.append("".join(cur))
+    return out
 
 
 def _aspnet_static(idx, facts, made):
@@ -417,17 +579,22 @@ def _aspnet_static(idx, facts, made):
         for m in re.finditer(r"(?P<recv>\w+)\s*\.\s*(UseStaticFiles|UseFileServer|MapStaticAssets|MapFallbackToFile)\s*\(", text):
             args = _call_args(text, m.end() - 1) or ""
             kind = m.group(2)
+            top = _top_args(args)
+            lit = [re.fullmatch(r'\s*@?"([^"]*)"\s*', a) for a in top]
+            anon = False
             if kind == "MapFallbackToFile":
-                lits = re.findall(r"\"([^\"]*)\"", args)
-                if not lits:
+                # (filePath), (filePath, options), (pattern, filePath), (pattern, filePath, options)
+                if not top or not lit[0]:
                     continue
-                pattern = lits[0] if len(lits) >= 2 else "{*path:nonfile}"
+                pattern = lit[0].group(1) if len(top) >= 2 and lit[1] else "{*path:nonfile}"
                 path = re.sub(r"\{\*{1,2}[^{}]*\}", "*", pattern)
                 gp = groups.get(m.group("recv"), "") if m.group("recv") in groups else ""
                 if gp is None:
                     continue
                 path = (gp or "").rstrip("/") + "/" + path.strip("/")
             else:
+                if len(top) == 1 and lit[0]:
+                    args = 'RequestPath = "' + lit[0].group(1) + '"'     # UseStaticFiles(string requestPath)
                 ident = re.fullmatch(r"\s*(?!true\b|false\b)([A-Za-z_]\w*)\s*", args)
                 if ident:                # options passed as a variable: what its initializer and assignments set
                     v = re.escape(ident.group(1))
@@ -442,11 +609,13 @@ def _aspnet_static(idx, facts, made):
                 if not rp and not webroot and not re.search(r"FileProvider\s*=", args):
                     continue             # nothing to serve: no web root folder and no file provider
                 path = (rp.group(1).rstrip("/") if rp else "") + "/*"
+                # middleware (not an endpoint): ahead of UseAuthorization the fallback policy does not cover it
+                anon = kind != "MapStaticAssets" and _before_authorization(text, m.start())
             path = re.sub(r"\{(\w+)(?::[^{}]*)?\}", r"{\1}", path)
             if path in seen:
                 continue
             seen.add(path)
-            _add(facts, sf, sf.line_of_offset(m.start()), "GET", path, False, "Microsoft.AspNetCore.StaticFiles", made, conditional=_conditional(text, m.start()))
+            _add(facts, sf, sf.line_of_offset(m.start()), "GET", path, False, "Microsoft.AspNetCore.StaticFiles", made, conditional=_conditional(text, m.start()), anonymous=anon)
 
 
 def _next_meta(idx, facts, made):

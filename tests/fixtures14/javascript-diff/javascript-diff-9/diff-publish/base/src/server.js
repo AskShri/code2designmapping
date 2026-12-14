@@ -1,0 +1,27 @@
+const express = require('express');
+const { Pool } = require('pg');
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const requireLogin = require('./auth');
+const axios = require('axios');
+const app = express();
+app.use(express.json());
+app.get('/users', async (req, res) => res.json((await pool.query('SELECT id, email, password_hash FROM users')).rows));
+app.get('/catalog/c00', (req, res) => res.json([]));
+app.get('/catalog/c01', (req, res) => res.json([]));
+app.get('/catalog/c02', (req, res) => res.json([]));
+app.get('/catalog/c03', (req, res) => res.json([]));
+app.get('/catalog/c04', (req, res) => res.json([]));
+app.get('/catalog/c05', (req, res) => res.json([]));
+app.get('/catalog/c06', (req, res) => res.json([]));
+app.get('/catalog/c07', (req, res) => res.json([]));
+app.get('/catalog/c08', (req, res) => res.json([]));
+app.get('/catalog/c09', (req, res) => res.json([]));
+app.get('/catalog/c10', (req, res) => res.json([]));
+app.get('/catalog/c11', (req, res) => res.json([]));
+app.get('/catalog/c12', (req, res) => res.json([]));
+app.post('/signup', async (req, res) => {
+  await pool.query('INSERT INTO users (email, password_hash) VALUES ($1, $2)', [req.body.email, req.body.password]);
+  await axios.post('https://crm.partner-example.com/contacts', { email: req.body.email, phone: req.body.phone });
+  res.status(201).end();
+});
+app.listen(3000);

@@ -217,9 +217,8 @@ SQL_EXPR_HELPERS = {"func", "select", "col", "text", "and_", "or_", "not_", "ins
 SQL_STATEMENT_BUILDERS = {"select", "func", "col", "text", "and_", "or_", "not_", "literal", "column", "case", "cast", "desc", "asc", "exists", "insert", "update", "delete", "join", "outerjoin", "union"}
 
 
-def _named_sql_scope(args):
-    """The file or directory an aiosql/PugSQL loader reads: the last path segment of the last string literal of
-    its first argument (SQL / "users.sql" -> users.sql; Path(__file__).parent / "sql" -> sql), else None."""
+def _first_arg(args):
+    """Text of the first argument of a call's argument text (without the opening parenthesis)."""
     depth, first = 0, ""
     for ch in args:
         if ch in "([{":
@@ -231,13 +230,46 @@ def _named_sql_scope(args):
         elif ch == "," and depth == 0:
             break
         first += ch
+    return first
+
+
+def _named_sql_scope(args):
+    """The file or directory an aiosql/PugSQL loader reads: the last path segment of the last string literal of
+    its first argument (SQL / "users.sql" -> users.sql; Path(__file__).parent / "sql" -> sql), else None."""
+    first = _first_arg(args)
     lits = re.findall(r"[rbuf]*['\"]([^'\"]*)['\"]", first)
     segs = [x for x in (lits[-1].replace("\\", "/").split("/") if lits else []) if x and x != "."]
     return segs[-1] if segs else None
 
 
-def _in_named_sql_scope(path, scope, ns):
-    """True when the .sql file at `path` is one a loader of `scope` exposes under namespace `ns`."""
+def _named_sql_anchor(f, args):
+    """Repository path a loader argument names when it is built from the module's own location:
+    Path(__file__).parent / "q.sql", Path(__file__).resolve().parent.parent / "sql",
+    os.path.join(os.path.dirname(__file__), "sql"); else None."""
+    first = _first_arg(args)
+    m = re.search(r"__file__\s*\)((?:\s*\.\s*(?:resolve|absolute)\(\s*\))*)((?:\s*\.\s*parent\b)*)", first)
+    if not m:
+        return None
+    ups = m.group(2).count("parent") if "Path" in first[:m.start()] else 0
+    ups += len(re.findall(r"\bdirname\(", first[:m.start()]))
+    if ups < 1:
+        return None
+    d = os.path.dirname(f)
+    for _ in range(ups - 1):
+        d = os.path.dirname(d)
+    lits = re.findall(r"[rbuf]*['\"]([^'\"]*)['\"]", first[m.end():])
+    segs = [x for lit in lits for x in lit.replace("\\", "/").split("/") if x and x != "."]
+    return os.path.normpath(os.path.join(d, *segs)).replace(os.sep, "/").lstrip("./") if segs else (d or ".")
+
+
+def _in_named_sql_scope(path, scope, ns, full=None):
+    """True when the .sql file at `path` is one a loader of `scope` exposes under namespace `ns` (`full`: the
+    repository path the loader reads, when known)."""
+    if full is not None:
+        if full.endswith(".sql"):
+            return path == full and not ns
+        rel = path[len(full) + 1:] if full != "." and path.startswith(full + "/") else (path if full == "." else None)
+        return rel is not None and rel.split("/")[:-1] == ns
     parts = path.split("/")
     if scope is None:
         base = 0
@@ -265,20 +297,89 @@ def _balanced(text, start, limit=1200):
     return text[start:i]
 
 
+def _vt(text):
+    """'4.2.7' -> (4, 2, 7); missing parts are 0."""
+    parts = [int(p) for p in re.findall(r"\d+", text)[:3]]
+    return tuple(parts + [0] * (3 - len(parts)))
+
+
+def _version_bounds(spec):
+    """(lowest version, exclusive upper bound) a requirement specifier allows, each a 3-tuple or None when
+    unbounded: ==4.2.7, ~=4.2, >=4.2,<5, <5, Poetry ^4.2 / ~4.2 / 4.2, 4.* wildcards."""
+    lo = hi = None
+    for clause in re.split(r"[,|]|\s+(?=[<>=~^!])", spec or ""):
+        m = re.match(r"\s*(===|==|~=|>=|<=|!=|>|<|\^|~|=)?\s*v?(\d+(?:\.\d+)*)(\.\*)?\s*$", clause)
+        if not m:
+            continue
+        op, raw, star = m.group(1) or "==", m.group(2), m.group(3)
+        nums = [int(p) for p in raw.split(".")]
+        v = _vt(raw)
+
+        def bump(i):
+            return tuple(v[:i]) + (v[i] + 1,) + (0,) * (2 - i)
+        if op == "!=":
+            continue
+        if op in ("==", "===", "="):
+            a, b = (v, bump(len(nums) - 1)) if star else (v, bump(min(len(nums), 3) - 1) if len(nums) < 3 else v[:2] + (v[2] + 1,))
+        elif op == "~=":
+            a, b = v, bump(max(len(nums) - 2, 0))
+        elif op == "^":
+            i = next((k for k, x in enumerate(nums) if x), len(nums) - 1)
+            a, b = v, bump(min(i, 2))
+        elif op == "~":
+            a, b = v, bump(1 if len(nums) >= 2 else 0)
+        elif op in (">=", ">"):
+            a, b = v, None
+        elif op == "<":
+            a, b = None, v
+        else:                                      # <=
+            a, b = None, v[:2] + (v[2] + 1,)
+        if a is not None:
+            lo = a if lo is None else max(lo, a)
+        if b is not None:
+            hi = b if hi is None else min(hi, b)
+    return lo, hi
+
+
 def _py_requirement(idx, pkg):
-    """Pinned version text of a Python dependency ('' when listed without a version), else None. Reads the
-    requirements files (following `-r other.txt`), requirements/*.txt, pyproject.toml and Pipfile."""
+    """(lowest, exclusive upper bound) of the versions of a Python dependency the project allows, each a 3-tuple or
+    None when unbounded or unknown; None when the dependency is not listed. A lock file (poetry.lock, uv.lock,
+    Pipfile.lock) pins the version; otherwise the requirements files (following `-r other.txt`),
+    requirements/*.txt, pyproject.toml (Poetry keys and inline tables, PEP 621 lists), Pipfile, setup.cfg and
+    setup.py give the specifier."""
+    name_rx = re.escape(pkg).replace(r"\-", "[-_]")
+    for lock in ("poetry.lock", "uv.lock", "pdm.lock"):
+        try:
+            with open(os.path.join(idx.root, lock), encoding="utf-8", errors="replace") as fh:
+                text = fh.read(2000000)
+        except OSError:
+            continue
+        m = re.search(r"(?im)^name\s*=\s*['\"]" + name_rx + r"['\"]\s*\nversion\s*=\s*['\"]([\d.]+)", text)
+        if m:
+            v = _vt(m.group(1))
+            return v, v[:2] + (v[2] + 1,)
+    try:
+        with open(os.path.join(idx.root, "Pipfile.lock"), encoding="utf-8", errors="replace") as fh:
+            m = re.search(r"(?is)['\"]" + name_rx + r"['\"]\s*:\s*\{[^{}]*?['\"]version['\"]\s*:\s*['\"]==([\d.]+)", fh.read(2000000))
+            if m:
+                v = _vt(m.group(1))
+                return v, v[:2] + (v[2] + 1,)
+    except OSError:
+        pass
     seen, todo, found = set(), [], None
     for rel in idx.config_files:
         b = os.path.basename(rel)
-        if b.startswith(("requirements", "pyproject.toml", "Pipfile")):
+        if b.startswith(("requirements", "pyproject.toml", "Pipfile", "setup.cfg")) and not b.endswith(".lock"):
             todo.append(rel)
+    for extra in ("setup.py", "setup.cfg"):
+        if os.path.isfile(os.path.join(idx.root, extra)):
+            todo.append(extra)
     req_dir = os.path.join(idx.root, "requirements")
     if os.path.isdir(req_dir):
         todo += sorted("requirements/" + f for f in os.listdir(req_dir) if f.endswith((".txt", ".in")))
-    # the name must end there (django-environ is not Django); a Poetry key `django = "^4.2"` gives its version too
-    rx = re.compile(r"(?im)^[ \t]*['\"]?" + re.escape(pkg).replace(r"\-", "[-_]") + r"(?![\w.-])(?:\[[^\]]*\])?['\"]?[ \t]*"
-                    r"(?:(?:==|~=|>=|\^|~|=[ \t]*['\"](?:==|~=|>=|\^|~)?)[ \t]*['\"]?([\d.]+))?")
+    # the name must end there (django-environ is not Django); then the specifier: `==4.2`, `>=4.2,<5`, a Poetry
+    # value `= "^4.2"` or inline table `= {version = "^4.2", ...}`
+    rx = re.compile(r"(?im)(?:^[ \t]*|[\[(,][ \t]*)['\"]?" + name_rx + r"(?![\w.-])(?:\[[^\]]*\])?['\"]?[ \t]*(=[ \t]*\{[^}\n]*\}|=[ \t]*['\"][^'\"\n]*['\"]|[<>=~!^][^;#'\"\n]*)?")
     while todo:
         rel = os.path.normpath(todo.pop(0))
         if rel in seen:
@@ -291,9 +392,17 @@ def _py_requirement(idx, pkg):
             continue
         for inc in re.findall(r"(?m)^\s*-[rc]\s*(\S+)", text):
             todo.append(os.path.join(os.path.dirname(rel), inc))
-        m = rx.search(text)
-        if m and (found is None or m.group(1)):
-            found = m.group(1) or ""
+        for m in rx.finditer(text):
+            spec = (m.group(1) or "").strip()
+            if spec.startswith("=") and not spec.startswith("=="):
+                body = spec[1:].strip()
+                vm = re.search(r"\bversion\s*=\s*['\"]([^'\"]*)['\"]", body) if body.startswith("{") else None
+                spec = vm.group(1) if vm else body.strip("'\"") if not body.startswith("{") else ""
+            bounds = _version_bounds(spec)
+            if found is None or (bounds != (None, None) and found == (None, None)):
+                found = bounds
+            if found != (None, None):
+                return found
     return found
 
 
@@ -304,7 +413,10 @@ class _Repo:
     def __init__(self, idx):
         self.idx = idx
         self.files = [sf for sf in idx.files.values() if sf.lang == "python" and not sf.is_test]
-        self.models = {}       # class name -> (logical table name, file, line, end, kind)
+        self.models = {}       # class name -> (logical table name, file, line, end, kind)  (one per name; see model_key)
+        self.model_defs = {}   # (file, class) -> the same tuple, for every model class (two apps may define the same name)
+        self._model_names = {} # class name -> [(file, class)]
+        self._model_views = {}
         self.schemas = {}      # class name -> (file, line, end)
         self.config_schemas = set()  # schema classes that are settings or TypedDicts, never a parsed request body
         self.dep_alias = {}    # alias name -> (dependency function name, annotated type, file)
@@ -317,7 +429,7 @@ class _Repo:
         for sf in self.files:
             for (f, cls), info in idx.classes.classes.items():
                 pass
-            for m in re.finditer(r"^(\w+)\s*=\s*Annotated\[\s*([\w.\[\], |]+?)\s*,\s*((?:Depends|Security)\(\s*([\w.]*)\s*[,)][^\n]*)", sf.text, re.M):
+            for m in re.finditer(r"^(\w+)\s*=\s*(?:[\w.]+\.)?Annotated\[\s*([\w.\[\], |]+?)\s*,\s*((?:Depends|Security)\(\s*([\w.]*)\s*[,)][^\n]*)", sf.text, re.M):
                 self.dep_alias[m.group(1)] = (m.group(4), m.group(2).split("[")[0].split(".")[-1], sf.path)
                 scoped = [sc for _d, sc in _deps_in(m.group(3)) if sc]
                 if scoped:
@@ -349,8 +461,9 @@ class _Repo:
                     if re.search(r"\bget_(?:object|list)_or_404\(\s*" + re.escape(m.group(2)) + r"\s*[,)]", m.group(3)):
                         self.or_404_wrappers.add(m.group(1))
         self._model_classes(idx)
-        if self.django_user_model in self.models:          # the swapped user model's own table name (db_table)
-            self.django_user_table = self.models[self.django_user_model][0]
+        self.django_user_key = self.model_key(None, f"{self.django_user_app}.{self.django_user_model}") if self.django_user_model else None
+        if self.django_user_key:                           # the swapped user model's own table name (db_table)
+            self.django_user_table = self.model_defs[self.django_user_key][0]
         self.tech = self._engine()
         self.drf_defaults = [] # [(settings file, line, permission class names)] of REST_FRAMEWORK['DEFAULT_PERMISSION_CLASSES']
         for sf in self.files:
@@ -382,6 +495,14 @@ class _Repo:
                     self.ns_paths[(sf.path, m.group(1))] = _ns_path(self, _balanced(sf.text, sf.text.index(m.group(2), m.start()))) or ""
         # Django: which urlconfs are roots (named by ROOT_URLCONF) and which are reached through include()
         self.root_urlconfs, self.included_urlconfs = set(), set()
+        self.imported_url_lists = set()   # (file, name) of URL list variables another module imports and include()s
+        for sf in self.files:
+            if "include(" in sf.text:
+                for m in re.finditer(r"\binclude\(\s*(?:\(\s*)?([A-Za-z_]\w*)\s*[,)]", sf.text):
+                    if m.group(1) in sf.bindings and not re.search(r"^" + m.group(1) + r"\s*(?::[^=\n]+)?\+?=", sf.text, re.M):
+                        tf, sym = idx.resolve_symbol(sf, sf.bindings[m.group(1)])
+                        if tf and sym and tf != sf.path:
+                            self.imported_url_lists.add((tf, sym))
         for sf in self.files:
             for m in re.finditer(r"^[ \t]*ROOT_URLCONF\s*(?::\s*[\w.]+\s*)?=\s*['\"]([\w.]+)['\"]", sf.text, re.M):
                 t = idx._py_module(sf, m.group(1))
@@ -406,6 +527,64 @@ class _Repo:
                 return (tf, sym or name)
         hits = self._class_by_name.get(name, [])
         return hits[0] if len(hits) == 1 else None
+
+    def model_app(self, key):
+        """Django app label of the model class key = (file, class): Meta.app_label, else the installed application
+        that contains the module."""
+        table, f, start, end = self.model_defs[key][:4]
+        body = "\n".join(self.idx.files[f].lines[start - 1:end])
+        lm = re.search(r"\bapp_label\s*=\s*['\"](\w+)['\"]", body)
+        d = f.split("/")
+        return lm.group(1) if lm else (self._django_app_label(f, self.django_apps) or (d[-3] if len(d) >= 3 and d[-2] == "models" else d[-2] if len(d) >= 2 else ""))
+
+    def model_key(self, f, ref):
+        """(file, class) of the model a name used in file f stands for: the only model of that name, one defined in
+        f, the one f imports (`from .models import Tag`, `models.Tag`), or the one of the app an "app_label.Model"
+        reference names. None when no model or several equally likely ones match."""
+        ref = (ref or "").strip().strip("'\"")
+        head, _, last = ref.rpartition(".")
+        cands = self._model_names.get(last, [])
+        if len(cands) <= 1:
+            return cands[0] if cands else None
+        sf = self.idx.files.get(f) if f is not None else None
+        b = head.split(".")[0] if head else last
+        if head and not (sf is not None and b in sf.bindings):
+            # "shop.Tag": the app label decides, even when the referring file defines a Tag of its own
+            hits = [k for k in cands if self.model_app(k) == head.split(".")[-1]]
+            if len(hits) == 1:
+                return hits[0]
+        if f is not None and not head and (f, last) in self.model_defs:
+            return (f, last)
+        if sf is not None and b in sf.bindings:
+            tf, sym = self.idx.resolve_symbol(sf, sf.bindings[b])
+            if tf and (tf, last) in self.model_defs:
+                return (tf, last)
+            if tf:                                        # a package that re-exports its models (models/__init__.py)
+                pkg = re.sub(r"(/__init__)?\.py$", "", tf) + "/"
+                hits = [k for k in cands if k[0].startswith(pkg)]
+                return hits[0] if len(hits) == 1 else None
+        if head:                                          # "blog.Tag": the model of app label blog
+            hits = [k for k in cands if self.model_app(k) == head.split(".")[-1]]
+            if len(hits) == 1:
+                return hits[0]
+        if f is not None:                                 # a model of the same application (the module's own package)
+            hits = [k for k in cands if os.path.dirname(k[0]) == os.path.dirname(f)]
+            if len(hits) == 1:
+                return hits[0]
+        return None
+
+    def models_view(self, f):
+        """{class name: model tuple} as seen from file f: a name two apps define resolves through f's imports."""
+        if f in self._model_views:
+            return self._model_views[f]
+        view = dict(self.models)
+        for name, keys in self._model_names.items():
+            if len(keys) > 1:
+                k = self.model_key(f, name)
+                if k:
+                    view[name] = self.model_defs[k]
+        self._model_views[f] = view
+        return view
 
     def _model_classes(self, idx):
         """ORM model classes, decided over the whole inheritance graph so file order does not matter:
@@ -454,6 +633,8 @@ class _Repo:
                 t = re.search(r"__tablename__\s*=\s*['\"](\w+)['\"]", body) or re.search(r"db_table\s*=\s*['\"](\w+)['\"]", body) or re.search(r"['\"]collection['\"]\s*:\s*['\"](\w+)['\"]", body)
                 kind = "mongodb" if re.search(r"Document\b", info["header"]) or any("Document" in info_of[b]["header"] for b in bases[key]) else "sql"
                 self.models[cls] = (t.group(1) if t else self._default_table(cls, f, info["header"], body, fw.get(key), self.django_apps), f, info["start"], info["end"], kind, fw.get(key))
+                self.model_defs[key] = self.models[cls]
+                self._model_names.setdefault(cls, []).append(key)
         self.class_bases = bases
         changed = True
         while changed:
@@ -514,10 +695,27 @@ class _Repo:
         db_engine = engine is None or engine.group(1).endswith((".db", ".cached_db"))
         self.django_db_sessions = db_engine and "'django.contrib.sessions'" in text.replace('"', "'") and "SessionMiddleware" in text
         self.django_auth_middleware = "django.contrib.auth.middleware.AuthenticationMiddleware" in text
-        self.django_user_table = self.django_user_model = None
+        # directories that hold a Django project: the parent of each settings module's package
+        self.django_project_dirs = sorted({os.path.dirname(re.sub(r"(?:^|/)settings$", "", os.path.dirname(sf.path))) for sf in self.files
+                                           if re.search(r"^\s*(?:INSTALLED_APPS|ROOT_URLCONF)\s*(?::[^=\n]+)?\+?=", sf.text, re.M)})
+        # DEBUG is off only when every assignment of it, at any indentation (`if ...: DEBUG = True` counts), says False
+        # and no settings module that assigns it star-imports a module the repository does not hold (local_settings)
+        debugs, unknown = set(), False
+        for sf in self.files:
+            code = re.sub(r"#[^\n]*", "", sf.text)
+            found = [m.group(1) for m in re.finditer(r"^[ \t]*DEBUG\s*(?::[^=\n]+)?=\s*(.+?)\s*$", code, re.M)]
+            if not found:
+                continue
+            debugs.update(found)
+            for sm in re.finditer(r"^[ \t]*from\s+([\w.]+)\s+import\s+\*", code, re.M):
+                if not self.idx._py_module(sf, sm.group(1)):
+                    unknown = True
+        self.django_debug_off = bool(debugs) and debugs == {"False"} and not unknown
+        self.django_user_table = self.django_user_model = self.django_user_app = None
         um = re.search(r"^\s*AUTH_USER_MODEL\s*=\s*['\"](\w+)\.(\w+)['\"]", text, re.M)
         if um:
             self.django_user_table, self.django_user_model = f"{um.group(1)}_{um.group(2)}".lower(), um.group(2)
+            self.django_user_app = um.group(1)
         elif "'django.contrib.auth'" in text.replace('"', "'"):
             self.django_user_table = "auth_user"
 
@@ -529,119 +727,302 @@ class _Repo:
         + [("django_celery_beat", m, ["django_celery_beat_" + m], ["django_celery_beat_periodictask"], ["django_celery_beat_periodictasks"])
            for m in ("intervalschedule", "crontabschedule", "solarschedule", "clockedschedule")],
         "django_celery_results": [("django_celery_results", m, ["django_celery_results_" + m], [], []) for m in ("taskresult", "groupresult")],
+        # django.contrib apps that register their models with admin.site
+        "django.contrib.sites": [("sites", "site", ["django_site"], [], [])],
+        "django.contrib.redirects": [("redirects", "redirect", ["django_redirect", "django_site"], [], [])],
+        "django.contrib.flatpages": [("flatpages", "flatpage", ["django_flatpage", "django_flatpage_sites", "django_site"], [], [])],
+        # rest_framework.authtoken: TokenAdmin on TokenProxy (DRF 3.12+; Token itself before), the table of API tokens
+        "rest_framework.authtoken": [("authtoken", "tokenproxy", ["authtoken_token"], [], [])],
     }
 
+    def _user_has_permissions(self):
+        """Does the user model carry the PermissionsMixin many-to-many tables (groups, user_permissions)? True for
+        auth.User; for a swapped model, when its class (or a repository base) derives from PermissionsMixin or
+        AbstractUser; None when the class is not found."""
+        if not self.django_user_model:
+            return True
+        if not self.django_user_key:
+            return None
+        seen, todo = set(), [self.django_user_key]
+        while todo:
+            key = todo.pop()
+            if key in seen or key not in self.idx.classes.classes:
+                continue
+            seen.add(key)
+            if re.search(r"\b(PermissionsMixin|AbstractUser)\b", self.idx.classes.classes[key]["header"]):
+                return True
+            todo += self.class_bases.get(key, [])
+        return False
+
     def _model_relations(self):
-        """cls -> {"fk": [tables a ForeignKey/OneToOneField points to], "m2m": [auto-created join tables], "to": [classes]}."""
+        """(file, class) -> {"fk": [tables a ForeignKey/OneToOneField points to], "m2m": [auto-created join tables], "to": [model keys]}."""
         out = {}
-        for cls, (table, f, start, end, kind, fw) in self.models.items():
+        for key, (table, f, start, end, kind, fw) in self.model_defs.items():
             if fw != "django":
                 continue
             body = "\n".join(self.idx.files[f].lines[start - 1:end])
-            rel = out.setdefault(cls, {"fk": [], "m2m": [], "to": []})
+            rel = out.setdefault(key, {"fk": [], "m2m": [], "to": []})
             for m in re.finditer(r"^[ \t]+(\w+)\s*=\s*(?:models\.)?(ForeignKey|OneToOneField|ManyToManyField)\(\s*([^,)]+)([^)]*)", body, re.M):
                 tgt = m.group(3).strip().strip("'\"")
                 if "AUTH_USER_MODEL" in tgt or "get_user_model" in tgt:
-                    tcls, ttable = self.django_user_model, self.django_user_table
+                    tkey, ttable = self.django_user_key, self.django_user_table
                 else:
-                    tcls = cls if tgt == "self" else tgt.split(".")[-1]
-                    ttable = self.models[tcls][0] if tcls in self.models else None
+                    tkey = key if tgt == "self" else self.model_key(f, tgt)
+                    ttable = self.model_defs[tkey][0] if tkey else None
                 if m.group(2) == "ManyToManyField":
                     if "through" not in m.group(4):
                         rel["m2m"].append(f"{table}_{m.group(1).lower()}")
                 elif ttable:
                     rel["fk"].append(ttable)
-                    rel["to"].append(tcls)
-            if cls == self.django_user_model and re.search(r"\b(PermissionsMixin|AbstractUser)\b", self.idx.classes.classes.get((f, cls), {}).get("header", "")):
+                    if tkey:
+                        rel["to"].append(tkey)
+            if key == self.django_user_key and self._user_has_permissions():
                 rel["m2m"] += [f"{table}_groups", f"{table}_user_permissions"]
         return out
 
-    def django_admin_models(self):
-        """[(app_label, model_name, read tables, delete-page tables, write tables)] of the models registered with
-        the default admin site: admin.site.register(...) / @admin.register(...) in the repository, the auth app's
-        Group (and User when AUTH_USER_MODEL is not swapped), and installed applications with a known admin."""
-        if getattr(self, "_admin_models", None) is not None:
-            return self._admin_models
-        rels = self._model_relations()
-        regs, unreg = [], set()
+    def admin_sites(self):
+        """{(file, variable): class name} of the AdminSite instances the repository builds: `x = AdminSite(...)` or an
+        instance of a class that derives from AdminSite (in the repository, or a library class named *AdminSite)."""
+        if getattr(self, "_admin_sites", None) is not None:
+            return self._admin_sites
+        site_classes = {"AdminSite"}
+        changed = True
+        while changed:
+            changed = False
+            for (f, cls), info in self.idx.classes.classes.items():
+                sf = self.idx.files.get(f)
+                if sf is None or sf.lang != "python" or cls in site_classes:
+                    continue
+                if any(b.split(".")[-1] in site_classes or b.split(".")[-1].endswith("AdminSite") for b, _g in info["bases"]):
+                    site_classes.add(cls); changed = True
+        out = {}
         for sf in self.files:
-            if "register(" not in sf.text or "admin" not in sf.text:
+            if "Site" not in sf.text:
+                continue
+            for m in re.finditer(r"^(\w+)\s*(?::[^=\n]+)?=\s*(?:[\w.]+\.)?(\w+)\(", sf.text, re.M):
+                if m.group(2) in site_classes or m.group(2).endswith("AdminSite"):
+                    out[(sf.path, m.group(1))] = m.group(2)
+        self._admin_sites = out
+        return out
+
+    def site_of(self, sf, expr):
+        """The admin site an expression names in file sf: "default" for admin.site (django.contrib.admin.site), the
+        (file, variable) key of a repository AdminSite instance, else None."""
+        expr = (expr or "").strip()
+        if expr == "admin.site" and sf.bindings.get("admin", "django.contrib:admin").startswith("django.contrib"):
+            return "default"
+        am = re.fullmatch(r"(\w+)\.site", expr)
+        if am and sf.bindings.get(am.group(1), "").replace(":", ".") == "django.contrib.admin":
+            return "default"                             # from django.contrib import admin as dj_admin
+        if expr == "site" and sf.bindings.get("site", "").startswith("django.contrib.admin"):
+            return "default"
+        if not re.fullmatch(r"\w+", expr):
+            return None
+        sites = self.admin_sites()
+        if (sf.path, expr) in sites:
+            return (sf.path, expr)
+        if expr in sf.bindings:
+            tf, sym = self.idx.resolve_symbol(sf, sf.bindings[expr])
+            if tf and (tf, sym or expr) in sites:
+                return (tf, sym or expr)
+        return None
+
+    def admin_site_overrides(self, site):
+        """Does the class of an admin site override the access check (has_permission / admin_view), or is it a
+        library class the repository does not hold? True then: the staff-session control is only conditional.
+        The default site's class is AdminSite unless an AdminConfig names another one (default_site)."""
+        if site == "default":
+            names = re.findall(r"^[ \t]+default_site\s*=\s*['\"]([\w.]+)['\"]", "\n".join(sf.text for sf in self.files if "default_site" in sf.text), re.M)
+            if not names:
+                return False
+            cls_names = [n.split(".")[-1] for n in names]
+        else:
+            cls_names = [self.admin_sites().get(site, "AdminSite")]
+        for cname in cls_names:
+            if cname == "AdminSite":
+                continue
+            keys = ([self.resolve_base(site[0], cname)] if site != "default" else []) or self._class_by_name.get(cname, [])
+            keys = [k for k in keys if k]
+            if not keys:
+                return True                              # a library AdminSite subclass: its check is unknown
+            seen, todo = set(), list(keys)
+            while todo:
+                k = todo.pop()
+                if k in seen or k not in self.idx.classes.classes:
+                    continue
+                seen.add(k)
+                ci = self.idx.classes.classes[k]
+                body = "\n".join(self.idx.files[k[0]].lines[ci["start"] - 1:ci["end"]])
+                if re.search(r"^[ \t]+(?:async\s+)?def\s+(?:has_permission|admin_view)\b|^[ \t]+(?:has_permission|admin_view)\s*=", body, re.M):
+                    return True
+                for b, _g in ci["bases"]:
+                    bn = b.split(".")[-1]
+                    if bn == "AdminSite":
+                        continue
+                    nk = self.resolve_base(k[0], bn)
+                    if nk:
+                        todo.append(nk)
+                    else:
+                        return True                      # a library base between it and AdminSite
+        return False
+
+    def _admin_model_ref(self, sf, name, lib_names):
+        """What a registered name stands for in file sf: ("lib", model name) for a model an installed application
+        defines (django.contrib.auth.models.User, Group, ...), ("user",) for get_user_model(), a repository model
+        key, or None."""
+        name = name.strip()
+        head = name.split(".")[0]
+        spec = sf.bindings.get(head, "")
+        if re.search(r"^\s*" + re.escape(name) + r"\s*=\s*(?:[\w.]+\.)?get_user_model\(\s*\)", sf.text, re.M) or name.endswith("get_user_model()"):
+            return ("user",)
+        last = name.split(".")[-1]
+        if spec.startswith("django.contrib.auth") and last in ("User", "Group"):
+            return ("lib", last.lower())
+        tf = self.idx.resolve_symbol(sf, spec)[0] if spec else None
+        if spec and not tf and last.lower() in lib_names:
+            return ("lib", last.lower())                  # imported from an installed package
+        return self.model_key(sf.path, name)
+
+    def django_admin_models(self, site="default"):
+        """[(app_label, model_name, read tables, delete-page tables, write tables, user admin?)] of the models
+        registered with an admin site: register(...) / @admin.register(...) / unregister(...) in source order, so a
+        model unregistered and registered again with another ModelAdmin stays. The default site starts with the
+        auth app's Group (and User when AUTH_USER_MODEL is not swapped) and the models of installed applications
+        with a known admin; another AdminSite has only what is registered on it. `user admin?` marks a UserAdmin,
+        whose get_urls() adds the password page."""
+        cache = getattr(self, "_admin_models", None)
+        if cache is None:
+            cache = self._admin_models = {}
+        if site in cache:
+            return cache[site]
+        rels = self._model_relations()
+        txt = self.settings_text.replace('"', "'")
+        perm = ["auth_group", "auth_group_permissions", "auth_permission", "django_content_type"]
+        lib = {}                                         # model name -> entry (for the default site)
+        if site == "default":
+            if "'django.contrib.auth'" in txt:
+                has_perm = self._user_has_permissions()
+                groups = ("auth_user_groups" if not self.django_user_model else f"{self.django_user_table}_groups" if has_perm is not False else None)
+                lib["group"] = ("auth", "group", perm, [groups] if groups else [], [], False)
+                if not self.django_user_model:
+                    lib["user"] = ("auth", "user", ["auth_user", "auth_user_groups", "auth_user_user_permissions"] + perm, [], [], True)
+            drf = _py_requirement(self.idx, "djangorestframework")
+            for app, models in sorted(self.LIB_ADMIN.items()):
+                if re.search(r"'" + re.escape(app) + r"(?:\.apps\.\w+)?'", txt):
+                    for x in models:
+                        if app == "rest_framework.authtoken" and drf and drf[1] is not None and drf[1] <= (3, 12, 0):     # TokenProxy arrived in DRF 3.12
+                            x = (x[0], "token") + x[2:]
+                        lib[x[1]] = tuple(x) + (False,)
+        state = {("lib", k): None for k in lib}           # registered model -> admin class (None: the default one)
+        for sf in self.files:
+            if "register(" not in sf.text or "admin" not in sf.text.lower():
                 continue
             text = re.sub(r"#[^\n]*", "", sf.text)
             bare = sf.bindings.get("register", "").startswith("django.contrib.admin")
-            for m in re.finditer(r"(@(?:admin\.)?register|\badmin\.site\.register|\badmin\.site\.unregister)\(\s*(\[[^\]]*\]|\([^)]*\)|[^)]*)\)?(?:\s*\n\s*class\s+(\w+))?", text):
+            for m in re.finditer(r"(@(?:admin\.)?register|\b([\w.]+)\.(register|unregister))\(\s*(\[[^\]]*\]|\([^)]*\)|[^)]*)\)?(?:\s*\n\s*class\s+(\w+))?", text):
+                deco = m.group(1).startswith("@")
                 if m.group(1) == "@register" and not bare:
                     continue
-                arg = m.group(2).strip()
-                site = re.search(r"\bsite\s*=\s*([\w.]+)", arg)
-                if site and site.group(1) != "admin.site" and not (site.group(1) == "site" and sf.bindings.get("site", "").startswith("django.contrib.admin")):
-                    continue                         # register(..., site=other_site): another AdminSite, not admin.site
-                if arg[:1] in "[(":                  # register([A, B], ...)
+                arg = m.group(4).strip()
+                sm = re.search(r"\bsite\s*=\s*([\w.]+)", arg)
+                target = (self.site_of(sf, sm.group(1)) if sm else "default") if deco else self.site_of(sf, m.group(2))
+                if target != site:
+                    continue                             # another AdminSite (or a router.register(...))
+                if arg[:1] in "[(":                      # register([A, B], ...)
                     names = re.findall(r"[\w.]+", arg.strip("[]()"))
-                elif m.group(1).startswith("@"):     # @admin.register(A, B, site=...): every positional argument is a model
+                elif deco:                               # @admin.register(A, B, site=...): every positional argument is a model
                     names = [x.strip() for x in arg.split(",") if x.strip() and "=" not in x]
-                else:                                # admin.site.register(A, AAdmin): the first one
-                    names = re.findall(r"^\s*([\w.]+)", arg)
-                names = [x.split(".")[-1] for x in names]
-                admin_cls = m.group(3) if m.group(1).startswith("@") else (re.findall(r",\s*([\w.]+)", arg)[:1] or [None])[0]
-                if m.group(1).endswith("unregister"):
-                    unreg.update(names)
-                else:
-                    regs.extend((x, sf.path, admin_cls.split(".")[-1] if admin_cls else None) for x in names)
-        out = []
-        txt = self.settings_text.replace('"', "'")
-        if "'django.contrib.auth'" in txt:
-            groups = f"{self.django_user_table}_groups" if self.django_user_model else "auth_user_groups"
-            perm = ["auth_group", "auth_group_permissions", "auth_permission", "django_content_type"]
-            if "Group" not in unreg:
-                out.append(("auth", "group", perm, [groups], []))
-            if not self.django_user_model and "User" not in unreg:
-                out.append(("auth", "user", ["auth_user", "auth_user_groups", "auth_user_user_permissions"] + perm, [], []))
-        for app, models in sorted(self.LIB_ADMIN.items()):
-            if f"'{app}'" in txt:
-                out += [x for x in models if x[1] not in {u.lower() for u in unreg}]
+                else:                                    # admin.site.register(A, AAdmin): the first one
+                    names = re.findall(r"^\s*([\w.]+(?:\(\s*\))?)", arg)
+                admin_cls = m.group(5) if deco else (re.findall(r",\s*([\w.]+)", arg)[:1] or [None])[0]
+                for nm in names:
+                    ref = self._admin_model_ref(sf, nm, lib)
+                    if ref == ("user",):
+                        ref = self.django_user_key if self.django_user_model else ("lib", "user")
+                    if ref is None:
+                        continue
+                    if m.group(1).endswith("unregister"):
+                        state.pop(ref, None)
+                    else:
+                        state.pop(ref, None)
+                        state[ref] = (sf.path, admin_cls) if admin_cls else None
         referrers = {}
         for o, r in sorted(rels.items()):
             for t in r["to"]:
                 if t != o:
                     referrers.setdefault(t, []).append(o)
 
-        def cascade(cls):                    # the delete confirmation collects related rows transitively
-            seen, todo = [], list(referrers.get(cls, ()))
+        def cascade(key):                    # the delete confirmation collects related rows transitively
+            seen, todo = [], list(referrers.get(key, ()))
             while todo:
                 o = todo.pop(0)
-                if o not in seen and o != cls:
+                if o not in seen and o != key:
                     seen.append(o)
                     todo += referrers.get(o, [])
-            return [self.models[o][0] for o in seen]
+            return [self.model_defs[o][0] for o in seen]
 
-        def inline_tables(rf, admin_cls):    # ModelAdmin.inlines: each inline's model and the tables its form lists
+        def admin_class(adm):
+            if not adm:
+                return None
+            rf, admin_cls = adm
+            key = self.resolve_base(rf, admin_cls.split(".")[-1])
+            return key if key in self.idx.classes.classes else None
+
+        def lib_user_admin(adm):             # register(CustomUser, UserAdmin) with django.contrib.auth.admin's UserAdmin
+            if not adm:
+                return False
+            rf, admin_cls = adm
+            sf_ = self.idx.files.get(rf)
+            head, last = admin_cls.split(".")[0], admin_cls.split(".")[-1]
+            spec = sf_.bindings.get(head, "") if sf_ is not None else ""
+            return last == "UserAdmin" and spec.replace(":", ".").startswith("django.contrib.auth")
+
+        def is_user_admin(key):
+            seen, todo = set(), [key]
+            while todo:
+                k = todo.pop()
+                if k in seen or k not in self.idx.classes.classes:
+                    continue
+                seen.add(k)
+                for b, _g in self.idx.classes.classes[k]["bases"]:
+                    if b.split(".")[-1] == "UserAdmin":
+                        return True
+                    nk = self.resolve_base(k[0], b.split(".")[-1])
+                    if nk:
+                        todo.append(nk)
+            return False
+
+        def inline_tables(key):              # ModelAdmin.inlines: each inline's model and the tables its form lists
             out_ = []
-            ci = self.idx.classes.classes.get((rf, admin_cls)) if admin_cls else None
-            if ci is None and admin_cls:
-                hit = self._class_by_name.get(admin_cls, [])
-                ci = self.idx.classes.classes.get(hit[0]) if len(hit) == 1 else None
-            body = "\n".join(self.idx.files[rf].lines[ci["start"] - 1:ci["end"]]) if ci and (rf, admin_cls) in self.idx.classes.classes else ""
+            ci = self.idx.classes.classes.get(key) if key else None
+            body = "\n".join(self.idx.files[key[0]].lines[ci["start"] - 1:ci["end"]]) if ci else ""
             im = re.search(r"^[ \t]+inlines\s*=\s*[\[(]([^\])]*)", body, re.M)
             for inl in re.findall(r"\w+", im.group(1)) if im else ():
-                for key in self._class_by_name.get(inl, []):
-                    ib = "\n".join(self.idx.files[key[0]].lines[self.idx.classes.classes[key]["start"] - 1:self.idx.classes.classes[key]["end"]])
-                    mm = re.search(r"^[ \t]+model\s*=\s*(?:[\w.]+\.)?(\w+)", ib, re.M)
-                    if mm and mm.group(1) in self.models:
-                        out_ += [self.models[mm.group(1)][0]] + rels.get(mm.group(1), {}).get("fk", [])
+                ikey = self.resolve_base(key[0], inl)
+                for ik in [ikey] if ikey else self._class_by_name.get(inl, []):
+                    ib = "\n".join(self.idx.files[ik[0]].lines[self.idx.classes.classes[ik]["start"] - 1:self.idx.classes.classes[ik]["end"]])
+                    mm = re.search(r"^[ \t]+model\s*=\s*([\w.]+)", ib, re.M)
+                    mk = self.model_key(ik[0], mm.group(1)) if mm else None
+                    if mk:
+                        out_ += [self.model_defs[mk][0]] + rels.get(mk, {}).get("fk", [])
             return out_
-        for cls, rf, admin_cls in dict.fromkeys(regs):
-            if cls not in self.models or cls in unreg or self.models[cls][5] != "django":
+        out = []
+        for ref, adm in state.items():
+            akey = admin_class(adm)
+            if ref[0] == "lib":
+                e = lib.get(ref[1])
+                if e:
+                    out.append(e[:5] + (e[5] or lib_user_admin(adm) or bool(akey and is_user_admin(akey)),))
                 continue
-            table, f, start, end = self.models[cls][:4]
-            body = "\n".join(self.idx.files[f].lines[start - 1:end])
-            lm = re.search(r"\bapp_label\s*=\s*['\"](\w+)['\"]", body)
-            d = f.split("/")
-            app = lm.group(1) if lm else (self._django_app_label(f, self.django_apps) or (d[-3] if len(d) >= 3 and d[-2] == "models" else d[-2] if len(d) >= 2 else ""))
-            rel = rels.get(cls, {"fk": [], "m2m": [], "to": []})
-            reads = list(dict.fromkeys([table] + rel["fk"] + inline_tables(rf, admin_cls)))
-            out.append((app, cls.lower(), reads, [t for t in dict.fromkeys(cascade(cls) + rel["m2m"]) if t not in reads], []))
-        self._admin_models = out
+            if ref not in self.model_defs or self.model_defs[ref][5] != "django":
+                continue
+            table = self.model_defs[ref][0]
+            rel = rels.get(ref, {"fk": [], "m2m": [], "to": []})
+            reads = list(dict.fromkeys([table] + rel["fk"] + inline_tables(akey)))
+            out.append((self.model_app(ref), ref[1].lower(), reads, [t for t in dict.fromkeys(cascade(ref) + rel["m2m"]) if t not in reads], [],
+                        lib_user_admin(adm) or bool(akey and is_user_admin(akey))))
+        # the admin index lists the apps in label order; the auth app first as before
+        cache[site] = out
         return out
 
     @staticmethod
@@ -742,19 +1123,31 @@ def run(idx, facts):
     # aiosql / PugSQL: queries = aiosql.from_path("sql", ..); queries.get_user(conn) runs the statement named get_user
     # Each loader only sees the file or directory it was given; a directory's subdirectories are namespaces
     # (queries.users.get_user). A name that stays ambiguous names no table.
-    loaders = {}
+    # A loader is the variable of the module that builds it: a call site uses its own module's loader or the one it
+    # imports; a path built from __file__ is resolved against the loader module's directory.
+    loaders, by_var = {}, {}
     for sf in repo.files:
         for m in re.finditer(r"\b(\w+)\s*=\s*(?:aiosql\.from_(path|str)|pugsql\.module)\(", sf.text):
-            loaders.setdefault(m.group(1), set()).add(_named_sql_scope(_balanced(sf.text, m.end() - 1)[1:]) if m.group(2) != "str" else None)
+            arg = _balanced(sf.text, m.end() - 1)[1:]
+            scope = (_named_sql_scope(arg), _named_sql_anchor(sf.path, arg)) if m.group(2) != "str" else (None, None)
+            loaders.setdefault((sf.path, m.group(1)), set()).add(scope)
+            by_var.setdefault(m.group(1), set()).add(scope)
     if loaders:
         named = named_sql_queries(idx.root)
-        call_rx = re.compile(r"\b(" + "|".join(map(re.escape, sorted(loaders))) + r")((?:\.\w+)*?)\.(\w+)\(")
+        call_rx = re.compile(r"\b(" + "|".join(map(re.escape, sorted(by_var))) + r")((?:\.\w+)*?)\.(\w+)\(")
         for sf in repo.files:
             for m in call_rx.finditer(sf.text) if named else ():
                 if m.group(3) not in named:
                     continue
                 ns = [x for x in m.group(2).split(".") if x]
-                cands = [q for q in named[m.group(3)] if any(_in_named_sql_scope(q[0], scope, ns) for scope in loaders[m.group(1)])]
+                var = m.group(1)
+                scopes = loaders.get((sf.path, var))
+                if scopes is None and var in sf.bindings:
+                    tf, sym = idx.resolve_symbol(sf, sf.bindings[var])
+                    scopes = loaders.get((tf, sym or var)) if tf else None
+                if scopes is None:
+                    scopes = by_var[var]
+                cands = [q for q in named[m.group(3)] if any(_in_named_sql_scope(q[0], scope, ns, full) for scope, full in scopes)]
                 found = {tuple(sql_tables(q[2])) for q in cands}
                 if len(found) != 1:
                     continue
@@ -797,12 +1190,13 @@ def run(idx, facts):
                 seen.add(n)
                 mods += [m for m in repo.serializers[n][0] if m not in mods]
                 todo += repo.serializers[n][1]
+            view = repo.models_view(sf.path)
             for m in mods:
-                if m in repo.models:
-                    facts.add("store_access", DET, _ev(sf, sf.line_of_offset(sm.start())), file=sf.path, technology=repo.tech if repo.models[m][4] == "sql" else "mongodb",
-                              operation="read", logical_name=repo.models[m][0], method="serializer")
+                if m in view:
+                    facts.add("store_access", DET, _ev(sf, sf.line_of_offset(sm.start())), file=sf.path, technology=repo.tech if view[m][4] == "sql" else "mongodb",
+                              operation="read", logical_name=view[m][0], method="serializer")
     # ORM models and schema classes once, repo-wide
-    for cls, (logical, f, start, end, kind, _fw) in sorted(repo.models.items()):
+    for (f, cls), (logical, _f, start, end, kind, _fw) in sorted(repo.model_defs.items()):
         sf = idx.files[f]
         facts.add("store_access", DET, _ev(sf, start), file=f, technology=repo.tech if kind == "sql" else "mongodb", operation="model_definition", logical_name=logical)
         body = "\n".join(sf.lines[start - 1:end])
@@ -848,8 +1242,9 @@ def run(idx, facts):
         sf = idx.files[f]
         fields = all_fields((f, cls), frozenset())
         if fields:
-            name = repo.models[cls][0] if cls in repo.models else cls
-            facts.add("schema", DET, _ev(sf, start, end), file=f, name=name, fields=fields, schema_kind="model" if cls in repo.models else "validation", class_name=cls)
+            mdef = repo.model_defs.get((f, cls)) or repo.models.get(cls)
+            name = mdef[0] if mdef else cls
+            facts.add("schema", DET, _ev(sf, start, end), file=f, name=name, fields=fields, schema_kind="model" if mdef else "validation", class_name=cls)
             if re.search(r"BaseSettings", idx.classes.classes[(f, cls)]["header"]):
                 for fld in fields:
                     if is_secret_name(fld["name"]):
@@ -906,7 +1301,9 @@ def _celery_config(repo):
         body = _balanced(t, rm.end() - 1, 20000) if rm else ""
         for km in re.finditer(r"['\"]([\w.*]+)['\"]\s*:\s*\{\s*['\"]queue['\"]\s*:\s*['\"]([\w.:-]+)['\"]", body or ""):
             routes[km.group(1)] = km.group(2)
-    repo._celery_routes = {}
+    repo._celery_routes = {}          # (task file, function name) -> queue of a routed task
+    repo._celery_route_patterns = routes
+    repo._celery_task_names = {}      # task name (name= or module.function) -> (task file, function name)
     for sf in repo.files:
         mod = sf.path[:-3].replace("/", ".")
         for m in re.finditer(r"^[ \t]*@(?:\w+\.)?(?:shared_task|task)\b(\([^)]*\))?[^\n]*\n(?:[ \t]*@[^\n]*\n)*[ \t]*(?:async[ \t]+)?def[ \t]+(\w+)", re.sub(r"#[^\n]*", "", sf.text), re.M):
@@ -914,11 +1311,19 @@ def _celery_config(repo):
             qm = re.search(r"\bqueue\s*=\s*['\"]([\w.:-]+)['\"]", args)
             nm = re.search(r"\bname\s*=\s*['\"]([\w.:-]+)['\"]", args)
             full = nm.group(1) if nm else f"{mod}.{name}"
-            hit = next((q for k, q in routes.items() if fnmatch.fnmatchcase(full, k) or fnmatch.fnmatchcase(full, "*." + k)), None)   # the module path may sit under a source dir
-            q = qm.group(1) if qm else hit
+            repo._celery_task_names[full] = (sf.path, name)
+            q = qm.group(1) if qm else _celery_route(routes, full)
             if q:
-                repo._celery_routes[name] = q
+                repo._celery_routes[(sf.path, name)] = q
     return repo._celery
+
+
+def _celery_route(routes, full):
+    """Queue task_routes gives a task name: an exact key, else the first glob that matches (the module path may sit
+    under a source directory)."""
+    if full in routes:
+        return routes[full]
+    return next((q for k, q in routes.items() if fnmatch.fnmatchcase(full, k) or fnmatch.fnmatchcase(full, "*." + k)), None)
 
 
 def _celery_backend(repo, facts):
@@ -933,8 +1338,16 @@ def _celery_backend(repo, facts):
             facts.add("store_access", DET, _ev(app[0], app[0].line_of_offset(app[1].start())), file=app[0].path, technology=cfg[0], operation="model_definition", logical_name=q)
     if not cfg[2]:
         return
+    # ignore_result=True on the task (or task_ignore_result = True for all of them) stores no result; a value that is
+    # not a literal keeps the write
+    ignore_all = any(re.search(r"(?:CELERY_TASK_IGNORE_RESULT|\btask_ignore_result)\s*(?::[^=\n]+)?=\s*True\b", re.sub(r"#[^\n]*", "", sf.text)) for sf in repo.files)
     for ep in list(facts.by_kind("entry_point")):
         if ep["method"] == "TASK" and ep["detector"] == DET and ep["file"] in repo.idx.files:
+            ev0 = ep["evidence"][0]
+            deco = "\n".join(repo.idx.files[ep["file"]].lines[ev0["start_line"] - 1:ev0.get("end_line") or ev0["start_line"]])
+            own = re.search(r"\bignore_result\s*=\s*(True|False)\b", deco)
+            if (own.group(1) == "True") if own else ignore_all:
+                continue
             facts.add("store_access", DET, _ev(repo.idx.files[ep["file"]], ep["evidence"][0]["start_line"]), file=ep["file"],
                       technology=repo.tech, operation="write", logical_name=cfg[2], method="celery result backend", entry_fact=ep["id"])
 
@@ -942,6 +1355,7 @@ def _celery_backend(repo, facts):
 class _PyFile:
     def __init__(self, idx, sf, facts, repo):
         self.idx, self.sf, self.facts, self.repo = idx, sf, facts, repo
+        self.models = repo.models_view(sf.path)   # model classes by name as this file sees them (its imports)
         self.specs = {v.split(":")[0] for v in sf.bindings.values()} | {s for s, _, _ in sf.imports}
         self.local_store = {}
         self.mongo_level = {}   # mongodb alias -> 0 client, 1 database, 2 collection
@@ -1140,6 +1554,22 @@ class _PyFile:
             if n.type == "call":
                 self._call(n)
 
+    OTHER_WEB_FRAMEWORKS = ("fastapi", "starlette", "flask", "quart", "aiohttp", "sanic", "litestar", "tornado", "falcon", "bottle", "pyramid")
+
+    def _in_django_project(self):
+        """Does this file run in the Django project (its request is Django's HttpRequest)? A module that imports
+        another web framework does not; one that imports django / rest_framework does; otherwise it must lie in an
+        installed application's package or under the directory that holds the settings module's package."""
+        specs = {x.split(":")[0].split(".")[0] for x in self.specs}
+        if specs & set(self.OTHER_WEB_FRAMEWORKS):
+            return False
+        if specs & {"django", "rest_framework"}:
+            return True
+        if _Repo._django_app_label(self.sf.path, self.repo.django_apps):
+            return True
+        roots = self.repo.django_project_dirs
+        return not roots or any(r == "" or self.sf.path.startswith(r + "/") for r in roots)
+
     SESSION_WRITES = ("pop", "flush", "cycle_key", "set_expiry", "clear", "update", "setdefault", "create", "save", "delete")
 
     def _django_session(self):
@@ -1148,7 +1578,7 @@ class _PyFile:
         request.user (AuthenticationMiddleware loads the user named by the session) are accesses to it; login()
         and request.user also touch the AUTH_USER_MODEL table."""
         sf, repo = self.sf, self.repo
-        if not repo.django_db_sessions or "request" not in sf.text:
+        if not repo.django_db_sessions or "request" not in sf.text or not self._in_django_project():
             return
         user_table = repo.django_user_table
         for n in walk(sf.tree.root_node):
@@ -1216,8 +1646,11 @@ class _PyFile:
                 p = p.parent
             d = p.parent if p is not None else None
             if d is None or d.type != "decorated_definition" or "api_view" not in sf.node_text(d)[:sf.node_text(d).find("def ")]:
-                # a serializer, permission or authentication class of a DRF module receives the DRF Request too
-                if not (c is not None and re.search(r"^\s*(?:from|import)\s+rest_framework\b", sf.text, re.M)):
+                # a serializer, permission or authentication class of a DRF module receives the DRF Request too;
+                # a plain Django class-based view (django.views.View, the auth mixins) gets the HttpRequest whose
+                # user AuthenticationMiddleware loads, whatever else the module imports
+                if not (c is not None and re.search(r"^\s*(?:from|import)\s+rest_framework\b", sf.text, re.M)) \
+                        or (cn is not None and self._is_django_view_class(sf.path, sf.node_text(cn))):
                     return None
                 d = None
             m = re.search(r"@\s*(?:[\w.]+\.)?authentication_classes\(\s*[\[(]([^\])]*)[\])]", sf.node_text(d)) if d is not None else None
@@ -1465,7 +1898,7 @@ class _PyFile:
             if not routes:
                 continue
             params = sf.node_text(fn.child_by_field_name("parameters")) if fn.child_by_field_name("parameters") is not None else ""
-            payload_types = sorted({t for t in re.findall(r":\s*(?:Annotated\[\s*)?([A-Z]\w*)", params) if t in repo.schemas and t not in repo.dep_alias})
+            payload_types = sorted({t for t in re.findall(r":\s*(?:(?:[\w.]+\.)?Annotated\[\s*)?([A-Z]\w*)", params) if t in repo.schemas and t not in repo.dep_alias})
             # a handler parameter typed with a request schema (pydantic BaseModel, SQLModel, ninja Schema)
             # is parsed and validated by the framework before the handler runs (422 on failure)
             # a parameter injected by the framework (`= Depends(fn)`, `= Security(fn)`, Annotated[T, Depends(fn)]) is the
@@ -1473,8 +1906,8 @@ class _PyFile:
             pnode = fn.child_by_field_name("parameters")
             body_params = [sf.node_text(p) for p in (pnode.named_children if pnode is not None else [])]
             body_params = [p for p in body_params if not re.search(r"\b(Depends|Security)\s*\(", p)]
-            body_types = {t for p in body_params for t in re.findall(r":\s*(?:Annotated\[\s*)?([A-Z]\w*)", p)}
-            validated = [t for t in payload_types if t not in repo.models and t in body_types and t not in repo.config_schemas]
+            body_types = {t for p in body_params for t in re.findall(r":\s*(?:(?:[\w.]+\.)?Annotated\[\s*)?([A-Z]\w*)", p)}
+            validated = [t for t in payload_types if t not in self.models and t in body_types and t not in repo.config_schemas]
             if validated:
                 facts.add("control", DET, _ev(sf, fline), file=sf.path, control_kind="input_validation", name=f"{validated[0]} (request schema)"[:60],
                           scope="handler", handler_file=sf.path, handler_symbol=symbol)
@@ -1684,6 +2117,27 @@ class _PyFile:
                         ctl.append((self.facts.add("control", DET, _ev(csf, line), file=cf, control_kind=kind, name=name[:60], scope="route"), False))
         return ctl, anonymous
 
+    DJANGO_VIEW_BASES = re.compile(r"^(View|TemplateView|RedirectView|ListView|DetailView|CreateView|UpdateView|DeleteView|FormView|ArchiveIndexView|"
+                                   r"\w*(?:Year|Month|Week|Day|Date)\w*View|LoginRequiredMixin|PermissionRequiredMixin|UserPassesTestMixin|AccessMixin)$")
+
+    def _is_django_view_class(self, f, cls, depth=0):
+        """Does the class derive from a Django (not DRF) class-based view or access mixin: a base imported from
+        django.views / django.contrib.auth.mixins, or a repository base that does?"""
+        info = self.idx.classes.classes.get((f, cls))
+        if not info or depth > 6:
+            return False
+        bsf = self.idx.files.get(f)
+        for b, _g in info["bases"]:
+            spec = (bsf.bindings.get(b.split(".")[0], "") if bsf is not None else "").replace(":", ".")
+            if spec.startswith("rest_framework"):
+                continue
+            if spec.startswith(("django.views", "django.contrib.auth.mixins")) or (not spec and self.DJANGO_VIEW_BASES.match(b.split(".")[-1]) and "." not in b):
+                return True
+            key = self.repo.resolve_base(f, b.split(".")[-1])
+            if key and key != (f, cls) and self._is_django_view_class(key[0], key[1], depth + 1):
+                return True
+        return False
+
     def _is_drf_class(self, f, cls):
         return any(re.search(r"APIView$|ViewSet$|ViewSetMixin$", b) for b in self._bases_closure(f, cls))
 
@@ -1793,16 +2247,20 @@ class _PyFile:
 
     def _django_urls(self):
         sf, facts = self.sf, self.facts
-        if not re.search(r"^urlpatterns\s*(\+)?=", sf.text, re.M):
-            return
         repo = self.repo
+        has_urlpatterns = bool(re.search(r"^urlpatterns\s*(\+)?=", sf.text, re.M))
+        if not has_urlpatterns and not any(f == sf.path for f, _n in repo.imported_url_lists):
+            return
         # root = named by a ROOT_URLCONF; without any resolvable ROOT_URLCONF, a urlconf nothing includes
         is_root = sf.path in repo.root_urlconfs or (sf.path not in repo.included_urlconfs and (not repo.root_urlconfs or "admin.site.urls" in sf.text))
-        facts.add("router", DET, _ev(sf, 1), file=sf.path, local="urlpatterns", own_prefix="", root=bool(is_root))
+        if has_urlpatterns:
+            facts.add("router", DET, _ev(sf, 1), file=sf.path, local="urlpatterns", own_prefix="", root=bool(is_root))
         registered = {}
         for m in re.finditer(r"^(\w+)\.register\(\s*r?['\"]([^'\"]*)['\"]\s*,\s*([\w.]+)", sf.text, re.M):
             registered.setdefault(m.group(1), []).append((m.group(2), m.group(3), sf.line_of_offset(m.start())))
         used_routers = set()
+        text_nc = re.sub(r"#[^\n]*", "", sf.text)
+        default_routers = set(re.findall(r"^(\w+)\s*(?::[^=\n]+)?=\s*(?:[\w.]+\.)?DefaultRouter\(", text_nc, re.M))
         nested = self._django_nested_lists()       # list node id -> local name of a URL list mounted by include([...])
         for n in walk(sf.tree.root_node):
             if n.type != "call":
@@ -1817,15 +2275,24 @@ class _PyFile:
                 route = _regex_route(route)
             owner = self._django_owner_list(n, nested)
             target = sf.node_text(args.named_children[1])
-            rinc = re.match(r"include\(\s*(\w+)\.urls\s*\)", target)
-            if rinc and rinc.group(1) in registered:
+            rinc = re.match(r"include\(\s*(?:\(\s*)?(\w+)\.urls\s*[,)]", target)     # include(router.urls) / include((router.urls, "ns"))
+            if rinc and (rinc.group(1) in registered or rinc.group(1) in default_routers):
                 used_routers.add(rinc.group(1))
-                for prefix, ref, _line in registered[rinc.group(1)]:
+                for prefix, ref, _line in registered.get(rinc.group(1), ()):
                     self._emit_viewset(n, route.rstrip("/") + "/" + prefix if route else prefix, ref, owner)
+                if rinc.group(1) in default_routers:   # DefaultRouter's API root view at the include prefix
+                    self._provided_route(n, owner, "GET", route, "djangorestframework DefaultRouter")
+                continue
+            if re.fullmatch(r"\s*include\(\s*(?:['\"]debug_toolbar\.urls['\"]|debug_toolbar\.urls)\s*[,)].*", target, re.S):
+                self._debug_toolbar(n, owner, route)
                 continue
             inner = self._django_include_list(args.named_children[1], nested)
             if inner:                              # include([...]) / include(([...], "ns")) / include(module_level_list)
                 facts.add("router_mount", DET, self.ev(n), file=sf.path, parent=owner, prefix=route, child_file=sf.path, child_local=inner)
+                continue
+            imp = self._imported_list(args.named_children[1])
+            if imp:                                # include(api_patterns) with `from api.urls import api_patterns`
+                facts.add("router_mount", DET, self.ev(n), file=sf.path, parent=owner, prefix=route, child_file=imp[0], child_local=imp[1])
                 continue
             inc = _INCLUDE_RX.match(target)
             tfile = _include_file(self.idx, sf, inc) if inc else None
@@ -1833,8 +2300,10 @@ class _PyFile:
                 if tfile:
                     facts.add("router_mount", DET, self.ev(n), file=sf.path, parent=owner, prefix=route, child_file=tfile, child_local="urlpatterns")
                 continue
-            if re.fullmatch(r"\s*admin\.site\.urls\s*", target):
-                self._django_admin(n, owner, route)
+            sm = re.fullmatch(r"\s*([\w.]+)\.urls\s*", target)
+            site = repo.site_of(sf, sm.group(1)) if sm else None
+            if site:                               # admin.site.urls, or the urls of another AdminSite instance
+                self._django_admin(n, owner, route, site)
                 continue
             if "include(" in target or "admin.site" in target:
                 continue
@@ -1845,28 +2314,93 @@ class _PyFile:
                 self._csrf_exemption(n, wm.group(1), inner, where=self._function_def(inner))
             ref = re.sub(r"\.as_view\(.*$", "", target, flags=re.S)
             self._emit_view(n, route, ref, owner)
+        mounted = set(nested.values()) | getattr(self, "_mlist_done", set())
+        for name, items in sorted(getattr(self, "_mlist_routers", {}).items()):     # NAME = [...] + router.urls
+            if name not in mounted:
+                continue
+            for rv, at in items:
+                if rv in registered or rv in default_routers:
+                    used_routers.add(rv)
+                    for prefix, ref, _line in registered.get(rv, ()):
+                        self._emit_viewset(at, prefix, ref, name)
+                    if rv in default_routers:
+                        self._provided_route(at, name, "GET", "", "djangorestframework DefaultRouter")
         for rv, regs in sorted(registered.items()):        # urlpatterns += router.urls
-            if rv not in used_routers and re.search(r"\b" + re.escape(rv) + r"\.urls\b", sf.text):
+            if rv not in used_routers and has_urlpatterns and re.search(r"\b" + re.escape(rv) + r"\.urls\b", sf.text):
                 for prefix, ref, line in regs:
                     self._emit_viewset(self._node_at_line(line), prefix, ref)
+        for rv in sorted(default_routers - used_routers):  # urlpatterns = router.urls: the API root at the URLconf's own prefix
+            at = next((x for x in walk(sf.tree.root_node) if x.type == "attribute" and sf.node_text(x) == rv + ".urls"), None)
+            owner = self._django_owner_list(at, nested) if at is not None else None
+            if at is not None and (has_urlpatterns or owner != "urlpatterns"):   # not a router nothing in this file mounts
+                self._provided_route(at, owner, "GET", "", "djangorestframework DefaultRouter")
+        for x in walk(sf.tree.root_node):                  # urlpatterns += debug_toolbar_urls(prefix=...)
+            if x.type == "call" and sf.node_text(x.child_by_field_name("function")) == "debug_toolbar_urls" \
+                    and sf.bindings.get("debug_toolbar_urls", "").startswith("debug_toolbar"):
+                a = x.child_by_field_name("arguments")
+                first = a.named_children[0] if a is not None and a.named_child_count else None
+                if first is not None and first.type == "keyword_argument":
+                    first = first.child_by_field_name("value")
+                pre = _lit(sf.node_text(first)) if first is not None else "__debug__"
+                if pre is not None:
+                    self._debug_toolbar(x, self._django_owner_list(x, nested), pre)
 
-    def _django_admin(self, n, owner, route):
-        """path("admin/", admin.site.urls): the URLs of AdminSite.get_urls() and, for each registered model,
-        ModelAdmin.get_urls() (Django 5: logout is POST only). Every page but login runs behind admin_view (an
-        active staff session). The pages read the session and the user; the model pages read the model's table
-        (and the tables its form's choice fields list); writes and the history page use django_admin_log."""
-        sf, facts, repo = self.sf, self.facts, self.repo
-        local = "<django-admin>"
-        facts.add("router_mount", DET, self.ev(n), file=sf.path, parent=owner, prefix=route, child_file=sf.path, child_local=local)
-        if getattr(self, "_admin_done", False):
+    DJDT_ROUTES = [("GET", "render_panel"), ("POST", "sql_select"), ("POST", "sql_explain"), ("POST", "sql_profile"),
+                   ("GET", "template_source"), ("GET", "history_sidebar"), ("GET", "history_refresh")]
+
+    def _url_guard(self, node):
+        """(conditional, off) for a URL registration: inside an `if` (or `x if c else y`) on DEBUG, the installed apps
+        or a testing flag it exists only in some configurations; `off` when the test is a plain DEBUG check, the
+        registration is in its true branch and every settings module sets DEBUG = False."""
+        sf, p, cond, off = self.sf, node, False, False
+        while p.parent is not None:
+            q = p.parent
+            if q.type in ("if_statement", "conditional_expression"):
+                c = q.child_by_field_name("condition") if q.type == "if_statement" else (q.named_children[1] if q.named_child_count > 2 else None)
+                ctext = sf.node_text(c) if c is not None else ""
+                if re.search(r"\bDEBUG\b|debug_toolbar|INSTALLED_APPS|TESTING|\bTEST\b", ctext):
+                    cond = True
+                    in_true = (q.child_by_field_name("consequence") == p) if q.type == "if_statement" else (q.named_children[0] == p)
+                    if in_true and re.fullmatch(r"\s*(?:settings\.)?DEBUG\s*", ctext) and self.repo.django_debug_off:
+                        off = True
+            p = q
+        return cond, off
+
+    def _provided_route(self, n, owner, method, path, provider, conditional=False):
+        """An entry point a library's URL set serves, on the URL list that mounts it (so its prefixes apply)."""
+        self.facts.add("entry_point", DET, self.ev(n), file=self.sf.path, protocol="http", method=method, path=path or "/", router=owner, route_controls=[],
+                       handler_scope="provided", provided_by=provider, infrastructure=False, **({"conditional": True} if conditional else {}))
+
+    def _debug_toolbar(self, n, owner, prefix):
+        """django-debug-toolbar: toolbar.get_urls() (render_panel) and the URLs of its default panels (SQL, templates,
+        history), under the include prefix; conditional when registered under a DEBUG (or installed-apps) test."""
+        cond, off = self._url_guard(n)
+        if off:
             return
-        self._admin_done = True
+        for method, view in self.DJDT_ROUTES:
+            self._provided_route(n, owner, method, prefix.strip("/") + "/" + view, "django-debug-toolbar", conditional=cond)
+
+    def _django_admin(self, n, owner, route, site="default"):
+        """path("admin/", admin.site.urls) (or the urls of another AdminSite instance): the URLs of
+        AdminSite.get_urls() and, for each model registered on that site, ModelAdmin.get_urls() (Django 5: logout
+        is POST only; UserAdmin adds the password page). Every page but login runs behind admin_view (an active
+        staff session). The pages read the session and the user; the model pages read the model's table (and the
+        tables its form's choice fields list); writes and the history page use django_admin_log."""
+        sf, facts, repo = self.sf, self.facts, self.repo
+        local = "<django-admin>" if site == "default" else f"<django-admin:{site[1]}>"
+        facts.add("router_mount", DET, self.ev(n), file=sf.path, parent=owner, prefix=route, child_file=sf.path, child_local=local)
+        done = self.__dict__.setdefault("_admin_done", set())
+        if site in done:
+            return
+        done.add(site)
         facts.add("router", DET, self.ev(n), file=sf.path, local=local, own_prefix="", root=False)
-        cid = facts.add("control", DET, self.ev(n), file=sf.path, control_kind="authn", name="django admin staff session", scope="route")
+        # a site class that overrides has_permission/admin_view (or one the repository does not hold) decides access
+        # itself: the staff session is then only conditional
+        cid = facts.add("control", DET, self.ev(n), file=sf.path, control_kind="authn", name="django admin staff session", scope="route",
+                        **({"conditional": True} if repo.admin_site_overrides(site) else {}))
         base = (["django_session"] if repo.django_db_sessions else []) + ([repo.django_user_table] if repo.django_user_table else [])
         log, ct = "django_admin_log", "django_content_type"
-        ver = _py_requirement(self.idx, "Django")
-        major = int(ver.split(".")[0]) if ver else 5
+        lo, hi = _py_requirement(self.idx, "Django") or (None, None)     # the Django versions the project allows
 
         def add(method, path, tables=(), writes=(), public=False):
             eid = facts.add("entry_point", DET, self.ev(n), file=sf.path, protocol="http", method=method, path=path, router=local, route_controls=[] if public else [cid],
@@ -1877,19 +2411,19 @@ class _PyFile:
         add("GET", "/", [log])
         add("GET", "/login", public=True)
         add("POST", "/login", writes=["django_session"], public=True)
-        for v in (("POST",) if major >= 5 else ("GET", "POST")):
+        for v in (("POST",) if lo is not None and lo >= (5, 0, 0) else ("GET", "POST")):     # GET until Django 5.0 (or an unknown version)
             add(v, "/logout", writes=["django_session"])
         add("GET", "/password_change")
         add("POST", "/password_change", writes=[repo.django_user_table, "django_session"])
         add("GET", "/password_change/done")
-        if major >= 2:                           # AdminSite.autocomplete_view arrived in Django 2.0
+        if hi is None or hi > (2, 0, 0):         # AdminSite.autocomplete_view arrived in Django 2.0
             add("GET", "/autocomplete")
         add("GET", "/jsi18n")
         add("GET", "/r/{content_type_id}/{object_id}", [ct])
-        models = repo.django_admin_models()
+        models = repo.django_admin_models(site)
         for app in dict.fromkeys(a for a, *_r in models):
             add("GET", f"/{app}")
-        for app, model, reads, deletes, writes in models:
+        for app, model, reads, deletes, writes, user_admin in models:
             mp = f"/{app}/{model}"
             own = reads[:1]
             add("GET", mp, reads)
@@ -1902,6 +2436,9 @@ class _PyFile:
             add("GET", mp + "/{object_id}/delete", reads + deletes)
             add("POST", mp + "/{object_id}/delete", reads + [log] + deletes + writes, writes=own + [log] + deletes + writes)
             add("GET", mp + "/{object_id}/history", reads + [log, ct])
+            if user_admin:                       # UserAdmin.get_urls(): <id>/password/ (user_change_password)
+                add("GET", mp + "/{object_id}/password", reads)
+                add("POST", mp + "/{object_id}/password", reads + [log], writes=own + [log])
 
     @staticmethod
     def _unwrap(node):
@@ -1909,9 +2446,9 @@ class _PyFile:
             node = node.named_children[0]
         return node
 
-    def _django_include_list(self, target, nested):
-        """Local name of the URL list an include(...) target mounts when it is a list in this file: Django's
-        include() takes a list of path()s, a (patterns, app_namespace) tuple, or a list variable."""
+    def _include_arg(self, target):
+        """The patterns argument of an include(...) call node: the list / name / router.urls, a (patterns,
+        app_namespace) tuple unwrapped; None when target is not include()."""
         target = self._unwrap(target)
         if target is None or target.type != "call" or self.sf.node_text(target.child_by_field_name("function")) not in ("include", "urls.include"):
             return None
@@ -1919,39 +2456,109 @@ class _PyFile:
         arg = self._unwrap(a.named_children[0]) if a is not None and a.named_child_count else None
         if arg is not None and arg.type == "tuple" and arg.named_child_count:
             arg = self._unwrap(arg.named_children[0])
+        return arg
+
+    def _django_include_list(self, target, nested):
+        """Local name of the URL list an include(...) target mounts when it is a list in this file: Django's
+        include() takes a list of path()s, a (patterns, app_namespace) tuple, or a list variable."""
+        arg = self._include_arg(target)
         if arg is None:
             return None
         if arg.type == "identifier":
-            arg = self._module_lists().get(self.sf.node_text(arg))
+            nodes = self._module_lists()[0].get(self.sf.node_text(arg))
+            arg = nodes[0] if nodes else None
         return nested.get(arg.id) if arg is not None and arg.type == "list" else None
 
+    def _imported_list(self, target):
+        """(file, name) of a URL list variable an include(...) target imports from another module
+        (`from api.urls import api_patterns`; include(api_patterns)), else None."""
+        arg = self._include_arg(target)
+        if arg is None or arg.type != "identifier":
+            return None
+        name = self.sf.node_text(arg)
+        if name in self._module_lists()[0] or name not in self.sf.bindings:
+            return None
+        tf, sym = self.idx.resolve_symbol(self.sf, self.sf.bindings[name])
+        return (tf, sym) if tf and sym and tf != self.sf.path else None
+
     def _module_lists(self):
-        """NAME -> list node of module-level `NAME = [...]` assignments (other than urlpatterns)."""
-        out = {}
+        """({NAME: [list nodes]}, {NAME: [names of other module lists it concatenates]}) of module-level URL lists
+        other than urlpatterns: `NAME = [...]`, `NAME += [...]`, `NAME = [...] + [...]`, `NAME = other + [...]`."""
+        if getattr(self, "_mlists", None) is not None:
+            return self._mlists
+        out, refs, rts = {}, {}, {}
+
+        def operands(node):
+            node = self._unwrap(node)
+            if node is not None and node.type == "binary_operator" and self.sf.node_text(node.child_by_field_name("operator")) == "+":
+                return operands(node.child_by_field_name("left")) + operands(node.child_by_field_name("right"))
+            return [node] if node is not None else []
         for st in self.sf.tree.root_node.named_children:
             a = st.named_children[0] if st.type == "expression_statement" and st.named_child_count else None
-            if a is not None and a.type == "assignment":
-                left, right = a.child_by_field_name("left"), self._unwrap(a.child_by_field_name("right"))
-                if left is not None and left.type == "identifier" and right is not None and right.type == "list" and self.sf.node_text(left) != "urlpatterns":
-                    out[self.sf.node_text(left)] = right
-        return out
+            if a is None or a.type not in ("assignment", "augmented_assignment"):
+                continue
+            left = a.child_by_field_name("left")
+            if left is None or left.type != "identifier" or self.sf.node_text(left) == "urlpatterns":
+                continue
+            if a.type == "augmented_assignment" and self.sf.node_text(a.child_by_field_name("operator")) != "+=":
+                continue
+            ops = operands(a.child_by_field_name("right"))
+            lists = [o for o in ops if o.type == "list"]
+            # router.urls operands: a DRF router's URLs concatenated into the list
+            rops = [o for o in ops if o.type == "attribute" and re.fullmatch(r"\w+\.urls", self.sf.node_text(o))]
+            name = self.sf.node_text(left)
+            if not (lists or rops and len(ops) > 1) or any(o.type not in ("list", "identifier") and o not in rops for o in ops):
+                if a.type == "assignment":
+                    out.pop(name, None); refs.pop(name, None); rts.pop(name, None)       # rebound to something else
+                continue
+            if a.type == "assignment":
+                out[name], refs[name], rts[name] = [], [], []
+            elif name not in out:
+                continue
+            out[name] += lists
+            refs[name] += [self.sf.node_text(o) for o in ops if o.type == "identifier" and self.sf.node_text(o) != name]
+            rts[name] += [(self.sf.node_text(o)[:-5], o) for o in rops]
+        self._mlists = (out, refs)
+        self._mlist_routers = rts
+        return self._mlists
 
     def _django_nested_lists(self):
-        """Every list in this file that an include() mounts -> a router local of its own."""
+        """Every list in this file that an include() mounts -> a router local of its own (a list variable's
+        local is its name; all the lists it is built from belong to it), plus the lists another module imports
+        and mounts."""
         sf, nested = self.sf, {}
-        lists = self._module_lists()
+        lists, refs = self._module_lists()
+        rts, done = getattr(self, "_mlist_routers", {}), set()
+        self._mlist_done = done
+
+        def register(name, nodes):
+            done.add(name)
+            for node in nodes:
+                if node.id not in nested:
+                    nested[node.id] = name
+            at = nodes[0] if nodes else (rts.get(name) or [(None, None)])[0][1]
+            if at is not None:
+                self.facts.add("router", DET, _ev(sf, sf.line(at)), file=sf.path, local=name, own_prefix="", root=False)
+            for other in refs.get(name, ()):                       # other_patterns + [...]: other's routes too
+                if other in lists and other not in done and (lists[other] and lists[other][0].id not in nested or rts.get(other)):
+                    register(other, lists[other])
+                if other in lists:
+                    self.facts.add("router_mount", DET, _ev(sf, sf.line(nodes[0]) if nodes else 1), file=sf.path, parent=name, prefix="", child_file=sf.path, child_local=other)
+        for name in sorted(n for (f, n) in self.repo.imported_url_lists if f == sf.path):
+            if name in lists and name not in done and (lists[name] and lists[name][0].id not in nested or rts.get(name)):
+                register(name, lists[name])
         for n in walk(sf.tree.root_node):
             if n.type != "call" or sf.node_text(n.child_by_field_name("function")) not in ("include", "urls.include"):
                 continue
-            a = n.child_by_field_name("arguments")
-            arg = self._unwrap(a.named_children[0]) if a is not None and a.named_child_count else None
-            if arg is not None and arg.type == "tuple" and arg.named_child_count:
-                arg = self._unwrap(arg.named_children[0])
+            arg = self._include_arg(n)
             name = None
             if arg is not None and arg.type == "identifier" and sf.node_text(arg) in lists:
-                name, arg = sf.node_text(arg), lists[sf.node_text(arg)]
+                name = sf.node_text(arg)
+                if name not in done and (lists[name] and lists[name][0].id not in nested or rts.get(name)):
+                    register(name, lists[name])
+                continue
             if arg is not None and arg.type == "list" and arg.id not in nested:
-                local = name or f"urlpatterns@{sf.line(arg)}:{arg.start_point[1]}"
+                local = f"urlpatterns@{sf.line(arg)}:{arg.start_point[1]}"
                 nested[arg.id] = local
                 self.facts.add("router", DET, _ev(sf, sf.line(arg)), file=sf.path, local=local, own_prefix="", root=False)
         return nested
@@ -1989,7 +2596,7 @@ class _PyFile:
         return self.func_cache[key]
 
     def _models_in(self, text):
-        return [m for m in dict.fromkeys(re.findall(r"\b([A-Z]\w*)\b", text or "")) if m in self.repo.models]
+        return [m for m in dict.fromkeys(re.findall(r"\b([A-Z]\w*)\b", text or "")) if m in self.models]
 
     def _models_for_args(self, node, argtext):
         """Model classes a session call touches: named in the arguments, or reachable through the
@@ -2007,12 +2614,12 @@ class _PyFile:
                 if not found and call:
                     found = self._returned_models(call.group(1))
                 out += found
-            pm = re.search(r"\b" + re.escape(var) + r"\s*:\s*(?:Annotated\[\s*)?([\w.]+)", params)
+            pm = re.search(r"\b" + re.escape(var) + r"\s*:\s*(?:(?:[\w.]+\.)?Annotated\[\s*)?([\w.]+)", params)
             if pm:
                 t = pm.group(1).split(".")[-1]
-                if t in self.repo.models:
+                if t in self.models:
                     out.append(t)
-                elif t in self.repo.dep_alias and self.repo.dep_alias[t][1] in self.repo.models:
+                elif t in self.repo.dep_alias and self.repo.dep_alias[t][1] in self.models:
                     out.append(self.repo.dep_alias[t][1])
         if not out:
             out = self._own_models(node, argtext, body)
@@ -2021,7 +2628,7 @@ class _PyFile:
     def _model_defines(self, model, method):
         """True when the model class or one of its repository base classes defines `method`."""
         repo, C = self.repo, self.idx.classes.classes
-        todo, seen = [(repo.models[model][1], model)], set()
+        todo, seen = [(self.models[model][1], model)], set()
         while todo:
             key = todo.pop(0)
             if key in seen or key not in C or key[0] not in self.idx.files:
@@ -2042,10 +2649,10 @@ class _PyFile:
         cls = C.class_at(sf.path, sf.line(node))
         if not cls:
             return []
-        if cls in repo.models and repo.models[cls][1] == sf.path:
+        if cls in self.models and self.models[cls][1] == sf.path:
             owners = [cls]
         else:
-            owners = sorted(m for m, v in repo.models.items()
+            owners = sorted(m for m, v in self.models.items()
                             if any((b[0] if isinstance(b, (tuple, list)) else b).split(".")[-1] == cls for b in C.classes.get((v[1], m), {}).get("bases", ())))
         if len(owners) != 1:
             return []      # a mixin or abstract base shared by several models: `self` is whichever model the caller holds
@@ -2057,10 +2664,10 @@ class _PyFile:
         out = []
         for rel in re.findall(r"\bself\.(\w+)\.select\(", text):
             for o in owners:
-                v = repo.models[o]
+                v = self.models[o]
                 cbody = "\n".join(self.idx.files[v[1]].lines[v[2] - 1:v[3]])
                 rm = re.search(r"^\s*" + re.escape(rel) + r"\s*:\s*[\w.]*Mapped\[\s*(?:[Ll]ist\[\s*)?['\"]?(\w+)", cbody, re.M)
-                if rm and rm.group(1) in repo.models:
+                if rm and rm.group(1) in self.models:
                     out.append(rm.group(1))
         if out:
             return out
@@ -2080,7 +2687,7 @@ class _PyFile:
         for t in texts:
             m = re.search(r"^\s*(?:async\s+)?def\s+" + re.escape(name) + r"\s*\((?:[^()]|\([^()]*\))*\)\s*->\s*([^:\n]+):", t, re.M)
             if m:
-                return [x for x in re.findall(r"\b([A-Z]\w*)\b", m.group(1)) if x in self.repo.models]
+                return [x for x in re.findall(r"\b([A-Z]\w*)\b", m.group(1)) if x in self.models]
         return []
 
     def _is_session(self, node, recv):
@@ -2102,7 +2709,7 @@ class _PyFile:
                 ctext = self.sf.node_text(scope) if scope is not None else ""
                 src = re.search(r"\bself\." + m.group(2) + r"\s*(?::[^=\n]+)?=\s*(\w+)\s*$", ctext, re.M)
                 ok = bool(re.search(r"\bself\." + m.group(2) + r"\s*(?::[^=\n]+)?=\s*" + SESSION_CTOR, ctext)) or \
-                    bool(re.search(r"^\s*" + m.group(2) + r"\s*:\s*(?:Annotated\[\s*)?(?:[\w.]+\.)?(" + "|".join(SESSION_TYPES) + r")\b", ctext, re.M)) or \
+                    bool(re.search(r"^\s*" + m.group(2) + r"\s*:\s*(?:(?:[\w.]+\.)?Annotated\[\s*)?(?:[\w.]+\.)?(" + "|".join(SESSION_TYPES) + r")\b", ctext, re.M)) or \
                     bool(src and self._session_text(ctext, ctext, src.group(1)))
             else:
                 body, params = self._fn_text(node)
@@ -2124,17 +2731,42 @@ class _PyFile:
                 return False
         elif op != "send_task" and parts[-2] not in self.repo.celery_tasks:
             return False
-        queue = self.repo._celery_routes.get(parts[-2], cfg[1]) if op != "send_task" else cfg[1]
-        if op == "retry":                    # a retry is republished to the task's own queue
+        routes = self.repo._celery_routes
+        if op == "send_task":                # app.send_task("pkg.tasks.name"): routed by that name like any task
+            args = n.child_by_field_name("arguments")
+            first = _lit(self.sf.node_text(args.named_children[0])) if args is not None and args.named_child_count else None
+            key = self.repo._celery_task_names.get(first) if first else None
+            queue = (routes.get(key) if key else None) or (_celery_route(self.repo._celery_route_patterns, first) if first else None) or cfg[1]
+        elif op == "retry":                  # a retry is republished to the task's own queue
             fn = self._enclosing(n)
             fname = fn.child_by_field_name("name") if fn is not None else None
-            queue = self.repo._celery_routes.get(self.sf.node_text(fname), cfg[1]) if fname is not None else cfg[1]
+            queue = routes.get((self.sf.path, self.sf.node_text(fname)), cfg[1]) if fname is not None else cfg[1]
+        else:                                # task.delay(): the task the receiver names, through this file's imports
+            key = self._celery_task_key(parts[:-1])
+            if key:
+                queue = routes.get(key, cfg[1])
+            else:                            # unresolved: a route only when every task of that name has the same one
+                qs = {routes.get(k, cfg[1]) for k in routes if k[1] == parts[-2]} | ({cfg[1]} if any(
+                    v[1] == parts[-2] and v not in routes for v in self.repo._celery_task_names.values()) else set())
+                queue = qs.pop() if len(qs) == 1 else cfg[1]
         am = re.search(r"\bqueue\s*=\s*['\"]([\w.:-]+)['\"]", self.sf.node_text(n)) if op in ("apply_async", "send_task", "retry") else None
         if am:                               # apply_async(queue="q") overrides the routing
             queue = am.group(1)
             self.facts.add("store_access", DET, self.ev(n), file=self.sf.path, technology=cfg[0], operation="model_definition", logical_name=queue)
         self._emit_store(n, cfg[0], "write", queue, op)
         return True
+
+    def _celery_task_key(self, recv):
+        """(file, function) of the task a receiver (`sync`, `tasks.sync`) names: defined here or imported."""
+        sf, name = self.sf, recv[-1]
+        if len(recv) == 1 and (sf.path, name) in self.repo._celery_task_names.values():
+            return (sf.path, name)
+        head = recv[0]
+        if head in sf.bindings:
+            tf, sym = self.idx.resolve_symbol(sf, sf.bindings[head])
+            if tf:
+                return (tf, name if len(recv) > 1 or not sym else sym)
+        return None
 
     def _attr_literal(self, node, expr):
         """String literal bound to `self.NAME` / `cls.NAME` (the enclosing class or a repository base),
@@ -2186,7 +2818,7 @@ class _PyFile:
     def _session_text(self, body, params, name):
         """`name` is a session in this code: annotated with a session type, or bound from a factory."""
         v = re.escape(name)
-        for pm in re.finditer(r"\b" + v + r"\s*:\s*(?:Annotated\[\s*)?([\w.]+)", params):
+        for pm in re.finditer(r"\b" + v + r"\s*:\s*(?:(?:[\w.]+\.)?Annotated\[\s*)?([\w.]+)", params):
             t = pm.group(1).split(".")[-1]
             if t in SESSION_TYPES or (t in self.repo.dep_alias and self.repo.dep_alias[t][1] in SESSION_TYPES):
                 return True
@@ -2358,8 +2990,12 @@ class _PyFile:
                     if root not in self.http_base:
                         return
                     scheme, host = self.http_base[root]
-                if host is None:                    # self.URL / cls.URL / Class.URL / URL bound to a string literal
-                    m = re.search(r"^(https?)://([A-Za-z0-9.-]+)", self._attr_literal(n, raw) or "")
+                if host is None:                    # self.URL / cls.URL / Class.URL / URL bound to a string literal, also as the
+                    # leading part of the URL: f"{self.URL}/x", self.URL + "/x", "{}/x".format(self.URL), urljoin(self.URL, "x")
+                    lead = re.match(r"\s*[rR]?[fF][rR]?(['\"]{1,3})\{\s*([\w.]+)\s*\}", raw) or re.match(r"\s*()([\w.]+)\s*\+", raw) \
+                        or re.match(r"\s*[rbu]?(['\"]{1,3})\{0?\}[^'\"]*\1\s*\.\s*format\(\s*([\w.]+)\s*[,)]", raw) \
+                        or re.match(r"\s*(?:[\w.]+\.)?urljoin()\(\s*([\w.]+)\s*,", raw)
+                    m = re.search(r"^(https?)://([A-Za-z0-9.-]+)", self._attr_literal(n, lead.group(2) if lead and lead.group(2) else raw) or "")
                     if m:
                         host, scheme = m.group(2).lower(), m.group(1)
                 if host is None:
@@ -2579,9 +3215,12 @@ class _PyFile:
             # a helper that forwards its first parameter to it reads the model its caller passes
             a0 = sf.node_text(nargs[0]) if nargs and nargs[0].type != "keyword_argument" else ""
             mm = re.fullmatch(r"(?:\w+\.)*(\w+)", a0)
-            if mm and mm.group(1) in repo.models:
-                mdl = mm.group(1)
-                self._emit_store(n, repo.tech if repo.models[mdl][4] == "sql" else "mongodb", "read", repo.models[mdl][0], parts[-1])
+            mdl = mm.group(1) if mm and mm.group(1) in self.models else None
+            if mm and mdl is None and "." in a0:          # a Manager: Post.objects, Post.published (Model.<manager>)
+                segs = a0.split(".")
+                mdl = segs[-2] if segs[-2] in self.models else None
+            if mdl:
+                self._emit_store(n, repo.tech if self.models[mdl][4] == "sql" else "mongodb", "read", self.models[mdl][0], parts[-1])
             return
         if op is None:
             return
@@ -2604,17 +3243,17 @@ class _PyFile:
             else:
                 operation = "write" if op in SESSION_WRITE else "read"
             for mdl in models or [None]:
-                self._emit_store(n, repo.models[mdl][4] == "mongodb" and "mongodb" or repo.tech if mdl else repo.tech, operation, repo.models[mdl][0] if mdl else None, op)
+                self._emit_store(n, self.models[mdl][4] == "mongodb" and "mongodb" or repo.tech if mdl else repo.tech, operation, self.models[mdl][0] if mdl else None, op)
             return
         # methods on the result of a session call (.filter/.first/.all/.scalars) are not accesses:
         # the session call is, and it was recorded above
         if any(parts[i] in SESSION_READ | SESSION_EXEC | SESSION_WRITE and self._is_session(n, ".".join(parts[:i])) for i in range(1, len(parts) - 1)):
             return
         # (b) Model.query / Model.objects / Model.select() chains and db.first_or_404(select(Model))
-        if parts[0] in repo.models and len(parts) >= 2:
+        if parts[0] in self.models and len(parts) >= 2:
             if _inner_of_chain(n):
                 return              # the enclosing call of the same chain emits one access with the chain's operation
-            logical, _f, _s, _e, kind = repo.models[parts[0]][:5]
+            logical, _f, _s, _e, kind = self.models[parts[0]][:5]
             chain = parts[1:]
             if chain[0] in ("query", "objects", "select", "find", "find_one", "get", "get_or_none", "filter", "create", "insert", "insert_many", "update", "delete", "get_or_create", "bulk_create", "all", "count", "search", "reindex", "aggregate") or op in ("search",):
                 write = any(c in ("create", "insert", "insert_many", "update", "delete", "get_or_create", "bulk_create", "update_or_create", "bulk_update", "save", "remove") or c.startswith("create_") for c in chain)
@@ -2622,19 +3261,20 @@ class _PyFile:
                 return
         if op in ("first_or_404", "get_or_404", "one_or_404", "paginate") and self._models_in(argtext):
             for mdl in self._models_in(argtext):
-                self._emit_store(n, repo.tech, "read", repo.models[mdl][0], op)
+                self._emit_store(n, repo.tech, "read", self.models[mdl][0], op)
             return
         # (c) instance save()/delete() on a model object (Django, mongoengine)
         if op in ("save", "delete") and len(parts) == 2 and not nargs and any(s.startswith(("django", "mongoengine", "flask_mongoengine", "peewee")) for s in self.specs):
             for mdl in self._models_for_args(n, parts[0]):
-                self._emit_store(n, repo.tech if repo.models[mdl][4] == "sql" else "mongodb", "write", repo.models[mdl][0], op)
+                self._emit_store(n, repo.tech if self.models[mdl][4] == "sql" else "mongodb", "write", self.models[mdl][0], op)
             return
         # SQLAlchemy: comment = Comment(..); comment.save() runs a save() the model inherits from a CRUD mixin or
-        # abstract base; that method cannot tell which model it holds, so the caller's object names the table
-        if op in ("save", "delete") and len(parts) == 2 and not nargs and parts[0] not in ("self", "cls") and repo.models:
-            mdls = [m for m in self._models_for_args(n, parts[0]) if repo.models[m][4] == "sql" and self._model_defines(m, op)]
+        # abstract base; that method cannot tell which model it holds, so the caller's object names the table.
+        # Its arguments (save(commit=True), update(title=..)) do not change that; the model must define the method.
+        if op in ("save", "delete", "update") and len(parts) == 2 and parts[0] not in ("self", "cls") and self.models:
+            mdls = [m for m in self._models_for_args(n, parts[0]) if self.models[m][4] == "sql" and self._model_defines(m, op)]
             for mdl in mdls:
-                self._emit_store(n, repo.tech, "write", repo.models[mdl][0], op)
+                self._emit_store(n, repo.tech, "write", self.models[mdl][0], op)
             if mdls:
                 return
         # (d) raw drivers and typed clients

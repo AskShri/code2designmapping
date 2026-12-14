@@ -1,0 +1,10 @@
+import express from 'express';
+import basicAuth from 'express-basic-auth';
+import { registerPublic, registerAdmin } from './routes';
+const app = express();
+const admin = express();
+admin.use(basicAuth({ users: { admin: process.env.ADMIN_PASSWORD as string }, challenge: true }));
+registerAdmin(admin);
+app.use('/admin', admin);
+registerPublic(app);
+app.listen(3000);

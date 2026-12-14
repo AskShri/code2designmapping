@@ -272,3 +272,27 @@ Five more applications the tool had not seen, scored at the frozen v0.11.0 commi
 Not fixed, as specific to one application: a `MapGroup` prefix computed from a type name and handler-first wrapper extensions (dotnet-clean-arch, 70 items, which is why that application still scores low), `dotnet new` template `#if` branches, a Celery task made by an in-house decorator factory, and the go-googletrans client. Judgement calls left as they are: models only tests use are still stores; integrations behind a non-default setting are still drawn.
 
 Two findings of the fixes changed the ground truth of the tuned samples, under conventions now written in `evaluation/ground-truth/README.md`: the Django admin of `django-realworld` is listed as its URL set, and `microservices-demo` lists the gRPC reflection service its shipping service registers. Round 1 of the hold-out shows 3 extra edges on `aspnetcore-realworld`: EF Core cascade deletes, which the round-2 reader listed and the round-1 reader explicitly left out. The hold-out files are left as their readers wrote them.
+
+### Round 14, Java: one rule for conditionally registered Spring beans
+
+A `@Profile` / `@ConditionalOnProperty` condition is evaluated against every configuration the repository shows the
+application may run under: `application.*` at the classpath root and in `config/`, the `application-{profile}` files,
+the profiles and properties the deployment files hand to the JVM (Dockerfile `ENV`, `-D` / `--` arguments, compose and
+Kubernetes `environment`, relaxed binding of `UPPER_SNAKE` names), and, for a bean in a library module, the
+configuration of the Spring Boot application modules that load it. A condition is false only when every one of those
+configurations makes it false; a placeholder profile (`${SPRING_PROFILES_ACTIVE}`, a Maven `@token@`), a property no
+file sets, a profile named through an unresolved constant or configurations that disagree make it undecided. The same
+verdict is applied to every kind of bean: a false filter chain (per `SecurityFilterChain` @Bean method, each with its
+own `securityMatcher` scope and `@Order`) or interface implementation is left out; an undecided one is kept and its
+controls are marked conditional; a controller whose condition is false or undecided keeps its routes, marked
+conditional, because over-reporting a route is the safe direction.
+
+The configurations also include profile groups (`spring.profiles.group.<name>`, expanded as Spring Boot does) and the
+profiles the main sources add in code (`setAdditionalProfiles`, `SpringApplicationBuilder.profiles`,
+`addActiveProfile`, `System.setProperty("spring.profiles.active", ..)`), which are added as further configurations,
+since such a call may not run on every start. A library module's own `application.*` file is shadowed by the
+application's classpath resource of the same name; a file only the library has makes both configurations count.
+Method-security annotations whose `@Enable*MethodSecurity` sits only on a conditionally registered configuration are
+conditional controls. Filter chains are ordered across the whole repository: by `@Order`, and by declaration within
+one file. Chains in different files with the same order have no order the sources fix, so neither takes routes away
+from the other, and a chain whose scope overlaps such a chain is conditional.

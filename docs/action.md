@@ -59,12 +59,15 @@ The head model (`model.ir.json`, the diagrams, the report, OTM and SARIF) and th
    These are the three changes for which Black Duck's guidance has a team revisit its threat model.
 2. **Control-path changes**: rows of the traceability matrix whose status got worse or better.
 3. **Questions for the threat model**: up to twelve questions, most pressing first. Each names the changed
-   element or elements it concerns, with their line where there is one; related changes (routes whose
-   exposure became known, new flows between the app's own processes and stores, routes without input
-   validation) are grouped into one question. A new entry point without authentication (asked one rank
-   lower when no deployment descriptor shows its exposure), a login without an authorization check, a
-   control that was removed, a route that became public, data newly crossing a trust boundary, a new
-   external system, a new data store, a store that now holds sensitive data, a new weakness.
+   element or elements it concerns, with their line where there is one; related changes (new routes
+   without authentication, routes that became public, routes whose exposure became known, the docs or debug
+   pages one library provides, new flows between the app's own processes and stores, routes without input
+   validation) are grouped into one question, routes reaching sensitive data named first. A new entry point
+   without authentication (asked one rank lower when no deployment descriptor shows its exposure; the same
+   for a library's infrastructure pages), a login without an authorization check, a control that was
+   removed, a route that became public, data newly crossing a trust boundary, a new external system, a new
+   data store, a store that now holds sensitive data, a new weakness. When there are more than twelve, every
+   kind of question present at the most pressing rank keeps a place before the rest are filled in.
 4. **New, Removed, Changed**: every element of the design that differs, with the file and line.
 
 The questions are derived from the two models only, so the same change always asks the same questions.
@@ -72,8 +75,10 @@ They are prompts for a reviewer. The tool does not decide whether a design is ac
 
 ## Notes
 
-* `fetch-depth: 0` is recommended. With a shallow checkout the action fetches the base commit itself, and it
-  stops with a message only if that fetch fails.
+* `fetch-depth: 0` is recommended. With a shallow checkout the action fetches the base commit itself (the
+  named base of a pull request or push, else the parent commit), and it stops with a message only if a named
+  base cannot be fetched. When there is no base commit at all (the first commit of a repository), the delta
+  says so, everything is reported as new, and `revisit` is not set.
 * On pull requests from forks the token is read-only, so the action skips the comment and writes the job
   summary.
 * A delta longer than GitHub allows in a comment is cut, with a pointer to the job summary and the artifact.

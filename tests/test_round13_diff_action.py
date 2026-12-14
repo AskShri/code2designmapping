@@ -52,8 +52,10 @@ def test_2_high_weakness_is_listed_and_cut_line_is_honest():
 
 def test_2_cut_line_drops_lower_priority_wording_on_equal_rank():
     """When the dropped questions share the last listed rank, the trailer does not call them lower priority."""
-    ep = lambda i: {"id": f"ep:{i:02d}", "method": "GET", "path": f"/r{i}", "exposure": "public", "controls": [], "reaches": []}  # noqa: E731
-    head = {"entry_points": [ep(i) for i in range(D.MAX_QUESTIONS + 2)]}
+    # round 14 (javascript-diff-9): new unauthenticated routes are now one grouped question, so the cut line is
+    # exercised with new data stores (one question each)
+    st = lambda i: {"id": f"st:{i:02d}", "name": f"Postgres: t{i:02d}", "data_classes": []}  # noqa: E731
+    head = {"stores": [st(i) for i in range(D.MAX_QUESTIONS + 2)]}
     q = D.questions({}, head)
     assert q[-1].strip() == "2 more questions are not listed."
 

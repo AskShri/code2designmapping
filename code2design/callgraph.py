@@ -705,7 +705,7 @@ class CallGraph:
             span = self.functions.get(k)
             if span and k[1] != "<module>":
                 src = "\n".join(csf.lines[span[0] - 1:min(span[1], line)])
-                am = re.search(r"(?<![\w.])" + re.escape(name) + r"\s*:\s*(?:(?:typing\.)?(?:Optional|Annotated)\[\s*)?([A-Z]\w*)\b", src)
+                am = re.search(r"(?<![\w.])" + re.escape(name) + r"\s*:\s*(?:(?:[\w.]+\.)?(?:Optional|Annotated)\[\s*)?([A-Z]\w*)\b", src)
                 if am and self._class_of(csf, am.group(1)):
                     ctor = am.group(1)
                 elif am and members:
@@ -725,7 +725,7 @@ class CallGraph:
             if tf and tf in self.idx.files:
                 texts.append(self.idx.files[tf])
         for tsf in texts:
-            m = re.search(r"^" + re.escape(alias) + r"\s*(?::\s*\w+\s*)?=\s*(?:typing\.)?Annotated\[\s*([A-Z]\w*)\b", tsf.text, re.M)
+            m = re.search(r"^" + re.escape(alias) + r"\s*(?::\s*\w+\s*)?=\s*(?:[\w.]+\.)?Annotated\[\s*([A-Z]\w*)\b", tsf.text, re.M)
             if m:
                 return self._class_of(tsf, m.group(1))
         return None

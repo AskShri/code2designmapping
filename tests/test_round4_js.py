@@ -165,9 +165,10 @@ def test_js_ts_5_client_calls_inside_handlers_are_not_routes():
     assert [f for f in facts("client_not_route", "outbound_call") if f["file"] == "src/app.js" and f["host"] == "env:BACKEND_URL"]
 
 
-@pytest.mark.parametrize("name", ["client_v7_param", "client_v10_ts_controller"])
-def test_js_ts_5_injected_clients_are_not_routes(name):
-    assert set(routes(name)) == {"POST /orders"}
+@pytest.mark.parametrize("name,expected", [("client_v7_param", "POST /v1/orders"), ("client_v10_ts_controller", "POST /orders")])
+def test_js_ts_5_injected_clients_are_not_routes(name, expected):
+    # round 14 (javascript-diff-6): buildRoutes(client) is a router factory called with an argument, mounted at /v1
+    assert set(routes(name)) == {expected}
 
 
 def test_js_ts_5_routes_on_a_server_parameter_are_kept():

@@ -8,3 +8,13 @@ type TaskServiceServer interface{}
 
 func RegisterAuthServiceServer(s grpc.ServiceRegistrar, srv AuthServiceServer) {}
 func RegisterTaskServiceServer(s grpc.ServiceRegistrar, srv TaskServiceServer) {}
+
+var AuthService_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "api.v1.AuthService",
+	Methods:     []grpc.MethodDesc{{MethodName: "Login"}, {MethodName: "Me"}},
+}
+
+var TaskService_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "api.v1.TaskService",
+	Methods:     []grpc.MethodDesc{{MethodName: "CreateTask"}},
+}

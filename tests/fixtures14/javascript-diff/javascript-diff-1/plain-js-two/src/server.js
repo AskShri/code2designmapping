@@ -1,0 +1,10 @@
+const express = require('express');
+const basicAuth = require('express-basic-auth');
+const { register } = require('./routes');
+const app = express();
+const admin = express();
+admin.use(basicAuth({ users: { a: 'b' } }));
+register(admin);
+app.use('/admin', admin);
+register(app);
+app.listen(3000);

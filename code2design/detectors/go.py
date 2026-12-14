@@ -18,6 +18,8 @@ DET = "go@0.5"
 AMQP_LIBS = ("github.com/streadway/amqp", "github.com/rabbitmq/amqp091-go")
 BUILDER_LIBS = ("github.com/Masterminds/squirrel", "github.com/doug-martin/goqu")
 NATS_LIBS = ("github.com/nats-io/nats.go", "github.com/nats-io/nats.go/jetstream")
+# the methods that give a JetStream value from a NATS one: the context, and a stream made or looked up through it
+_JS_DERIVED = ("JetStream", "CreateStream", "CreateOrUpdateStream", "UpdateStream", "Stream")
 STORE_IMPORTS = [("github.com/go-redis/redis", "redis"), ("github.com/redis/go-redis", "redis"), ("github.com/gomodule/redigo", "redis"), ("go.mongodb.org/mongo-driver", "mongodb"), ("github.com/jackc/pgx", "postgres"),
                  ("github.com/lib/pq", "postgres"), ("gorm.io/driver/postgres", "postgres"), ("gorm.io/driver/mysql", "mysql"), ("github.com/go-sql-driver/mysql", "mysql"), ("gorm.io/driver/sqlite", "sqlite"),
                  ("github.com/mattn/go-sqlite3", "sqlite"), ("github.com/glebarez/sqlite", "sqlite"), ("gorm.io/driver/sqlserver", "mssql"), ("cloud.google.com/go/storage", "gcs"), ("github.com/aws/aws-sdk-go-v2/service/s3", "s3"),
@@ -131,6 +133,60 @@ def _call_args(text, open_idx):
     return _split_top(text[open_idx + 1:close], open_idx + 1), close
 
 
+_TOKEN_RX = re.compile(r'"(?:[^"\\\n]|\\.)*"?|\'(?:[^\'\\\n]|\\.)*\'?|`[^`]*`?|//[^\n]*|/\*.*?(?:\*/|\Z)', re.S)
+
+
+def _blank(m):
+    tok = m.group(0)
+    if tok[0] == "/":
+        return re.sub(r"[^\n]", " ", tok)
+    end = tok[-1] if len(tok) > 1 and tok[-1] == tok[0] else ""
+    return tok[0] + re.sub(r"[^\n]", " ", tok[1:len(tok) - len(end)]) + end
+
+
+def _masked(text):
+    """The text with comments and the contents of string and rune literals blanked: same length, same lines, so
+    offsets stay valid. Code that is commented out or quoted is not code."""
+    return _TOKEN_RX.sub(_blank, text)
+
+
+_BLOCK_KW = re.compile(r"\b(?:if|else|for|switch|select|func)\b")
+_CTRL_KW = re.compile(r"\b(?:if|else|for|switch|select)\b")
+
+
+def _block_depth(mt, start, off, rx=_BLOCK_KW):
+    """How many blocks (bodies of if/else/for/switch/select and, with the default rx, func literals) are open at
+    `off`, counted from `start` in masked text. The braces of composite literals are not blocks: a brace opens a
+    block when a block keyword stands between the previous brace and it."""
+    stack, last = [], start
+    for m in re.finditer(r"[{}]", mt[start:off]):
+        j = start + m.start()
+        if mt[j] == "{":
+            stack.append(bool(rx.search(mt, last, j)))
+        elif stack:
+            stack.pop()
+        last = j + 1
+    return sum(stack)
+
+
+def _stmt_end(mt, i):
+    """Index where the expression starting at i ends in masked text: the first newline, `;` or closing bracket
+    outside any bracket opened after i."""
+    depth, j = 0, i
+    while j < len(mt):
+        c = mt[j]
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            if depth == 0:
+                return j
+            depth -= 1
+        elif c in "\n;" and depth == 0:
+            return j
+        j += 1
+    return j
+
+
 # names whose meaning is carried by the package or receiver: jwtware.New(..), echojwt.WithConfig(..), cors.Default()
 _CTOR_NAMES = {"New", "NewWithConfig", "WithConfig", "Middleware", "Handler", "HandlerFunc", "Default", "Config"}
 
@@ -232,6 +288,14 @@ class _Repo:
             self.pkg_text.setdefault(os.path.dirname(sf.path), []).append(sf.text)
             self.dir_imports.setdefault(os.path.dirname(sf.path), {}).update(sf.go_imports)
         self.pkg_text = {d: "\n".join(t) for d, t in self.pkg_text.items()}
+        # generated gRPC code (*.pb.go is not analyzed as source): its constants (<Svc>_<Method>_FullMethodName),
+        # ServiceDesc tables and <Svc>Server interfaces describe the services
+        gen = {}
+        for sf in idx.files.values():
+            if sf.lang == "go" and sf.path.endswith(".pb.go"):
+                gen.setdefault(os.path.dirname(sf.path), []).append(sf.text)
+        self.gen_text = {d: "\n".join(t) for d, t in gen.items()}
+        self.const_text = {d: self.pkg_text.get(d, "") + "\n" + self.gen_text.get(d, "") for d in set(self.pkg_text) | set(self.gen_text)}
         all_text = "\n".join(self.pkg_text.values())
         self.builder_lib = bool(re.search(r"\"github\.com/Masterminds/squirrel\"|\"github\.com/doug-martin/goqu(?:/v\d+)?\"", all_text))
         techs = sorted({t for imp, t in STORE_IMPORTS if ('"' + imp) in all_text and t in ("postgres", "mysql", "sqlite", "mssql")})
@@ -401,22 +465,259 @@ class _Repo:
             return None
         return envs.pop() if len(envs) == 1 else None
 
-    def trace_value(self, sf, expr, offset, depth=0, dirs=()):
-        """The string a Go expression carries at `offset`: a literal, a constant, os.Getenv, a config struct field with
-        an env tag (its value from .env / compose), or a parameter or struct field filled by the callers.
-        -> [(value or None, env var or None, (dirs the value passed through, innermost first))]; [] when no
-        caller in the analyzed code supplies it (the code is never started)."""
+    def masked(self, sf):
+        cache = self.__dict__.setdefault("_masked_cache", {})
+        if sf.path not in cache:
+            cache[sf.path] = _masked(sf.text)
+        return cache[sf.path]
+
+    def find_func(self, d, name, recv_type=None):
+        """(file, header match) of the function or method `name` declared in package dir d, or None."""
+        for sf in sorted(self.files, key=lambda f: f.path):
+            if os.path.dirname(sf.path) != d or name not in sf.text:
+                continue
+            for m in _FUNC_HDR.finditer(sf.text):
+                if m.group(3) == name and (recv_type is None or m.group(2) == recv_type):
+                    return sf, m
+        return None
+
+    def callee(self, sf, expr, offset):
+        """(file, header match) of the project function a call expression names: F, pkg.F, or recv.chain.M."""
+        parts = expr.split(".")
+        d = os.path.dirname(sf.path)
+        if len(parts) == 1:
+            return self.find_func(d, parts[0])
+        if len(parts) == 2 and parts[0] in sf.go_imports:
+            tdir = sf.go_imports[parts[0]]
+            return self.find_func(tdir, parts[1]) if tdir is not None else None
+        t = self.chain_type(sf, parts[:-1], offset)
+        if t:
+            return self.find_func(t[0], parts[-1], t[1])
+        owners = self.method_owners(parts[-1])
+        if len(owners) == 1:                  # the receiver's type is not known, but only one type has such a method
+            od, ot = next(iter(owners))
+            return self.find_func(od, parts[-1], ot)
+        return None
+
+    def method_owners(self, name):
+        """{(dir, type)} of the project types that declare a method `name`."""
+        if "_methods" not in self.__dict__:
+            self._methods = {}
+            for sf in self.files:
+                for m in _FUNC_HDR.finditer(sf.text):
+                    if m.group(2):
+                        self._methods.setdefault(m.group(3), set()).add((os.path.dirname(sf.path), m.group(2)))
+        return self._methods.get(name, set())
+
+    def iface_declares(self, t, name):
+        """True when (dir, type) is an interface type that declares method `name`; None when it is not an interface."""
+        text = self.pkg_text.get(t[0], "")
+        m = re.search(r"^\s*(?:type\s+)?" + re.escape(t[1]) + r"\s+interface\s*\{", text, re.M)
+        if not m:
+            return None
+        close = _match_close(text, m.end() - 1)
+        return bool(re.search(r"(?:^|[{;\n])\s*" + re.escape(name) + r"\(", text[m.end() - 1:close or len(text)]))
+
+    def field_owners(self, d, field):
+        """Names of the structs of package d that declare a field `field`."""
+        text, out = self.pkg_text.get(d, ""), set()
+        for m in re.finditer(r"\b(\w+)\s+struct\s*\{", text):
+            close = _match_close(text, m.end() - 1)
+            if re.search(r"(?:^|[{;\n])\s*(?:\w+\s*,\s*)*" + re.escape(field) + r"\s*(?:,\s*\w+\s*)*\s+[\w*\[\].]", text[m.end() - 1:close or len(text)]):
+                out.add(m.group(1))
+        return out
+
+    def _receiver_is(self, csf, open_idx, func, d, recv_type):
+        """Whether the call `<receiver>.func(` whose "(" is at open_idx is a call of the method func of (d, recv_type):
+        True when the receiver is of that type or of an interface declaring the method, False when it is of another
+        type, a package or a library value, None when its type is not known."""
+        text = csf.text
+        dot = open_idx - len(func) - 1
+        while dot >= 0 and text[dot] in " \t\n":
+            dot -= 1
+        if dot < 0 or text[dot] != ".":
+            return False
+        head = text[max(0, dot - 300):dot].rstrip()
+        t = None
+        cm = re.search(r"((?:[A-Za-z_]\w*\.)*[A-Za-z_]\w*)\((?:[^()]|\([^()]*\))*\)$", head)
+        im = re.search(r"(?<![\w.)\]])((?:[A-Za-z_]\w*\s*\.\s*)*[A-Za-z_]\w*)$", head)
+        if cm:                                # mq.NewConsumer(ch).Run(): the type the constructor returns
+            parts = cm.group(1).split(".")
+            if len(parts) == 2 and parts[0] in csf.bindings and csf.go_imports.get(parts[0]) is None:
+                return False
+            hit = self.callee(csf, cm.group(1), open_idx)
+            rm = re.match(r"\s*\(?\s*\*?(?:(\w+)\.)?(\w+)", hit[1].group(5)) if hit else None
+            if rm and rm.group(2) not in ("error", "string", "int", "bool"):
+                hsf = hit[0]
+                t = ((hsf.go_imports.get(rm.group(1)) if rm.group(1) else os.path.dirname(hsf.path)), rm.group(2))
+                t = t if t[0] is not None else None
+        elif im:
+            chain = re.sub(r"\s+", "", im.group(1)).split(".")
+            if chain[0] in csf.bindings and not self.var_type(csf, chain[0], open_idx):
+                return False                  # pkg.Start(..): a package function, or a library value (http.DefaultClient.Do)
+            t = self.chain_type(csf, chain, open_idx)
+            if not t:
+                # a value of a library type (e := echo.New(); var srv *http.Server) is not a project receiver
+                fh = None
+                for fh in _FUNC_HDR.finditer(text, 0, open_idx):
+                    pass
+                seg = text[fh.start() if fh else 0:open_idx]
+                v, am = re.escape(chain[0]), None
+                for am in re.finditer(r"\b" + v + r"\s*(?:,\s*\w+\s*)*:?=\s*&?(\w+)\.\w+\s*[({]|\b" + v + r"\s+\*?(\w+)\.[A-Z]\w*", seg):
+                    pass
+                alias = (am.group(1) or am.group(2)) if am else None
+                if len(chain) == 1 and alias in csf.bindings and csf.go_imports.get(alias) is None:
+                    return False
+        if not t:
+            return None
+        if t == (d, recv_type):
+            return True
+        if not self.iface_declares(t, func):
+            return False
+        if im and not cm:                     # a.Bus.Start(..): the field holds an interface; what is stored in it?
+            chain = re.sub(r"\s+", "", im.group(1)).split(".")
+            owner = self.chain_type(csf, chain[:-1], open_idx) if len(chain) > 1 else None
+            if owner:
+                held = self.field_value_types(owner, chain[-1])
+                if held and None not in held and (d, recv_type) not in held:
+                    return False              # every value stored there is of another type
+        return True
+
+    def expr_type(self, sf, expr, off):
+        """(dir, type) of a simple expression: &pkg.T{..} / T{..}, a project constructor call, a variable chain.
+        None when not known."""
+        e = expr.strip()
+        lm = re.match(r"&?\s*(?:(\w+)\.)?([A-Za-z_]\w*)\s*\{", e)
+        if lm:
+            d = sf.go_imports.get(lm.group(1)) if lm.group(1) else os.path.dirname(sf.path)
+            return (d, lm.group(2)) if d is not None else None
+        cm = re.match(r"((?:[A-Za-z_]\w*\.)*[A-Za-z_]\w*)\s*\(", e)
+        if cm:
+            hit = self.callee(sf, cm.group(1), off)
+            rm = re.match(r"\s*\(?\s*\*?(?:(\w+)\.)?(\w+)", hit[1].group(5)) if hit else None
+            if not rm or rm.group(2) in ("error", "string", "int", "bool"):
+                return None
+            d = hit[0].go_imports.get(rm.group(1)) if rm.group(1) else os.path.dirname(hit[0].path)
+            if d is None:
+                return None
+            t = (d, rm.group(2))
+            return None if self.iface_declares(t, "") is not None else t    # a constructor returning an interface
+        im = re.fullmatch(r"(?:[A-Za-z_]\w*\.)*[A-Za-z_]\w*", e)
+        if im:
+            t = self.chain_type(sf, e.split("."), off)
+            return None if t and self.iface_declares(t, "") is not None else t
+        return None
+
+    def field_value_types(self, owner, field):
+        """The concrete types of the values code stores in field `field` of struct `owner` (dir, type): keys of its
+        composite literals and assignments x.field = v through values of that type. A list holding None for a value
+        whose type is not known; empty when nothing is found."""
+        key = (owner, field)
+        cache = self.__dict__.setdefault("_field_value_types", {})
+        if key in cache:
+            return cache[key]
+        out = cache[key] = []
+        for psf in sorted(self.files, key=lambda f: f.path):
+            if field not in psf.text:
+                continue
+            pmt = self.masked(psf)
+            for km in re.finditer(r"[{,]\s*" + re.escape(field) + r"\s*:\s*", pmt):
+                lb = pmt.rfind("{", 0, km.start() + 1)
+                tm = re.search(r"(?:(\w+)\.)?(\w+)\s*$", pmt[:lb])
+                tdir = (psf.go_imports.get(tm.group(1)) if tm and tm.group(1) else os.path.dirname(psf.path))
+                if not tm or (tdir, tm.group(2)) != owner:
+                    continue
+                first = _split_top(psf.text[km.end():_stmt_end(pmt, km.end())], km.end())
+                if first:
+                    v = first[0][1].strip().rstrip("}").strip()
+                    out.append(self.expr_type(psf, v, first[0][0]))
+            for am in re.finditer(r"(?<![\w.])((?:\w+\.)*\w+)\." + re.escape(field) + r"\s*=(?!=)[ \t]*", pmt):
+                if self.chain_type(psf, am.group(1).split("."), am.start()) != owner:
+                    continue
+                first = _split_top(psf.text[am.end():_stmt_end(pmt, am.end())], am.end())
+                out.append(self.expr_type(psf, first[0][1], first[0][0]) if first else None)
+        return out
+
+    def call_sites(self, d, recv_type, func):
+        """[(file, offset of the "(")] of the calls of the function or method `func` declared in package dir d.
+        A method call counts when its receiver is of the method's type or of an interface that declares it (the
+        caller's package need not import the implementation); a receiver whose type is not known counts only when
+        no other project type has a method of that name."""
+        key = (d, recv_type, func)
+        cache = self.__dict__.setdefault("_call_sites", {})
+        if key in cache:
+            return cache[key]
+        out = cache[key] = []
+        unique = recv_type and self.method_owners(func) <= {(d, recv_type)}
+        for csf in sorted(self.files, key=lambda f: f.path):
+            if func not in csf.text:
+                continue
+            cd = os.path.dirname(csf.path)
+            aliases = [a for a, dd in csf.go_imports.items() if dd == d and dd != cd]
+            if recv_type:
+                pat = r"\.\s*" + re.escape(func) + r"\("
+            elif cd == d:
+                pat = r"(?<![\w.])" + re.escape(func) + r"\("
+            elif aliases:
+                pat = r"\b(?:" + "|".join(re.escape(a) for a in aliases) + r")\." + re.escape(func) + r"\("
+            else:
+                continue
+            mt = self.masked(csf)
+            for m in re.finditer(pat, mt):
+                if re.fullmatch(r"\s*func\s*(?:\([^)]*\)\s*)?", mt[mt.rfind("\n", 0, m.start()) + 1:m.start()]):
+                    continue                          # the declaration itself
+                if recv_type:
+                    ok = self._receiver_is(csf, m.end() - 1, func, d, recv_type)
+                    if ok is False or (ok is None and not unique):
+                        continue
+                out.append((csf, m.end() - 1))
+        return out
+
+    def referenced(self, name):
+        """True when a function or method name is used anywhere in the analyzed code besides its declaration."""
+        rx = re.compile(r"(?<!func )(?<!\) )\b" + re.escape(name) + r"\b(?!\s*\(\s*\)\s*\{)")
+        for sf in self.files:
+            if name not in sf.text:
+                continue
+            mt = self.masked(sf)
+            for m in rx.finditer(mt):
+                if not re.fullmatch(r"\s*func\s*(?:\([^)]*\)\s*)?", mt[mt.rfind("\n", 0, m.start()) + 1:m.start()]):
+                    return True
+        return False
+
+    def _env_helper(self, sf, name, offset):
+        """True when `name` is a project function that reads the env var named by its first parameter:
+        func getEnv(key, def string) string { if v := os.Getenv(key); v != "" { return v }; return def }."""
+        hit = self.callee(sf, name, offset) if re.fullmatch(r"(?:\w+\.)?\w+", name) else None
+        if not hit:
+            return False
+        hsf, hm = hit
+        params = [p.split()[0] for _o, p in _split_top(hm.group(4)) if p.split()]
+        close = _match_close(hsf.text, hm.end() - 1)
+        body = hsf.text[hm.end():close or hm.end()]
+        return bool(params) and bool(re.search(r"\b(?:os\.(?:Getenv|LookupEnv)|viper\.GetString|syscall\.Getenv)\(\s*" + re.escape(params[0]) + r"\s*\)", body))
+
+    def trace_value(self, sf, expr, offset, depth=0, dirs=(), sites=()):
+        """The string a Go expression carries at `offset`: a literal, a constant, os.Getenv (also through a project
+        helper getEnv("X", "default")), a config struct field with an env tag (its value from .env / compose), or a
+        parameter or struct field filled by the callers.
+        -> [(value or None, env var or None, (dirs the value passed through, innermost first), (call sites it was
+        passed at, innermost first: (file, offset of "(", callee dir, callee receiver type, callee name)))];
+        [] when no caller in the analyzed code supplies it (the code is never started)."""
         d = os.path.dirname(sf.path)
         dirs = dirs + (d,) if d not in dirs else dirs
         expr = expr.strip().lstrip("&")
         lit = re.fullmatch(r"\"([^\"]*)\"|`([^`]*)`", expr)
         if lit:
-            return [(lit.group(1) if lit.group(1) is not None else lit.group(2), None, dirs)]
+            return [(lit.group(1) if lit.group(1) is not None else lit.group(2), None, dirs, sites)]
         em = re.fullmatch(r"os\.(?:Getenv|LookupEnv)\(\s*\"([A-Z0-9_]+)\"\s*\)", expr)
         if em:
-            return [(self.env_value(em.group(1)), em.group(1), dirs)]
+            return [(self.env_value(em.group(1)), em.group(1), dirs, sites)]
+        hm = re.fullmatch(r"((?:\w+\.)?\w+)\(\s*\"([A-Za-z0-9_.]+)\"\s*(?:,[^()]*)?\)", expr)
+        if hm and depth <= 6 and self._env_helper(sf, hm.group(1), offset):
+            return [(self.env_value(hm.group(2)), hm.group(2), dirs, sites)]
         if depth > 6 or not re.fullmatch(r"[A-Za-z_][\w.]*", expr):
-            return [(None, None, dirs)]
+            return [(None, None, dirs, sites)]
         parts = expr.split(".")
         fh = None
         for fh in _FUNC_HDR.finditer(sf.text, 0, offset):
@@ -425,58 +726,71 @@ class _Repo:
             if fh is not None:
                 params = [p.split()[0] for _o, p in _split_top(fh.group(4)) if p.split()]
                 if expr in params:
-                    return self._through_callers(d, fh.group(2), fh.group(3), params.index(expr), depth, dirs)
+                    return self._through_callers(d, fh.group(2), fh.group(3), params.index(expr), depth, dirs, sites)
                 close = _match_close(sf.text, fh.end() - 1)
                 body = sf.text[fh.end():close or len(sf.text)]
                 am = None
-                for am in re.finditer(r"\b" + re.escape(expr) + r"\s*:?=\s*([^\n;]+)", body[:max(0, offset - fh.end())]):
+                # the last assignment before the use; a comparison (queue == "", queue != x) is not one
+                for am in re.finditer(r"\b" + re.escape(expr) + r"\s*(?:,\s*\w+\s*)*(?::=|=(?!=))\s*([^\n;]+)", body[:max(0, offset - fh.end())]):
                     pass
                 if am and not am.group(1).strip().startswith(("make(", "func")):
-                    return self.trace_value(sf, am.group(1).strip(), fh.end() + am.start(1), depth + 1, dirs)
-            cm = re.search(r"^\s*(?:const\s+|var\s+)?" + re.escape(expr) + r"\s*(?:\w+\s*)?=\s*(\"[^\"]*\"|`[^`]*`)", self.pkg_text.get(d, ""), re.M)
-            return [(cm.group(1)[1:-1], None, dirs)] if cm else [(None, None, dirs)]
+                    return self.trace_value(sf, am.group(1).strip(), fh.end() + am.start(1), depth + 1, dirs, sites)
+            cm = re.search(r"^\s*(?:const\s+|var\s+)?" + re.escape(expr) + r"\s*(?:\w+\s*)?=\s*(\"[^\"]*\"|`[^`]*`)", self.const_text.get(d, ""), re.M)
+            return [(cm.group(1)[1:-1], None, dirs, sites)] if cm else [(None, None, dirs, sites)]
         env = self.env_tag(parts)
         if env:
-            return [(self.env_value(env), env, dirs)]
+            return [(self.env_value(env), env, dirs, sites)]
         if len(parts) == 2 and parts[0] in sf.go_imports:        # pkg.Const
             tdir = sf.go_imports[parts[0]]
-            cm = re.search(r"^\s*(?:const\s+|var\s+)?" + re.escape(parts[1]) + r"\s*(?:\w+\s*)?=\s*\"([^\"]*)\"", self.pkg_text.get(tdir, "") if tdir else "", re.M)
-            return [(cm.group(1), None, dirs)] if cm else [(None, None, dirs)]
-        # recv.field: the value the package stores in that field (a struct literal key or an assignment)
-        out = []
-        for psf in self.files:
-            if os.path.dirname(psf.path) != d:
+            cm = re.search(r"^\s*(?:const\s+|var\s+)?" + re.escape(parts[1]) + r"\s*(?:\w+\s*)?=\s*\"([^\"]*)\"", self.const_text.get(tdir, "") if tdir else "", re.M)
+            return [(cm.group(1), None, dirs, sites)] if cm else [(None, None, dirs, sites)]
+        # recv.field: the value the code stores in that field of the receiver's type (a key of a composite literal
+        # of that type, or an assignment through a variable of that type). Another struct's same-named field is
+        # another value.
+        field, out = parts[-1], []
+        rt = self.chain_type(sf, parts[:-1], offset)
+        if rt is None:
+            # the receiver's type is not known: only when one struct of the package has such a field
+            owners = self.field_owners(d, field)
+            if len(owners) != 1:
+                return [(None, None, dirs, sites)]
+            rt = (d, next(iter(owners)))
+        td, typ = rt
+        for psf in sorted(self.files, key=lambda f: f.path):
+            if field not in psf.text:
                 continue
-            for m in re.finditer(r"(?:[{,(]|^)\s*" + re.escape(parts[-1]) + r"\s*:\s*([^,\n}]+?)\s*[,\n}]|\.\b" + re.escape(parts[-1]) + r"\s*=\s*([^\n;]+)", psf.text, re.M):
-                rhs = (m.group(1) or m.group(2)).strip()
-                if rhs == expr:
-                    continue
-                out += self.trace_value(psf, rhs, m.start(1) if m.group(1) else m.start(2), depth + 1, dirs)
-        return out or [(None, None, dirs)]
-
-    def _through_callers(self, d, recv_type, func, pos, depth, dirs):
-        out, called = [], False
-        for csf in self.files:
-            cd = os.path.dirname(csf.path)
-            aliases = [a for a, dd in csf.go_imports.items() if dd == d and dd != cd]
-            if recv_type:
-                pat = r"\.\s*" + re.escape(func) + r"\("       # a method: any receiver of that name in a package that sees the type
-                if cd != d and not aliases:
-                    continue
-            elif cd == d:
-                pat = r"(?<![\w.])" + re.escape(func) + r"\("
+            pd = os.path.dirname(psf.path)
+            aliases = [a for a, dd in psf.go_imports.items() if dd == td and dd != pd]
+            if pd == td:
+                trx = r"(?<![\w.])" + re.escape(typ)
             elif aliases:
-                pat = r"\b(?:" + "|".join(re.escape(a) for a in aliases) + r")\." + re.escape(func) + r"\("
+                trx = r"\b(?:" + "|".join(re.escape(a) for a in aliases) + r")\." + re.escape(typ)
             else:
                 continue
-            for m in re.finditer(pat, csf.text):
-                if re.match(r"\s*func\b", csf.text[csf.text.rfind("\n", 0, m.start()) + 1:m.start()]):
-                    continue                          # the declaration itself
-                args, _c = _call_args(csf.text, m.end() - 1)
-                if args is None or len(args) <= pos:
+            for m in re.finditer(trx + r"\s*\{", psf.text):
+                ls = psf.text.rfind("\n", 0, m.start()) + 1
+                if re.match(r"\s*(?:func|type)\b", psf.text[ls:m.start()]) or re.search(r"\bstruct\s*$", psf.text[ls:m.start()]):
+                    continue                          # a function that returns the type, or its declaration
+                args, _c = _call_args(psf.text, m.end() - 1)
+                for off, a in args or []:
+                    km = re.match(re.escape(field) + r"\s*:\s*(.+)$", a, re.S)
+                    if km and km.group(1).strip() != expr:
+                        out += self.trace_value(psf, km.group(1).strip(), off + km.start(1), depth + 1, dirs, sites)
+            for m in re.finditer(r"(?<![\w.])((?:\w+\.)*\w+)\." + re.escape(field) + r"\s*=(?!=)\s*([^\n;]+)", psf.text):
+                bt = self.chain_type(psf, m.group(1).split("."), m.start())
+                if (bt != rt if bt else len(self.field_owners(td, field)) != 1) or m.group(2).strip() == expr:
                     continue
-                called = True
-                out += self.trace_value(csf, args[pos][1], args[pos][0], depth + 1, dirs)
+                out += self.trace_value(psf, m.group(2).strip(), m.start(2), depth + 1, dirs, sites)
+        return out or [(None, None, dirs, sites)]
+
+    def _through_callers(self, d, recv_type, func, pos, depth, dirs, sites=()):
+        out, called = [], False
+        for csf, open_idx in self.call_sites(d, recv_type, func):
+            args, _c = _call_args(csf.text, open_idx)
+            if args is None or len(args) <= pos:
+                continue
+            called = True
+            out += self.trace_value(csf, args[pos][1], args[pos][0], depth + 1, dirs, sites + ((csf.path, open_idx, d, recv_type, func),))
         return out if called else []
 
     def lib_aliases(self, d, libs):
@@ -505,6 +819,13 @@ class _Repo:
         (ch, err := conn.Channel(); js, _ := nc.JetStream()), or from a local function returning one of its types."""
         if depth > 3:
             return False
+        key = (d, recv, libs, ctors, derived, depth)
+        cache = self.__dict__.setdefault("_lib_recv_cache", {})
+        if key not in cache:
+            cache[key] = self._lib_receiver(d, recv, libs, ctors, derived, depth)
+        return cache[key]
+
+    def _lib_receiver(self, d, recv, libs, ctors, derived, depth):
         aliases = self.lib_aliases(d, libs)
         if not aliases and not any(self.lib_aliases(od, libs) for od in self.pkg_text):
             return False
@@ -541,28 +862,68 @@ class _Repo:
         return None
 
     def dispatch_keys(self, d, typ):
-        """[(file, line, key, handler expr)] for the literal keys code puts in a map[string]<pkg>.<typ>:
-        routes["v1.task.create"] = r.createTask() and map literals {"k": h}."""
+        """[(file, line, key, handler expr, offset)] for the literal keys code puts in a map[string]<typ> (named
+        <pkg>.<typ> outside package d): routes["v1.task.create"] = r.createTask() and map literals {"k": h}."""
         out = []
-        for sf in self.files:
-            aliases = [a for a, dd in sf.go_imports.items() if dd == d]
-            if not aliases:
+        for sf in sorted(self.files, key=lambda f: f.path):
+            if typ not in sf.text:
                 continue
-            trx = r"map\[string\]\*?(?:" + "|".join(re.escape(a) for a in aliases) + r")\." + re.escape(typ) + r"\b"
+            aliases = [a for a, dd in sf.go_imports.items() if dd == d]
+            alts = [r"(?:" + "|".join(re.escape(a) for a in aliases) + r")\." + re.escape(typ)] if aliases else []
+            if os.path.dirname(sf.path) == d:
+                alts.append(r"(?<![\w.])" + re.escape(typ))
+            if not alts:
+                continue
+            trx = r"map\[string\]\*?(?:" + "|".join(alts) + r")\b"
             if not re.search(trx, sf.text):
                 continue
             names = set(re.findall(r"\b(\w+)\s+" + trx, sf.text)) | set(re.findall(r"\b(\w+)\s*:?=\s*make\(\s*" + trx, sf.text))
             for n in sorted(names):
                 for m in re.finditer(r"\b" + re.escape(n) + r"\[\s*\"([^\"]+)\"\s*\]\s*=\s*([^\n]+)", sf.text):
-                    out.append((sf.path, sf.line_of_offset(m.start()), m.group(1), m.group(2).strip()))
+                    out.append((sf.path, sf.line_of_offset(m.start()), m.group(1), m.group(2).strip(), m.start()))
             for m in re.finditer(trx + r"\s*\{", sf.text):
                 args, _c = _call_args(sf.text, m.end() - 1)
                 for off, a in args or []:
                     km = re.match(r"\"([^\"]+)\"\s*:\s*(.+)$", a, re.S)
                     if km:
-                        out.append((sf.path, sf.line_of_offset(off), km.group(1), km.group(2).strip()))
+                        out.append((sf.path, sf.line_of_offset(off), km.group(1), km.group(2).strip(), off))
         return out
 
+    def keys_at_sites(self, keys, sites):
+        """The dispatch keys built by what one call along the consumer's name path passes: server.New(url, "x",
+        handlers.Routes(db)) serves the keys Routes puts in its map, not those another server.New(.., BillingRoutes())
+        is given. An argument is a call of a project function, a map literal, or a local variable assigned from one.
+        None when no call site supplies any of the keys (the table is then not tied to one call)."""
+        for path, open_idx, _d, _t, _f in sites:
+            csf = self.by_path.get(path)
+            args, _c = _call_args(csf.text, open_idx) if csf else (None, None)
+            spans = []
+            for off, a in args or []:
+                a = a.strip().lstrip("&")
+                if re.fullmatch(r"\w+", a):         # routes := handlers.Routes(db); server.New(.., routes)
+                    fh = None
+                    for fh in _FUNC_HDR.finditer(csf.text, 0, off):
+                        pass
+                    am = None
+                    for am in re.finditer(r"\b" + re.escape(a) + r"\s*(?:,\s*\w+\s*)*:?=(?!=)\s*", csf.text[:off]):
+                        pass
+                    if am and (fh is None or am.start() > fh.start()):
+                        off = am.end()
+                        a = csf.text[off:_stmt_end(self.masked(csf), off)].strip()
+                if a.startswith("map["):
+                    bo = csf.text.find("{", off)
+                    bc = _match_close(csf.text, bo) if bo >= 0 else None
+                    spans.append((path, off, bc or off))
+                    continue
+                cm = re.match(r"((?:\w+\.)*\w+)\s*\(", a)
+                hit = self.callee(csf, cm.group(1), off) if cm else None
+                if hit:
+                    hsf, hm = hit
+                    spans.append((hsf.path, hm.start(), _match_close(hsf.text, hm.end() - 1) or hm.end()))
+            own = [k for k in keys if any(k[0] == p and lo <= k[4] <= hi for p, lo, hi in spans)]
+            if own:
+                return own
+        return None
 
 def _first(v):
     return v[0] if isinstance(v, list) else v
@@ -590,7 +951,16 @@ def _consumers(idx, facts, repo):
     done = set()
     for c in repo.consumers:
         sf = c["sf"]
-        for value, env, dirs in repo.trace_value(sf, c["expr"], c["offset"]):
+        traced = repo.trace_value(sf, c["expr"], c["offset"])
+        if not traced:
+            # no caller supplies the name: drop the consumer only when its function is used nowhere (never started);
+            # a call the tracing cannot follow (an interface, a function value) still starts it: '{param}'
+            fh = None
+            for fh in _FUNC_HDR.finditer(sf.text, 0, c["offset"]):
+                pass
+            if fh is not None and repo.referenced(fh.group(3)):
+                traced = [(None, None, (os.path.dirname(sf.path),), ())]
+        for value, env, dirs, sites in traced:
             dest = value or "{" + (env or re.sub(r"\s+", "", c["expr"])[:40]) + "}"
             table = repo.dispatch_table(dirs)
             if (c["tech"], dest, sf.path, c["line"], table) in done:
@@ -598,7 +968,8 @@ def _consumers(idx, facts, repo):
             done.add((c["tech"], dest, sf.path, c["line"], table))
             facts.add("store_access", DET, _ev(sf, c["line"], c["end"]), file=sf.path, technology=c["tech"], operation="read", logical_name=dest, method="consume")
             keys = repo.dispatch_keys(*table) if table else []
-            for kf, kl, key, h in keys:
+            keys = repo.keys_at_sites(keys, sites) or keys
+            for kf, kl, key, h, _ko in keys:
                 ksf = repo.by_path[kf]
                 h = h.strip().rstrip(";")
                 if h.startswith("func"):
@@ -611,28 +982,364 @@ def _consumers(idx, facts, repo):
                 ctl = []
                 chk = _in_handler_authn(repo, ksf, kl, h)
                 if chk:
-                    ctl.append(facts.add("control", DET, _ev(ksf, kl), file=kf, control_kind="authn", name=chk[:60], scope="route"))
+                    ctl.append(facts.add("control", DET, _ev(ksf, kl), file=kf, control_kind="authn", name=chk[0][:60], scope="route", **(dict(conditional=True) if chk[1] else {})))
                 facts.add("entry_point", DET, _ev(ksf, kl), file=kf, protocol=c["proto"], method="CONSUME", path=f"{c['tech']}/{dest} {key}", router="<consumers>", route_controls=ctl, **attrs)
             if not keys:
                 facts.add("entry_point", DET, _ev(sf, c["line"], c["end"]), file=sf.path, protocol=c["proto"], method="CONSUME", path=f"{c['tech']}/{dest}", router="<consumers>", route_controls=[], **c["handler"])
 
 
+def _grpc_option_spans(repo, sf, expr, off, cond, out, depth=0, seen=None):
+    """Where the server options passed as `expr` (at `off` in sf) are built, following []grpc.ServerOption{..}
+    literals, append(..), local variables (every assignment before the use), parameters (through the callers) and
+    project functions (their return expressions). Appends (path, start, end, conditional) spans: an interceptor call
+    inside one reaches the server, conditionally when an if/for/switch of the building function stands around it.
+    -> False when part of the value cannot be followed (a library call, a field, a parameter nobody passes)."""
+    seen = set() if seen is None else seen
+    e = expr.strip()
+    out.append((sf.path, off, off + len(e), cond))
+    if e.endswith("..."):
+        e = e[:-3].rstrip()
+    if depth > 5 or (sf.path, off) in seen:
+        return depth <= 5
+    seen.add((sf.path, off))
+    mt = repo.masked(sf)
+    gal = [a for a, p in sf.bindings.items() if p == "google.golang.org/grpc"]
+    lm = re.match(r"append\s*\(|\[\]\s*\*?[\w.]+\s*\{", e)
+    if lm:
+        args, _c = _call_args(sf.text, off + lm.end() - 1)
+        ok = True
+        for a_off, a in args or []:
+            ok = _grpc_option_spans(repo, sf, a, a_off, cond, out, depth + 1, seen) and ok
+        return ok
+    cm = re.match(r"((?:\w+\.)*\w+)\s*\(", e)
+    if cm:
+        if cm.group(1).split(".")[0] in gal:
+            return True                        # grpc.Creds(..), grpc.UnaryInterceptor(..): an option itself
+        hit = repo.callee(sf, cm.group(1), off)
+        if not hit:
+            return False                       # a library helper: what it adds is not known
+        hsf, hm = hit
+        hmt = repo.masked(hsf)
+        close = _match_close(hsf.text, hm.end() - 1) or hm.end()
+        ok = True
+        for rm in re.finditer(r"\breturn\b[ \t]*", hmt[hm.end():close]):
+            ro = hm.end() + rm.end()
+            rexpr = hsf.text[ro:_stmt_end(hmt, ro)]
+            if not rexpr.strip():
+                continue
+            rcond = cond or _block_depth(hmt, hm.end(), ro, _CTRL_KW) > 0
+            first = _split_top(rexpr, ro)
+            if first:
+                ok = _grpc_option_spans(repo, hsf, first[0][1], first[0][0], rcond, out, depth + 1, seen) and ok
+        return ok
+    fm = re.fullmatch(r"((?:[A-Za-z_]\w*\.)+)([A-Za-z_]\w*)", e)
+    if fm:                                     # s.serverOpts: every value code stores in that field of that type
+        chain = fm.group(1).rstrip(".").split(".")
+        rt = repo.chain_type(sf, chain, off)
+        if rt is None:
+            return False
+        field, ok, found = fm.group(2), True, False
+        for psf in sorted(repo.files, key=lambda f: f.path):
+            if field not in psf.text:
+                continue
+            pmt = repo.masked(psf)
+            for am in re.finditer(r"(?<![\w.])((?:\w+\.)*\w+)\." + re.escape(field) + r"\s*=(?!=)[ \t]*", pmt):
+                bt = repo.chain_type(psf, am.group(1).split("."), am.start())
+                if bt != rt and not (bt is None and repo.field_owners(rt[0], field) == {rt[1]}
+                                     and (os.path.dirname(psf.path) == rt[0] or rt[0] in psf.go_imports.values())):
+                    continue                   # another type's field (a receiver whose type is not known: the one owner)
+                found = True
+                pfh = None
+                for pfh in _FUNC_HDR.finditer(psf.text, 0, am.start()):
+                    pass
+                acond = cond or (pfh is not None and _block_depth(pmt, pfh.end(), am.start(), _CTRL_KW) > 0)
+                first = _split_top(psf.text[am.end():_stmt_end(pmt, am.end())], am.end())
+                if first:
+                    ok = _grpc_option_spans(repo, psf, first[0][1], first[0][0], acond, out, depth + 1, seen) and ok
+            for km in re.finditer(r"[{,]\s*" + re.escape(field) + r"\s*:\s*", pmt):
+                lb = pmt.rfind("{", 0, km.start() + 1)
+                tm = re.search(r"(?:(\w+)\.)?(\w+)\s*$", pmt[:lb])
+                tdir = (psf.go_imports.get(tm.group(1)) if tm and tm.group(1) else os.path.dirname(psf.path))
+                if not tm or (tdir, tm.group(2)) != rt:
+                    continue
+                found = True
+                first = _split_top(psf.text[km.end():_stmt_end(pmt, km.end())], km.end())
+                if first:
+                    ok = _grpc_option_spans(repo, psf, first[0][1], first[0][0], cond, out, depth + 1, seen) and ok
+        return ok and found
+    if not re.fullmatch(r"[A-Za-z_]\w*", e):
+        return False
+    fh = None
+    for fh in _FUNC_HDR.finditer(sf.text, 0, off):
+        pass
+    if fh is None:
+        return False
+    plist = [p for _o, p in _split_top(fh.group(4)) if p.split()]
+    params = [p.split()[0] for p in plist]
+    if e in params:                            # a parameter: what the callers pass (all the rest for a variadic one)
+        pos = params.index(e)
+        variadic = "..." in plist[pos] or (pos == len(plist) - 1 and "..." in fh.group(4))
+        sites = repo.call_sites(os.path.dirname(sf.path), fh.group(2), fh.group(3))
+        ok = bool(sites)
+        for csf, open_idx in sites:
+            cargs, _c = _call_args(csf.text, open_idx)
+            if cargs is None or (len(cargs) <= pos and not variadic):
+                ok = False
+                continue
+            for a_off, a in (cargs[pos:] if variadic else [cargs[pos]]):
+                ok = _grpc_option_spans(repo, csf, a, a_off, cond, out, depth + 1, seen) and ok
+        return ok
+    found, ok = False, True
+    for am in re.finditer(r"(?:\bvar\s+)?(?<![\w.])" + re.escape(e) + r"\b(?:\s*,\s*\w+)*\s*(?::=|=(?!=)|\s+\[\][\w.*]+\s*(?:=|$|;|\n))", mt[fh.end():off]):
+        found = True
+        ro = fh.end() + am.end()
+        if not mt[ro - 1] == "=":
+            continue                           # var opts []grpc.ServerOption: empty
+        while ro < off and sf.text[ro] in " \t":
+            ro += 1
+        rexpr = sf.text[ro:_stmt_end(mt, ro)]
+        first = _split_top(rexpr, ro)
+        if first:
+            acond = cond or _block_depth(mt, fh.end(), fh.end() + am.start(), _CTRL_KW) > 0
+            ok = _grpc_assigned_spans(repo, sf, e, first[0][1], first[0][0], cond, acond, out, depth, seen) and ok
+    if not found:                              # a package-level var serverOpts = []grpc.ServerOption{..}
+        return _grpc_pkg_var_spans(repo, sf, e, cond, out, depth, seen)
+    return ok and found
+
+
+def _grpc_assigned_spans(repo, sf, var, rexpr, ro, cond, acond, out, depth, seen):
+    """One assignment var = rexpr of server options, made under acond. In var = append(var, x..) the earlier value of
+    var keeps the condition of the code around (a TLS option appended under an if does not make the interceptors
+    already in var conditional); only what this append adds takes acond."""
+    am = re.match(r"append\s*\(", rexpr)
+    if am:
+        args, _c = _call_args(sf.text, ro + am.end() - 1)
+        if args and args[0][1].strip() == var:
+            out.append((sf.path, ro, ro + len(rexpr), acond))
+            ok = True
+            for i, (a_off, a) in enumerate(args):
+                ok = _grpc_option_spans(repo, sf, a, a_off, cond if i == 0 else acond, out, depth + 1, seen) and ok
+            return ok
+    return _grpc_option_spans(repo, sf, rexpr, ro, acond, out, depth + 1, seen)
+
+
+def _grpc_pkg_var_spans(repo, sf, var, cond, out, depth, seen):
+    """Server options held in a package-level variable: its initialiser (var x = .. or inside a var ( .. ) block),
+    and every assignment to it in a function of the package that does not declare its own x. An assignment in init()
+    holds unconditionally (unless an if/for/switch encloses it); one in any other function only when that function
+    runs, so it is conditional. -> False when no initialiser or assignment is found."""
+    d = os.path.dirname(sf.path)
+    found, ok = False, True
+    for psf in sorted((f for f in repo.files if os.path.dirname(f.path) == d), key=lambda f: f.path):
+        if var not in psf.text:
+            continue
+        pmt = repo.masked(psf)
+        bodies, hdrs = [], list(_FUNC_HDR.finditer(psf.text))
+        for i, fh in enumerate(hdrs):         # a body ends at its brace, at the latest where the next func starts
+            nxt = hdrs[i + 1].start() if i + 1 < len(hdrs) else len(pmt)
+            bodies.append((fh, fh.end(), min(_match_close(pmt, fh.end() - 1) or nxt, nxt)))
+        for vm in re.finditer(r"^(?:var[ \t]+|[ \t]+)" + re.escape(var) + r"\b[^=\n:{]*=(?!=)[ \t]*", pmt, re.M):
+            if any(lo <= vm.start() < hi for _f, lo, hi in bodies):
+                continue
+            if not vm.group(0).startswith("var") and not re.search(r"\bvar\s*\([^()]*$", pmt[:vm.start()]):
+                continue
+            found = True
+            first = _split_top(psf.text[vm.end():_stmt_end(pmt, vm.end())], vm.end())
+            if first:
+                ok = _grpc_option_spans(repo, psf, first[0][1], first[0][0], cond, out, depth + 1, seen) and ok
+        for fh, lo, hi in bodies:
+            ftext = pmt[lo:hi]
+            if not re.search(r"(?<![\w.])" + re.escape(var) + r"\s*=(?!=)", ftext):
+                continue
+            params = [p.split()[0] for _o, p in _split_top(fh.group(4)) if p.split()]
+            if var in params or re.search(r"(?<![\w.])" + re.escape(var) + r"\b(?:\s*,\s*\w+)*\s*:=|\bvar\s+" + re.escape(var) + r"\b", ftext):
+                continue                       # a local of the same name
+            for am in re.finditer(r"(?<![\w.])" + re.escape(var) + r"\s*=(?!=)[ \t]*", ftext):
+                found = True
+                ro = lo + am.end()
+                first = _split_top(psf.text[ro:_stmt_end(pmt, ro)], ro)
+                if first:
+                    acond = cond or fh.group(3) != "init" or fh.group(2) is not None or _block_depth(pmt, lo, lo + am.start(), _CTRL_KW) > 0
+                    ok = _grpc_assigned_spans(repo, psf, var, first[0][1], first[0][0], cond, acond, out, depth, seen) and ok
+    return ok and found
+
+
+def _service_rpc_kinds(repo, e):
+    """{"unary", "stream"}: the kinds of RPC a gRPC service has, from its generated ServiceDesc (Methods / Streams),
+    else from the exported methods of its implementation type; None when neither is in the analyzed code."""
+    name = e["path"]
+    for d, text in repo.const_text.items():
+        m = re.search(r"\b" + re.escape(name) + r"_ServiceDesc\s*=\s*grpc\.ServiceDesc\s*\{", text)
+        if m:
+            close = _match_close(text, m.end() - 1) or len(text)
+            body = text[m.end():close]
+            kinds = set()
+            if re.search(r"\bMethodName\s*:", body):
+                kinds.add("unary")
+            if re.search(r"\bStreamName\s*:", body):
+                kinds.add("stream")
+            return kinds or None
+    for d, text in repo.const_text.items():    # the generated <Svc>Server interface lists the RPCs with their shapes
+        m = re.search(r"^type\s+" + re.escape(name) + r"Server\s+interface\s*\{", text, re.M)
+        if m:
+            close = _match_close(text, m.end() - 1) or len(text)
+            kinds = set()
+            for mm in re.finditer(r"^\s*([A-Z]\w*)\(([^)\n]*)\)\s*([^\n]*)", text[m.end():close], re.M):
+                if re.search(r"\bgrpc\.(?:ServerStream|\w*StreamingServer)\b|\b\w+_\w+Server\b", mm.group(2)):
+                    kinds.add("stream")
+                elif "context.Context" in mm.group(2):
+                    kinds.add("unary")
+            if kinds:
+                return kinds
+    tf, cls = e.get("handler_file"), e.get("handler_class")
+    sf = repo.by_path.get(tf) if tf else None
+    kinds = set()
+    if sf is not None:
+        for m in _FUNC_HDR.finditer(repo.pkg_text.get(os.path.dirname(sf.path), "")):
+            if m.group(2) != cls or not m.group(3)[:1].isupper():
+                continue
+            if re.search(r"\bgrpc\.(?:ServerStream|\w*StreamingServer)\b|\b\w+_\w+Server\b", m.group(4)):
+                kinds.add("stream")
+            elif re.search(r"\bcontext\.Context\b", m.group(4)) and "error" in m.group(5):
+                kinds.add("unary")
+    return kinds or None
+
+
+_FM_LOG_CALL = re.compile(r"(?:\b(?:log|slog|logger|logrus|zap|zerolog|klog|glog)\.\w+|\.(?:Print|Debug|Info|Warn|Warning|Error|Trace|Log|Str)\w*)\s*\($")
+
+
+def _fm_table_keys(repo, sf, name):
+    """The keys of a map `name` that an interceptor indexes with info.FullMethod, when the map is built from a
+    composite literal (in the function or at package level of sf) and no code of the package writes to it
+    (name[k] = v, delete(name, ..)). -> [offset in sf.text of each key] or None when the keys are not all known."""
+    mt = repo.masked(sf)
+    defs = list(re.finditer(r"(?<![\w.])" + re.escape(name) + r"\s*(?::=|=(?!=)|\s+=)\s*map\[[^\]\n]*\][^{\n]*\{", mt))
+    if len(defs) != 1:
+        return None
+    d = os.path.dirname(sf.path)
+    for psf in repo.files:
+        if os.path.dirname(psf.path) == d and name in psf.text and re.search(
+                r"(?<![\w.])" + re.escape(name) + r"\s*\[[^\]\n]*\]\s*(?:=(?!=)|:=)|\bdelete\(\s*" + re.escape(name) + r"\b|(?<![\w.])" + re.escape(name) + r"\s*=(?!=)(?!\s*map\[)", repo.masked(psf)):
+            return None
+    open_ = defs[0].end() - 1
+    close = _match_close(sf.text, open_)
+    if close is None:
+        return None
+    out = []
+    for off, ent in _split_top(sf.text[open_ + 1:close], open_ + 1):
+        if not ent.strip():
+            continue
+        km = re.match(r"\s*(\"[^\"\n]*\"|`[^`]*`|[A-Za-z_][\w.]*)\s*:", ent)
+        if not km:
+            return None
+        out.append(off + km.start(1))
+    return out
+
+
+def _full_method_skips(repo, fsf, fm):
+    """The services an interceptor lets through by comparing info.FullMethod (==, !=, switch cases) with a literal
+    "/pkg.Service/Method" or a constant holding one (pb.<Svc>_<Method>_FullMethodName, a package const), or by a
+    prefix test strings.HasPrefix(info.FullMethod, "/pkg.Service/").
+    -> (services, unresolved): unresolved is True when any use of FullMethod other than these and logging is found
+    (a table lookup, a helper call, a copy into a variable), or a compared value cannot be resolved: then which
+    methods skip the check is not known, whatever else the body names."""
+    close = _match_close(fsf.text, fm.end() - 1) or fm.end()
+    body, mbody = fsf.text[fm.end():close], repo.masked(fsf)[fm.end():close]
+    if "FullMethod" not in mbody:
+        return set(), False
+    skipped = {x.split(".")[-1] for x in re.findall(r"\"/([\w.]+)/\w*\"", body)}
+    operands, unresolved, prefixes = [], False, []
+    for um in re.finditer(r"\b\w+\.FullMethod\b", mbody):
+        before, after = mbody[:um.start()], mbody[um.end():]
+        am = re.match(r"\s*(?:==|!=)\s*", after)
+        if am:
+            operands.append(fm.end() + um.end() + am.end())
+            continue
+        bm = re.search(r"([\w.]+|\"[^\"]*\")\s*(?:==|!=)\s*$", before)
+        if bm:
+            operands.append(fm.end() + bm.start(1))
+            continue
+        sm = re.search(r"\bswitch\s+$", before)
+        if sm and re.match(r"\s*\{", after):
+            sc = _match_close(mbody, um.end() + after.index("{")) or len(mbody)
+            so = um.end() + after.index("{") + 1
+            for cm in re.finditer(r"\bcase\b([^:]*):", mbody[so:sc]):
+                for a_off, _a in _split_top(body[so + cm.start(1):so + cm.end(1)], fm.end() + so + cm.start(1)):
+                    operands.append(a_off)
+            continue
+        tm = re.search(r"(?<![\w.])([A-Za-z_]\w*)\s*\[\s*$", before)
+        if tm and re.match(r"\s*\]", after):
+            keys = _fm_table_keys(repo, fsf, tm.group(1))
+            if keys is not None:               # a map built from literal keys that nothing adds to
+                operands.extend(keys)
+                continue
+        pm = re.search(r"\b(\w+)\.(HasPrefix|Contains)\(\s*$", before)
+        if pm and fsf.bindings.get(pm.group(1)) == "strings":
+            args, _c = _call_args(fsf.text, fm.end() + pm.end() - 1)
+            if args and len(args) == 2:
+                prefixes.append(args[1][0])
+                continue
+        depth, i = 0, len(before) - 1
+        while i >= 0:                          # the call this use is an argument of
+            ch = before[i]
+            if ch in ")]}":
+                depth += 1
+            elif ch in "([{":
+                if depth == 0:
+                    break
+                depth -= 1
+            elif ch in ";\n" and depth == 0:
+                i = -1
+                break
+            i -= 1
+        if i >= 0 and before[i] == "(" and _FM_LOG_CALL.search(before[max(0, i - 60):i + 1]):
+            continue                           # only logged
+        unresolved = True                      # a table lookup, a helper call, a copy: not followed
+    for o in operands:
+        om = re.match(r"\"[^\"\n]*\"|`[^`]*`|[A-Za-z_][\w.]*", fsf.text[o:])
+        vals = repo.trace_value(fsf, om.group(0), o) if om else []
+        for v in vals or [(None,)]:
+            vm = re.fullmatch(r"/([\w.]+)/\w*", v[0] or "")
+            if vm:
+                skipped.add(vm.group(1).split(".")[-1])
+            else:
+                unresolved = True
+    for o in prefixes:
+        om = re.match(r"\"[^\"\n]*\"|`[^`]*`|[A-Za-z_][\w.]*", fsf.text[o:])
+        vals = repo.trace_value(fsf, om.group(0), o) if om else []
+        for v in vals or [(None,)]:
+            vm = re.fullmatch(r"/([\w.]*\w)/\w*", v[0] or "")
+            if vm:
+                skipped.add(vm.group(1).split(".")[-1])
+            else:
+                unresolved = True              # "/", "/api.", a computed prefix: may cover any service
+    return skipped, unresolved
+
+
 def _grpc_interceptors(facts, repo):
     """grpc.NewServer(grpc.UnaryInterceptor(auth), grpc.ChainUnaryInterceptor(a, b), grpc.StreamInterceptor(..)):
-    the interceptors run before every method of every service registered on the server, so with one gRPC server in
-    the repository they are controls of its services. An interceptor that lets literal methods through
-    (info.FullMethod compared with "/pkg.Service/Method") guards those services only partly: conditional there."""
+    the interceptors run before the methods of the services registered on the server, so with one gRPC server in
+    the repository they are controls of its services. Only interceptor options that reach that NewServer call count
+    (its arguments, or the options variable or helper function it is given; comments are not code); one added under
+    an if/for/switch, or reaching it through a value that cannot be followed, is conditional. A unary interceptor
+    guards unary RPCs and a stream interceptor streaming ones: a service with RPCs of a kind no interceptor of that
+    control covers, or whose kinds are not known, is only partly guarded. An interceptor that lets methods through
+    (info.FullMethod compared with "/pkg.Service/Method" or a constant holding one) guards those services only partly;
+    when the compared value cannot be resolved, every service."""
     eps = [e for e in facts.by_kind("entry_point") if e["detector"] == DET and e["protocol"] == "grpc" and not e.get("infrastructure")]
     if not eps:
         return
-    servers, found = 0, []
+    servers, found = [], []
     for sf in repo.files:
         aliases = [a for a, p in sf.bindings.items() if p == "google.golang.org/grpc"]
         if not aliases:
             continue
         al = "|".join(re.escape(a) for a in aliases)
-        servers += len(re.findall(r"\b(?:" + al + r")\.NewServer\(", sf.text))
-        for m in re.finditer(r"\b(?:" + al + r")\.(?:Chain)?(?:Unary|Stream)Interceptor\(", sf.text):
+        mt = repo.masked(sf)
+        servers += [(sf, m.end() - 1) for m in re.finditer(r"\b(?:" + al + r")\.NewServer\(", mt)]
+        for m in re.finditer(r"\b(?:" + al + r")\.(?:Chain)?(Unary|Stream)Interceptor\(", mt):
+            ikind = m.group(1).lower()
+            ioff = m.start()
             args, _c = _call_args(sf.text, m.end() - 1)
             args = list(args or [])
             while args:
@@ -652,36 +1359,55 @@ def _grpc_interceptors(facts, repo):
                     t = repo.chain_type(sf, nm.group(0).split(".")[:-1], off)
                     k = classify_control(t[1]) if t else None
                     if k:
-                        mdir = t[0]
-                        r = (k, f"{t[1]}.{nm.group(0).split('.')[-1]}", False)
-                        found.append((sf, sf.line_of_offset(off), r, mdir))
+                        found.append((sf, sf.line_of_offset(off), (k, f"{t[1]}.{nm.group(0).split('.')[-1]}", False), t[0], ikind, ioff))
                         continue
                 if r:
-                    found.append((sf, sf.line_of_offset(off), r, None))
-    if servers != 1:
+                    found.append((sf, sf.line_of_offset(off), r, None, ikind, ioff))
+    if len(servers) != 1:
         return
-    for sf, line, (kind, name, cond), mdir in found:
-        skipped = set()
+    ssf, sopen = servers[0]
+    spans, followed = [], True
+    for a_off, a in _call_args(ssf.text, sopen)[0] or []:
+        followed = _grpc_option_spans(repo, ssf, a, a_off, False, spans) and followed
+    controls = {}                              # (kind, name) -> {"cond": bool, "ikinds": set, "skipped", "all_cond", sf, line}
+    for sf, line, (kind, name, cond), mdir, ikind, ioff in found:
+        linked = [c for p, lo, hi, c in spans if p == sf.path and lo <= ioff < hi]
+        if linked:
+            cond = cond or any(linked)
+        elif not followed:
+            cond = True                        # the server's options come partly from code not followed: may reach it
+        else:
+            continue                           # built but never given to the server (dead code, another server)
         parts = name.split(".")
         d = mdir if mdir else (sf.go_imports.get(parts[0]) if len(parts) > 1 else os.path.dirname(sf.path))
-        text = repo.pkg_text.get(d, "") if d is not None else ""
-        recv_rx = r"\([^)]*\b" + re.escape(parts[0]) + r"\)\s*" if mdir else r"(?:\([^)]*\)\s*)?"
-        fm = re.search(r"^func\s+" + recv_rx + re.escape(parts[-1]) + r"\([^)]*\)[^{\n]*\{", text, re.M)
-        bc = _match_close(text, fm.end() - 1) if fm else None
-        body = text[fm.end():bc] if fm and bc else ""
-        all_cond = False
-        if "FullMethod" in body:
-            skipped = {s.split(".")[-1] for s in re.findall(r"\"/([\w.]+)/\w+\"", body)}
-            # the method is looked up in a table built elsewhere (a constructor argument): which methods it lets
-            # through is not known here, so the control is conditional on every service
-            all_cond = not skipped and not re.search(r"\binfo\.FullMethod\s*(?:==|!=)", body)
-        ids = {}
-        for e in eps:
-            c = cond or all_cond or e["path"].split(".")[-1] in skipped
-            if c not in ids:
-                attrs = dict(conditional=True) if c else {}
-                ids[c] = facts.add("control", DET, _ev(sf, line), file=sf.path, control_kind=kind, name=name[:60], scope="route", **attrs)
-            e.setdefault("route_controls", []).append(ids[c])
+        hit = repo.find_func(d, parts[-1], parts[0] if mdir else None) if d is not None else None
+        skipped, all_cond = _full_method_skips(repo, *hit) if hit else (set(), False)
+        cur = controls.setdefault((kind, name), dict(cond=True, ikinds={}, skipped=set(), all_cond=False, sf=sf, line=line))
+        # one installation without a condition makes the control unconditional for that interceptor kind
+        cur["ikinds"][ikind] = cur["ikinds"].get(ikind, True) and cond
+        cur["cond"] = cur["cond"] and cond
+        cur["skipped"] |= skipped
+        cur["all_cond"] = cur["all_cond"] or all_cond
+    # A service is guarded by a kind of control when the interceptors of that kind that run unconditionally for it
+    # together cover every kind of RPC it has (a unary and a stream auth interceptor may be two functions).
+    ids = {}
+    for e in eps:
+        rpc = _service_rpc_kinds(repo, e)
+        svc = e["path"].split(".")[-1]
+        full = {key: not c["all_cond"] and svc not in c["skipped"] for key, c in controls.items()}
+        union = {}
+        for (kind, name), c in controls.items():
+            if full[(kind, name)]:
+                union.setdefault(kind, set()).update(k for k, v in c["ikinds"].items() if not v)
+        for (kind, name), c in controls.items():
+            if rpc is not None and not (rpc & set(c["ikinds"])):
+                continue                       # e.g. a stream interceptor on a service with only unary RPCs
+            own = {k for k, v in c["ikinds"].items() if not v}
+            cv = not (full[(kind, name)] and rpc is not None and rpc <= union.get(kind, set()) and rpc & own)
+            if (kind, name, cv) not in ids:
+                attrs = dict(conditional=True) if cv else {}
+                ids[(kind, name, cv)] = facts.add("control", DET, _ev(c["sf"], c["line"]), file=c["sf"].path, control_kind=kind, name=name[:60], scope="route", **attrs)
+            e.setdefault("route_controls", []).append(ids[(kind, name, cv)])
 
 
 def _func_scopes(sf):
@@ -815,7 +1541,9 @@ def _import_of(sf, ident):
 def _prom_pkg(sf, ident):
     """The import path when `ident` is a Prometheus middleware package for fiber or gin (it serves the metrics route itself)."""
     p = _import_of(sf, ident) or ""
-    return p if re.search(r"(?:^|/)(?:fiberprometheus|ginprom)(?:/v\d+)?$|gofiber/contrib(?:/v\d+)?/(?:fiber)?prometheus(?:/v\d+)?$", p) else None
+    if not p:                                  # unaliased github.com/zsais/go-gin-prometheus is named ginprometheus
+        p = next((v for v in sf.bindings.values() if ident == "ginprometheus" and v.endswith("/go-gin-prometheus")), "")
+    return p if re.search(r"(?:^|/)(?:fiberprometheus|ginprom|go-gin-prometheus)(?:/v\d+)?$|gofiber/contrib(?:/v\d+)?/(?:fiber)?prometheus(?:/v\d+)?$", p) else None
 
 
 def _metrics_middleware_path(sf, arg):
@@ -829,12 +1557,15 @@ def _metrics_middleware_path(sf, arg):
     return pm.group(1) if pm else "/metrics"
 
 
-_TOKEN_CHECK_RX =re.compile(r"\b(?:jwt\.Parse(?:WithClaims)?|\w*\.?Parse(?:Token|JWT|AccessToken)|Verify(?:Token|JWT|IDToken|AccessToken)|ValidateToken)\(")
+_BUILDER_METHOD_RX = re.compile(r"\.\s*(?:From|Insert|Update|Delete|Replace|Into|\w*Join)\(")
+_TOKEN_CHECK_RX = re.compile(r"\b(?:jwt\.Parse(?:WithClaims)?|\w*\.?Parse(?:Token|JWT|AccessToken)|Verify(?:Token|JWT|IDToken|AccessToken)|ValidateToken)\(")
 
 
 def _in_handler_authn(repo, sf, line, expr):
     """A message handler that verifies a token from the message and returns on failure (extractUserID(d, ..) that
-    calls jwt ParseToken, then `if err != nil { return }`): the name of that check, or None."""
+    calls jwt ParseToken, then `if err != nil { return }`): (name of that check, conditional), or None. A check
+    that sits inside an if/switch/for of the handler (`if _, ok := d.Headers["token"]; ok { .. }`) does not run
+    for every message: conditional."""
     d = os.path.dirname(sf.path)
     pkg = repo.pkg_text.get(d, "")
     body = ""
@@ -855,19 +1586,25 @@ def _in_handler_authn(repo, sf, line, expr):
     def returns_on_error(after):
         return re.match(r"[^\n]*\n\s*if\s+err\s*!=\s*nil\s*\{\s*(?:[^{}]*\n\s*)?return\b", after)
 
-    for cm in re.finditer(r"\berr\s*:?=\s*(?:[\w.]+\.)?(\w+)\(|,\s*err\s*:?=\s*(?:[\w.]+\.)?(\w+)\(", body):
+    mbody = _masked(body)
+    found = None
+    for cm in re.finditer(r"\berr\s*:?=\s*(?:[\w.]+\.)?(\w+)\(|,\s*err\s*:?=\s*(?:[\w.]+\.)?(\w+)\(", mbody):
         callee = cm.group(1) or cm.group(2)
         if not returns_on_error(body[cm.end():]):
             continue
+        cond = _block_depth(mbody, 0, cm.start(), _CTRL_KW) > 0
+        if found and (cond or not found[1]):
+            continue
         if _TOKEN_CHECK_RX.search(body[cm.start():cm.end()]):
-            return callee
+            found = (callee, cond)
+            continue
         fm = re.search(r"^func\s+(?:\([^)]*\)\s*)?" + re.escape(callee) + r"\([^)]*\)[^{\n]*\{", pkg, re.M)
         bc = _match_close(pkg, fm.end() - 1) if fm else None
         cbody = pkg[fm.end():bc] if fm and bc else ""
         tm = _TOKEN_CHECK_RX.search(cbody)
         if tm and returns_on_error(cbody[tm.start():]):
-            return callee
-    return None
+            found = (callee, cond)
+    return found
 
 
 def _file(idx, sf, facts, repo):
@@ -1082,10 +1819,12 @@ def _file(idx, sf, facts, repo):
             facts.add("listener", DET, _ev(sf, i), file=sf.path, port=m.group(1).strip()[:40], tls=False)
         # ---- gRPC
         m = re.search(r"\b\w+\.Register(\w+)Server\(", l)
+        args = _call_args(text, lo + m.end() - 1)[0] if m else None
+        if m and m.group(1).endswith("Handler") and args and (len(args) == 3 or re.match(r"(?:ctx|context\.|\w+\.Context\(\))", args[0][1])):
+            m = None        # grpc-gateway's Register<X>HandlerServer(ctx, mux, srv): the HTTP gateway of service X, not a service
         if m:
             # protoc-gen-go-grpc names the function Register<proto service name>Server: the name is used as is
             attrs = {}
-            args, _c = _call_args(text, lo + m.end() - 1)
             if args and len(args) > 1:            # the implementation: its type's methods serve the service
                 impl = args[1][1].strip().lstrip("&")
                 tm = re.match(r"(?:(\w+)\.)?([A-Z_a-z]\w*)\s*\{", impl)
@@ -1106,8 +1845,10 @@ def _file(idx, sf, facts, repo):
             facts.add("entry_point", DET, _ev(sf, i), file=sf.path, protocol="grpc", method="grpc", path="ServerReflection", router="<grpc>", infrastructure=True, provided_by="grpc reflection")
         # ---- message consumers: RabbitMQ Channel.Consume(queue, ..), NATS Conn.Subscribe(subject, handler)
         if amqp_lib:
-            for m in re.finditer(r"\b([\w.]+)\.Consume\(", l):
+            for m in re.finditer(r"\b([\w.]+)\.Consume(WithContext)?\(", l):
                 args, close = _call_args(text, lo + m.end() - 1)
+                if m.group(2) and args:
+                    args = args[1:]               # amqp091-go >= 1.9: ConsumeWithContext(ctx, queue, ..)
                 if args and repo.lib_receiver(d, m.group(1), AMQP_LIBS, ("Dial", "DialConfig", "DialTLS", "DialTLS_ExternalAuth"), ("Channel",)):
                     expr, off = _amqp_source(sf, scope_of(i), args[0], starts)
                     sc = scope_of(i)
@@ -1124,11 +1865,15 @@ def _file(idx, sf, facts, repo):
                 args, close = _call_args(text, lo + m.end() - 1)
                 if not args or not repo.lib_receiver(d, m.group(1), NATS_LIBS, ("Connect", "NewEncodedConn", "New"), ("JetStream", "Conn")):
                     continue
-                h = args[-1][1] if m.group(2) in ("Subscribe", "QueueSubscribe") and len(args) > 1 else ""
+                # the callback by position: Subscribe(subj, cb, opts ...SubOpt), QueueSubscribe(subj, queue, cb, opts...)
+                # (JetStream passes nats.Durable(..), nats.ManualAck() after it)
+                hpos = {"Subscribe": 1, "QueueSubscribe": 2}.get(m.group(2))
+                harg = args[hpos] if hpos is not None and len(args) > hpos else None
+                h = harg[1] if harg else ""
                 if h.startswith("func"):
-                    bo = text.find("{", args[-1][0])
+                    bo = text.find("{", harg[0])
                     bc = _match_close(text, bo) if bo >= 0 else None
-                    hattrs = dict(handler_span=(sf.line_of_offset(args[-1][0]), sf.line_of_offset(bc) if bc is not None else i))
+                    hattrs = dict(handler_span=(sf.line_of_offset(harg[0]), sf.line_of_offset(bc) if bc is not None else i))
                 elif re.fullmatch(r"[A-Za-z_][\w.]*", h):
                     hattrs = dict(handler_ref=h)
                 else:
@@ -1150,6 +1895,54 @@ def _file(idx, sf, facts, repo):
                                 hattrs = dict(handler_span=(sf.line_of_offset(lo + fm.start()), sf.line_of_offset(fc)))
                                 break
                 repo.consumers.append(dict(sf=sf, line=i, end=end_line(close), tech="nats", proto="pubsub", expr=args[0][1], offset=args[0][0], handler=hattrs))
+            # the JetStream API (nats.go/jetstream): cons, _ := js.CreateOrUpdateConsumer(ctx, "STREAM",
+            # jetstream.ConsumerConfig{FilterSubject: ".."}); cons.Consume(handler) / cons.Messages() / cons.Fetch(n)
+            for m in re.finditer(r"\b(\w+)\.(Consume|Messages|Fetch|FetchNoWait|FetchBytes|Next)\(", l):
+                sc = scope_of(i)
+                seg_lo = starts[sc[0] - 1] if sc else 0
+                cm = None
+                for cm in re.finditer(r"\b" + re.escape(m.group(1)) + r"\s*(?:,\s*\w+\s*)?:?=\s*([\w.]+)\.(?:CreateOrUpdateConsumer|CreateConsumer|UpdateConsumer|Consumer|OrderedConsumer)\(", text[seg_lo:lo + m.start()]):
+                    pass
+                # the consumer is made on the JetStream context (js.CreateOrUpdateConsumer(ctx, "STREAM", cfg)) or on
+                # a stream value (s, _ := js.CreateStream(ctx, StreamConfig{Name: ..}) / js.Stream(ctx, "STREAM");
+                # s.CreateOrUpdateConsumer(ctx, cfg))
+                if not cm or not repo.lib_receiver(d, cm.group(1), NATS_LIBS, ("New", "NewWithDomain", "NewWithAPIPrefix"), _JS_DERIVED):
+                    continue
+                cargs, _cc = _call_args(text, seg_lo + cm.end() - 1)
+                cargs = cargs or []
+                sm = None
+                for sm in re.finditer(r"\b" + re.escape(cm.group(1).split(".")[-1]) + r"\s*(?:,\s*\w+\s*)?:?=\s*[\w.]+\.(?:CreateStream|CreateOrUpdateStream|UpdateStream|Stream)\(", text[:seg_lo + cm.start()]):
+                    pass
+                on_stream = sm is not None or not (len(cargs) > 1 and re.match(r"\s*(?:\"|`|[A-Za-z_][\w.]*\s*$)", cargs[1][1]))
+                expr = off = None
+                for ca_off, ca in cargs[1:]:
+                    fm = re.search(r"\bFilterSubjects?\s*:\s*(?:\[\]string\s*\{\s*)?(\"[^\"\n]*\"|`[^`]*`|[A-Za-z_][\w.]*)", ca)
+                    if fm:
+                        expr, off = fm.group(1), ca_off + fm.start(1)
+                        break
+                if expr is None and not on_stream and len(cargs) > 1:   # no subject filter: the whole stream
+                    off, expr = cargs[1]
+                if expr is None and sm is not None:   # the stream's name, from where the stream value comes from
+                    sargs, _sc = _call_args(text, sm.end() - 1)
+                    for sa_off, sa in (sargs or [])[1:2]:
+                        nm = re.search(r"\bName\s*:\s*(\"[^\"\n]*\"|`[^`]*`|[A-Za-z_][\w.]*)", sa)
+                        if nm:
+                            expr, off = nm.group(1), sa_off + nm.start(1)
+                        elif re.fullmatch(r"\s*(?:\"[^\"\n]*\"|`[^`]*`|[A-Za-z_][\w.]*)\s*", sa):
+                            expr, off = sa.strip(), sa_off
+                if expr is None:                  # a stream passed in: its name is not known here
+                    expr, off = cm.group(1), seg_lo + cm.start(1)
+                args, close = _call_args(text, lo + m.end() - 1)
+                h = args[0] if m.group(2) == "Consume" and args else None
+                if h and h[1].startswith("func"):
+                    bo = text.find("{", h[0])
+                    bc = _match_close(text, bo) if bo >= 0 else None
+                    hattrs = dict(handler_span=(sf.line_of_offset(h[0]), sf.line_of_offset(bc) if bc is not None else i))
+                elif h and re.fullmatch(r"[A-Za-z_][\w.]*", h[1]):
+                    hattrs = dict(handler_ref=h[1])
+                else:                             # Messages()/Fetch(): the enclosing function handles what it pulls
+                    hattrs = dict(handler_span=(sc[0], sc[1])) if sc else {}
+                repo.consumers.append(dict(sf=sf, line=i, end=end_line(close), tech="nats", proto="pubsub", expr=expr, offset=off, handler=hattrs))
         m = re.search(r"\b\w+\.New(\w+)Client\(\s*([\w.]+)", l)
         if m and ("grpc" in pkg_text) and m.group(1) not in ("HTTP", "Redis", "Mongo"):
             env = _env_for(pkg_text, m.group(2))
@@ -1288,7 +2081,31 @@ def _file(idx, sf, facts, repo):
             args, close = _call_args(text, lo + m.end() - 1)
             pm = re.search(r"\b" + re.escape(m.group(1)) + r"\s*:?=\s*(\w+)\.New\w*\(", pkg_text)
             if args and len(args) > 1 and pm and _prom_pkg(sf, pm.group(1)) and local(args[0][1], i) in routers and literal(args[1][1]):
-                facts.add("entry_point", DET, _ev(sf, i, end_line(close)), file=sf.path, protocol="http", method="GET", path=literal(args[1][1]), router=local(args[0][1], i), route_controls=[], infrastructure=True, provided_by="prometheus middleware")
+                # RegisterAt(router, url, handlers ...fiber.Handler): the handlers run before the metrics handler
+                ctl = mw_controls(args[2:], i, end_line(close))
+                facts.add("entry_point", DET, _ev(sf, i, end_line(close)), file=sf.path, protocol="http", method="GET", path=literal(args[1][1]), router=local(args[0][1], i), route_controls=ctl, infrastructure=True, provided_by="prometheus middleware")
+        # Depado/ginprom p := ginprom.New(ginprom.Path("/m")); p.Use(r) and zsais/go-gin-prometheus
+        # p := ginprometheus.NewPrometheus("gin"); p.Use(r): Use sets the engine and registers the metrics route on it
+        # p.UseWithAuth(r, gin.Accounts{..}) registers it behind gin's basic auth
+        m = re.search(r"\b(\w+)\.(?:Use|UseWithAuth)\(\s*(\w+)\s*[,)]", l)
+        if m and local(m.group(2), i) in routers and local(m.group(1), i) not in routers:
+            pm = None
+            for pm in re.finditer(r"\b" + re.escape(m.group(1)) + r"\s*:?=\s*&?(\w+)\.(New|NewPrometheus|NewWithConfig)\(", text[:lo]):
+                pass
+            pkg = _prom_pkg(sf, pm.group(1)) if pm else None
+            if pkg and (pkg.endswith("/ginprom") or pkg.endswith("/go-gin-prometheus")):
+                pargs, _pc = _call_args(text, pm.end() - 1)
+                pth = next((literal(pa.group(1)) for _o, a in pargs or [] for pa in [re.search(r"\.Path\(\s*(\"[^\"]*\")\s*\)", a)] if pa), None)
+                mpm = None
+                for mpm in re.finditer(r"\b" + re.escape(m.group(1)) + r"\.MetricsPath\s*=\s*(\"[^\"]*\")", text[:lo]):
+                    pass
+                pth = pth or (literal(mpm.group(1)) if mpm else None)
+                rc = []
+                if ".UseWithAuth(" in m.group(0):
+                    uargs, _uc = _call_args(text, lo + m.start(0) + m.group(0).index("("))
+                    acct = uargs[1][1].strip() if uargs and len(uargs) > 1 else "accounts"
+                    rc = mw_controls([(0, "gin.BasicAuth(" + acct + ")")], i, i)
+                facts.add("entry_point", DET, _ev(sf, i), file=sf.path, protocol="http", method="GET", path=pth or "/metrics", router=local(m.group(2), i), route_controls=rc, infrastructure=True, provided_by="prometheus middleware")
         m = re.search(r"\b(\w+)\.New\(", l)
         if m and (_prom_pkg(sf, m.group(1)) or "").endswith("/ginprom"):
             args, close = _call_args(text, lo + m.end() - 1)
@@ -1370,6 +2187,8 @@ def _file(idx, sf, facts, repo):
         """The statement is a squirrel/goqu chain: it ends in ToSql()/RunWith(db), or its root is the library
         (sq.Select(..)) or a value of it (psql := sq.StatementBuilder..; r.Builder typed squirrel.StatementBuilderType;
         var gdb *goqu.Database; q := sq.Select(..) then q = q.From(..))."""
+        if not _BUILDER_METHOD_RX.search(t):
+            return False                      # no table-naming call: nothing to record, skip the receiver lookups
         if re.search(r"\.(?:ToSql|ToSQL)\(\s*\)|\.RunWith\(", t):
             return True
         rm = re.match(r"\s*(?:return\s+|(?:[\w.*\[\]]+\s*,\s*)*[\w.*\[\]]+\s*:?=\s*)?([A-Za-z_][\w.\s]*?)\s*\.\s*\w+\s*\(", t)
@@ -1386,13 +2205,27 @@ def _file(idx, sf, facts, repo):
         if builder and builder_stmt(t):
             # squirrel / goqu builders: Select(cols).From("t"), Insert("t"), Update("t"), Delete("t"), Replace("t");
             # goqu From("t").Update(): the table is named by the builder, the SQL text is built at run time
+            # A table given as a constant (From(usersTable), From(db.UsersTable)) is resolved to its value. The
+            # operation is decided per call: a From inside the arguments of another call (Insert(..).Select(sq.Select(..)
+            # .From("t"))) is a read; a From on the chain itself is a write when the chain updates or deletes.
             tabs = []
-            for bm in re.finditer(r"\.\s*(From|Insert|Update|Delete|Replace|Into|Join|LeftJoin|RightJoin|InnerJoin|FullJoin|CrossJoin)\(\s*(?:goqu\.[IT]\(\s*)?\"([A-Za-z_][\w.]*)", t):
-                tabs.append((bm.group(1), bm.group(2).split(".")[-1]))
+            mt = _masked(t)
+            depth_at = lambda k: sum(1 if c == "(" else -1 for c in mt[:k] if c in "()")
+            writes = any(depth_at(wm.start()) == 0 for wm in re.finditer(r"\.\s*(?:Insert|Update|Delete|Replace)\(", mt))
+            for bm in re.finditer(r"\.\s*(From|Insert|Update|Delete|Replace|Into|Join|LeftJoin|RightJoin|InnerJoin|FullJoin|CrossJoin)\(\s*(?:goqu\.[IT]\(\s*)?(\"[A-Za-z_][\w.]*|[A-Za-z_][\w.]*\s*[,)])", t):
+                arg = bm.group(2).rstrip(",) \t")
+                if arg.startswith('"'):
+                    table = arg[1:]                  # "users u": the table before its alias
+                else:
+                    vals = {v[0] for v in repo.trace_value(sf, arg, starts[start - 1])}
+                    if len(vals) != 1 or not re.fullmatch(r"[A-Za-z_][\w.]*", next(iter(vals)) or ""):
+                        continue
+                    table = next(iter(vals))
+                nested = depth_at(bm.start()) > 0
+                tabs.append((bm.group(1), table.split(".")[-1], nested))
             if tabs:
-                writes = re.search(r"\.\s*(?:Insert|Update|Delete|Replace)\(", t)
-                for meth, table in dict.fromkeys(tabs):
-                    op = "write" if meth in ("Insert", "Update", "Delete", "Replace", "Into") or (meth == "From" and writes) else "read"
+                for meth, table, nested in dict.fromkeys(tabs):
+                    op = "write" if (meth in ("Insert", "Update", "Delete", "Replace", "Into") or (meth == "From" and writes)) and not nested else "read"
                     facts.add("store_access", DET, _ev(sf, start), file=sf.path, technology=repo.sql_tech, operation=op, logical_name=table, method="query builder")
                 continue
         m = re.search(r"\b\w+\." + SQL_METHODS + r"\(\s*" + CTX_ARG + r"(?:&\w+,\s*)?[\"`]([^\"`]*)", t)

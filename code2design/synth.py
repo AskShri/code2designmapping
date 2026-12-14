@@ -18,12 +18,29 @@ INFRA_PATH_RX = re.compile(r"(^|/)(_?health[a-z_-]*|_?ready[a-z]*|_?live[a-z]*|m
 
 
 def infra_path(method, path):
-    """A health, metrics, version or docs route: read-only (GET/HEAD/ANY) and the matched segment is not below a
-    path parameter. PATCH /tasks/:id/status changes a resource's status; it is not a status probe."""
+    """A health, metrics, version or docs route: read-only (GET/HEAD/ANY). The ambiguous names (status, version,
+    ping, docs) may also be a sub-resource of an item, so they count only when not below a path parameter:
+    PATCH /tasks/:id/status changes a resource's status and GET /jobs/{id}/status reads it; neither is a probe. The
+    unambiguous probe names (health*, ready*, live*, metrics, swagger, openapi, actuator) stay infrastructure below
+    a leading tenant, version or locale parameter (GET /{tenant}/health, /api/v1/{locale}/metrics), but not below
+    an item of a collection: GET /campaigns/{id}/metrics and /devices/{id}/health read that item's data."""
     m = INFRA_PATH_RX.search(path or "")
     if not m or (method or "").upper() not in ("GET", "HEAD", "ANY", "OPTIONS", "*"):
         return False
-    return not re.search(r"[{:*<]", path[:m.start()])
+    before = path[:m.start()]
+    if not re.search(r"[{:*<]", before):
+        return True
+    if re.fullmatch(r"(?i)status|version|ping|docs", m.group(2)):
+        return False
+    # a parameter that follows a collection noun (a literal segment other than an api / version prefix) is an item
+    seen_literal = False
+    for seg in [x for x in before.split("/") if x]:
+        if re.match(r"[{:*<]", seg):
+            if seen_literal:
+                return False
+        elif not re.fullmatch(r"(?i)api|rest|v\d+[\w.]*|internal|public|private|external|ext", seg):
+            seen_literal = True
+    return True
 
 
 USAGE_SKIP = ("client_init","service_definition", "model_definition", "sdk_import")
@@ -317,6 +334,13 @@ class Synth:
             return out
         return cg.reach(key)
 
+    def _map_copy(self, fid, full, eid):
+        """Entry point `eid` is (one copy of) entry_point fact `fid`; ep_of_fact keeps its first copy."""
+        self.ep_of_fact.setdefault(fid, eid)
+        self.ep_of_copy[(fid, full)] = eid
+        if eid not in self.eps_of_fact.setdefault(fid, []):
+            self.eps_of_fact[fid].append(eid)
+
     def _entry_points(self):
         facts, idx = self.facts, self.idx
         routing = Routing(facts, lambda p: self.service_of(p) if p in idx.files or "/" in p or True else None)
@@ -332,8 +356,9 @@ class Synth:
                     handler_controls.setdefault(k, []).append(c)
         self.handler_proc, self.handler_key, self.ep_of_fact, self.ep_facts = {}, {}, {}, {}
         self.handler_by_key, self.handler_labels = {}, {}
-        self.ep_strategies_pending = {}
+        self.ep_strategies_pending = {}       # keyed by (entry_point fact id, full path): one per copy of a mounted route
         self.ep_control_fns = {}
+        self.ep_of_copy, self.eps_of_fact = {}, {}
         self.listener_tls = {}
         for l in facts.by_kind("listener"):
             svc = self.service_of(l["file"])
@@ -346,14 +371,38 @@ class Synth:
                 continue
             proto = ep["protocol"]
             if proto == "http":
-                full, ctl_facts, rooted = routing.resolve(ep)
-                label = f"{ep['method']} {full}"
-                if not rooted and ep["detector"].split("@")[0] in ("js", "py", "go"):
-                    unrooted.setdefault((f, ep["router"]), ep)
+                # a router mounted several times serves its routes once per mount, each with that mount's controls
+                for full, ctl_facts, rooted in routing.resolve_all(ep):
+                    if not rooted and ep["detector"].split("@")[0] in ("js", "py", "go"):
+                        unrooted.setdefault((f, ep["router"]), ep)
+                    resolved.append((ep, full, ctl_facts, f"{ep['method']} {full}"))
+                continue
             else:
                 full, ctl_facts = ep["path"], []
                 label = f"gRPC {full}" if proto == "grpc" else f"{ep['method']} {full}"
             resolved.append((ep, full, ctl_facts, label))
+        # A copy of a route that a library maps from a decorated class (koa-swagger-decorator router.mapDir) is
+        # dropped when the app also registers that route itself with no more controls: whichever of the two serves
+        # first, the explicit one does not overstate the protection. With more controls, both are kept.
+        def _ctl_names(ep, ctl_facts):
+            return {(c["control_kind"], c["name"]) for c in list(ctl_facts) + [facts.get(x) for x in ep.get("route_controls", [])] if c}
+        explicit = {}
+        for ep, full, ctl_facts, _l in resolved:
+            if not ep.get("library_mapped"):
+                explicit.setdefault((ep["protocol"], ep["method"], full, self.service_key(ep["file"])), []).append(_ctl_names(ep, ctl_facts))
+        resolved = [r for r in resolved if not (r[0].get("library_mapped") and any(
+            x <= _ctl_names(r[0], r[2]) for x in explicit.get((r[0]["protocol"], r[0]["method"], r[1], self.service_key(r[0]["file"])), ())))]
+        # A mapped copy that is kept has fewer controls than the explicit one; the detector keeps it only when it is
+        # registered first, so it may answer the request: the explicit copy's extra controls are conditional.
+        mapped = {}
+        for ep, full, ctl_facts, _l in resolved:
+            if ep.get("library_mapped"):
+                mapped.setdefault((ep["protocol"], ep["method"], full, self.service_key(ep["file"])), []).append(_ctl_names(ep, ctl_facts))
+        weakened = {}
+        for ep, full, ctl_facts, _l in resolved:
+            ms_ = mapped.get((ep["protocol"], ep["method"], full, self.service_key(ep["file"])))
+            if ms_ and not ep.get("library_mapped"):
+                weakened[(ep["id"], full)] = _ctl_names(ep, ctl_facts) - set.intersection(*ms_)
         # One route declared by several deployable units (two apps of one repository), or by several files of one
         # unit, is several entry points: each keeps its own controls and handler. Every declaration of such a route
         # gets the unit (and file) in its identity, so the choice does not depend on which one was seen first.
@@ -379,6 +428,9 @@ class Synth:
                                              detail=f"the handler '{ep.get('handler_ref') or ep.get('handler_symbol')}' of {label} in {f} could not be resolved; what it reaches is not modelled"))
             hctl = handler_controls.get(key, []) if key and len(key) == 2 else []
             ordered = list(ctl_facts) + route_ctls + hctl
+            weak = weakened.get((ep["id"], full))
+            if weak:
+                ordered = [dict(c, conditional=True) if (c["control_kind"], c["name"]) in weak else c for c in ordered]
             ordered = [dict(c, conditional=False) if c.get("conditional") and c.get("skip_methods") and (ep["method"].upper() not in c["skip_methods"] or _route_key(ep["method"], full) in [_route_key(*x.split(" ", 1)) for x in c.get("skip_except_paths", ()) if " " in x]) else c
                        for c in ordered]         # skipped only for the listed methods: unconditional for this one
             if ep.get("anonymous"):
@@ -392,10 +444,10 @@ class Synth:
                     kept = [c for c in kept if c["control_kind"] != "authz" or c["scope"] == "route"]
                 ordered = kept
             if ep.get("strategy_names"):
-                self.ep_strategies_pending[ep["id"]] = set(ep["strategy_names"])
+                self.ep_strategies_pending[(ep["id"], full)] = set(ep["strategy_names"])
             for c in ordered:
                 if c.get("strategy"):
-                    self.ep_strategies_pending.setdefault(ep["id"], set()).add(c["strategy"])
+                    self.ep_strategies_pending.setdefault((ep["id"], full), set()).add(c["strategy"])
             for c in ordered:                         # code a guard or middleware runs is code the route runs
                 csf = idx.files.get(c["file"])
                 if csf is None or c["control_kind"] not in BLOCKING_KINDS or c.get("conditional"):
@@ -407,9 +459,9 @@ class Synth:
                     k = next((kk for (cf, cn) in sorted(idx.classes.classes) if cn == c["name"]
                               for kk in [next(((cf, f"{cn}.{m}") for m in ("use", "canActivate", "intercept") if (cf, f"{cn}.{m}") in self.cg.functions), None)] if kk), None) or k
                 if k:
-                    self.ep_control_fns.setdefault(ep["id"], [])
-                    if k not in self.ep_control_fns[ep["id"]]:
-                        self.ep_control_fns[ep["id"]].append(k)
+                    self.ep_control_fns.setdefault((ep["id"], full), [])
+                    if k not in self.ep_control_fns[(ep["id"], full)]:
+                        self.ep_control_fns[(ep["id"], full)].append(k)
             ctls = list(dict.fromkeys(self._control_id(c) for c in ordered))
             ident = ("entry_point", proto, ep["method"], full, svc_key)
             units = decl[(proto, ep["method"], full, svc_key)]
@@ -422,7 +474,7 @@ class Synth:
             if eid in self.entry_points:       # the same route declared twice ("" and "/" variants)
                 node = self.entry_points[eid]
                 self._add_ev(node, ep["evidence"])
-                self.ep_of_fact[ep["id"]] = eid
+                self._map_copy(ep["id"], full, eid)
                 continue
             hkey = ("key", svc_key) + tuple(key) if key else ("label", svc_key, f, label)
             pid = self.handler_by_key.get(hkey)
@@ -458,7 +510,7 @@ class Synth:
             if ep.get("provided_by"):
                 node["provided_by"] = ep["provided_by"]
             self.entry_points[eid] = node
-            self.ep_of_fact[ep["id"]] = eid
+            self._map_copy(ep["id"], full, eid)
             self.ep_facts[eid] = ep
             self.handler_proc[eid] = pid
             self.handler_key[eid] = key
@@ -533,7 +585,7 @@ class Synth:
                         for nm in re.findall(r"passport\.authenticate\(\s*['\"]([\w-]+)['\"]", src):
                             self.ep_strategies_pending.setdefault(fid, set()).add(nm)
         for fid, names in sorted(self.ep_strategies_pending.items()):
-            eid = self.ep_of_fact.get(fid)
+            eid = self.ep_of_copy.get(fid)
             if eid not in self.reach:
                 continue
             for n in sorted(names):
@@ -542,7 +594,7 @@ class Synth:
                         if r not in self.reach[eid]:
                             self.reach[eid].append(r)
         for fid, keys in sorted(self.ep_control_fns.items()):
-            eid = self.ep_of_fact.get(fid)
+            eid = self.ep_of_copy.get(fid)
             if eid not in self.reach:
                 continue
             for k in keys:
@@ -551,8 +603,8 @@ class Synth:
                         self.reach[eid].append(r)
         ep_files = {}
         for ep in self.facts.by_kind("entry_point"):
-            if ep["id"] in self.ep_of_fact:
-                ep_files.setdefault(ep["file"], []).append(self.ep_of_fact[ep["id"]])
+            for eid in self.eps_of_fact.get(ep["id"], ()):
+                ep_files.setdefault(ep["file"], []).append(eid)
         for h in sorted(self.facts.by_kind("route_hook"), key=lambda h: h["id"]):
             k = None
             if h.get("fn_file") in self.idx.files:
@@ -564,10 +616,10 @@ class Synth:
                 continue
             local = ep_files.get(h["file"])
             if h["scope"] == "graphql":           # a resolver: code of the one GraphQL endpoint declared with it
-                eids = [self.ep_of_fact[e["id"]] for e in self.facts.by_kind("entry_point") if e.get("api_style") == "graphql" and e["file"] == h["file"] and e["id"] in self.ep_of_fact]
+                eids = [x for e in self.facts.by_kind("entry_point") if e.get("api_style") == "graphql" and e["file"] == h["file"] for x in self.eps_of_fact.get(e["id"], ())]
             elif h["scope"] == "block":             # Go: the routes registered inside the same function or closure
-                eids = [self.ep_of_fact[e["id"]] for e in self.facts.by_kind("entry_point") if e["file"] == h["file"] and e["id"] in self.ep_of_fact
-                        and h["span"][0] <= e["evidence"][0]["start_line"] <= h["span"][1]]
+                eids = [x for e in self.facts.by_kind("entry_point") if e["file"] == h["file"]
+                        and h["span"][0] <= e["evidence"][0]["start_line"] <= h["span"][1] for x in self.eps_of_fact.get(e["id"], ())]
             elif h["scope"] == "param":             # runs for the routes of its router that carry the parameter
                 eids = [e for e in local or () if re.search(r"[:{]" + re.escape(h.get("param", "")) + r"\b", self.entry_points[e]["path"])]
             elif local:                           # router.use(fn) in a routes file
@@ -577,7 +629,7 @@ class Synth:
                 eids = [e for fs in ep_files for e in ep_files[fs] if self.service_of(fs) == svc
                         and (not h.get("path_prefix") or self.entry_points[e]["path"].startswith(h["path_prefix"]))]
             if h.get("skip_flag"):                # routes that opt out (Fastify config: { rateLimit: false })
-                off = {self.ep_of_fact[e["id"]] for e in self.facts.by_kind("entry_point") if e.get(h["skip_flag"]) and e["id"] in self.ep_of_fact}
+                off = {x for e in self.facts.by_kind("entry_point") if e.get(h["skip_flag"]) for x in self.eps_of_fact.get(e["id"], ())}
                 eids = [e for e in eids if e not in off]
             if h.get("authenticated_only"):
                 unit = self.unit_of_file(h["file"])

@@ -1,0 +1,12 @@
+import express from 'express';
+import basicAuth from 'express-basic-auth';
+import { registerCommon } from './common';
+const app = express();
+const admin = express();
+admin.use(basicAuth({ users: { admin: process.env.ADMIN_PASSWORD as string }, challenge: true }));
+registerCommon(admin);
+admin.get('/dashboard', (req, res) => res.json({}));
+app.use('/admin', admin);
+registerCommon(app);
+app.get('/', (req, res) => res.send('hello'));
+app.listen(3000);

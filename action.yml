@@ -67,7 +67,7 @@ runs:
         want="${C2D_BASE:-${C2D_PR_BASE:-$C2D_BEFORE}}"
         case "$want" in ""|0000000000000000000000000000000000000000) want="" ;; esac
         resolve() { git rev-parse --verify --quiet "$1^{commit}" 2>/dev/null || true; }
-        base=""
+        base=""; nobase=""
         if [ -n "$want" ]; then
           base="$(resolve "$want")"
           [ -n "$base" ] || base="$(resolve "origin/$want")"
@@ -78,6 +78,14 @@ runs:
           fi
         else
           base="$(resolve HEAD^)"       # a new branch or a manual run: compare with the previous commit, if there is one
+          if [ -z "$base" ] && [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "true" ]; then
+            git fetch --quiet --deepen=1 2>/dev/null || true      # a shallow checkout: fetch the parent commit
+            base="$(resolve HEAD^)"
+          fi
+          if [ -z "$base" ]; then
+            nobase=1
+            echo "::notice::code2design: no base commit to compare with; everything is reported as new."
+          fi
         fi
         git worktree prune
         if [ -n "$base" ]; then git worktree add --quiet --detach "$out/base-src" "$base"; fi
@@ -92,6 +100,10 @@ runs:
         code2design diff "$out/base/model.ir.json" "$out/head/model.ir.json" --title "$title" --fail-on-revisit > "$out/delta.md" || status=$?
         if [ "$status" -ne 0 ] && [ "$status" -ne 3 ]; then
           cat "$out/delta.md"; exit "$status"
+        fi
+        if [ -n "$nobase" ]; then      # nothing to compare with: not a revisit trigger
+          status=0
+          { echo "_No base commit: everything is reported as new._"; echo; cat "$out/delta.md"; } > "$out/delta.tmp" && mv "$out/delta.tmp" "$out/delta.md"
         fi
         cat "$out/delta.md" >> "$GITHUB_STEP_SUMMARY"
         echo "delta=$out/delta.md" >> "$GITHUB_OUTPUT"

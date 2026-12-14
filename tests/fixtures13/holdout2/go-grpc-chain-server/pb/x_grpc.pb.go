@@ -8,3 +8,13 @@ type Greeter2Server interface{}
 
 func RegisterLaptopServiceServer(s grpc.ServiceRegistrar, srv LaptopServiceServer) {}
 func RegisterGreeterServer(s grpc.ServiceRegistrar, srv Greeter2Server) {}
+
+var LaptopService_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "techschool.pcbook.LaptopService",
+	Methods:     []grpc.MethodDesc{{MethodName: "CreateLaptop"}},
+}
+
+var Greeter_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "helloworld.Greeter",
+	Methods:     []grpc.MethodDesc{{MethodName: "SayHello"}},
+}
