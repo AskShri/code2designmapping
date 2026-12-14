@@ -11,6 +11,7 @@ import os
 import re
 from ..model import classify_control, is_csrf_exemption, is_optional_control, is_secret_name, evidence, BLOCKING_KINDS
 from ..index import walk
+from .py_orm import OrmWalker, model_class_defines, orm_info
 from .common import manifest_engine, sql_operation, sql_table, sql_tables, named_sql_queries, sql_schema, is_local, looks_like_secret_literal, grpc_service_name
 
 DET = "py@0.5"
@@ -1195,6 +1196,9 @@ def run(idx, facts):
                 if m in view:
                     facts.add("store_access", DET, _ev(sf, sf.line_of_offset(sm.start())), file=sf.path, technology=repo.tech if view[m][4] == "sql" else "mongodb",
                               operation="read", logical_name=view[m][0], method="serializer")
+    # SQLAlchemy Core tables (Table("name", metadata, ...)): tables of their own, e.g. many-to-many association tables
+    for tname, (f, line) in sorted(orm_info(repo).table_lines.items()):
+        facts.add("store_access", DET, _ev(idx.files[f], line), file=f, technology=repo.tech, operation="model_definition", logical_name=tname)
     # ORM models and schema classes once, repo-wide
     for (f, cls), (logical, _f, start, end, kind, _fw) in sorted(repo.model_defs.items()):
         sf = idx.files[f]
@@ -1553,6 +1557,7 @@ class _PyFile:
         for n in walk(sf.tree.root_node):
             if n.type == "call":
                 self._call(n)
+        OrmWalker(self).run()          # SQLAlchemy navigation: relationships, Core tables, query variables, loaders, dumps
 
     OTHER_WEB_FRAMEWORKS = ("fastapi", "starlette", "flask", "quart", "aiohttp", "sanic", "litestar", "tornado", "falcon", "bottle", "pyramid")
 
@@ -2639,7 +2644,7 @@ class _PyFile:
             if re.search(r"^[ \t]+(?:async\s+)?def\s+" + re.escape(method) + r"\s*\(", body, re.M):
                 return True
             todo += [k for k in (repo.resolve_base(key[0], b) for b, _g in info["bases"]) if k]
-        return False
+        return model_class_defines(repo, model, method)   # inherited from Flask-SQLAlchemy's model_class
 
     def _own_models(self, node, argtext, body):
         """Inside a model's own method: `session.add(self)`, `select(cls)`, `self.<relationship>.select()`.
@@ -3240,8 +3245,15 @@ class _PyFile:
                     self._emit_store(n, repo.tech, sql_operation(sqlm.group(1)), sql_table(sqlm.group(1)), op); return
                 operation = "write" if re.search(r"\b(insert|update|delete)\(", raw) else "read"
                 models = models or self._models_in(raw)
+                if not models and any(orm_info(repo).table_var(self.sf.path, v) for v in
+                                      re.findall(r"\b([A-Za-z_]\w*)\.(?:c\.\w|insert\(|update\(|delete\(|select\()", raw)):
+                    return      # a statement over a Core table: the ORM walker names the table (py_orm)
             else:
                 operation = "write" if op in SESSION_WRITE else "read"
+            ecls = self._enclosing_class(n) if not models and re.fullmatch(r"\s*(self|cls)\s*", argtext or "") else None
+            ename = ecls.child_by_field_name("name") if ecls is not None else None
+            if ename is not None and (self.sf.path, self.sf.node_text(ename)) in orm_info(repo).model_bases():
+                return          # a mixin or model_class base of models: the caller's model is written (save()/delete() at the call site)
             for mdl in models or [None]:
                 self._emit_store(n, self.models[mdl][4] == "mongodb" and "mongodb" or repo.tech if mdl else repo.tech, operation, self.models[mdl][0] if mdl else None, op)
             return
@@ -3282,6 +3294,8 @@ class _PyFile:
         sa_root = sf.bindings.get(root, "").split(":")[0].startswith(("sqlalchemy", "sqlmodel")) or root in ("db", "sa", "sqlalchemy")
         if root in SQL_EXPR_HELPERS or (sa_root and any(p in SQL_STATEMENT_BUILDERS for p in members)):
             return                  # statement construction, not an access: the session call that runs it is
+        if members and members[0] in ("insert", "update", "delete", "select") and orm_info(repo).table_var(sf.path, root):
+            return                  # a Core Table's statement builder: the ORM walker names the table (py_orm)
         if (root in self.local_store or (generic and root not in self.local_http and (self.store_techs() or self.local_store))) and members and not session_recv:
             if op in ("fetchone", "fetchall", "fetchmany", "commit", "rollback", "close", "cursor", "connect", "ping", "pipeline"):
                 return

@@ -18,7 +18,7 @@ gt = [x for x in r if x.get("ground_truth")]
 head = f"""# Evaluation on {len(r)} sample applications
 
 **Date:** {datetime.date.today().isoformat()}
-**Tool:** code2design 0.12.0 (IR 0.4)
+**Tool:** code2design 0.13.0 (IR 0.4)
 **Reproduce:** `python3 scripts/evaluate.py evaluation/samples.json && python3 scripts/write_evaluation_doc.py`
 (the sample repositories are public GitHub repositories, shallow-cloned at the paths in `evaluation/samples.json`; each sample's `report.md` records the commit analyzed).
 
@@ -126,6 +126,20 @@ A second round followed: five more applications the tool had not seen (Django RE
 | After the fixes, v0.12 (no longer hold-out) | 0.81/0.80 | 0.85/0.80 | 0.75/0.75 | 0.75/0.80 | 0.79/0.77 |
 
 First contact was worse than in the first round. Each application used a mechanism the tool did not model: the Django admin's URL set, controllers that implement generated interfaces, Go message consumers, a Koa router subclass, endpoint groups with a computed prefix. Every miss was traced to a cause, and the 33 general causes were fixed (`docs/review-findings.md`, Round 13). The .NET application still scores low, because its routes come from a prefix computed from a type name, a pattern specific to it and left unfixed. Taken together, the two rounds say what to expect on a new application: the mechanisms the tool knows are read accurately, and a framework mechanism it does not know costs everything behind it, so the gaps report (`gaps` in the IR) matters as much as the diagram.
+
+A third round followed on five more applications (Flask with SQLAlchemy, a NestJS boilerplate, a Go net/http application, a JHipster Spring Boot application, and three ASP.NET Core FastEndpoints applications), named in a commit before scoring, with ground truth by two independent readers, scored at the frozen v0.12.0 commit (`evaluation/holdout3/`).
+
+| | Entry points | Infrastructure | Authenticated | Stores | Edges |
+|---|---|---|---|---|---|
+| First contact, v0.12 (mean precision/recall) | 0.69/0.49 | 0.62/0.27 | 0.72/0.64 | 0.65/0.61 | 0.67/0.07 |
+| After the fixes, v0.13 (no longer hold-out) | 0.95/0.96 | 0.74/0.57 | 0.98/0.96 | 0.77/0.87 | 0.86/0.87 |
+
+Across the three rounds, first-contact entry-point recall went 0.40, 0.11, 0.49 and edge recall 0.12, 0.00, 0.07. Routes and authentication on an unseen application are now usually found; what they reach is not, because each application reaches its stores through a mechanism of its own (a response schema, a token decoder bean, an interface in the module's root package). Those are the numbers to expect on a new application, not the tuned ones above.
+
+## What changed in v0.13
+
+* **Review of v0.12**: 89 findings from five reviewers, all confirmed and fixed (two in part), each with its fixture as a test. The most serious: Spring profile and property evaluation could drop real security configuration, and Go gRPC interceptors, koa-jwt `unless` and twilio `validate` could be reported as enforced when they are not. Where the tool cannot decide whether a control applies, it now keeps it as conditional.
+* **Third hold-out round**: NestJS global prefixes from configuration and configuration-selected modules; FastEndpoints; Spring token decoders and user-details beans on authenticated routes, Actuator selectors, `@Scheduled` tasks; Go module-root imports, reassigned function variables and ticker loops; marshmallow response schemas, Flask-JWT-Extended user loaders and SQLAlchemy association tables.
 
 ## What changed in v0.12
 

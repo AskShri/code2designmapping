@@ -43,11 +43,18 @@ SDK_PKGS = {  # package -> (service name, host, kind)
     "paypal-rest-sdk": ("PayPal API", "api.paypal.com", "system"), "@paypal/checkout-server-sdk": ("PayPal API", "api.paypal.com", "system"), "braintree": ("Braintree API", None, "system"),
     "@sentry/node": ("Sentry", None, "system"), "newrelic": ("New Relic", None, "system"), "dd-trace": ("Datadog", None, "system"), "@opentelemetry/exporter-trace-otlp-http": ("OTLP collector", None, "system"),
     "lob": ("Lob API", "api.lob.com", "system"), "twitter": ("Twitter API", "api.twitter.com", "system"), "twitter-lite": ("Twitter API", "api.twitter.com", "system"), "instagram-node": ("Instagram API", None, "system"), "node-foursquare": ("Foursquare API", None, "system"), "lastfm": ("Last.fm API", None, "system"), "steam-web": ("Steam API", None, "system"), 
+    # identity-token verification SDKs: verifyIdToken fetches the provider's signing keys (Google's certificates, Apple's JWKS)
+    "google-auth-library": ("Google Identity (OAuth2)", "www.googleapis.com", "system"), "apple-signin-auth": ("Apple Sign In", "appleid.apple.com", "system"),
     "googleapis": ("Google APIs", "www.googleapis.com", "system"), "@googlemaps/google-maps-services-js": ("Google Maps API", "maps.googleapis.com", "system"),
 }
 # SDK methods that run locally (no call to the provider): webhook signature verification
 LOCAL_SDK_OPS = {"stripe": ("webhooks.constructEvent", "webhooks.constructEventAsync", "webhooks.signature.verifyHeader"),
                  "svix": ("verify",), "@octokit/webhooks": ("verify", "verifyAndReceive")}
+# SDK client methods that run in-process and send nothing to the provider (building a URL, setting credentials,
+# checking a token against keys already held): not an outbound call
+OFFLINE_SDK_OPS = {"google-auth-library": ("generateAuthUrl", "generateCodeVerifier", "generateCodeVerifierAsync", "setCredentials", "on",
+                                           "verifySignedJwtWithCerts", "verifySignedJwtWithCertsAsync", "computeExpiry"),
+                   "apple-signin-auth": ("getAuthorizationUrl", "getClientSecret")}
 IDP_RX = re.compile(r"^passport-(?P<p>[a-z0-9-]+)$")
 GRPC_PKGS = {"@grpc/grpc-js", "grpc"}
 READ_OPS = {"find", "findOne", "findById", "findMany", "findUnique", "findFirst", "paginate", "findAndCountAll", "findAll", "findByPk", "findOneAndUpdate", "get", "hget", "hgetall", "mget", "lrange", "smembers", "query", "select", "aggregate", "count", "countDocuments", "exists", "scan", "search", "all", "first", "where", "read", "getItem", "getObject", "listObjects", "receiveMessage", "lindex", "zrange", "keys", "exec"}
@@ -974,6 +981,9 @@ def _static_strings(idx, sf, node, depth=0):
                 got = _static_strings(idx, base[0], pv, depth + 1) if pv is not None else None
                 if got:
                     return got
+        if obj is not None and prop is not None and obj.type == "this":
+            fv = _this_field_value(sf, node, sf.node_text(prop))
+            return _static_strings(idx, sf, fv, depth + 1) if fv is not None else None
         if obj is None or prop is None or obj.type != "identifier":
             return None
         oname, pname = sf.node_text(obj), sf.node_text(prop)
@@ -1048,9 +1058,81 @@ def _url_text(idx, sf, node, depth=0):
         txt = re.sub(r"\s+", "", sf.node_text(node))
         if txt.startswith("process.env."):
             return "${" + txt + "}"
+        obj, prop = _unwrap(node.child_by_field_name("object")), node.child_by_field_name("property")
+        if obj is not None and obj.type == "this" and prop is not None:
+            fv = _this_field_value(sf, node, sf.node_text(prop))      # this.baseUrl = 'https://...' (class field)
+            if fv is not None:
+                return _url_text(idx, sf, fv, depth + 1)
+        if obj is not None and prop is not None and sf.node_text(prop) == "href" and _is_url_object(sf, obj):
+            return _url_text(idx, sf, obj, depth + 1)                # url.href: the URL's text
         v = _static_strings(idx, sf, node)
         return v[0] if v and len(v) == 1 else None
+    if t == "new_expression" and re.sub(r"\s+", "", sf.node_text(node.child_by_field_name("constructor") or node)) in ("URL", "url.URL"):
+        # WHATWG `new URL(input[, base])`: input alone, or input resolved against base
+        a = _args(node.child_by_field_name("arguments"))
+        if not a:
+            return None
+        if len(a) == 1:
+            return _url_text(idx, sf, a[0], depth + 1)
+        rel, base = _url_text(idx, sf, a[0], depth + 1), _url_text(idx, sf, a[1], depth + 1)
+        if rel is not None and re.match(r"^[a-z][a-z0-9+.-]*://", rel, re.I):
+            return rel
+        if base is None:
+            return None
+        if rel is None or rel.startswith("${"):
+            return None          # an input not known to be relative may be an absolute URL that replaces the base
+        if rel.startswith("/"):
+            m = re.match(r"^([a-z][a-z0-9+.-]*://[^/]*)", base, re.I)
+            return (m.group(1) if m else base.rstrip("/")) + rel
+        return base.rsplit("/", 1)[0] + "/" + rel if re.match(r"^[a-z][a-z0-9+.-]*://[^/]+/", base, re.I) else base.rstrip("/") + "/" + rel
+    if t == "call_expression":
+        fn = _unwrap(node.child_by_field_name("function"))
+        a = _args(node.child_by_field_name("arguments"))
+        if fn is not None and fn.type == "identifier" and sf.node_text(fn) == "String" and len(a) == 1:
+            return _url_text(idx, sf, a[0], depth + 1)                # String(url)
+        if fn is not None and fn.type == "member_expression" and not a and sf.node_text(fn.child_by_field_name("property") or fn) in ("toString", "toJSON") \
+                and _is_url_object(sf, fn.child_by_field_name("object")):
+            return _url_text(idx, sf, fn.child_by_field_name("object"), depth + 1)     # url.toString()
     return None
+
+
+def _is_url_object(sf, node):
+    """True when an expression is a WHATWG URL object: `new URL(...)`, or a const bound to one."""
+    node = _unwrap(node)
+    if node is None:
+        return False
+    if node.type == "new_expression":
+        return re.sub(r"\s+", "", sf.node_text(node.child_by_field_name("constructor") or node)) in ("URL", "url.URL")
+    if node.type == "identifier":
+        found, v = _scope_decl(sf, sf.node_text(node), node)
+        return found and v is not None and _unwrap(v) is not None and _unwrap(v).type == "new_expression" and _is_url_object(sf, v)
+    return False
+
+
+def _this_field_value(sf, node, name):
+    """Initialiser of `this.<name>` in the class around `node`: a field declaration with a value
+    (`private readonly baseUrl = '...'`), else the one constructor assignment `this.name = <expr>`, provided
+    nothing else in the class assigns it."""
+    cls = node.parent
+    while cls is not None and cls.type not in ("class_declaration", "abstract_class_declaration", "class"):
+        cls = cls.parent
+    body = cls.child_by_field_name("body") if cls is not None else None
+    if body is None:
+        return None
+    vals = []
+    for c in body.named_children:
+        if c.type in ("public_field_definition", "field_definition"):
+            nm = c.child_by_field_name("name") or c.child_by_field_name("property")
+            if nm is not None and sf.node_text(nm) == name and c.child_by_field_name("value") is not None:
+                if re.match(r"^(?:[\w@]+\s+)*static\b", sf.node_text(c)):
+                    return None
+                vals.append(c.child_by_field_name("value"))
+    for a in walk(body):
+        if a.type in ("assignment_expression", "augmented_assignment_expression"):
+            left = a.child_by_field_name("left")
+            if left is not None and re.sub(r"\s+", "", sf.node_text(left)) == "this." + name:
+                vals.append(a.child_by_field_name("right"))
+    return vals[0] if len(vals) == 1 else None
 
 
 _DEV_DESCRIPTOR_RX = re.compile(r"(?:^|[./_-])(dev|development|test|tests|testing|local|override|debug|ci|e2e|example|sample|template|dist|defaults?)(?:[./_-]|$)", re.I)
@@ -1429,6 +1511,7 @@ class _JsFile:
         self.store_locals = {nm: STORE_PKGS[spec] for nm, spec in b.items() if spec in STORE_PKGS}
         self.client_locals = {nm for nm, spec in b.items() if spec in HTTP_CLIENT_PKGS}
         self.sdk_locals = {nm: spec for nm, spec in b.items() if SDK_PKGS.get(spec)}
+        self.offline_sdk, self.sdk_import_fact = {}, {}
         self.grpc_locals = {nm for nm, spec in b.items() if spec in GRPC_PKGS}
         self.model_locals = {}      # local -> (logical name, technology)
         self.store_pkg = {nm: spec for nm, spec in b.items() if spec in STORE_PKGS}
@@ -1496,6 +1579,31 @@ class _JsFile:
         self.grpc_clients()
         self._consumers()
         self._passport_strategies()
+        self._offline_only_sdks()
+
+    def _offline_only_sdks(self):
+        """An SDK client this file uses only through offline operations (OFFLINE_SDK_OPS: building an authorization
+        URL, setting credentials) sends nothing to the provider: its import is marked `offline_only` so it does not
+        stand in for an unresolved call. Any other use of the client (another method, passing it on) keeps it."""
+        sf = self.sf
+        for pkg, accs in self.offline_sdk.items():
+            fid = self.sdk_import_fact.get(pkg)
+            if fid is None:
+                continue
+            ok = True
+            for acc in accs:
+                for m in re.finditer(r"(?<![\w.$])" + re.escape(acc).replace(r"\.", r"\s*\.\s*") + r"(?![\w$])(\s*\.\s*(\w+))?(\s*=(?!=))?", sf.text):
+                    line = sf.text[:m.start()].count("\n") + 1
+                    if re.match(r"^\s*import\b", sf.lines[line - 1] if line - 1 < len(sf.lines) else ""):
+                        continue
+                    if m.group(3) or (m.group(2) and m.group(2) in OFFLINE_SDK_OPS[pkg]):
+                        continue
+                    ok = False
+                    break
+                if not ok:
+                    break
+            if ok and not any(f.get("package") == pkg and f["file"] == sf.path and f.get("operation") != "sdk_import" for f in self.facts.by_kind("outbound_call")):
+                self.facts.get(fid)["offline_only"] = True
 
     # ------------------------------------------------------------------ imports and locals
     def _imports(self):
@@ -1505,7 +1613,8 @@ class _JsFile:
                 facts.add("store_access", DET, self.ev(line), file=sf.path, technology=STORE_PKGS[spec], operation="client_init", package=spec)
             if SDK_PKGS.get(spec):
                 name, host, kind = SDK_PKGS[spec]
-                facts.add("outbound_call", DET, self.ev(line), file=sf.path, protocol="smtp" if "SMTP" in name else "https", operation="sdk_import", sdk_service=name, host=host, entity_kind=kind, package=spec)
+                fid = facts.add("outbound_call", DET, self.ev(line), file=sf.path, protocol="smtp" if "SMTP" in name else "https", operation="sdk_import", sdk_service=name, host=host, entity_kind=kind, package=spec)
+                self.sdk_import_fact.setdefault(spec, fid)
             m = IDP_RX.match(spec)
             if m and m.group("p") not in ("local", "jwt", "http", "http-bearer", "anonymous", "custom", "oauth2", "oauth", "oauth1", "oauth2-refresh"):
                 facts.add("outbound_call", DET, self.ev(line), file=sf.path, protocol="https", operation="sdk_import", sdk_service=f"{_provider_name(spec)} identity provider", host=None, entity_kind="system", package=spec)
@@ -3678,8 +3787,21 @@ class _JsFile:
             if scheme == "http" and resolved and not is_local(host):
                 facts.add("weakness", DET, self.ev(n), file=sf.path, weakness_kind="unencrypted_transport", name=f"plain http:// to {host}")
             return
+        if root == "this" and len(members) >= 2 and root not in self.sdk_locals:
+            pkg = self._sdk_field(n, members[0])       # this.google.verifyIdToken(): a class field holding an SDK client
+            if pkg:
+                name, host, kind = SDK_PKGS[pkg]
+                op = ".".join(members[1:])
+                if op in OFFLINE_SDK_OPS.get(pkg, ()):
+                    self.offline_sdk.setdefault(pkg, set()).add("this." + members[0])
+                elif op not in LOCAL_SDK_OPS.get(pkg, ()):
+                    facts.add("outbound_call", DET, self.ev(n), file=sf.path, protocol="smtp" if "SMTP" in name else "https", operation=op[:60], sdk_service=name, host=host, entity_kind=kind, package=pkg)
+                return
         if root in self.sdk_locals and members:
             op = ".".join(members)
+            if op in OFFLINE_SDK_OPS.get(self.sdk_locals[root], ()):
+                self.offline_sdk.setdefault(self.sdk_locals[root], set()).add(root)
+                return
             if op in LOCAL_SDK_OPS.get(self.sdk_locals[root], ()):      # verified locally (webhook signature), not a call to the provider
                 facts.add("control", DET, self.ev(n), file=sf.path, control_kind="signing", name=f"{self.sdk_locals[root]}:{op}"[:60], scope="handler", handler_file=sf.path)
                 # a signature check that throws on a bad signature rejects unsigned callers: it authenticates the sender,
@@ -3697,6 +3819,32 @@ class _JsFile:
             return
         if ftxt in ("jwt.sign", "jwt.verify") and len(nargs) >= 2 and nargs[1].type == "string" and looks_like_secret_literal(sf.node_text(nargs[1])):
             facts.add("weakness", DET, self.ev(n), file=sf.path, weakness_kind="plaintext_credentials", name="JWT secret is a string literal")
+
+    def _sdk_field(self, node, field):
+        """The SDK package of the client a class field holds: its declared type, or the `new X(...)` it is
+        initialised with (in the declaration or the constructor), X imported from an SDK package; else None."""
+        sf = self.sf
+        cls = node.parent
+        while cls is not None and cls.type not in ("class_declaration", "abstract_class_declaration", "class"):
+            cls = cls.parent
+        body = cls.child_by_field_name("body") if cls is not None else None
+        if body is None:
+            return None
+        names = []
+        for c in body.named_children:
+            if c.type in ("public_field_definition", "field_definition"):
+                nm = c.child_by_field_name("name") or c.child_by_field_name("property")
+                ty = c.child_by_field_name("type")
+                if nm is not None and sf.node_text(nm) == field and ty is not None:
+                    names.append(re.sub(r"^:\s*", "", sf.node_text(ty)).split("<")[0].split(".")[0].strip())
+        v = _unwrap(_this_field_value(sf, node, field))
+        if v is not None and v.type == "new_expression" and v.child_by_field_name("constructor") is not None:
+            names.append(sf.node_text(v.child_by_field_name("constructor")).split(".")[0])
+        for nm in names:
+            pkg = sf.bindings.get(nm)
+            if pkg and SDK_PKGS.get(pkg):
+                return pkg
+        return None
 
     def _passport_strategies(self):
         """passport.use([name,] new XStrategy(options, verify)): which login strategy name maps to which identity

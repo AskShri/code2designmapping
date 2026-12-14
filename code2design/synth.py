@@ -344,6 +344,7 @@ class Synth:
     def _entry_points(self):
         facts, idx = self.facts, self.idx
         routing = Routing(facts, lambda p: self.service_of(p) if p in idx.files or "/" in p or True else None)
+        self._routing = routing
         handler_controls = {}
         inline_keys = {k for k in (self._handler_key(ep) for ep in sorted(facts.by_kind("entry_point"), key=lambda e: e["id"]) if ep["file"] in idx.files) if k and len(k) == 2}
         for c in facts.by_kind("control"):
@@ -450,7 +451,7 @@ class Synth:
                     self.ep_strategies_pending.setdefault((ep["id"], full), set()).add(c["strategy"])
             for c in ordered:                         # code a guard or middleware runs is code the route runs
                 csf = idx.files.get(c["file"])
-                if csf is None or c["control_kind"] not in BLOCKING_KINDS or c.get("conditional"):
+                if csf is None or c["control_kind"] not in BLOCKING_KINDS or (c.get("conditional") and not c.get("passthrough")):
                     continue
                 k = self.cg.resolve_ref(csf, c["name"], c["evidence"][0]["start_line"])
                 if not k:                 # a function another plugin decorated the instance with (Fastify)
@@ -635,6 +636,8 @@ class Synth:
                 unit = self.unit_of_file(h["file"])
                 eids = [e for fs in ep_files if self.unit_of_file(fs) == unit for e in ep_files[fs] if e in eids
                         and any(self.controls[c]["kind"] in BLOCKING_KINDS for c in self.entry_points[e]["controls"])]
+            if h.get("routes"):                   # bound to a route list (a Spring Security chain's securityMatcher)
+                eids = [e for e in eids if e in self.ep_facts and Routing._selected(h, self.ep_facts[e], self.entry_points[e]["path"], self._routing._gp(self.ep_facts[e]["file"]))]
             for eid in sorted(set(eids)):
                 if eid in self.reach:
                     for r in cg.reach(k):
@@ -729,7 +732,8 @@ class Synth:
     def _stores(self):
         facts = self.facts
         self._declared()
-        usage = [f for f in sorted(facts.by_kind("store_access"), key=lambda f: f["id"])]
+        # `unselected`: code the checked-in configuration does not run (a module or branch chosen by a config value)
+        usage = [f for f in sorted(facts.by_kind("store_access"), key=lambda f: f["id"]) if not f.get("unselected")]
         norm0 = lambda n: re.sub(r"(ies|es|s)$", "", re.sub(r"[^a-z0-9]", "", (n or "").lower()))
         accessed = {norm0(u.get("logical_name")) for u in usage if u["operation"] not in USAGE_SKIP}
         # the unused-model rule needs proof that accesses to this kind of model are visible here: another model
@@ -867,7 +871,7 @@ class Synth:
     def _outbound(self):
         facts = self.facts
         secret_files = {f["file"] for f in facts.by_kind("config_value") if f["data_class"] == "secret"}
-        calls = sorted(facts.by_kind("outbound_call"), key=lambda f: f["id"])
+        calls = sorted((f for f in facts.by_kind("outbound_call") if not f.get("unselected") and not f.get("offline_only")), key=lambda f: f["id"])
         sdk_of_host = {}          # api.groq.com called with fetch is the same service as the Groq SDK
         for f in calls:
             if f.get("sdk_service") and f.get("host") and not f["host"].startswith(("env:", "svc:", "variable:")):

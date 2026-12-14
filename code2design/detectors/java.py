@@ -189,6 +189,10 @@ class _Repo:
         self.variants = set()  # routers already emitted for handlers that lift a class-level control
         self.file_chains = {}  # file -> its Spring Security filter chains (see _filter_chains)
         self.mapper_fqn = {}   # fully qualified mapper interface name -> simple name
+        self.rel_fields = {}   # entity class -> {relation field: [related entity, "table:join"]}
+        self.repo_joins = {}   # (repository type, method) -> [tables a JPQL join / @EntityGraph loads with the entity]
+        self.repo_defaults = {}  # repository type -> {default method name} (interface methods with a body)
+        queries = []
         mapper_pkgs = sorted({m.group(1) for sf in self.files for m in re.finditer(r"@MapperScan\(\s*(?:basePackages\s*=\s*|value\s*=\s*)?\{?\s*\"([\w.]+)\"", sf.text)})
         for (f, cls), info in sorted(C.classes.items()):
             sf = idx.files.get(f)
@@ -218,13 +222,20 @@ class _Repo:
                     jt = re.search(r"@JoinTable\(\s*(?:name\s*=\s*)?\"(\w+)\"", rest)
                     if jt:
                         self.relations[cls].append(("table:" + jt.group(1), eager, True))
+                    self.rel_fields.setdefault(cls, {})[rm.group(5)] = [target] + (["table:" + jt.group(1)] if jt else [])
                     if not eager:        # loaded when the getter is first called on a managed entity
                         self.lazy.setdefault(cls, {})[rm.group(5)] = [target] + (["table:" + jt.group(1)] if jt else [])
             g = C.base_generic(f, cls, REPO_BASES)
             if g:
                 self.repos[cls] = g
+                body = "\n".join(sf.lines[_decl_line(sf.lines, info, cls):info["end"]])
+                self.repo_defaults[cls] = {d.group(1) for d in re.finditer(r"^\s*(?:public\s+)?default\s+[\w<>\[\],.?\s]+?\s(\w+)\s*\(", body, re.M)}
                 for meth, ann, _top, _sig in _annotated_methods(sf.lines, _decl_line(sf.lines, info, cls) + 1, info["end"]):
                     q = re.search(r"@Query\s*\(\s*(?:value\s*=\s*)?\"((?:[^\"\\]|\\.)*)\"", ann)
+                    eg = re.search(r"@EntityGraph\s*\(((?:[^()]|\([^()]*\))*)\)", ann)
+                    paths = re.findall(r"\"([\w.]+)\"", (re.search(r"attributePaths\s*=\s*(\{[^}]*\}|\"[^\"]*\")", eg.group(1)) or [None, ""])[1]) if eg else []
+                    if q or paths:
+                        queries.append((cls, meth, g, q.group(1) if q else "", paths))
                     if "@Modifying" in ann:
                         self.repo_ops[(cls, meth)] = "write"
                     elif q:
@@ -238,6 +249,10 @@ class _Repo:
                         ops[meth] = ("read" if m.group(1) == "Select" else "write", sql_table(sql))
                 self.mappers[cls] = ops
                 self.mapper_fqn[f"{sf.package}.{cls}" if sf.package else cls] = cls
+        for cls, meth, ent, q, paths in queries:
+            joins = self.jpql_joins(q) + [t for p in paths for t in self.path_tables(ent, p)]
+            if joins and self.repo_ops.get((cls, meth)) != "write":
+                self.repo_joins[(cls, meth)] = list(dict.fromkeys(joins))
         if self.mappers:
             self._mapper_xml()
         self.tech = self._engine()
@@ -289,6 +304,39 @@ class _Repo:
         if "@Profile" not in ann and "@ConditionalOnProperty" not in ann:
             return True
         return _conditions_hold(ann, self.config(path), self.consts)
+
+    def is_bean(self, path, cls):
+        """Whether the container creates the class (so the framework calls its methods): a stereotype annotation
+        (@Component and the annotations meta-annotated with it), an @Import of it, a `new Cls(..)` / `Cls::new` in a
+        file that declares @Bean methods, or an auto-configuration listing."""
+        if "_bean_sets" not in self.__dict__:
+            stereo = {"Component", "Service", "Repository", "Controller", "RestController", "Configuration", "ControllerAdvice",
+                      "RestControllerAdvice", "Named", "ManagedBean", "SpringBootApplication", "AutoConfiguration", "Endpoint", "WebEndpoint"}
+            for sf in self.files:                 # custom stereotypes: @interface X annotated with a stereotype
+                for m in re.finditer(r"((?:@[\w.]+(?:\([^)]*\))?\s*)+)(?:public\s+)?@interface\s+(\w+)", sf.text):
+                    if {a.split(".")[-1] for a in re.findall(r"@([\w.]+)", m.group(1))} & stereo:
+                        stereo.add(m.group(2))
+            made = set()
+            for sf in self.files:
+                if "@Bean" in sf.text:
+                    made |= set(re.findall(r"\bnew\s+(\w+)\s*(?:<[^()]*>)?\s*\(", sf.text)) | set(re.findall(r"\b(\w+)::new\b", sf.text))
+                for m in re.finditer(r"@Import\s*\(([^)]*)\)", sf.text):
+                    made |= set(re.findall(r"(\w+)\.class", m.group(1)))
+            for mod in {sf.path.split("src/main/")[0] for sf in self.files if "src/main/" in sf.path}:
+                for rel in ("META-INF/spring.factories", "META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports"):
+                    try:
+                        with open(os.path.join(self.idx.root, f"{mod}src/main/resources/{rel}"), encoding="utf-8", errors="replace") as fh:
+                            made |= set(re.findall(r"\.(\w+)\s*(?:,|\\|$)", fh.read(), re.M))
+                    except OSError:
+                        pass
+            self._bean_sets = (stereo, made)
+        stereo, made = self._bean_sets
+        if (path, cls) in self.inactive:
+            return False
+        if {a.split(".")[-1] for a in re.findall(r"@([\w.]+)", self.class_ann.get((path, cls), ""))} & stereo or cls in made:
+            return True
+        # an abstract base: its methods run on the beans of its subclasses
+        return any(k != (path, cls) and self.is_bean(*k) for k in self.idx.classes.impls.get(cls, ()) if k not in self.ifaces)
 
     def _spring_beans(self, idx):
         """Bean registration conditions (@Profile, @ConditionalOnProperty), method-security enablement and
@@ -342,6 +390,9 @@ class _Repo:
                 (maybe if key in self.uncertain else sure).update(fams)
         # a family only a conditionally registered configuration enables: its annotations are conditional controls
         self.method_sec_cond = maybe - sure
+        # @EnableScheduling on a registered configuration: "sure", "conditional" (only on an undecided one), or None
+        sched = [k for k, ann in self.class_ann.items() if re.search(r"@EnableScheduling\b", ann) and k not in self.inactive]
+        self.scheduling = None if not sched else "sure" if any(k not in self.uncertain for k in sched) else "conditional"
         # Spring Data: `interface SpringDataX extends X, Repository<T, ID>` is the bean behind the domain interface X
         self.domain = {}           # domain interface -> [(Spring Data repository interface, type argument of the domain interface)]
         self.fragments = {}        # Spring Data repository interface -> [(file, class)] custom implementations
@@ -406,6 +457,41 @@ class _Repo:
             if len(pool) == 1:
                 return sorted(pool)[0]
         return "sql"
+
+    def path_tables(self, entity, path):
+        """Tables an association path of `entity` (`labels`, `bankAccount.user`) loads: each relation's join table and
+        target entity table, with the EAGER relations of the targets."""
+        out, cur = [], entity
+        for field in path.split("."):
+            targets = self.rel_fields.get(cur, {}).get(field)
+            if not targets:
+                break
+            cur = None
+            for t in targets:
+                if t.startswith("table:"):
+                    out.append(t[6:])
+                elif t in self.entities:
+                    out += [self.entities[t][0]] + self.related(t, False)
+                    cur = t
+            if cur is None:
+                break
+        return out
+
+    def jpql_joins(self, q):
+        """Tables a JPQL query loads through `join [fetch] alias.field [alias2]` of the entities it selects from."""
+        kw = {"where", "left", "right", "inner", "outer", "join", "fetch", "order", "group", "on", "with", "and", "or", "having"}
+        aliases = {m.group(2): m.group(1) for m in re.finditer(r"\bfrom\s+(\w+)\s+(?:as\s+)?(\w+)", q or "", re.I)
+                   if m.group(1) in self.entities and m.group(2).lower() not in kw}
+        out = []
+        for m in re.finditer(r"\bjoin\s+(?:fetch\s+)?(\w+)\.(\w+)(?:\s+(?:as\s+)?(\w+))?", q or "", re.I):
+            ent = aliases.get(m.group(1))
+            if not ent:
+                continue
+            out += self.path_tables(ent, m.group(2))
+            tgt = [t for t in self.rel_fields.get(ent, {}).get(m.group(2), ()) if t in self.entities]
+            if tgt and m.group(3) and m.group(3).lower() not in kw:
+                aliases[m.group(3)] = tgt[0]
+        return out
 
     def related(self, entity, write):
         """Tables a load (eager fetch) or a save (cascade) of `entity` also touches, through JPA mappings."""
@@ -587,15 +673,68 @@ def _props_under(idx, mod, base_docs, active):
     return props
 
 
-def _file_profiles(base_docs):
-    """Profiles the ungated documents activate: a list, or None when the files set none or only a placeholder."""
+def _maven_filter_props(idx, mod):
+    """Maven resource filtering of application files (the @name@ delimiter of spring-boot-starter-parent, or
+    <filtering>true</filtering>): the property values a build substitutes -> [values of the default build (the
+    <properties> with every activeByDefault profile's), then those of each other profile built with -P<id>]; [] when
+    the module's build does not filter resources."""
+    texts = [re.sub(r"<!--.*?-->", " ", t, flags=re.S) for t in (_read_rel(idx, d + "pom.xml") for d in dict.fromkeys([mod, ""])) if t]
+    if not texts or not any(re.search(r"<filtering>\s*true\s*</filtering>|spring-boot-starter-parent", t) for t in texts):
+        return []
+    read = lambda block: dict([(m.group(1), m.group(2).strip()) for m in re.finditer(r"<([\w.\-]+)>([^<]*)</\1>", block)] +
+                              [(m.group(1), "") for m in re.finditer(r"<([\w.\-]+)\s*/>", block)])
+    base, profiles = {}, []
+    for t in reversed(texts):         # the module's own pom overrides its parent's
+        outer = re.sub(r"<profiles>.*?</profiles>", " ", t, flags=re.S)
+        for pm in re.finditer(r"<properties>(.*?)</properties>", outer, re.S):
+            base.update(read(pm.group(1)))
+        for pm in re.finditer(r"<profile>(.*?)</profile>", t, re.S):
+            props = read((re.search(r"<properties>(.*?)</properties>", pm.group(1), re.S) or [None, ""])[1])
+            profiles.append((bool(re.search(r"<activeByDefault>\s*true", pm.group(1))), props))
+    default = dict(base)
+    for on, props in profiles:
+        if on:
+            default.update(props)
+    return [default] + [dict(base, **props) for on, props in profiles if not on and props]
+
+
+def _filtered(v, values):
+    """A value with its Maven @name@ tokens replaced (and the ${x} references of the substituted text), or None when a
+    token has no value in the build."""
+    def val(name, depth=0):
+        if name not in values or depth > 5:
+            return None
+        out = values[name]
+        for ref in re.findall(r"\$\{([\w.\-]+)\}", out):
+            sub = val(ref, depth + 1)
+            if sub is None:
+                return None
+            out = out.replace("${" + ref + "}", sub)
+        return out
+    parts = []
+    for k, piece in enumerate(re.split(r"@([\w.\-]+)@", str(v))):
+        if k % 2:
+            piece = val(piece)
+            if piece is None:
+                return None
+        parts.append(piece)
+    return "".join(parts)
+
+
+def _file_profiles(base_docs, tokens=None):
+    """Profiles the ungated documents activate: a list, or None when the files set none or only a placeholder. With
+    `tokens` (the values of a Maven build that filters resources), @name@ tokens are replaced first."""
     props = {}
     for gate, d in base_docs:
         if gate is None:
             props.update(d)
     if "spring.profiles.active" not in props:
         return None
-    act, inc = _split_profiles(props.get("spring.profiles.active")), _split_profiles(props.get("spring.profiles.include"))
+    sub = lambda v: _filtered(v, tokens) if tokens is not None and v is not None and re.search(r"@[\w.\-]+@", str(v)) else v
+    av, iv = sub(props.get("spring.profiles.active")), sub(props.get("spring.profiles.include"))
+    if av is None or (iv is None and props.get("spring.profiles.include") is not None):
+        return None                   # a token the build gives no value: the profiles are not known
+    act, inc = _split_profiles(av), _split_profiles(iv)
     return None if act is None or inc is None else list(dict.fromkeys(act + inc))
 
 
@@ -657,8 +796,29 @@ def _app_props(idx, mod):
     profiles or None when the files do not decide them: no profile set, or set to a placeholder such as
     ${SPRING_PROFILES_ACTIVE} or a Maven @token@)."""
     base_docs = _config_docs(idx, mod, "application")
-    profiles = _expand_groups(_file_profiles(base_docs), _profile_groups(base_docs))
+    tokens = _maven_filter_props(idx, mod)
+    profiles = _expand_groups(_file_profiles(base_docs, tokens[0] if tokens else None), _profile_groups(base_docs))
     return _props_under(idx, mod, base_docs, profiles or []), profiles
+
+
+def _app_props_builds(idx, mod):
+    """The configuration of each other Maven build of the module (a profile built with -P<id>, when resources are
+    filtered): [props], the same reading as _app_props with that build's @token@ values."""
+    tokens = _maven_filter_props(idx, mod)
+    if len(tokens) < 2:
+        return []
+    base_docs = _config_docs(idx, mod, "application")
+    out = []
+    for t in tokens[1:]:
+        profiles = _expand_groups(_file_profiles(base_docs, t), _profile_groups(base_docs))
+        out.append(_props_under(idx, mod, base_docs, profiles or []))
+    return out
+
+
+class _Sink:
+    """A fact collector that keeps nothing (a trial run of a detector step)."""
+    def add(self, *a, **k):
+        return None
 
 
 _UNKNOWN = object()      # a value some source gives but the files do not spell out
@@ -724,7 +884,13 @@ class _ModuleConfig:
                 m = re.fullmatch(r"application-([\w\-]+)\.(?:properties|ya?ml)", fn)
                 if m:
                     named.add(m.group(1))
-        cands = [_file_profiles(base_docs)]
+        # a Maven build that filters the files: the profiles of the default build, and of each other build profile
+        tokens = _maven_filter_props(idx, mod)
+        cands = []
+        for t in tokens or [None]:
+            p = _file_profiles(base_docs, t)
+            if p not in cands:
+                cands.append(p)
         for v in sorted(env.get("SPRING_PROFILES_ACTIVE", set()) | args.get("spring.profiles.active", set()), key=str):
             p = None if v is _UNKNOWN else _split_profiles(v)
             if p not in cands:
@@ -825,7 +991,13 @@ def _conditions_one(ann, cfg, consts):
 ACTUATOR_ENDPOINTS = {"health": True, "info": True, "metrics": True, "beans": False, "caches": False, "conditions": False,
                       "configprops": False, "env": False, "heapdump": False, "loggers": False, "mappings": False,
                       "scheduledtasks": False, "threaddump": False}
-ACTUATOR_EXTRA_METHODS = {"loggers": [("POST", "/:param")], "caches": [("DELETE", ""), ("DELETE", "/:param")]}
+# further operations of an endpoint: its write operations and the @Selector read operations Boot maps below its id
+# (env/{toMatch}, configprops/{prefix}, loggers/{name}, caches/{cache}, metrics/{requiredMetricName}, sbom/{id}). The health
+# of a component or group, health/{*path} (all remaining segments), is not emitted yet: no route label for a match-all
+# selector is settled (one segment /* or every segment /**)
+ACTUATOR_EXTRA_METHODS = {"loggers": [("GET", "/:param"), ("POST", "/:param")], "caches": [("GET", "/:param"), ("DELETE", ""), ("DELETE", "/:param")],
+                          "env": [("GET", "/:param")], "configprops": [("GET", "/:param")], "metrics": [("GET", "/:param")],
+                          "sbom": [("GET", "/:param")]}
 
 
 def _provided(repo, facts):
@@ -841,7 +1013,9 @@ def _provided(repo, facts):
         _provided_app(repo, facts, app, mod, scoped=len(apps) > 1)
 
 
-def _provided_app(repo, facts, app, mod, scoped=False):
+def _provided_app(repo, facts, app, mod, scoped=False, build_props=None, alt=None):
+    """Routes, stores and prefixes the starters of one application provide. With build_props (the configuration of
+    another Maven build) and alt (a list), only collects that build's routes into alt."""
     idx = repo.idx
     builds = {}
     for d in dict.fromkeys([mod, ""]):
@@ -849,7 +1023,7 @@ def _provided_app(repo, facts, app, mod, scoped=False):
             t = _read_rel(idx, d + name)
             if t:
                 builds[d + name] = t
-    props, _profiles = _app_props(idx, mod)
+    props = build_props if build_props is not None else _app_props(idx, mod)[0]
     listval = lambda k: [x for x in re.split(r"\s*,\s*", props.get(k, "").strip("[]")) if x]
     cp = str(props.get("server.servlet.context-path", props.get("server.servlet.contextPath", ""))).strip().strip("'\"")
     if re.fullmatch(r"/[\w/.-]+", cp):          # every route of the application, its own and the starters', sits under it
@@ -886,7 +1060,7 @@ def _provided_app(repo, facts, app, mod, scoped=False):
                 infra = known.get(e, False)
                 routes.append(("GET", f"{base}/{e}", infra, "spring-boot-starter-actuator", rel, lines, ln))
                 for meth, suffix in ACTUATOR_EXTRA_METHODS.get(e, ()):
-                    routes.append((meth, f"{base}/{e}{suffix}", False, "spring-boot-starter-actuator", rel, lines, ln))
+                    routes.append((meth, f"{base}/{e}{suffix}", infra if meth == "GET" else False, "spring-boot-starter-actuator", rel, lines, ln))
         # build-file comments are not dependencies; Spring reads booleans case-insensitively
         btext = re.sub(r"<!--.*?-->", lambda mm: re.sub(r"[^\n]", " ", mm.group(0)), re.sub(r"(?m)^(\s*)//.*$", r"\1", text), flags=re.S)
         off = lambda k: str(props.get(k, "")).strip().lower() == "false"
@@ -898,6 +1072,7 @@ def _provided_app(repo, facts, app, mod, scoped=False):
             routes.append(("GET", docs + ".yaml", True, "springdoc-openapi", rel, lines, ln))
             if any("GroupedOpenApi" in f.text for f in repo.files) or any(k.startswith("springdoc.group-configs") for k in props):
                 routes.append(("GET", docs.rstrip("/") + "/{group}", True, "springdoc-openapi", rel, lines, ln))   # one document per API group
+                routes.append(("GET", docs.rstrip("/") + ".yaml/{group}", True, "springdoc-openapi", rel, lines, ln))   # and its YAML form
             if re.search(r"springdoc-openapi(?:-starter-webmvc|-starter-webflux|-webflux)?-ui", btext) and not off("springdoc.swagger-ui.enabled"):
                 ui = props.get("springdoc.swagger-ui.path", "/swagger-ui.html")
                 routes.append(("GET", ui, True, "springdoc-openapi", rel, lines, ln))
@@ -922,6 +1097,69 @@ def _provided_app(repo, facts, app, mod, scoped=False):
             routes.append(("GET", props.get("dgs.graphql.graphiql.path", "/graphiql"), True, "graphql-dgs-spring-boot-starter", rel, lines, ln))
             if props.get("dgs.graphql.schema-json.enabled") != "false":
                 routes.append(("ANY", props.get("dgs.graphql.schema-json.path", "/schema.json"), True, "graphql-dgs-spring-boot-starter", rel, lines, ln))
+    # static resources: Boot's resource handler serves classpath:/static, /public, /resources and /META-INF/resources under
+    # spring.mvc.static-path-pattern (default /**) unless spring.web.resources.add-mappings is false; content is either in
+    # the sources, built into the classpath by a front-end build, or implied by a forward to /index.html
+    allb_ = re.sub(r"<!--.*?-->", " ", " ".join(builds.values()), flags=re.S)
+    web = re.search(r"spring-boot-starter-web(?:flux)?\b|spring-webmvc|spring-webflux", allb_)
+    if web and not any(str(props.get(k, "")).strip().lower() == "false" for k in ("spring.web.resources.add-mappings", "spring.resources.add-mappings")):
+        ev = None
+        for sub in ("static", "public", "resources", "META-INF/resources"):
+            d = os.path.join(idx.root, f"{mod}src/main/resources/{sub}")
+            if os.path.isdir(d) and any(files for _r, _d, files in os.walk(d)):
+                ev = next((sf2 for sf2 in idx.files.values() if sf2.path.startswith(f"{mod}src/main/resources/{sub}/")), None) or ("dir", f"{mod}src/main/resources/{sub}")
+                break
+        if ev is None:
+            for d in dict.fromkeys([mod, ""]):
+                for fn in ("angular.json", "package.json", "vite.config.ts", "vite.config.js", "vite.config.mjs", "webpack.config.js", "webpack.config.ts"):
+                    t = _read_rel(idx, d + fn)
+                    m = t and re.search(r"(?:target/classes|build/resources/main|src/main/resources)/(?:static|public|resources|META-INF/resources)\b", t)
+                    if m:
+                        ev = ("text", d + fn, t.splitlines(), t[:m.start()].count("\n") + 1)
+                        break
+                if ev:
+                    break
+        if ev is None:
+            fw = next(((sf2, m) for sf2 in sorted(repo.files, key=lambda f: f.path)
+                       for m in [re.search(r"getRequestDispatcher\(\s*\"/index\.html\"\s*\)\s*\.forward|\"forward:/index\.html\"", sf2.text)] if m), None)
+            if fw:
+                ev = ("text", fw[0].path, fw[0].lines, fw[0].line_of_offset(fw[1].start()))
+        if ev is not None:
+            pat = str(props.get("spring.webflux.static-path-pattern" if "webflux" in web.group(0) else "spring.mvc.static-path-pattern", "/**")).strip() or "/**"
+            if isinstance(ev, tuple) and ev[0] == "text":
+                routes.append(("GET", pat, False, "static resources", ev[1], ev[2], ev[3]))
+            else:
+                rel0 = ev.path if not isinstance(ev, tuple) else next(iter(builds))
+                routes.append(("GET", pat, False, "static resources", rel0, (ev.lines if not isinstance(ev, tuple) else builds[rel0].splitlines()), 1))
+    # schema migration tools keep their history in a table of the application's database: written by the migration at
+    # startup, read by their Actuator endpoint
+    history = []
+    allb = " ".join(builds.values())
+    for dep, key, table, endpoint in ((r"liquibase-core|spring-boot-starter-liquibase", "spring.liquibase", "databasechangelog", "liquibase"),
+                                      (r"flyway-core|spring-boot-starter-flyway", "spring.flyway", "flyway_schema_history", "flyway")):
+        dm = _main_dependency(re.sub(r"<!--.*?-->", " ", allb, flags=re.S), dep)
+        if not dm or str(props.get(key + ".enabled", "")).strip().lower() == "false":
+            continue
+        name = str(props.get(key + (".database-change-log-table" if endpoint == "liquibase" else ".table"), "") or table).strip()
+        rel = next((r for r, t in builds.items() if re.search(dep, t)), None)
+        if rel and not _is_placeholder(name):
+            history.append((name.lower(), endpoint, rel, builds[rel].splitlines(), builds[rel][:re.search(dep, builds[rel]).start()].count("\n") + 1))
+    for name, endpoint, rel, lines, ln in history:
+        facts.add("store_access", DET, text_evidence(rel, lines, ln, None, DET), file=app.path, technology=repo.tech, operation="write", logical_name=name, method=f"{endpoint} migration at startup")
+    if alt is not None:
+        alt.extend(routes)
+        return
+    for bp in _app_props_builds(idx, mod):
+        # another Maven build (-P<id>) can turn a starter's route on or off: such a route is conditional
+        other = []
+        _provided_app(repo, _Sink(), app, mod, scoped, build_props=bp, alt=other)
+        mine, theirs = {(r[0], r[1]) for r in routes}, {(r[0], r[1]) for r in other}
+        conditional |= {r[1] for r in routes if (r[0], r[1]) not in theirs}
+        for r in other:
+            if (r[0], r[1]) not in mine:
+                routes.append(r)
+                mine.add((r[0], r[1]))
+                conditional.add(r[1])
     if not routes:
         return
     facts.add("router", DET, _ev(app, 1), file=app.path, local="<provided>", own_prefix="", root=True)
@@ -929,8 +1167,12 @@ def _provided_app(repo, facts, app, mod, scoped=False):
         facts.add("router", DET, _ev(app, 1), file=app.path, local="<management>", own_prefix=mgmt_router, root=True, no_global_prefix=True)
     for meth, path, infra, pkg, rel, lines, ln in routes:
         router = "<management>" if mgmt_router is not None and pkg == "spring-boot-starter-actuator" else "<provided>"
-        facts.add("entry_point", DET, text_evidence(rel, lines, ln, None, DET), file=app.path, protocol="http", method=meth, path=path, router=router,
-                  route_controls=[], handler_scope="provided", provided_by=pkg, infrastructure=infra, **({"conditional": True} if path in conditional else {}))
+        fid = facts.add("entry_point", DET, text_evidence(rel, lines, ln, None, DET), file=app.path, protocol="http", method=meth, path=path, router=router,
+                        route_controls=[], handler_scope="provided", provided_by=pkg, infrastructure=infra, **({"conditional": True} if path in conditional else {}))
+        for name, endpoint, hrel, hlines, hln in history:
+            if pkg == "spring-boot-starter-actuator" and meth == "GET" and path.endswith("/" + endpoint):     # the endpoint lists the applied migrations
+                facts.add("store_access", DET, text_evidence(hrel, hlines, hln, None, DET), file=app.path, technology=repo.tech, operation="read", logical_name=name,
+                          method=f"{endpoint} endpoint", entry_fact=fid)
 
 
 OAG_VERBS = ("get", "put", "post", "delete", "patch", "head", "options", "trace")
@@ -1178,6 +1420,7 @@ def run(idx, facts):
     for sf in repo.files:
         _file(idx, sf, facts, repo)
     _openapi_generated(idx, repo, facts)
+    _auth_hooks(idx, repo, facts, getattr(repo, "chains", []))
 
 
 def _own_prefix(ann):
@@ -1499,7 +1742,154 @@ def _security_chains(idx, repo, facts):
                 shadowed = shadowed or _scopes_overlap(e["scope"] if not e["scope_unknown"] else [], ch["scope"])
             else:
                 taken += [("ANY", pt) for pt in e["scope"]] if e["scope"] else [("ANY", "/**")]
+        ch["taken"] = taken
         _emit_chain(ch["sf"], facts, ch, taken, shadowed)
+    repo.chains = allc
+
+
+# Spring Security extension points the framework calls while it authenticates a request, by the interface an application
+# bean implements (or a @Bean method returns) -> the method Spring calls on it
+AUTH_BEAN_METHODS = {"JwtDecoder": "decode", "ReactiveJwtDecoder": "decode", "OpaqueTokenIntrospector": "introspect",
+                     "ReactiveOpaqueTokenIntrospector": "introspect", "JwtAuthenticationConverter": "convert",
+                     "ReactiveJwtAuthenticationConverter": "convert", "UserDetailsService": "loadUserByUsername",
+                     "ReactiveUserDetailsService": "findByUsername", "AuthenticationProvider": "authenticate"}
+# the beans each authentication mechanism of a filter chain consults on every request it authenticates
+AUTH_MECHANISMS = [(r"\.jwt\s*\(|\bjwt\s*\(\s*(?:withDefaults|Customizer)", ("JwtDecoder", "ReactiveJwtDecoder", "JwtAuthenticationConverter", "ReactiveJwtAuthenticationConverter", "Converter<Jwt")),
+                   (r"\bopaqueToken\s*\(", ("OpaqueTokenIntrospector", "ReactiveOpaqueTokenIntrospector")),
+                   (r"\bhttpBasic\s*\(", ("UserDetailsService", "ReactiveUserDetailsService", "AuthenticationProvider"))]
+
+
+def _auth_beans(idx, repo, types):
+    """Application beans of the given Spring Security types: [(file, symbol, line)] for each active class implementing one
+    (the method Spring calls on it) and each @Bean method declared to return one (its body, lambdas included, is the
+    bean's code)."""
+    out, C = [], idx.classes
+    for t in types:
+        base = t.split("<")[0]
+        meth = AUTH_BEAN_METHODS.get(base, "convert")
+        for f, c in C.impls.get(base, ()):
+            sf = idx.files.get(f)
+            if sf is None or sf.lang != "java" or sf.is_test or (f, c) in repo.ifaces or not repo.is_bean(f, c):
+                continue
+            if "<" in t and not any(b == base and g == t.split("<")[1] for b, g in C.classes[(f, c)].get("bases", ())):
+                continue                  # Converter<Jwt, ..> only, not every Converter
+            out.append((f, f"{c}.{meth}", C.classes[(f, c)]["start"]))
+    rx = re.compile(r"(?:^|\s)(" + "|".join(re.escape(t.split("<")[0]) for t in types) + r")\s*(<[^()]*>)?\s+(\w+)\s*\(")
+    for sf in sorted(repo.files, key=lambda f: f.path):
+        if "@Bean" not in sf.text or not any(t.split("<")[0] in sf.text for t in types):
+            continue
+        for name, ann, _top, sig in _annotated_methods(sf.lines, 1, len(sf.lines)):
+            m = rx.search(sf.lines[sig - 1])
+            if not re.search(r"@Bean\b", ann) or not m or m.group(3) != name:
+                continue
+            if m.group(1) not in types and not (m.group(1) + (m.group(2) or "").replace(" ", "")).startswith(tuple(t for t in types if "<" in t)):
+                continue                  # Converter<Jwt, ..> only, not every Converter
+            cls = C.class_at(sf.path, sig)
+            if cls and (sf.path, cls) not in repo.inactive and repo.holds(sf.path, ann) is not False:
+                out += _bean_returned_code(idx, sf, cls, sig)
+    return out
+
+
+def _main_dependency(text, dep):
+    """Whether a build declares `dep` for the application itself, not only for its tests: a Maven <dependency> without
+    <scope>test</scope>, a Gradle line without a test configuration (testImplementation, testRuntimeOnly, ..)."""
+    for m in re.finditer(dep, text):
+        so, sc = text.rfind("<dependency>", 0, m.start()), text.rfind("</dependency>", 0, m.start())
+        if so > sc:                           # inside a Maven <dependency> element
+            end = text.find("</dependency>", m.start())
+            if not re.search(r"<scope>\s*test\s*</scope>", text[so:end if end >= 0 else len(text)]):
+                return True
+            continue
+        ls = text.rfind("\n", 0, m.start()) + 1
+        le = text.find("\n", m.start())
+        if not re.search(r"\btest\w*\b", text[ls:le if le >= 0 else len(text)]):
+            return True
+    return False
+
+
+def _bean_returned_code(idx, sf, cls, sig):
+    """The application code of the object a @Bean method returns, which the framework calls later: a lambda or an
+    anonymous class written in a return statement (or assigned to the returned variable), a this::m / Type::m method
+    reference. The rest of the factory body runs once, when the bean is created; a library object built there runs no
+    application code. -> [(file, symbol, line)]"""
+    text = sf.text
+    start = sum(len(x) + 1 for x in sf.lines[:sig - 1])
+    ob = text.find("{", start)
+    if ob < 0:
+        return []
+    end = _block_end(text, start)
+    body = text[ob + 1:end - 1]
+
+    def stmt_end(k):                      # end of the expression starting at body offset k (the `;` at depth 0)
+        d = 0
+        while k < len(body):
+            ch = body[k]
+            d += ch in "({[" ; d -= ch in ")}]"
+            if (ch == ";" and d <= 0) or d < 0:
+                return k
+            k += 1
+        return k
+
+    def code(k, seen=()):
+        e = body[k:stmt_end(k)].strip()
+        line = sf.line_of_offset(ob + 1 + k + (len(body[k:]) - len(body[k:].lstrip())))
+        if re.match(r"(?:\w+|\([^()]*\))\s*->", e):
+            return [(sf.path, f"<anon:{line}>", line)]
+        an = re.match(r"new\s+[\w.]+\s*(?:<[^()]*>)?\s*\([^()]*\)\s*\{", e)
+        if an:                            # anonymous class: its methods
+            return [(sf.path, f"{cls}.{mm.group(1)}", line) for mm in re.finditer(r"(?:public|protected)\s+[\w<>\[\], ?]+\s+(\w+)\s*\(", e[an.end():])]
+        mr = re.fullmatch(r"(this|[A-Z]\w*)\s*::\s*(\w+)", e)
+        if mr:
+            if mr.group(1) == "this":
+                return [(sf.path, f"{cls}.{mr.group(2)}", line)]
+            tf = idx.type_file(sf, mr.group(1))
+            return [(tf, f"{mr.group(1)}.{mr.group(2)}", line)] if tf else []
+        if re.fullmatch(r"\w+", e) and e not in seen:   # the variable a lambda was assigned to
+            am = list(re.finditer(r"\b" + e + r"\s*=\s*(?!=)", body[:k]))
+            got = code(am[-1].end(), seen + (e,)) if am else []
+            # the call graph names a lambda held by a local variable after the variable
+            return got + [(f, e, ln) for f, sym, ln in got if sym.startswith("<anon:")]
+        return []
+
+    out, depth = [], 0
+    prev = 0
+    for rm in re.finditer(r"\breturn\b", body):
+        seg = body[prev:rm.start()]
+        depth += seg.count("{") - seg.count("}")
+        prev = rm.start()
+        if depth == 0:                    # a return of the factory method itself, not of a lambda inside it
+            out += code(rm.end())
+    return out
+
+
+def _auth_hooks(idx, repo, facts, chains):
+    """The application code Spring Security runs while it authenticates each request of a filter chain (a JwtDecoder
+    or OpaqueTokenIntrospector bean for oauth2ResourceServer, the UserDetailsService / AuthenticationProvider for
+    httpBasic): code of every route that requires authentication. One hook per file that declares routes of the chain's
+    module, so each applies to those routes (the authenticated ones among them)."""
+    mod = lambda p: p.split("src/main/")[0] if "src/main/" in p else ""
+    ep_files = sorted({e["file"] for e in facts.by_kind("entry_point") if e["detector"] == DET and e.get("protocol") == "http"})
+    for ch in chains:
+        types = [t for rx, ts in AUTH_MECHANISMS if re.search(rx, ch["body"]) for t in ts]
+        if "oauth2ResourceServer" not in ch["body"]:
+            types = [t for t in types if t not in AUTH_MECHANISMS[0][1] + AUTH_MECHANISMS[1][1]]
+        # the chain's own requests: its securityMatcher, less those an earlier chain takes
+        sel = dict(routes=[("ANY", pt) for pt in ch["scope"]] or [("ANY", "/**")], except_routes=list(ch.get("taken", ()))) \
+            if ch["scope"] or ch.get("taken") else {}
+        for f, sym, line in _auth_beans(idx, repo, list(dict.fromkeys(types))):
+            for ef in ep_files:
+                if mod(ef) == mod(ch["sf"].path):
+                    facts.add("route_hook", DET, _ev(idx.files[f], line), file=ef, ref=sym, fn_file=f, scope="use", authenticated_only=True, **sel)
+        pm = re.search(r"\bprotectedResourceMetadata\s*\(", ch["body"])
+        if pm and "oauth2ResourceServer" in ch["body"] and (ch["sf"].path, "<spring-security>") not in repo.variants:
+            repo.variants.add((ch["sf"].path, "<spring-security>"))
+            # OAuth2ProtectedResourceMetadataFilter answers the RFC 9728 metadata request ahead of the authorization rules
+            sf = ch["sf"]
+            line = sf.line_of_offset(ch["offset"] + pm.start())
+            facts.add("router", DET, _ev(sf, line), file=sf.path, local="<spring-security>", own_prefix="", root=True)
+            facts.add("entry_point", DET, _ev(sf, line), file=sf.path, protocol="http", method="GET", path="/.well-known/oauth-protected-resource", router="<spring-security>",
+                      route_controls=[], handler_scope="provided", provided_by="spring-security-oauth2-resource-server", infrastructure=True, anonymous=True,
+                      **({"conditional": True} if ch["cond"] else {}))
 
 
 def _emit_chain(sf, facts, ch, taken, shadowed):
@@ -1623,6 +2013,11 @@ def _controllers(idx, sf, facts, repo):
                 topic = re.search(r"\"([^\"]+)\"", lm.group(2))
                 facts.add("entry_point", DET, _ev(sf, line_no, i + 1), file=sf.path, protocol={"Kafka": "kafka", "Rabbit": "amqp", "Jms": "amqp", "Sqs": "sqs"}[lm.group(1).replace("Listener", "")], method="CONSUME",
                           path=topic.group(1) if topic else method, router="<listeners>", handler_file=sf.path, handler_symbol=f"{cls}.{method}")
+            if re.search(r"@Schedule[ds]\b", btxt) and repo.scheduling and repo.is_bean(sf.path, cls):
+                # a @Scheduled method of a bean runs on its own trigger once @EnableScheduling is on
+                cond = repo.scheduling == "conditional" or (sf.path, cls) in repo.uncertain
+                facts.add("entry_point", DET, _ev(sf, line_no, i + 1), file=sf.path, protocol="in_process", method="TASK", path=method, router="<tasks>",
+                          handler_file=sf.path, handler_symbol=f"{cls}.{method}", **({"conditional": True} if cond else {}))
         i += 1
     for cls in sorted(class_prefix):
         info = C.classes.get((sf.path, cls))
@@ -1683,9 +2078,39 @@ def _controllers(idx, sf, facts, repo):
         if s.startswith("@"):
             continue
         cls = C.class_at(sf.path, i)
-        for m in re.finditer(r"(?:this\.)?\b(\w+)\s*\.\s*(\w+)\s*\(", l):
-            recv, meth = m.group(1), m.group(2)
+        # one logical statement: a receiver alone at the end of the line and the call on the next line
+        # (`userRepository\n    .findById(id)`, fluent chains); calls are kept only when they start on this line
+        l0, joined = l, 0
+        if re.search(r"\w\s*$", l):
+            # every following line of the chain (builder\n .getObject()\n .authenticate(t))
+            while i + joined < len(lines) and joined < 8 and lines[i + joined].lstrip().startswith(".") and not lines[i + joined].lstrip().startswith(".."):
+                l, joined = l + " " + lines[i + joined].strip(), joined + 1
+        # receiver.method(...) and the method reference receiver::method (.map(repository::save)), which calls it
+        for m in [x for x in re.finditer(r"(?:this\.)?\b(\w+)\s*(?:\.\s*(\w+)\s*\(|::\s*(\w+)\b)", l) if x.start() < len(l0)]:
+            recv, meth, ref = m.group(1), m.group(2) or m.group(3), m.group(3) is not None
+            if ref and cls and recv == "this":      # this::method calls a method of the class (the call graph sees no call)
+                facts.add("call_edge", DET, _ev(sf, i), file=sf.path, line=i, target_file=sf.path, target_symbol=f"{cls}.{meth}")
             ft = C.field_type(sf.path, cls, recv) if cls else None
+            if recv == "this" and not ref and cls in repo.repos and (sf.path, cls) in repo.ifaces:
+                ft = (cls, None)                    # a default method of a repository calls the repository's own methods
+            if ft and ft[0] in ("AuthenticationManager", "ReactiveAuthenticationManager", "AuthenticationManagerBuilder", "ProviderManager") and \
+                    re.match(r"(?:this\s*\.\s*)?\w+(?:\s*\.\s*getObject\s*\(\s*\))?\s*\.\s*authenticate\s*\(", l[m.start():]):
+                # the framework's DaoAuthenticationProvider loads the user through the UserDetailsService bean; custom
+                # AuthenticationProvider beans are asked in turn
+                if "_auth_users" not in repo.__dict__:
+                    repo._auth_users = _auth_beans(idx, repo, ["UserDetailsService", "ReactiveUserDetailsService", "AuthenticationProvider"])
+                for bf, bsym, _bl in repo._auth_users:
+                    facts.add("call_edge", DET, _ev(sf, i), file=sf.path, line=i, target_file=bf, target_symbol=bsym)
+            if ref and ft and ft[0] not in repo.repos and ft[0] not in repo.mappers and ft[0] not in repo.domain:
+                tf = idx.type_file(sf, ft[0])
+                if tf:                              # field::method on an application bean
+                    facts.add("call_edge", DET, _ev(sf, i), file=sf.path, line=i, target_file=tf, target_symbol=f"{ft[0]}.{meth}")
+            if meth == "send" and not ref and ((ft and ft[0] in ("JavaMailSender", "MailSender", "JavaMailSenderImpl")) or
+                                               (recv == "Transport" and re.search(r"^import\s+(?:jakarta|javax)\.mail\.", text, re.M))):
+                # the message goes to the SMTP server the mail sender is configured with (spring.mail.host)
+                facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol="smtp", operation="send", sdk_service="SMTP mail relay", host=None, entity_kind="system",
+                          package="org.springframework.mail" if ft else "jakarta.mail")
+                continue
             if not ft:
                 continue
             ftype = repo.repo_type(ft)                 # a domain interface served by a Spring Data repository proxy
@@ -1709,12 +2134,22 @@ def _controllers(idx, sf, facts, repo):
                 # are whatever that method does, reached through the edge, not the repository's entity table
                 if custom:
                     continue
+                # a default method of the repository interface: its body decides what is read or written
+                dflt = next((r for r in [ftype] + [b for b, _g in C.classes.get((idx.type_file(sf, ftype) or "", ftype), {}).get("bases", ())]
+                             if meth in repo.repo_defaults.get(r, ())), None)
+                if dflt:
+                    tf = idx.type_file(sf, dflt) or (sf.path if dflt == cls else None)
+                    if tf:
+                        facts.add("call_edge", DET, _ev(sf, i), file=sf.path, line=i, target_file=tf, target_symbol=f"{dflt}.{meth}")
+                        continue
                 op = repo.repo_ops.get((ftype, meth)) or ("read" if re.match(r"(find|get|read|query|count|exists|search|stream|load|fetch)", meth) else "write")
                 tech = "mongodb" if repo.entities.get(ent, (0, 0, 0, 0, "sql"))[4] == "mongodb" else repo.tech
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=tech, operation=op, logical_name=repo.table(ent), method=meth)
                 # a count or existence query returns no entity, so nothing is fetched along with it
                 for rt in (() if re.match(r"(count|exists)", meth) else repo.related(ent, op == "write")):
                     facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=tech, operation=op, logical_name=rt, method=meth, via="jpa_relation")
+                for rt in repo.repo_joins.get((ftype, meth), ()):     # join fetch / @EntityGraph: loaded with the entity
+                    facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=tech, operation="read", logical_name=rt, method=meth, via="jpa_relation")
             elif ftype in repo.mappers:
                 op, table = repo.mappers[ftype].get(meth) or (("read" if re.match(r"(find|get|select|count|exists|list|query|load|search)", meth) else "write"), None)
                 facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation=op, logical_name=table, method=meth, package="mybatis")
@@ -1728,10 +2163,10 @@ def _controllers(idx, sf, facts, repo):
                     facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation=sql_operation(sm.group(1)), logical_name=sql_table(sm.group(1)), method=meth)
             elif ftype in ("EntityManager", "Session") and meth in ("persist", "merge", "remove", "find", "createQuery", "createNativeQuery", "getReference", "save", "delete", "get"):
                 op = "write" if meth in ("persist", "merge", "remove", "save", "delete") else "read"
-                rest = l[m.end() - 1:]
+                rest = "()" if ref else l[m.end() - 1:]
                 if meth in ("createQuery", "createNativeQuery"):
                     # the query string decides: native SQL names a table, JPQL / HQL an entity class
-                    lit = re.match(r"\(\s*\"((?:[^\"\\]|\\.)*)\"", rest + " " + (lines[i].strip() if i < len(lines) and rest.strip() == "(" else ""))
+                    lit = re.match(r"\(\s*\"((?:[^\"\\]|\\.)*)\"", rest + " " + (lines[i + joined].strip() if i + joined < len(lines) and rest.strip() == "(" else ""))
                     ent = None
                     if lit and sql_table(lit.group(1)):
                         op, name = sql_operation(lit.group(1)), sql_table(lit.group(1))
@@ -1743,6 +2178,9 @@ def _controllers(idx, sf, facts, repo):
                     facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation=op, logical_name=name, method=meth)
                     # a JPQL select of an entity loads its EAGER relations with it (a bulk update or delete loads nothing)
                     for rt in (repo.related(ent, False) if ent and op == "read" and meth == "createQuery" and re.match(r"\s*select\s+\w+\s+from\b", lit.group(1), re.I) else ()):
+                        facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation="read", logical_name=rt, method=meth, via="jpa_relation")
+                    # join fetch of a JPQL select: the joined relations are loaded with the entity
+                    for rt in (repo.jpql_joins(lit.group(1)) if lit and op == "read" and meth == "createQuery" else ()):
                         facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology=repo.tech, operation="read", logical_name=rt, method=meth, via="jpa_relation")
                     continue
                 em = re.search(r"\b([A-Z]\w*)\.class", rest)
@@ -1780,6 +2218,7 @@ def _controllers(idx, sf, facts, repo):
                 facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol=scheme or "unknown", operation=meth, sdk_service=None, host=host or "variable:" + ftype, entity_kind="system", package=ftype)
                 if scheme == "http" and host and not is_local(host):
                     facts.add("weakness", DET, _ev(sf, i), file=sf.path, weakness_kind="unencrypted_transport", name=f"plain http:// to {host}")
+        l = l0
         m = re.search(r"ManagedChannelBuilder\.(?:forAddress\(\s*([^,]+),|forTarget\(\s*([^)]+)\))", l)
         if m:
             arg = (m.group(1) or m.group(2) or "").strip()

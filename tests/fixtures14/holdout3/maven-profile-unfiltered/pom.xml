@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>fx</groupId>
+    <artifactId>demo</artifactId>
+    <version>1</version>
+    <dependencies>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
+        <dependency><groupId>org.springdoc</groupId><artifactId>springdoc-openapi-starter-webmvc-api</artifactId></dependency>
+    </dependencies>
+    <properties>
+        <spring.profiles.active>dev</spring.profiles.active>
+    </properties>
+    <profiles>
+        <profile>
+            <id>dev</id>
+            <activation><activeByDefault>true</activeByDefault></activation>
+            <properties><spring.profiles.active>dev</spring.profiles.active></properties>
+        </profile>
+        <profile>
+            <id>prod</id>
+            <properties><spring.profiles.active>prod</spring.profiles.active></properties>
+        </profile>
+    </profiles>
+</project>

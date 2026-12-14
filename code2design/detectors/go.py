@@ -29,7 +29,20 @@ STORE_IMPORTS = [("github.com/go-redis/redis", "redis"), ("github.com/redis/go-r
 SDK_IMPORTS = [("github.com/stripe/stripe-go", ("Stripe API", "api.stripe.com", "system")), ("cloud.google.com/go/profiler", ("Google Cloud Profiler", None, "system")), ("go.opentelemetry.io/otel/exporters/otlp", ("OTLP collector", None, "system")),
                ("github.com/sendgrid/sendgrid-go", ("SendGrid API", "api.sendgrid.com", "system")), ("github.com/sashabaranov/go-openai", ("OpenAI API", "api.openai.com", "llm_api")),
                ("github.com/anthropics/anthropic-sdk-go", ("Anthropic API", "api.anthropic.com", "llm_api")), ("cloud.google.com/go/vertexai", ("Google Vertex AI", None, "llm_api")),
-               ("github.com/google/generative-ai-go", ("Google Gemini API", "generativelanguage.googleapis.com", "llm_api")), ("github.com/twilio/twilio-go", ("Twilio API", "api.twilio.com", "system"))]
+               ("github.com/google/generative-ai-go", ("Google Gemini API", "generativelanguage.googleapis.com", "llm_api")), ("github.com/twilio/twilio-go", ("Twilio API", "api.twilio.com", "system")),
+               # clients of fixed public APIs: rollbar-go posts to api.rollbar.com, go-github to api.github.com, ...
+               ("github.com/rollbar/rollbar-go", ("Rollbar API", "api.rollbar.com", "system")), ("github.com/google/go-github", ("GitHub API", "api.github.com", "system")),
+               ("github.com/getsentry/sentry-go", ("Sentry", None, "system")), ("github.com/bugsnag/bugsnag-go", ("Bugsnag API", "notify.bugsnag.com", "system")),
+               ("github.com/slack-go/slack", ("Slack API", "slack.com", "system")),
+               # autocert obtains certificates from Let's Encrypt (its default ACME directory) during TLS handshakes
+               ("golang.org/x/crypto/acme/autocert", ("Let's Encrypt (ACME)", "acme-v02.api.letsencrypt.org", "system")), ("github.com/caddyserver/certmagic", ("Let's Encrypt (ACME)", "acme-v02.api.letsencrypt.org", "system"))]
+# SDKs whose network use belongs to the process (a TLS listener fetching certificates), not to the function that sets them up
+PROCESS_SDKS = {"golang.org/x/crypto/acme/autocert", "github.com/caddyserver/certmagic"}
+# golang.org/x/oauth2/<provider>: the Endpoint of a provider package; Config.Exchange / Client / TokenSource talk to it
+OAUTH2_PROVIDERS = {"github": ("GitHub", "github.com"), "google": ("Google", "oauth2.googleapis.com"), "facebook": ("Facebook", "graph.facebook.com"),
+                    "microsoft": ("Microsoft", "login.microsoftonline.com"), "gitlab": ("GitLab", "gitlab.com"), "bitbucket": ("Bitbucket", "bitbucket.org"),
+                    "slack": ("Slack", "slack.com"), "linkedin": ("LinkedIn", "www.linkedin.com"), "amazon": ("Amazon", "api.amazon.com"),
+                    "spotify": ("Spotify", "accounts.spotify.com"), "twitch": ("Twitch", "id.twitch.tv"), "paypal": ("PayPal", "api.paypal.com")}
 ROUTER_TYPES = re.compile(r"\*?(gin\.RouterGroup|gin\.Engine|gin\.IRouter|gin\.IRoutes|mux\.Router|chi\.Router|chi\.Mux|echo\.Group|echo\.Echo|fiber\.Router|fiber\.App|http\.ServeMux)")
 CTORS = r"(gin\.Default|gin\.New|mux\.NewRouter|chi\.NewRouter|chi\.NewMux|echo\.New|fiber\.New|http\.NewServeMux)\("
 APP_CTOR = re.compile(r"\b(\w+)\s*:?=\s*" + CTORS)
@@ -103,6 +116,20 @@ def _no_comments(s):
             continue
         out.append(s[j]); j += 1
     return "".join(out)
+
+
+def _open_raw(s):
+    """True when s ends inside a Go raw string literal (a backtick opened and not closed)."""
+    j = 0
+    while j < len(s):
+        k = _skip(s, j)
+        if k is not None:
+            if s[j] == "`" and s.find("`", j + 1) < 0:
+                return True
+            j = k
+            continue
+        j += 1
+    return False
 
 
 def _split_top(s, base=0):
@@ -216,6 +243,52 @@ def _mw_kind(arg, imports=(), depth=0):
     if not kind:
         return None
     return kind, nm, bool(re.search(r"\bSkipper\s*:", inner))
+
+
+_REJECT = re.compile(r"\bhttp\.(?:Error|Redirect|NotFound)\(|\.WriteHeader\(|\bStatus(?:Unauthorized|Forbidden)\b|\b(?:401|403)\b|\b\w*[Ee]rror\w*\(\s*\w+\s*,|\.(?:AbortWithStatus\w*|JSON|String)\(")
+_PASS = re.compile(r"\.ServeHTTP\(|\bnext\s*\(")
+
+
+def _mw_passes_through(repo, sf, name, offset):
+    """True when a net/http middleware (func(next http.Handler) http.Handler, a project function or method) only
+    loads identity: its handler ends by calling next unconditionally and no top-level branch writes a rejection
+    and returns, so a request without credentials still reaches the route (session loading, optional auth)."""
+    hit = repo.callee(sf, name, offset)
+    if hit is None:
+        return False
+    hsf, hm = hit
+    mt = repo.masked(hsf)
+    end = _match_close(mt, hm.end() - 1)
+    if end is None:
+        return False
+    lm = re.compile(r"\bfunc\s*\(\s*\w+\s+http\.ResponseWriter").search(mt, hm.end(), end)
+    if lm is None:
+        return False
+    bo = mt.find("{", lm.end())
+    bc = _match_close(mt, bo) if 0 <= bo < end else None
+    if bc is None:
+        return False
+    body, j, tail = mt[bo + 1:bc], 0, 0
+    while j < len(body):
+        if body[j] == "{":
+            close = _match_close(body, j)
+            if close is None:
+                return False
+            blk = body[j + 1:close]
+            # a branch that rejects: writes an error, status or redirect and returns without calling next
+            top = re.sub(r"\{[^{}]*\}", "", blk)
+            while re.search(r"\{[^{}]*\}", top):
+                top = re.sub(r"\{[^{}]*\}", "", top)
+            # an `if`/`else` branch that returns without calling next ends the request there whatever it writes
+            # (a helper such as unauthorized(w), w.Write, nothing at all): the middleware blocks
+            hdr = body[max(body.rfind("\n", 0, j), body.rfind("}", 0, j)) + 1:j]
+            branch = bool(re.match(r"\s*(?:if\b|else\b)", hdr))
+            if not _PASS.search(blk) and re.search(r"\breturn\b", top) and (branch or _REJECT.search(blk)):
+                return False
+            j = tail = close + 1
+            continue
+        j += 1
+    return bool(_PASS.search(body[tail:])) and not re.search(r"\breturn\b", body[tail:].split("ServeHTTP")[0])
 
 
 def _env_for(text, var, depth=0):
@@ -941,6 +1014,149 @@ def run(idx, facts):
         _file(idx, sf, facts, repo)
     _consumers(idx, facts, repo)
     _grpc_interceptors(facts, repo)
+    _tasks(facts, repo)
+    _sdk_calls(facts, repo)
+
+
+# SDK functions that only build a value: pointer helpers named after a Go basic type (go-github's github.String,
+# aws.Bool) and functional options (slack.MsgOptionText, option.WithAPIKey, sentry.WithX)
+_SDK_VALUE_HELPER = re.compile(r"(?:String|Bool|Byte|Rune|Int|Int8|Int16|Int32|Int64|Uint|Uint8|Uint16|Uint32|Uint64|Float32|Float64"
+                               r"|Ptr|Stringify|Time|Timestamp)|\w*Options?|\w*Option[A-Z]\w*|With[A-Z]\w*")
+
+
+def _sdk_calls(facts, repo):
+    """Call sites of SDK clients: every call on the imported package (rollbar.Error(..), github.NewClient(..)) is
+    where the program talks to that service, so the functions that reach it are known. An OAuth2 config whose
+    Endpoint comes from golang.org/x/oauth2/<provider> talks to that provider where the package exchanges a code
+    or builds a token client (Config.Exchange / .Client / .TokenSource / .PasswordCredentialsToken)."""
+    for sf in sorted(repo.files, key=lambda f: f.path):
+        mt = repo.masked(sf)
+        for local, path in sorted(sf.bindings.items()):
+            sdk = next((v for imp, v in SDK_IMPORTS if path == imp or path.startswith(imp + "/")), None)
+            if sdk is None or any(path == imp or path.startswith(imp + "/") for imp in PROCESS_SDKS) or sf.go_imports.get(local) is not None:
+                continue
+            seen = set()
+            for m in re.finditer(r"(?<![\w.])" + re.escape(local) + r"\.([A-Z]\w*)\s*\(", mt):
+                if _SDK_VALUE_HELPER.fullmatch(m.group(1)):
+                    continue                      # builds a value or an option locally; nothing is sent
+                ln = sf.line_of_offset(m.start())
+                if ln not in seen:
+                    seen.add(ln)
+                    facts.add("outbound_call", DET, _ev(sf, ln), file=sf.path, protocol="https", operation="call", sdk_service=sdk[0], host=sdk[1], entity_kind=sdk[2], package=path)
+    for d, text in sorted(repo.pkg_text.items()):
+        provs = set()
+        for sf in repo.files:
+            if os.path.dirname(sf.path) != d:
+                continue
+            for local, path in sf.bindings.items():
+                pm = re.fullmatch(r"golang\.org/x/oauth2/(\w+)", path)
+                if pm and pm.group(1) in OAUTH2_PROVIDERS and re.search(r"(?<![\w.])" + re.escape(local) + r"\.Endpoint\b", repo.masked(sf)):
+                    provs.add(pm.group(1))
+        if len(provs) != 1:
+            continue                              # one provider configured in the package: its calls go there
+        name, host = OAUTH2_PROVIDERS[provs.pop()]
+        for sf in repo.files:
+            if os.path.dirname(sf.path) != d:
+                continue
+            for m in re.finditer(r"\.(Exchange|PasswordCredentialsToken|DeviceAuth|DeviceAccessToken)\s*\(", repo.masked(sf)):
+                facts.add("outbound_call", DET, _ev(sf, sf.line_of_offset(m.start())), file=sf.path, protocol="https", operation="oauth", sdk_service=f"{name} identity provider",
+                          host=host, entity_kind="system", package="golang.org/x/oauth2")
+
+
+_TIMER_CHAN = re.compile(r"\btime\.(?:After|Tick)\s*\(|\.C\b")
+_EXIT = re.compile(r"\b(?:return|break|goto)\b|\bos\.Exit\(|\bpanic\(|\blog\.Fatal")
+
+
+def _flat(block):
+    """The block's own statements: nested {..} bodies removed."""
+    prev = None
+    while prev != block:
+        prev, block = block, re.sub(r"\{[^{}]*\}", "", block)
+    return block
+
+
+def _periodic_loop(body):
+    """True when a function body (masked text) repeats work on a timer for as long as it runs: an unbounded loop
+    (`for {`, `for range ticker.C`, `for cond {` without a counter) that ranges over a ticker channel
+    (time.Tick, t.C), sleeps or waits on a timer channel as one of its own statements, or selects a timer case
+    (time.After, t.C) that goes on looping. A bounded retry loop, a sleep only on an error branch and a timer case
+    that ends the loop (a timeout) are not periodic."""
+    for m in re.finditer(r"\bfor\b([^{};]*(?:;[^{}]*)?)\{", body):
+        hdr = m.group(1).strip()
+        if ";" in hdr or re.search(r"[^<-]<[^-]|>", hdr) and "range" not in hdr:
+            continue                                        # a counted or bounded loop
+        close = _match_close(body, m.end() - 1)
+        if close is None:
+            continue
+        lb = body[m.end():close]
+        if "range" in hdr and _TIMER_CHAN.search(hdr.split("range", 1)[1]):
+            return True
+        own = _flat(lb)
+        if re.search(r"\btime\.Sleep\s*\(|<-\s*(?:time\.(?:After|Tick)\s*\(|[\w.]+\.C\b)", own):
+            return True
+        for sm in re.finditer(r"\bselect\s*\{", lb):
+            sc = _match_close(lb, sm.end() - 1)
+            if sc is None:
+                continue
+            cases = re.split(r"(?m)^\s*(?:case\b|default\s*:)", lb[sm.end():sc])
+            for c in cases:
+                hc = re.split(r":(?!=)", c, maxsplit=1)
+                head, cbody = hc[0], hc[1] if len(hc) > 1 else ""
+                if _TIMER_CHAN.search(head) and "<-" in head and not _EXIT.search(cbody):
+                    return True
+    return False
+
+
+def _tasks(facts, repo):
+    """Background work: a goroutine started with `go f()` / `go x.f()` / `go func(){..}()` whose body loops on a
+    timer is a scheduled task (TASK <function>) that runs for the life of the process, from the function that
+    starts it; so is a func registered with robfig/cron (c.AddFunc(spec, f))."""
+    done = set()
+    for sf in sorted(repo.files, key=lambda f: f.path):
+        mt = repo.masked(sf)
+        if "go " not in mt and "AddFunc" not in mt:
+            continue
+        cron = bool(re.search(r'"github\.com/robfig/cron(?:/v\d+)?"', sf.text))
+        for m in re.finditer(r"(?m)^\s*go\s+(func\s*\(|[\w.]+\s*\()|\b\w+\.AddFunc\s*\(", mt):
+            if m.group(0).lstrip().startswith("go"):
+                if m.group(1).startswith("func"):
+                    tgt, i = None, m.start(1)
+                else:
+                    tgt, i = re.sub(r"\s+", "", m.group(1)).rstrip("("), None
+            else:
+                if not cron:
+                    continue
+                args, _close = _call_args(mt, m.end() - 1)
+                if not args or len(args) < 2:
+                    continue
+                a1 = args[1][1]
+                tgt, i = (None, args[1][0]) if a1.startswith("func") else (a1, None)
+            encl = None
+            for fh in _FUNC_HDR.finditer(sf.text, 0, m.start()):
+                encl = fh
+            if encl is None or (encl.group(3) not in ("main", "init") and not repo.referenced(encl.group(3))):
+                continue                         # started from a function nothing calls: never runs
+            if tgt is None:                       # a func literal: its own body
+                bo = mt.find("{", i)
+                bc = _match_close(mt, bo) if bo >= 0 else None
+                if bc is None or not (cron or _periodic_loop(mt[bo:bc])):
+                    continue
+                hsf, span, name = sf, (sf.line_of_offset(i), sf.line_of_offset(bc)), encl.group(3)
+            else:
+                hit = repo.callee(sf, tgt, m.start())
+                if hit is None:
+                    continue
+                hsf, hm = hit
+                hmt = repo.masked(hsf)
+                bc = _match_close(hmt, hm.end() - 1)
+                if bc is None or not (cron or _periodic_loop(hmt[hm.end():bc])):
+                    continue
+                span, name = (hsf.line_of_offset(hm.start()), hsf.line_of_offset(bc)), hm.group(3)
+            if (hsf.path, span) in done:
+                continue
+            done.add((hsf.path, span))
+            facts.add("entry_point", DET, _ev(hsf, span[0], span[1]), file=hsf.path, protocol="in_process", method="TASK", path=name,
+                      router="<tasks>", route_controls=[], handler_span=span)
 
 
 def _consumers(idx, facts, repo):
@@ -1447,7 +1663,10 @@ def _outbound_http(sf, facts, i, l, lo, pkg_text, client_cache):
     """http.Get/Post/Head/PostForm, client.Get(..) on an *http.Client, http.NewRequest(WithContext)(..): the URL
     argument resolves to a literal host, an env var (os.Getenv, a variable or struct field set from one) or variable:<expr>."""
     m = re.search(r"\"(https?)://%s[^\"]*\"\s*,\s*([\w.]+)\b", l) or re.search(r"\"(https?)://\"\s*\+\s*([\w.]+)\b", l)
-    if m:
+    # only a URL handed to an HTTP client call on this line: http.Redirect, a Location header or a log line sends nothing
+    client_call = re.search(r"\bhttp\.NewRequest(?:WithContext)?\(", l) or any(_http_client(pkg_text, cm.group(1), client_cache)
+                                                                           for cm in re.finditer(r"\b((?:\w+\.)*\w+)\.(?:Get|Post|Head|PostForm)\(", l))
+    if m and client_call:
         env = _env_for(pkg_text, m.group(2))
         facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol=m.group(1), operation="http", sdk_service=None, host=("env:" + env) if env else "variable:" + m.group(2)[:30], entity_kind="system", package="net/http")
         return
@@ -1672,6 +1891,9 @@ def _file(idx, sf, facts, repo):
         out = []
         for _, a in args:
             r = _mw_kind(a, imports)
+            passthrough = bool(r and r[0] == "authn" and not r[2] and re.fullmatch(r"[A-Za-z_][\w.]*", a.strip()) and _mw_passes_through(repo, sf, a.strip(), starts[line - 1]))
+            if passthrough:
+                r = (r[0], r[1], True)           # identity loading that never rejects a request without credentials
             if not r and re.match(r"^[\w.]+$", a.strip()) and not a.strip().startswith(("middleware.", "http.")):
                 # r.Use(rs.accountCtx): not a control, but its code runs for the routes registered in the same block
                 depth, lo = 0, line
@@ -1693,6 +1915,8 @@ def _file(idx, sf, facts, repo):
                     attrs["router_file"] = router_file
                 if path_prefix:
                     attrs["path_prefix"] = path_prefix
+                if passthrough:
+                    attrs["passthrough"] = True      # not a guard, but its code runs for every route it wraps
                 if r[2]:
                     attrs["conditional"] = True
                     # a Skipper that only lets some HTTP methods through leaves the other methods guarded
@@ -1782,8 +2006,13 @@ def _file(idx, sf, facts, repo):
     i = 0
     while i < len(lines):
         t = lines[i]; start = i + 1
-        while i + 1 < len(lines) and (lines[i + 1].lstrip().startswith(".") or t.rstrip().endswith((".", ",", "("))) and len(t) < 2000:
-            i += 1; t = (t.rstrip() if t.rstrip().endswith(".") else t + " ") + lines[i].strip()
+        # a comment line never continues into the next statement (`// Remove row from database.`); a raw string
+        # literal left open (`db.Query(ctx, \``) runs on until its closing backtick
+        while i + 1 < len(lines) and not t.lstrip().startswith("//") and len(t) < 2000:
+            code = _no_comments(t).rstrip()
+            if not (_open_raw(t) or lines[i + 1].lstrip().startswith(".") or code.endswith((".", ",", "("))):
+                break
+            i += 1; t = (t.rstrip() if code.endswith(".") and not _open_raw(t) else t + " ") + lines[i].strip()
         stmts.append((start, t)); i += 1
 
     for i, l in enumerate(lines, 1):
@@ -1814,6 +2043,8 @@ def _file(idx, sf, facts, repo):
         m = re.search(r"\b(?:http\.ListenAndServe(TLS)?|\w+\.Run(TLS)?|\w+\.Start(TLS)?|\w+\.Listen)\(\s*([^,)]*)", l)
         if m and is_web and re.search(r"(ListenAndServe|\.Run(TLS)?\(|\.Start|\.Listen\()", l) and not re.search(r"\b(cmd|exec|wg|t|group)\.", l):
             facts.add("listener", DET, _ev(sf, i), file=sf.path, port=m.group(4).strip()[:40] or "?", tls=bool(m.group(1) or m.group(2) or m.group(3)))
+        if re.search(r"\bautocert\.NewListener\(", l):       # autocert.NewListener serves TLS on :443
+            facts.add("listener", DET, _ev(sf, i), file=sf.path, port="443", tls=True)
         m = re.search(r"net\.Listen\(\"tcp\",\s*([^)]+)\)", l)
         if m:
             facts.add("listener", DET, _ev(sf, i), file=sf.path, port=m.group(1).strip()[:40], tls=False)
@@ -1969,7 +2200,11 @@ def _file(idx, sf, facts, repo):
         _outbound_http(sf, facts, i, l, lo, pkg_text, repo.client_cache.setdefault(d, {}))
         # ---- routers, groups, mounts
         m = APP_CTOR.search(l)
-        if m:
+        fm = None if m else re.search(r"^\s*(\w+)\s*:\s*" + CTORS, l)      # a struct field built in a literal: Server{router: mux.NewRouter()}
+        if fm:
+            add_router(fm.group(1), i, True, fm.group(2).split(".")[0])
+            facts.add("app", DET, _ev(sf, i), file=sf.path, framework=fm.group(2).split(".")[0])
+        elif m:
             loc = declare(m.group(1), i, m.end(1))
             add_router(loc, i, True, m.group(2).split(".")[0])
             facts.add("app", DET, _ev(sf, i), file=sf.path, framework=m.group(2).split(".")[0])
@@ -2059,11 +2294,54 @@ def _file(idx, sf, facts, repo):
             mount(i, parent, prefix, child[0], child[1], end_line(close))
             mw_controls(mw, i, end_line(close), router=child[1], ordered=False, router_file=child[0])
             unroot(*child)
-        # gorilla r.PathPrefix("/api").Handler(sub)
-        m = re.search(r"\b(\w+)\.PathPrefix\(\s*\"([^\"]*)\"\s*\)\.Handler\(", l)
-        if m and local(m.group(1), i) in routers:
-            args, close = _call_args(text, lo + m.end() - 1)
-            handler_mount(i, local(m.group(1), i), args, end_line(close))
+        # gorilla Route builder: r.PathPrefix("/api").Handler(sub) mounts a router; r.PathPrefix(p).Handler(h),
+        # r.Path(p).Methods(..).HandlerFunc(f), r.Methods(..).Path(p).Handler(h) (also split over lines) is a route.
+        # PathPrefix matches every path under the prefix ('<prefix>/*'); a file server answers GET
+        for m in re.finditer(r"\b(\w+)\.(PathPrefix|Path|Methods|NewRoute|Host|Schemes|Headers|Queries)\(", l):
+            rl = local(m.group(1), i)
+            if not is_web or (rl not in routers and m.group(1) not in ("r", "router", "mux")):
+                continue
+            j, rpath, prefix, rmeths, hargs, hclose = lo + m.start(1) + len(m.group(1)), None, False, [], None, None
+            while True:
+                cm = re.match(r"\s*\.\s*(\w+)\(", text[j:j + 400])
+                if not cm:
+                    break
+                cargs, cclose = _call_args(text, j + cm.end() - 1)
+                if cclose is None:
+                    break
+                if cm.group(1) in ("PathPrefix", "Path") and cargs:
+                    rpath, prefix = literal(cargs[0][1]), cm.group(1) == "PathPrefix"
+                elif cm.group(1) == "Methods":
+                    rmeths += [x.upper() for _o, a in cargs or [] for x in re.findall(r"(?:http\.Method|\")(\w+)", a)]
+                elif cm.group(1) in ("Handler", "HandlerFunc"):
+                    if hargs is not None:
+                        break
+                    hargs, hclose = cargs, cclose  # HandlerFunc returns the *Route: matchers may follow it
+                elif hargs is not None and cm.group(1) not in ("Methods", "Schemes", "Host", "Headers", "Queries", "Name"):
+                    break
+                elif cm.group(1) not in ("Schemes", "Host", "Headers", "Queries", "Name", "NewRoute"):
+                    break                            # Subrouter(), Route(..): not a route of its own
+                j = cclose + 1
+            if hargs is None or rpath is None:
+                continue
+            if rl not in routers:
+                add_router(rl, i, False)
+            if prefix and hargs and handler_mount(i, rl, hargs, end_line(hclose)):
+                continue
+            mw_all = []
+            handler, _strip = unwrap(hargs[-1][1] if hargs else "", mw_all)
+            fileserver = re.search(r"\bFileServer(?:FS)?\(|\bhttp\.FS\(|\bServeFile\(", hargs[-1][1] if hargs else "")
+            meths = list(dict.fromkeys(rmeths)) or (["GET"] if fileserver else ["ANY"])
+            epath = (rpath.rstrip("/") + "/*") if prefix else rpath
+            controls = mw_controls(mw_all, i, end_line(hclose))
+            if handler.startswith("func"):
+                bo = text.find("{", hargs[-1][0])
+                bc = _match_close(text, bo) if bo >= 0 else None
+                attrs = dict(handler_span=(sf.line_of_offset(hargs[-1][0]), sf.line_of_offset(bc) if bc is not None else i))
+            else:
+                attrs = dict(handler_ref=handler.split("(")[0][:120])
+            for meth in meths:
+                facts.add("entry_point", DET, _ev(sf, i, end_line(hclose)), file=sf.path, protocol="http", method=meth, path=epath, router=rl, route_controls=controls, **attrs)
         for m in re.finditer(r"\b(\w+)\.(Use|Pre)\(", l):
             rl = local(m.group(1), i)
             if rl not in routers:
@@ -2228,7 +2506,9 @@ def _file(idx, sf, facts, repo):
                     op = "write" if (meth in ("Insert", "Update", "Delete", "Replace", "Into") or (meth == "From" and writes)) and not nested else "read"
                     facts.add("store_access", DET, _ev(sf, start), file=sf.path, technology=repo.sql_tech, operation=op, logical_name=table, method="query builder")
                 continue
-        m = re.search(r"\b\w+\." + SQL_METHODS + r"\(\s*" + CTX_ARG + r"(?:&\w+,\s*)?[\"`]([^\"`]*)", t)
+        m = re.search(r"\b\w+\." + SQL_METHODS + r"\(\s*" + CTX_ARG + r"(?:&\w+,\s*)?(?:`([^`]*)|\"((?:[^\"\\]|\\.)*))", t)
+        if m and m.group(1) is None:              # a raw string runs to its backtick, a quoted one to its unescaped quote
+            m = re.search(r"\b\w+\." + SQL_METHODS + r"\(\s*" + CTX_ARG + r"(?:&\w+,\s*)?\"((?:[^\"\\]|\\.)*)", t)
         if not m or not SQL_KW.search(m.group(1)):   # the statement held in a variable: query := "SELECT ... FROM " + table
             mv = re.search(r"\b\w+\." + SQL_METHODS + r"\(([^;]*)", t)
             if mv:
@@ -2241,7 +2521,11 @@ def _file(idx, sf, facts, repo):
                         m = ma
                         break
         if m and SQL_KW.search(m.group(1)):
-            facts.add("store_access", DET, _ev(sf, start), file=sf.path, technology=repo.sql_tech, operation=sql_operation(m.group(1)), logical_name=sql_table(m.group(1)), method="sql")
+            main = sql_table(m.group(1))
+            facts.add("store_access", DET, _ev(sf, start), file=sf.path, technology=repo.sql_tech, operation=sql_operation(m.group(1)), logical_name=main, method="sql")
+            for table, op in sql_tables(m.group(1)):        # the tables it joins or selects from besides its own
+                if table != main:
+                    facts.add("store_access", DET, _ev(sf, start), file=sf.path, technology=repo.sql_tech, operation=op if op in ("read", "write") else "read", logical_name=table, method="sql")
             continue
         bm = re.search(r"\.New(Select|Insert|Update|Delete)\(\)", t) if "uptrace/bun" in pkg_text else None
         if bm:                                    # bun: db.NewSelect().Model(x).Relation("Y")

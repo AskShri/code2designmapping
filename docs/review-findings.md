@@ -273,7 +273,37 @@ Not fixed, as specific to one application: a `MapGroup` prefix computed from a t
 
 Two findings of the fixes changed the ground truth of the tuned samples, under conventions now written in `evaluation/ground-truth/README.md`: the Django admin of `django-realworld` is listed as its URL set, and `microservices-demo` lists the gRPC reflection service its shipping service registers. Round 1 of the hold-out shows 3 extra edges on `aspnetcore-realworld`: EF Core cascade deletes, which the round-2 reader listed and the round-1 reader explicitly left out. The hold-out files are left as their readers wrote them.
 
-### Round 14, Java: one rule for conditionally registered Spring beans
+## Round 14: review of v0.12
+
+Five reviewers, one per area, each finding replayed on its fixture by a skeptical verifier who tried to refute it. 89 findings, all 89 confirmed: 37 important, 52 minor; 47 new in v0.12, 40 older. Each fixture is a test in `tests/test_round14_*.py` (fixtures in `tests/fixtures14/`). A second verifier wrote its own variants of each fix; the variants that exposed a problem were fixed and are tests too.
+
+The most serious class was a security control reported wrongly, and the rule the fixes follow is the same everywhere: when the tool cannot decide whether a control applies (a profile, property or option it cannot resolve, a condition it cannot evaluate), the control is kept and marked conditional, or a gap is reported. It is never dropped and never reported as unconditional.
+
+| Area | Finding | Fix |
+|---|---|---|
+| Java | `@Profile` / `@ConditionalOnProperty` evaluation dropped real filter chains and method security: placeholder profiles, a library module's own properties, `config/application.yml`, profiles set by Dockerfiles, compose or `-D` arguments | Every configuration the repository shows is considered; a condition is false only when all agree (below) |
+| Java | Several `SecurityFilterChain` beans were read as one rule list; conditions on a `@Bean` method were ignored | Each chain has its own scope, order and condition |
+| Java | Gradle openapi-generator tasks after the first, and the Kotlin `import` line, were misread; the delegate pattern lost class-level `@PreAuthorize` | Fixed |
+| Java | A generic port extended by several repositories resolved to the first; OpenAPI line lookup was quadratic; and seven smaller ones | Fixed |
+| Go | gRPC interceptors reported as enforced when commented out, added under an `if`, stream-only for unary services, or exempting methods by `FullMethod` | Each case is read; uncertain ones are conditional |
+| Go | An optional token check in a consumer handler counted as authentication | Only a check that rejects counts |
+| Go | Consumer queue names traced through unrelated methods and fields; consumers started through an interface, JetStream `Subscribe`/`Consume` and `ConsumeWithContext` lost | Fixed |
+| Go | grpc-gateway `Register<X>HandlerServer` became a second service; one squirrel import made analysis quadratic; probes under a path parameter stopped being infrastructure | Fixed |
+| C# | Static files served before `UseAuthorization` reported as guarded by the fallback policy; `RequireAuthenticatedUser()` in a named policy taken for the fallback | Middleware order and policy names are read |
+| C# | A MediatR behaviour registered in one service applied to every service; open behaviours ignored their generic constraints; `Send(variable)` took a type from another method | Fixed |
+| C# | `OnDelete` matched by navigation name only; model-wide `DeleteBehavior.Restrict` loops ignored; cascade detection re-read every file per relationship | Fixed, and linear |
+| C# | Typed `IQueryable<Dto>` locals invented stores; and twelve smaller ones (Identity tables, conventions, ProjectTo counts) | Fixed |
+| JavaScript | A typed `app` parameter given a sub-app made the root app's routes inherit the sub-app's authentication | Decided per function and per caller |
+| JavaScript | koa-jwt `unless` matched against the route template; twilio `validate` from config, spread or a variable reported as enforced | Paths matched as the library does; unresolved values are conditional |
+| JavaScript | koa-swagger-decorator `map`/`mapDir` routes, router factories with arguments, and Express sub-app mount paths were lost | Read |
+| JavaScript | `.env.example` and dev compose files decided a service address; env lookups were variables × files | Only deployment files count; read once |
+| Diff action | Per-route questions flooded the list and cut the severe ones; a shallow checkout with no base reported everything as new | Grouped; the action fetches the parent or says there is no base |
+| Python | Re-registering the auth `User` admin dropped its routes; a custom `AdminSite` was one bare route with no staff control | Registrations are read in order and per site |
+| Python | aiosql loaders with the same name in different packages lost every table; and sixteen smaller ones (Celery routing by bare name, `ignore_result`, version gating, managers in `get_object_or_404`) | Fixed |
+
+Two were fixed only in part: an H2 console is not invented for a pure WebFlux application (Spring does not serve one there), and a mixin `save()` whose model cannot be resolved stays unresolved rather than guessed.
+
+### Java: one rule for conditionally registered Spring beans
 
 A `@Profile` / `@ConditionalOnProperty` condition is evaluated against every configuration the repository shows the
 application may run under: `application.*` at the classpath root and in `config/`, the `application-{profile}` files,
@@ -296,3 +326,25 @@ Method-security annotations whose `@Enable*MethodSecurity` sits only on a condit
 conditional controls. Filter chains are ordered across the whole repository: by `@Order`, and by declaration within
 one file. Chains in different files with the same order have no order the sources fix, so neither takes routes away
 from the other, and a chain whose scope overlaps such a chain is conditional.
+
+## Round 15: the third hold-out round
+
+Five more applications the tool had not seen (Flask with SQLAlchemy and Flask-JWT-Extended, a NestJS boilerplate, a Go net/http application, a JHipster Spring Boot application, and an ASP.NET Core repository with three FastEndpoints applications), named in a commit before any scoring, with ground truth from two independent readers, scored at the frozen v0.12.0 commit (`evaluation/holdout3/`). First contact: entry points 0.69/0.49, edges 0.67/0.07. Better than the first two rounds on routes and authentication, as poor on edges.
+
+One diagnostic agent per application traced every miss and extra to a cause: 71 causes, none left unexplained. 52 general causes were fixed, largest first, each with a fixture and a near miss as tests, and checked by an independent verifier:
+
+| # | Cause | Items | Fix |
+|---|---|---|---|
+| 1 | A NestJS global prefix read from `ConfigService` was dropped | 220 | `ConfigService.get` resolved through `registerAs` factories and env defaults; `exclude` honoured |
+| 2 | Table reads made while a bearer token is authenticated (a `JwtDecoder` bean loading the user) were not on the routes | 81 | The application's `JwtDecoder`, `UserDetailsService` and similar beans run for every authenticated route of the chain that uses them |
+| 3 | A Go import of the module's root package was treated as external, so calls through its interfaces dead-ended | 67 | Resolved inside the module |
+| 4 | FastEndpoints endpoints were not recognised | 53 | Endpoint classes found through their bases; routes from the `Configure()` verb calls, with route constants resolved |
+| 5 | YAML block lists were dropped by the properties reader, so the exposed Actuator endpoints were missed | 51 | Read |
+| 6 | Both persistence implementations were described when configuration selects one | 35 | Configuration-selected modules are evaluated; undecidable choices keep both, with a gap |
+| 7 | Marshmallow response schemas were not followed into the relationships and properties they read | 27 | `@marshal_with` and `Schema.dump` follow each dumped field |
+| 8 | A package-level function variable reassigned by another package, Actuator selector sub-paths, a single EF Core engine for a repository of several applications | 16 to 21 each | Each fixed |
+| 9 | Flask-JWT-Extended user loaders, SQLAlchemy association tables, relationship navigation on locals, `@Scheduled` and `go` ticker loops as tasks, multer upload directories, Spring `config/` files, multi-line SQL and repository calls, and more | 1 to 12 each | Each fixed |
+| 10 | A session-loading middleware was classified by its name as blocking authentication | 1 | Only a middleware that rejects counts |
+
+Not fixed: label forms where the tool and the readers write the same thing differently (`ANY` against `GET` for a route with no method restriction, `mssql:` against `sqlserver:`, `/*` against `/**`), judgement calls (a framework's own bookkeeping table, Flask's default static route, ORM unit-of-work side effects of a delete), ground-truth and scoring limits (authentication and edges on infrastructure routes are not scored), and three causes specific to one application. Two general causes stay partly open because the two rounds' readers disagree: Scalar's asset routes (listed in round 3, folded into one route in round 2) and Actuator's `health/**` (written `/health/*` in round 2); emitting either form lowers the other round.
+

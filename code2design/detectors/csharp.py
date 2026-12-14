@@ -1,4 +1,4 @@
-"""C# detector: ASP.NET Core controllers and Ardalis endpoints ([Route] tokens, [Route]-only actions
+"""C# detector: ASP.NET Core controllers, Ardalis endpoints and FastEndpoints endpoints (routes from Configure()) ([Route] tokens, [Route]-only actions
 served on any verb, [HttpX], combined attribute lists, class, inherited and method [Authorize] where
 Roles/Policy make it authorization, [AllowAnonymous]), minimal APIs and route groups (group-level
 RequireAuthorization/AllowAnonymous across statements), Razor Pages, gRPC services, repository and
@@ -35,7 +35,8 @@ IDENTITY_TYPES = ("UserManager", "SignInManager", "RoleManager", "IUserStore", "
 IDENTITY_COLUMNS = [("UserName", "string"), ("NormalizedUserName", "string"), ("Email", "string"), ("NormalizedEmail", "string"), ("EmailConfirmed", "bool"),
                     ("PasswordHash", "string"), ("SecurityStamp", "string"), ("PhoneNumber", "string"), ("TwoFactorEnabled", "bool"), ("LockoutEnd", "DateTimeOffset?")]
 MEDIATOR_TYPES = ("IMediator", "ISender", "IPublisher", "Mediator")
-MEDIATR_HANDLERS = ("IRequestHandler", "INotificationHandler", "IStreamRequestHandler")
+# MediatR, and the source-generated Mediator library (ICommandHandler, IQueryHandler and their stream forms)
+MEDIATR_HANDLERS = ("IRequestHandler", "INotificationHandler", "IStreamRequestHandler", "ICommandHandler", "IQueryHandler", "IStreamCommandHandler", "IStreamQueryHandler")
 
 
 def _attributes(sf, node):
@@ -191,6 +192,9 @@ def _scopes(sf, sets=None, is_ctx=None):
         if n.type != "lambda_expression":
             for m in re.finditer(r"\bvar\s+(\w+)\s*=\s*[\w.]*\.Get(?:Required)?Service<\s*([\w.]+)(?:<\s*([\w.]+)[^>]*>)?\s*>", sf.node_text(n)):
                 names.setdefault(m.group(1), (m.group(2).split(".")[-1], m.group(3).split(".")[-1] if m.group(3) else None))
+            # IDbContextFactory<T>.CreateDbContext(): a context
+            for m in re.finditer(r"\b(?:var|await\s+using\s+var|using\s+var)\s+(\w+)\s*=\s*(?:await\s+)?[\w.]+\s*\.\s*CreateDbContext(?:Async)?\s*\(", sf.node_text(n)):
+                names.setdefault(m.group(1), ("DbContext", None))
             body = sf.node_text(n)
             ents = set((sets or {}).values())
             for m in re.finditer(r"\b(?:IQueryable|IOrderedQueryable)<\s*([\w.]+)\s*>\s+(\w+)\s*=\s*(?:(\w+)\s*\.\s*)?(\w+)?", body):
@@ -457,6 +461,38 @@ def _pipeline_applies(repo, sf, req, cons, projs):
     return True
 
 
+def _dbset_members(sf):
+    """[(entity type, member name, line, declared in an interface)] for `DbSet<T>` properties and fields declared directly in a class body,
+    T not a type parameter of that class."""
+    out = []
+    for n in walk(sf.tree.root_node):
+        if n.type not in ("property_declaration", "field_declaration"):
+            continue
+        if n.type == "property_declaration":
+            t, nm = n.child_by_field_name("type"), n.child_by_field_name("name")
+            decls = [nm] if nm is not None else []
+        else:
+            vd = next((c for c in n.children if c.type == "variable_declaration"), None)
+            t = vd.child_by_field_name("type") if vd is not None else None
+            decls = [c.child_by_field_name("name") or next((x for x in c.children if x.type == "identifier"), None)
+                     for c in (vd.children if vd is not None else ()) if c.type == "variable_declarator"]
+        if t is None:
+            continue
+        tm = re.fullmatch(r"(?:[\w.]+\.)?DbSet\s*<\s*(\w+)\s*>\s*\??", sf.node_text(t))
+        if not tm:
+            continue
+        cls = n.parent.parent if n.parent is not None and n.parent.type == "declaration_list" else None
+        if cls is None or cls.type not in ("class_declaration", "record_declaration", "struct_declaration", "interface_declaration"):
+            continue
+        tps = next((c for c in cls.children if c.type == "type_parameter_list"), None)
+        if tps is not None and tm.group(1) in re.findall(r"\w+", sf.node_text(tps)):
+            continue
+        for d in decls:
+            if d is not None:
+                out.append((tm.group(1), sf.node_text(d), sf.line(n), cls.type == "interface_declaration"))
+    return out
+
+
 class _Repo:
     def __init__(self, idx):
         self.idx = idx
@@ -471,16 +507,21 @@ class _Repo:
         techs = sorted({t for k, t in EF_TECH if re.search(r"\b" + k + r"\(", text)} - {"unknown", "sql"})
         self.tech = techs[0] if len(techs) == 1 else ("sql" if techs else (manifest_engine(idx) or "sql"))
         self.entities = {}   # entity type -> (file, line) from DbSet<T> declarations
+        self.declared = {}   # entity type -> {(file, context class)} declaring a DbSet of it
         C = idx.classes
         self.contexts = {"DbContext"}    # EF Core context types: classes declaring DbSet<T> members and their subclasses
         for sf in self.files:
-            # a member declaration, not a parameter (`this DbSet<T> set`) or a local
-            for m in re.finditer(r"(?<![(,])(?<!\bthis)\s\bDbSet<\s*(\w+)\s*>\s+(\w+)\s*(?=[{;=])", sf.text):
-                ln = sf.line_of_offset(m.start())
-                self.entities.setdefault(m.group(1), (sf.path, ln, m.group(2)))
+            if "DbSet" not in sf.text:
+                continue
+            # a member declaration (property or field of a class), not a parameter (`this DbSet<T> set`), a local,
+            # a cast or a set of one of the enclosing class's type parameters (`DbSet<TEntity>` in a generic helper)
+            for ent, setname, ln, iface in _dbset_members(sf):
+                self.entities.setdefault(ent, (sf.path, ln, setname))
                 owner = C.class_at(sf.path, ln)
                 if owner:
                     self.contexts.add(owner)
+                    if not iface:            # an abstraction over the context: its engine is the implementation's
+                        self.declared.setdefault(ent, set()).add((sf.path, owner))
         self.sets = {setname: ent for ent, (_f, _l, setname) in self.entities.items()}
         self.identity = None             # (file, line, user type) of an ASP.NET Core Identity context
         cs = sorted((k, v) for k, v in C.classes.items() if k[0] in idx.files and idx.files[k[0]].lang == "c_sharp" and not idx.files[k[0]].is_test)
@@ -499,6 +540,7 @@ class _Repo:
             self.sets.setdefault("Users", self.id_tbl["users"])
             self.alias = {t: self.id_tbl[r] for t, r in _identity_types(self).items() if r in self.id_tbl}
         self._projects(idx)
+        self.ent_tech, self.id_tech = self._engines(cs)
         self.pipeline = _mediatr_pipeline(self, cs)
         self.ext = {}                    # query extension method -> [(file, class, element type T)]: `static X Name(this DbSet<T> q)`
         for sf in self.files:
@@ -548,6 +590,80 @@ class _Repo:
         for (f, cls), info in cs:
             if any(b in ("Specification", "SingleResultSpecification") and g for b, g in info["bases"]):
                 self.specs.setdefault(cls, []).append(f)
+
+    def _engines(self, cs):
+        """The database engine per EF Core context rather than per repository: the provider calls (UseSqlServer,
+        UseSqlite, ...) inside each `AddDbContext<T>` / `AddDbContextFactory<T>` / `AddDbContextPool<T>` registration
+        and the context's own OnConfiguring override, bound to T (and its in-repo base contexts) in the projects the
+        registering project references; same-named contexts in unrelated projects stay apart. Several providers for
+        one context (a configuration branch) -> "sql"; none found -> the context project's EF Core provider package,
+        then the repository-wide guess. -> ({entity type: engine}, engine of the Identity context or None)"""
+        import os
+        C = self.idx.classes
+        bases = {}
+        for (f, cls), info in cs:
+            bases.setdefault(cls, set()).update(b.split(".")[-1] for b, _g in info["bases"])
+        regs = []                        # (registering project, context name, {engine})
+        for sf in self.files:
+            if "DbContext" not in sf.text:
+                continue
+            code = _strip_comments(sf.text)
+            for m in re.finditer(r"\bAdd(?:DbContext|DbContextFactory|DbContextPool|PooledDbContextFactory)\s*<([^<>()]*)>\s*\(", code):
+                args = _balanced(code, m.end() - 1)
+                techs = {t for k, t in EF_TECH if re.search(r"\b" + k + r"\s*\(", args)}
+                if not techs:
+                    continue
+                name = m.group(1).split(",")[-1].strip().split(".")[-1]
+                names, todo = {name}, [name]
+                while todo and len(names) < 10:
+                    for b in bases.get(todo.pop(), ()):
+                        if b not in names and b in self.contexts and b != "DbContext":
+                            names.add(b); todo.append(b)
+                for n in names:
+                    regs.append((self.project_of(sf.path), n, techs))
+        pkgs = {"Microsoft.EntityFrameworkCore.SqlServer": "mssql", "Microsoft.EntityFrameworkCore.Sqlite": "sqlite", "Npgsql.EntityFrameworkCore.PostgreSQL": "postgres",
+                "Pomelo.EntityFrameworkCore.MySql": "mysql", "MySql.EntityFrameworkCore": "mysql", "Oracle.EntityFrameworkCore": "sql"}
+        pkg_cache = {}
+
+        def project_pkg(proj):
+            if proj not in pkg_cache:
+                found = set()
+                for p in getattr(self.idx, "config_files", ()):
+                    if p.endswith(".csproj") and os.path.dirname(p) == proj:
+                        try:
+                            with open(os.path.join(self.idx.root, p), encoding="utf-8", errors="replace") as fh:
+                                xml = fh.read()
+                        except OSError:
+                            xml = ""
+                        found |= {t for k, t in pkgs.items() if re.search(r"<PackageReference\s+Include\s*=\s*\"" + re.escape(k) + r"\"", xml)}
+                pkg_cache[proj] = found
+            return pkg_cache[proj]
+
+        def ctx_tech(f, cls):
+            proj = self.project_of(f)
+            techs = set()
+            for rp, n, t in regs:
+                if n == cls and (rp is None or proj is None or proj in self.proj_closure.get(rp, {rp})):
+                    techs |= t
+            info = C.classes.get((f, cls))
+            if info:
+                body = "\n".join(self.idx.files[f].lines[info["start"] - 1:info["end"]])
+                om = re.search(r"\bOnConfiguring\s*\(", body)
+                if om:
+                    techs |= {t for k, t in EF_TECH if re.search(r"\b" + k + r"\s*\(", body[om.end():])}
+            if not techs and proj is not None:
+                techs = project_pkg(proj)
+            if not techs:
+                return None
+            return next(iter(techs)) if len(techs) == 1 else "sql"
+        out = {}
+        for ent, owners in self.declared.items():
+            ts = {ctx_tech(f, c) for f, c in owners}
+            if None in ts:
+                continue                 # one of its contexts is undecided: keep the repository-wide guess
+            out[ent] = ts.pop() if len(ts) == 1 else "sql"
+        idt = ctx_tech(self.identity[0], C.class_at(self.identity[0], self.identity[1])) if self.identity else None
+        return out, idt
 
     def _projects(self, idx):
         """.csproj projects: directory -> the project directories it references (transitively, itself included), and
@@ -764,8 +880,19 @@ def run(idx, facts):
             fields += [{"name": m.group(2), "type": m.group(1)[:30]} for m in re.finditer(r"^\s*public\s+(?:virtual\s+|required\s+)?([\w<>\[\]?., ]+?)\s+(\w+)\s*\{\s*get", "\n".join(idx.files[uf].lines[uinfo["start"] - 1:uinfo["end"]]), re.M)]
         facts.add("schema", DET, _ev(idx.files[f], line), file=f, name=repo.id_tbl["users"], fields=fields, schema_kind="model", class_name=tuser)
     _route_prefix_convention(idx, repo, facts)
+    _deferred_events(idx, repo, facts)
     for sf in repo.files:
         _file(idx, sf, facts, repo)
+    id_tables = set(repo.id_tbl.values())
+    for f in facts.facts[first:]:            # the engine of the context that declares the entity (or the Identity context)
+        if f.get("detector") != DET or f["kind"] != "store_access" or f.get("technology") != repo.tech:
+            continue
+        name = f.get("logical_name")
+        if name in repo.alias or name in id_tables:
+            if repo.id_tech:
+                f["technology"] = repo.id_tech
+        elif name in repo.ent_tech:
+            f["technology"] = repo.ent_tech[name]
     if repo.alias:                       # the Identity entity types are their Identity tables
         for f in facts.facts[first:]:
             if f.get("detector") != DET:
@@ -775,6 +902,72 @@ def run(idx, facts):
             elif f["kind"] == "store_relation":
                 f["source"] = repo.alias.get(f["source"], f["source"])
                 f["target"] = repo.alias.get(f["target"], f["target"])
+
+
+DOMAIN_EVENT_REGISTRATION = ("RegisterDomainEvent", "AddDomainEvent", "RaiseDomainEvent")
+
+
+def _deferred_events(idx, repo, facts):
+    """Domain events raised inside an entity and published after SaveChanges: an EF Core SaveChangesInterceptor
+    registered with AddInterceptors, or a context's SaveChanges override, that reads the tracked entities'
+    events (`ChangeTracker.Entries<TBase>()` ... `.DomainEvents`) and hands them to the mediator. Each
+    `new TEvent(...)` given to the entity's event-registration method (a method of the in-repo base TBase that adds
+    its argument to a collection, or the shared-kernel conventions RegisterDomainEvent / AddDomainEvent /
+    RaiseDomainEvent when TBase is a library type) is then a deferred Publish of TEvent: a call edge from the
+    enclosing method to each notification handler of TEvent, in the hosts that run the dispatcher."""
+    C = idx.classes
+    dispatchers, bases = set(), set()    # projects with a dispatcher, tracked base types
+    registered = "\n".join(_strip_comments(x.text) for x in repo.files if "AddInterceptors" in x.text)
+    for sf in repo.files:
+        if "ChangeTracker" not in sf.text:
+            continue
+        code = _strip_comments(sf.text)
+        for (f, cls), info in C.classes.items():
+            if f != sf.path:
+                continue
+            interceptor = any(b == "SaveChangesInterceptor" for b, _g in info["bases"])
+            if interceptor and not re.search(r"\b" + re.escape(cls) + r"\b", registered):
+                continue                 # never registered: it does not run
+            if not interceptor and cls not in repo.contexts:
+                continue
+            body = "\n".join(code.split("\n")[info["start"] - 1:info["end"]])
+            if not interceptor and not re.search(r"\boverride\s+[\w<>\s]*\bSaveChanges(?:Async)?\s*\(", body):
+                continue
+            em = re.findall(r"\bChangeTracker\s*\.\s*Entries\s*<\s*(?:[\w.]+\.)?(\w+)", body)
+            if em and re.search(r"\.\s*\w*Events\b", body):
+                dispatchers.add(repo.project_of(sf.path))
+                bases.update(em)
+    if not dispatchers:
+        return
+    methods = set()
+    for b in bases:
+        for (f, cls), info in C.classes.items():
+            if cls != b or f not in idx.files or idx.files[f].lang != "c_sharp":
+                continue
+            body = "\n".join(idx.files[f].lines[info["start"] - 1:info["end"]])
+            for mm in re.finditer(r"\b(?:protected|public|internal|private)\s+(?:virtual\s+)?void\s+(\w+)\s*\(\s*[\w.<>?]+\s+(\w+)\s*\)\s*(?:=>|\{)([^;{}]*;)?", body):
+                tail = body[mm.end():mm.end() + 300]
+                if re.search(r"\.\s*Add\s*\(\s*" + re.escape(mm.group(2)) + r"\s*\)", (mm.group(3) or "") + tail.split("}", 1)[0]):
+                    methods.add(mm.group(1))
+    in_repo = {c for (_f, c) in C.classes}
+    if not methods or not all(b in in_repo for b in bases):
+        methods |= set(DOMAIN_EVENT_REGISTRATION)
+    # called inside the entity, or on an entity by application code (`item!.AddDomainEvent(new XEvent(item))`)
+    call_rx = re.compile(r"(?<![\w.])(?:(?:this|base|[A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)*)\s*[!?]?\s*\.\s*)?(" + "|".join(sorted(methods)) + r")\s*\(\s*(?:new\s+([\w.]+)\s*\(|(\w+)\s*\))")
+    for sf in repo.files:
+        if not any(m in sf.text for m in methods) or (None not in dispatchers and not repo.runs_with(sf.path, dispatchers)):
+            continue
+        code = _strip_comments(sf.text)
+        for m in call_rx.finditer(code):
+            line = sf.line_of_offset(m.start())
+            ev = m.group(2)
+            if ev is None:               # a local: `var e = new XEvent(...); RegisterDomainEvent(e);`
+                decl = re.findall(r"\b" + re.escape(m.group(3)) + r"\s*=\s*new\s+([\w.]+)\s*\(", code[max(0, m.start() - 1500):m.start()])
+                ev = decl[-1] if decl else None
+            if not ev:
+                continue
+            for hf, hcls in _mediator_targets(idx, repo, sf, ev, C.class_at(sf.path, line)):
+                facts.add("call_edge", DET, _ev(sf, line), file=sf.path, line=line, target_file=hf, target_symbol=f"{hcls}.Handle")
 
 
 def _route_prefix_convention(idx, repo, facts):
@@ -1099,6 +1292,365 @@ def _mediator_targets(idx, repo, sf, req, caller=None):
     return cands
 
 
+def _split_top(args):
+    """Top-level comma-separated arguments (brackets and string literals respected)."""
+    out, depth, cur, q, i = [], 0, "", None, 0
+    while i < len(args):
+        ch = args[i]
+        if q:
+            cur += ch
+            if ch == "\\" and q == '"' and i + 1 < len(args):
+                cur += args[i + 1]; i += 1
+            elif ch == q:
+                q = None
+        elif ch in "\"'":
+            q = ch; cur += ch
+        elif ch in "([{<":
+            depth += 1; cur += ch
+        elif ch in ")]}>":
+            depth -= 1; cur += ch
+        elif ch == "," and depth == 0:
+            out.append(cur.strip()); cur = ""
+        else:
+            cur += ch
+        i += 1
+    if cur.strip():
+        out.append(cur.strip())
+    return out
+
+
+def _cs_consts(repo):
+    """{(class name, member): value} for `const string X = "..."` and `static readonly string X = "..."` members."""
+    if getattr(repo, "_consts", None) is not None:
+        return repo._consts
+    out = {}
+    C = repo.idx.classes
+    for sf in repo.files:
+        if "string" not in sf.text:
+            continue
+        code = _strip_comments(sf.text)
+        for m in re.finditer(r"\b(?:const|static\s+readonly|readonly\s+static)\s+string\s+(\w+)\s*=\s*@?\"([^\"]*)\"\s*;", code):
+            owner = C.class_at(sf.path, sf.line_of_offset(m.start()))
+            if owner:
+                out.setdefault((owner, m.group(1)), set()).add(m.group(2))
+    repo._consts = out
+    return out
+
+
+def _cs_string(repo, expr, cls):
+    """The value of a C# string expression built from literals, `const string` members (`Member` of the class `cls`
+    or `Type.Member`), `nameof(X)` and interpolations of those; None when any part is computed at run time."""
+    consts = _cs_consts(repo)
+
+    def const(name):
+        parts = name.split(".")
+        vals = consts.get((parts[-2], parts[-1])) if len(parts) >= 2 else consts.get((cls, parts[-1]))
+        return next(iter(vals)) if vals and len(vals) == 1 else None
+
+    def one(e):
+        e = e.strip()
+        m = re.fullmatch(r'@?"([^"]*)"', e)
+        if m:
+            return m.group(1)
+        m = re.fullmatch(r'nameof\s*\(\s*([\w.]+)\s*\)', e)
+        if m:
+            return m.group(1).split(".")[-1]
+        m = re.fullmatch(r'(?:\$@|@\$|\$)"([^"]*)"', e)
+        if m:
+            bad = []
+
+            def hole(h):
+                v = one(h.group(1))
+                if v is None:
+                    bad.append(h.group(1))
+                return v or ""
+            s = re.sub(r"\{([^{}]+)\}", hole, m.group(1).replace("{{", "\0").replace("}}", "\1"))
+            return None if bad else s.replace("\0", "{").replace("\1", "}")
+        if re.fullmatch(r"[A-Za-z_][\w.]*", e):
+            return const(e)
+        return None
+    parts = [p for p in re.split(r"\+(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", expr)]
+    vals = [one(p) for p in parts]
+    return None if any(v is None for v in vals) else "".join(vals)
+
+
+FE_BASE_RX = re.compile(r"^\s*(?:<[^<>{};]*>\s*)?:\s*(?:global::)?(?:FastEndpoints\s*\.\s*)?(?:Endpoint|EndpointWithoutRequest|EndpointWithMapping|EndpointWithMapper|Ep\s*\.\s*(?:Req|NoReq))\b")
+FE_VERBS = {"Get": "GET", "Post": "POST", "Put": "PUT", "Patch": "PATCH", "Delete": "DELETE", "Head": "HEAD", "Options": "OPTIONS"}
+
+
+def _fe_registrations(repo):
+    """FastEndpoints hosts: [(project, route prefix or None when computed)] for every `UseFastEndpoints(...)` call;
+    the prefix is `c.Endpoints.RoutePrefix = "api"` in the configuration lambda ("" when not set)."""
+    if getattr(repo, "_fe_regs", None) is not None:
+        return repo._fe_regs
+    out = []
+    for sf in repo.files:
+        if "UseFastEndpoints" not in sf.text:
+            continue
+        code = _strip_comments(sf.text)
+        for m in re.finditer(r"\.\s*UseFastEndpoints\s*\(", code):
+            args = _balanced(code, m.end() - 1)
+            pm = re.search(r"\bRoutePrefix\s*=\s*([^;,}\n]+)", args)
+            prefix = "" if not pm else _cs_string(repo, pm.group(1), None)
+            out.append((repo.project_of(sf.path), prefix, _fe_configurator(args)))
+    repo._fe_regs = out
+    return out
+
+
+def _fe_configurator(args):
+    """The global endpoint configurator of a UseFastEndpoints(...) configuration (`c.Endpoints.Configurator = ep => ...`),
+    which FastEndpoints applies to every endpoint: "" when none is set, the lambda body when it is a lambda, None when
+    it is a method group or variable whose effect is not read."""
+    cm = re.search(r"\bConfigurator\s*=(?!=)\s*", args)
+    if not cm:
+        return ""
+    lm = re.match(r"\(?\s*\w+\s*\)?\s*=>\s*", args[cm.end():])
+    if not lm:
+        return None
+    rest = args[cm.end() + lm.end():]
+    if rest.startswith("{"):
+        return _balanced(rest, 0)
+    return re.split(r"[;}]", rest, 1)[0]
+
+
+def _fe_uses(repo, sf):
+    """Is the FastEndpoints namespace in scope in this file (a using in it, a `global using` or an implicit
+    `<Using Include="FastEndpoints" />` anywhere in the repository)?"""
+    if re.search(r"^\s*using\s+FastEndpoints\s*;", sf.text, re.M):
+        return True
+    if getattr(repo, "_fe_global", None) is None:
+        import os
+        g = any(re.search(r"^\s*global\s+using\s+FastEndpoints\s*;", x.text, re.M) for x in repo.files)
+        for p in getattr(repo.idx, "config_files", ()):
+            if g:
+                break
+            if p.endswith(".csproj"):
+                try:
+                    with open(os.path.join(repo.idx.root, p), encoding="utf-8", errors="replace") as fh:
+                        g = bool(re.search(r"<Using\s+Include\s*=\s*\"FastEndpoints\"", fh.read()))
+                except OSError:
+                    pass
+        repo._fe_global = g
+    return repo._fe_global
+
+
+def _is_fe_endpoint(repo, info, depth=0):
+    """Does the class derive (directly or through in-repo base classes) from a FastEndpoints endpoint base?"""
+    if FE_BASE_RX.match(info.get("header", "")):
+        return True
+    if depth > 4:
+        return False
+    C = repo.idx.classes
+    for b, _g in info["bases"]:
+        for (f, c), binfo in C.classes.items():
+            if c == b.split(".")[-1] and f in repo.idx.files and repo.idx.files[f].lang == "c_sharp" and _is_fe_endpoint(repo, binfo, depth + 1):
+                return True
+    return False
+
+
+def _fe_group(repo, name):
+    """A FastEndpoints `Group` subclass: (route prefix or None, its configuration text) from `Configure("prefix", ep => ...)`
+    in its constructor."""
+    C = repo.idx.classes
+    for (f, c), info in C.classes.items():
+        if c != name or f not in repo.idx.files or not any(b in ("Group", "SubGroup") for b, _g in info["bases"]):
+            continue
+        body = "\n".join(repo.idx.files[f].lines[info["start"] - 1:info["end"]])
+        m = re.search(r"(?<![\w.])Configure\s*\(", body)
+        if not m:
+            return None, ""
+        args = _split_top(_balanced(body, m.end() - 1))
+        prefix = _cs_string(repo, args[0], c) if args else None
+        parent = re.search(r"\bSubGroup\s*<\s*(\w+)\s*>", info.get("header", ""))
+        if parent and prefix is not None:
+            pp, ptext = _fe_group(repo, parent.group(1))
+            return (None if pp is None else pp.strip("/") + "/" + prefix.strip("/")), ptext + "\n" + " ".join(args[1:])
+        return prefix, " ".join(args[1:])
+    return None, ""
+
+
+def _fe_controls(cfg):
+    """[(kind, name)] and the anonymous verbs ("*" = every verb) of a FastEndpoints Configure() body or group
+    configuration: endpoints require an authenticated user unless AllowAnonymous() is called; Roles, Policies,
+    Permissions, Claims and AccessControl are authorization, AuthSchemes names the authentication schemes."""
+    ctl, anon = [], set()
+    for m in re.finditer(r"(?<![\w.])(?:\w+\s*\.\s*)?(AllowAnonymous|Roles|Policies|Permissions|PermissionsAll|Claims|ClaimsAll|AccessControl|AuthSchemes)\s*\(", cfg):
+        args = _balanced(cfg, m.end() - 1)
+        if m.group(1) == "AllowAnonymous":
+            verbs = re.findall(r"\bHttp\s*\.\s*(\w+)", args)
+            anon |= {v.upper() for v in verbs} if verbs else {"*"}
+        elif m.group(1) == "AuthSchemes":
+            ctl.append(("authn", f"AuthSchemes({', '.join(re.findall(chr(34) + '([^' + chr(34) + ']*)' + chr(34), args)) or args.strip()[:40]})"))
+        else:
+            lits = re.findall(r"\"([^\"]*)\"", args)
+            ctl.append(("authz", f"{m.group(1)}({', '.join(lits) or re.sub(chr(10), ' ', args.strip())[:40]})"))
+    return list(dict.fromkeys(ctl)), anon
+
+
+def _fastendpoints(idx, sf, facts, repo, cls, info, node):
+    """A FastEndpoints endpoint class: the routes are declared in its Configure() override by the verb methods
+    (`Get("/a", "/b")`, `Post(...)`, ...), by `Verbs(Http.GET, ...)` with `Routes(...)`, or by [HttpGet("/a")] on
+    the class; the handler is its HandleAsync / ExecuteAsync override. `Group<T>()` adds the group's prefix and
+    configuration, `UseFastEndpoints(c => c.Endpoints.RoutePrefix = "api")` the global prefix. Emitted only when a
+    host that runs the class calls UseFastEndpoints()."""
+    regs = [(p, pre, gc) for p, pre, gc in _fe_registrations(repo) if p is None or repo.runs_with(sf.path, {p})]
+    if not regs or not _fe_uses(repo, sf) or re.search(r"\babstract\b", sf.node_text(node).split("{", 1)[0]):
+        return False
+    # the global Configurator runs for every endpoint: its AllowAnonymous / Roles / Policies apply to this one too;
+    # when it branches (or is not a lambda) whether they apply is unknown, so every control is only conditional
+    gconfs = [gc for _p, _pre, gc in regs]
+    gcond = any(gc is None or re.search(r"\bif\s*\(|\?|\bswitch\b|\bis\b|&&|\|\||\bforeach\b", _strip_comments(gc)) for gc in gconfs)
+    gtext_all = "\n".join(_strip_comments(gc) for gc in gconfs if gc)
+    prefixes = {pre for _p, pre, _gc in regs}
+    if None in prefixes or len(prefixes) != 1:
+        return True                      # a computed or ambiguous global prefix: the paths are unknown
+    gprefix = prefixes.pop()
+    body = node.child_by_field_name("body")
+    cfg, handler, hline = None, None, None
+    for mnode in (body.children if body is not None else ()):
+        if mnode.type != "method_declaration":
+            continue
+        nm = mnode.child_by_field_name("name")
+        name = sf.node_text(nm) if nm is not None else ""
+        if name == "Configure" and cfg is None:
+            b = mnode.child_by_field_name("body")
+            cfg = sf.node_text(b) if b is not None else sf.node_text(mnode)
+            cline = sf.line(mnode)
+        elif name in ("HandleAsync", "ExecuteAsync") and (handler is None or name == "HandleAsync" and handler != "HandleAsync"):
+            handler, hline = name, sf.line(mnode)
+    attrs = _attributes(sf, node)
+    routes = []                          # (verb, route expression)
+    if cfg is not None:
+        code = _strip_comments(cfg)
+        for m in re.finditer(r"(?<![\w.])(Get|Post|Put|Patch|Delete|Head|Options)\s*\(", code):
+            for a in _split_top(_balanced(code, m.end() - 1)):
+                routes.append((FE_VERBS[m.group(1)], a))
+        vm = re.search(r"(?<![\w.])Verbs\s*\(", code)
+        rm = re.search(r"(?<![\w.])Routes\s*\(", code)
+        if vm and rm:
+            verbs = [v.upper() for v in re.findall(r"\bHttp\s*\.\s*(\w+)", _balanced(code, vm.end() - 1))]
+            for a in _split_top(_balanced(code, rm.end() - 1)):
+                routes += [(v, a) for v in verbs]
+        start_line = cline
+    else:
+        code, start_line = "", info["start"]
+    for n, a in attrs:
+        if n.startswith("Http") and n[4:] in HTTP_VERBS and a:
+            routes.append((n[4:].upper(), _split_top(a)[0]))
+    if not routes:
+        return True
+    gm = re.search(r"(?<![\w.])Group\s*<\s*([\w.]+)\s*>\s*\(", code)
+    gtext, gprefix2 = "", ""
+    if gm:
+        gp, gtext = _fe_group(repo, gm.group(1).split(".")[-1])
+        if gp is None:
+            return True                  # the group's prefix is unknown
+        gprefix2 = gp
+    ctl_pairs, anon = _fe_controls(gtext)
+    own_ctl, own_anon = _fe_controls(code)
+    glob_ctl, glob_anon = _fe_controls(gtext_all)
+    ctl_pairs = list(dict.fromkeys(ctl_pairs + own_ctl + glob_ctl))
+    anon |= own_anon
+    if not gcond:
+        anon |= glob_anon
+    anon |= {"*"} if "AllowAnonymous" in {n for n, _ in attrs} else set()
+    attr_ctl = _authorize_controls(attrs)
+    ctl_pairs = list(dict.fromkeys(ctl_pairs + attr_ctl))
+    facts.add("router", DET, _ev(sf, info["start"]), file=sf.path, local=cls, own_prefix="", root=True)
+    for verb, expr in routes:
+        route = _cs_string(repo, expr, cls)
+        if route is None:
+            continue
+        route = re.sub(r"\{(\w+)(?::[^{}]*)?\??\}", r"{\1}", route)
+        path = "/" + "/".join(p.strip("/") for p in (gprefix, gprefix2, route) if p.strip("/"))
+        is_anon = "*" in anon or verb in anon
+        if is_anon:
+            ctl = []                     # AllowAnonymous metadata on the verb bypasses authentication and every policy
+        else:
+            cflag = dict(conditional=True) if gcond else {}
+            ctl = [facts.add("control", DET, _ev(sf, start_line), file=sf.path, control_kind=k, name=n, scope="route", **cflag) for k, n in ctl_pairs]
+            if not any(k == "authn" for k, _n in ctl_pairs):
+                # FastEndpoints secures every endpoint unless AllowAnonymous() is called
+                ctl.insert(0, facts.add("control", DET, _ev(sf, start_line), file=sf.path, control_kind="authn", name="FastEndpoints default authorization", scope="route", **cflag))
+        extra = dict(handler_file=sf.path, handler_symbol=f"{cls}.{handler}", handler_line=hline) if handler else dict(handler_file=sf.path, handler_scope="class", handler_class=cls)
+        facts.add("entry_point", DET, _ev(sf, start_line), file=sf.path, protocol="http", method=verb, path=path, router=cls, route_controls=ctl,
+                  anonymous=is_anon, **extra)
+    return True
+
+
+SMTP_NAMESPACES = {"System.Net.Mail": "System.Net.Mail", "MailKit.Net.Smtp": "MailKit"}
+
+
+def _smtp_client(repo, sf, lines, i, recv, ftype, spans):
+    """The package of the SmtpClient (System.Net.Mail or MailKit.Net.Smtp) that `recv` holds at line i, or None:
+    a field, parameter or local declared with that type or assigned `new SmtpClient()`, the type written fully
+    qualified or brought in by a using (or a `global using` anywhere in the repository)."""
+    lo = max([s0 for s0, e0 in spans if s0 <= i <= e0] or [max(1, i - 30)])
+    window = "\n".join(lines[max(0, lo - 1):i])
+    decl = re.findall(r"\bnew\s+((?:[\w.]+\.)?SmtpClient)\s*\(", "".join(re.findall(r"\b" + re.escape(recv) + r"\s*=\s*new\s+[\w.]+\s*\(", window)))
+    decl += re.findall(r"\b((?:[\w.]+\.)?SmtpClient)\s+" + re.escape(recv) + r"\s*[=;,)]", window)
+    if not decl and ftype and ftype[0] == "SmtpClient":
+        decl = ["SmtpClient"]
+    if not decl:
+        return None
+    t = decl[-1]
+    if "." in t:
+        return SMTP_NAMESPACES.get(t.rsplit(".", 1)[0])
+    used = set(re.findall(r"^\s*using\s+([\w.]+)\s*;", sf.text, re.M))
+    if getattr(repo, "_global_usings", None) is None:
+        repo._global_usings = {g for x in repo.files for g in re.findall(r"^\s*global\s+using\s+([\w.]+)\s*;", x.text, re.M)}
+    hits = [SMTP_NAMESPACES[n] for n in SMTP_NAMESPACES if n in used or n in repo._global_usings]
+    return hits[0] if len(set(hits)) == 1 else ("MailKit" if hits else None)
+
+
+SINGLE_READ_RX = re.compile(r"(?:GetById|GetBy\w+|Find|FirstOrDefault|First|SingleOrDefault|Single|LastOrDefault|Last)(?:Async)?$")
+
+
+def _entity_locals(idx, sf, facts, repo, l, i, typed, spans, ent_locals):
+    """A local read as one entity -- `var c = await _repository.GetByIdAsync(id)` on an IRepository<T>,
+    `var o = await ctx.Orders.FindAsync(id)`, or `var item = order.Items.FirstOrDefault(...)` on a collection
+    navigation of such a local -- holds a T: a call of a method T declares (`c.UpdateName(...)`) is a call edge
+    into the entity's method."""
+    lo = max([s0 for s0, e0 in spans if s0 <= i <= e0] or [0])
+    m = re.search(r"\b(?:var|[A-Z]\w*\??)\s+(\w+)\s*=\s*(?:await\s+)?(_?\w+)\s*!?\s*\.\s*(\w+)(?:\s*\.\s*(\w+))?\s*(?:<[^<>]*>)?\s*\(", l)
+    if m:
+        var, recv, a, b = m.groups()
+        ent = None
+        if (lo, recv) in ent_locals:
+            src = ent_locals[(lo, recv)]
+            t = repo.nav.get(src, {}).get(a)
+            if t and b and (src, a) in repo.coll_nav and SINGLE_READ_RX.match(b):
+                ent = t
+        else:
+            ft = typed(recv)
+            if ft and b is None and ft[0] in REPO_TYPES and ft[0] not in ("IQueryable", "IMongoCollection") and ft[1] and SINGLE_READ_RX.match(a):
+                ent = ft[1]
+            elif ft and b and a in repo.sets and (ft[0] in repo.contexts or ft[0].endswith("Context")) and SINGLE_READ_RX.match(b):
+                ent = repo.sets[a]
+        if ent:
+            ent_locals[(lo, var)] = ent
+        else:
+            ent_locals.pop((lo, var), None)
+    else:                                # a new entity: `var item = new TodoItem { ... }` / `new TodoItem(...)`
+        nm = re.search(r"\b(?:var|[A-Z]\w*\??)\s+(\w+)\s*=\s*new\s+(?:[\w.]+\.)?(\w+)\s*[({]", l)
+        if nm:
+            if nm.group(2) in set(repo.sets.values()):
+                ent_locals[(lo, nm.group(1))] = nm.group(2)
+            else:
+                ent_locals.pop((lo, nm.group(1)), None)
+    for cm in re.finditer(r"(?<![\w.])(\w+)\s*!?\s*\.\s*(\w+)\s*\(", l):
+        ent = ent_locals.get((lo, cm.group(1)))
+        if not ent:
+            continue
+        tf = idx.type_file(sf, ent)
+        info = idx.classes.classes.get((tf, ent)) if tf else None
+        if not info:
+            continue
+        body = "\n".join(idx.files[tf].lines[info["start"] - 1:info["end"]])
+        if re.search(r"\b(?:public|internal)\s+(?:virtual\s+|async\s+|override\s+)*[\w<>\[\]?,. ]+?\s+" + re.escape(cm.group(2)) + r"\s*\(", body):
+            facts.add("call_edge", DET, _ev(sf, i), file=sf.path, line=i, target_file=tf, target_symbol=f"{ent}.{cm.group(2)}")
+
+
 def _file(idx, sf, facts, repo):
     text, lines = sf.text, sf.lines
     C = idx.classes
@@ -1131,6 +1683,8 @@ def _file(idx, sf, facts, repo):
     for start, end, cls, info in classes:
         node = nodes.get((cls, start))
         if node is None:
+            continue
+        if _is_fe_endpoint(repo, info) and _fastendpoints(idx, sf, facts, repo, cls, info, node):
             continue
         own_attrs = _attributes(sf, node)
         names = {a for a, _ in own_attrs}
@@ -1263,6 +1817,7 @@ def _file(idx, sf, facts, repo):
         return bool(ft) and not (ft[0] in repo.contexts or ft[0].endswith("Context"))
     _nav_filters(sf, facts, repo, scopes, not_ctx)
     _projections(idx, sf, facts, repo, scopes)
+    ent_locals = {}
     for i, l in enumerate(lines, 1):
         s = l.strip()
         if s.startswith("//"):
@@ -1432,6 +1987,7 @@ def _file(idx, sf, facts, repo):
                         if (preq is None and _pipeline_applies(repo, sf, short, cons, projs)) or \
                                 (preq == short and short and _pipeline_applies(repo, sf, short, (), projs)):
                             facts.add("call_edge", DET, _ev(sf, i), file=sf.path, line=i, target_file=pf, target_symbol=f"{pcls}.{pmeth}")
+        _entity_locals(idx, sf, facts, repo, l, i, typed, method_spans(), ent_locals)
         if repo.specs and "new " in l:
             for nm in re.finditer(r"\bnew\s+(\w+)\s*\(", l):
                 for hf in repo.specs.get(nm.group(1), ()):
@@ -1498,4 +2054,8 @@ def _file(idx, sf, facts, repo):
         m = re.search(r"(ConnectionMultiplexer\.Connect|AddStackExchangeRedisCache)\(", l)
         if m:
             facts.add("store_access", DET, _ev(sf, i), file=sf.path, technology="redis", operation="client_init", package="StackExchange.Redis")
+        for cm in re.finditer(r"(?<![\w.])(_?\w+)\s*\.\s*(Send|SendAsync|SendMailAsync|Connect|ConnectAsync)\s*\(", l):
+            pkg = _smtp_client(repo, sf, lines, i, cm.group(1), typed(cm.group(1)), method_spans())
+            if pkg:                               # a mail client's call site: the route reaches the relay here
+                facts.add("outbound_call", DET, _ev(sf, i), file=sf.path, protocol="smtp", operation=cm.group(2), sdk_service="SMTP mail relay", host=None, entity_kind="system", package=pkg)
 

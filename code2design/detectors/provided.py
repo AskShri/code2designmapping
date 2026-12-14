@@ -18,11 +18,99 @@ DEV_COND_RX = re.compile(r"\bif\s*\(\s*!?\s*(?:(?:[\w.]+\.)?(?:IsDevelopment|IsP
 # (language, regex, [(method, path template, infrastructure)], provider). {0} is the first captured path,
 # {0|default} uses the default when the argument is absent. The receiver is group "recv".
 RULES = [
-    ("c_sharp", r"(?P<recv>\w+)\s*\.\s*MapHealthChecks\(\s*\"([^\"]+)\"", [("ANY", "{0}", True)], "Microsoft.AspNetCore.Diagnostics.HealthChecks"),   # endpoints.Map: every method
-    ("c_sharp", r"(?P<recv>\w+)\s*\.\s*MapOpenApi\(\s*(?:\"([^\"]+)\")?\s*\)", [("GET", "{0|/openapi/v1.json}", True)], "Microsoft.AspNetCore.OpenApi"),     # AddOpenApi() names its document "v1"
-    ("c_sharp", r"(?P<recv>\w+)\s*\.\s*MapScalarApiReference\(\s*(?:\"([^\"]+)\")?", [("GET", "{0|/scalar}", True), ("GET", "{0|/scalar}/{documentName}", True)], "Scalar.AspNetCore"),
+    # C# path arguments: a string literal or a `const string` / `static readonly string` member (group "ident")
+    ("c_sharp", r"(?P<recv>\w+)\s*\.\s*MapHealthChecks\(\s*(?:\"([^\"]+)\"|(?P<ident>[A-Za-z_][\w.]*)(?=\s*[,)]))", [("ANY", "{0}", True)], "Microsoft.AspNetCore.Diagnostics.HealthChecks"),   # endpoints.Map: every method
+    ("c_sharp", r"(?P<recv>\w+)\s*\.\s*MapOpenApi\(\s*(?:\"([^\"]+)\"|(?P<ident>[A-Za-z_][\w.]*))?\s*\)", [("GET", "{0|/openapi/v1.json}", True)], "Microsoft.AspNetCore.OpenApi"),     # AddOpenApi() names its document "v1"
+    ("c_sharp", r"(?P<recv>\w+)\s*\.\s*MapScalarApiReference\(\s*(?:\"([^\"]+)\"|(?P<ident>[A-Za-z_][\w.]*)(?=\s*[,)]))?", [("GET", "{0|/scalar}", True), ("GET", "{0|/scalar}/{documentName}", True)], "Scalar.AspNetCore"),
     ("typescript", r"(?P<recv>\w+)\s*\.\s*setup\(\s*['\"`]([^'\"`$]+)['\"`]", [("GET", "{0}", True), ("GET", "{0}-json", True)], "@nestjs/swagger"),
 ]
+
+
+class _Resolved:
+    """A rule match whose identifier argument was replaced by the constant's value (for _fill)."""
+    def __init__(self, m, value):
+        self.m, self.re, self.value = m, m.re, value
+
+    def group(self, n):
+        return self.value if n == 2 else self.m.group(n)
+
+    def start(self, *a):
+        return self.m.start(*a)
+
+
+def _cs_const(idx, sf, name):
+    """The value of a C# `const string` / `static readonly string` member: `Name` in the same file, `Type.Name` in the
+    file declaring class Type (or any file when unique); None when unknown or ambiguous."""
+    parts = name.split(".")
+    rx = r"\b(?:const|static\s+readonly|readonly\s+static)\s+string\s+" + re.escape(parts[-1]) + r"\s*=\s*@?\"([^\"]*)\"\s*;"
+    if len(parts) == 1:
+        vals = set(re.findall(rx, _mask_comments(sf.text, "c_sharp")))
+    else:
+        vals = set()
+        for x in idx.files.values():
+            if x.lang == "c_sharp" and re.search(r"\b(?:class|struct|record|interface)\s+" + re.escape(parts[-2]) + r"\b", x.text):
+                vals |= set(re.findall(rx, _mask_comments(x.text, "c_sharp")))
+    return vals.pop() if len(vals) == 1 else None
+
+
+def _nswag(idx, facts, made):
+    """NSwag middleware: `UseOpenApi(o => o.Path = ...)` serves the document (default
+    /swagger/{documentName}/swagger.json), `UseSwaggerUi(s => s.Path = ...)` / `UseSwaggerUi3` the UI (default
+    /swagger, and <path>/index.html), `UseReDoc` the ReDoc page (default /redoc); FastEndpoints.Swagger's
+    `UseSwaggerGen([config], [uiConfig])` is UseOpenApi + UseSwaggerUi with the two option lambdas. {documentName}
+    is each document name registered (`DocumentName = "..."` in AddOpenApiDocument / SwaggerDocument; NSwag's
+    default "v1")."""
+    prov = "NSwag.AspNetCore"
+    docs = set()
+    for sf in idx.files.values():
+        if sf.lang == "c_sharp" and not TEST_PATH_RX.search(sf.path) and "DocumentName" in sf.text:
+            docs |= set(re.findall(r"\bDocumentName\s*=\s*\"([^\"]+)\"", _mask_comments(sf.text, "c_sharp")))
+    docs = sorted(docs) or ["v1"]
+    # UseReDoc is also Swashbuckle.AspNetCore.ReDoc's (options RoutePrefix, default "api-docs"): NSwag's only when NSwag
+    # is in use (its package, a document registration or its other middleware) and the options are not Swashbuckle's
+    nswag_used = any(x.lang == "c_sharp" and not TEST_PATH_RX.search(x.path)
+                     and re.search(r"\b(?:using\s+NSwag\b|AddOpenApiDocument|AddSwaggerDocument|SwaggerDocument\s*\(|UseOpenApi|UseSwaggerUi3?|UseSwaggerGen)\b", x.text)
+                     for x in idx.files.values())
+    if not nswag_used:
+        import os
+        for p in getattr(idx, "config_files", ()):
+            if p.endswith(".csproj"):
+                try:
+                    with open(os.path.join(idx.root, p), encoding="utf-8", errors="replace") as fh:
+                        if re.search(r"<PackageReference\s+Include\s*=\s*\"(?:NSwag\.AspNetCore|FastEndpoints\.Swagger)\"", fh.read()):
+                            nswag_used = True
+                            break
+                except OSError:
+                    pass
+    for sf in sorted(idx.files.values(), key=lambda f: f.path):
+        if sf.lang != "c_sharp" or TEST_PATH_RX.search(sf.path) or not re.search(r"\b(?:UseOpenApi|UseSwaggerUi3?|UseReDoc|UseSwaggerGen)\s*\(", sf.text):
+            continue
+        text = _mask_comments(sf.text, "c_sharp")
+        for m in re.finditer(r"\.\s*(UseOpenApi|UseSwaggerUi3?|UseReDoc|UseSwaggerGen)\s*\(", text):
+            args = _top_args(_call_args(text, m.end() - 1) or "")
+            line, cond = sf.line_of_offset(m.start()), _conditional(text, m.start())
+            anon = _before_authorization(text, m.start())
+            kind = m.group(1)
+            if kind == "UseReDoc" and (not nswag_used or any(re.search(r"\bRoutePrefix\b", a) for a in args)):
+                continue                 # Swashbuckle's ReDoc middleware, handled (or not) as Swashbuckle
+
+            def path_of(arg, default):
+                if arg is None or not re.search(r"\.\s*Path\s*=", arg):
+                    return default
+                pm = re.search(r"\.\s*Path\s*=\s*\"([^\"]*)\"", arg)
+                return pm.group(1) if pm else None          # a computed path: unknown
+            routes = []
+            if kind in ("UseOpenApi", "UseSwaggerGen"):
+                doc = path_of(args[0] if args else None, "/swagger/{documentName}/swagger.json")
+                if doc is not None:
+                    routes += [doc.replace("{documentName}", d) for d in docs] if "{documentName}" in doc else [doc]
+            if kind != "UseOpenApi":
+                ui_arg = (args[1] if len(args) > 1 else None) if kind == "UseSwaggerGen" else (args[0] if args else None)
+                ui = path_of(ui_arg, "/redoc" if kind == "UseReDoc" else "/swagger")
+                if ui is not None:
+                    routes += [ui or "/", ui.rstrip("/") + "/index.html"]
+            for path in routes:
+                _add(facts, sf, line, "GET", path, True, prov if kind != "UseSwaggerGen" else "FastEndpoints.Swagger", made, conditional=cond, anonymous=anon)
 
 
 def _major(idx, pkg):
@@ -201,6 +289,44 @@ def _groups(text):
     return out
 
 
+def _nest_prefix_fact(facts, sf):
+    """The global prefix the Nest detector resolved for the application bootstrapped in this file (a configuration
+    value), else ''."""
+    for g in facts.by_kind("global_prefix"):
+        if g["file"] == sf.path and g.get("detector", "").startswith("nest"):
+            return g["prefix"].strip("/")
+    return ""
+
+
+def _nest_swagger_routes(idx, m, after):
+    """The routes SwaggerModule.setup(path, app, document, options) registers on the HTTP adapter. From major 6 the UI
+    is served by the module itself: GET <path>, <path>/index.html, <path>/swagger-ui-init.js and the same script
+    under <path>/<last path segment>/ (relative to the page when it is opened with a trailing slash); the JSON and
+    YAML documents at <path>-json / <path>-yaml unless jsonDocumentUrl / yamlDocumentUrl move them. `ui: false` /
+    `swaggerUiEnabled: false` drop the UI routes, `raw: false` (or a list) the documents."""
+    major = _major(idx, "@nestjs/swagger")
+    path = m.group(2).strip("/")
+    opts = after.split(");", 1)[0]
+    ui = not re.search(r"\b(?:ui|swaggerUiEnabled)\s*:\s*false\b", opts)
+    raw = re.search(r"\braw\s*:\s*(false|\[[^\]]*\])", opts)
+    kinds = {"json", "yaml"} if raw is None else set() if raw.group(1) == "false" else set(re.findall(r"json|yaml", raw.group(1)))
+    out = []
+    if ui:
+        out.append(("GET", path, True))
+        if major >= 6:
+            last = path.split("/")[-1]
+            out += [("GET", path + "/index.html", True), ("GET", path + "/swagger-ui-init.js", True)]
+            if last:
+                out.append(("GET", path + "/" + last + "/swagger-ui-init.js", True))
+    if "json" in kinds:
+        j = re.search(r"jsonDocumentUrl\s*:\s*['\"`]([^'\"`$]+)['\"`]", opts)
+        out.append(("GET", j.group(1) if j else path + "-json", True))
+    if "yaml" in kinds and major >= 6:
+        y = re.search(r"yamlDocumentUrl\s*:\s*['\"`]([^'\"`$]+)['\"`]", opts)
+        out.append(("GET", y.group(1) if y else path + "-yaml", True))
+    return out
+
+
 def _nest_global(text):
     m = re.search(r"\.setGlobalPrefix\(\s*['\"`]([^'\"`]+)['\"`]", text)
     return m.group(1).strip("/") if m else ""
@@ -313,11 +439,31 @@ def _call_args(text, open_at):
     return text[open_at + 1:]
 
 
-def _serves_default_mux(text):
-    """The program listens with http.DefaultServeMux: a nil handler, the mux by name, or a Server without a Handler."""
+def _serves_default_mux(text, pkg_text=None):
+    """The program listens with http.DefaultServeMux: a nil handler, the mux by name, or a Server without a Handler
+    that keeps none (net/http: a nil Server.Handler means DefaultServeMux at serve time, so a later
+    `x.Handler = h` on the variable or field holding that Server sets its own)."""
     if re.search(r"\bListenAndServe(?:TLS)?\([^\n]*,\s*(?:nil|http\.DefaultServeMux)\s*\)|\bHandler\s*:\s*(?:nil|http\.DefaultServeMux)\b|http\.Serve\([^\n]*,\s*(?:nil|http\.DefaultServeMux)\s*\)", text):
         return True
-    return any("Handler" not in _call_args(text, m.end() - 1) for m in re.finditer(r"\bhttp\.Server\s*\{", text))
+    for m in re.finditer(r"\bhttp\.Server\s*\{", text):
+        if "Handler" in _call_args(text, m.end() - 1):
+            continue
+        holder = re.search(r"(\.?)(\w+)\s*(:=|=|:)\s*&?\s*$", text[max(0, m.start() - 80):m.start()])
+        if holder:
+            if holder.group(3) == ":" or holder.group(1):
+                # a struct field: set through any value of the struct in the package (s.server.Handler = h)
+                scope, ref = pkg_text or text, r"\." + re.escape(holder.group(2))
+            else:
+                # a variable: the assignment must reach this binding. A variable declared inside a function
+                # (gofmt: the function runs from `func` at column 0 to `}` at column 0) is set within it.
+                fs = [f for f in re.finditer(r"(?m)^func\b", text[:m.start()])]
+                fe = re.compile(r"(?m)^\}").search(text, m.start()) if fs else None
+                scope = text[fs[-1].start():fe.end()] if fs and fe else (pkg_text or text)
+                ref = r"(?<![\w.])" + re.escape(holder.group(2))
+            if re.search(ref + r"\.Handler\s*=\s*(?!nil\b|http\.DefaultServeMux\b)\S", scope):
+                continue                 # the Handler is set after the Server is built
+        return True
+    return False
 
 
 def _go_debug(idx, facts, made):
@@ -327,12 +473,14 @@ def _go_debug(idx, facts, made):
     import os
     gos = [sf for sf in sorted(idx.files.values(), key=lambda f: f.path) if sf.lang == "go" and not TEST_PATH_RX.search(sf.path) and not sf.path.endswith("_test.go")]
     masked = {sf.path: _mask_comments(sf.text, "go") for sf in gos}
-    listens, default = {}, {}
+    listens, default, pkg = {}, {}, {}
+    for sf in gos:
+        pkg[os.path.dirname(sf.path)] = pkg.get(os.path.dirname(sf.path), "") + "\n" + masked[sf.path]
     for sf in gos:
         d = os.path.dirname(sf.path)
         if re.search(r"\bListenAndServe|\bhttp\.Serve\(|\bhttp\.Server\s*\{", masked[sf.path]):
             listens[d] = True
-            default[d] = default.get(d, False) or _serves_default_mux(masked[sf.path])
+            default[d] = default.get(d, False) or _serves_default_mux(masked[sf.path], pkg[d])
     for sf in gos:
         text = masked[sf.path]
         d = os.path.dirname(sf.path)
@@ -644,7 +792,7 @@ def run(idx, facts):
                     if recv != "SwaggerModule":
                         continue
                     after = text[m.end():m.end() + 400]
-                    gp = _nest_global(text) if re.search(r"useGlobalPrefix\s*:\s*true", after) else ""
+                    gp = (_nest_global(text) or _nest_prefix_fact(facts, sf)) if re.search(r"useGlobalPrefix\s*:\s*true", after) else ""
                 else:
                     gp = ""
                 if recv in groups:
@@ -652,8 +800,16 @@ def run(idx, facts):
                         continue          # a group with a computed prefix: the full path is unknown
                     gp = groups[recv].strip("/")
                 cond = _conditional(text, m.start())
-                if provider == "@nestjs/swagger" and _major(idx, "@nestjs/swagger") >= 6:
-                    routes = routes + [("GET", "{0}-yaml", True)]      # the YAML document was added in later majors
+                if lang == "c_sharp" and m.groupdict().get("ident"):
+                    value = _cs_const(idx, sf, m.group("ident"))
+                    if value is not None:
+                        m = _Resolved(m, value)
+                    elif "{0}" in "".join(t for _m, t, _i in routes) or re.search(r"\bstring\??\s+" + re.escape(m.group("ident").split(".")[-1]) + r"\b", text) \
+                            or re.search(r"\b(?:MapOpenApi|MapHealthChecks)\s*\(", m.group(0)):
+                        continue          # a path computed at run time (the only positional argument is the pattern): unknown
+                    # else an options argument (a delegate variable): the default path
+                if provider == "@nestjs/swagger":
+                    routes = _nest_swagger_routes(idx, m, text[m.end():m.end() + 600])
                 for method, tpl, infra in routes:
                     path = _fill(tpl, m)
                     _add(facts, sf, sf.line_of_offset(m.start()), method, ("/" + gp if gp else "") + "/" + path.strip("/"), infra, provider, made, conditional=cond)
@@ -662,5 +818,6 @@ def run(idx, facts):
     _fastapi_docs(idx, facts, made)
     _flask_static(idx, facts, made)
     _swashbuckle(idx, facts, made)
+    _nswag(idx, facts, made)
     _next_meta(idx, facts, made)
     _aspnet_static(idx, facts, made)

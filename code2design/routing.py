@@ -33,6 +33,7 @@ class Routing:
         self.global_prefix = {}
         self.mvc_prefix = {}          # scope "mvc_controllers": an MVC convention prefix, only for routers marked mvc_controller
         self.module_prefix = {}       # module_dir set: the prefix applies only to routers in that directory
+        self.prefix_exclude = {}      # service -> [(method, path pattern)] that the global prefix does not apply to
         for g in sorted(facts.by_kind("global_prefix"), key=lambda g: g["id"]):
             if g.get("scope") == "mvc_controllers":
                 # per project directory (module_dir) when given; `unrouted` False: only controllers with a route of their own
@@ -42,6 +43,8 @@ class Routing:
                 self.module_prefix.setdefault(service_of(g["file"]), {}).setdefault(g["module_dir"], g["prefix"])
                 continue
             self.global_prefix.setdefault(service_of(g["file"]), g["prefix"])
+            if g.get("exclude"):
+                self.prefix_exclude.setdefault(service_of(g["file"]), list(g["exclude"]))   # Nest setGlobalPrefix({ exclude })
         self.router_controls = {}
         self.service_controls = {}
         for c in facts.by_kind("control"):
@@ -149,8 +152,31 @@ class Routing:
             res.append((full, merged, any(r for _c, r in copies)))
         return res
 
+    def _excluded(self, ep, full):
+        """The route without the global prefix when setGlobalPrefix's `exclude` names it (by path pattern, and by
+        method when given), else `full`."""
+        svc = self.service_of(ep["file"])
+        excl, gp = self.prefix_exclude.get(svc), norm_path(self.global_prefix.get(svc, ""))
+        r = self.routers.get((ep.get("router_file") or ep["file"], ep["router"])) or {}
+        if not excl or gp == "/" or r.get("no_global_prefix") or not (full == gp or full.startswith(gp + "/")):
+            return full
+        rel = norm_path(full[len(gp):])
+        target = re.sub(r"\{[^}]*\}", "{}", rel)
+        if ep.get("version_segment"):     # Nest matches `exclude` against the path without its URI version segment
+            target = norm_path(re.sub(r"(^|/)" + re.escape(ep["version_segment"].strip("/")) + r"(?=/|$)", "", target, count=1))
+        for method, pattern in excl:
+            if method not in ("ANY", ep["method"]):
+                continue
+            pat = norm_path(re.sub(r"\(\.\*\)|\{\*\w*\}|\*\w*", "WILDCARDSEGMENT", pattern))
+            rx = "^" + re.escape(re.sub(r"\{[^}]*\}", "{}", pat)).replace("WILDCARDSEGMENT", ".*").replace(r"\{\}", "[^/]+") + "$"
+            if re.match(rx, target):
+                return rel
+        return full
+
     def _resolve_chain(self, ep, base, ctx, rooted):
         full = norm_path(join_path(base, ep["path"])) if ep["path"] != "*" else "*"
+        if full != "*" and self.prefix_exclude:
+            full = self._excluded(ep, full)
         out = []
         for rkey, (bline, bpos), rbase in ctx:
             for c in self.router_controls.get(rkey, ()):

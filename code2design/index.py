@@ -374,6 +374,42 @@ class RepoIndex:
                 for orig, local in names:
                     sf.bindings[local] = spec + ":" + orig
 
+    def _go_import_dir(self, path):
+        """Repo directory of a Go import path, None when external. Under a go.mod the import path of a
+        package is the module path + "/" + its directory relative to that go.mod (the module path itself
+        is the module root); outside any go.mod (GOPATH layout) the longest repo dir that is a suffix."""
+        if getattr(self, "_go_pkg_paths", None) is None:
+            self._go_pkg_paths, self._go_loose = {}, []
+            mods = {}
+            for d in self._go_dirs:
+                cur = d
+                while True:
+                    if cur not in mods:
+                        mods[cur] = None
+                        try:
+                            with open(os.path.join(self.root, cur, "go.mod"), encoding="utf-8", errors="replace") as fh:
+                                m = re.search(r"^\s*module\s+\"?([^\s\"]+)", fh.read(), re.M)
+                            mods[cur] = m.group(1) if m else None
+                        except OSError:
+                            pass
+                    if mods[cur] is not None:
+                        rel = d[len(cur):].lstrip("/") if cur else d
+                        self._go_pkg_paths[mods[cur] + ("/" + rel if rel else "")] = d
+                        break
+                    if not cur:
+                        if d:
+                            self._go_loose.append(d)
+                        break
+                    cur = os.path.dirname(cur)
+        if path in self._go_pkg_paths:
+            return self._go_pkg_paths[path]
+        best = None
+        for d in self._go_loose:
+            if path == d or path.endswith("/" + d):
+                if best is None or len(d) > len(best):
+                    best = d
+        return best
+
     def _go_imports(self, sf):
         if self._go_dirs is None:
             self._go_dirs = sorted({os.path.dirname(p) for p in self.files if p.endswith(".go")} | set())
@@ -383,13 +419,12 @@ class RepoIndex:
             if "/" not in path and "." not in path and not alias:
                 local = path
             else:
-                local = alias or path.split("/")[-1]
-            # match the longest repo dir that is a suffix of the import path
-            best = None
-            for d in self._go_dirs:
-                if d and (path == d or path.endswith("/" + d)) and (best is None or len(d) > len(best)):
-                    best = d
-            sf.go_imports[local] = best
+                # unaliased: the package name, by convention the last element without a major-version
+                # element (/v2) and without a go- prefix or -go / .go suffix (rollbar-go -> rollbar)
+                segs = path.split("/")
+                last = segs[-2] if len(segs) > 1 and re.fullmatch(r"v\d+", segs[-1]) else segs[-1]
+                local = alias or re.sub(r"^go-|[-.]go$|\.v\d+$", "", last) or last
+            sf.go_imports[local] = self._go_import_dir(path)
             sf.imports.append((path, sf.line_of_offset(m.start(2)), [local]))
             sf.bindings[local] = path
 
