@@ -1,0 +1,176 @@
+{
+  "entry_points": [
+    "GET /todos",
+    "GET /todos/:id",
+    "POST /todos",
+    "PUT /todos/:id",
+    "DELETE /todos/:id",
+    "POST /users/register",
+    "POST /users/login",
+    "POST /users/refresh",
+    "GET /users/confirmEmail",
+    "POST /users/resendConfirmationEmail",
+    "POST /users/forgotPassword",
+    "POST /users/resetPassword",
+    "POST /users/token/:provider",
+    "POST /users/manage/2fa",
+    "GET /users/manage/info",
+    "POST /users/manage/info",
+    "ANY /",
+    "POST /auth/register",
+    "POST /auth/login",
+    "POST /auth/logout",
+    "GET /auth/login/:provider",
+    "GET /auth/signin/:provider",
+    "ANY /todos/:path"
+  ],
+  "infrastructure": [
+    "ANY /health",
+    "ANY /alive",
+    "GET /openapi/v1.json",
+    "GET /scalar",
+    "GET /scalar/:documentName"
+  ],
+  "authenticated": [
+    "GET /todos",
+    "GET /todos/:id",
+    "POST /todos",
+    "PUT /todos/:id",
+    "DELETE /todos/:id",
+    "POST /users/manage/2fa",
+    "GET /users/manage/info",
+    "POST /users/manage/info",
+    "POST /auth/logout",
+    "ANY /todos/:path"
+  ],
+  "stores": [
+    "sqlite:todos",
+    "sqlite:aspnetusers"
+  ],
+  "entities": [
+    "todoapi",
+    "github",
+    "google",
+    "microsoft",
+    "auth0"
+  ],
+  "edges": [
+    [
+      "GET /todos",
+      "sqlite:todos"
+    ],
+    [
+      "GET /todos",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "GET /todos/:id",
+      "sqlite:todos"
+    ],
+    [
+      "GET /todos/:id",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "POST /todos",
+      "sqlite:todos"
+    ],
+    [
+      "POST /todos",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "PUT /todos/:id",
+      "sqlite:todos"
+    ],
+    [
+      "PUT /todos/:id",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "DELETE /todos/:id",
+      "sqlite:todos"
+    ],
+    [
+      "DELETE /todos/:id",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "POST /users/register",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "POST /users/login",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "POST /users/refresh",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "GET /users/confirmEmail",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "POST /users/resendConfirmationEmail",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "POST /users/forgotPassword",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "POST /users/resetPassword",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "POST /users/token/:provider",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "POST /users/manage/2fa",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "GET /users/manage/info",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "POST /users/manage/info",
+      "sqlite:aspnetusers"
+    ],
+    [
+      "POST /auth/register",
+      "todoapi"
+    ],
+    [
+      "POST /auth/login",
+      "todoapi"
+    ],
+    [
+      "GET /auth/signin/:provider",
+      "todoapi"
+    ],
+    [
+      "ANY /todos/:path",
+      "todoapi"
+    ],
+    [
+      "GET /auth/login/:provider",
+      "github"
+    ],
+    [
+      "GET /auth/login/:provider",
+      "google"
+    ],
+    [
+      "GET /auth/login/:provider",
+      "microsoft"
+    ],
+    [
+      "GET /auth/login/:provider",
+      "auth0"
+    ]
+  ],
+  "notes": "[\"Todo.Api/Todos/TodoApi.cs:12-21 group /todos RequireAuthorization+RequireCurrentUser; CheckCurrentUser handler loads user via UserManager (Todo.Api/Authorization/CurrentUserExtensions.cs:20-35) so todos routes read aspnetusers\", \"Todo.Api/Users/UsersApi.cs:15-19 MapIdentityApi<TodoUser> under /users yields register, login, refresh, confirmEmail, resendConfirmationEmail, forgotPassword, resetPassword, manage/2fa, manage/info GET+POST; manage/* use RequireAuthorization inside Identity\", \"Todo.Api/Program.cs:56 app.Map(\\\"/\\\") redirect to /scalar/v1 is ANY /\", \"Todo.Api/Program.cs:52 MapOpenApi, :46 Scalar (Development only); ServiceDefaults/Extensions.cs:108-111 health /health and /alive (Development only)\", \"Todo.Web/Server/TodoApi.cs:19-25 YARP MapForwarder {*path} under /todos, ANY method, to http://todoapi, requires cookie auth\", \"Todo.Web/Server/AuthApi.cs:56 logout RequireAuthorization; external providers conditional on config (AuthenticationExtensions.cs:60-90)\", \"Todo.Web/Server/App.razor:5 @page / is a Blazor page route, not listed\", \"Sqlite configured Todo.Api/Program.cs:24; Todos table from DbSet Todos, Identity tables AspNetUsers\"]"
+}

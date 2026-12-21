@@ -1,0 +1,488 @@
+{
+ "entry_points": [
+  "GET /petclinic/api/owners",
+  "POST /petclinic/api/owners",
+  "GET /petclinic/api/owners/:param",
+  "PUT /petclinic/api/owners/:param",
+  "DELETE /petclinic/api/owners/:param",
+  "POST /petclinic/api/owners/:param/pets",
+  "GET /petclinic/api/owners/:param/pets/:param",
+  "PUT /petclinic/api/owners/:param/pets/:param",
+  "POST /petclinic/api/owners/:param/pets/:param/visits",
+  "GET /petclinic/api/v2/owners",
+  "GET /petclinic/api/pets",
+  "GET /petclinic/api/pets/:param",
+  "PUT /petclinic/api/pets/:param",
+  "DELETE /petclinic/api/pets/:param",
+  "GET /petclinic/api/v2/pets",
+  "GET /petclinic/api/pettypes",
+  "POST /petclinic/api/pettypes",
+  "GET /petclinic/api/pettypes/:param",
+  "PUT /petclinic/api/pettypes/:param",
+  "DELETE /petclinic/api/pettypes/:param",
+  "GET /petclinic/api/specialties",
+  "POST /petclinic/api/specialties",
+  "GET /petclinic/api/specialties/:param",
+  "PUT /petclinic/api/specialties/:param",
+  "DELETE /petclinic/api/specialties/:param",
+  "GET /petclinic/api/vets",
+  "POST /petclinic/api/vets",
+  "GET /petclinic/api/vets/:param",
+  "PUT /petclinic/api/vets/:param",
+  "DELETE /petclinic/api/vets/:param",
+  "GET /petclinic/api/visits",
+  "POST /petclinic/api/visits",
+  "GET /petclinic/api/visits/:param",
+  "PUT /petclinic/api/visits/:param",
+  "DELETE /petclinic/api/visits/:param",
+  "POST /petclinic/api/users",
+  "GET /petclinic/h2-console/*",
+  "POST /petclinic/h2-console/*"
+ ],
+ "infrastructure": [
+  "GET /petclinic",
+  "GET /petclinic/swagger-ui.html",
+  "GET /petclinic/swagger-ui/*",
+  "GET /petclinic/v3/api-docs",
+  "GET /petclinic/v3/api-docs.yaml",
+  "GET /petclinic/v3/api-docs/swagger-config",
+  "GET /petclinic/actuator",
+  "GET /petclinic/actuator/health",
+  "GET /petclinic/actuator/health/*"
+ ],
+ "authenticated": [],
+ "stores": [
+  "*:owners",
+  "*:pets",
+  "*:types",
+  "*:visits",
+  "*:vets",
+  "*:specialties",
+  "*:vet_specialties",
+  "*:users",
+  "*:roles"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "GET /petclinic/api/owners",
+   "*:owners"
+  ],
+  [
+   "GET /petclinic/api/owners",
+   "*:pets"
+  ],
+  [
+   "GET /petclinic/api/owners",
+   "*:types"
+  ],
+  [
+   "GET /petclinic/api/owners",
+   "*:visits"
+  ],
+  [
+   "POST /petclinic/api/owners",
+   "*:owners"
+  ],
+  [
+   "GET /petclinic/api/owners/:param",
+   "*:owners"
+  ],
+  [
+   "GET /petclinic/api/owners/:param",
+   "*:pets"
+  ],
+  [
+   "GET /petclinic/api/owners/:param",
+   "*:types"
+  ],
+  [
+   "GET /petclinic/api/owners/:param",
+   "*:visits"
+  ],
+  [
+   "PUT /petclinic/api/owners/:param",
+   "*:owners"
+  ],
+  [
+   "PUT /petclinic/api/owners/:param",
+   "*:pets"
+  ],
+  [
+   "PUT /petclinic/api/owners/:param",
+   "*:types"
+  ],
+  [
+   "PUT /petclinic/api/owners/:param",
+   "*:visits"
+  ],
+  [
+   "DELETE /petclinic/api/owners/:param",
+   "*:owners"
+  ],
+  [
+   "DELETE /petclinic/api/owners/:param",
+   "*:pets"
+  ],
+  [
+   "DELETE /petclinic/api/owners/:param",
+   "*:types"
+  ],
+  [
+   "DELETE /petclinic/api/owners/:param",
+   "*:visits"
+  ],
+  [
+   "POST /petclinic/api/owners/:param/pets",
+   "*:owners"
+  ],
+  [
+   "POST /petclinic/api/owners/:param/pets",
+   "*:pets"
+  ],
+  [
+   "POST /petclinic/api/owners/:param/pets",
+   "*:types"
+  ],
+  [
+   "POST /petclinic/api/owners/:param/pets",
+   "*:visits"
+  ],
+  [
+   "GET /petclinic/api/owners/:param/pets/:param",
+   "*:owners"
+  ],
+  [
+   "GET /petclinic/api/owners/:param/pets/:param",
+   "*:pets"
+  ],
+  [
+   "GET /petclinic/api/owners/:param/pets/:param",
+   "*:types"
+  ],
+  [
+   "GET /petclinic/api/owners/:param/pets/:param",
+   "*:visits"
+  ],
+  [
+   "PUT /petclinic/api/owners/:param/pets/:param",
+   "*:owners"
+  ],
+  [
+   "PUT /petclinic/api/owners/:param/pets/:param",
+   "*:pets"
+  ],
+  [
+   "PUT /petclinic/api/owners/:param/pets/:param",
+   "*:types"
+  ],
+  [
+   "PUT /petclinic/api/owners/:param/pets/:param",
+   "*:visits"
+  ],
+  [
+   "POST /petclinic/api/owners/:param/pets/:param/visits",
+   "*:visits"
+  ],
+  [
+   "GET /petclinic/api/v2/owners",
+   "*:owners"
+  ],
+  [
+   "GET /petclinic/api/v2/owners",
+   "*:pets"
+  ],
+  [
+   "GET /petclinic/api/v2/owners",
+   "*:types"
+  ],
+  [
+   "GET /petclinic/api/v2/owners",
+   "*:visits"
+  ],
+  [
+   "GET /petclinic/api/pets",
+   "*:pets"
+  ],
+  [
+   "GET /petclinic/api/pets",
+   "*:types"
+  ],
+  [
+   "GET /petclinic/api/pets",
+   "*:owners"
+  ],
+  [
+   "GET /petclinic/api/pets",
+   "*:visits"
+  ],
+  [
+   "GET /petclinic/api/pets/:param",
+   "*:pets"
+  ],
+  [
+   "GET /petclinic/api/pets/:param",
+   "*:types"
+  ],
+  [
+   "GET /petclinic/api/pets/:param",
+   "*:owners"
+  ],
+  [
+   "GET /petclinic/api/pets/:param",
+   "*:visits"
+  ],
+  [
+   "PUT /petclinic/api/pets/:param",
+   "*:pets"
+  ],
+  [
+   "PUT /petclinic/api/pets/:param",
+   "*:types"
+  ],
+  [
+   "PUT /petclinic/api/pets/:param",
+   "*:owners"
+  ],
+  [
+   "PUT /petclinic/api/pets/:param",
+   "*:visits"
+  ],
+  [
+   "DELETE /petclinic/api/pets/:param",
+   "*:pets"
+  ],
+  [
+   "DELETE /petclinic/api/pets/:param",
+   "*:types"
+  ],
+  [
+   "DELETE /petclinic/api/pets/:param",
+   "*:owners"
+  ],
+  [
+   "DELETE /petclinic/api/pets/:param",
+   "*:visits"
+  ],
+  [
+   "GET /petclinic/api/v2/pets",
+   "*:pets"
+  ],
+  [
+   "GET /petclinic/api/v2/pets",
+   "*:types"
+  ],
+  [
+   "GET /petclinic/api/v2/pets",
+   "*:owners"
+  ],
+  [
+   "GET /petclinic/api/v2/pets",
+   "*:visits"
+  ],
+  [
+   "GET /petclinic/api/pettypes",
+   "*:types"
+  ],
+  [
+   "POST /petclinic/api/pettypes",
+   "*:types"
+  ],
+  [
+   "GET /petclinic/api/pettypes/:param",
+   "*:types"
+  ],
+  [
+   "PUT /petclinic/api/pettypes/:param",
+   "*:types"
+  ],
+  [
+   "DELETE /petclinic/api/pettypes/:param",
+   "*:types"
+  ],
+  [
+   "DELETE /petclinic/api/pettypes/:param",
+   "*:pets"
+  ],
+  [
+   "DELETE /petclinic/api/pettypes/:param",
+   "*:visits"
+  ],
+  [
+   "DELETE /petclinic/api/pettypes/:param",
+   "*:owners"
+  ],
+  [
+   "GET /petclinic/api/specialties",
+   "*:specialties"
+  ],
+  [
+   "POST /petclinic/api/specialties",
+   "*:specialties"
+  ],
+  [
+   "GET /petclinic/api/specialties/:param",
+   "*:specialties"
+  ],
+  [
+   "PUT /petclinic/api/specialties/:param",
+   "*:specialties"
+  ],
+  [
+   "DELETE /petclinic/api/specialties/:param",
+   "*:specialties"
+  ],
+  [
+   "DELETE /petclinic/api/specialties/:param",
+   "*:vet_specialties"
+  ],
+  [
+   "GET /petclinic/api/vets",
+   "*:vets"
+  ],
+  [
+   "GET /petclinic/api/vets",
+   "*:vet_specialties"
+  ],
+  [
+   "GET /petclinic/api/vets",
+   "*:specialties"
+  ],
+  [
+   "POST /petclinic/api/vets",
+   "*:vets"
+  ],
+  [
+   "POST /petclinic/api/vets",
+   "*:vet_specialties"
+  ],
+  [
+   "POST /petclinic/api/vets",
+   "*:specialties"
+  ],
+  [
+   "GET /petclinic/api/vets/:param",
+   "*:vets"
+  ],
+  [
+   "GET /petclinic/api/vets/:param",
+   "*:vet_specialties"
+  ],
+  [
+   "GET /petclinic/api/vets/:param",
+   "*:specialties"
+  ],
+  [
+   "PUT /petclinic/api/vets/:param",
+   "*:vets"
+  ],
+  [
+   "PUT /petclinic/api/vets/:param",
+   "*:vet_specialties"
+  ],
+  [
+   "PUT /petclinic/api/vets/:param",
+   "*:specialties"
+  ],
+  [
+   "DELETE /petclinic/api/vets/:param",
+   "*:vets"
+  ],
+  [
+   "DELETE /petclinic/api/vets/:param",
+   "*:vet_specialties"
+  ],
+  [
+   "DELETE /petclinic/api/vets/:param",
+   "*:specialties"
+  ],
+  [
+   "GET /petclinic/api/visits",
+   "*:visits"
+  ],
+  [
+   "GET /petclinic/api/visits",
+   "*:pets"
+  ],
+  [
+   "GET /petclinic/api/visits",
+   "*:owners"
+  ],
+  [
+   "GET /petclinic/api/visits",
+   "*:types"
+  ],
+  [
+   "POST /petclinic/api/visits",
+   "*:visits"
+  ],
+  [
+   "GET /petclinic/api/visits/:param",
+   "*:visits"
+  ],
+  [
+   "GET /petclinic/api/visits/:param",
+   "*:pets"
+  ],
+  [
+   "GET /petclinic/api/visits/:param",
+   "*:owners"
+  ],
+  [
+   "GET /petclinic/api/visits/:param",
+   "*:types"
+  ],
+  [
+   "PUT /petclinic/api/visits/:param",
+   "*:visits"
+  ],
+  [
+   "PUT /petclinic/api/visits/:param",
+   "*:pets"
+  ],
+  [
+   "PUT /petclinic/api/visits/:param",
+   "*:owners"
+  ],
+  [
+   "PUT /petclinic/api/visits/:param",
+   "*:types"
+  ],
+  [
+   "DELETE /petclinic/api/visits/:param",
+   "*:visits"
+  ],
+  [
+   "DELETE /petclinic/api/visits/:param",
+   "*:pets"
+  ],
+  [
+   "DELETE /petclinic/api/visits/:param",
+   "*:owners"
+  ],
+  [
+   "DELETE /petclinic/api/visits/:param",
+   "*:types"
+  ],
+  [
+   "POST /petclinic/api/users",
+   "*:users"
+  ],
+  [
+   "POST /petclinic/api/users",
+   "*:roles"
+  ]
+ ],
+ "notes": "Prefix: server.servlet.context-path=/petclinic/ (application.properties:25) + controller class @RequestMapping(\"/api\" or \"api\") (rest/controller/v1/*RestControllerV1.java, v2/*RestControllerV2.java) + method paths from interfaces generated at build time by openapi-generator-maven-plugin from src/main/resources/openapi.yml (pom.xml openapi-generator execution: interfaceOnly=true, useTags=true, apiPackage rest.api; no class-level base path on interfaces with default requestMappingMode). Paths in openapi.yml: /owners (65), /v2/owners (139), /owners/{ownerId} (206), /owners/{ownerId}/pets (362), /owners/{ownerId}/pets/{petId} (411; GET+PUT only), /owners/{ownerId}/pets/{petId}/visits (528), /pettypes (586), /pettypes/{petTypeId} (670), /pets (838), /v2/pets (872), /pets/{petId} (926), /visits (1093), /visits/{visitId} (1177), /specialties (1344), /specialties/{specialtyId} (1428), /vets (1595), /vets/{vetId} (1680), /users (1847; POST only). GET /oops (openapi.yml:33) is NOT listed: no controller implements the generated OopsApi interface, so it is never registered. Default configuration: spring.profiles.active=h2,spring-data-jpa (application.properties:20). Active repositories are repository/springdatajpa/* (@Profile(\"spring-data-jpa\")); repository/jdbc/* (@Profile(\"jdbc\")) and repository/jpa/* (@Profile(\"jpa\")) are inactive. Database is in-memory H2 (application-h2.properties:3, jdbc:h2:mem:petclinic); stores are written \"*:table\" per README because the engine is profile-selectable (h2/hsqldb/mysql/postgres). Tables from @Table: owners (Owner.java), pets (Pet.java), types (PetType.java), visits (Visit.java), vets (Vet.java), specialties (Specialty.java), vet_specialties (Vet.java @JoinTable; also native DELETE in SpringDataSpecialtyRepositoryImpl.delete), users (User.java), roles (Role.java). Relations driving edges: Owner.pets @OneToMany(cascade ALL, EAGER); Pet.type @ManyToOne(cascade ALL, default EAGER), Pet.owner @ManyToOne (EAGER), Pet.visits @OneToMany(cascade ALL, EAGER); Visit.pet @ManyToOne (EAGER); Vet.specialties @ManyToMany(EAGER) via vet_specialties; User.roles @OneToMany(cascade ALL, EAGER). So loading any owner/pet/visit touches owners, pets, types, visits; loading a vet touches vets, vet_specialties, specialties; saving a user writes users and roles (UserServiceImpl.saveUser). ClinicServiceImpl.savePet also reads types via findPetTypeById. DELETE /pets/:param runs JPQL deletes on Visit and Pet (SpringDataPetRepositoryImpl.delete); DELETE /pettypes/:param selects pets by type and deletes their visits and pets (SpringDataPetTypeRepositoryImpl.delete). POST /owners writes a new owner with no pets (OwnerFieldsDto) so only owners. POST .../visits and POST /visits persist a Visit with a pet reference by id only (VisitMapper petId->pet.id; OwnerRestControllerV1.addVisitToOwner builds new Pet with id) -> visits only. Auth: petclinic.security.enable=false (application.properties:53) activates DisableSecurityConfig (anyRequest().permitAll()); BasicAuthenticationConfig (HTTP Basic, JDBC users/roles, @EnableMethodSecurity) is @ConditionalOnProperty(havingValue=\"true\") so inactive; consequently the @PreAuthorize annotations on controllers are not enforced. authenticated is empty. If security were enabled, all routes would require HTTP Basic and the auth lookup would read users and roles. Provided routes: RootRestControllerV1 @RequestMapping(\"/\") redirects to swagger-ui (any method; listed once as GET under infrastructure). springdoc-openapi-starter-webmvc-ui 3.2.1 (pom.xml) default paths /v3/api-docs, /v3/api-docs.yaml, /v3/api-docs/swagger-config, /swagger-ui.html, /swagger-ui/* -> infrastructure. spring-boot-starter-actuator with no management.* properties: default web exposure is health only -> /actuator and /actuator/health(/*) under infrastructure. H2 console: spring-boot-h2console dependency + spring.h2.console.enabled=true, path /h2-console (application-h2.properties:16-17) -> servlet /h2-console/* listed under entry_points (admin tool, GET and POST); no edges given because it connects to a user-supplied JDBC URL and runs arbitrary SQL. CORS via @CrossOrigin on controllers, no explicit OPTIONS routes. No outbound HTTP/mail/broker calls; spring.docker.compose.enabled=false; no @Scheduled or listeners. entities empty.",
+ "second_reader": {
+  "changes": [],
+  "open_questions": [
+   "H2 console (GET/POST /petclinic/h2-console/*) has no store edges. Its login form lets the caller connect to jdbc:h2:mem:petclinic (application-h2.properties:2) and read or write every table, so edges to all nine stores could be argued. Kept as the first reader left it.",
+   "The root redirect (RootRestControllerV1.java: class and method @RequestMapping(\"/\"), any HTTP method) is listed once as GET under infrastructure. It only redirects to swagger-ui. Whether it belongs under infrastructure or entry_points, and whether to list one method or all of them, is not settled by the README.",
+   "Spring Boot's BasicErrorController (/petclinic/error) is registered by default in every Spring MVC app. It is not listed, and the README does not say whether framework error pages count as provided routes.",
+   "POST /petclinic/api/visits and POST .../pets/:param/visits get only the visits edge. VisitMapper.toVisit maps petId to pet.id, Visit.pet has no cascade, and ClinicServiceImpl.saveVisit calls repository.save, which persists without loading the pet. If the client sends a VisitDto with an id, save merges instead and would load pets, owners and types eagerly. That is an edge case and was left out.",
+   "Endpoint paths depend on code generated at build time (openapi-generator 7.28.0, interfaceOnly=true, default requestMappingMode, so no class-level base path from servers: http://localhost:9966/petclinic/api, openapi.yml:10). There is no target/ directory to confirm this, but the app's own tests call /api/owners, /api/v2/pets and so on, which matches the controller @RequestMapping(\"/api\") plus the spec paths.",
+   "server.servlet.context-path=/petclinic/ (application.properties:25) has a trailing slash. Spring Boot strips it, so the routes are under /petclinic."
+  ]
+ }
+}

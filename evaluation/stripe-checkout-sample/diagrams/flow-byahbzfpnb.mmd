@@ -1,0 +1,10 @@
+%% Control flow: GET /config
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant proc_oqg3pgw3vs as GET /config handler (oqg3)
+  participant ext_slqdx4hifp as Stripe API
+  ext_sga4qktkap->>proc_oqg3pgw3vs: GET /config
+  proc_oqg3pgw3vs->>ext_slqdx4hifp: https
+  ext_slqdx4hifp-->>proc_oqg3pgw3vs: response
+  proc_oqg3pgw3vs-->>ext_sga4qktkap: response

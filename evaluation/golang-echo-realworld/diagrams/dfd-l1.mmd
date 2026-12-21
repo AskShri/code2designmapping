@@ -1,0 +1,40 @@
+%% L1 component view - golang-echo-realworld
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_ycbot7mf4h["container: app"]
+    proc_67y3zi3u46(["store (+2)"])
+    proc_icwfecyxn6(["handler (+19)"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_2puquqk3wg[("SQLite: Article")]
+  store_cjwetcz3jn[("SQLite: Tag")]
+  store_g3bojxzjvx[("SQLite: Follow")]
+  store_mzxhhwb6gk[("SQLite: favorites")]
+  store_pmmghu5vhb[("SQLite: article_tags")]
+  store_slwfxwdsxt[("SQLite: User")]
+  store_soasszmlvf[("SQLite: Comment")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_icwfecyxn6
+  proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql"| store_2puquqk3wg
+  proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql"| store_g3bojxzjvx
+  proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql"| store_mzxhhwb6gk
+  proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql"| store_pmmghu5vhb
+  proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql: SQLite: User record (credential,pii)"| store_slwfxwdsxt
+  proc_67y3zi3u46 -->|"⟨TLS? auth:?⟩ sql"| store_soasszmlvf
+  proc_icwfecyxn6 -->|"call"| proc_67y3zi3u46
+  store_2puquqk3wg -->|"⟨TLS? auth:?⟩ sql"| proc_67y3zi3u46
+  store_cjwetcz3jn -->|"⟨TLS? auth:?⟩ sql"| proc_67y3zi3u46
+  store_g3bojxzjvx -->|"⟨TLS? auth:?⟩ sql"| proc_67y3zi3u46
+  store_mzxhhwb6gk -->|"⟨TLS? auth:?⟩ sql"| proc_67y3zi3u46
+  store_pmmghu5vhb -->|"⟨TLS? auth:?⟩ sql"| proc_67y3zi3u46
+  store_slwfxwdsxt -->|"⟨TLS? auth:?⟩ sql: SQLite: User record (credential,pii)"| proc_67y3zi3u46
+  store_soasszmlvf -->|"⟨TLS? auth:?⟩ sql"| proc_67y3zi3u46
+  style bnd_ycbot7mf4h stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

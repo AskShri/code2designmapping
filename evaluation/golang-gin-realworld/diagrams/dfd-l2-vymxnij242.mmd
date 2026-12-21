@@ -1,0 +1,73 @@
+%% L2 - articles
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: golang-gin-realworld"]
+    proc_2n7bz4zgns(["DELETE /api/articles/{slug} handler"])
+    proc_7okzlwdscp(["POST /api/articles/{slug}/favorite handler"])
+    proc_aqvuumy7eu(["GET /api/articles handler"])
+    proc_aybiz3atpu(["GET /api/tags handler"])
+    proc_chksrepeu6(["GET /api/articles/feed handler"])
+    proc_k4l4axmopg(["models (k4l4)"])
+    proc_pyrzek7qq2(["GET /api/articles/{slug} handler"])
+    proc_qc662swgew(["PUT /api/articles/{slug} handler"])
+    proc_r7tpluynwy(["GET /api/articles/{slug}/comments handler"])
+    proc_tmlsbua5tq(["POST /api/articles/{slug}/comments handler"])
+    proc_u6xqwdmq6v(["POST /api/articles handler"])
+    proc_uioeajjzir(["DELETE /api/articles/{slug}/favorite handler"])
+    proc_wig4jlxtku(["DELETE /api/articles/{slug}/comments/{id} handler"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_cck43qyjgx[("SQLite: UserModel")]
+  store_dvzg2wjtrx[("SQLite: ArticleModel")]
+  store_iav35ozifz[("SQLite: ArticleUserModel")]
+  store_jnxnsdv5hq[("SQLite: TagModel")]
+  store_oq4q2ydfq6[("SQLite: FavoriteModel")]
+  store_pmmghu5vhb[("SQLite: article_tags")]
+  store_rie7k6es2q[("SQLite: CommentModel")]
+  store_zud464dxbb[("SQLite (table unresolved)")]
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_2n7bz4zgns
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_7okzlwdscp
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_aqvuumy7eu
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_aybiz3atpu
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_chksrepeu6
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_pyrzek7qq2
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_qc662swgew
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_r7tpluynwy
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_tmlsbua5tq
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_u6xqwdmq6v
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_uioeajjzir
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_wig4jlxtku
+  proc_2n7bz4zgns -->|"call"| proc_k4l4axmopg
+  proc_7okzlwdscp -->|"call"| proc_k4l4axmopg
+  proc_aqvuumy7eu -->|"call"| proc_k4l4axmopg
+  proc_aybiz3atpu -->|"call"| proc_k4l4axmopg
+  proc_chksrepeu6 -->|"call"| proc_k4l4axmopg
+  proc_k4l4axmopg -->|"⟨TLS? auth:?⟩ sql"| store_dvzg2wjtrx
+  proc_k4l4axmopg -->|"⟨TLS? auth:?⟩ sql"| store_jnxnsdv5hq
+  proc_k4l4axmopg -->|"⟨TLS? auth:?⟩ sql"| store_oq4q2ydfq6
+  proc_k4l4axmopg -->|"⟨TLS? auth:?⟩ sql"| store_pmmghu5vhb
+  proc_k4l4axmopg -->|"⟨TLS? auth:?⟩ sql"| store_rie7k6es2q
+  proc_k4l4axmopg -->|"⟨TLS? auth:?⟩ sql"| store_zud464dxbb
+  proc_pyrzek7qq2 -->|"call"| proc_k4l4axmopg
+  proc_qc662swgew -->|"call"| proc_k4l4axmopg
+  proc_r7tpluynwy -->|"call"| proc_k4l4axmopg
+  proc_tmlsbua5tq -->|"call"| proc_k4l4axmopg
+  proc_u6xqwdmq6v -->|"call"| proc_k4l4axmopg
+  proc_uioeajjzir -->|"call"| proc_k4l4axmopg
+  proc_wig4jlxtku -->|"call"| proc_k4l4axmopg
+  store_cck43qyjgx -->|"⟨TLS? auth:?⟩ sql: SQLite: UserModel record (credential,pii)"| proc_k4l4axmopg
+  store_dvzg2wjtrx -->|"⟨TLS? auth:?⟩ sql"| proc_k4l4axmopg
+  store_iav35ozifz -->|"⟨TLS? auth:?⟩ sql"| proc_k4l4axmopg
+  store_jnxnsdv5hq -->|"⟨TLS? auth:?⟩ sql"| proc_k4l4axmopg
+  store_oq4q2ydfq6 -->|"⟨TLS? auth:?⟩ sql"| proc_k4l4axmopg
+  store_pmmghu5vhb -->|"⟨TLS? auth:?⟩ sql"| proc_k4l4axmopg
+  store_rie7k6es2q -->|"⟨TLS? auth:?⟩ sql"| proc_k4l4axmopg
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

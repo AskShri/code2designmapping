@@ -1,0 +1,40 @@
+%% L2 - server
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_b2y3ilzjj4["container: server"]
+    proc_4asyaa7zuz(["PUT /api/profile handler"])
+    proc_66scufvqyc(["DELETE /api/account/token/{tokenID} handler"])
+    proc_7maa5cc5rb(["GET * handler"])
+    proc_hca3v23iul(["GET /api/account handler"])
+    proc_lcxq6fur5a(["GET /api/profile handler"])
+    proc_qcbj3oswym(["database (+4)"])
+    proc_w4k5mzeezm(["DELETE /api/account handler"])
+    proc_xqpp5maxqb(["PUT /api/account handler"])
+    proc_y5c6r3bqah(["PUT /api/account/token/{tokenID} handler"])
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_4asyaa7zuz
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_66scufvqyc
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_7maa5cc5rb
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_hca3v23iul
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_lcxq6fur5a
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_w4k5mzeezm
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_xqpp5maxqb
+  ext_sga4qktkap -->|"⟨TLS? auth:token⟩ http"| proc_y5c6r3bqah
+  proc_4asyaa7zuz -->|"call"| proc_qcbj3oswym
+  proc_66scufvqyc -->|"call"| proc_qcbj3oswym
+  proc_w4k5mzeezm -->|"call"| proc_qcbj3oswym
+  proc_xqpp5maxqb -->|"call"| proc_qcbj3oswym
+  proc_y5c6r3bqah -->|"call"| proc_qcbj3oswym
+  style bnd_b2y3ilzjj4 stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,14 @@
+%% Control flow: GET /api/tags
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_735eh7xvz6 as middleware.CORSWithConfig
+  participant proc_5v4dr2cie2 as GET /api/tags handler
+  participant proc_75oobfqj4e as article (75oo)
+  participant store_cjwetcz3jn as SQLite - Tag
+  ext_sga4qktkap->>ctl_735eh7xvz6: GET /api/tags (cors)
+  ctl_735eh7xvz6->>proc_5v4dr2cie2: dispatch
+  proc_5v4dr2cie2->>proc_75oobfqj4e: call
+  proc_75oobfqj4e->>store_cjwetcz3jn: read
+  store_cjwetcz3jn-->>proc_75oobfqj4e: sql
+  proc_5v4dr2cie2-->>ext_sga4qktkap: response

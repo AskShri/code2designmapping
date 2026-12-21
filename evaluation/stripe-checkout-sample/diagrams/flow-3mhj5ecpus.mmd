@@ -1,0 +1,14 @@
+%% Control flow: POST /webhook
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_fi7ojrftd2 as stripe -webhooks.constructEvent
+  participant ctl_nnjnj4bb7l as signature -stripe -webhooks.constructEvent (con...
+  participant proc_ydiyz5vg75 as POST /webhook handler (ydiy)
+  ext_sga4qktkap->>ctl_fi7ojrftd2: POST /webhook (signing)
+  ctl_fi7ojrftd2->>ctl_nnjnj4bb7l: POST /webhook (authn)
+  opt authn fails
+    ctl_nnjnj4bb7l-->>ext_sga4qktkap: rejected
+  end
+  ctl_nnjnj4bb7l->>proc_ydiyz5vg75: dispatch
+  proc_ydiyz5vg75-->>ext_sga4qktkap: response

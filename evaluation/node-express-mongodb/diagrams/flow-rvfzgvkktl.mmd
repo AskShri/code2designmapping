@@ -1,0 +1,11 @@
+%% Control flow: POST /api/tutorials
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_wivfkbrhwv as cors
+  participant proc_w44opm4do4 as POST /api/tutorials handler
+  participant store_uujc2npyud as MongoDB - tutorial
+  ext_sga4qktkap->>ctl_wivfkbrhwv: POST /api/tutorials (cors)
+  ctl_wivfkbrhwv->>proc_w44opm4do4: dispatch
+  proc_w44opm4do4->>store_uujc2npyud: mongo
+  proc_w44opm4do4-->>ext_sga4qktkap: response

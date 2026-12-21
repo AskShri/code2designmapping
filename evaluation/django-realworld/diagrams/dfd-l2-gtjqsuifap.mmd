@@ -1,0 +1,74 @@
+%% L2 - conduit
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: django-realworld"]
+    proc_2exdazxl3l(["GET/PATCH/PUT /api/user handler"])
+    proc_33wzzzoyv2(["relations"])
+    proc_7f4sjzprqa(["serializers (apps/profiles)"])
+    proc_bwai5ky2wd(["signals"])
+    proc_c42pbenfdd(["GET /api/profiles/{username} handler"])
+    proc_cqqtgmyymy(["conduit/apps/articles/urls.py (+11)"])
+    proc_e5dupbg4ja(["POST /api/profiles/{username}/follow handler"])
+    proc_ehkyszchfj(["views (apps/authentication)"])
+    proc_h4k4tm2sto(["DELETE /api/profiles/{username}/follow handler"])
+    proc_hi7cm7zwl7(["views (apps/articles)"])
+    proc_jgzpnwagx6(["POST /api/users handler"])
+    proc_nkkiszxh3z(["conduit/urls.py (+21)"])
+    proc_ouwl2rgwdq(["POST /api/users/login handler"])
+    proc_puzpe4bj26(["serializers (apps/articles)"])
+    proc_s47gxcq36p(["serializers (apps/authentication)"])
+    proc_tvior4wcwp(["backends"])
+    proc_usxrzltcja(["views (apps/profiles)"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_f2mgvjmeyq[("SQLite: django_session")]
+  store_lh747ny4zf[("SQLite: django_content_type")]
+  store_summary[("other data stores (+9)")]
+  store_wiv72wsmmb[("SQLite: authentication_user")]
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http: request fields (UserRetrieveUpdateAPIView.update)"| proc_2exdazxl3l
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_c42pbenfdd
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (ArticleViewSet.create)<br/>http: request fields (ArticleViewSet.update)<br/>..."| proc_cqqtgmyymy
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_e5dupbg4ja
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_h4k4tm2sto
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (RegistrationAPIView.post)"| proc_jgzpnwagx6
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_nkkiszxh3z
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (LoginAPIView.post)"| proc_ouwl2rgwdq
+  proc_33wzzzoyv2 -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  proc_bwai5ky2wd -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| store_summary
+  proc_cqqtgmyymy -->|"call"| proc_puzpe4bj26
+  proc_jgzpnwagx6 -->|"call"| proc_s47gxcq36p
+  proc_nkkiszxh3z -->|"⟨TLS? auth:?⟩ sql"| store_f2mgvjmeyq
+  proc_nkkiszxh3z -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  proc_nkkiszxh3z -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| store_wiv72wsmmb
+  proc_puzpe4bj26 -->|"⟨TLS? auth:?⟩ sql"| store_summary
+  proc_s47gxcq36p -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| store_summary
+  proc_s47gxcq36p -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| store_wiv72wsmmb
+  store_f2mgvjmeyq -->|"⟨TLS? auth:?⟩ sql"| proc_nkkiszxh3z
+  store_lh747ny4zf -->|"⟨TLS? auth:?⟩ sql"| proc_nkkiszxh3z
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_33wzzzoyv2
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_cqqtgmyymy
+  store_summary -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_e5dupbg4ja
+  store_summary -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_ehkyszchfj
+  store_summary -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_h4k4tm2sto
+  store_summary -->|"⟨TLS? auth:?⟩ sql<br/>sql: SQLite: profiles_profile record (pii)"| proc_hi7cm7zwl7
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_nkkiszxh3z
+  store_summary -->|"⟨TLS? auth:?⟩ sql: SQLite: profiles_profile record (pii)"| proc_usxrzltcja
+  store_wiv72wsmmb -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_7f4sjzprqa
+  store_wiv72wsmmb -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_cqqtgmyymy
+  store_wiv72wsmmb -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_e5dupbg4ja
+  store_wiv72wsmmb -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_ehkyszchfj
+  store_wiv72wsmmb -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_h4k4tm2sto
+  store_wiv72wsmmb -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_hi7cm7zwl7
+  store_wiv72wsmmb -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_nkkiszxh3z
+  store_wiv72wsmmb -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_puzpe4bj26
+  store_wiv72wsmmb -->|"⟨TLS? auth:?⟩ sql: SQLite: authentication_user record (pii)"| proc_tvior4wcwp
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

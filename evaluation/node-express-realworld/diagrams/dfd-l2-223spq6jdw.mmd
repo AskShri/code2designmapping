@@ -1,0 +1,60 @@
+%% L2 - routes
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_ycbot7mf4h["container: app"]
+    proc_3rgyehgejr(["POST /api/users/login handler"])
+    proc_576u2anrpg(["POST /api/users handler"])
+    proc_5x6pxwciwv(["GET /api/user handler"])
+    proc_bu6krpl6fx(["DELETE /api/profiles/{username}/follow handler"])
+    proc_j2nwu7m3js(["PUT /api/user handler"])
+    proc_jpn3z3r4ha(["src/app/routes/article/article.controller.ts (+11)"])
+    proc_jysfmbttsh(["POST /api/profiles/{username}/follow handler"])
+    proc_kh6gnlmhwk(["auth.service"])
+    proc_lyrmnuyccw(["article.service"])
+    proc_nmkq3tmhrb(["tag.service"])
+    proc_skoqwbav6m(["GET /api/tags handler"])
+    proc_vwkq2ajn7l(["GET /api/profiles/{username} handler"])
+    proc_yu3y5gygvc(["profile.service"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_rkhg3lsuir[("Postgres: Comment")]
+  store_summary[("other data stores (+1)")]
+  store_tvae56uepz[("Postgres: User")]
+  store_yhtoa6pgwu[("Postgres: Article")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (POST /api/users/login)"| proc_3rgyehgejr
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: request fields (POST /api/users)"| proc_576u2anrpg
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_5x6pxwciwv
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_bu6krpl6fx
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http: request fields (PUT /api/user)"| proc_j2nwu7m3js
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (GET /api/articles/feed)<br/>http: request fields (POST /api/articles)<br/>..."| proc_jpn3z3r4ha
+  ext_sga4qktkap -->|"⟨TLS? auth:credentials⟩ http"| proc_jysfmbttsh
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_skoqwbav6m
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_vwkq2ajn7l
+  proc_3rgyehgejr -->|"call"| proc_kh6gnlmhwk
+  proc_576u2anrpg -->|"call"| proc_kh6gnlmhwk
+  proc_5x6pxwciwv -->|"call"| proc_kh6gnlmhwk
+  proc_bu6krpl6fx -->|"call"| proc_yu3y5gygvc
+  proc_j2nwu7m3js -->|"call"| proc_kh6gnlmhwk
+  proc_jpn3z3r4ha -->|"call"| proc_lyrmnuyccw
+  proc_jysfmbttsh -->|"call"| proc_yu3y5gygvc
+  proc_kh6gnlmhwk -->|"⟨TLS? auth:?⟩ sql: Postgres: User record (credential,pii)"| store_tvae56uepz
+  proc_lyrmnuyccw -->|"⟨TLS? auth:?⟩ sql"| store_rkhg3lsuir
+  proc_lyrmnuyccw -->|"⟨TLS? auth:?⟩ sql"| store_yhtoa6pgwu
+  proc_skoqwbav6m -->|"call"| proc_nmkq3tmhrb
+  proc_vwkq2ajn7l -->|"call"| proc_yu3y5gygvc
+  proc_yu3y5gygvc -->|"⟨TLS? auth:?⟩ sql: Postgres: User record (credential,pii)"| store_tvae56uepz
+  store_rkhg3lsuir -->|"⟨TLS? auth:?⟩ sql"| proc_lyrmnuyccw
+  store_summary -->|"⟨TLS? auth:?⟩ sql"| proc_nmkq3tmhrb
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: User record (credential,pii)"| proc_kh6gnlmhwk
+  store_tvae56uepz -->|"⟨TLS? auth:?⟩ sql: Postgres: User record (credential,pii)"| proc_yu3y5gygvc
+  store_yhtoa6pgwu -->|"⟨TLS? auth:?⟩ sql"| proc_lyrmnuyccw
+  style bnd_ycbot7mf4h stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

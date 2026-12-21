@@ -1,0 +1,26 @@
+%% L2 - web
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_u5rsisolmh["container: web"]
+    proc_6ajr7jpurs(["GET / handler"])
+  end
+  subgraph bnd_62k6ejkhnu["Internet"]
+    ext_sga4qktkap["HTTP client"]
+  end
+  subgraph bnd_raia233rwx["container: redis"]
+    store_uvgsvq5qlm[("Redis")]
+  end
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_6ajr7jpurs
+  proc_6ajr7jpurs -->|"⟨TLS? auth:?⟩ redis"| store_uvgsvq5qlm
+  store_uvgsvq5qlm -->|"⟨TLS? auth:?⟩ redis"| proc_6ajr7jpurs
+  style bnd_u5rsisolmh stroke-dasharray: 8 4,fill:none
+  style bnd_62k6ejkhnu stroke-dasharray: 8 4,fill:none
+  style bnd_raia233rwx stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

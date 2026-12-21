@@ -1,0 +1,3973 @@
+{
+ "entry_points": [
+  "POST /api/auth/session/login",
+  "GET /api/auth/session/logout",
+  "POST /api/auth/session/logout",
+  "POST /api/auth/jwt/login",
+  "POST /api/auth/jwt/logout",
+  "GET /api/auth/me",
+  "GET /api/users",
+  "POST /api/users/create",
+  "GET /api/users/:param",
+  "POST /api/users/:param/update",
+  "GET /api/errors/trigger",
+  "GET /api/errors/trigger/unique",
+  "GET /api/errors/trigger/exception",
+  "POST /api/files/upload/standard",
+  "POST /api/files/upload/direct/start",
+  "POST /api/files/upload/direct/finish",
+  "POST /api/files/upload/direct/local/:param",
+  "GET /api/google-oauth2/login/raw/redirect",
+  "GET /api/google-oauth2/login/raw/callback",
+  "GET /api/google-oauth2/login/sdk/redirect",
+  "GET /api/google-oauth2/login/sdk/callback",
+  "GET /media/:param",
+  "GET /static/:param",
+  "GET /__debug__/render_panel",
+  "POST /__debug__/sql_select",
+  "POST /__debug__/sql_explain",
+  "POST /__debug__/sql_profile",
+  "GET /__debug__/template_source",
+  "GET /__debug__/history_sidebar",
+  "GET /__debug__/history_refresh",
+  "GET /admin",
+  "GET /admin/login",
+  "POST /admin/login",
+  "POST /admin/logout",
+  "GET /admin/password_change",
+  "POST /admin/password_change",
+  "GET /admin/password_change/done",
+  "GET /admin/autocomplete",
+  "GET /admin/jsi18n",
+  "GET /admin/r/:param/:param",
+  "GET /admin/users",
+  "GET /admin/users/baseuser",
+  "POST /admin/users/baseuser",
+  "GET /admin/users/baseuser/add",
+  "POST /admin/users/baseuser/add",
+  "GET /admin/users/baseuser/:param",
+  "GET /admin/users/baseuser/:param/change",
+  "POST /admin/users/baseuser/:param/change",
+  "GET /admin/users/baseuser/:param/delete",
+  "POST /admin/users/baseuser/:param/delete",
+  "GET /admin/users/baseuser/:param/history",
+  "GET /admin/auth",
+  "GET /admin/auth/group",
+  "POST /admin/auth/group",
+  "GET /admin/auth/group/add",
+  "POST /admin/auth/group/add",
+  "GET /admin/auth/group/:param",
+  "GET /admin/auth/group/:param/change",
+  "POST /admin/auth/group/:param/change",
+  "GET /admin/auth/group/:param/delete",
+  "POST /admin/auth/group/:param/delete",
+  "GET /admin/auth/group/:param/history",
+  "GET /admin/files",
+  "GET /admin/files/file",
+  "POST /admin/files/file",
+  "GET /admin/files/file/add",
+  "POST /admin/files/file/add",
+  "GET /admin/files/file/:param",
+  "GET /admin/files/file/:param/change",
+  "POST /admin/files/file/:param/change",
+  "GET /admin/files/file/:param/delete",
+  "POST /admin/files/file/:param/delete",
+  "GET /admin/files/file/:param/history",
+  "GET /admin/emails",
+  "GET /admin/emails/email",
+  "POST /admin/emails/email",
+  "GET /admin/emails/email/add",
+  "POST /admin/emails/email/add",
+  "GET /admin/emails/email/:param",
+  "GET /admin/emails/email/:param/change",
+  "POST /admin/emails/email/:param/change",
+  "GET /admin/emails/email/:param/delete",
+  "POST /admin/emails/email/:param/delete",
+  "GET /admin/emails/email/:param/history",
+  "GET /admin/blog_examples",
+  "GET /admin/blog_examples/usertwofactorauthdata",
+  "POST /admin/blog_examples/usertwofactorauthdata",
+  "GET /admin/blog_examples/usertwofactorauthdata/add",
+  "POST /admin/blog_examples/usertwofactorauthdata/add",
+  "GET /admin/blog_examples/usertwofactorauthdata/:param",
+  "GET /admin/blog_examples/usertwofactorauthdata/:param/change",
+  "POST /admin/blog_examples/usertwofactorauthdata/:param/change",
+  "GET /admin/blog_examples/usertwofactorauthdata/:param/delete",
+  "POST /admin/blog_examples/usertwofactorauthdata/:param/delete",
+  "GET /admin/blog_examples/usertwofactorauthdata/:param/history",
+  "GET /admin/testing_examples",
+  "GET /admin/testing_examples/school",
+  "POST /admin/testing_examples/school",
+  "GET /admin/testing_examples/school/add",
+  "POST /admin/testing_examples/school/add",
+  "GET /admin/testing_examples/school/:param",
+  "GET /admin/testing_examples/school/:param/change",
+  "POST /admin/testing_examples/school/:param/change",
+  "GET /admin/testing_examples/school/:param/delete",
+  "POST /admin/testing_examples/school/:param/delete",
+  "GET /admin/testing_examples/school/:param/history",
+  "GET /admin/testing_examples/student",
+  "POST /admin/testing_examples/student",
+  "GET /admin/testing_examples/student/add",
+  "POST /admin/testing_examples/student/add",
+  "GET /admin/testing_examples/student/:param",
+  "GET /admin/testing_examples/student/:param/change",
+  "POST /admin/testing_examples/student/:param/change",
+  "GET /admin/testing_examples/student/:param/delete",
+  "POST /admin/testing_examples/student/:param/delete",
+  "GET /admin/testing_examples/student/:param/history",
+  "GET /admin/testing_examples/schoolcourse",
+  "POST /admin/testing_examples/schoolcourse",
+  "GET /admin/testing_examples/schoolcourse/add",
+  "POST /admin/testing_examples/schoolcourse/add",
+  "GET /admin/testing_examples/schoolcourse/:param",
+  "GET /admin/testing_examples/schoolcourse/:param/change",
+  "POST /admin/testing_examples/schoolcourse/:param/change",
+  "GET /admin/testing_examples/schoolcourse/:param/delete",
+  "POST /admin/testing_examples/schoolcourse/:param/delete",
+  "GET /admin/testing_examples/schoolcourse/:param/history",
+  "GET /admin/testing_examples/roster",
+  "POST /admin/testing_examples/roster",
+  "GET /admin/testing_examples/roster/add",
+  "POST /admin/testing_examples/roster/add",
+  "GET /admin/testing_examples/roster/:param",
+  "GET /admin/testing_examples/roster/:param/change",
+  "POST /admin/testing_examples/roster/:param/change",
+  "GET /admin/testing_examples/roster/:param/delete",
+  "POST /admin/testing_examples/roster/:param/delete",
+  "GET /admin/testing_examples/roster/:param/history",
+  "GET /admin/django_celery_beat",
+  "GET /admin/django_celery_beat/periodictask",
+  "POST /admin/django_celery_beat/periodictask",
+  "GET /admin/django_celery_beat/periodictask/add",
+  "POST /admin/django_celery_beat/periodictask/add",
+  "GET /admin/django_celery_beat/periodictask/:param",
+  "GET /admin/django_celery_beat/periodictask/:param/change",
+  "POST /admin/django_celery_beat/periodictask/:param/change",
+  "GET /admin/django_celery_beat/periodictask/:param/delete",
+  "POST /admin/django_celery_beat/periodictask/:param/delete",
+  "GET /admin/django_celery_beat/periodictask/:param/history",
+  "GET /admin/django_celery_beat/intervalschedule",
+  "POST /admin/django_celery_beat/intervalschedule",
+  "GET /admin/django_celery_beat/intervalschedule/add",
+  "POST /admin/django_celery_beat/intervalschedule/add",
+  "GET /admin/django_celery_beat/intervalschedule/:param",
+  "GET /admin/django_celery_beat/intervalschedule/:param/change",
+  "POST /admin/django_celery_beat/intervalschedule/:param/change",
+  "GET /admin/django_celery_beat/intervalschedule/:param/delete",
+  "POST /admin/django_celery_beat/intervalschedule/:param/delete",
+  "GET /admin/django_celery_beat/intervalschedule/:param/history",
+  "GET /admin/django_celery_beat/crontabschedule",
+  "POST /admin/django_celery_beat/crontabschedule",
+  "GET /admin/django_celery_beat/crontabschedule/add",
+  "POST /admin/django_celery_beat/crontabschedule/add",
+  "GET /admin/django_celery_beat/crontabschedule/:param",
+  "GET /admin/django_celery_beat/crontabschedule/:param/change",
+  "POST /admin/django_celery_beat/crontabschedule/:param/change",
+  "GET /admin/django_celery_beat/crontabschedule/:param/delete",
+  "POST /admin/django_celery_beat/crontabschedule/:param/delete",
+  "GET /admin/django_celery_beat/crontabschedule/:param/history",
+  "GET /admin/django_celery_beat/solarschedule",
+  "POST /admin/django_celery_beat/solarschedule",
+  "GET /admin/django_celery_beat/solarschedule/add",
+  "POST /admin/django_celery_beat/solarschedule/add",
+  "GET /admin/django_celery_beat/solarschedule/:param",
+  "GET /admin/django_celery_beat/solarschedule/:param/change",
+  "POST /admin/django_celery_beat/solarschedule/:param/change",
+  "GET /admin/django_celery_beat/solarschedule/:param/delete",
+  "POST /admin/django_celery_beat/solarschedule/:param/delete",
+  "GET /admin/django_celery_beat/solarschedule/:param/history",
+  "GET /admin/django_celery_beat/clockedschedule",
+  "POST /admin/django_celery_beat/clockedschedule",
+  "GET /admin/django_celery_beat/clockedschedule/add",
+  "POST /admin/django_celery_beat/clockedschedule/add",
+  "GET /admin/django_celery_beat/clockedschedule/:param",
+  "GET /admin/django_celery_beat/clockedschedule/:param/change",
+  "POST /admin/django_celery_beat/clockedschedule/:param/change",
+  "GET /admin/django_celery_beat/clockedschedule/:param/delete",
+  "POST /admin/django_celery_beat/clockedschedule/:param/delete",
+  "GET /admin/django_celery_beat/clockedschedule/:param/history",
+  "GET /admin/django_celery_results",
+  "GET /admin/django_celery_results/taskresult",
+  "POST /admin/django_celery_results/taskresult",
+  "GET /admin/django_celery_results/taskresult/add",
+  "POST /admin/django_celery_results/taskresult/add",
+  "GET /admin/django_celery_results/taskresult/:param",
+  "GET /admin/django_celery_results/taskresult/:param/change",
+  "POST /admin/django_celery_results/taskresult/:param/change",
+  "GET /admin/django_celery_results/taskresult/:param/delete",
+  "POST /admin/django_celery_results/taskresult/:param/delete",
+  "GET /admin/django_celery_results/taskresult/:param/history",
+  "GET /admin/django_celery_results/groupresult",
+  "POST /admin/django_celery_results/groupresult",
+  "GET /admin/django_celery_results/groupresult/add",
+  "POST /admin/django_celery_results/groupresult/add",
+  "GET /admin/django_celery_results/groupresult/:param",
+  "GET /admin/django_celery_results/groupresult/:param/change",
+  "POST /admin/django_celery_results/groupresult/:param/change",
+  "GET /admin/django_celery_results/groupresult/:param/delete",
+  "POST /admin/django_celery_results/groupresult/:param/delete",
+  "GET /admin/django_celery_results/groupresult/:param/history",
+  "TASK email_send",
+  "TASK debug_task",
+  "TASK test_non_concurrent_task"
+ ],
+ "infrastructure": [],
+ "authenticated": [
+  "POST /api/auth/jwt/logout",
+  "GET /api/auth/me",
+  "POST /api/files/upload/standard",
+  "POST /api/files/upload/direct/start",
+  "POST /api/files/upload/direct/finish",
+  "POST /api/files/upload/direct/local/:param",
+  "GET /admin",
+  "POST /admin/logout",
+  "GET /admin/password_change",
+  "POST /admin/password_change",
+  "GET /admin/password_change/done",
+  "GET /admin/autocomplete",
+  "GET /admin/jsi18n",
+  "GET /admin/r/:param/:param",
+  "GET /admin/users",
+  "GET /admin/users/baseuser",
+  "POST /admin/users/baseuser",
+  "GET /admin/users/baseuser/add",
+  "POST /admin/users/baseuser/add",
+  "GET /admin/users/baseuser/:param",
+  "GET /admin/users/baseuser/:param/change",
+  "POST /admin/users/baseuser/:param/change",
+  "GET /admin/users/baseuser/:param/delete",
+  "POST /admin/users/baseuser/:param/delete",
+  "GET /admin/users/baseuser/:param/history",
+  "GET /admin/auth",
+  "GET /admin/auth/group",
+  "POST /admin/auth/group",
+  "GET /admin/auth/group/add",
+  "POST /admin/auth/group/add",
+  "GET /admin/auth/group/:param",
+  "GET /admin/auth/group/:param/change",
+  "POST /admin/auth/group/:param/change",
+  "GET /admin/auth/group/:param/delete",
+  "POST /admin/auth/group/:param/delete",
+  "GET /admin/auth/group/:param/history",
+  "GET /admin/files",
+  "GET /admin/files/file",
+  "POST /admin/files/file",
+  "GET /admin/files/file/add",
+  "POST /admin/files/file/add",
+  "GET /admin/files/file/:param",
+  "GET /admin/files/file/:param/change",
+  "POST /admin/files/file/:param/change",
+  "GET /admin/files/file/:param/delete",
+  "POST /admin/files/file/:param/delete",
+  "GET /admin/files/file/:param/history",
+  "GET /admin/emails",
+  "GET /admin/emails/email",
+  "POST /admin/emails/email",
+  "GET /admin/emails/email/add",
+  "POST /admin/emails/email/add",
+  "GET /admin/emails/email/:param",
+  "GET /admin/emails/email/:param/change",
+  "POST /admin/emails/email/:param/change",
+  "GET /admin/emails/email/:param/delete",
+  "POST /admin/emails/email/:param/delete",
+  "GET /admin/emails/email/:param/history",
+  "GET /admin/blog_examples",
+  "GET /admin/blog_examples/usertwofactorauthdata",
+  "POST /admin/blog_examples/usertwofactorauthdata",
+  "GET /admin/blog_examples/usertwofactorauthdata/add",
+  "POST /admin/blog_examples/usertwofactorauthdata/add",
+  "GET /admin/blog_examples/usertwofactorauthdata/:param",
+  "GET /admin/blog_examples/usertwofactorauthdata/:param/change",
+  "POST /admin/blog_examples/usertwofactorauthdata/:param/change",
+  "GET /admin/blog_examples/usertwofactorauthdata/:param/delete",
+  "POST /admin/blog_examples/usertwofactorauthdata/:param/delete",
+  "GET /admin/blog_examples/usertwofactorauthdata/:param/history",
+  "GET /admin/testing_examples",
+  "GET /admin/testing_examples/school",
+  "POST /admin/testing_examples/school",
+  "GET /admin/testing_examples/school/add",
+  "POST /admin/testing_examples/school/add",
+  "GET /admin/testing_examples/school/:param",
+  "GET /admin/testing_examples/school/:param/change",
+  "POST /admin/testing_examples/school/:param/change",
+  "GET /admin/testing_examples/school/:param/delete",
+  "POST /admin/testing_examples/school/:param/delete",
+  "GET /admin/testing_examples/school/:param/history",
+  "GET /admin/testing_examples/student",
+  "POST /admin/testing_examples/student",
+  "GET /admin/testing_examples/student/add",
+  "POST /admin/testing_examples/student/add",
+  "GET /admin/testing_examples/student/:param",
+  "GET /admin/testing_examples/student/:param/change",
+  "POST /admin/testing_examples/student/:param/change",
+  "GET /admin/testing_examples/student/:param/delete",
+  "POST /admin/testing_examples/student/:param/delete",
+  "GET /admin/testing_examples/student/:param/history",
+  "GET /admin/testing_examples/schoolcourse",
+  "POST /admin/testing_examples/schoolcourse",
+  "GET /admin/testing_examples/schoolcourse/add",
+  "POST /admin/testing_examples/schoolcourse/add",
+  "GET /admin/testing_examples/schoolcourse/:param",
+  "GET /admin/testing_examples/schoolcourse/:param/change",
+  "POST /admin/testing_examples/schoolcourse/:param/change",
+  "GET /admin/testing_examples/schoolcourse/:param/delete",
+  "POST /admin/testing_examples/schoolcourse/:param/delete",
+  "GET /admin/testing_examples/schoolcourse/:param/history",
+  "GET /admin/testing_examples/roster",
+  "POST /admin/testing_examples/roster",
+  "GET /admin/testing_examples/roster/add",
+  "POST /admin/testing_examples/roster/add",
+  "GET /admin/testing_examples/roster/:param",
+  "GET /admin/testing_examples/roster/:param/change",
+  "POST /admin/testing_examples/roster/:param/change",
+  "GET /admin/testing_examples/roster/:param/delete",
+  "POST /admin/testing_examples/roster/:param/delete",
+  "GET /admin/testing_examples/roster/:param/history",
+  "GET /admin/django_celery_beat",
+  "GET /admin/django_celery_beat/periodictask",
+  "POST /admin/django_celery_beat/periodictask",
+  "GET /admin/django_celery_beat/periodictask/add",
+  "POST /admin/django_celery_beat/periodictask/add",
+  "GET /admin/django_celery_beat/periodictask/:param",
+  "GET /admin/django_celery_beat/periodictask/:param/change",
+  "POST /admin/django_celery_beat/periodictask/:param/change",
+  "GET /admin/django_celery_beat/periodictask/:param/delete",
+  "POST /admin/django_celery_beat/periodictask/:param/delete",
+  "GET /admin/django_celery_beat/periodictask/:param/history",
+  "GET /admin/django_celery_beat/intervalschedule",
+  "POST /admin/django_celery_beat/intervalschedule",
+  "GET /admin/django_celery_beat/intervalschedule/add",
+  "POST /admin/django_celery_beat/intervalschedule/add",
+  "GET /admin/django_celery_beat/intervalschedule/:param",
+  "GET /admin/django_celery_beat/intervalschedule/:param/change",
+  "POST /admin/django_celery_beat/intervalschedule/:param/change",
+  "GET /admin/django_celery_beat/intervalschedule/:param/delete",
+  "POST /admin/django_celery_beat/intervalschedule/:param/delete",
+  "GET /admin/django_celery_beat/intervalschedule/:param/history",
+  "GET /admin/django_celery_beat/crontabschedule",
+  "POST /admin/django_celery_beat/crontabschedule",
+  "GET /admin/django_celery_beat/crontabschedule/add",
+  "POST /admin/django_celery_beat/crontabschedule/add",
+  "GET /admin/django_celery_beat/crontabschedule/:param",
+  "GET /admin/django_celery_beat/crontabschedule/:param/change",
+  "POST /admin/django_celery_beat/crontabschedule/:param/change",
+  "GET /admin/django_celery_beat/crontabschedule/:param/delete",
+  "POST /admin/django_celery_beat/crontabschedule/:param/delete",
+  "GET /admin/django_celery_beat/crontabschedule/:param/history",
+  "GET /admin/django_celery_beat/solarschedule",
+  "POST /admin/django_celery_beat/solarschedule",
+  "GET /admin/django_celery_beat/solarschedule/add",
+  "POST /admin/django_celery_beat/solarschedule/add",
+  "GET /admin/django_celery_beat/solarschedule/:param",
+  "GET /admin/django_celery_beat/solarschedule/:param/change",
+  "POST /admin/django_celery_beat/solarschedule/:param/change",
+  "GET /admin/django_celery_beat/solarschedule/:param/delete",
+  "POST /admin/django_celery_beat/solarschedule/:param/delete",
+  "GET /admin/django_celery_beat/solarschedule/:param/history",
+  "GET /admin/django_celery_beat/clockedschedule",
+  "POST /admin/django_celery_beat/clockedschedule",
+  "GET /admin/django_celery_beat/clockedschedule/add",
+  "POST /admin/django_celery_beat/clockedschedule/add",
+  "GET /admin/django_celery_beat/clockedschedule/:param",
+  "GET /admin/django_celery_beat/clockedschedule/:param/change",
+  "POST /admin/django_celery_beat/clockedschedule/:param/change",
+  "GET /admin/django_celery_beat/clockedschedule/:param/delete",
+  "POST /admin/django_celery_beat/clockedschedule/:param/delete",
+  "GET /admin/django_celery_beat/clockedschedule/:param/history",
+  "GET /admin/django_celery_results",
+  "GET /admin/django_celery_results/taskresult",
+  "POST /admin/django_celery_results/taskresult",
+  "GET /admin/django_celery_results/taskresult/add",
+  "POST /admin/django_celery_results/taskresult/add",
+  "GET /admin/django_celery_results/taskresult/:param",
+  "GET /admin/django_celery_results/taskresult/:param/change",
+  "POST /admin/django_celery_results/taskresult/:param/change",
+  "GET /admin/django_celery_results/taskresult/:param/delete",
+  "POST /admin/django_celery_results/taskresult/:param/delete",
+  "GET /admin/django_celery_results/taskresult/:param/history",
+  "GET /admin/django_celery_results/groupresult",
+  "POST /admin/django_celery_results/groupresult",
+  "GET /admin/django_celery_results/groupresult/add",
+  "POST /admin/django_celery_results/groupresult/add",
+  "GET /admin/django_celery_results/groupresult/:param",
+  "GET /admin/django_celery_results/groupresult/:param/change",
+  "POST /admin/django_celery_results/groupresult/:param/change",
+  "GET /admin/django_celery_results/groupresult/:param/delete",
+  "POST /admin/django_celery_results/groupresult/:param/delete",
+  "GET /admin/django_celery_results/groupresult/:param/history"
+ ],
+ "stores": [
+  "postgres:auth_group",
+  "postgres:auth_group_permissions",
+  "postgres:auth_permission",
+  "postgres:blog_examples_usertwofactorauthdata",
+  "postgres:django_admin_log",
+  "postgres:django_celery_beat_clockedschedule",
+  "postgres:django_celery_beat_crontabschedule",
+  "postgres:django_celery_beat_intervalschedule",
+  "postgres:django_celery_beat_periodictask",
+  "postgres:django_celery_beat_periodictasks",
+  "postgres:django_celery_beat_solarschedule",
+  "postgres:django_celery_results_groupresult",
+  "postgres:django_celery_results_taskresult",
+  "postgres:django_content_type",
+  "postgres:django_session",
+  "postgres:emails_email",
+  "postgres:files_file",
+  "postgres:testing_examples_roster",
+  "postgres:testing_examples_school",
+  "postgres:testing_examples_schoolcourse",
+  "postgres:testing_examples_student",
+  "postgres:users_baseuser",
+  "postgres:users_baseuser_groups",
+  "postgres:users_baseuser_user_permissions",
+  "rabbitmq:celery"
+ ],
+ "entities": [
+  "Google"
+ ],
+ "edges": [
+  [
+   "POST /api/auth/session/login",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /api/auth/session/login",
+   "postgres:django_session"
+  ],
+  [
+   "GET /api/auth/session/logout",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /api/auth/session/logout",
+   "postgres:django_session"
+  ],
+  [
+   "POST /api/auth/session/logout",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /api/auth/session/logout",
+   "postgres:django_session"
+  ],
+  [
+   "POST /api/auth/jwt/login",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /api/auth/jwt/logout",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /api/auth/jwt/logout",
+   "postgres:django_session"
+  ],
+  [
+   "GET /api/auth/me",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /api/auth/me",
+   "postgres:django_session"
+  ],
+  [
+   "GET /api/users",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /api/users/create",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /api/users/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /api/users/:param/update",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /api/errors/trigger/unique",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /api/files/upload/standard",
+   "postgres:files_file"
+  ],
+  [
+   "POST /api/files/upload/standard",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /api/files/upload/standard",
+   "postgres:django_session"
+  ],
+  [
+   "POST /api/files/upload/direct/start",
+   "postgres:files_file"
+  ],
+  [
+   "POST /api/files/upload/direct/start",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /api/files/upload/direct/start",
+   "postgres:django_session"
+  ],
+  [
+   "POST /api/files/upload/direct/finish",
+   "postgres:files_file"
+  ],
+  [
+   "POST /api/files/upload/direct/finish",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /api/files/upload/direct/finish",
+   "postgres:django_session"
+  ],
+  [
+   "POST /api/files/upload/direct/local/:param",
+   "postgres:files_file"
+  ],
+  [
+   "POST /api/files/upload/direct/local/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /api/files/upload/direct/local/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /api/google-oauth2/login/raw/redirect",
+   "postgres:django_session"
+  ],
+  [
+   "GET /api/google-oauth2/login/raw/callback",
+   "postgres:django_session"
+  ],
+  [
+   "GET /api/google-oauth2/login/raw/callback",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /api/google-oauth2/login/raw/callback",
+   "Google"
+  ],
+  [
+   "GET /api/google-oauth2/login/sdk/redirect",
+   "postgres:django_session"
+  ],
+  [
+   "GET /api/google-oauth2/login/sdk/callback",
+   "postgres:django_session"
+  ],
+  [
+   "GET /api/google-oauth2/login/sdk/callback",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /api/google-oauth2/login/sdk/callback",
+   "Google"
+  ],
+  [
+   "GET /admin",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/login",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/login",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/logout",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/logout",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/password_change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/password_change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/password_change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/password_change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/password_change/done",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/password_change/done",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/autocomplete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/autocomplete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/jsi18n",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/jsi18n",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/r/:param/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/r/:param/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/r/:param/:param",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/users",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/users",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/users/baseuser",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/users/baseuser",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/users/baseuser",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/users/baseuser",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/users/baseuser",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/users/baseuser",
+   "postgres:blog_examples_usertwofactorauthdata"
+  ],
+  [
+   "POST /admin/users/baseuser",
+   "postgres:files_file"
+  ],
+  [
+   "POST /admin/users/baseuser",
+   "postgres:users_baseuser_groups"
+  ],
+  [
+   "POST /admin/users/baseuser",
+   "postgres:users_baseuser_user_permissions"
+  ],
+  [
+   "GET /admin/users/baseuser/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/users/baseuser/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/users/baseuser/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/users/baseuser/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/users/baseuser/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/users/baseuser/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/users/baseuser/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/users/baseuser/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/users/baseuser/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/users/baseuser/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/users/baseuser/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/users/baseuser/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/users/baseuser/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/users/baseuser/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/users/baseuser/:param/delete",
+   "postgres:blog_examples_usertwofactorauthdata"
+  ],
+  [
+   "GET /admin/users/baseuser/:param/delete",
+   "postgres:files_file"
+  ],
+  [
+   "GET /admin/users/baseuser/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/users/baseuser/:param/delete",
+   "postgres:users_baseuser_groups"
+  ],
+  [
+   "GET /admin/users/baseuser/:param/delete",
+   "postgres:users_baseuser_user_permissions"
+  ],
+  [
+   "POST /admin/users/baseuser/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/users/baseuser/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/users/baseuser/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/users/baseuser/:param/delete",
+   "postgres:blog_examples_usertwofactorauthdata"
+  ],
+  [
+   "POST /admin/users/baseuser/:param/delete",
+   "postgres:files_file"
+  ],
+  [
+   "POST /admin/users/baseuser/:param/delete",
+   "postgres:users_baseuser_groups"
+  ],
+  [
+   "POST /admin/users/baseuser/:param/delete",
+   "postgres:users_baseuser_user_permissions"
+  ],
+  [
+   "GET /admin/users/baseuser/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/users/baseuser/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/users/baseuser/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/users/baseuser/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/auth",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/auth",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/auth/group",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/auth/group",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/auth/group",
+   "postgres:auth_group"
+  ],
+  [
+   "GET /admin/auth/group",
+   "postgres:auth_permission"
+  ],
+  [
+   "GET /admin/auth/group",
+   "postgres:auth_group_permissions"
+  ],
+  [
+   "GET /admin/auth/group",
+   "postgres:django_content_type"
+  ],
+  [
+   "POST /admin/auth/group",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/auth/group",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/auth/group",
+   "postgres:auth_group"
+  ],
+  [
+   "POST /admin/auth/group",
+   "postgres:auth_permission"
+  ],
+  [
+   "POST /admin/auth/group",
+   "postgres:auth_group_permissions"
+  ],
+  [
+   "POST /admin/auth/group",
+   "postgres:django_content_type"
+  ],
+  [
+   "POST /admin/auth/group",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/auth/group",
+   "postgres:users_baseuser_groups"
+  ],
+  [
+   "GET /admin/auth/group/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/auth/group/add",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/auth/group/add",
+   "postgres:auth_group"
+  ],
+  [
+   "GET /admin/auth/group/add",
+   "postgres:auth_permission"
+  ],
+  [
+   "GET /admin/auth/group/add",
+   "postgres:auth_group_permissions"
+  ],
+  [
+   "GET /admin/auth/group/add",
+   "postgres:django_content_type"
+  ],
+  [
+   "POST /admin/auth/group/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/auth/group/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/auth/group/add",
+   "postgres:auth_group"
+  ],
+  [
+   "POST /admin/auth/group/add",
+   "postgres:auth_permission"
+  ],
+  [
+   "POST /admin/auth/group/add",
+   "postgres:auth_group_permissions"
+  ],
+  [
+   "POST /admin/auth/group/add",
+   "postgres:django_content_type"
+  ],
+  [
+   "POST /admin/auth/group/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/auth/group/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/auth/group/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/auth/group/:param",
+   "postgres:auth_group"
+  ],
+  [
+   "GET /admin/auth/group/:param",
+   "postgres:auth_permission"
+  ],
+  [
+   "GET /admin/auth/group/:param",
+   "postgres:auth_group_permissions"
+  ],
+  [
+   "GET /admin/auth/group/:param",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/auth/group/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/auth/group/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/auth/group/:param/change",
+   "postgres:auth_group"
+  ],
+  [
+   "GET /admin/auth/group/:param/change",
+   "postgres:auth_permission"
+  ],
+  [
+   "GET /admin/auth/group/:param/change",
+   "postgres:auth_group_permissions"
+  ],
+  [
+   "GET /admin/auth/group/:param/change",
+   "postgres:django_content_type"
+  ],
+  [
+   "POST /admin/auth/group/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/auth/group/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/auth/group/:param/change",
+   "postgres:auth_group"
+  ],
+  [
+   "POST /admin/auth/group/:param/change",
+   "postgres:auth_permission"
+  ],
+  [
+   "POST /admin/auth/group/:param/change",
+   "postgres:auth_group_permissions"
+  ],
+  [
+   "POST /admin/auth/group/:param/change",
+   "postgres:django_content_type"
+  ],
+  [
+   "POST /admin/auth/group/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/auth/group/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/auth/group/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/auth/group/:param/delete",
+   "postgres:auth_group"
+  ],
+  [
+   "GET /admin/auth/group/:param/delete",
+   "postgres:auth_permission"
+  ],
+  [
+   "GET /admin/auth/group/:param/delete",
+   "postgres:auth_group_permissions"
+  ],
+  [
+   "GET /admin/auth/group/:param/delete",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/auth/group/:param/delete",
+   "postgres:users_baseuser_groups"
+  ],
+  [
+   "POST /admin/auth/group/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/auth/group/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/auth/group/:param/delete",
+   "postgres:auth_group"
+  ],
+  [
+   "POST /admin/auth/group/:param/delete",
+   "postgres:auth_permission"
+  ],
+  [
+   "POST /admin/auth/group/:param/delete",
+   "postgres:auth_group_permissions"
+  ],
+  [
+   "POST /admin/auth/group/:param/delete",
+   "postgres:django_content_type"
+  ],
+  [
+   "POST /admin/auth/group/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/auth/group/:param/delete",
+   "postgres:users_baseuser_groups"
+  ],
+  [
+   "GET /admin/auth/group/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/auth/group/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/auth/group/:param/history",
+   "postgres:auth_group"
+  ],
+  [
+   "GET /admin/auth/group/:param/history",
+   "postgres:auth_permission"
+  ],
+  [
+   "GET /admin/auth/group/:param/history",
+   "postgres:auth_group_permissions"
+  ],
+  [
+   "GET /admin/auth/group/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/auth/group/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/files",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/files",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/files/file",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/files/file",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/files/file",
+   "postgres:files_file"
+  ],
+  [
+   "POST /admin/files/file",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/files/file",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/files/file",
+   "postgres:files_file"
+  ],
+  [
+   "POST /admin/files/file",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/files/file/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/files/file/add",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/files/file/add",
+   "postgres:files_file"
+  ],
+  [
+   "POST /admin/files/file/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/files/file/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/files/file/add",
+   "postgres:files_file"
+  ],
+  [
+   "POST /admin/files/file/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/files/file/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/files/file/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/files/file/:param",
+   "postgres:files_file"
+  ],
+  [
+   "GET /admin/files/file/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/files/file/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/files/file/:param/change",
+   "postgres:files_file"
+  ],
+  [
+   "POST /admin/files/file/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/files/file/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/files/file/:param/change",
+   "postgres:files_file"
+  ],
+  [
+   "POST /admin/files/file/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/files/file/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/files/file/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/files/file/:param/delete",
+   "postgres:files_file"
+  ],
+  [
+   "POST /admin/files/file/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/files/file/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/files/file/:param/delete",
+   "postgres:files_file"
+  ],
+  [
+   "POST /admin/files/file/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/files/file/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/files/file/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/files/file/:param/history",
+   "postgres:files_file"
+  ],
+  [
+   "GET /admin/files/file/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/files/file/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/emails",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/emails",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/emails/email",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/emails/email",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/emails/email",
+   "postgres:emails_email"
+  ],
+  [
+   "POST /admin/emails/email",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/emails/email",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/emails/email",
+   "postgres:emails_email"
+  ],
+  [
+   "POST /admin/emails/email",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/emails/email",
+   "rabbitmq:celery"
+  ],
+  [
+   "GET /admin/emails/email/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/emails/email/add",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/emails/email/add",
+   "postgres:emails_email"
+  ],
+  [
+   "POST /admin/emails/email/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/emails/email/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/emails/email/add",
+   "postgres:emails_email"
+  ],
+  [
+   "POST /admin/emails/email/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/emails/email/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/emails/email/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/emails/email/:param",
+   "postgres:emails_email"
+  ],
+  [
+   "GET /admin/emails/email/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/emails/email/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/emails/email/:param/change",
+   "postgres:emails_email"
+  ],
+  [
+   "POST /admin/emails/email/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/emails/email/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/emails/email/:param/change",
+   "postgres:emails_email"
+  ],
+  [
+   "POST /admin/emails/email/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/emails/email/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/emails/email/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/emails/email/:param/delete",
+   "postgres:emails_email"
+  ],
+  [
+   "POST /admin/emails/email/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/emails/email/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/emails/email/:param/delete",
+   "postgres:emails_email"
+  ],
+  [
+   "POST /admin/emails/email/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/emails/email/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/emails/email/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/emails/email/:param/history",
+   "postgres:emails_email"
+  ],
+  [
+   "GET /admin/emails/email/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/emails/email/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/blog_examples",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/blog_examples",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata",
+   "postgres:blog_examples_usertwofactorauthdata"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata",
+   "postgres:blog_examples_usertwofactorauthdata"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/add",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/add",
+   "postgres:blog_examples_usertwofactorauthdata"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata/add",
+   "postgres:blog_examples_usertwofactorauthdata"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/:param",
+   "postgres:blog_examples_usertwofactorauthdata"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/:param/change",
+   "postgres:blog_examples_usertwofactorauthdata"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata/:param/change",
+   "postgres:blog_examples_usertwofactorauthdata"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/:param/delete",
+   "postgres:blog_examples_usertwofactorauthdata"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata/:param/delete",
+   "postgres:blog_examples_usertwofactorauthdata"
+  ],
+  [
+   "POST /admin/blog_examples/usertwofactorauthdata/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/:param/history",
+   "postgres:blog_examples_usertwofactorauthdata"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/blog_examples/usertwofactorauthdata/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/testing_examples",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/school",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/school",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/school",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/school",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/school",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/school",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/school",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/testing_examples/school",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/school",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/school",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/school/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/school/add",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/school/add",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/school/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/school/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/school/add",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/school/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param/change",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/school/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/school/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/school/:param/change",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/school/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param/delete",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param/delete",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param/delete",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param/delete",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "POST /admin/testing_examples/school/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/school/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/school/:param/delete",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/school/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/testing_examples/school/:param/delete",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/school/:param/delete",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/school/:param/delete",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param/history",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/school/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/testing_examples/student",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/student",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/student",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "GET /admin/testing_examples/student",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/student",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/student",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/student",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/student",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/student",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/student",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/student",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "POST /admin/testing_examples/student",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/student",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/student/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/student/add",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/student/add",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "GET /admin/testing_examples/student/add",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/student/add",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/student/add",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/student/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/student/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/student/add",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/student/add",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/student/add",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "POST /admin/testing_examples/student/add",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/student/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/change",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/change",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/change",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/change",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/student/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/student/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/student/:param/change",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/student/:param/change",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/student/:param/change",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "POST /admin/testing_examples/student/:param/change",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/student/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/delete",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/delete",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/delete",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/delete",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/student/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/student/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/student/:param/delete",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/student/:param/delete",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/student/:param/delete",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "POST /admin/testing_examples/student/:param/delete",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/student/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/history",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/history",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/history",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/history",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/student/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/add",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/add",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/add",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/add",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/add",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/add",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/add",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/add",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/add",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/change",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/change",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/change",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/change",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/:param/change",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/:param/change",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/:param/change",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/:param/change",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/delete",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/delete",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/delete",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/delete",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/:param/delete",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/:param/delete",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/:param/delete",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/:param/delete",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/schoolcourse/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/history",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/history",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/history",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/history",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/schoolcourse/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/testing_examples/roster",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/roster",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/roster",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/roster",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "GET /admin/testing_examples/roster",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/roster",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/roster",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/roster",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "POST /admin/testing_examples/roster",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/roster",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/roster",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/roster/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/roster/add",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/roster/add",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/roster/add",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "GET /admin/testing_examples/roster/add",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/roster/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/roster/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/roster/add",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "POST /admin/testing_examples/roster/add",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/roster/add",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/roster/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/change",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/change",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/change",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/roster/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/roster/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/roster/:param/change",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "POST /admin/testing_examples/roster/:param/change",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/roster/:param/change",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/roster/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/delete",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/delete",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/delete",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/roster/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/testing_examples/roster/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/testing_examples/roster/:param/delete",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "POST /admin/testing_examples/roster/:param/delete",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "POST /admin/testing_examples/roster/:param/delete",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "POST /admin/testing_examples/roster/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/history",
+   "postgres:testing_examples_roster"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/history",
+   "postgres:testing_examples_student"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/history",
+   "postgres:testing_examples_schoolcourse"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/django_celery_beat",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/add",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/add",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/add",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/add",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/add",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/add",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/add",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/add",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/add",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/add",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/add",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/add",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/add",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/history",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/history",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/history",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/history",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/history",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/history",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/periodictask/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/add",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/add",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/add",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/:param",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/:param/change",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/:param/change",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/:param/delete",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/:param/delete",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/:param/delete",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/:param/delete",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/:param/history",
+   "postgres:django_celery_beat_intervalschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/intervalschedule/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/add",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/add",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/add",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/:param",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/:param/change",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/:param/change",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/:param/delete",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/:param/delete",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/:param/delete",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/:param/delete",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/:param/history",
+   "postgres:django_celery_beat_crontabschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/crontabschedule/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/add",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/add",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/add",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/:param",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/:param/change",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/:param/change",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/:param/delete",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/:param/delete",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/:param/delete",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/:param/delete",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/:param/history",
+   "postgres:django_celery_beat_solarschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/solarschedule/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/add",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/add",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/add",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/:param",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/:param/change",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/:param/change",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/:param/delete",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/:param/delete",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/:param/delete",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/:param/delete",
+   "postgres:django_celery_beat_periodictask"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/:param/history",
+   "postgres:django_celery_beat_clockedschedule"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_beat/clockedschedule/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/django_celery_results",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_results",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult",
+   "postgres:django_celery_results_taskresult"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult",
+   "postgres:django_celery_results_taskresult"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/add",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/add",
+   "postgres:django_celery_results_taskresult"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult/add",
+   "postgres:django_celery_results_taskresult"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/:param",
+   "postgres:django_celery_results_taskresult"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/:param/change",
+   "postgres:django_celery_results_taskresult"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult/:param/change",
+   "postgres:django_celery_results_taskresult"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/:param/delete",
+   "postgres:django_celery_results_taskresult"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult/:param/delete",
+   "postgres:django_celery_results_taskresult"
+  ],
+  [
+   "POST /admin/django_celery_results/taskresult/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/:param/history",
+   "postgres:django_celery_results_taskresult"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_results/taskresult/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult",
+   "postgres:django_celery_results_groupresult"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult",
+   "postgres:django_celery_results_groupresult"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/add",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/add",
+   "postgres:django_celery_results_groupresult"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult/add",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult/add",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult/add",
+   "postgres:django_celery_results_groupresult"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult/add",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/:param",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/:param",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/:param",
+   "postgres:django_celery_results_groupresult"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/:param/change",
+   "postgres:django_celery_results_groupresult"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult/:param/change",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult/:param/change",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult/:param/change",
+   "postgres:django_celery_results_groupresult"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult/:param/change",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/:param/delete",
+   "postgres:django_celery_results_groupresult"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult/:param/delete",
+   "postgres:users_baseuser"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult/:param/delete",
+   "postgres:django_session"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult/:param/delete",
+   "postgres:django_celery_results_groupresult"
+  ],
+  [
+   "POST /admin/django_celery_results/groupresult/:param/delete",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/:param/history",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/:param/history",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/:param/history",
+   "postgres:django_celery_results_groupresult"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/:param/history",
+   "postgres:django_admin_log"
+  ],
+  [
+   "GET /admin/django_celery_results/groupresult/:param/history",
+   "postgres:django_content_type"
+  ],
+  [
+   "TASK email_send",
+   "postgres:emails_email"
+  ],
+  [
+   "TASK email_send",
+   "postgres:django_celery_results_taskresult"
+  ],
+  [
+   "TASK email_send",
+   "rabbitmq:celery"
+  ],
+  [
+   "TASK debug_task",
+   "postgres:django_celery_results_taskresult"
+  ],
+  [
+   "TASK test_non_concurrent_task",
+   "postgres:django_celery_results_taskresult"
+  ],
+  [
+   "TASK test_non_concurrent_task",
+   "rabbitmq:celery"
+  ],
+  [
+   "GET /admin/login",
+   "postgres:django_session"
+  ],
+  [
+   "GET /admin/login",
+   "postgres:users_baseuser"
+  ],
+  [
+   "GET /admin/testing_examples/roster",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/roster",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/roster/add",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/roster/add",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/change",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/roster/:param/change",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/delete",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/testing_examples/roster/:param/delete",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "GET /admin/testing_examples/roster/:param/history",
+   "postgres:testing_examples_school"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/add",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/:param/change",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/intervalschedule/:param/delete",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/add",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/:param/change",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/crontabschedule/:param/delete",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/add",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/:param/change",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/solarschedule/:param/delete",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/add",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/:param/change",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/clockedschedule/:param/delete",
+   "postgres:django_celery_beat_periodictasks"
+  ],
+  [
+   "POST /admin/django_celery_beat/periodictask",
+   "rabbitmq:celery"
+  ]
+ ],
+ "notes": [
+  "Default configuration: DJANGO_SETTINGS_MODULE defaults to config.django.base (manage.py:8, config/wsgi.py:14, styleguide_example/tasks/celery.py:16); DEBUG defaults True (config/django/base.py:26). config/django/production.py and config/django/test.py are alternative settings modules, treated as inactive.",
+  "Prefix composition: config/urls.py:22-23 mounts admin at admin/ and the API at api/; styleguide_example/api/urls.py:4-10 adds auth/, users/, errors/, files/, google-oauth2/; google-oauth2 adds login/ (blog_examples/google_login_server_flow/urls.py:15) then raw/ or sdk/ (urls.py:5,9); files adds upload/ and upload/direct/ (files/urls.py:16,22); auth adds session/ and jwt/ (authentication/urls.py:13,25).",
+  "Methods come from the APIView handler methods: UserSessionLogoutApi has both get and post (authentication/apis.py:40,45); UserUpdateApi is POST (users/apis.py:91); errors APIs are GET (errors/apis.py).",
+  "Authentication: REST_FRAMEWORK DEFAULT_AUTHENTICATION_CLASSES is [] and no DEFAULT_PERMISSION_CLASSES (config/django/base.py:164-168), so only views that mix in ApiAuthMixin (api/mixins.py:73-79: session, Session-as-header, JWT auth + IsAuthenticated) require auth: UserJwtLogoutApi, UserMeApi (authentication/apis.py:63,75) and all four files APIs (files/apis.py:14,22,37,49). Users, errors, session login/logout, JWT login and Google OAuth APIs (PublicApi, raw/apis.py:13-15, sdk/apis.py:13-15) are public.",
+  "JWT: drf-jwt ObtainJSONWebTokenView (authentication/apis.py:51) authenticates against users_baseuser; per-user secret is BaseUser.jwt_key (config/settings/jwt.py:16, authentication/services.py:6); JWT logout rotates jwt_key and saves users_baseuser (authentication/services.py:17-20).",
+  "Sessions use the default DB session engine (no SESSION_ENGINE set, config/settings/sessions.py), so login()/logout()/request.session writes go to postgres:django_session; ApiAuthMixin session authentication reads it, hence the django_session edges on authenticated APIs.",
+  "Table names are Django defaults app_label_modelname: users_baseuser (AUTH_USER_MODEL users.BaseUser, base.py:142), files_file, emails_email, blog_examples_usertwofactorauthdata, testing_examples_*. Database is Postgres by default (base.py:108 postgres:///styleguide_example).",
+  "Google OAuth2: callback handlers POST https://oauth2.googleapis.com/token and GET https://www.googleapis.com/oauth2/v3/userinfo (raw/service.py:96,109; sdk/services.py:101 via google_auth_oauthlib Flow.fetch_token, :115). Redirect handlers only build the authorization URL and store the state in the session (raw/apis.py:20-24, sdk/apis.py:20-24) and make no outbound call, so no Google edge for them. raw/views.py and sdk/views.py (plain Django View copies) are not routed anywhere: inactive.",
+  "File uploads: default FILE_UPLOAD_STORAGE=local and FILE_UPLOAD_STRATEGY=standard (config/settings/files_and_storages.py:6-7), so files go to the local media/ directory and S3 (integrations/aws/client.py, files/services.py:131-132) is not reached in the default configuration; S3 is not listed as an entity. The local filesystem write is not listed as a store.",
+  "Email: default EMAIL_SENDING_STRATEGY=local sets the console email backend (config/settings/email_sending.py:5,10-11); Mailtrap SMTP is only used when EMAIL_SENDING_STRATEGY=mailtrap, so no smtp entity. Sentry is only initialised when SENTRY_DSN is set (default empty, config/settings/sentry.py:3-5), so no Sentry entity.",
+  "Celery: broker defaults to amqp://guest:guest@localhost// (config/settings/celery.py:5) -> rabbitmq:celery (default queue name); result backend django-db writes django_celery_results_taskresult (celery.py:6). Tasks are listed as 'CONSUME celery:<task name>' (README has no form for task consumers). email_send is enqueued from the Email admin action send_email via transaction.on_commit(...delay) (emails/admin.py:22-24, emails/services.py:63-66), hence POST /admin/emails/email -> rabbitmq:celery; the task reads/writes emails_email (emails/tasks.py:20, emails/services.py:47) and re-publishes on retry. test_non_concurrent_task calls celery control inspect().active() over the broker (blog_examples/celery_non_concurrent/tasks.py:21). setup_periodic_tasks management command defines no periodic tasks (tasks/management/commands/setup_periodic_tasks.py:41) and is not an entry point; celery beat has no scheduled tasks.",
+  "Media: static(settings.MEDIA_URL, ...) at config/urls.py:24 adds GET /media/<path> because DEBUG is True by default and MEDIA_URL=/media/ (files_and_storages.py:14). GET /static/:param is served by WhiteNoiseMiddleware (base.py:75, STATIC_URL /static/ base.py:161), not a URL route.",
+  "Debug toolbar: DebugToolbarSetup.do_urls (config/settings/debug_toolbar/setup.py:70-76, called from config/urls.py:28) mounts __debug__/ when DEBUG_TOOLBAR_ENABLED (default True, debug_toolbar/settings.py:3) and django-debug-toolbar is importable (it is in requirements/local.txt, which the local Dockerfile installs). Routes listed are those of django-debug-toolbar 6.0 (render_panel, SQL panel sql_select/sql_explain/sql_profile, templates panel template_source, history panel history_sidebar/history_refresh); not authenticated (show_toolbar returns True for every request). The SQL panel views re-run recorded queries against the database; no edges recorded for them.",
+  "Admin: default django.contrib.admin site (base.py:57); the 2FA CustomAdminConfig is commented out (base.py:58-60), so custom_admin/sites.py and blog_examples/admin_2fa/views.py are inactive. Registered models: users.BaseUser (users/admin.py:8), files.File (files/admin.py:15), emails.Email (emails/admin.py:7), blog_examples.UserTwoFactorAuthData (blog_examples/admin.py:7), testing_examples School/Roster/SchoolCourse/Student (testing_examples/admin.py), plus library registrations auth.Group (django.contrib.auth; the swapped auth.User is skipped), django_celery_beat (PeriodicTask, IntervalSchedule, CrontabSchedule, SolarSchedule, ClockedSchedule) and django_celery_results (TaskResult, GroupResult). Per model the Django 5.2 ModelAdmin URLs are listed (changelist GET/POST, add, object redirect, change, delete, history). Admin views are wrapped in admin_view (staff required) except login; logout is POST-only in Django 5. The final catch-all view is not listed. Admin add/change/delete write django_admin_log; index reads recent actions from it. BaseUser admin add calls user_create (users/admin.py:32); File admin save uses FileStandardUploadService (files/admin.py:57-62). Delete views include cascaded tables (e.g. BaseUser -> blog_examples_usertwofactorauthdata CASCADE, files_file SET_NULL; School -> student/schoolcourse/roster). Permission tables read for non-superuser staff are not listed.",
+  "Not listed as stores: common_randommodel/common_simplemodel, blog_examples timestamp models and blog_examples_somedatamodel, which only tests use; testing_examples services/selectors are only called by tests (reached here only through the admin)."
+ ],
+ "second_reader": {
+  "changes": [
+   {
+    "what": "Added edges GET /admin/login -> postgres:django_session and -> postgres:users_baseuser (2 edges).",
+    "evidence": "config/settings/sessions.py:14 CSRF_USE_SESSIONS defaults True and the session engine is the DB default, so rendering the login form's {% csrf_token %} stores the CSRF secret in the session (django_session write); Django AdminSite.login on GET calls has_permission(request) -> request.user.is_active/is_staff, which loads the session and the user (users.BaseUser, config/django/base.py:142; users/models.py is_staff). The first reader had no edges for this route."
+   },
+   {
+    "what": "Added edge -> postgres:testing_examples_school on all 10 /admin/testing_examples/roster* routes.",
+    "evidence": "testing_examples/admin.py:18-27 RosterAdmin list_display/list_filter on student and school_course; SchoolCourse.__str__ renders self.school (testing_examples/models.py:59-60), so the changelist, filter, FK select choices, delete confirmation and history titles read testing_examples_school. The first reader already gave these routes testing_examples_schoolcourse and testing_examples_student, so school was missing on the same reasoning."
+   },
+   {
+    "what": "Added edge -> postgres:django_celery_beat_periodictasks on POST changelist/add/change/delete for intervalschedule, crontabschedule, solarschedule, clockedschedule (16 edges).",
+    "evidence": "django_celery_beat 2.8.1 (requirements/base.txt:8) models.py connects PeriodicTasks.update_changed to post_save/post_delete of IntervalSchedule, CrontabSchedule, SolarSchedule and ClockedSchedule (and PeriodicTasks.changed to PeriodicTask pre_save/pre_delete, which cascaded deletes also fire). Checked from knowledge of the library, not its source (not installed here)."
+   },
+   {
+    "what": "Added edge POST /admin/django_celery_beat/periodictask -> rabbitmq:celery (1 edge).",
+    "evidence": "django_celery_beat PeriodicTaskAdmin has the changelist action run_tasks ('Run selected tasks'), which calls celery_app.send_task(...) / apply_async and publishes to the broker (CELERY_BROKER_URL amqp default, config/settings/celery.py:5). Checked from knowledge of the library, not its source."
+   },
+   {
+    "what": "No change to the counts in the first reader's summary, but note that the summary miscounted: there are 21 application API routes (not 27) and 178 admin routes (not 172); the file itself has 211 entry points and 176 authenticated admin routes, which are consistent.",
+    "evidence": "styleguide_example/authentication/urls.py (6 routes incl. session logout GET+POST), users/urls.py (4), errors/urls.py (3), files/urls.py (4), google_login_server_flow raw/sdk urls.py (4)."
+   }
+  ],
+  "open_questions": [
+   "Admin object redirect routes GET /admin/<app>/<model>/:param: in Django 5.2 ModelAdmin.get_urls this is wrap(RedirectView.as_view(pattern_name=...change)), which does not load the object, so strictly it only reaches django_session/users_baseuser (via admin_view). The first reader gave these 16 routes the same model-table edges as the change view. Left as is (library source not available to check); if confirmed, the model-table edges on those routes should be removed.",
+   "Admin edges are applied per model uniformly across that model's routes: GroupAdmin changelist GET is given auth_permission/auth_group_permissions/django_content_type (only the add/change form's permissions widget needs them), and Student/SchoolCourse changelist GET are given roster/schoolcourse/student tables that only the inline formsets on add/change read. Left as is; a stricter per-view reading would drop those edges from changelist GET (and from the redirect routes).",
+   "django_content_type: the first reader lists it only for history, view_on_site and Group routes. ModelAdmin.render_change_form (content_type_id) and log_addition/log_change/log_deletion (get_content_type_for_model) also read it on every add/change/delete view (cached after first read). Left out per the first reader's choice.",
+   "Middleware-level reach: CSRF_USE_SESSIONS=True (config/settings/sessions.py:14) makes CsrfViewMiddleware.process_request read request.session on every request, and django_structlog RequestMiddleware (config/settings/loggers/setup.py:36) binds request.user's id, which loads the session and user. Under that reading every HTTP entry point (public APIs, media, static, debug toolbar) would reach django_session and users_baseuser when a session cookie is present. Not added: edges here are counted from the handler, and the README does not say whether middleware counts.",
+   "Debug toolbar routes (/__debug__/*): only mounted when django-debug-toolbar is importable (requirements/local.txt pins 6.0.0, installed by docker/local.Dockerfile; requirements.txt/production installs base only). The route list for 6.0.0 could not be checked against the library source. The SQL panel views (sql_select/sql_explain/sql_profile) re-run recorded SQL against the database; no edge recorded.",
+   "GET /static/:param is served by WhiteNoiseMiddleware, not a URL route; kept as an entry point per the README's 'static files go under entry_points'.",
+   "Celery consumers are written 'CONSUME celery:<task name>' (README has no form for task consumers). test_non_concurrent_task's inspect().active() goes over the broker's pidbox broadcast exchange, not the 'celery' queue; kept as rabbitmq:celery.",
+   "Google OAuth redirect routes (raw/sdk redirect) only build the authorization URL and return a redirect; no Google edge. Kept.",
+   "Library admin registrations (auth.Group, django_celery_beat x5, django_celery_results x2) and their route set/edges come from memory of those libraries, not from their source."
+  ]
+ },
+ "label_normalization": {
+  "why": "Labels rewritten to the conventions of evaluation/ground-truth/README.md after both readers finished and before the tool was scored: gRPC at service level (a service counts as authenticated only when every method is), Celery-style tasks as TASK <function>, message consumers as CONSUME <technology>/<queue or subject> [<message name>], infrastructure listed once. Content was not changed.",
+  "changes": [
+   "entry_points: CONSUME celery:styleguide_example.emails.tasks.email_send -> TASK email_send",
+   "entry_points: CONSUME celery:styleguide_example.tasks.tasks.debug_task -> TASK debug_task",
+   "entry_points: CONSUME celery:styleguide_example.blog_examples.celery_non_concurrent.tasks.test_non_concurrent_task -> TASK test_non_concurrent_task",
+   "edges: entry-point labels normalized the same way; 870 edges became 870"
+  ]
+ }
+}

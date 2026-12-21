@@ -1,0 +1,10 @@
+from django.http import HttpResponse
+def a(request, pk): return HttpResponse("a")
+def b(request, year): return HttpResponse("b")
+def c(request, uid): return HttpResponse("c")
+def d(request, path): return HttpResponse("d")
+def e(request): return HttpResponse("e")
+def f(request, slug, id): return HttpResponse("f")
+def g(request): return HttpResponse("g")
+def h(request): return HttpResponse("h")
+def i(request, pk): return HttpResponse("i")

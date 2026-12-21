@@ -1,0 +1,15 @@
+---
+spring:
+  config:
+    activate:
+      on-profile: '!api-docs'
+springdoc:
+  api-docs:
+    enabled: false
+---
+spring:
+  profiles:
+    active: '@spring.profiles.active@'
+    group:
+      dev:
+        - api-docs

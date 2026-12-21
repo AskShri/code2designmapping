@@ -1,0 +1,977 @@
+{
+ "entry_points": [
+  "POST /api/authenticate",
+  "GET /api/authenticate",
+  "POST /api/register",
+  "GET /api/activate",
+  "GET /api/account",
+  "POST /api/account",
+  "POST /api/account/change-password",
+  "POST /api/account/reset-password/init",
+  "POST /api/account/reset-password/finish",
+  "GET /api/users",
+  "POST /api/admin/users",
+  "GET /api/admin/users",
+  "GET /api/admin/users/:param",
+  "PUT /api/admin/users/:param",
+  "DELETE /api/admin/users/:param",
+  "POST /api/authorities",
+  "GET /api/authorities",
+  "GET /api/authorities/:param",
+  "DELETE /api/authorities/:param",
+  "POST /api/bank-accounts",
+  "POST /api/labels",
+  "GET /api/bank-accounts",
+  "GET /api/labels",
+  "GET /api/bank-accounts/:param",
+  "GET /api/labels/:param",
+  "PUT /api/bank-accounts/:param",
+  "PUT /api/labels/:param",
+  "PATCH /api/bank-accounts/:param",
+  "PATCH /api/labels/:param",
+  "DELETE /api/bank-accounts/:param",
+  "DELETE /api/labels/:param",
+  "POST /api/operations",
+  "GET /api/operations",
+  "GET /api/operations/:param",
+  "PUT /api/operations/:param",
+  "PATCH /api/operations/:param",
+  "DELETE /api/operations/:param",
+  "GET /management/env",
+  "GET /management/env/:param",
+  "GET /management/configprops",
+  "GET /management/configprops/:param",
+  "GET /management/loggers",
+  "GET /management/loggers/:param",
+  "POST /management/loggers/:param",
+  "GET /management/threaddump",
+  "GET /management/caches",
+  "GET /management/caches/:param",
+  "DELETE /management/caches",
+  "DELETE /management/caches/:param",
+  "GET /management/jhimetrics",
+  "GET /management/liquibase",
+  "GET /management/prometheus",
+  "GET /h2-console/**",
+  "POST /h2-console/**",
+  "GET /**",
+  "TASK removeNotActivatedUsers"
+ ],
+ "infrastructure": [
+  "GET /management",
+  "GET /management/health",
+  "GET /management/health/**",
+  "GET /management/info",
+  "GET /management/jhiopenapigroups",
+  "GET /v3/api-docs",
+  "GET /v3/api-docs/:param",
+  "GET /v3/api-docs.yaml",
+  "GET /v3/api-docs.yaml/:param",
+  "GET /.well-known/oauth-protected-resource"
+ ],
+ "authenticated": [
+  "GET /api/account",
+  "POST /api/account",
+  "POST /api/account/change-password",
+  "GET /api/users",
+  "POST /api/admin/users",
+  "GET /api/admin/users",
+  "GET /api/admin/users/:param",
+  "PUT /api/admin/users/:param",
+  "DELETE /api/admin/users/:param",
+  "POST /api/authorities",
+  "GET /api/authorities",
+  "GET /api/authorities/:param",
+  "DELETE /api/authorities/:param",
+  "POST /api/bank-accounts",
+  "POST /api/labels",
+  "GET /api/bank-accounts",
+  "GET /api/labels",
+  "GET /api/bank-accounts/:param",
+  "GET /api/labels/:param",
+  "PUT /api/bank-accounts/:param",
+  "PUT /api/labels/:param",
+  "PATCH /api/bank-accounts/:param",
+  "PATCH /api/labels/:param",
+  "DELETE /api/bank-accounts/:param",
+  "DELETE /api/labels/:param",
+  "POST /api/operations",
+  "GET /api/operations",
+  "GET /api/operations/:param",
+  "PUT /api/operations/:param",
+  "PATCH /api/operations/:param",
+  "DELETE /api/operations/:param",
+  "GET /management/env",
+  "GET /management/env/:param",
+  "GET /management/configprops",
+  "GET /management/configprops/:param",
+  "GET /management/loggers",
+  "GET /management/loggers/:param",
+  "POST /management/loggers/:param",
+  "GET /management/threaddump",
+  "GET /management/caches",
+  "GET /management/caches/:param",
+  "DELETE /management/caches",
+  "DELETE /management/caches/:param",
+  "GET /management/jhimetrics",
+  "GET /management/liquibase",
+  "GET /management",
+  "GET /management/jhiopenapigroups",
+  "GET /v3/api-docs",
+  "GET /v3/api-docs/:param",
+  "GET /v3/api-docs.yaml",
+  "GET /v3/api-docs.yaml/:param"
+ ],
+ "stores": [
+  "*:jhi_user",
+  "*:jhi_authority",
+  "*:jhi_user_authority",
+  "*:bank_account",
+  "*:operation",
+  "*:label",
+  "*:rel_operation__label",
+  "*:databasechangelog"
+ ],
+ "entities": [
+  "mail"
+ ],
+ "edges": [
+  [
+   "POST /api/authenticate",
+   "*:jhi_user"
+  ],
+  [
+   "POST /api/authenticate",
+   "*:jhi_user_authority"
+  ],
+  [
+   "POST /api/authenticate",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /api/authenticate",
+   "*:jhi_user"
+  ],
+  [
+   "GET /api/authenticate",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /api/authenticate",
+   "*:jhi_authority"
+  ],
+  [
+   "POST /api/register",
+   "*:jhi_user"
+  ],
+  [
+   "POST /api/register",
+   "*:jhi_user_authority"
+  ],
+  [
+   "POST /api/register",
+   "*:jhi_authority"
+  ],
+  [
+   "POST /api/register",
+   "mail"
+  ],
+  [
+   "GET /api/activate",
+   "*:jhi_user"
+  ],
+  [
+   "GET /api/account",
+   "*:jhi_user"
+  ],
+  [
+   "GET /api/account",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /api/account",
+   "*:jhi_authority"
+  ],
+  [
+   "POST /api/account",
+   "*:jhi_user"
+  ],
+  [
+   "POST /api/account",
+   "*:jhi_user_authority"
+  ],
+  [
+   "POST /api/account",
+   "*:jhi_authority"
+  ],
+  [
+   "POST /api/account/change-password",
+   "*:jhi_user"
+  ],
+  [
+   "POST /api/account/change-password",
+   "*:jhi_user_authority"
+  ],
+  [
+   "POST /api/account/change-password",
+   "*:jhi_authority"
+  ],
+  [
+   "POST /api/account/reset-password/init",
+   "*:jhi_user"
+  ],
+  [
+   "POST /api/account/reset-password/init",
+   "mail"
+  ],
+  [
+   "POST /api/account/reset-password/finish",
+   "*:jhi_user"
+  ],
+  [
+   "GET /api/users",
+   "*:jhi_user"
+  ],
+  [
+   "GET /api/users",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /api/users",
+   "*:jhi_authority"
+  ],
+  [
+   "POST /api/admin/users",
+   "*:jhi_user"
+  ],
+  [
+   "POST /api/admin/users",
+   "*:jhi_user_authority"
+  ],
+  [
+   "POST /api/admin/users",
+   "*:jhi_authority"
+  ],
+  [
+   "POST /api/admin/users",
+   "mail"
+  ],
+  [
+   "GET /api/admin/users",
+   "*:jhi_user"
+  ],
+  [
+   "GET /api/admin/users",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /api/admin/users",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /api/admin/users/:param",
+   "*:jhi_user"
+  ],
+  [
+   "GET /api/admin/users/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /api/admin/users/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "PUT /api/admin/users/:param",
+   "*:jhi_user"
+  ],
+  [
+   "PUT /api/admin/users/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "PUT /api/admin/users/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "DELETE /api/admin/users/:param",
+   "*:jhi_user"
+  ],
+  [
+   "DELETE /api/admin/users/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "DELETE /api/admin/users/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "POST /api/authorities",
+   "*:jhi_user"
+  ],
+  [
+   "POST /api/authorities",
+   "*:jhi_user_authority"
+  ],
+  [
+   "POST /api/authorities",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /api/authorities",
+   "*:jhi_user"
+  ],
+  [
+   "GET /api/authorities",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /api/authorities",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /api/authorities/:param",
+   "*:jhi_user"
+  ],
+  [
+   "GET /api/authorities/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /api/authorities/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "DELETE /api/authorities/:param",
+   "*:jhi_user"
+  ],
+  [
+   "DELETE /api/authorities/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "DELETE /api/authorities/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "POST /api/bank-accounts",
+   "*:jhi_user"
+  ],
+  [
+   "POST /api/bank-accounts",
+   "*:jhi_user_authority"
+  ],
+  [
+   "POST /api/bank-accounts",
+   "*:jhi_authority"
+  ],
+  [
+   "POST /api/bank-accounts",
+   "*:bank_account"
+  ],
+  [
+   "POST /api/labels",
+   "*:jhi_user"
+  ],
+  [
+   "POST /api/labels",
+   "*:jhi_user_authority"
+  ],
+  [
+   "POST /api/labels",
+   "*:jhi_authority"
+  ],
+  [
+   "POST /api/labels",
+   "*:label"
+  ],
+  [
+   "GET /api/bank-accounts",
+   "*:jhi_user"
+  ],
+  [
+   "GET /api/bank-accounts",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /api/bank-accounts",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /api/bank-accounts",
+   "*:bank_account"
+  ],
+  [
+   "GET /api/labels",
+   "*:jhi_user"
+  ],
+  [
+   "GET /api/labels",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /api/labels",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /api/labels",
+   "*:label"
+  ],
+  [
+   "GET /api/bank-accounts/:param",
+   "*:jhi_user"
+  ],
+  [
+   "GET /api/bank-accounts/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /api/bank-accounts/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /api/bank-accounts/:param",
+   "*:bank_account"
+  ],
+  [
+   "GET /api/labels/:param",
+   "*:jhi_user"
+  ],
+  [
+   "GET /api/labels/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /api/labels/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /api/labels/:param",
+   "*:label"
+  ],
+  [
+   "PUT /api/bank-accounts/:param",
+   "*:jhi_user"
+  ],
+  [
+   "PUT /api/bank-accounts/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "PUT /api/bank-accounts/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "PUT /api/bank-accounts/:param",
+   "*:bank_account"
+  ],
+  [
+   "PUT /api/labels/:param",
+   "*:jhi_user"
+  ],
+  [
+   "PUT /api/labels/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "PUT /api/labels/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "PUT /api/labels/:param",
+   "*:label"
+  ],
+  [
+   "PATCH /api/bank-accounts/:param",
+   "*:jhi_user"
+  ],
+  [
+   "PATCH /api/bank-accounts/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "PATCH /api/bank-accounts/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "PATCH /api/bank-accounts/:param",
+   "*:bank_account"
+  ],
+  [
+   "PATCH /api/labels/:param",
+   "*:jhi_user"
+  ],
+  [
+   "PATCH /api/labels/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "PATCH /api/labels/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "PATCH /api/labels/:param",
+   "*:label"
+  ],
+  [
+   "DELETE /api/bank-accounts/:param",
+   "*:jhi_user"
+  ],
+  [
+   "DELETE /api/bank-accounts/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "DELETE /api/bank-accounts/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "DELETE /api/bank-accounts/:param",
+   "*:bank_account"
+  ],
+  [
+   "DELETE /api/labels/:param",
+   "*:jhi_user"
+  ],
+  [
+   "DELETE /api/labels/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "DELETE /api/labels/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "DELETE /api/labels/:param",
+   "*:label"
+  ],
+  [
+   "POST /api/operations",
+   "*:jhi_user"
+  ],
+  [
+   "POST /api/operations",
+   "*:jhi_user_authority"
+  ],
+  [
+   "POST /api/operations",
+   "*:jhi_authority"
+  ],
+  [
+   "POST /api/operations",
+   "*:operation"
+  ],
+  [
+   "POST /api/operations",
+   "*:rel_operation__label"
+  ],
+  [
+   "GET /api/operations",
+   "*:jhi_user"
+  ],
+  [
+   "GET /api/operations",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /api/operations",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /api/operations",
+   "*:operation"
+  ],
+  [
+   "GET /api/operations",
+   "*:bank_account"
+  ],
+  [
+   "GET /api/operations",
+   "*:rel_operation__label"
+  ],
+  [
+   "GET /api/operations",
+   "*:label"
+  ],
+  [
+   "GET /api/operations/:param",
+   "*:jhi_user"
+  ],
+  [
+   "GET /api/operations/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /api/operations/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /api/operations/:param",
+   "*:operation"
+  ],
+  [
+   "GET /api/operations/:param",
+   "*:bank_account"
+  ],
+  [
+   "GET /api/operations/:param",
+   "*:rel_operation__label"
+  ],
+  [
+   "GET /api/operations/:param",
+   "*:label"
+  ],
+  [
+   "PUT /api/operations/:param",
+   "*:jhi_user"
+  ],
+  [
+   "PUT /api/operations/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "PUT /api/operations/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "PUT /api/operations/:param",
+   "*:operation"
+  ],
+  [
+   "PUT /api/operations/:param",
+   "*:rel_operation__label"
+  ],
+  [
+   "PUT /api/operations/:param",
+   "*:label"
+  ],
+  [
+   "PATCH /api/operations/:param",
+   "*:jhi_user"
+  ],
+  [
+   "PATCH /api/operations/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "PATCH /api/operations/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "PATCH /api/operations/:param",
+   "*:operation"
+  ],
+  [
+   "PATCH /api/operations/:param",
+   "*:rel_operation__label"
+  ],
+  [
+   "PATCH /api/operations/:param",
+   "*:label"
+  ],
+  [
+   "DELETE /api/operations/:param",
+   "*:jhi_user"
+  ],
+  [
+   "DELETE /api/operations/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "DELETE /api/operations/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "DELETE /api/operations/:param",
+   "*:operation"
+  ],
+  [
+   "DELETE /api/operations/:param",
+   "*:rel_operation__label"
+  ],
+  [
+   "GET /management/env",
+   "*:jhi_user"
+  ],
+  [
+   "GET /management/env",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /management/env",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /management/env/:param",
+   "*:jhi_user"
+  ],
+  [
+   "GET /management/env/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /management/env/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /management/configprops",
+   "*:jhi_user"
+  ],
+  [
+   "GET /management/configprops",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /management/configprops",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /management/configprops/:param",
+   "*:jhi_user"
+  ],
+  [
+   "GET /management/configprops/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /management/configprops/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /management/loggers",
+   "*:jhi_user"
+  ],
+  [
+   "GET /management/loggers",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /management/loggers",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /management/loggers/:param",
+   "*:jhi_user"
+  ],
+  [
+   "GET /management/loggers/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /management/loggers/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "POST /management/loggers/:param",
+   "*:jhi_user"
+  ],
+  [
+   "POST /management/loggers/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "POST /management/loggers/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /management/threaddump",
+   "*:jhi_user"
+  ],
+  [
+   "GET /management/threaddump",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /management/threaddump",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /management/caches",
+   "*:jhi_user"
+  ],
+  [
+   "GET /management/caches",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /management/caches",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /management/caches/:param",
+   "*:jhi_user"
+  ],
+  [
+   "GET /management/caches/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /management/caches/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "DELETE /management/caches",
+   "*:jhi_user"
+  ],
+  [
+   "DELETE /management/caches",
+   "*:jhi_user_authority"
+  ],
+  [
+   "DELETE /management/caches",
+   "*:jhi_authority"
+  ],
+  [
+   "DELETE /management/caches/:param",
+   "*:jhi_user"
+  ],
+  [
+   "DELETE /management/caches/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "DELETE /management/caches/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /management/jhimetrics",
+   "*:jhi_user"
+  ],
+  [
+   "GET /management/jhimetrics",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /management/jhimetrics",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /management/liquibase",
+   "*:jhi_user"
+  ],
+  [
+   "GET /management/liquibase",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /management/liquibase",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /management/liquibase",
+   "*:databasechangelog"
+  ],
+  [
+   "GET /management",
+   "*:jhi_user"
+  ],
+  [
+   "GET /management",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /management",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /management/jhiopenapigroups",
+   "*:jhi_user"
+  ],
+  [
+   "GET /management/jhiopenapigroups",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /management/jhiopenapigroups",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /v3/api-docs",
+   "*:jhi_user"
+  ],
+  [
+   "GET /v3/api-docs",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /v3/api-docs",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /v3/api-docs/:param",
+   "*:jhi_user"
+  ],
+  [
+   "GET /v3/api-docs/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /v3/api-docs/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /v3/api-docs.yaml",
+   "*:jhi_user"
+  ],
+  [
+   "GET /v3/api-docs.yaml",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /v3/api-docs.yaml",
+   "*:jhi_authority"
+  ],
+  [
+   "GET /v3/api-docs.yaml/:param",
+   "*:jhi_user"
+  ],
+  [
+   "GET /v3/api-docs.yaml/:param",
+   "*:jhi_user_authority"
+  ],
+  [
+   "GET /v3/api-docs.yaml/:param",
+   "*:jhi_authority"
+  ],
+  [
+   "TASK removeNotActivatedUsers",
+   "*:jhi_user"
+  ],
+  [
+   "TASK removeNotActivatedUsers",
+   "*:jhi_user_authority"
+  ]
+ ],
+ "notes": "Paths below are relative to /home/user/jhipster/jhipster-sample-app; J = src/main/java/io/github/jhipster/sample. Nothing was executed; library behaviour was read from upstream sources on their main branches (jhipster-bom, springdoc-openapi, spring-security), not from the pinned jars (no local Maven repository), so the provided routes are 'documented behaviour', not verified at the exact pinned versions (Spring Boot 4.2.0 pom.xml:15, jhipster-framework 9.5.0 pom.xml:43, springdoc-openapi-starter-webmvc-api 3.2.1 pom.xml:68). PROFILE. Assumed Spring profile 'dev': Maven profile dev is activeByDefault and sets spring.profiles.active=dev (pom.xml:866-878), filtered into application.yml (active: '@spring.profiles.active@', src/main/resources/config/application.yml:105); the profile group dev adds secret-samples and api-docs (application.yml:106-109). Consequences: springdoc is on (the '!api-docs' document that disables it does not apply, application.yml:18-25), the H2 console is on (application-dev.yml:45-47), database is in-memory H2 (application-dev.yml:40), mail goes to localhost:25 (application-dev.yml:52-53). With prod the database is PostgreSQL, there is no H2 console and no springdoc unless api-docs is added. STORES. Written as '*:table' per the README rule for JPA with per-profile engines (H2 in dev, PostgreSQL in prod); in the assumed default profile the technology is h2. Tables: jhi_user (J/domain/User.java:25), jhi_user_authority (join table, User.java:95-100), jhi_authority (J/domain/Authority.java:17), bank_account (BankAccount.java:18), operation (Operation.java:19), label (Label.java:17), rel_operation__label (join table, Operation.java:49-53), databasechangelog (Liquibase history table, read by the Actuator liquibase endpoint; framework-owned, listed following the README round-13 rule). Not listed: databasechangeloglock (only used at start-up migration), jhi_date_time_wrapper (changeset with context 'test' only, 00000000000000_initial_schema.xml:107-108), Ehcache/JCache second-level and Spring caches (in-JVM, J/config/CacheConfiguration.java:42-52), the in-memory token-stamp map (J/security/JwtCredentialsValidator.java:32). ENTITIES. One: the SMTP mail server ('mail'), JavaMailSender.send in J/service/MailService.java:77, host localhost:25 in dev. Logstash is disabled (application-dev.yml:96-97), docker compose is disabled in dev, Prometheus is pull-only; no HTTP clients in the code. APPLICATION ROUTES. All under J/web/rest: AccountResource.java:30 (@RequestMapping /api) with :70 GET /account, :86 POST /account, :115 change-password, :129 reset-password/init, :149 reset-password/finish; RegistrationResource.java:19 (/api) with :49 POST /register, :66 GET /activate; AuthenticateController.java:37 (/api) with :57 POST and :75 GET /authenticate; UserResource.java:58 (/api/admin) with :90 POST /users, :121 PUT /users/{login}, :153 GET /users, :170 GET /users/{login}, :183 DELETE /users/{login}; PublicUserResource.java:18,:35 GET /api/users; AuthorityResource.java:25 (/api/authorities) with :49 POST, :73 GET, :86 GET /{id}, :100 DELETE /{id}; BankAccountResource.java:33 (/api/bank-accounts) :66,:88,:122,:173,:191,:204; LabelResource.java:33 (/api/labels) :66,:88,:122,:172,:184,:197; OperationResource.java:38 (/api/operations) :71,:93,:127,:179,:202,:215, each POST '', PUT /{id}, PATCH /{id}, GET '', GET /{id}, DELETE /{id}. No server.servlet.context-path, so no extra prefix. PROVIDED ROUTES. Actuator: base path /management (application.yml:30) and exposure list (application.yml:32-44). Listed: discovery page GET /management (default discovery with a non-empty base path); health GET /management/health and GET /management/health/** (Spring MVC maps the all-remaining selector as '/**'; probes liveness/readiness live under it, application.yml:49-55); info; env and env/{toMatch}; configprops and configprops/{prefix}; loggers GET, loggers/{name} GET and POST; threaddump; caches GET/DELETE and caches/{cache} GET/DELETE; liquibase (SpringLiquibase bean, J/config/LiquibaseConfiguration.java:33); prometheus (micrometer-registry-prometheus on the classpath, export enabled application.yml:66-70); jhimetrics (jhipster-framework JHipsterMetricsEndpoint, @WebEndpoint(id='jhimetrics'), one @ReadOperation); jhiopenapigroups (JHipsterOpenApiEndpoint, @WebEndpoint(id='jhiopenapigroups'), one @ReadOperation; exists because api-docs is active). NOT listed: logfile, although exposed, because no logging.file.name/path is set in the dev profile so Boot creates no LogFileWebEndpoint. Split per README v0.8: health, info, the discovery index, jhiopenapigroups and the OpenAPI documents are infrastructure; env, configprops, loggers, threaddump, caches, liquibase, jhimetrics and prometheus (they expose internals) are entry_points. Prometheus/jhimetrics could defensibly be called infrastructure (metrics); I put them with the internals. springdoc (api starter only, no swagger-ui library): MultipleOpenApiWebMvcResource serves GET /v3/api-docs/{group} and GET /v3/api-docs.yaml/{group} because jhipster-framework JHipsterSpringDocGroupsConfiguration registers GroupedOpenApi beans (default group, and 'management' since springdoc.show-actuator=true, application.yml:176-177); OpenApiWebMvcResource also serves GET /v3/api-docs and GET /v3/api-docs.yaml (springdoc.enable-default-api-docs defaults to true). H2 console: J/config/WebConfigurer.java:49-51,103-116 calls H2ConfigurationHelper.initH2Console, which registers org.h2.server.web.JakartaWebServlet at '/h2-console/*' (and spring-boot-h2console with spring.h2.console.enabled=true maps the same path); the servlet answers GET and POST, listed as GET/POST /h2-console/**. OAuth2 protected-resource metadata: SecurityConfiguration.java:99-103 configures oauth2ResourceServer.protectedResourceMetadata, whose filter answers GET /.well-known/oauth-protected-resource(/**) before authorization; metadata, so infrastructure. Static files and the SPA fallback are listed once as GET /**: Boot's default resource handler serves classpath:/static (the Angular build goes to target/classes/static, angular.json:24-26; Maven profile webapp is activeByDefault, pom.xml:1125-1127), including the static /swagger-ui/index.html page, and J/web/filter/SpaWebFilter.java:22-31 forwards every path without a dot outside /api, /management, /v3/api-docs, /h2-console to /index.html. Not listed: Boot's /error controller, the empty /webjars/** handler, the H2 TCP server (not HTTP, J/config/DatabaseConfiguration.java:41-43), CORS preflight (CorsFilter middleware, WebConfigurer.java:90-101), and the scheduled job RegistrationService.removeNotActivatedUsers (@Scheduled, J/service/RegistrationService.java:114; not an HTTP route; it reads and deletes jhi_user and jhi_user_authority rows; if scheduled jobs are wanted it would be 'TASK removeNotActivatedUsers'). AUTHENTICATION. One filter chain, J/config/SecurityConfiguration.java:64-97, stateless bearer JWT (:87,:93). permitAll: static patterns (:67-71), POST and GET /api/authenticate (:72-73), /api/register, /api/activate, /api/account/reset-password/init and /finish (:74-77), /management/health, /health/**, /info, /prometheus (:81-84), /h2-console/** in dev (:95-97). /api/admin/** needs ROLE_ADMIN (:78), every other /api/** needs authentication (:79), /v3/api-docs/** and the rest of /management/** need ROLE_ADMIN (:80,:85); GET /management (discovery) matches '/management/**'. Method security repeats ADMIN on UserResource and AuthorityResource (@PreAuthorize). So /api/authorities is admin-only by method security, plain authentication by the chain. There is no anyRequest() rule, so a request that matches no rule is denied (401 without credentials): this covers GET /v3/api-docs.yaml and /v3/api-docs.yaml/{group} ('/v3/api-docs/**' does not match the '.yaml' paths), which are therefore listed as authenticated although they are in fact rejected for every caller (403 even for an admin). GET /api/authenticate is permitAll and its handler answers 401 when there is no principal (AuthenticateController.java:75-78): a status probe, not an enforcing guard, so it is NOT in 'authenticated'; a reader could argue the other way. 'authenticated' also contains the 6 infrastructure routes that require ROLE_ADMIN (45 of the 51 are in entry_points). GET /** is listed as not authenticated (index.html and the listed static patterns are public), although static paths outside the permit list (for example /i18n/*.json) fall to the deny default. Health is public; details only for ROLE_ADMIN (application.yml:47-48), optional auth. EDGES. (1) Authentication lookup: every request that carries a bearer token is decoded by the JwtDecoder bean, which calls JwtCredentialsValidator.validate (J/config/SecurityJwtConfiguration.java:58-59), which calls DomainUserDetailsService.loadUserByUsername (JwtCredentialsValidator.java:69, cached 30 s per login) -> UserRepository.findOneWithAuthoritiesByLogin with @EntityGraph(authorities) (J/repository/UserRepository.java:35-36; also Spring-cached), i.e. jhi_user joined to jhi_user_authority and jhi_authority. Therefore every authenticated entry point (management, discovery and api-docs routes included) has edges to those three tables, as the task asks for filter lookups. GET /api/authenticate gets the same three edges because it only does anything when a token is sent; the other public routes do not get them (the lookup runs there only if a caller sends a token anyway). (2) POST /api/authenticate: AuthenticationManager -> DomainUserDetailsService (J/security/DomainUserDetailsService.java:37-52) -> the three user tables. (3) POST /api/register: RegistrationService.registerUser (RegistrationService.java:61-97) reads jhi_user, may delete a non-activated user (with its jhi_user_authority rows), reads jhi_authority (:91), inserts jhi_user and jhi_user_authority, then MailService.sendActivationEmail -> mail. (4) GET /api/activate and POST /api/account/reset-password/finish: jhi_user only (findOneByActivationKey / findOneByResetKey, lazy authorities never touched). POST /api/account/reset-password/init: jhi_user and mail (J/web/rest/AccountResource.java:132-134; no mail when the address is unknown or not activated). (5) POST /api/admin/users: jhi_user, jhi_authority (UserService.java:104-110), jhi_user_authority, mail (UserResource.java:104). Other user and account routes: the three user tables (AdminUserDTO reads user.getAuthorities(), AdminUserDTO.java:74). (6) /api/authorities: jhi_authority via AuthorityRepository; jhi_user and jhi_user_authority only through the authentication lookup. (7) /api/bank-accounts: bank_account; GET list (eagerload default true) and GET by id 'left join fetch bankAccount.user' (J/repository/BankAccountRepository.java:32-42) read jhi_user; the write routes reach jhi_user only through the authentication lookup (the user reference is stored as a foreign key). (8) /api/labels: label only (Label.operations is the lazy inverse side, Label.java:36-39, serialized as not loaded). (9) /api/operations: GET list and GET by id read operation left join fetch bank_account (J/repository/OperationRepository.java:33-42) and then rel_operation__label and label (OperationRepositoryWithBagRelationshipsImpl.java:42,54). POST inserts operation and the rel_operation__label rows of the owning side. PUT and PATCH (save -> merge) load operation, load the owning labels collection (rel_operation__label joined to label) and rewrite the join rows; for PATCH this happens when the patch carries 'labels'. DELETE removes the join rows and the operation row. bank_account is not queried by the write routes (foreign key only). (10) GET /management/liquibase: Boot's LiquibaseEndpoint reads the change-set history from databasechangelog. Health (readiness includes 'db') only validates a connection, no table. (11) MailService methods are @Async (MailService.java:54,84,103,109,115): the mail edge is reached from the request through the task executor. AMBIGUOUS / NOT INCLUDED. (a) ORM merge side effects that depend on the request body and were not verified by execution: PUT/PATCH /api/labels/:param with a non-empty 'operations' array would initialise the inverse collection (reads rel_operation__label and operation); PUT/PATCH /api/bank-accounts/:param with a non-empty 'operations' array would read operation. Not listed as edges. (b) The H2 console lets a caller run any SQL against the H2 database (webAllowOthers=true, src/main/resources/.h2.server.properties); no table-level edges are listed for it; if a wildcard target is wanted it would be ['GET /h2-console/**','h2:*'] and the POST twin. (c) Deleting an authority or label that is still referenced fails on the foreign key; no cascade edges. (d) The health wildcard is written '/management/health/**' (Spring MVC's mapping); a tool may print it as '{*path}'. (e) This checkout differs from stock JHipster (JwtCredentialsValidator, RegistrationResource/RegistrationService split, no '/i18n/**' permit); it was read as it is. SECOND READER ADDENDUM. The scheduled job is now listed as 'TASK removeNotActivatedUsers' with edges to jhi_user and jhi_user_authority (see second_reader.changes); the sentence above that says it is not listed is superseded.",
+ "second_reader": {
+  "changes": [
+   {
+    "what": "Added entry point 'TASK removeNotActivatedUsers' (a background job the application schedules itself; the first reader described it in the notes but left it out). Not added to 'authenticated' (no caller).",
+    "evidence": "src/main/java/io/github/jhipster/sample/service/RegistrationService.java:114-115 (@Scheduled(cron = \"0 0 1 * * ?\") public void removeNotActivatedUsers); scheduling is on in the dev profile: src/main/java/io/github/jhipster/sample/config/AsyncConfiguration.java:20-21 (@EnableScheduling, @Profile(\"!testdev & !testprod\"))"
+   },
+   {
+    "what": "Added edge ['TASK removeNotActivatedUsers', '*:jhi_user']: the job selects the non-activated users and deletes each one.",
+    "evidence": "src/main/java/io/github/jhipster/sample/service/RegistrationService.java:116-120 (userRepository.findAllByActivatedIsFalseAndActivationKeyIsNotNullAndCreatedDateBefore, userRepository.delete); src/main/java/io/github/jhipster/sample/repository/UserRepository.java:24 (derived query on User); src/main/java/io/github/jhipster/sample/domain/User.java:25 (@Table(name = \"jhi_user\"))"
+   },
+   {
+    "what": "Added edge ['TASK removeNotActivatedUsers', '*:jhi_user_authority']: deleting a User removes the rows of its owning many-to-many join table. No edge to jhi_authority (the authorities collection is lazy and never read by the job; the job carries no bearer token, so the authentication lookup does not run).",
+    "evidence": "src/main/java/io/github/jhipster/sample/service/RegistrationService.java:120 (userRepository.delete(user)); src/main/java/io/github/jhipster/sample/domain/User.java:94-100 (@ManyToMany @JoinTable(name = \"jhi_user_authority\") on the owning side)"
+   }
+  ],
+  "open_questions": [
+   "Provided routes could not be checked against the pinned jars (no local Maven repository, nothing was built): Spring Boot 4.2.0 Actuator paths (pom.xml:15), jhipster-framework 9.5.0 endpoints jhimetrics and jhiopenapigroups and H2ConfigurationHelper.initH2Console (pom.xml:43), springdoc-openapi-starter-webmvc-api 3.2.1 paths /v3/api-docs, /v3/api-docs/{group}, /v3/api-docs.yaml, /v3/api-docs.yaml/{group} (pom.xml:68). They agree with what the application configuration enables (application.yml:27-44, 176-177; WebConfigurer.java:49-51) and with my own enumeration, so the first reader's list is kept.",
+   "GET /.well-known/oauth-protected-resource depends on Spring Security's protectedResourceMetadata filter (SecurityConfiguration.java:99-103): that it answers before the authorization filter (so is public although no authorize rule matches it) and whether it also answers sub-paths could not be confirmed from source. Kept as one unauthenticated infrastructure route.",
+   "GET /v3/api-docs.yaml and GET /v3/api-docs.yaml/:param match no authorize rule ('/v3/api-docs/**' at SecurityConfiguration.java:80 does not cover the '.yaml' paths; there is no anyRequest()). Under Spring Security's deny-by-default they are refused for every caller (401 anonymous, 403 otherwise). The first reader lists them as authenticated with the three authentication-lookup edges; kept, but a reader could instead say they are unreachable.",
+   "GET /api/authenticate is permitAll (SecurityConfiguration.java:73) and answers 401 itself without a principal (AuthenticateController.java:75-78). Kept as not authenticated, and kept its three user-table edges (reached only when a bearer token is sent, through JwtCredentialsValidator.java:69). The same lookup runs on any other public route if a caller sends a token; those edges are not listed. This is a judgement call both ways.",
+   "The user lookup behind every authenticated route is cached twice (30 s stamp map, JwtCredentialsValidator.java:63-66, and the Spring cache on UserRepository.java:34-36), so a given request may not hit the database; the edges are kept as reachability.",
+   "ORM merge behaviour not confirmable from source: PUT/PATCH /api/bank-accounts/:param and /api/labels/:param go through repository.save -> merge with a deserialized entity whose inverse collection 'operations' is a non-null set (BankAccount.java:43-46, Label.java:36-39). Whether Hibernate initialises the managed inverse collection (reading operation, and for Label rel_operation__label) depends on Hibernate's collection-replace internals. First reader's decision (no edge) kept.",
+   "PUT/PATCH /api/operations/:param: the edges to rel_operation__label and label rest on Hibernate initialising the owning 'labels' collection during merge (Operation.java:48-55); for PATCH only when the body carries 'labels' (OperationResource.java:148-163). No edge to bank_account for the write routes rests on Hibernate resolving the many-to-one as a proxy without a query. First reader's decisions kept.",
+   "Deleting a user in POST /api/register (RegistrationService.java:99-106), DELETE /api/admin/users/:param and the TASK: the jhi_user_authority edge rests on Hibernate removing the owning join-table rows on entity removal (no database cascade is declared in the changelog as far as the mapping shows).",
+   "Entry points / infrastructure split: GET /management/prometheus and GET /management/jhimetrics are metrics. The first reader placed them under entry_points (internals); the README names only health, docs and metadata as infrastructure, so this is kept, but infrastructure would be defensible.",
+   "GET /management/logfile is exposed (application.yml:39) but not listed because no logging.file.name/path is set in the dev profile, so Boot should not create the endpoint. Depends on Boot's condition; kept as not listed.",
+   "GET /** (static files plus the SpaWebFilter forward, SpaWebFilter.java:22-31) is listed once as unauthenticated; static paths outside the permit list (SecurityConfiguration.java:67-71) are denied. Boot's /error controller is not listed. The H2 console is listed as GET and POST /h2-console/** with no store edges although it can run any SQL (webAllowOthers=true, src/main/resources/.h2.server.properties:3).",
+   "Everything assumes the default 'dev' Spring profile (pom.xml:67, 866-878; application.yml:105-109). Under 'prod' there is no H2 console, no springdoc/jhiopenapigroups unless api-docs is added, and the engine is PostgreSQL; the stores are therefore written '*:table'.",
+   "MailService methods are @Async (MailService.java:54,84,103,109,115): the 'mail' edges are reached through the task executor, not on the request thread."
+  ]
+ },
+ "label_normalization": []
+}

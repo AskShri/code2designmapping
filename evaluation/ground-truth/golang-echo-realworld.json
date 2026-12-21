@@ -1,0 +1,290 @@
+{
+ "entry_points": [
+  "POST /api/users",
+  "POST /api/users/login",
+  "GET /api/user",
+  "PUT /api/user",
+  "GET /api/profiles/:param",
+  "POST /api/profiles/:param/follow",
+  "DELETE /api/profiles/:param/follow",
+  "POST /api/articles",
+  "GET /api/articles/feed",
+  "PUT /api/articles/:param",
+  "DELETE /api/articles/:param",
+  "POST /api/articles/:param/comments",
+  "DELETE /api/articles/:param/comments/:param",
+  "POST /api/articles/:param/favorite",
+  "DELETE /api/articles/:param/favorite",
+  "GET /api/articles",
+  "GET /api/articles/:param",
+  "GET /api/articles/:param/comments",
+  "GET /api/tags"
+ ],
+ "infrastructure": [
+  "GET /swagger/*"
+ ],
+ "authenticated": [
+  "GET /api/user",
+  "PUT /api/user",
+  "GET /api/profiles/:param",
+  "POST /api/profiles/:param/follow",
+  "DELETE /api/profiles/:param/follow",
+  "POST /api/articles",
+  "GET /api/articles/feed",
+  "PUT /api/articles/:param",
+  "DELETE /api/articles/:param",
+  "POST /api/articles/:param/comments",
+  "DELETE /api/articles/:param/comments/:param",
+  "POST /api/articles/:param/favorite",
+  "DELETE /api/articles/:param/favorite"
+ ],
+ "stores": [
+  "sqlite:users",
+  "sqlite:follows",
+  "sqlite:articles",
+  "sqlite:comments",
+  "sqlite:tags",
+  "sqlite:article_tags",
+  "sqlite:favorites"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "POST /api/users",
+   "sqlite:users"
+  ],
+  [
+   "POST /api/users/login",
+   "sqlite:users"
+  ],
+  [
+   "GET /api/user",
+   "sqlite:users"
+  ],
+  [
+   "PUT /api/user",
+   "sqlite:users"
+  ],
+  [
+   "GET /api/profiles/:param",
+   "sqlite:users"
+  ],
+  [
+   "GET /api/profiles/:param",
+   "sqlite:follows"
+  ],
+  [
+   "POST /api/profiles/:param/follow",
+   "sqlite:users"
+  ],
+  [
+   "POST /api/profiles/:param/follow",
+   "sqlite:follows"
+  ],
+  [
+   "DELETE /api/profiles/:param/follow",
+   "sqlite:users"
+  ],
+  [
+   "DELETE /api/profiles/:param/follow",
+   "sqlite:follows"
+  ],
+  [
+   "POST /api/articles",
+   "sqlite:articles"
+  ],
+  [
+   "POST /api/articles",
+   "sqlite:favorites"
+  ],
+  [
+   "POST /api/articles",
+   "sqlite:tags"
+  ],
+  [
+   "POST /api/articles",
+   "sqlite:article_tags"
+  ],
+  [
+   "POST /api/articles",
+   "sqlite:users"
+  ],
+  [
+   "GET /api/articles/feed",
+   "sqlite:articles"
+  ],
+  [
+   "GET /api/articles/feed",
+   "sqlite:favorites"
+  ],
+  [
+   "GET /api/articles/feed",
+   "sqlite:tags"
+  ],
+  [
+   "GET /api/articles/feed",
+   "sqlite:article_tags"
+  ],
+  [
+   "GET /api/articles/feed",
+   "sqlite:users"
+  ],
+  [
+   "GET /api/articles/feed",
+   "sqlite:follows"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "sqlite:articles"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "sqlite:favorites"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "sqlite:tags"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "sqlite:article_tags"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "sqlite:users"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "sqlite:articles"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "sqlite:articles"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "sqlite:favorites"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "sqlite:tags"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "sqlite:article_tags"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "sqlite:users"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "sqlite:comments"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "sqlite:comments"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "sqlite:articles"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "sqlite:favorites"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "sqlite:tags"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "sqlite:article_tags"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "sqlite:users"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "sqlite:articles"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "sqlite:favorites"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "sqlite:tags"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "sqlite:article_tags"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "sqlite:users"
+  ],
+  [
+   "GET /api/articles",
+   "sqlite:articles"
+  ],
+  [
+   "GET /api/articles",
+   "sqlite:favorites"
+  ],
+  [
+   "GET /api/articles",
+   "sqlite:tags"
+  ],
+  [
+   "GET /api/articles",
+   "sqlite:article_tags"
+  ],
+  [
+   "GET /api/articles",
+   "sqlite:users"
+  ],
+  [
+   "GET /api/articles",
+   "sqlite:follows"
+  ],
+  [
+   "GET /api/articles/:param",
+   "sqlite:articles"
+  ],
+  [
+   "GET /api/articles/:param",
+   "sqlite:favorites"
+  ],
+  [
+   "GET /api/articles/:param",
+   "sqlite:tags"
+  ],
+  [
+   "GET /api/articles/:param",
+   "sqlite:article_tags"
+  ],
+  [
+   "GET /api/articles/:param",
+   "sqlite:users"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "sqlite:articles"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "sqlite:comments"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "sqlite:users"
+  ],
+  [
+   "GET /api/tags",
+   "sqlite:tags"
+  ]
+ ],
+ "notes": "main.go:31-41 mounts /api group; handler/routes.go registers groups. /user and /profiles groups use middleware.JWT (rejects missing token 401, invalid 403; router/middleware/jwt.go). /articles group JWT Skipper skips only when token missing AND method GET AND path != /api/articles/feed, so GET list/single/comments are optional-auth. /users and /tags unauthenticated. DB is sqlite ./realworld.db (db/db.go) via jinzhu/gorm; tables default plural names; join tables favorites and article_tags from many2many tags in model/*.go. GET /swagger/* is echo-swagger docs (infrastructure). CORS middleware global, no explicit OPTIONS route. No outbound calls. VERIFIER: independently re-derived from main.go:32-42, handler/routes.go:9-49, router/middleware/jwt.go:32-61, handler/*.go, store/*.go, model/*.go; no differences found."
+}

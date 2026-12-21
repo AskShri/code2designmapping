@@ -1,0 +1,29 @@
+%% Control flow: POST /v1/auth/logout
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_rxmd5bib3v as morgan.successHandler (conditional)
+  participant ctl_a2fjdapvk6 as morgan.errorHandler (conditional)
+  participant ctl_zmlkrsmolk as helmet
+  participant ctl_jfkrjjsffy as xss
+  participant ctl_6tgt7475ww as mongoSanitize
+  participant ctl_djyghqkaci as cors
+  participant ctl_g3osqlphhq as authLimiter (conditional)
+  participant ctl_o724qz4ver as validate
+  participant proc_oozugt7tgk as POST /v1/auth/logout handler
+  participant proc_2luhvtdfn2 as auth.service
+  participant store_yc7brpyrnt as MongoDB - Token
+  ext_sga4qktkap->>ctl_rxmd5bib3v: POST /v1/auth/logout (audit_log)
+  ctl_rxmd5bib3v->>ctl_a2fjdapvk6: POST /v1/auth/logout (audit_log)
+  ctl_a2fjdapvk6->>ctl_zmlkrsmolk: POST /v1/auth/logout (security_headers)
+  ctl_zmlkrsmolk->>ctl_jfkrjjsffy: POST /v1/auth/logout (input_validation)
+  ctl_jfkrjjsffy->>ctl_6tgt7475ww: POST /v1/auth/logout (input_validation)
+  ctl_6tgt7475ww->>ctl_djyghqkaci: POST /v1/auth/logout (cors)
+  ctl_djyghqkaci->>ctl_g3osqlphhq: POST /v1/auth/logout (rate_limit)
+  ctl_g3osqlphhq->>ctl_o724qz4ver: POST /v1/auth/logout (input_validation)
+  ctl_o724qz4ver->>proc_oozugt7tgk: dispatch
+  proc_oozugt7tgk->>proc_2luhvtdfn2: call
+  proc_2luhvtdfn2->>store_yc7brpyrnt: read
+  store_yc7brpyrnt-->>proc_2luhvtdfn2: mongo - MongoDB - Token record (credential)
+  proc_2luhvtdfn2->>store_yc7brpyrnt: mongo - from request fields (logout) (+3) (credential)
+  proc_oozugt7tgk-->>ext_sga4qktkap: response

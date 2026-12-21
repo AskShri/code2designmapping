@@ -1,0 +1,12 @@
+const express = require('express');
+const app = express();
+app.use('/v1', require('./routes/v1'));
+app.use('/v2', require('./routes/v2'));
+app.use('/v3', require('./routes/v3'));
+app.use('/v4', require('./routes/v4'));
+app.use('/v5', require('./routes/v5'));
+app.use('/v6', require('./routes/v6'));
+app.use('/v7', require('./routes/v7'));
+app.use('/v8', require('./routes/v8'));
+app.use('/v9', require('./routes/v9'));
+app.listen(3000);

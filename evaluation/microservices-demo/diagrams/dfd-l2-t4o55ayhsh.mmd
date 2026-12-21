@@ -1,0 +1,19 @@
+%% L2 - paymentservice
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_njyecf7fkf["container: checkoutservice"]
+    proc_bnbkbzdihu(["checkoutservice (+2)"])
+  end
+  subgraph bnd_blo2xu3bom["container: paymentservice"]
+    proc_jt6r6vl643(["gRPC PaymentService handler"])
+  end
+  proc_bnbkbzdihu -->|"⟨plaintext auth:?⟩ grpc"| proc_jt6r6vl643
+  style bnd_njyecf7fkf stroke-dasharray: 8 4,fill:none
+  style bnd_blo2xu3bom stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

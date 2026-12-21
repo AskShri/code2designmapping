@@ -1,0 +1,85 @@
+{
+ "entry_points": [
+  "GET /api/v1",
+  "GET /api/v1/task",
+  "GET /api/v1/users",
+  "GET /api/v1/users/me",
+  "GET /api/v1/users/:param",
+  "POST /api/v1/users",
+  "PUT /api/v1/users/:param",
+  "DELETE /api/v1/users/:param",
+  "POST /api/token",
+  "POST /api/signup",
+  "TASK example_task"
+ ],
+ "infrastructure": [
+  "GET /api",
+  "GET /api/docs",
+  "GET /redoc",
+  "GET /docs/oauth2-redirect"
+ ],
+ "authenticated": [
+  "GET /api/v1/users",
+  "GET /api/v1/users/me",
+  "GET /api/v1/users/:param",
+  "POST /api/v1/users",
+  "PUT /api/v1/users/:param",
+  "DELETE /api/v1/users/:param"
+ ],
+ "stores": [
+  "postgres:user",
+  "postgres:alembic_version",
+  "redis:main-queue"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "GET /api/v1/users",
+   "postgres:user"
+  ],
+  [
+   "GET /api/v1/users/me",
+   "postgres:user"
+  ],
+  [
+   "GET /api/v1/users/:param",
+   "postgres:user"
+  ],
+  [
+   "POST /api/v1/users",
+   "postgres:user"
+  ],
+  [
+   "PUT /api/v1/users/:param",
+   "postgres:user"
+  ],
+  [
+   "DELETE /api/v1/users/:param",
+   "postgres:user"
+  ],
+  [
+   "POST /api/token",
+   "postgres:user"
+  ],
+  [
+   "POST /api/signup",
+   "postgres:user"
+  ],
+  [
+   "GET /api/v1/task",
+   "redis:main-queue"
+  ]
+ ],
+ "notes": "Back end at {{cookiecutter.project_slug}}/backend (cookiecutter template; placeholders left as-is). Routes: app/main.py:27 GET /api/v1 (static hello, no store); main.py:32 GET /api/v1/task calls celery_app.send_task('app.tasks.example_task') -> publishes to Redis broker (core/celery_app.py:3 broker redis://redis:6379/0, task_routes app.tasks.* -> 'main-queue' at celery_app.py:5), so edge to redis:main-queue (I model the Celery broker queue as a redis store named after the routed queue; no entity). users_router included at main.py:40-45 with prefix /api/v1 and router-level dependencies=[Depends(get_current_active_user)]; routes in api_v1/routers/users.py:18 GET /users, :37 GET /users/me (declared before /users/{user_id}, so matched first), :45 GET /users/{user_id}, :66 POST /users, :79 PUT /users/{user_id}, :95 DELETE /users/{user_id}. auth_router included at main.py:46 with prefix /api: auth.py:12 POST /token, :39 POST /signup. Authentication: every users_router route runs get_current_active_user (main.py:44) -> get_current_user (core/auth.py:10) which uses OAuth2PasswordBearer (security.py:6, auto_error=True -> 401 without bearer), jwt.decode with SECRET_KEY, then get_user_by_email (crud.py:16-17, SELECT on user) -> 401 if missing; so all six are authenticated and all six reach postgres:user via the current-user lookup even when the handler itself does not query (GET /users/me). Five also require superuser (get_current_active_superuser, auth.py:43, 403) - authorization on top. GET /api/v1, GET /api/v1/task, POST /api/token, POST /api/signup are public. Handler stores: GET /users get_users (crud.py:20) read; GET /users/:id get_user read; POST /users create_user insert; PUT edit_user read+update; DELETE delete_user read+delete; POST /api/token authenticate_user -> get_user_by_email read (auth.py:53); POST /api/signup sign_up_new_user -> get_user_by_email + create_user insert (auth.py:62-75). Store: SQLAlchemy model User __tablename__ 'user' (db/models.py:7), no relations; engine from DATABASE_URL (db/session.py:7, config.py:5) which docker-compose.yml sets to postgresql://... (backend service) -> postgres. alembic_version: Alembic migrations (app/alembic/env.py, versions/91979b40eb38 create_table 'user') keep their history table in the same database; listed as a store per README round-15 rule, no route edge. main.py:19-24 db_session_middleware opens a SessionLocal per request but issues no query, so it gives no edges to GET /api/v1 or /api/v1/task. Celery task: app/tasks.py:4 example_task (consumed by worker service, docker-compose 'celery --app app.tasks worker -Q main-queue') -> 'TASK example_task'; it only returns a string, so no store edge (I did not add a consumer edge from the task to its own broker queue). Provided docs routes (verified against FastAPI 0.65.2 wheel, the version pinned in requirements.txt, fastapi/applications.py:40-47,154-191): app sets openapi_url='/api' and docs_url='/api/docs' (main.py:15) -> GET /api (OpenAPI JSON) and GET /api/docs (Swagger UI); redoc_url left at default '/redoc' -> GET /redoc; swagger_ui_oauth2_redirect_url left at default '/docs/oauth2-redirect' (absolute, not relative to docs_url) -> GET /docs/oauth2-redirect. All infrastructure. Note nginx (nginx/nginx.conf) only proxies /api to the back end, so /redoc and /docs/oauth2-redirect are served by the back end (port 8888) but not reachable through the nginx front door; listed anyway since the back end serves them. initial_data.py (CLI script creating the superuser) is not an entry point. Entities: none (no outbound HTTP calls; httpx/requests/Authlib in requirements.txt are unused by app code). Flower (docker-compose) is a separate third-party image, not part of the app. Ambiguities: (1) redis broker modelled as store redis:main-queue rather than an entity; (2) whether /redoc and /docs/oauth2-redirect count given nginx routing; (3) GET /api/v1/users/me reaches the user table only through the auth dependency. [Second reader] Independently re-derived all routes, guards, stores and edges from source at commit af17f2d; no item added, removed or changed. Docs routes re-verified against the fastapi-0.65.2 wheel: applications.py:40-47 defaults, :154 openapi route, :155-180 docs + oauth2-redirect (absolute default path, added when openapi_url and docs_url are set), :182-191 redoc. OAuth2PasswordBearer auto_error defaults True (security/oauth2.py:145-156). alembic_version is created in the app database by 'alembic upgrade head' (scripts/build.sh, alembic/env.py get_url from DATABASE_URL).",
+ "second_reader": {
+  "changes": [],
+  "open_questions": [
+   "Celery broker modelled as store redis:main-queue (celery_app.py:3 broker redis://redis:6379/0, :5 task_routes app.tasks.* -> main-queue; main.py:34 send_task). The README has no explicit convention for a Celery broker publish; kept as the first reader wrote it (alternatives: redis:* or no store).",
+   "TASK example_task (tasks.py:4) has no edges; it is consumed from redis main-queue by the worker (docker-compose worker -Q main-queue) but only returns a string. Kept without a consumer edge to its own broker queue.",
+   "GET /redoc and GET /docs/oauth2-redirect are served by the backend (FastAPI 0.65.2 defaults) but nginx/nginx.conf only proxies /api to the backend, so they are unreachable through the front door; kept in infrastructure.",
+   "GET /api/v1/users/me (users.py:37-42) reaches postgres:user only through the router-level and handler-level get_current_active_user -> get_current_user -> get_user_by_email (auth.py:10-31, crud.py:16-17); kept as an edge.",
+   "Five users routes additionally require superuser (get_current_active_superuser, auth.py:43-50, 403): authorization on top of authentication, does not change the authenticated list."
+  ]
+ },
+ "label_normalization": []
+}

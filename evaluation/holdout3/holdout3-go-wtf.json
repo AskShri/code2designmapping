@@ -1,0 +1,475 @@
+{
+ "entry_points": [
+  "GET /",
+  "GET /assets/*",
+  "GET /login",
+  "DELETE /logout",
+  "GET /oauth/github",
+  "GET /oauth/github/callback",
+  "GET /settings",
+  "GET /dials",
+  "POST /dials",
+  "GET /dials/new",
+  "POST /dials/new",
+  "GET /dials/:param",
+  "GET /dials/:param/edit",
+  "PATCH /dials/:param/edit",
+  "DELETE /dials/:param",
+  "PUT /dials/:param/membership",
+  "GET /invite/:param",
+  "POST /invite/:param",
+  "PATCH /dial-memberships/:param",
+  "DELETE /dial-memberships/:param",
+  "GET /events",
+  "TASK monitor"
+ ],
+ "infrastructure": [
+  "GET /debug/version",
+  "GET /debug/commit",
+  "GET /metrics"
+ ],
+ "authenticated": [
+  "GET /settings",
+  "GET /dials",
+  "POST /dials",
+  "GET /dials/new",
+  "POST /dials/new",
+  "GET /dials/:param",
+  "GET /dials/:param/edit",
+  "PATCH /dials/:param/edit",
+  "DELETE /dials/:param",
+  "PUT /dials/:param/membership",
+  "GET /invite/:param",
+  "POST /invite/:param",
+  "PATCH /dial-memberships/:param",
+  "DELETE /dial-memberships/:param",
+  "GET /events"
+ ],
+ "stores": [
+  "sqlite:users",
+  "sqlite:auths",
+  "sqlite:dials",
+  "sqlite:dial_memberships",
+  "sqlite:dial_values"
+ ],
+ "entities": [
+  "GitHub",
+  "Rollbar",
+  "Let's Encrypt"
+ ],
+ "edges": [
+  [
+   "GET /",
+   "sqlite:users"
+  ],
+  [
+   "GET /",
+   "sqlite:auths"
+  ],
+  [
+   "GET /",
+   "sqlite:dials"
+  ],
+  [
+   "GET /",
+   "sqlite:dial_memberships"
+  ],
+  [
+   "GET /",
+   "sqlite:dial_values"
+  ],
+  [
+   "GET /",
+   "Rollbar"
+  ],
+  [
+   "GET /assets/*",
+   "Rollbar"
+  ],
+  [
+   "GET /login",
+   "Rollbar"
+  ],
+  [
+   "DELETE /logout",
+   "Rollbar"
+  ],
+  [
+   "GET /oauth/github",
+   "Rollbar"
+  ],
+  [
+   "GET /oauth/github/callback",
+   "sqlite:auths"
+  ],
+  [
+   "GET /oauth/github/callback",
+   "sqlite:users"
+  ],
+  [
+   "GET /oauth/github/callback",
+   "GitHub"
+  ],
+  [
+   "GET /oauth/github/callback",
+   "Rollbar"
+  ],
+  [
+   "GET /settings",
+   "sqlite:users"
+  ],
+  [
+   "GET /settings",
+   "sqlite:auths"
+  ],
+  [
+   "GET /settings",
+   "Rollbar"
+  ],
+  [
+   "GET /dials",
+   "sqlite:users"
+  ],
+  [
+   "GET /dials",
+   "sqlite:auths"
+  ],
+  [
+   "GET /dials",
+   "sqlite:dials"
+  ],
+  [
+   "GET /dials",
+   "sqlite:dial_memberships"
+  ],
+  [
+   "GET /dials",
+   "Rollbar"
+  ],
+  [
+   "POST /dials",
+   "sqlite:users"
+  ],
+  [
+   "POST /dials",
+   "sqlite:auths"
+  ],
+  [
+   "POST /dials",
+   "sqlite:dials"
+  ],
+  [
+   "POST /dials",
+   "sqlite:dial_memberships"
+  ],
+  [
+   "POST /dials",
+   "sqlite:dial_values"
+  ],
+  [
+   "POST /dials",
+   "Rollbar"
+  ],
+  [
+   "GET /dials/new",
+   "sqlite:users"
+  ],
+  [
+   "GET /dials/new",
+   "sqlite:auths"
+  ],
+  [
+   "GET /dials/new",
+   "Rollbar"
+  ],
+  [
+   "POST /dials/new",
+   "sqlite:users"
+  ],
+  [
+   "POST /dials/new",
+   "sqlite:auths"
+  ],
+  [
+   "POST /dials/new",
+   "sqlite:dials"
+  ],
+  [
+   "POST /dials/new",
+   "sqlite:dial_memberships"
+  ],
+  [
+   "POST /dials/new",
+   "sqlite:dial_values"
+  ],
+  [
+   "POST /dials/new",
+   "Rollbar"
+  ],
+  [
+   "GET /dials/:param",
+   "sqlite:users"
+  ],
+  [
+   "GET /dials/:param",
+   "sqlite:auths"
+  ],
+  [
+   "GET /dials/:param",
+   "sqlite:dials"
+  ],
+  [
+   "GET /dials/:param",
+   "sqlite:dial_memberships"
+  ],
+  [
+   "GET /dials/:param",
+   "Rollbar"
+  ],
+  [
+   "GET /dials/:param/edit",
+   "sqlite:users"
+  ],
+  [
+   "GET /dials/:param/edit",
+   "sqlite:auths"
+  ],
+  [
+   "GET /dials/:param/edit",
+   "sqlite:dials"
+  ],
+  [
+   "GET /dials/:param/edit",
+   "sqlite:dial_memberships"
+  ],
+  [
+   "GET /dials/:param/edit",
+   "Rollbar"
+  ],
+  [
+   "PATCH /dials/:param/edit",
+   "sqlite:users"
+  ],
+  [
+   "PATCH /dials/:param/edit",
+   "sqlite:auths"
+  ],
+  [
+   "PATCH /dials/:param/edit",
+   "sqlite:dials"
+  ],
+  [
+   "PATCH /dials/:param/edit",
+   "sqlite:dial_memberships"
+  ],
+  [
+   "PATCH /dials/:param/edit",
+   "Rollbar"
+  ],
+  [
+   "DELETE /dials/:param",
+   "sqlite:users"
+  ],
+  [
+   "DELETE /dials/:param",
+   "sqlite:auths"
+  ],
+  [
+   "DELETE /dials/:param",
+   "sqlite:dials"
+  ],
+  [
+   "DELETE /dials/:param",
+   "sqlite:dial_memberships"
+  ],
+  [
+   "DELETE /dials/:param",
+   "sqlite:dial_values"
+  ],
+  [
+   "DELETE /dials/:param",
+   "Rollbar"
+  ],
+  [
+   "PUT /dials/:param/membership",
+   "sqlite:users"
+  ],
+  [
+   "PUT /dials/:param/membership",
+   "sqlite:auths"
+  ],
+  [
+   "PUT /dials/:param/membership",
+   "sqlite:dials"
+  ],
+  [
+   "PUT /dials/:param/membership",
+   "sqlite:dial_memberships"
+  ],
+  [
+   "PUT /dials/:param/membership",
+   "sqlite:dial_values"
+  ],
+  [
+   "PUT /dials/:param/membership",
+   "Rollbar"
+  ],
+  [
+   "GET /invite/:param",
+   "sqlite:users"
+  ],
+  [
+   "GET /invite/:param",
+   "sqlite:auths"
+  ],
+  [
+   "GET /invite/:param",
+   "sqlite:dials"
+  ],
+  [
+   "GET /invite/:param",
+   "sqlite:dial_memberships"
+  ],
+  [
+   "GET /invite/:param",
+   "Rollbar"
+  ],
+  [
+   "POST /invite/:param",
+   "sqlite:users"
+  ],
+  [
+   "POST /invite/:param",
+   "sqlite:auths"
+  ],
+  [
+   "POST /invite/:param",
+   "sqlite:dials"
+  ],
+  [
+   "POST /invite/:param",
+   "sqlite:dial_memberships"
+  ],
+  [
+   "POST /invite/:param",
+   "sqlite:dial_values"
+  ],
+  [
+   "POST /invite/:param",
+   "Rollbar"
+  ],
+  [
+   "PATCH /dial-memberships/:param",
+   "sqlite:users"
+  ],
+  [
+   "PATCH /dial-memberships/:param",
+   "sqlite:auths"
+  ],
+  [
+   "PATCH /dial-memberships/:param",
+   "sqlite:dials"
+  ],
+  [
+   "PATCH /dial-memberships/:param",
+   "sqlite:dial_memberships"
+  ],
+  [
+   "PATCH /dial-memberships/:param",
+   "sqlite:dial_values"
+  ],
+  [
+   "PATCH /dial-memberships/:param",
+   "Rollbar"
+  ],
+  [
+   "DELETE /dial-memberships/:param",
+   "sqlite:users"
+  ],
+  [
+   "DELETE /dial-memberships/:param",
+   "sqlite:auths"
+  ],
+  [
+   "DELETE /dial-memberships/:param",
+   "sqlite:dials"
+  ],
+  [
+   "DELETE /dial-memberships/:param",
+   "sqlite:dial_memberships"
+  ],
+  [
+   "DELETE /dial-memberships/:param",
+   "sqlite:dial_values"
+  ],
+  [
+   "DELETE /dial-memberships/:param",
+   "Rollbar"
+  ],
+  [
+   "GET /events",
+   "sqlite:users"
+  ],
+  [
+   "GET /events",
+   "sqlite:auths"
+  ],
+  [
+   "GET /events",
+   "Rollbar"
+  ],
+  [
+   "GET /debug/version",
+   "Rollbar"
+  ],
+  [
+   "GET /debug/commit",
+   "Rollbar"
+  ],
+  [
+   "TASK monitor",
+   "sqlite:users"
+  ],
+  [
+   "TASK monitor",
+   "sqlite:dials"
+  ],
+  [
+   "TASK monitor",
+   "sqlite:dial_memberships"
+  ]
+ ],
+ "notes": "Commit 05bc90c. Running server = cmd/wtfd (cmd/wtfd/main.go:150-225 Main.Run). cmd/wtf (CLI client using http.Client/http.DialService) and cmd/wtf-storybook (dev template preview with its own http.Handle routes, cmd/wtf-storybook/main.go:39-46) are separate binaries and are not listed. ROUTES. Main listener (http/server.go:76-129, gorilla/mux v1.8.0): PathPrefix /assets/ -> hashfs.FileServer over embedded assets (server.go:95-96; no method restriction; written 'GET /assets/*', a prefix route, could equally be spelled 'GET /assets/:param'); GET /debug/version, GET /debug/commit (server.go:99-100, print build version/commit -> infrastructure as status/version metadata); GET / (server.go:109); auth routes http/auth.go:20-23 (GET /login, DELETE /logout, GET /oauth/github, GET /oauth/github/callback); GET /settings (server.go:122); dial routes http/dial.go:21-41; membership routes http/dial_membership.go:17-24; /events http/event.go:24. /events is registered with no Methods() (any method), but the handler immediately does a gorilla/websocket Upgrade, which rejects non-GET with 405, so it is listed once as 'GET /events' (WebSocket event stream). serveHTTP (server.go:245-270) rewrites POST+_method form field to GET/POST/PATCH/DELETE and strips .json/.csv suffixes before routing; these are not extra routes (e.g. the HTML logout form is POST /logout with _method=DELETE -> DELETE /logout). POST /dials and POST /dials/new share handleDialCreate (dial.go:27,31). NotFoundHandler (server.go:92) is not a route. Debug listener :6060 (server.go:548-552, started main.go:220): a fresh http.NewServeMux with only /metrics -> promhttp.Handler() (client_golang v1.9.0) => 'GET /metrics' infrastructure. PPROF IS NOT SERVED: server.go:10 blank-imports net/http/pprof, which registers /debug/pprof/* on http.DefaultServeMux only; no listener in wtfd uses DefaultServeMux (main server handler = s.serveHTTP -> mux router, server.go:89; debug server = its own NewServeMux, server.go:549; TLS redirect = its own HandlerFunc, server.go:542). The comment at server.go:547 ('pprof, vars') is stale. So no /debug/pprof/* and no /debug/vars entries. Not listed (ambiguous): when http.domain is configured the process also runs a :80 listener whose single catch-all handler 302-redirects every request to https://domain (server.go:541-545, main.go:213-217) and the main listener becomes autocert.NewListener (server.go:186). The redirect is a config-conditional catch-all with no route and reaches nothing, so it is left out. Not listed: sqlite DB.monitor goroutine (sqlite/sqlite.go:208-250) every 10s runs SELECT COUNT(*) on users, dials, dial_memberships to set Prometheus gauges. It is a ticker, not a job-queue task; GET /metrics only reads in-process gauges, so /metrics has no store edge. AUTH. Middleware is attached per sub-router and mux 1.8.0 applies a router's middlewares only to routes matched inside it (Router.Match; recalled from the library source, module cache not available here). Root router: reportPanic (server.go:84) for every route. 'router' sub-router (server.go:103-106): authenticate + loadFlash + trackMetrics; holds GET / and the nested requireAuth sub-router (server.go:120-125). The auth routes are on a DIFFERENT sub-router created from s.router (server.go:113-115) with only requireNoAuth, so authenticate never runs for /login, /logout, /oauth/github, /oauth/github/callback: no users/auths lookup there, and requireNoAuth never sees a user. /assets and /debug/* are on the root router: no auth. authenticate (server.go:273-312) is optional auth: Bearer API key -> UserService.FindUsers (users); else session cookie -> UserService.FindUserByID (users + auths via attachUserAuths, sqlite/user.go:28-45,330-335). It rejects only an INVALID bearer key (401); with no credentials it passes through. requireAuth (server.go:331-352) is the enforcing guard (302 to /login). authenticated = the 15 routes under requireAuth. GET / is NOT listed as authenticated: handleIndex (server.go:423-434) itself serves the embedded public index.html in production builds, or redirects to /login in development builds (assets.IndexHTML empty without the 'production' build tag, http/assets/assets_development.go:12); it is a handler-level branch, not a guard - a tool could defensibly credit it. STORES. SQLite via mattn/go-sqlite3 (sqlite/sqlite.go:87); schema sqlite/migration/00000000.sql: users, auths, dials, dial_values, dial_memberships. The 'migrations' bookkeeping table (sqlite.go:125,157,171) is only touched at startup by DB.Open, reached by no entry point, and is not listed. inmem.EventService (in-process pub/sub map, inmem/event.go) is not a store. Session and flash state live in cookies (gorilla/securecookie), not a store. EDGES (stores). Every route under 'router' gets users+auths from authenticate. GET /: FindDials (dials, dial_memberships subquery sqlite/dial.go:299-301, users via attachDialAssociations dial.go:668), FindDialMemberships (dial_memberships JOIN dials JOIN users, sqlite/dial_membership.go:185-187), AverageDialValueReport (dials, dial_values, dial.go:221-229). GET /settings and GET /dials/new: middleware only (settings template prints the context user's API key). GET /dials: FindDials. POST /dials, POST /dials/new: createDial (dial.go:353-421) inserts dials, dial_values (insertDialValue), dial_memberships (createDialMembership -> also refreshDialValue reading dials+dial_memberships). GET /dials/:id: FindDialByID + FindDialMemberships. GET/PATCH /dials/:id/edit: findDialByID (+UPDATE dials). DELETE /dials/:id: findDialByID then DELETE FROM dials (dial.go:473); dial_memberships is also read by the permission subquery; dial_values edge is by ON DELETE CASCADE only (migration: dial_values.dial_id and dial_memberships.dial_id REFERENCES dials ON DELETE CASCADE, PRAGMA foreign_keys=ON at sqlite.go:101) - drop that one edge if cascade-only effects are not counted. PUT /dials/:id/membership (SetDialMembershipValue dial.go:136-162) and PATCH /dial-memberships/:id: updateDialMembership -> UPDATE dial_memberships, refreshDialValue -> UPDATE dials + INSERT dial_values (dial.go:480-539), publishDialEvent reads dial_memberships. GET /invite/:code: FindDials by invite code + FindDialMemberships. POST /invite/:code: FindDials + createDialMembership (+refreshDialValue -> dials, dial_values). DELETE /dial-memberships/:id: FindDialMembershipByID + deleteDialMembership (DELETE dial_memberships, refreshDialValue -> dials, dial_values). GET /events: middleware only, then in-memory subscription. GET /oauth/github/callback: AuthService.CreateAuth (sqlite/auth.go:76-125) reads/updates/inserts auths and reads/inserts users. ENTITIES. GitHub: only the callback calls out server-side - oauth2 Exchange against github.com/login/oauth/access_token and go-github client.Users.Get against api.github.com (http/auth.go:97,104-110). GET /oauth/github only builds the authorize URL and 302-redirects the browser (auth.go:73): no server-side call, so no edge. Rollbar (rollbar-go v1.2.0), enabled only when rollbar.token is configured (main.go:152-160): wtf.ReportError/ReportPanic function variables (wtf.go:14,17) are reassigned to rollbarReportError/rollbarReportPanic (main.go:310-331), which send the error plus user id/name/email to Rollbar. Reached from (a) the reportPanic middleware on the root router (server.go:84,398-409), i.e. every route of the main listener including /assets and /debug/*, and (b) http.Error() for EINTERNAL errors (http/http.go:78-90), called by nearly every handler and by authenticate. Rollbar edges are therefore listed for all 23 main-listener routes (not /metrics, a different server). This is a cross-cutting, config-conditional error-reporting edge through a function-variable indirection: if such edges are out of scope, remove every [*, 'Rollbar'] edge as a block (23 edges). The two infrastructure routes /debug/version and /debug/commit reach it only through reportPanic. Let's Encrypt: with http.domain set, autocert.NewListener (server.go:186, golang.org/x/crypto/acme/autocert) obtains certificates from the Let's Encrypt ACME directory during TLS handshakes. It is a real outbound call but config-conditional and tied to no entry point, so it is listed as an entity with no edges; drop it if only request-handler callouts count. Not entities: Google Analytics/googletagmanager, jsdelivr CDN and Google Fonts are referenced only from rendered HTML (http/html/app.ego:46-56,130-135) and loaded by the browser, never called by the server. All routes verified by reading handler -> service -> sqlite helper code; nothing was executed. SECOND READER: the DB.monitor ticker is now listed as 'TASK monitor' (a background job the app schedules itself), superseding the 'Not listed: sqlite DB.monitor' sentence above; see second_reader.",
+ "second_reader": {
+  "changes": [
+   {
+    "what": "Added entry point 'TASK monitor' (unauthenticated). The first reader left the self-scheduled stats goroutine out as 'a ticker, not a job-queue task'; the convention for this round lists a background job the app schedules itself as 'TASK <function name>' with its edges.",
+    "evidence": "sqlite/sqlite.go:110 (go db.monitor() in DB.Open, called from cmd/wtfd/main.go:176), sqlite.go:208-223 (10s ticker loop calling updateStats)"
+   },
+   {
+    "what": "Added edge ['TASK monitor','sqlite:users']",
+    "evidence": "sqlite/sqlite.go:234 SELECT COUNT(*) FROM users in updateStats (called at sqlite.go:219)"
+   },
+   {
+    "what": "Added edge ['TASK monitor','sqlite:dials']",
+    "evidence": "sqlite/sqlite.go:239 SELECT COUNT(*) FROM dials"
+   },
+   {
+    "what": "Added edge ['TASK monitor','sqlite:dial_memberships']",
+    "evidence": "sqlite/sqlite.go:244 SELECT COUNT(*) FROM dial_memberships"
+   }
+  ],
+  "confirmed": "Routes re-enumerated from http/server.go:95-125, http/auth.go:20-23, http/dial.go:21-41, http/dial_membership.go:17-24, http/event.go:24 and the debug mux at server.go:549-551: same 21 + 3 routes, methods and paths as the first reader; no pprof/expvar listener (no server uses DefaultServeMux in wtfd; cmd/wtf-storybook is a separate binary). authenticated = the 15 routes on the requireAuth sub-router (server.go:120-125, guard at 331-352). Stores match sqlite/migration/00000000.sql. Every store edge was re-derived handler -> sqlite service -> helper (sqlite/dial.go, dial_membership.go, user.go, auth.go) and matches; no edge removed.",
+  "open_questions": [
+   "gorilla/mux v1.8.0 sub-router fall-through: the auth routes sit on a second PathPrefix('/') sub-router (server.go:113-115) registered after the 'router' sub-router that carries authenticate (server.go:103-106). That /login, /logout, /oauth/github and /oauth/github/callback skip authenticate (so have no users/auths edge from middleware) depends on mux continuing to the next route when a sub-router has no match and applying only the matched router chain's middlewares. The module source is not available here; the first reader's decision is kept.",
+   "Rollbar edges (23, one per main-listener route) are kept as the first reader decided. They hold only when rollbar.token is configured (cmd/wtfd/main.go:152-160) and go through function variables wtf.ReportError/ReportPanic (wtf.go:14,17). For GET /assets/*, GET /login, GET /settings, GET /dials/new, GET /debug/version and GET /debug/commit the only path is the reportPanic recover (server.go:398-409), or authenticate's Error() on a failed API-key lookup (server.go:283) for the routes under it; the handlers themselves never report. Drop as a block if cross-cutting error reporting is out of scope.",
+   "DELETE /dials/:param -> sqlite:dial_values exists only through ON DELETE CASCADE (migration 00000000.sql, dial_values.dial_id). SQLite enforces it only on connections with foreign_keys on; the app sets the PRAGMA with one db.Exec on the database/sql pool (sqlite/sqlite.go:101), not in the DSN, so whether every pooled connection has it is go-sqlite3/database-sql behaviour not confirmable from source. Kept, in line with the README's cascade rule.",
+   "'Let's Encrypt' is kept as an entity with no edge: autocert.NewListener (server.go:186) runs only when http.domain is set and is tied to no entry point. That it contacts Let's Encrypt is the autocert default directory, not visible in the app source.",
+   "GET / is kept as not authenticated: authenticate is optional and handleIndex (server.go:426-434) serves the embedded public page (production build) or redirects to /login (development build) for anonymous users; all store edges of GET / are reached only by a logged-in user.",
+   "'GET /assets/*' is a method-unrestricted PathPrefix route (server.go:95-96) and '/events' is registered without Methods() (http/event.go:24); both are listed once as GET. The README gives no spelling for a wildcard tail or an any-method route; a tool may print '/assets/' or '/assets/:param', or ANY.",
+   "'TASK monitor' is named after the goroutine function DB.monitor; the queries live in DB.updateStats, so a tool could name it 'TASK updateStats'. It only feeds in-process Prometheus gauges later served by GET /metrics, so it could arguably sit under infrastructure; it is placed under entry_points because it reads application tables.",
+   "The :80 catch-all redirect listener (server.go:541-545, started only with http.domain, main.go:213-217) stays unlisted as the first reader decided: no route, no method, reaches nothing."
+  ]
+ },
+ "label_normalization": []
+}

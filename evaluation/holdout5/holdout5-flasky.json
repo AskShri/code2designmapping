@@ -1,0 +1,638 @@
+{
+ "entry_points": [
+  "GET /shutdown",
+  "GET /",
+  "POST /",
+  "GET /user/:param",
+  "GET /edit-profile",
+  "POST /edit-profile",
+  "GET /edit-profile/:param",
+  "POST /edit-profile/:param",
+  "GET /post/:param",
+  "POST /post/:param",
+  "GET /edit/:param",
+  "POST /edit/:param",
+  "GET /follow/:param",
+  "GET /unfollow/:param",
+  "GET /followers/:param",
+  "GET /followed_by/:param",
+  "GET /all",
+  "GET /followed",
+  "GET /moderate",
+  "GET /moderate/enable/:param",
+  "GET /moderate/disable/:param",
+  "GET /auth/unconfirmed",
+  "GET /auth/login",
+  "POST /auth/login",
+  "GET /auth/logout",
+  "GET /auth/register",
+  "POST /auth/register",
+  "GET /auth/confirm/:param",
+  "GET /auth/confirm",
+  "GET /auth/change-password",
+  "POST /auth/change-password",
+  "GET /auth/reset",
+  "POST /auth/reset",
+  "GET /auth/reset/:param",
+  "POST /auth/reset/:param",
+  "GET /auth/change_email",
+  "POST /auth/change_email",
+  "GET /auth/change_email/:param",
+  "POST /api/v1/tokens",
+  "GET /api/v1/posts",
+  "GET /api/v1/posts/:param",
+  "POST /api/v1/posts",
+  "PUT /api/v1/posts/:param",
+  "GET /api/v1/users/:param",
+  "GET /api/v1/users/:param/posts",
+  "GET /api/v1/users/:param/timeline",
+  "GET /api/v1/comments",
+  "GET /api/v1/comments/:param",
+  "GET /api/v1/posts/:param/comments",
+  "POST /api/v1/posts/:param/comments",
+  "GET /static/:param",
+  "GET /static/bootstrap/:param"
+ ],
+ "infrastructure": [],
+ "authenticated": [
+  "GET /edit-profile",
+  "POST /edit-profile",
+  "GET /edit-profile/:param",
+  "POST /edit-profile/:param",
+  "GET /edit/:param",
+  "POST /edit/:param",
+  "GET /follow/:param",
+  "GET /unfollow/:param",
+  "GET /all",
+  "GET /followed",
+  "GET /moderate",
+  "GET /moderate/enable/:param",
+  "GET /moderate/disable/:param",
+  "GET /auth/logout",
+  "GET /auth/confirm/:param",
+  "GET /auth/confirm",
+  "GET /auth/change-password",
+  "POST /auth/change-password",
+  "GET /auth/change_email",
+  "POST /auth/change_email",
+  "GET /auth/change_email/:param",
+  "POST /api/v1/tokens",
+  "GET /api/v1/posts",
+  "GET /api/v1/posts/:param",
+  "POST /api/v1/posts",
+  "PUT /api/v1/posts/:param",
+  "GET /api/v1/users/:param",
+  "GET /api/v1/users/:param/posts",
+  "GET /api/v1/users/:param/timeline",
+  "GET /api/v1/comments",
+  "GET /api/v1/comments/:param",
+  "GET /api/v1/posts/:param/comments",
+  "POST /api/v1/posts/:param/comments"
+ ],
+ "stores": [
+  "*:users",
+  "*:roles",
+  "*:follows",
+  "*:posts",
+  "*:comments",
+  "*:alembic_version"
+ ],
+ "entities": [
+  "smtp"
+ ],
+ "edges": [
+  [
+   "GET /shutdown",
+   "*:users"
+  ],
+  [
+   "GET /shutdown",
+   "*:roles"
+  ],
+  [
+   "GET /",
+   "*:users"
+  ],
+  [
+   "GET /",
+   "*:roles"
+  ],
+  [
+   "GET /",
+   "*:posts"
+  ],
+  [
+   "GET /",
+   "*:follows"
+  ],
+  [
+   "GET /",
+   "*:comments"
+  ],
+  [
+   "POST /",
+   "*:users"
+  ],
+  [
+   "POST /",
+   "*:roles"
+  ],
+  [
+   "POST /",
+   "*:posts"
+  ],
+  [
+   "POST /",
+   "*:follows"
+  ],
+  [
+   "POST /",
+   "*:comments"
+  ],
+  [
+   "GET /user/:param",
+   "*:users"
+  ],
+  [
+   "GET /user/:param",
+   "*:roles"
+  ],
+  [
+   "GET /user/:param",
+   "*:posts"
+  ],
+  [
+   "GET /user/:param",
+   "*:comments"
+  ],
+  [
+   "GET /user/:param",
+   "*:follows"
+  ],
+  [
+   "GET /edit-profile",
+   "*:users"
+  ],
+  [
+   "GET /edit-profile",
+   "*:roles"
+  ],
+  [
+   "POST /edit-profile",
+   "*:users"
+  ],
+  [
+   "POST /edit-profile",
+   "*:roles"
+  ],
+  [
+   "GET /edit-profile/:param",
+   "*:users"
+  ],
+  [
+   "GET /edit-profile/:param",
+   "*:roles"
+  ],
+  [
+   "POST /edit-profile/:param",
+   "*:users"
+  ],
+  [
+   "POST /edit-profile/:param",
+   "*:roles"
+  ],
+  [
+   "GET /post/:param",
+   "*:users"
+  ],
+  [
+   "GET /post/:param",
+   "*:roles"
+  ],
+  [
+   "GET /post/:param",
+   "*:posts"
+  ],
+  [
+   "GET /post/:param",
+   "*:comments"
+  ],
+  [
+   "POST /post/:param",
+   "*:users"
+  ],
+  [
+   "POST /post/:param",
+   "*:roles"
+  ],
+  [
+   "POST /post/:param",
+   "*:posts"
+  ],
+  [
+   "POST /post/:param",
+   "*:comments"
+  ],
+  [
+   "GET /edit/:param",
+   "*:users"
+  ],
+  [
+   "GET /edit/:param",
+   "*:roles"
+  ],
+  [
+   "GET /edit/:param",
+   "*:posts"
+  ],
+  [
+   "POST /edit/:param",
+   "*:users"
+  ],
+  [
+   "POST /edit/:param",
+   "*:roles"
+  ],
+  [
+   "POST /edit/:param",
+   "*:posts"
+  ],
+  [
+   "GET /follow/:param",
+   "*:users"
+  ],
+  [
+   "GET /follow/:param",
+   "*:roles"
+  ],
+  [
+   "GET /follow/:param",
+   "*:follows"
+  ],
+  [
+   "GET /unfollow/:param",
+   "*:users"
+  ],
+  [
+   "GET /unfollow/:param",
+   "*:roles"
+  ],
+  [
+   "GET /unfollow/:param",
+   "*:follows"
+  ],
+  [
+   "GET /followers/:param",
+   "*:users"
+  ],
+  [
+   "GET /followers/:param",
+   "*:roles"
+  ],
+  [
+   "GET /followers/:param",
+   "*:follows"
+  ],
+  [
+   "GET /followed_by/:param",
+   "*:users"
+  ],
+  [
+   "GET /followed_by/:param",
+   "*:roles"
+  ],
+  [
+   "GET /followed_by/:param",
+   "*:follows"
+  ],
+  [
+   "GET /all",
+   "*:users"
+  ],
+  [
+   "GET /followed",
+   "*:users"
+  ],
+  [
+   "GET /moderate",
+   "*:users"
+  ],
+  [
+   "GET /moderate",
+   "*:roles"
+  ],
+  [
+   "GET /moderate",
+   "*:comments"
+  ],
+  [
+   "GET /moderate/enable/:param",
+   "*:users"
+  ],
+  [
+   "GET /moderate/enable/:param",
+   "*:roles"
+  ],
+  [
+   "GET /moderate/enable/:param",
+   "*:comments"
+  ],
+  [
+   "GET /moderate/disable/:param",
+   "*:users"
+  ],
+  [
+   "GET /moderate/disable/:param",
+   "*:roles"
+  ],
+  [
+   "GET /moderate/disable/:param",
+   "*:comments"
+  ],
+  [
+   "GET /auth/unconfirmed",
+   "*:users"
+  ],
+  [
+   "GET /auth/unconfirmed",
+   "*:roles"
+  ],
+  [
+   "GET /auth/login",
+   "*:users"
+  ],
+  [
+   "GET /auth/login",
+   "*:roles"
+  ],
+  [
+   "POST /auth/login",
+   "*:users"
+  ],
+  [
+   "POST /auth/login",
+   "*:roles"
+  ],
+  [
+   "GET /auth/logout",
+   "*:users"
+  ],
+  [
+   "GET /auth/register",
+   "*:users"
+  ],
+  [
+   "GET /auth/register",
+   "*:roles"
+  ],
+  [
+   "POST /auth/register",
+   "*:users"
+  ],
+  [
+   "POST /auth/register",
+   "*:roles"
+  ],
+  [
+   "POST /auth/register",
+   "*:follows"
+  ],
+  [
+   "POST /auth/register",
+   "smtp"
+  ],
+  [
+   "GET /auth/confirm/:param",
+   "*:users"
+  ],
+  [
+   "GET /auth/confirm",
+   "*:users"
+  ],
+  [
+   "GET /auth/confirm",
+   "smtp"
+  ],
+  [
+   "GET /auth/change-password",
+   "*:users"
+  ],
+  [
+   "GET /auth/change-password",
+   "*:roles"
+  ],
+  [
+   "POST /auth/change-password",
+   "*:users"
+  ],
+  [
+   "POST /auth/change-password",
+   "*:roles"
+  ],
+  [
+   "GET /auth/reset",
+   "*:users"
+  ],
+  [
+   "POST /auth/reset",
+   "*:users"
+  ],
+  [
+   "POST /auth/reset",
+   "smtp"
+  ],
+  [
+   "GET /auth/reset/:param",
+   "*:users"
+  ],
+  [
+   "POST /auth/reset/:param",
+   "*:users"
+  ],
+  [
+   "GET /auth/change_email",
+   "*:users"
+  ],
+  [
+   "GET /auth/change_email",
+   "*:roles"
+  ],
+  [
+   "POST /auth/change_email",
+   "*:users"
+  ],
+  [
+   "POST /auth/change_email",
+   "*:roles"
+  ],
+  [
+   "POST /auth/change_email",
+   "smtp"
+  ],
+  [
+   "GET /auth/change_email/:param",
+   "*:users"
+  ],
+  [
+   "POST /api/v1/tokens",
+   "*:users"
+  ],
+  [
+   "GET /api/v1/posts",
+   "*:users"
+  ],
+  [
+   "GET /api/v1/posts",
+   "*:posts"
+  ],
+  [
+   "GET /api/v1/posts",
+   "*:comments"
+  ],
+  [
+   "GET /api/v1/posts/:param",
+   "*:users"
+  ],
+  [
+   "GET /api/v1/posts/:param",
+   "*:posts"
+  ],
+  [
+   "GET /api/v1/posts/:param",
+   "*:comments"
+  ],
+  [
+   "POST /api/v1/posts",
+   "*:users"
+  ],
+  [
+   "POST /api/v1/posts",
+   "*:roles"
+  ],
+  [
+   "POST /api/v1/posts",
+   "*:posts"
+  ],
+  [
+   "POST /api/v1/posts",
+   "*:comments"
+  ],
+  [
+   "PUT /api/v1/posts/:param",
+   "*:users"
+  ],
+  [
+   "PUT /api/v1/posts/:param",
+   "*:roles"
+  ],
+  [
+   "PUT /api/v1/posts/:param",
+   "*:posts"
+  ],
+  [
+   "PUT /api/v1/posts/:param",
+   "*:comments"
+  ],
+  [
+   "GET /api/v1/users/:param",
+   "*:users"
+  ],
+  [
+   "GET /api/v1/users/:param",
+   "*:posts"
+  ],
+  [
+   "GET /api/v1/users/:param/posts",
+   "*:users"
+  ],
+  [
+   "GET /api/v1/users/:param/posts",
+   "*:posts"
+  ],
+  [
+   "GET /api/v1/users/:param/posts",
+   "*:comments"
+  ],
+  [
+   "GET /api/v1/users/:param/timeline",
+   "*:users"
+  ],
+  [
+   "GET /api/v1/users/:param/timeline",
+   "*:posts"
+  ],
+  [
+   "GET /api/v1/users/:param/timeline",
+   "*:follows"
+  ],
+  [
+   "GET /api/v1/users/:param/timeline",
+   "*:comments"
+  ],
+  [
+   "GET /api/v1/comments",
+   "*:users"
+  ],
+  [
+   "GET /api/v1/comments",
+   "*:comments"
+  ],
+  [
+   "GET /api/v1/comments/:param",
+   "*:users"
+  ],
+  [
+   "GET /api/v1/comments/:param",
+   "*:comments"
+  ],
+  [
+   "GET /api/v1/posts/:param/comments",
+   "*:users"
+  ],
+  [
+   "GET /api/v1/posts/:param/comments",
+   "*:posts"
+  ],
+  [
+   "GET /api/v1/posts/:param/comments",
+   "*:comments"
+  ],
+  [
+   "POST /api/v1/posts/:param/comments",
+   "*:users"
+  ],
+  [
+   "POST /api/v1/posts/:param/comments",
+   "*:roles"
+  ],
+  [
+   "POST /api/v1/posts/:param/comments",
+   "*:posts"
+  ],
+  [
+   "POST /api/v1/posts/:param/comments",
+   "*:comments"
+  ],
+  [
+   "GET /static/:param",
+   "*:users"
+  ],
+  [
+   "GET /static/bootstrap/:param",
+   "*:users"
+  ]
+ ],
+ "notes": "Deployment: flasky.py:20 create_app(FLASK_CONFIG or 'default'); gunicorn flasky:app (boot.sh, Procfile). app/__init__.py:37 main blueprint (no prefix), :40 auth at /auth, :43 api at /api/v1. Flask 0.12.2 routes without methods= are GET only (HEAD/OPTIONS automatic, not listed). Trailing slashes dropped (/api/v1/posts/ -> /api/v1/posts). <int:id>/<username>/<token> -> :param.\n\nProvided routes (assumed from library behaviour at pinned versions, libraries not installed here so not read from source): Flask's app static route GET /static/<path:filename> (app/static holds favicon.ico, styles.css). Flask-Bootstrap 3.3.7.1 init_app registers blueprint 'bootstrap' with static_folder='static', static_url_path=app.static_url_path + '/bootstrap' -> GET /static/bootstrap/:param (registered even though BOOTSTRAP_SERVE_LOCAL defaults False and the CSS/JS come from a CDN). Flask-Moment 0.5.1 and Flask-PageDown 0.2.2 register no routes (they only inject template helpers / CDN script tags). Flask-Migrate adds CLI commands only. No docs/health/metadata routes -> infrastructure is empty. GET /shutdown (main/views.py:24) is a registered route that aborts 404 unless app.testing; listed as an entry point because it is served (default config answers 404).\n\nAuthentication: (1) Web: Flask-Login @login_required (enforcing, redirects to auth.login) on the routes listed in authenticated; @admin_required / @permission_required (app/decorators.py) are authorization on top, always paired with @login_required. Not authenticated: GET/POST / (POST only acts if current_user.can(WRITE), else re-renders, main/views.py:38), GET/POST /post/:param (comment form has no login guard, main/views.py:118-129; anonymous POST would fail at ORM level but there is no guard), user/followers/followed_by pages, auth login/register/reset/unconfirmed. (2) API: app/api/authentication.py:31-36 api.before_request wrapped by Flask-HTTPAuth 3.2.3 @auth.login_required; verify_password (:10-23) returns False for an empty username so every /api/v1 route (including POST /api/v1/tokens) returns 401 without valid email+password or token; the is_anonymous checks are dead code. Unconfirmed accounts get 403.\n\nStores: SQLAlchemy models in app/models.py: roles (:22), follows (:75), users (:84), posts (:290), comments (:331). Engine configurable: default/development is SQLite data-dev.sqlite (config.py:31-33), production DATABASE_URL, docker-compose.yml runs MySQL 5.7 -> written as '*:' per README. alembic_version is the Flask-Migrate/Alembic history table in the same database (written only by the 'flask deploy' CLI, flasky.py:76, run by boot.sh before gunicorn; no route edges); listed as a store per the round-15 history-table rule. CLI commands (test, profile, deploy) are not entry points; no background tasks or consumers (send_email uses a plain threading.Thread per request, app/email.py:18).\n\nEntity: SMTP mail server via Flask-Mail (app/email.py:6-20, default MAIL_SERVER smtp.googlemail.com:587, config.py:6-8), labelled 'smtp'. Called by POST /auth/register (auth/views.py:63), GET /auth/confirm (:87), POST /auth/reset (:118, only if the email matches a user), POST /auth/change_email (:150). ProductionConfig also attaches a logging SMTPHandler for errors (config.py:51-67) - not default config, not counted as a per-route edge. Gravatar: User.gravatar only builds an https://secure.gravatar.com URL string rendered into <img> tags (models.py:131-135); the browser fetches it, the server never calls it -> not an entity. Markdown/bleach run in-process.\n\nEdge judgement calls:\n- users on EVERY entry point (static included): auth.before_app_request (auth/views.py:12-20) runs for every request of the app, including static and API, and evaluates current_user.is_authenticated, which runs the Flask-Login user_loader User.query.get (models.py:284-286) whenever a session cookie is present, then ping() updates last_seen. API routes additionally look up users in verify_password / verify_auth_token.\n- roles: base.html:32 evaluates current_user.can(Permission.MODERATE), which lazy-loads the logged-in user's role (models.py:197-198) -> every handler that renders a template extending base.html for a logged-in user reaches roles; also permission_required/admin_required (decorators.py), api permission_required (api/decorators.py), User() constructor (models.py:118-124, register), EditProfileAdminForm role choices (main/forms.py:39). Routes that only redirect and check no permission (/all, /followed, /auth/logout, /auth/confirm*, /auth/change_email/:param) have no roles edge; /follow and /unfollow redirect but their permission_required check reaches roles. /auth/reset and /auth/reset/:param render only for anonymous users (AnonymousUser.can returns False, no query) -> no roles edge. GET /shutdown renders 404.html (extends base.html) -> users, roles.\n- follows: index followed_posts join when show_followed cookie (models.py:239-241); user.html follower/followed counts and is_following (user.html:27,33-35); follow/unfollow write; followers/followed_by pages; register (User() constructor self.follow, models.py:127); API timeline.\n- comments: _posts.html:33 post.comments.count() on index/user/post pages; Post.to_json comments.count() (models.py:315) for every API route returning posts; comment pages/moderation.\n- posts: User.to_json posts.count() (models.py:252) for GET /api/v1/users/:param; user page posts listing.\n- /edit/:param reaches posts, users (post.author), roles; edit_post.html does not include _posts.html so no comments edge.\n- Error-page renders (404/403 through base.html) on other routes are not added as extra edges beyond the handlers' own paths.\n\n[Second reader] Every route, guard and edge re-derived from source; no item added, removed or changed. Provided routes now verified against library source downloaded (not installed) at the pinned versions: Flask-Bootstrap 3.3.7.1 flask_bootstrap/__init__.py:137-148 registers blueprint 'bootstrap' with static_url_path=app.static_url_path + '/bootstrap' unconditionally -> GET /static/bootstrap/:param. Flask-HTTPAuth 3.2.3 flask_httpauth.py:57-100,117-125: with no Authorization header authenticate() calls verify_password('', '') which returns False (app/api/authentication.py:12-13) -> 401 on every /api/v1 route. Flask-Login 0.4.0 login_manager.py:287-317 _load_user only queries the user_loader when a session user_id / remember cookie is present, so the users edge on anonymous-only paths (static, /auth/reset) holds only for requests carrying a session, as the first reader stated.",
+ "second_reader": {
+  "changes": [],
+  "open_questions": [
+   "users edge on every entry point (including GET /static/:param and GET /static/bootstrap/:param) rests on auth.before_app_request (app/auth/views.py:12-20) running for every request and loading the user via Flask-Login's user_loader (app/models.py:284-286) only when a session cookie is present; kept as the first reader decided.",
+   "roles edges come from base.html:32 current_user.can(Permission.MODERATE) lazy-loading User.role (models.py:197-198, backref lazy default 'select') for logged-in users on every rendered page; anonymous requests reach no roles. Kept.",
+   "Error pages (404/403/500 rendered via app/main/errors.py through base.html) are not added as extra edges except for GET /shutdown, whose only non-testing behaviour is abort(404) (main/views.py:24-27). Kept.",
+   "GET /shutdown is listed as an entry point although it answers 404 outside testing (main/views.py:26); a scorer could treat it as not served.",
+   "ProductionConfig (config.py:51-67) attaches an SMTPHandler that mails the admin on logged errors from any route; not added as per-route smtp edges since the default config is DevelopmentConfig (config.py:132).",
+   "alembic_version is written only by the 'flask deploy' CLI (flasky.py:76-80, run by boot.sh before gunicorn); listed as a store with no route edges per the round-15 history-table rule."
+  ]
+ },
+ "label_normalization": []
+}

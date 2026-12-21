@@ -1,0 +1,38 @@
+%% L2 - posts
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: nextjs-taxonomy"]
+    proc_6dgk2vxuuu(["GET /api/posts handler"])
+    proc_7wp6odldmt(["DELETE /api/posts/{postId} handler"])
+    proc_g6w5gfjocy(["POST /api/posts handler"])
+    proc_go53bfkhum(["PATCH /api/posts/{postId} handler"])
+    proc_qfrmhnntgt(["nextjs-taxonomy (+2)"])
+    proc_wmhecfum63(["route"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_r5iv6zd6vf[("MySQL: posts")]
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http"| proc_6dgk2vxuuu
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: routeContextSchema (+1)"| proc_7wp6odldmt
+  ext_sga4qktkap -->|"⟨TLS? auth:session_id⟩ http: postCreateSchema"| proc_g6w5gfjocy
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http: routeContextSchema (+2)"| proc_go53bfkhum
+  proc_6dgk2vxuuu -->|"call"| proc_qfrmhnntgt
+  proc_7wp6odldmt -->|"call"| proc_wmhecfum63
+  proc_7wp6odldmt -->|"⟨TLS? auth:?⟩ sql"| store_r5iv6zd6vf
+  proc_g6w5gfjocy -->|"call"| proc_qfrmhnntgt
+  proc_g6w5gfjocy -->|"⟨TLS? auth:?⟩ sql"| store_r5iv6zd6vf
+  proc_go53bfkhum -->|"call"| proc_wmhecfum63
+  proc_go53bfkhum -->|"⟨TLS? auth:?⟩ sql"| store_r5iv6zd6vf
+  proc_wmhecfum63 -->|"call"| proc_qfrmhnntgt
+  store_r5iv6zd6vf -->|"⟨TLS? auth:?⟩ sql"| proc_6dgk2vxuuu
+  store_r5iv6zd6vf -->|"⟨TLS? auth:?⟩ sql"| proc_g6w5gfjocy
+  store_r5iv6zd6vf -->|"⟨TLS? auth:?⟩ sql"| proc_wmhecfum63
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,26 @@
+%% L2 - auth
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: nextjs-taxonomy"]
+    proc_53qifcqt3l(["_route"])
+    proc_qfrmhnntgt(["nextjs-taxonomy (+2)"])
+  end
+  ext_ghfgitmo72["Github identity provider"]
+  store_l5phlxvgob[("MySQL: accounts")]
+  store_mftq653qte[("MySQL: users")]
+  store_rdgumuwf74[("MySQL: verification_tokens")]
+  proc_53qifcqt3l -->|"⟨TLS auth:?⟩ https"| ext_ghfgitmo72
+  proc_53qifcqt3l -->|"call"| proc_qfrmhnntgt
+  proc_53qifcqt3l -->|"⟨TLS? auth:?⟩ sql: MySQL: accounts record (credential)"| store_l5phlxvgob
+  proc_53qifcqt3l -->|"⟨TLS? auth:?⟩ sql: MySQL: users record (financial,pii)"| store_mftq653qte
+  proc_53qifcqt3l -->|"⟨TLS? auth:?⟩ sql: MySQL: verification_tokens record (credential)"| store_rdgumuwf74
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

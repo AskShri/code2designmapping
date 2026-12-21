@@ -1,0 +1,12 @@
+const express = require('express');
+const { requireAuth } = require('./auth');
+const makeAdmin = require('./admin');
+const app = express();
+const db = {};
+app.get('/open', (req, res) => res.send('x'));
+app.use(requireAuth({ secret: process.env.S }));
+app.get('/closed', (req, res) => res.send('x'));
+const r1 = makeAdmin(db);
+app.use('/admin', r1);
+app.use('/admin2', makeAdmin(db));
+app.listen(3000);

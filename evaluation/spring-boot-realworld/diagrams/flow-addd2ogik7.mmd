@@ -1,0 +1,51 @@
+%% Control flow: POST /articles
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_qrdqh6uv5g as Spring Security authenticated(/**)
+  participant ctl_72mhc7vhjh as Valid
+  participant proc_amjvabnoa4 as POST /articles handler
+  participant proc_xcnd5sa7wm as ArticleQueryService
+  participant proc_xlxwmcrbmp as MyBatisArticleRepository
+  participant proc_csbfvv7mn4 as MyBatisUserRepository
+  participant store_2puquqk3wg as SQLite - articles
+  participant store_pmmghu5vhb as SQLite - article_tags
+  participant store_cjwetcz3jn as SQLite - tags
+  participant store_slwfxwdsxt as SQLite - users
+  participant store_gf4s7lyshx as SQLite - article_favorites
+  participant store_g3bojxzjvx as SQLite - follows
+  ext_sga4qktkap->>ctl_qrdqh6uv5g: POST /articles (authn)
+  opt authn fails
+    ctl_qrdqh6uv5g-->>ext_sga4qktkap: rejected
+  end
+  ctl_qrdqh6uv5g->>ctl_72mhc7vhjh: POST /articles (input_validation)
+  ctl_72mhc7vhjh->>proc_amjvabnoa4: dispatch
+  proc_amjvabnoa4->>proc_xcnd5sa7wm: call
+  proc_xcnd5sa7wm->>store_2puquqk3wg: read
+  store_2puquqk3wg-->>proc_xcnd5sa7wm: sql
+  proc_xcnd5sa7wm->>store_pmmghu5vhb: read
+  store_pmmghu5vhb-->>proc_xcnd5sa7wm: sql
+  proc_xcnd5sa7wm->>store_cjwetcz3jn: read
+  store_cjwetcz3jn-->>proc_xcnd5sa7wm: sql
+  proc_xcnd5sa7wm->>store_slwfxwdsxt: read
+  store_slwfxwdsxt-->>proc_xcnd5sa7wm: sql
+  proc_xcnd5sa7wm->>store_gf4s7lyshx: read
+  store_gf4s7lyshx-->>proc_xcnd5sa7wm: sql
+  proc_xcnd5sa7wm->>store_g3bojxzjvx: read
+  store_g3bojxzjvx-->>proc_xcnd5sa7wm: sql
+  proc_xlxwmcrbmp->>store_2puquqk3wg: read
+  store_2puquqk3wg-->>proc_xlxwmcrbmp: sql
+  proc_xlxwmcrbmp->>store_cjwetcz3jn: read
+  store_cjwetcz3jn-->>proc_xlxwmcrbmp: sql
+  proc_xlxwmcrbmp->>store_pmmghu5vhb: read
+  store_pmmghu5vhb-->>proc_xlxwmcrbmp: sql
+  proc_xlxwmcrbmp->>store_2puquqk3wg: sql
+  proc_xlxwmcrbmp->>store_cjwetcz3jn: sql
+  proc_xlxwmcrbmp->>store_pmmghu5vhb: sql
+  proc_csbfvv7mn4->>store_slwfxwdsxt: read
+  store_slwfxwdsxt-->>proc_csbfvv7mn4: sql
+  proc_csbfvv7mn4->>store_slwfxwdsxt: sql
+  proc_csbfvv7mn4->>store_g3bojxzjvx: sql
+  proc_csbfvv7mn4->>store_g3bojxzjvx: read
+  store_g3bojxzjvx-->>proc_csbfvv7mn4: sql
+  proc_amjvabnoa4-->>ext_sga4qktkap: response

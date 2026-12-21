@@ -1,0 +1,19 @@
+set_attribute:
+  - target: "Postgres: orders"
+    encryption_at_rest: yes          # unquoted: YAML 1.1 reads this as boolean True
+    author: a
+  - target: "flow:s5cidneqje"        # POST /orders handler -> Postgres: orders
+    encryption: "TLS 1.3"
+    authentication: "mTLS"
+    author: a
+set_data_class:
+  - {target: "Postgres: orders", value: "PII", author: a}
+add_boundary:
+  - {name: "pci zone", kind: "pci", contains: ["Postgres: orders"], author: a}
+  - {name: "db zone", kind: network_segment, contains: "Postgres: orders", author: a}
+add_asset:
+  - {name: "Card numbers", kind: "pci-data", data_classes: "financial", held_by: ["Postgres: orders"], author: a}
+add_threat_agent:
+  - {name: "Partner", access: "partner", entry: ["HTTP client"], passes_controls: ["auth"], goals: "steal data", author: a}
+rename:
+  - {target: "Stripe API", to: , author: a}

@@ -1,0 +1,101 @@
+{
+ "totals": {
+  "missed": 19,
+  "covered": 0,
+  "flags": 7,
+  "flags_matching": 0,
+  "path_gaps": 0,
+  "path_gaps_on_correct": 0,
+  "apps_missing": 4,
+  "apps_flagged": 1
+ },
+ "coverage": 0.0,
+ "samples": {
+  "holdout5-flasky": {
+   "missed": 2,
+   "covered": 0,
+   "flags": 0,
+   "flags_matching": 0,
+   "app_flagged": false,
+   "path_gaps": 0,
+   "path_gaps_on_correct": 0,
+   "uncovered": [
+    "GET /static/:param",
+    "GET /static/bootstrap/:param"
+   ],
+   "noise": []
+  },
+  "holdout5-express-rest-boilerplate": {
+   "missed": 1,
+   "covered": 0,
+   "flags": 7,
+   "flags_matching": 0,
+   "app_flagged": true,
+   "path_gaps": 0,
+   "path_gaps_on_correct": 0,
+   "uncovered": [
+    "GET /v1/docs"
+   ],
+   "noise": [
+    "src/api/routes/v1/auth.route.js:43 None /register",
+    "src/api/routes/v1/auth.route.js:73 None /login",
+    "src/api/routes/v1/auth.route.js:95 None /refresh-token",
+    "src/api/routes/v1/auth.route.js:98 None /send-password-reset",
+    "src/api/routes/v1/auth.route.js:101 None /reset-password",
+    "src/api/routes/v1/auth.route.js:122 None /facebook",
+    "src/api/routes/v1/auth.route.js:143 None /google"
+   ]
+  },
+  "holdout5-wild-workouts": {
+   "missed": 11,
+   "covered": 0,
+   "flags": 0,
+   "flags_matching": 0,
+   "app_flagged": false,
+   "path_gaps": 0,
+   "path_gaps_on_correct": 0,
+   "uncovered": [
+    "GET /api/trainer/calendar",
+    "PUT /api/trainer/calendar/make-hour-available",
+    "PUT /api/trainer/calendar/make-hour-unavailable",
+    "GET /api/trainings",
+    "POST /api/trainings",
+    "DELETE /api/trainings/:param",
+    "PUT /api/trainings/:param/reschedule",
+    "PUT /api/trainings/:param/request-reschedule",
+    "PUT /api/trainings/:param/approve-reschedule",
+    "PUT /api/trainings/:param/reject-reschedule",
+    "GET /api/users/current"
+   ],
+   "noise": []
+  },
+  "holdout5-realworld-springboot": {
+   "missed": 0,
+   "covered": 0,
+   "flags": 0,
+   "flags_matching": 0,
+   "app_flagged": false,
+   "path_gaps": 0,
+   "path_gaps_on_correct": 0,
+   "uncovered": [],
+   "noise": []
+  },
+  "holdout5-beautiful-rest-api": {
+   "missed": 5,
+   "covered": 0,
+   "flags": 0,
+   "flags_matching": 0,
+   "app_flagged": false,
+   "path_gaps": 0,
+   "path_gaps_on_correct": 0,
+   "uncovered": [
+    "GET /conversations",
+    "GET /conversations/:param",
+    "GET /conversations/:param/comments",
+    "GET /comments",
+    "GET /comments/:param"
+   ],
+   "noise": []
+  }
+ }
+}

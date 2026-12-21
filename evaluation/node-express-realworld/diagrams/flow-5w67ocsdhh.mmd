@@ -1,0 +1,20 @@
+%% Control flow: GET /api/user
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_jsdy26yudp as cors
+  participant ctl_64cva2pywi as auth.required
+  participant proc_5x6pxwciwv as GET /api/user handler
+  participant proc_kh6gnlmhwk as auth.service
+  participant store_tvae56uepz as Postgres - User
+  ext_sga4qktkap->>ctl_jsdy26yudp: GET /api/user (cors)
+  ctl_jsdy26yudp->>ctl_64cva2pywi: GET /api/user (authn)
+  opt authn fails
+    ctl_64cva2pywi-->>ext_sga4qktkap: rejected
+  end
+  ctl_64cva2pywi->>proc_5x6pxwciwv: dispatch
+  proc_5x6pxwciwv->>proc_kh6gnlmhwk: call
+  proc_kh6gnlmhwk->>store_tvae56uepz: read
+  store_tvae56uepz-->>proc_kh6gnlmhwk: sql - Postgres - User record (credential,pii)
+  proc_kh6gnlmhwk->>store_tvae56uepz: sql - Postgres - User record (credential,pii)
+  proc_5x6pxwciwv-->>ext_sga4qktkap: response

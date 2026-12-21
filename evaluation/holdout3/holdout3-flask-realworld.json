@@ -1,0 +1,407 @@
+{
+ "entry_points": [
+  "POST /api/users",
+  "POST /api/users/login",
+  "GET /api/user",
+  "PUT /api/user",
+  "GET /api/profiles/:param",
+  "POST /api/profiles/:param/follow",
+  "DELETE /api/profiles/:param/follow",
+  "GET /api/articles",
+  "POST /api/articles",
+  "PUT /api/articles/:param",
+  "DELETE /api/articles/:param",
+  "GET /api/articles/:param",
+  "POST /api/articles/:param/favorite",
+  "DELETE /api/articles/:param/favorite",
+  "GET /api/articles/feed",
+  "GET /api/tags",
+  "GET /api/articles/:param/comments",
+  "POST /api/articles/:param/comments",
+  "DELETE /api/articles/:param/comments/:param",
+  "GET /static/:param"
+ ],
+ "infrastructure": [],
+ "authenticated": [
+  "GET /api/user",
+  "PUT /api/user",
+  "POST /api/profiles/:param/follow",
+  "DELETE /api/profiles/:param/follow",
+  "POST /api/articles",
+  "PUT /api/articles/:param",
+  "DELETE /api/articles/:param",
+  "POST /api/articles/:param/favorite",
+  "DELETE /api/articles/:param/favorite",
+  "GET /api/articles/feed",
+  "POST /api/articles/:param/comments",
+  "DELETE /api/articles/:param/comments/:param"
+ ],
+ "stores": [
+  "postgres:users",
+  "postgres:userprofile",
+  "postgres:followers_assoc",
+  "postgres:article",
+  "postgres:tags",
+  "postgres:tag_assoc",
+  "postgres:favoritor_assoc",
+  "postgres:comment"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "POST /api/users",
+   "postgres:users"
+  ],
+  [
+   "POST /api/users",
+   "postgres:userprofile"
+  ],
+  [
+   "POST /api/users/login",
+   "postgres:users"
+  ],
+  [
+   "GET /api/user",
+   "postgres:users"
+  ],
+  [
+   "PUT /api/user",
+   "postgres:users"
+  ],
+  [
+   "GET /api/profiles/:param",
+   "postgres:users"
+  ],
+  [
+   "GET /api/profiles/:param",
+   "postgres:userprofile"
+  ],
+  [
+   "GET /api/profiles/:param",
+   "postgres:followers_assoc"
+  ],
+  [
+   "POST /api/profiles/:param/follow",
+   "postgres:users"
+  ],
+  [
+   "POST /api/profiles/:param/follow",
+   "postgres:userprofile"
+  ],
+  [
+   "POST /api/profiles/:param/follow",
+   "postgres:followers_assoc"
+  ],
+  [
+   "DELETE /api/profiles/:param/follow",
+   "postgres:users"
+  ],
+  [
+   "DELETE /api/profiles/:param/follow",
+   "postgres:userprofile"
+  ],
+  [
+   "DELETE /api/profiles/:param/follow",
+   "postgres:followers_assoc"
+  ],
+  [
+   "GET /api/articles",
+   "postgres:users"
+  ],
+  [
+   "GET /api/articles",
+   "postgres:userprofile"
+  ],
+  [
+   "GET /api/articles",
+   "postgres:article"
+  ],
+  [
+   "GET /api/articles",
+   "postgres:tags"
+  ],
+  [
+   "GET /api/articles",
+   "postgres:tag_assoc"
+  ],
+  [
+   "GET /api/articles",
+   "postgres:favoritor_assoc"
+  ],
+  [
+   "GET /api/articles",
+   "postgres:followers_assoc"
+  ],
+  [
+   "POST /api/articles",
+   "postgres:users"
+  ],
+  [
+   "POST /api/articles",
+   "postgres:userprofile"
+  ],
+  [
+   "POST /api/articles",
+   "postgres:article"
+  ],
+  [
+   "POST /api/articles",
+   "postgres:tags"
+  ],
+  [
+   "POST /api/articles",
+   "postgres:tag_assoc"
+  ],
+  [
+   "POST /api/articles",
+   "postgres:favoritor_assoc"
+  ],
+  [
+   "POST /api/articles",
+   "postgres:followers_assoc"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "postgres:users"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "postgres:userprofile"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "postgres:article"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "postgres:tags"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "postgres:tag_assoc"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "postgres:favoritor_assoc"
+  ],
+  [
+   "PUT /api/articles/:param",
+   "postgres:followers_assoc"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "postgres:users"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "postgres:userprofile"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "postgres:article"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "postgres:tags"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "postgres:tag_assoc"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "postgres:favoritor_assoc"
+  ],
+  [
+   "DELETE /api/articles/:param",
+   "postgres:comment"
+  ],
+  [
+   "GET /api/articles/:param",
+   "postgres:users"
+  ],
+  [
+   "GET /api/articles/:param",
+   "postgres:userprofile"
+  ],
+  [
+   "GET /api/articles/:param",
+   "postgres:article"
+  ],
+  [
+   "GET /api/articles/:param",
+   "postgres:tags"
+  ],
+  [
+   "GET /api/articles/:param",
+   "postgres:tag_assoc"
+  ],
+  [
+   "GET /api/articles/:param",
+   "postgres:favoritor_assoc"
+  ],
+  [
+   "GET /api/articles/:param",
+   "postgres:followers_assoc"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "postgres:users"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "postgres:userprofile"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "postgres:article"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "postgres:tags"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "postgres:tag_assoc"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "postgres:favoritor_assoc"
+  ],
+  [
+   "POST /api/articles/:param/favorite",
+   "postgres:followers_assoc"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "postgres:users"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "postgres:userprofile"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "postgres:article"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "postgres:tags"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "postgres:tag_assoc"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "postgres:favoritor_assoc"
+  ],
+  [
+   "DELETE /api/articles/:param/favorite",
+   "postgres:followers_assoc"
+  ],
+  [
+   "GET /api/articles/feed",
+   "postgres:users"
+  ],
+  [
+   "GET /api/articles/feed",
+   "postgres:userprofile"
+  ],
+  [
+   "GET /api/articles/feed",
+   "postgres:article"
+  ],
+  [
+   "GET /api/articles/feed",
+   "postgres:tags"
+  ],
+  [
+   "GET /api/articles/feed",
+   "postgres:tag_assoc"
+  ],
+  [
+   "GET /api/articles/feed",
+   "postgres:favoritor_assoc"
+  ],
+  [
+   "GET /api/articles/feed",
+   "postgres:followers_assoc"
+  ],
+  [
+   "GET /api/tags",
+   "postgres:tags"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "postgres:article"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "postgres:comment"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "postgres:userprofile"
+  ],
+  [
+   "GET /api/articles/:param/comments",
+   "postgres:users"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "postgres:users"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "postgres:userprofile"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "postgres:article"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "postgres:comment"
+  ],
+  [
+   "POST /api/articles/:param/comments",
+   "postgres:followers_assoc"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "postgres:users"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "postgres:userprofile"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "postgres:article"
+  ],
+  [
+   "DELETE /api/articles/:param/comments/:param",
+   "postgres:comment"
+  ]
+ ],
+ "notes": "App: Flask 1.0.2 (Pipfile.lock:123), served by gunicorn autoapp:app (Procfile); autoapp.py:8-10 picks ProdConfig unless FLASK_DEBUG is set. ROUTES: three blueprints registered with no url_prefix (conduit/app.py:44-46); every rule carries the literal /api prefix in the decorator. user/views.py:17,30,43,53; profile/views.py:14,24,36; articles/views.py:23,39,57,70,78,88,101,114,127,137,146,159 = 19 application routes. GET /api/articles/feed and GET /api/articles/<slug> are distinct rules (static rule wins in Werkzeug), both listed. PROVIDED ROUTE: Flask(__name__...) at app.py:17 keeps the default static_folder='static', so Flask 1.0.2 registers /static/<path:filename> (flask/app.py __init__: 'if self.has_static_folder: self.add_url_rule(static_url_path + \"/<path:filename>\", endpoint=\"static\", ...)'; has_static_folder is 'static_folder is not None'). Listed as 'GET /static/:param' under entry_points per the README (static files -> entry_points). AMBIGUOUS: the repo has no conduit/static directory, so the route exists in the url_map but always answers 404; a reader could defensibly leave it out. It has no edges and no auth. No other provided routes: flask_apispec 0.7.0 is used only for the use_kwargs/marshal_with decorators; FlaskApiSpec is never instantiated/registered, so no /swagger or /swagger-ui routes. Flask-Migrate, Flask-Bcrypt, Flask-Caching, Flask-JWT-Extended register no routes. Flask-CORS 3.0.6 is initialised on the blueprints (app.py:40-42) and only adds an after_request hook; OPTIONS is Flask's automatic one -> not listed. HEAD twins not listed. No health/docs/metadata routes -> infrastructure empty. CLI commands test/lint/clean/urls (app.py:77-80, commands.py) are developer commands, not served entry points; no Celery/RQ tasks or consumers. AUTH: Flask-JWT-Extended 3.10.0 (Pipfile.lock:161). @jwt_required (enforcing, 401 without a valid token) on: GET/PUT /api/user (user/views.py:44,54), POST/DELETE follow (profile/views.py:25,37), POST /api/articles (:40), PUT/DELETE /api/articles/<slug> (:58,71), POST/DELETE favorite (:89,102), GET feed (:115), POST comments (:147), DELETE comment (:160) = 12. @jwt_optional (not enforcing, not in authenticated): POST /api/users/login (user/views.py:31), GET /api/profiles/<username> (profile/views.py:15), GET /api/articles (:24), GET /api/articles/<slug> (:79). No JWT decorator at all: POST /api/users, GET /api/tags, GET /api/articles/<slug>/comments. Note jwt_optional in 3.x still rejects a request that carries an invalid/expired token, but a request with no credentials passes. STORES: Flask-SQLAlchemy; default deployed config ProdConfig.SQLALCHEMY_DATABASE_URI = env DATABASE_URL or 'postgresql://localhost/example' (settings.py:37-38), psycopg2 in requirements/prod.txt -> technology postgres. AMBIGUOUS: DevConfig (FLASK_DEBUG=1) uses sqlite dev.db (settings.py:49) and TestConfig sqlite in-memory; a '*:' form would also be defensible. Tables: users (user/models.py:11), userprofile (profile/models.py:13), followers_assoc (profile/models.py:7), article (articles/models.py:50), tags (:22), comment (:35), tag_assoc (:16), favoritor_assoc (:12; note the table name is 'favoritor_assoc' although the Python variable is favoriter_assoc). Flask-Caching CACHE_TYPE='simple' (settings.py:15) is an in-process dict that is initialised (app.py:31) but never used by any view -> not a store. No Alembic migrations directory is committed. ENTITIES: none; no outbound HTTP/SMTP/queue calls anywhere in conduit/. EDGES - common mechanisms: (a) jwt_required and jwt_optional (when a token is present) call the user loader extensions.py:49 -> utils.py:6-7 User.get_by_id -> users; so every route with either decorator reaches users. (b) ProfileSchema (profile/serializers.py:5-10) dumps username/email/bio/image through UserProfile properties that read self.user (profile/models.py:51-65) -> userprofile + users, and 'following' (profile/models.py:45-49) which, when current_user is set, runs current_user.profile.is_following -> query over userprofile joined with followers_assoc (:31). (c) ArticleSchema (articles/serializers.py:12-23) dumps author via ProfileSchema (b), tagList (lazy load tags via tag_assoc), favoritesCount (models.py:104-105 favoriters.all() -> userprofile via favoritor_assoc) and favorited (models.py:107-112, article join favoritor_assoc/userprofile when current_user set). So every route marshalled with article_schema/articles_schema reaches users, userprofile, article, tags, tag_assoc, favoritor_assoc, and followers_assoc (the last only when a token is presented; all such routes are jwt_required or jwt_optional). None of them reads comment. Per route: POST /api/users (user/views.py:22) inserts users then userprofile; no JWT decorator, UserSchema has no profile fields -> users, userprofile only. POST /api/users/login: users only (query :35). GET/PUT /api/user: users only (current_user, update :65); profile never touched. Profiles GET: users (:18), user.profile -> userprofile, following -> followers_assoc. follow/unfollow: is_following read + append/remove on follows writes followers_assoc (profile/models.py:33-43), save userprofile. GET /api/articles: filters reach tags/tag_assoc (:31), userprofile/users (:33), favoritor_assoc (:35), plus (c). POST /api/articles: Tags query/insert (:48-51), tag_assoc insert via add_tag (:52), article insert (:53), plus (c). PUT: article query/update (:62-66) plus (c). GET slug, favorite/unfavorite (favoritor_assoc insert/delete via models.py:76-86), feed (join on current_user.profile.follows -> userprofile + followers_assoc, :119) plus (c). DELETE /api/articles/<slug> (:72-75) returns '' with no serializer: users (auth), userprofile (current_user.profile.id), article (select + delete). Additionally the SQLAlchemy unit of work, on deleting an Article, removes its many-to-many secondary rows (tag_assoc for tagList, favoritor_assoc for favoriters; loading those collections reads tags and userprofile) and, because Article.comments (models.py:70) has no delete cascade, loads the dependent comment rows and nulls comment.article_id (which then violates NOT NULL if comments exist). These ORM-implied edges (tag_assoc, tags, favoritor_assoc, comment) are included; a reader who counts only explicit statements would list just users, userprofile, article. No followers_assoc edge here. GET /api/tags (:129): tags only, no auth. GET comments (:137-143): no JWT decorator, so current_user is None in flask-jwt-extended 3.10 (get_current_user returns ctx jwt_user or None) and 'following' is False -> article, comment, userprofile, users; no followers_assoc. POST comments (:146-156): users, userprofile, article, comment insert, and followers_assoc through CommentSchema author.following (current_user set). DELETE comment (:159-168): users, userprofile, article, comment (select+delete); no serializer. Latent bugs that do not change edges: delete_article/delete_comment dereference None when the row is missing (500); update_article setattr tagList with strings would fail; Article.is_favourite (models.py:88-89) queries article x favoritor_assoc without a join condition.",
+ "second_reader": {
+  "changes": [
+   {
+    "what": "No item added, removed or changed. Routes, authenticated list, stores and all 84 edges were re-derived from the source and agree with the first reader.",
+    "evidence": "routes: conduit/user/views.py:17,30,43,53; conduit/profile/views.py:14,24,36; conduit/articles/views.py:23,39,57,70,78,88,101,114,127,137,146,159; blueprints registered without url_prefix at conduit/app.py:44-46. Guards: @jwt_required at user/views.py:44,54, profile/views.py:25,37, articles/views.py:40,58,71,89,102,115,147,160; @jwt_optional at user/views.py:31, profile/views.py:15, articles/views.py:24,79; none at user/views.py:17, articles/views.py:127,137. User loader conduit/extensions.py:49 -> conduit/utils.py:6-7 -> users. Tables: user/models.py:11, profile/models.py:7,13, articles/models.py:12,16,22,35,50. Serializer reach: profile/serializers.py:5-10 with profile/models.py:45-65; articles/serializers.py:19-23,54 with articles/models.py:103-112. Postgres: conduit/settings.py:37-38, autoapp.py:8, Procfile:1, requirements/prod.txt:15."
+   }
+  ],
+  "open_questions": [
+   "GET /static/:param: Flask(...) at conduit/app.py:17 keeps the default static folder, so Flask 1.0.2 (Pipfile.lock) registers /static/<path:filename>, but the repository has no conduit/static directory, so the route always answers 404. Kept under entry_points as the first reader decided (README: static files are entry points); leaving it out is defensible. Flask's own source was not available to re-read at the pinned version; the registration is taken from known Flask 1.0 behaviour.",
+   "DELETE /api/articles/:param -> tags, tag_assoc, favoritor_assoc, comment: these four edges come only from the SQLAlchemy unit of work on session.delete(article) (extensions.py:34-37): removal of many-to-many secondary rows for tagList and favoriters (articles/models.py:61-68, loading the collections first) and loading/nulling of comment.article_id for Article.comments, which has no delete cascade (articles/models.py:70, lazy='dynamic'). This is ORM behaviour not confirmable from the application source; first reader's decision kept. A reader counting only explicit statements would list users, userprofile, article.",
+   "GET /api/articles/:param/comments has no followers_assoc edge because the route has no JWT decorator (articles/views.py:137-138), so current_user is None in Flask-JWT-Extended 3.10.0 even when a token is sent and UserProfile.following returns False (profile/models.py:47-49). This relies on the library setting the user only inside its decorators; kept as the first reader decided.",
+   "followers_assoc edges on the jwt_optional routes (GET /api/profiles/:param, GET /api/articles, GET /api/articles/:param) and the users edge of POST /api/users/login through the user loader exist only when the caller presents a valid token; anonymous calls do not reach them. Kept as reachable.",
+   "Store technology: postgres follows ProdConfig, the config the Procfile deploys (settings.py:37-38); DevConfig and TestConfig use sqlite (settings.py:49,59), so a '*:name' form would also be defensible.",
+   "Flask-Caching 'simple' cache is initialised (app.py:31) but never read or written by any view; not listed as a store.",
+   "Latent failures do not remove edges: PUT /api/articles/:param with a tagList of strings would raise in setattr (articles/views.py:65), and DELETE article/comment dereference None when the row is missing (articles/views.py:74,167); the stores listed are reached before the failure or on the success path."
+  ]
+ },
+ "label_normalization": []
+}

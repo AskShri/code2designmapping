@@ -1,0 +1,12 @@
+const express = require('express');
+const { PrismaClient } = require('@prisma/client');
+const { Pool } = require('pg');
+const postgres = require('postgres');
+const prisma = new PrismaClient();
+const pool = new Pool();
+const sql = postgres(process.env.DATABASE_URL);
+const app = express();
+app.get('/r/accounts', async (req, res) => res.json(await prisma.$queryRaw`SELECT * FROM accounts WHERE id = ${req.query.id}`));
+app.get('/r/invoices', async (req, res) => res.json(await pool.query({ text: 'SELECT * FROM invoices WHERE id = $1', values: [req.query.id] })));
+app.get('/r/payments', async (req, res) => res.json(await sql`SELECT * FROM payments WHERE id = ${req.query.id}`));
+app.listen(3004);

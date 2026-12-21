@@ -1,0 +1,245 @@
+{
+ "entry_points": [
+  "GET /api/TodoLists",
+  "POST /api/TodoLists",
+  "PUT /api/TodoLists/:param",
+  "DELETE /api/TodoLists/:param",
+  "POST /api/TodoItems",
+  "PUT /api/TodoItems/:param",
+  "PATCH /api/TodoItems/UpdateDetail/:param",
+  "DELETE /api/TodoItems/:param",
+  "GET /api/WeatherForecasts",
+  "POST /api/Users/register",
+  "POST /api/Users/login",
+  "POST /api/Users/refresh",
+  "GET /api/Users/confirmEmail",
+  "POST /api/Users/resendConfirmationEmail",
+  "POST /api/Users/forgotPassword",
+  "POST /api/Users/resetPassword",
+  "POST /api/Users/manage/2fa",
+  "GET /api/Users/manage/info",
+  "POST /api/Users/manage/info",
+  "POST /api/Users/logout",
+  "GET /*"
+ ],
+ "infrastructure": [
+  "GET /openapi/:param.json",
+  "GET /scalar",
+  "GET /scalar/:param",
+  "GET /health",
+  "GET /alive"
+ ],
+ "authenticated": [
+  "GET /api/TodoLists",
+  "POST /api/TodoLists",
+  "PUT /api/TodoLists/:param",
+  "DELETE /api/TodoLists/:param",
+  "POST /api/TodoItems",
+  "PUT /api/TodoItems/:param",
+  "PATCH /api/TodoItems/UpdateDetail/:param",
+  "DELETE /api/TodoItems/:param",
+  "GET /api/WeatherForecasts",
+  "POST /api/Users/logout",
+  "POST /api/Users/manage/2fa",
+  "GET /api/Users/manage/info",
+  "POST /api/Users/manage/info"
+ ],
+ "stores": [
+  "sqlite:todolists",
+  "sqlite:todoitems",
+  "sqlite:aspnetusers",
+  "sqlite:aspnetroles",
+  "sqlite:aspnetuserroles",
+  "sqlite:aspnetuserclaims",
+  "sqlite:aspnetroleclaims",
+  "sqlite:aspnetusertokens"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "GET /api/TodoLists",
+   "sqlite:todolists"
+  ],
+  [
+   "GET /api/TodoLists",
+   "sqlite:todoitems"
+  ],
+  [
+   "GET /api/TodoLists",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "POST /api/TodoLists",
+   "sqlite:todolists"
+  ],
+  [
+   "POST /api/TodoLists",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "PUT /api/TodoLists/:param",
+   "sqlite:todolists"
+  ],
+  [
+   "PUT /api/TodoLists/:param",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "DELETE /api/TodoLists/:param",
+   "sqlite:todolists"
+  ],
+  [
+   "DELETE /api/TodoLists/:param",
+   "sqlite:todoitems"
+  ],
+  [
+   "DELETE /api/TodoLists/:param",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "POST /api/TodoItems",
+   "sqlite:todoitems"
+  ],
+  [
+   "POST /api/TodoItems",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "PUT /api/TodoItems/:param",
+   "sqlite:todoitems"
+  ],
+  [
+   "PUT /api/TodoItems/:param",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "PATCH /api/TodoItems/UpdateDetail/:param",
+   "sqlite:todoitems"
+  ],
+  [
+   "PATCH /api/TodoItems/UpdateDetail/:param",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "DELETE /api/TodoItems/:param",
+   "sqlite:todoitems"
+  ],
+  [
+   "DELETE /api/TodoItems/:param",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "GET /api/WeatherForecasts",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "POST /api/Users/register",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "POST /api/Users/login",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "POST /api/Users/login",
+   "sqlite:aspnetuserroles"
+  ],
+  [
+   "POST /api/Users/login",
+   "sqlite:aspnetroles"
+  ],
+  [
+   "POST /api/Users/login",
+   "sqlite:aspnetuserclaims"
+  ],
+  [
+   "POST /api/Users/login",
+   "sqlite:aspnetroleclaims"
+  ],
+  [
+   "POST /api/Users/login",
+   "sqlite:aspnetusertokens"
+  ],
+  [
+   "POST /api/Users/refresh",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "POST /api/Users/refresh",
+   "sqlite:aspnetuserroles"
+  ],
+  [
+   "POST /api/Users/refresh",
+   "sqlite:aspnetroles"
+  ],
+  [
+   "POST /api/Users/refresh",
+   "sqlite:aspnetuserclaims"
+  ],
+  [
+   "POST /api/Users/refresh",
+   "sqlite:aspnetroleclaims"
+  ],
+  [
+   "GET /api/Users/confirmEmail",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "POST /api/Users/resendConfirmationEmail",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "POST /api/Users/forgotPassword",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "POST /api/Users/resetPassword",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "POST /api/Users/manage/2fa",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "POST /api/Users/manage/2fa",
+   "sqlite:aspnetusertokens"
+  ],
+  [
+   "GET /api/Users/manage/info",
+   "sqlite:aspnetusers"
+  ],
+  [
+   "POST /api/Users/manage/info",
+   "sqlite:aspnetusers"
+  ]
+ ],
+ "notes": [
+  "Template defaults (.template.config/template.json): ClientFramework=Angular (UseApiOnly=false), Database=sqlite, Framework=net10.0. So Infrastructure/DependencyInjection.cs:33 UseSqlite and :63-78 cookie Identity (AddIdentityCookies + SignInManager + AddApiEndpoints) are active; UseNpgsql/UseSqlServer branches (:26-31, :38-45), the bearer-token branch (:51-61), BearerSecuritySchemeTransformer.cs, Program.cs:40-42 ('/' -> /scalar redirect), appsettings.PostgreSQL/SQLServer.json and AppHost Postgres/SQL Server branches are treated as inactive. Web/appsettings.json uses SQLite DataSource=CleanArchitecture.db.",
+  "Route prefixes: Web/Infrastructure/WebApplicationExtensions.cs:20-23 maps every IEndpointGroup as MapGroup($\"/api/{ClassName}\") (no endpoint group overrides RoutePrefix). EndpointRouteBuilderExtensions.cs:20,29 default pattern \"\" so MapGet/MapPost without pattern map the group root.",
+  "Endpoints: Endpoints/TodoLists.cs:15-18, TodoItems.cs:15-18 (PATCH 'UpdateDetail/{id}'), WeatherForecasts.cs:12, Users.cs:12-14. Users.cs:12 MapIdentityApi<ApplicationUser>() (ASP.NET Core 10.0 Identity) generates POST register, login, refresh, resendConfirmationEmail, forgotPassword, resetPassword, GET confirmEmail and the /manage group (POST 2fa, GET info, POST info) under /api/Users; IdentityApiOperationTransformer.cs:17-26 lists exactly these.",
+  "Authentication: groupBuilder.RequireAuthorization() in TodoLists.cs:13, TodoItems.cs:13, WeatherForecasts.cs:10; Users.cs:14 logout .RequireAuthorization(); MapIdentityApi puts RequireAuthorization on its /manage group. Default scheme is the Identity application cookie (Infrastructure/DependencyInjection.cs:63-68). GetTodos.cs:9 [Authorize] is additionally checked by AuthorizationBehaviour (user id only, no policy/role).",
+  "Every MediatR request runs LoggingBehaviour (Application/DependencyInjection.cs:18, LoggingBehaviour.cs:27-30), which calls IdentityService.GetUserNameAsync -> UserManager.FindByIdAsync (IdentityService.cs:25-30) whenever the user is authenticated, so every MediatR-backed endpoint reaches AspNetUsers. All of them are authenticated, so this always happens.",
+  "Table names: EF default DbSet names TodoLists/TodoItems (ApplicationDbContext.cs:14-16; Colour is an owned type in the TodoLists table, TodoListConfiguration.cs:15-16); IdentityDbContext<ApplicationUser> defaults AspNetUsers, AspNetRoles, AspNetUserRoles, AspNetUserClaims, AspNetRoleClaims, AspNetUserTokens (AspNetUserLogins exists in the schema but no runtime code path reaches it).",
+  "GET /api/TodoLists: GetTodos.cs:43-47 ProjectTo<TodoListDto> which includes Items (TodoListDto.cs) -> reads TodoItems too. POST/PUT TodoLists validators read TodoLists for title uniqueness (CreateTodoListCommandValidator.cs:21-25, UpdateTodoListCommandValidator.cs:21-26). DELETE TodoLists removes the list; TodoItem.ListId is a required FK so EF configures ON DELETE CASCADE and the database deletes the list's TodoItems (edge to todoitems).",
+  "PUT /api/TodoItems/:param setting Done raises TodoItemCompletedEvent (TodoItem.cs:19-22), dispatched synchronously by DispatchDomainEventsInterceptor.cs:47-48 to LogTodoItemCompleted.cs which only logs. AuditableEntityInterceptor only stamps fields from the current user claims (no DB read).",
+  "Identity endpoint reach: register -> UserManager.CreateAsync (AspNetUsers). login -> SignInManager.PasswordSignInAsync / two-factor sign-in (AspNetUsers; authenticator key and recovery codes in AspNetUserTokens) and SignInAsync -> UserClaimsPrincipalFactory<TUser,IdentityRole> (AddRoles, DependencyInjection.cs:74) reads AspNetUserClaims, AspNetUserRoles/AspNetRoles and AspNetRoleClaims. refresh -> ValidateSecurityStampAsync + CreateUserPrincipalAsync (same tables, but with only cookie auth registered the bearer RefreshTokenProtector is not configured, so this route likely fails at runtime). manage/2fa -> authenticator key/recovery codes (AspNetUserTokens) and TwoFactorEnabled (AspNetUsers). Other identity routes touch AspNetUsers only. Emails go through the default no-op IEmailSender (no email sender registered), so no mail entity. logout only clears cookies (SignInManager.SignOutAsync).",
+  "No external entities in the default configuration: Azure Key Vault (Web/DependencyInjection.cs:39-48) only if AZURE_KEY_VAULT_ENDPOINT is set, OTLP exporter (ServiceDefaults/Extensions.cs:75-80) only if OTEL_EXPORTER_OTLP_ENDPOINT is set; both are startup-time, not reached by handlers. WeatherForecasts handler generates random data in-process.",
+  "Infrastructure: Program.cs:35 MapOpenApi() -> GET /openapi/{documentName}.json; Program.cs:36 MapScalarApiReference() (Scalar.AspNetCore 2.21.0) -> /scalar and /scalar/{documentName}; ServiceDefaults/Extensions.cs:105-114 MapHealthChecks /health and /alive only in Development (default launchSettings and Aspire run mode set Development); only a 'self' check is registered (no DB health check for SQLite).",
+  "GET /* stands for UseFileServer() static files from wwwroot (Program.cs:33) plus MapFallbackToFile(\"index.html\") (Program.cs:47-49, active because UseApiOnly=false) serving the Angular SPA. Not authenticated.",
+  "Not listed: Program.cs:19 InitialiseDatabaseAsync (Development seed, ignored per rules); AppHost project is an Aspire orchestrator, not a served app."
+ ],
+ "second_reader": {
+  "changes": [],
+  "verified": "Checked every item against the source at commit daf46a6: template defaults (template.json ClientFramework=Angular, Database=sqlite, Framework=net10.0); route prefix WebApplicationExtensions.cs:20-23 with no RoutePrefix override in any of the 4 Endpoints/*.cs groups; all 9 app routes (TodoLists.cs:15-18, TodoItems.cs:15-18, WeatherForecasts.cs:12, Users.cs:14) and the 10 MapIdentityApi routes (Users.cs:12, matching IdentityApiOperationTransformer.cs:17-26); RequireAuthorization at TodoLists.cs:13, TodoItems.cs:13, WeatherForecasts.cs:10, Users.cs:14 plus the /manage group; every handler's DbContext calls (Create/Update/Delete/GetTodos handlers and the two TodoList title-uniqueness validators); LoggingBehaviour (Application/DependencyInjection.cs:18, LoggingBehaviour.cs:27-30) -> IdentityService.GetUserNameAsync -> UserManager.FindByIdAsync (IdentityService.cs:25-30); ApplicationDbContext.cs:14-16 table names; no external entities reached by handlers. No item was clearly wrong or missing.",
+  "open_questions": [
+   "POST /api/Users/refresh: with cookie-only Identity (Infrastructure/DependencyInjection.cs:63-78, no AddBearerToken), BearerTokenOptions.RefreshTokenProtector is unset; in ASP.NET Core's source its getter throws before any DB access, so at runtime this route reaches no table. Kept the code-path edges (users/userroles/roles/userclaims/roleclaims) because the handler's calls do lead there; not verified against library source.",
+   "Database-level foreign-key checks: POST /api/TodoItems (ListId, CreateTodoItem.cs) and PATCH /api/TodoItems/UpdateDetail/:param (sets ListId, UpdateTodoItemDetail.cs) make SQLite check TodoLists through the TodoItem.ListId FK. Not added as edges to sqlite:todolists (constraint check, not application reach), although DELETE /api/TodoLists/:param -> todoitems is kept via ON DELETE CASCADE; the two choices are slightly asymmetric.",
+   "Cookie SecurityStampValidator: AddIdentityCookies revalidates the security stamp on any cookie-authenticated request once the validation interval (default 30 min) elapses, reading AspNetUsers and the claims/roles tables. Not added beyond the existing aspnetusers edges, since every authenticated MediatR route already reaches aspnetusers via LoggingBehaviour.",
+   "sqlite:aspnetuserlogins is created by EnsureCreatedAsync (ApplicationDbContextInitialiser.cs:46, IdentityDbContext schema) but no route reaches it; left out of stores as the first reader chose.",
+   "Scalar routes GET /scalar and GET /scalar/:param (Scalar.AspNetCore 2.21.0, Directory.Packages.props:25) not checked against the library source; any static script assets under /scalar/ would match /scalar/:param anyway.",
+   "GET /* represents UseFileServer (Program.cs:33) plus MapFallbackToFile (Program.cs:48), which answers every HTTP method; listed once as GET.",
+   "/health and /alive exist only in Development (ServiceDefaults/Extensions.cs:105-114); kept because launchSettings.json sets ASPNETCORE_ENVIRONMENT=Development.",
+   "PascalCase paths (/api/TodoItems) kept as written; ASP.NET routing matches case-insensitively, so scoring may need case-insensitive path matching."
+  ]
+ }
+}

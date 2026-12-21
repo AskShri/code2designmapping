@@ -1,0 +1,23 @@
+%% L1 component view - node-express-mongodb
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: node-express-mongodb"]
+    proc_qfrmhnntgt(["node-express-mongodb (+1)"])
+    proc_vytucns77r(["routes (+7)"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_uujc2npyud[("MongoDB: tutorial")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http"| proc_qfrmhnntgt
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: request fields (create)<br/>http: request fields (findAll)"| proc_vytucns77r
+  proc_vytucns77r -->|"⟨TLS? auth:?⟩ mongo"| store_uujc2npyud
+  store_uujc2npyud -->|"⟨TLS? auth:?⟩ mongo"| proc_vytucns77r
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

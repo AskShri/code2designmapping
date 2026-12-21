@@ -1,0 +1,15 @@
+%% Control flow: PUT /api/users/{id}
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_f3sntuc3yq as token_auth.login_required
+  participant proc_dwuhbuewea as PUT /api/users/{id} handler
+  participant store_tvae56uepz as Postgres - user
+  ext_sga4qktkap->>ctl_f3sntuc3yq: PUT /api/users/{id} (authn)
+  opt authn fails
+    ctl_f3sntuc3yq-->>ext_sga4qktkap: rejected
+  end
+  ctl_f3sntuc3yq->>proc_dwuhbuewea: dispatch
+  proc_dwuhbuewea->>store_tvae56uepz: read
+  store_tvae56uepz-->>proc_dwuhbuewea: sql - Postgres - user record (credential,pii)
+  proc_dwuhbuewea-->>ext_sga4qktkap: response

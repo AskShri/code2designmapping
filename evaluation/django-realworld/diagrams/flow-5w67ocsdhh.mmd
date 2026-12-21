@@ -1,0 +1,12 @@
+%% Control flow: GET /api/user
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_xhkrwx63kz as IsAuthenticated
+  participant proc_2exdazxl3l as GET/PATCH/PUT /api/user handler
+  ext_sga4qktkap->>ctl_xhkrwx63kz: GET /api/user (authn)
+  opt authn fails
+    ctl_xhkrwx63kz-->>ext_sga4qktkap: rejected
+  end
+  ctl_xhkrwx63kz->>proc_2exdazxl3l: dispatch
+  proc_2exdazxl3l-->>ext_sga4qktkap: response

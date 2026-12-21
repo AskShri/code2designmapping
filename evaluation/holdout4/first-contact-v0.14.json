@@ -1,0 +1,497 @@
+{
+ "holdout4-fastapi-react": {
+  "entry_points": {
+   "precision": 0.27,
+   "recall": 0.27,
+   "predicted": 11,
+   "truth": 11,
+   "missed": [
+    "DELETE /api/v1/users/:param",
+    "GET /api/v1/users",
+    "GET /api/v1/users/:param",
+    "GET /api/v1/users/me",
+    "POST /api/signup",
+    "POST /api/token",
+    "POST /api/v1/users",
+    "PUT /api/v1/users/:param"
+   ],
+   "spurious": [
+    "DELETE /users/:param",
+    "GET /users",
+    "GET /users/:param",
+    "GET /users/me",
+    "POST /signup",
+    "POST /token",
+    "POST /users",
+    "PUT /users/:param"
+   ]
+  },
+  "infrastructure": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 4,
+   "truth": 4,
+   "missed": [],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 6,
+   "truth": 6,
+   "missed": [
+    "DELETE /api/v1/users/:param",
+    "GET /api/v1/users",
+    "GET /api/v1/users/:param",
+    "GET /api/v1/users/me",
+    "POST /api/v1/users",
+    "PUT /api/v1/users/:param"
+   ],
+   "spurious": [
+    "DELETE /users/:param",
+    "GET /users",
+    "GET /users/:param",
+    "GET /users/me",
+    "POST /users",
+    "PUT /users/:param"
+   ]
+  },
+  "stores": {
+   "precision": 0.33,
+   "recall": 0.33,
+   "predicted": 3,
+   "truth": 3,
+   "missed": [
+    "postgres:alembic_version",
+    "redis:main-queue"
+   ],
+   "spurious": [
+    "postgres:*",
+    "redis:celery"
+   ]
+  },
+  "entities": {
+   "precision": 0.0,
+   "recall": null,
+   "predicted": 1,
+   "truth": 0,
+   "missed": [],
+   "spurious": [
+    "Unresolved HTTP target"
+   ]
+  },
+  "edges": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 11,
+   "truth": 9,
+   "missed": [
+    "('DELETE /api/v1/users/:param', 'postgres:user')",
+    "('GET /api/v1/task', 'redis:main-queue')",
+    "('GET /api/v1/users', 'postgres:user')",
+    "('GET /api/v1/users/:param', 'postgres:user')",
+    "('GET /api/v1/users/me', 'postgres:user')",
+    "('POST /api/signup', 'postgres:user')",
+    "('POST /api/token', 'postgres:user')",
+    "('POST /api/v1/users', 'postgres:user')",
+    "('PUT /api/v1/users/:param', 'postgres:user')"
+   ],
+   "spurious": [
+    "('DELETE /users/:param', 'postgres:*')",
+    "('DELETE /users/:param', 'postgres:user')",
+    "('GET /api/v1/task', 'redis:celery')",
+    "('GET /users', 'postgres:user')",
+    "('GET /users/:param', 'postgres:user')",
+    "('GET /users/me', 'postgres:user')",
+    "('POST /signup', 'postgres:user')",
+    "('POST /token', 'postgres:user')",
+    "('POST /users', 'postgres:user')",
+    "('PUT /users/:param', 'postgres:*')",
+    "('PUT /users/:param', 'postgres:user')"
+   ]
+  }
+ },
+ "holdout4-express-ts-boilerplate": {
+  "entry_points": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 14,
+   "missed": [
+    "DELETE /api/pets/:param",
+    "DELETE /api/users/:param",
+    "GET /api/pets",
+    "GET /api/pets/:param",
+    "GET /api/users",
+    "GET /api/users/:param",
+    "GET /api/users/me",
+    "GET /favicon.ico",
+    "GET /graphql",
+    "POST /api/pets",
+    "POST /api/users",
+    "POST /graphql",
+    "PUT /api/pets/:param",
+    "PUT /api/users/:param"
+   ],
+   "spurious": []
+  },
+  "infrastructure": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 7,
+   "missed": [
+    "GET /api",
+    "GET /monitor",
+    "GET /socket.io",
+    "GET /status",
+    "GET /swagger",
+    "GET /swagger/swagger-ui-init.js",
+    "POST /socket.io"
+   ],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 11,
+   "missed": [
+    "DELETE /api/pets/:param",
+    "DELETE /api/users/:param",
+    "GET /api/pets",
+    "GET /api/pets/:param",
+    "GET /api/users",
+    "GET /api/users/:param",
+    "GET /api/users/me",
+    "POST /api/pets",
+    "POST /api/users",
+    "PUT /api/pets/:param",
+    "PUT /api/users/:param"
+   ],
+   "spurious": []
+  },
+  "stores": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 2,
+   "truth": 3,
+   "missed": [
+    "postgres:migrations",
+    "postgres:pet",
+    "postgres:user"
+   ],
+   "spurious": [
+    "sql:pet",
+    "sql:user"
+   ]
+  },
+  "entities": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 22,
+   "missed": [
+    "('DELETE /api/pets/:param', 'postgres:pet')",
+    "('DELETE /api/pets/:param', 'postgres:user')",
+    "('DELETE /api/users/:param', 'postgres:pet')",
+    "('DELETE /api/users/:param', 'postgres:user')",
+    "('GET /api/pets', 'postgres:pet')",
+    "('GET /api/pets', 'postgres:user')",
+    "('GET /api/pets/:param', 'postgres:pet')",
+    "('GET /api/pets/:param', 'postgres:user')",
+    "('GET /api/users', 'postgres:pet')",
+    "('GET /api/users', 'postgres:user')",
+    "('GET /api/users/:param', 'postgres:user')",
+    "('GET /api/users/me', 'postgres:user')",
+    "('GET /graphql', 'postgres:pet')",
+    "('GET /graphql', 'postgres:user')",
+    "('POST /api/pets', 'postgres:pet')"
+   ],
+   "spurious": []
+  }
+ },
+ "holdout4-go-gin-example": {
+  "entry_points": {
+   "precision": 0.93,
+   "recall": 0.82,
+   "predicted": 15,
+   "truth": 17,
+   "missed": [
+    "GET /export/:param",
+    "GET /qrcode/:param",
+    "GET /upload/images/:param"
+   ],
+   "spurious": [
+    "GET /swagger/:param"
+   ]
+  },
+  "infrastructure": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 1,
+   "missed": [
+    "GET /swagger/:param"
+   ],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 10,
+   "truth": 10,
+   "missed": [],
+   "spurious": []
+  },
+  "stores": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 5,
+   "truth": 5,
+   "missed": [
+    "mysql:blog_article",
+    "mysql:blog_auth",
+    "mysql:blog_tag",
+    "redis:article",
+    "redis:tag"
+   ],
+   "spurious": [
+    "redis:*",
+    "sql:*",
+    "sql:article",
+    "sql:auth",
+    "sql:model"
+   ]
+  },
+  "entities": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 20,
+   "missed": [
+    "('DELETE /api/v1/articles/:param', 'mysql:blog_article')",
+    "('DELETE /api/v1/tags/:param', 'mysql:blog_tag')",
+    "('GET /api/v1/articles', 'mysql:blog_article')",
+    "('GET /api/v1/articles', 'mysql:blog_tag')",
+    "('GET /api/v1/articles', 'redis:article')",
+    "('GET /api/v1/articles/:param', 'mysql:blog_article')",
+    "('GET /api/v1/articles/:param', 'mysql:blog_tag')",
+    "('GET /api/v1/articles/:param', 'redis:article')",
+    "('GET /api/v1/tags', 'mysql:blog_tag')",
+    "('GET /api/v1/tags', 'redis:tag')",
+    "('POST /api/v1/articles', 'mysql:blog_article')",
+    "('POST /api/v1/articles', 'mysql:blog_tag')",
+    "('POST /api/v1/tags', 'mysql:blog_tag')",
+    "('POST /auth', 'mysql:blog_auth')",
+    "('POST /tags/export', 'mysql:blog_tag')"
+   ],
+   "spurious": []
+  }
+ },
+ "holdout4-jpetstore": {
+  "entry_points": {
+   "precision": 1.0,
+   "recall": 0.85,
+   "predicted": 22,
+   "truth": 26,
+   "missed": [
+    "GET /css/jpetstore.css",
+    "GET /help.html",
+    "GET /images/:param",
+    "GET /index.html"
+   ],
+   "spurious": []
+  },
+  "infrastructure": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 3,
+   "missed": [
+    "GET /order/list",
+    "GET /order/new",
+    "GET /order/view"
+   ],
+   "spurious": []
+  },
+  "stores": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 13,
+   "missed": [
+    "hsqldb:account",
+    "hsqldb:bannerdata",
+    "hsqldb:category",
+    "hsqldb:inventory",
+    "hsqldb:item",
+    "hsqldb:lineitem",
+    "hsqldb:orders",
+    "hsqldb:orderstatus",
+    "hsqldb:product",
+    "hsqldb:profile",
+    "hsqldb:sequence",
+    "hsqldb:signon",
+    "hsqldb:supplier"
+   ],
+   "spurious": []
+  },
+  "entities": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 37,
+   "missed": [
+    "('GET /cart/addItem', 'hsqldb:inventory')",
+    "('GET /cart/addItem', 'hsqldb:item')",
+    "('GET /cart/addItem', 'hsqldb:product')",
+    "('GET /catalog/searchProducts', 'hsqldb:product')",
+    "('GET /catalog/viewCategory', 'hsqldb:category')",
+    "('GET /catalog/viewCategory', 'hsqldb:product')",
+    "('GET /catalog/viewItem', 'hsqldb:inventory')",
+    "('GET /catalog/viewItem', 'hsqldb:item')",
+    "('GET /catalog/viewItem', 'hsqldb:product')",
+    "('GET /catalog/viewProduct', 'hsqldb:item')",
+    "('GET /catalog/viewProduct', 'hsqldb:product')",
+    "('GET /order/list', 'hsqldb:orders')",
+    "('GET /order/list', 'hsqldb:orderstatus')",
+    "('GET /order/view', 'hsqldb:inventory')",
+    "('GET /order/view', 'hsqldb:item')"
+   ],
+   "spurious": []
+  }
+ },
+ "holdout4-dotnet-cqrs-api": {
+  "entry_points": {
+   "precision": 1.0,
+   "recall": 0.75,
+   "predicted": 6,
+   "truth": 8,
+   "missed": [
+    "TASK ProcessInternalCommandsJob",
+    "TASK ProcessOutboxJob"
+   ],
+   "spurious": []
+  },
+  "infrastructure": {
+   "precision": 0.5,
+   "recall": 0.67,
+   "predicted": 4,
+   "truth": 3,
+   "missed": [
+    "GET /swagger/v1/swagger.json"
+   ],
+   "spurious": [
+    "GET /swagger/*",
+    "GET /swagger/:param/swagger.json"
+   ]
+  },
+  "authenticated": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "stores": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 7,
+   "truth": 12,
+   "missed": [
+    "sqlserver:app.internalcommands",
+    "sqlserver:app.outboxmessages",
+    "sqlserver:orders.customers",
+    "sqlserver:orders.orderproducts",
+    "sqlserver:orders.orders",
+    "sqlserver:orders.productprices",
+    "sqlserver:orders.products",
+    "sqlserver:orders.v_customers",
+    "sqlserver:orders.v_orderproducts",
+    "sqlserver:orders.v_orders",
+    "sqlserver:orders.v_productprices",
+    "sqlserver:payments.payments"
+   ],
+   "spurious": [
+    "mssql:*",
+    "mssql:app",
+    "mssql:customer",
+    "mssql:internalcommand",
+    "mssql:outboxmessage",
+    "mssql:payment",
+    "mssql:product"
+   ]
+  },
+  "entities": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 4,
+   "truth": 33,
+   "missed": [
+    "('DELETE /api/customers/:param/orders/:param', 'sqlserver:orders.customers')",
+    "('DELETE /api/customers/:param/orders/:param', 'sqlserver:orders.orderproducts')",
+    "('DELETE /api/customers/:param/orders/:param', 'sqlserver:orders.orders')",
+    "('GET /api/customers/:param/orders', 'sqlserver:orders.orders')",
+    "('GET /api/customers/:param/orders', 'sqlserver:orders.v_orders')",
+    "('GET /api/customers/:param/orders/:param', 'sqlserver:orders.orderproducts')",
+    "('GET /api/customers/:param/orders/:param', 'sqlserver:orders.orders')",
+    "('GET /api/customers/:param/orders/:param', 'sqlserver:orders.products')",
+    "('GET /api/customers/:param/orders/:param', 'sqlserver:orders.v_orderproducts')",
+    "('GET /api/customers/:param/orders/:param', 'sqlserver:orders.v_orders')",
+    "('POST /api/customers', 'sqlserver:app.outboxmessages')",
+    "('POST /api/customers', 'sqlserver:orders.customers')",
+    "('POST /api/customers/:param/orders', 'sqlserver:app.outboxmessages')",
+    "('POST /api/customers/:param/orders', 'sqlserver:orders.customers')",
+    "('POST /api/customers/:param/orders', 'sqlserver:orders.orderproducts')"
+   ],
+   "spurious": [
+    "('GET /api/customers/:param/orders', 'mssql:*')",
+    "('GET /api/customers/:param/orders/:param', 'mssql:*')",
+    "('POST /api/customers/:param/orders', 'mssql:*')",
+    "('PUT /api/customers/:param/orders/:param', 'mssql:*')"
+   ]
+  }
+ }
+}

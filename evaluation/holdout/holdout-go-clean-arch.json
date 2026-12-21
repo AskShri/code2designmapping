@@ -1,0 +1,25 @@
+{
+ "entry_points": [
+  "GET /articles",
+  "POST /articles",
+  "GET /articles/:param",
+  "DELETE /articles/:param"
+ ],
+ "infrastructure": [],
+ "authenticated": [],
+ "stores": [
+  "mysql:article",
+  "mysql:author"
+ ],
+ "entities": [],
+ "edges": [
+  ["GET /articles", "mysql:article"],
+  ["GET /articles", "mysql:author"],
+  ["POST /articles", "mysql:article"],
+  ["POST /articles", "mysql:author"],
+  ["GET /articles/:param", "mysql:article"],
+  ["GET /articles/:param", "mysql:author"],
+  ["DELETE /articles/:param", "mysql:article"]
+ ],
+ "notes": "Echo v4 app, single binary app/main.go. Routes registered directly on the root echo instance with no group or prefix: internal/rest/article.go:44-47 (GET /articles, POST /articles, GET /articles/:id, DELETE /articles/:id); rest.NewArticleHandler called at app/main.go:81. No PUT/update route is registered although Service.Update and ArticleRepository.Update exist (article/service.go:128, internal/repository/mysql/article.go:162) - dead code from HTTP. No auth anywhere: the only middleware are a hand-written CORS header setter (internal/rest/middleware/cors.go:6-11, app/main.go:65; sets Access-Control-Allow-Origin only, registers no OPTIONS route) and a request-context timeout (internal/rest/middleware/timeout.go, app/main.go:73). No swagger, health, static or metrics routes are registered. Store is MySQL via database/sql + go-sql-driver (app/main.go:12,47); raw SQL on table `article` (internal/repository/mysql/article.go:64,84,102,119,138,163) and table `author` (internal/repository/mysql/author.go:39). Tables article_category and category exist only in the schema dump article.sql and are never queried by code, so they are not listed. Reachability: GET /articles -> Service.Fetch (article/service.go:101-112) -> articleRepo.Fetch + fillAuthorDetails -> authorRepo.GetByID (service.go:63). GET /articles/:id -> Service.GetByID (service.go:114-126) -> article then author. POST /articles -> Service.Store (service.go:148-156) -> Service.GetByTitle (service.go:133-146: SELECT article by title, then authorRepo.GetByID when a row with that title exists - the conflict path) -> articleRepo.Store INSERT article; so author is reached only on the duplicate-title path, still counted as reachable. DELETE /articles/:id -> Service.Delete (service.go:158-167) -> articleRepo.GetByID + articleRepo.Delete only; it calls the repository directly, not Service.GetByID, so it does NOT reach author. No outbound HTTP, mail, queue or other external systems; logrus logs to stderr only. internal/workers is empty (.gitkeep). compose.yaml only wires web + mysql:8.3."
+}

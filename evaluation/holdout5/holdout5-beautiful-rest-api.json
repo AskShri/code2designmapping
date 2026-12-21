@@ -1,0 +1,54 @@
+{
+ "entry_points": [
+  "GET /",
+  "GET /conversations",
+  "GET /conversations/:param",
+  "GET /conversations/:param/comments",
+  "GET /comments",
+  "GET /comments/:param"
+ ],
+ "infrastructure": [],
+ "authenticated": [],
+ "stores": [
+  "*:conversations",
+  "*:comments"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "GET /conversations",
+   "*:conversations"
+  ],
+  [
+   "GET /conversations/:param",
+   "*:conversations"
+  ],
+  [
+   "GET /conversations/:param/comments",
+   "*:comments"
+  ],
+  [
+   "GET /comments",
+   "*:comments"
+  ],
+  [
+   "GET /comments/:param",
+   "*:comments"
+  ]
+ ],
+ "notes": "Checked-out commit 0702c615baaa43bc0389e44a394471a99e6f5310 (master, only branch). The task description mentions ASP.NET Identity and OpenIddict/token auth, but this revision has neither: src/BeautifulRestApi.csproj:14-20 references only AutoMapper, Microsoft.AspNetCore 1.1.2, Mvc 1.1.3, EntityFrameworkCore 1.1.2 + InMemory 1.1.2 and Logging.Debug; grep for identity/openiddict/authoriz finds nothing in *.cs. Startup.Configure (src/Startup.cs:61-75) only adds the exception handler and app.UseMvc(); no UseAuthentication/UseIdentity/UseOAuthValidation, no [Authorize] anywhere, so authenticated is empty. No UseStaticFiles (wwwroot is excluded in csproj:8-11), no Swagger, no health endpoint, so infrastructure is empty. Routes (attribute routing, LowercaseUrls=true at Startup.cs:37, no global prefix): RootController [Route(\"/\")] + [HttpGet] -> GET / (RootController.cs:6-20, builds links only, no store). ConversationsController [Route(\"/[controller]\")] -> /conversations: GET (ConversationsController.cs:30), GET {conversationId} (:51), GET {conversationId}/comments (:63). CommentsController [Route(\"/[controller]\")] -> /comments: GET (CommentsController.cs:27), GET {commentId} (:47). No write routes. Store: EF Core InMemory provider with a random database name (Startup.cs:31-35); ApiDbContext (ApiDbContext.cs:13,15) has DbSets Conversations and Comments, so logical names conversations/comments. I used the wildcard technology '*:' because the engine is the EF Core in-memory provider, which has no conventional technology tag (could be written inmemory/efcore). Edges: GET /conversations -> DefaultConversationService.GetConversationsAsync (DefaultConversationService.cs:30-51, Count + Skip/Take over Conversations). GET /conversations/:param -> GetConversationAsync (:21-28, SingleOrDefault on Conversations). GET /conversations/:param/comments -> DefaultCommentService.GetCommentsAsync(conversationId) (DefaultCommentService.cs:30-58) filters Comments by x.Conversation.Id. GET /comments -> GetCommentsAsync(null) over Comments. GET /comments/:param -> GetCommentAsync (DefaultCommentService.cs:21-28). Judgement call: comment queries touch the Conversation navigation only through its key (filter x.Conversation.Id at DefaultCommentService.cs:39 and AutoMapper projection src.Conversation.Id at DefaultAutomapperProfile.cs:23-25, used to build a link). EF Core rewrites key access on a navigation to the foreign-key column ConversationId held in the comments table, so I did not add edges from comment routes to conversations; a reader who counts the ORM relation could add [GET /comments, *:conversations], [GET /comments/:param, *:conversations] and [GET /conversations/:param/comments, *:conversations]. Startup.AddTestData (Startup.cs:66-67,77-112) seeds both tables at boot; this is startup code, not an entry point or timer, so not listed. LinkRewritingFilter (global result filter, Startup.cs:41) and JsonExceptionMiddleware only rewrite links / serialize errors, no store. No outbound HTTP calls, so no entities. test/ ignored. Logging to console/debug not a store.",
+ "second_reader": {
+  "changes": [
+   {
+    "what": "No item added, removed or changed. All 6 routes, the 2 stores and the 5 edges were checked independently against the source and confirmed.",
+    "evidence": "Routes: src/Controllers/RootController.cs:6-8 ([Route(\"/\")] + [HttpGet]), ConversationsController.cs:11,24,45,57 ([Route(\"/[controller]\")], [HttpGet], [HttpGet(\"{conversationId}\")], [HttpGet(\"{conversationId}/comments\")]), CommentsController.cs:11,27,47; no other Route/Http* attributes or Map calls in src/*.cs; Startup.cs:61-75 registers only UseExceptionHandler and UseMvc (no static files, Swagger, health, auth). Auth: src/BeautifulRestApi.csproj:14-20 has no auth package; no [Authorize]; ValidateModelAttribute only checks ModelState. Stores: ApiDbContext.cs:13,15 DbSets Conversations/Comments on UseInMemoryDatabase (Startup.cs:31-35). Edges: DefaultConversationService.cs:21-28,30-51 read Conversations; DefaultCommentService.cs:21-28,30-58 read Comments; RootController.GetRoot builds links only."
+   }
+  ],
+  "open_questions": [
+   "Comment routes filter/project via the Conversation navigation key only (DefaultCommentService.cs:39 x.Conversation.Id; DefaultAutomapperProfile.cs:23-25 src.Conversation.Id via ProjectTo). Whether EF Core 1.1.2 (InMemory) rewrites this to the ConversationId shadow FK or joins the conversations set cannot be confirmed from the app source; first reader's choice (no comment-route -> *:conversations edges) kept. Adding them would give 3 more edges.",
+   "Store technology written as wildcard '*:conversations'/'*:comments' although the engine is fixed (EF Core InMemory 1.1.2, Startup.cs:34), whereas README reserves '*:' for configurable engines. No conventional technology tag exists for the EF in-memory provider, so the wildcard is kept.",
+   "Startup.AddTestData (Startup.cs:66-67,77-112) writes both sets once at boot; it is startup code, not a timer loop, so no TASK entry point is listed."
+  ]
+ },
+ "label_normalization": []
+}

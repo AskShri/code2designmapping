@@ -1,0 +1,35 @@
+%% L0 context - spring-petclinic
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: spring-petclinic"]
+    proc_x2wt4ta5i7(["spring-petclinic (+2)"])
+  end
+  ext_sga4qktkap["HTTP client"]
+  store_4ia7iksk6w[("SQL database: vet_specialties")]
+  store_bjv34o2afx[("SQL database: pets")]
+  store_lefn7gdlav[("SQL database: specialties")]
+  store_mezdmiqbdo[("SQL database: owners")]
+  store_pk2xklcstq[("SQL database: vets")]
+  store_xf7bjv635y[("SQL database: visits")]
+  store_yykhterqb4[("SQL database: types")]
+  ext_sga4qktkap -->|"⟨TLS? auth:none⟩ http<br/>http: owners (+1) (pii)<br/>http: owners (pii)<br/>..."| proc_x2wt4ta5i7
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: SQL database: pets record (pii)<br/>sql: from pets (pii)"| store_bjv34o2afx
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)<br/>sql: from pets (pii)"| store_mezdmiqbdo
+  proc_x2wt4ta5i7 -->|"⟨TLS? auth:?⟩ sql<br/>sql: from pets (pii)"| store_xf7bjv635y
+  store_4ia7iksk6w -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_bjv34o2afx -->|"⟨TLS? auth:?⟩ sql: SQL database: pets record (pii)"| proc_x2wt4ta5i7
+  store_lefn7gdlav -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_mezdmiqbdo -->|"⟨TLS? auth:?⟩ sql: SQL database: owners record (pii)"| proc_x2wt4ta5i7
+  store_pk2xklcstq -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_xf7bjv635y -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  store_yykhterqb4 -->|"⟨TLS? auth:?⟩ sql"| proc_x2wt4ta5i7
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_s[("Data store")]
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+    lg_n["(+N): N elements collapsed into this one"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,16 @@
+%% L2 - (marketing)
+flowchart LR
+  classDef oos fill:#eeeeee,stroke:#999999,stroke-dasharray:2 2,color:#777777
+  subgraph bnd_rfirrtwvda["repository: nextjs-taxonomy"]
+    proc_nne7sysu6a(["page (nne7)"])
+  end
+  ext_cko2m74tnx["api.github.com"]
+  proc_nne7sysu6a -->|"⟨TLS auth:?⟩ https"| ext_cko2m74tnx
+  style bnd_rfirrtwvda stroke-dasharray: 8 4,fill:none
+  subgraph legend["Legend"]
+    lg_e["External entity"]
+    lg_p(["Process"])
+    lg_b["dashed box: trust boundary"]
+    lg_t["⟨TLS auth:token⟩ on a flow: transport and authentication where it crosses a boundary; ? = unknown"]
+  end
+  style legend stroke-dasharray: 8 4,fill:none

@@ -1,0 +1,22 @@
+%% Control flow: GET /index
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_n4zbgxlbfz as login_required
+  participant proc_bnjvg3dj37 as GET / handler (+1 route)
+  participant proc_f7djmphacc as models
+  participant store_ec5chz4iwz as Postgres - post
+  participant store_tvae56uepz as Postgres - user
+  ext_sga4qktkap->>ctl_n4zbgxlbfz: GET /index (authn)
+  opt authn fails
+    ctl_n4zbgxlbfz-->>ext_sga4qktkap: rejected
+  end
+  ctl_n4zbgxlbfz->>proc_bnjvg3dj37: dispatch
+  proc_bnjvg3dj37->>proc_f7djmphacc: call
+  proc_bnjvg3dj37->>store_ec5chz4iwz: sql
+  proc_f7djmphacc->>store_ec5chz4iwz: read
+  store_ec5chz4iwz-->>proc_f7djmphacc: sql
+  proc_f7djmphacc->>store_tvae56uepz: read
+  store_tvae56uepz-->>proc_f7djmphacc: sql - Postgres - user record (credential,pii)
+  proc_f7djmphacc->>store_tvae56uepz: sql - Postgres - user record (credential,pii)
+  proc_bnjvg3dj37-->>ext_sga4qktkap: response

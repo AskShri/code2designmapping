@@ -1,0 +1,74 @@
+{
+ "entry_points": [
+  "GET /",
+  "POST /api/auth/signup",
+  "POST /api/auth/signin",
+  "GET /api/test/all",
+  "GET /api/test/user",
+  "GET /api/test/mod",
+  "GET /api/test/admin"
+ ],
+ "infrastructure": [],
+ "authenticated": [
+  "GET /api/test/user",
+  "GET /api/test/mod",
+  "GET /api/test/admin"
+ ],
+ "stores": [
+  "mysql:users",
+  "mysql:roles",
+  "mysql:user_roles"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "POST /api/auth/signup",
+   "mysql:users"
+  ],
+  [
+   "POST /api/auth/signup",
+   "mysql:roles"
+  ],
+  [
+   "POST /api/auth/signup",
+   "mysql:user_roles"
+  ],
+  [
+   "POST /api/auth/signin",
+   "mysql:users"
+  ],
+  [
+   "POST /api/auth/signin",
+   "mysql:roles"
+  ],
+  [
+   "POST /api/auth/signin",
+   "mysql:user_roles"
+  ],
+  [
+   "GET /api/test/mod",
+   "mysql:users"
+  ],
+  [
+   "GET /api/test/mod",
+   "mysql:roles"
+  ],
+  [
+   "GET /api/test/mod",
+   "mysql:user_roles"
+  ],
+  [
+   "GET /api/test/admin",
+   "mysql:users"
+  ],
+  [
+   "GET /api/test/admin",
+   "mysql:roles"
+  ],
+  [
+   "GET /api/test/admin",
+   "mysql:user_roles"
+  ]
+ ],
+ "notes": "[\"server.js:30 GET / welcome route, public\", \"app/routes/user.routes.js:20 /api/test/user uses verifyToken only (JWT verify, no DB), so no store edge\", \"app/routes/user.routes.js:25,31 isModerator/isAdmin call User.findByPk and user.getRoles (authJwt.js:30,48), reading users, roles, user_roles\", \"app/models/index.js:25,28 belongsToMany through user_roles; app/config/db.config.js:5 dialect mysql\", \"app/routes/auth.routes.js:15 signup middleware checkDuplicateUsernameOrEmail reads users; auth.controller.js:14-33 writes users, roles lookup, setRoles\", \"app.use CORS header middleware in route files is not an endpoint; no explicit OPTIONS handler\"]"
+}

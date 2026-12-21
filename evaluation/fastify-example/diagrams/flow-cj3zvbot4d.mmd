@@ -1,0 +1,15 @@
+%% Control flow: GET *
+sequenceDiagram
+  autonumber
+  actor ext_sga4qktkap as HTTP client
+  participant ctl_nni7uvoxvh as @fastify/cors
+  participant proc_sxziwyooh4 as GET * handler
+  participant proc_jfprx272l4 as rate-limit
+  participant store_bg4gqs54zs as Elasticsearch - fastify-app-shortened-url
+  participant store_edi6t4nc2i as Elasticsearch - fastify-app-rate-limit
+  ext_sga4qktkap->>ctl_nni7uvoxvh: GET * (cors)
+  ctl_nni7uvoxvh->>proc_sxziwyooh4: dispatch
+  proc_sxziwyooh4->>store_bg4gqs54zs: read
+  store_bg4gqs54zs-->>proc_sxziwyooh4: https
+  proc_jfprx272l4->>store_edi6t4nc2i: https
+  proc_sxziwyooh4-->>ext_sga4qktkap: response

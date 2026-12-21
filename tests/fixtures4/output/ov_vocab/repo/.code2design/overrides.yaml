@@ -1,0 +1,22 @@
+set_attribute:
+  - target: "Postgres: customers"
+    encryption_at_rest: yes          # documented value; YAML reads it as boolean true
+    author: reviewer
+  - target: "POST /customers"
+    exposure: external               # not in exposure enum
+    author: reviewer
+set_data_class:
+  - target: "Postgres: customers"
+    value: PII                       # enum is lower-case 'pii'
+    author: reviewer
+add_boundary:
+  - name: "VPC"
+    kind: vpc                        # not in boundary_kind enum
+    contains: ["Postgres: customers"]
+    author: reviewer
+add_threat_agent:
+  - name: "Bot"
+    access: anonymous_internet       # not in agent_access enum
+    entry: ["HTTP client"]
+    passes_controls: authn           # a string, not a list: becomes ['a','u','t','h','n']
+    author: reviewer
