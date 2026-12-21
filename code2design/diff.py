@@ -410,6 +410,17 @@ def questions(base, head):
         out.append((2, "reach", route_key(es[0]),
                     f"[model] The tool could not follow the path of {listing(es)} to the end, for example at {where}: {g['reason']}. "
                     + ("What it reads, writes or calls" if len(es) == 1 else "What they read, write or call") + " there is missing above. Check it by hand, or add an override."))
+    # route-like code that produced no entry point, or paths that may lack a prefix, new in this change
+    bseen = {(g.get("path"), g.get("detail")) for g in base.get("gaps", []) if g.get("kind") == "unrecognised_route"}
+    unseen = [g for g in head.get("gaps", []) if g.get("kind") == "unrecognised_route" and (g.get("path"), g.get("detail")) not in bseen]
+    newly_pathless = [e for i, e in sorted(he.items(), key=lambda kv: route_key(kv[1])) if e.get("path_gap") and not be.get(i, {}).get("path_gap")]
+    if unseen:
+        g = unseen[0]
+        more = f" (and {len(unseen) - 1} more place{'s' if len(unseen) > 2 else ''})" if len(unseen) > 1 else ""
+        out.append((2, "reach", "~routes", f"[attack surface] Routes may be missing from this model: at {g['path']}:{g.get('line', '')}{more}, {g['detail'][0].lower() + g['detail'][1:]} "
+                                           "Their controls and what they reach are missing too. Check them by hand, or add an override."))
+    if newly_pathless:
+        out.append((2, "reach", "~paths", f"[attack surface] The paths of {listing(newly_pathless)} may lack a prefix: {newly_pathless[0]['path_gap']}."))
     # within a rank: new weaknesses and lost controls first, then new attack surface, then changes of the model's knowledge
     out.sort(key=lambda x: (x[0], QUESTION_ORDER.index(x[1]), x[2]))
     shown = out[:MAX_QUESTIONS]

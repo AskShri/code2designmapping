@@ -384,12 +384,13 @@ Model (IR 0.2)
                    controls[] (execution order), call_chain[], reaches[], reach_gaps[]?, evidence[] }
                reach_gaps[] { kind: handler_not_found|unfollowed_call|unrecognised_access|unnamed_table|unclear_call|reaches_nothing,
                               path, line, call?, reason }: where the tool could not follow the entry point's path to the end
+               path_gap?: why the path may lack a prefix (a prefix set from a value the tool could not resolve)
   controls[]   { id, identity, kind, name, scope: route|router|service|handler, conditional?, applies_to[], evidence[] }
   weaknesses[] { id, identity, kind, name, severity, cwe, stride[], applies_to[], evidence[] }
   schemas[]    { id, identity, name, fields[]: {name, type, data_class}, evidence[] }
   assets[]     { id, identity, name, kind, data_classes[], held_by[], processed_by[], origin, evidence[] }
   threat_agents[] { id, identity, name, access, location?, entry[], passes_controls[], goals[], origin, confidence?, evidence[] }
-  gaps[]       { kind: unresolved|unsupported_file|no_boundary_info|override_target_missing|unknown_attribute, path?, line?, detail }
+  gaps[]       { kind: unresolved|unsupported_file|no_boundary_info|override_target_missing|unknown_attribute|unrecognised_route, path?, line?, detail }
 ```
 
 Enumerations (closed, extensible only by a schema change; the schema's lists are tested against `code2design/model.py` and `code2design/overrides.py`):

@@ -1,6 +1,6 @@
 # code2design report: eshoponweb
 
-Commit `4da8212117e8`, code2design 0.14.0, IR 0.4.
+Commit `4da8212117e8`, code2design 0.15.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | c_sharp | 244 |
 | (test files, not modelled) | 45 |
 
-Detectors: config@0.5, csharp@0.5, provided, synth@0.14.0
+Detectors: config@0.5, csharp@0.5, provided, synth@0.15.0
 
 Facts: app 2, boundary_hint 7, call_edge 26, config_value 4, control 21, entry_point 58, listener 2, outbound_call 6, router 26, schema 8, store_access 164, store_relation 3, weakness 3
 
@@ -56,7 +56,7 @@ Facts: app 2, boundary_hint 7, call_edge 26, config_value 4, control 21, entry_p
 | schemas | 8 |
 | assets | 9 |
 | threat_agents | 6 |
-| gaps | 21 |
+| gaps | 23 |
 
 ## Attack surface
 
@@ -71,63 +71,70 @@ Entry points are where a threat agent first touches the system; exit points are 
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| POST /api/authenticate | public | none | SQL Server: AspNetUserTokens, SQL Server: AspNetRoles, SQL Server: AspNetUserRoles, SQL Server: AspNetUsers, SQL Server: AspNetUserClaims (+1) |
-| GET /Order/MyOrders | public | Authorize | SQL Server: Order, SQL Server: OrderItem |
-| GET /Order/Detail/{orderId} | public | Authorize | SQL Server: Order, SQL Server: OrderItem |
-| GET /Account/ConfirmEmail | public | none | SQL Server: AspNetUsers |
-| GET /Manage/TwoFactorAuthentication | public | Authorize | SQL Server: AspNetUserTokens, SQL Server: AspNetUsers |
-| PUT /api/catalog-items | public | Authorize | SQL Server: CatalogItem |
-| DELETE /api/catalog-items/{catalogItemId} | public | Authorize | SQL Server: CatalogItem |
-| POST /Manage/SetPassword | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetRoles, SQL Server: AspNetUserRoles, SQL Server: AspNetUsers, SQL Server: AspNetUserClaims, SQL Server: AspNetRoleClaims |
-| GET / | public | none | SQL Server: CatalogType, SQL Server: CatalogItem, SQL Server: CatalogBrand |
-| GET /Manage/SetPassword | public | Authorize | SQL Server: AspNetUsers |
-| GET /Basket | public | none | SQL Server: Basket, SQL Server: BasketItem, SQL Server: CatalogItem |
-| POST /Account/Logout | public | none | - (may be incomplete, see below) |
-| POST /User/Logout | public | Authorize | - (may be incomplete, see below) |
+| POST /api/authenticate (path may lack a prefix) | public | none | SQL Server: AspNetUserTokens, SQL Server: AspNetRoles, SQL Server: AspNetUserRoles, SQL Server: AspNetUsers, SQL Server: AspNetUserClaims (+1) |
+| GET /Order/MyOrders (path may lack a prefix) | public | Authorize | SQL Server: Order, SQL Server: OrderItem |
+| GET /Order/Detail/{orderId} (path may lack a prefix) | public | Authorize | SQL Server: Order, SQL Server: OrderItem |
+| GET /Account/ConfirmEmail (path may lack a prefix) | public | none | SQL Server: AspNetUsers |
+| GET /Manage/TwoFactorAuthentication (path may lack a prefix) | public | Authorize | SQL Server: AspNetUserTokens, SQL Server: AspNetUsers |
+| PUT /api/catalog-items (path may lack a prefix) | public | Authorize | SQL Server: CatalogItem |
+| DELETE /api/catalog-items/{catalogItemId} (path may lack a prefix) | public | Authorize | SQL Server: CatalogItem |
+| POST /Manage/SetPassword (path may lack a prefix) | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetRoles, SQL Server: AspNetUserRoles, SQL Server: AspNetUsers, SQL Server: AspNetUserClaims, SQL Server: AspNetRoleClaims |
+| GET / (path may lack a prefix) | public | none | SQL Server: CatalogType, SQL Server: CatalogItem, SQL Server: CatalogBrand |
+| GET /Manage/SetPassword (path may lack a prefix) | public | Authorize | SQL Server: AspNetUsers |
+| GET /Basket (path may lack a prefix) | public | none | SQL Server: Basket, SQL Server: BasketItem, SQL Server: CatalogItem |
+| POST /Account/Logout (path may lack a prefix) | public | none | - (may be incomplete, see below) |
+| POST /User/Logout (path may lack a prefix) | public | Authorize | - (may be incomplete, see below) |
 | GET /swagger/index.html (infrastructure) (provided by Swashbuckle.AspNetCore) | public | none | - |
-| GET /Manage/ExternalLogins | public | Authorize | SQL Server: AspNetUserLogins, SQL Server: AspNetUsers |
-| POST /Admin/EditCatalogItem | public | Authorize | SQL Server: CatalogItem |
-| GET /api/catalog-brands | public | none | SQL Server: CatalogBrand |
-| GET /User | public | Authorize | SQL Server: AspNetRoles, SQL Server: AspNetUserRoles, SQL Server: AspNetUsers |
-| GET /Basket/Success | public | Authorize | - (may be incomplete, see below) |
-| POST /Account/Login | public | none | SQL Server: Basket, SQL Server: AspNetUserTokens, SQL Server: AspNetRoles, SQL Server: BasketItem, SQL Server: AspNetUserRoles (+3) |
+| GET /Manage/ExternalLogins (path may lack a prefix) | public | Authorize | SQL Server: AspNetUserLogins, SQL Server: AspNetUsers |
+| POST /Admin/EditCatalogItem (path may lack a prefix) | public | Authorize | SQL Server: CatalogItem |
+| GET /api/catalog-brands (path may lack a prefix) | public | none | SQL Server: CatalogBrand |
+| GET /User (path may lack a prefix) | public | Authorize | SQL Server: AspNetRoles, SQL Server: AspNetUserRoles, SQL Server: AspNetUsers |
+| GET /Basket/Success (path may lack a prefix) | public | Authorize | - (may be incomplete, see below) |
+| POST /Account/Login (path may lack a prefix) | public | none | SQL Server: Basket, SQL Server: AspNetUserTokens, SQL Server: AspNetRoles, SQL Server: BasketItem, SQL Server: AspNetUserRoles (+3) |
 | ANY /api_health_check (infrastructure) (provided by Microsoft.AspNetCore.Diagnostics.HealthChecks) | public | none | - |
-| GET /Manage/ResetAuthenticatorWarning | public | Authorize | - (may be incomplete, see below) |
-| GET /Manage/MyAccount | public | Authorize | SQL Server: AspNetUsers |
-| POST /api/catalog-items | public | Authorize | SQL Server: CatalogItem |
+| GET /Manage/ResetAuthenticatorWarning (path may lack a prefix) | public | Authorize | - (may be incomplete, see below) |
+| GET /Manage/MyAccount (path may lack a prefix) | public | Authorize | SQL Server: AspNetUsers |
+| POST /api/catalog-items (path may lack a prefix) | public | Authorize | SQL Server: CatalogItem |
 | GET * (provided by Microsoft.AspNetCore.StaticFiles) | public | none | - |
 | GET /swagger/{documentName}/swagger.json (infrastructure) (provided by Swashbuckle.AspNetCore) | public | none | - |
-| GET /Error | public | none | - (may be incomplete, see below) |
-| POST /Manage/EnableAuthenticator | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUserTokens, SQL Server: AspNetUsers |
-| GET /Account/Register | public | none | - (may be incomplete, see below) |
-| POST /Manage/LinkLogin | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
-| POST /Account/Register | public | none | SQL Server: AspNetRoles, SQL Server: AspNetUserRoles, SQL Server: AspNetUsers, SQL Server: AspNetUserClaims, SQL Server: AspNetRoleClaims |
-| GET /Manage/ChangePassword | public | Authorize | SQL Server: AspNetUsers |
-| POST /Basket/Checkout | public | Authorize | SQL Server: Basket, SQL Server: BasketItem, SQL Server: CatalogItem, SQL Server: Order |
-| GET /api/catalog-items/{catalogItemId} | public | none | SQL Server: CatalogItem |
+| GET /Error (path may lack a prefix) | public | none | - (may be incomplete, see below) |
+| POST /Manage/EnableAuthenticator (path may lack a prefix) | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUserTokens, SQL Server: AspNetUsers |
+| GET /Account/Register (path may lack a prefix) | public | none | - (may be incomplete, see below) |
+| POST /Manage/LinkLogin (path may lack a prefix) | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
+| POST /Account/Register (path may lack a prefix) | public | none | SQL Server: AspNetRoles, SQL Server: AspNetUserRoles, SQL Server: AspNetUsers, SQL Server: AspNetUserClaims, SQL Server: AspNetRoleClaims |
+| GET /Manage/ChangePassword (path may lack a prefix) | public | Authorize | SQL Server: AspNetUsers |
+| POST /Basket/Checkout (path may lack a prefix) | public | Authorize | SQL Server: Basket, SQL Server: BasketItem, SQL Server: CatalogItem, SQL Server: Order |
+| GET /api/catalog-items/{catalogItemId} (path may lack a prefix) | public | none | SQL Server: CatalogItem |
 | ANY /home_page_health_check (infrastructure) (provided by Microsoft.AspNetCore.Diagnostics.HealthChecks) | public | none | - |
-| GET /Manage/LinkLoginCallback | public | Authorize | SQL Server: AspNetUserLogins, SQL Server: AspNetUsers |
-| POST /Manage/ChangePassword | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetRoles, SQL Server: AspNetUserRoles, SQL Server: AspNetUsers, SQL Server: AspNetUserClaims, SQL Server: AspNetRoleClaims |
-| GET /Manage/EnableAuthenticator | public | Authorize | SQL Server: AspNetUserTokens, SQL Server: AspNetUsers |
-| POST /Manage/SendVerificationEmail | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
-| POST /Manage/Disable2fa | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
-| POST /Manage/GenerateRecoveryCodes | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUserTokens, SQL Server: AspNetUsers |
-| GET /Account/Login | public | none | - (may be incomplete, see below) |
-| POST /Manage/RemoveLogin | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetRoles, SQL Server: AspNetUserLogins, SQL Server: AspNetUserRoles, SQL Server: AspNetUsers, SQL Server: AspNetUserClaims (+1) |
-| GET /api/catalog-types | public | none | SQL Server: CatalogType |
+| GET /Manage/LinkLoginCallback (path may lack a prefix) | public | Authorize | SQL Server: AspNetUserLogins, SQL Server: AspNetUsers |
+| POST /Manage/ChangePassword (path may lack a prefix) | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetRoles, SQL Server: AspNetUserRoles, SQL Server: AspNetUsers, SQL Server: AspNetUserClaims, SQL Server: AspNetRoleClaims |
+| GET /Manage/EnableAuthenticator (path may lack a prefix) | public | Authorize | SQL Server: AspNetUserTokens, SQL Server: AspNetUsers |
+| POST /Manage/SendVerificationEmail (path may lack a prefix) | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
+| POST /Manage/Disable2fa (path may lack a prefix) | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
+| POST /Manage/GenerateRecoveryCodes (path may lack a prefix) | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUserTokens, SQL Server: AspNetUsers |
+| GET /Account/Login (path may lack a prefix) | public | none | - (may be incomplete, see below) |
+| POST /Manage/RemoveLogin (path may lack a prefix) | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetRoles, SQL Server: AspNetUserLogins, SQL Server: AspNetUserRoles, SQL Server: AspNetUsers, SQL Server: AspNetUserClaims (+1) |
+| GET /api/catalog-types (path may lack a prefix) | public | none | SQL Server: CatalogType |
 | GET /swagger (infrastructure) (provided by Swashbuckle.AspNetCore) | public | none | - |
-| GET /Basket/Checkout | public | Authorize | SQL Server: Basket, SQL Server: BasketItem, SQL Server: CatalogItem |
-| GET /Account/Logout | public | none | - (may be incomplete, see below) |
-| GET /Privacy | public | none | - (may be incomplete, see below) |
-| POST /Basket | public | none | SQL Server: Basket, SQL Server: BasketItem, SQL Server: CatalogItem |
-| GET /Admin/EditCatalogItem | public | Authorize | - (may be incomplete, see below) |
+| GET /Basket/Checkout (path may lack a prefix) | public | Authorize | SQL Server: Basket, SQL Server: BasketItem, SQL Server: CatalogItem |
+| GET /Account/Logout (path may lack a prefix) | public | none | - (may be incomplete, see below) |
+| GET /Privacy (path may lack a prefix) | public | none | - (may be incomplete, see below) |
+| POST /Basket (path may lack a prefix) | public | none | SQL Server: Basket, SQL Server: BasketItem, SQL Server: CatalogItem |
+| GET /Admin/EditCatalogItem (path may lack a prefix) | public | Authorize | - (may be incomplete, see below) |
 | GET /swagger/* (infrastructure) (provided by Swashbuckle.AspNetCore) | public | none | - |
-| POST /Manage/MyAccount | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
-| GET /api/catalog-items | public | none | SQL Server: CatalogItem |
-| GET /Manage/GenerateRecoveryCodesWarning | public | Authorize | SQL Server: AspNetUsers |
-| GET /Manage/ShowRecoveryCodes | public | Authorize | - (may be incomplete, see below) |
-| GET /Manage/Disable2faWarning | public | Authorize | SQL Server: AspNetUsers |
-| POST /Manage/ResetAuthenticator | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUserTokens, SQL Server: AspNetUsers |
+| POST /Manage/MyAccount (path may lack a prefix) | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
+| GET /api/catalog-items (path may lack a prefix) | public | none | SQL Server: CatalogItem |
+| GET /Manage/GenerateRecoveryCodesWarning (path may lack a prefix) | public | Authorize | SQL Server: AspNetUsers |
+| GET /Manage/ShowRecoveryCodes (path may lack a prefix) | public | Authorize | - (may be incomplete, see below) |
+| GET /Manage/Disable2faWarning (path may lack a prefix) | public | Authorize | SQL Server: AspNetUsers |
+| POST /Manage/ResetAuthenticator (path may lack a prefix) | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUserTokens, SQL Server: AspNetUsers |
+
+### Routes that may be missing or shown under the wrong path
+
+The entry points above are the ones the tool recognised. Check these places by hand: routes declared in a way the tool does not support are missing with their controls and everything they reach, and a prefix it could not resolve is missing from the paths under it.
+
+- src/Web/Controllers/Api/BaseApiController.cs:8: a controller class for /api/[controller]/[action] is declared here, but no route of it was found (routes declared on an interface generated at build time, or a routing style the tool does not support).
+- DELETE /api/catalog-items/{catalogItemId}, GET /, GET /Account/ConfirmEmail, GET /Account/Login (+46): the route prefix set at src/Web/Program.cs:76 (options.Conventions.Add(new RouteTokenTransformerConvention() is not a literal, so it may be missing from this path
 
 ### Where reach may be incomplete
 
@@ -323,3 +330,5 @@ Entry points with no sequence diagram (17): ANY /api_health_check, ANY /home_pag
 - `unknown_attribute` src/Infrastructure/Identity/AppIdentityDbContext.cs:7: Question: is SQL Server: AspNetUsers encrypted at rest? It holds credential, pii.
 - `unknown_attribute` src/Infrastructure/Data/CatalogContext.cs:18: Question: is SQL Server: Order encrypted at rest? It holds pii.
 - `unknown_attribute` src/Infrastructure/Data/CatalogContext.cs:19: Question: is SQL Server: OrderItem encrypted at rest? It holds financial.
+- `unrecognised_route` src/Web/Controllers/Api/BaseApiController.cs:8: a controller class for /api/[controller]/[action] is declared here, but no route of it was found (routes declared on an interface generated at build time, or a routing style the tool does not support).
+- `unresolved` src/Web/Program.cs:76: a route prefix is set from a value that is not a literal (options.Conventions.Add(new RouteTokenTransformerConvention(); paths under it may lack the prefix

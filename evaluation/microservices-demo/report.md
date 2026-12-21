@@ -1,6 +1,6 @@
 # code2design report: microservices-demo
 
-Commit `c7cb6d5bfd6e`, code2design 0.14.0, IR 0.4.
+Commit `c7cb6d5bfd6e`, code2design 0.15.0, IR 0.4.
 
 ## Threat model status
 
@@ -41,7 +41,7 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 13 |
 | (test files, not modelled) | 18 |
 
-Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.14.0
+Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.15.0
 
 Facts: app 5, boundary_hint 52, call_edge 1, config_value 1, declared_link 18, dependencies 10, entry_point 34, listener 11, module 6, outbound_call 48, router 3, schema 2, service_host 39, store_access 23, weakness 7
 
@@ -60,7 +60,7 @@ Facts: app 5, boundary_hint 52, call_edge 1, config_value 1, declared_link 18, d
 | schemas | 1 |
 | assets | 1 |
 | threat_agents | 17 |
-| gaps | 11 |
+| gaps | 12 |
 
 ## Attack surface
 
@@ -207,38 +207,44 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 |---|---|---|---|
 | GET / | internal | none | - (may be incomplete, see below) |
 | grpc CurrencyService | internal | none | - (may be incomplete, see below) |
-| GET / | public | none | - |
+| GET / (path may lack a prefix) | public | none | - |
 | grpc RecommendationService | internal | none | - |
 | grpc Health (infrastructure) | internal | none | - |
 | grpc ShippingService | internal | none | - (may be incomplete, see below) |
 | grpc ProductCatalogService | internal | none | Postgres (may be incomplete, see below) |
-| POST /cart | public | none | - |
+| POST /cart (path may lack a prefix) | public | none | - |
 | grpc Health (infrastructure) | internal | none | - |
 | grpc ServerReflection (infrastructure) (provided by grpc reflection) | internal | none | - |
 | grpc EmailService | internal | none | - (may be incomplete, see below) |
-| ANY /_healthz (infrastructure) | public | none | - |
-| GET /cart | public | none | - |
+| ANY /_healthz (path may lack a prefix) (infrastructure) | public | none | - |
+| GET /cart (path may lack a prefix) | public | none | - |
 | POST / | internal | none | Google Gemini API, Postgres (may be incomplete, see below) |
-| POST /setCurrency | public | none | - (may be incomplete, see below) |
-| GET /assistant | public | none | - |
-| POST /cart/empty | public | none | - |
-| GET /product/{id} | public | none | Service at $PACKAGING_SERVICE_URL |
+| POST /setCurrency (path may lack a prefix) | public | none | - (may be incomplete, see below) |
+| GET /assistant (path may lack a prefix) | public | none | - |
+| POST /cart/empty (path may lack a prefix) | public | none | - |
+| GET /product/{id} (path may lack a prefix) | public | none | Service at $PACKAGING_SERVICE_URL |
 | grpc Health (infrastructure) | internal | none | - |
 | grpc Health (infrastructure) | internal | none | - |
 | grpc PaymentService | internal | none | - (may be incomplete, see below) |
 | grpc Health (infrastructure) | internal | none | - |
 | grpc CartService | internal | none | Postgres, SQL database: CartItems, Redis (may be incomplete, see below) |
-| POST /cart/checkout | public | none | - |
+| POST /cart/checkout (path may lack a prefix) | public | none | - |
 | grpc CheckoutService | internal | none | - |
-| GET /logout | public | none | - (may be incomplete, see below) |
+| GET /logout (path may lack a prefix) | public | none | - (may be incomplete, see below) |
 | grpc AdService | internal | none | - (may be incomplete, see below) |
 | grpc Health (infrastructure) | internal | none | - |
 | grpc Health (infrastructure) | internal | none | - |
 | grpc Health (infrastructure) | internal | none | - |
-| ANY /robots.txt (infrastructure) | public | none | - |
-| GET /product-meta/{ids} | public | none | - |
-| POST /bot | public | none | - |
+| ANY /robots.txt (path may lack a prefix) (infrastructure) | public | none | - |
+| GET /product-meta/{ids} (path may lack a prefix) | public | none | - |
+| POST /bot (path may lack a prefix) | public | none | - |
 | grpc Health (infrastructure) | internal | none | - |
+
+### Routes that may be missing or shown under the wrong path
+
+The entry points above are the ones the tool recognised. Check these places by hand: routes declared in a way the tool does not support are missing with their controls and everything they reach, and a prefix it could not resolve is missing from the paths under it.
+
+- ANY /_healthz, ANY /robots.txt, GET /, GET /assistant (+9): the route prefix set at src/frontend/main.go:159 (r.PathPrefix(baseUrl + "/static/").Handler(http.StripPrefix(baseUrl+"/static/", http.FileServer(http.Dir("./static/"))))) is not a literal, so it may be missing from this path
 
 ### Where reach may be incomplete
 
@@ -426,3 +432,4 @@ diagrams/dfd-l0.mmd, dfd-l1.mmd and threat-model.mmd; 11 L2 views (dfd-l2-*.mmd)
 - `unknown_attribute` src/cartservice/src/cartstore/SpannerCartStore.cs:64: Question: what is the authentication and encryption of the link to SQL database: CartItems?
 - `unknown_attribute` src/frontend/packaging_info.go:54: Question: what is the authentication and encryption of the link to Service at $PACKAGING_SERVICE_URL?
 - `unknown_attribute` src/shoppingassistantservice/shoppingassistantservice.py:82: Question: what is the authentication of the link to Google Gemini API?
+- `unresolved` src/frontend/main.go:159: a route prefix is set from a value that is not a literal (r.PathPrefix(baseUrl + "/static/").Handler(http.StripPrefix(baseUrl+"/static/", http.FileServer(http.Dir("./static/"))))); paths under it may lack the prefix

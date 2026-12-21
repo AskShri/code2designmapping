@@ -748,12 +748,27 @@ class View:
                 out.append(f"| ... {len(comps) - 120} more | | | | |")
         out += ["", "### Entry points", "", "| Entry point | Exposure | Controls (registration order) | Reaches |", "|---|---|---|---|"]
         for ep in ir["entry_points"][:80]:
-            out.append("| " + " | ".join(cell(x) for x in [f"{ep['method']} {ep['path']}" + (" (infrastructure)" if ep.get("infrastructure") else "") + (f" (provided by {ep['provided_by']})" if ep.get("provided_by") else ""), ep["exposure"],
+            out.append("| " + " | ".join(cell(x) for x in [f"{ep['method']} {ep['path']}" + (" (path may lack a prefix)" if ep.get("path_gap") else "") + (" (infrastructure)" if ep.get("infrastructure") else "") + (f" (provided by {ep['provided_by']})" if ep.get("provided_by") else ""), ep["exposure"],
                                                          ", ".join(self.ctl[c]["name"] + (" (conditional)" if self.ctl[c].get("conditional") else "") for c in ep["controls"]) or "none",
                                                          self._names([x for x in ep.get("reaches", []) if x not in self.procs], 5)
                                                          + (" (may be incomplete, see below)" if ep.get("reach_gaps") else "")]) + " |")
         if len(ir["entry_points"]) > 80:
             out.append(f"| ... {len(ir['entry_points']) - 80} more | | | |")
+        unseen = [g for g in ir["gaps"] if g["kind"] == "unrecognised_route"]
+        pathless = [ep for ep in ir["entry_points"] if ep.get("path_gap")]
+        if unseen or pathless:
+            out += ["", "### Routes that may be missing or shown under the wrong path", "",
+                    "The entry points above are the ones the tool recognised. Check these places by hand: routes declared in a way the tool "
+                    "does not support are missing with their controls and everything they reach, and a prefix it could not resolve is "
+                    "missing from the paths under it.", ""]
+            for g in unseen[:40]:
+                out.append(f"- {g['path']}:{g.get('line', '')}: {g['detail']}")
+            whys = {}
+            for ep in pathless:
+                whys.setdefault(ep["path_gap"], []).append(f"{ep['method']} {ep['path']}")
+            for why, eps in sorted(whys.items()):
+                eps = sorted(eps)
+                out.append(f"- {', '.join(eps[:4])}{f' (+{len(eps) - 4})' if len(eps) > 4 else ''}: {why}")
         gapped = [ep for ep in ir["entry_points"] if ep.get("reach_gaps")]
         if gapped:
             out += ["", "### Where reach may be incomplete", "",

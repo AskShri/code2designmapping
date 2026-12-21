@@ -25,10 +25,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: AskShri/code2designmapping@v0.14.0
+      - uses: AskShri/code2designmapping@v0.15.0
 ```
 
-Pin a release tag (`@v0.14.0`) or a full commit SHA. `@main` follows every change to the tool, and a change
+Pin a release tag (`@v0.15.0`) or a full commit SHA. `@main` follows every change to the tool, and a change
 to the tool can change the delta for the same code.
 
 ## Inputs
@@ -68,7 +68,8 @@ The head model (`model.ir.json`, the diagrams, the report, OTM and SARIF) and th
    removed, a route that became public, data newly crossing a trust boundary, a new external system, a new
    data store, a store that now holds sensitive data, a new weakness. Last, one `[model]` question lists the
    routes whose path the tool newly could not follow to the end, with the first place to check by hand:
-   what they reach may be missing from the questions above. When there are more than twelve, every
+   what they reach may be missing from the questions above. Two more ask about route-like code that newly produced
+   no entry point, and about routes whose path may now lack a prefix the tool could not resolve. When there are more than twelve, every
    kind of question present at the most pressing rank keeps a place before the rest are filled in.
 4. **New, Removed, Changed**: every element of the design that differs, with the file and line.
 

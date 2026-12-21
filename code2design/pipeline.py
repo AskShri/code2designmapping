@@ -5,7 +5,7 @@ from .callgraph import ClassIndex, CallGraph
 from .model import FactStore
 from .detectors import ALL
 from .synth import Synth
-from . import reach_gaps
+from . import reach_gaps, route_gaps
 
 
 def analyze(root, name=None, include=None, exclude=None):
@@ -22,6 +22,7 @@ def analyze(root, name=None, include=None, exclude=None):
     idx.callgraph = cg
     synth = Synth(idx, facts, cg, name=name, scope={"include": include, "exclude": exclude})
     ir = reach_gaps.annotate(synth, synth.build())
+    route_gaps.annotate(idx, facts, ir)
     return idx, facts, cg, ir
 
 

@@ -18,7 +18,7 @@ gt = [x for x in r if x.get("ground_truth")]
 head = f"""# Evaluation on {len(r)} sample applications
 
 **Date:** {datetime.date.today().isoformat()}
-**Tool:** code2design 0.14.0 (IR 0.4)
+**Tool:** code2design 0.15.0 (IR 0.4)
 **Reproduce:** `python3 scripts/evaluate.py evaluation/samples.json && python3 scripts/write_evaluation_doc.py`
 (the sample repositories are public GitHub repositories, shallow-cloned at the paths in `evaluation/samples.json`; each sample's `report.md` records the commit analyzed).
 
@@ -149,6 +149,25 @@ Since routes are found well and edges poorly on a new application, each entry po
 | False alarms on the tuned samples | | 26 of 340 complete entry points (0.08) | 50 of 340 (0.15) |
 
 Firm signs: a handler that was not found, a call into the application's own code that resolves to nothing or only to test doubles, reached code that uses a database client but in which no access was recognised, an access to a table the tool could not name. Weak signs, only for an entry point that reaches nothing: a call the tool could not type, or nothing at all although the application has stores. Most of the firm false alarms are true: a query the tool did not recognise, in a function whose table the entry point reaches through other code anyway. What stays uncovered has no sign in the code the tool reads: an ORM loading related rows (eager or lazy relations, response serializers) and framework hooks that run around the handler (a token decoder or user loader reading the user). The rules were worked out on these three rounds, so these are in-sample numbers. A fourth round on five fresh applications, scored at the frozen v0.14.0 before any change, measured them out of sample: first-contact entry points 0.80/0.54 and edge recall 0.00, and 52 of the 82 missed edges (0.63) on a flagged entry point, 63 (0.77) with the weak signs (`evaluation/holdout4/`).
+
+## Where routes may be missing
+
+A route the tool does not find carries no reach flag, so the model also says where routes may be missing or shown under the wrong path: route-like code that produced no entry point (an HTTP-verb decorator or annotation, a verb call with a path literal), a controller class with no route found, and a route prefix set from a value the tool did not resolve (`path_gap` on the entry points under it). `scripts/route_coverage.py` measures it, at each round's first contact with today's pass run on top of the frozen release.
+
+| | Missed routes | Covered by a sign | Route-like flags (matching a missed route) | Entry points with a path_gap (actually correct) |
+|---|---|---|---|---|
+| Round 1 (v0.10) | 55 | 38 (0.69) | 0 | 40 (2) |
+| Round 2 (v0.11) | 296 | 42 (0.14) | 15 (6) | 0 |
+| Round 3 (v0.12) | 85 | 24 (0.28) | 4 (4) | 24 (1) |
+| Round 4 (v0.14) | 39 | 19 (0.49) | 13 (11) | 8 (0) |
+| **All four** | **475** | **123 (0.26)** | **32 (21)** | **72 (3)** |
+| Tuned samples | 0 | | 0 | 13 (13) |
+
+201 of round 2's misses are the URL set of a Django admin, which the library provides with no route code in the application to point at; without them the signs cover 123 of 274 (0.45). Also uncovered: library-provided routes in general (Actuator endpoints listed in YAML, static files) and handler-first registrations with no path literal. The 13 flagged tuned routes sit under a `PathPrefix(baseUrl + ...)` whose `baseUrl` comes from the environment: an honest flag. These signs were shaped while looking at all four rounds, so the numbers are in-sample.
+
+## What changed in v0.15
+
+* **Where routes may be missing**: route-like code that produced no entry point and controllers with no route are `unrecognised_route` gaps; entry points under a prefix the tool could not resolve carry `path_gap`. The report lists both and the PR comment asks about new ones.
 
 ## What changed in v0.14
 
