@@ -1,0 +1,222 @@
+{
+ "entry_points": [
+  "GET /",
+  "GET /index.html",
+  "GET /help.html",
+  "GET /css/jpetstore.css",
+  "GET /images/:param",
+  "GET /account",
+  "POST /account/signon",
+  "GET /account/signoff",
+  "GET /account/new",
+  "POST /account/new",
+  "GET /account/edit",
+  "POST /account/edit",
+  "GET /cart",
+  "GET /cart/addItem",
+  "GET /cart/removeItem",
+  "POST /cart/update",
+  "GET /cart/checkout",
+  "GET /catalog",
+  "GET /catalog/viewCategory",
+  "GET /catalog/viewProduct",
+  "GET /catalog/viewItem",
+  "GET /catalog/searchProducts",
+  "GET /order/list",
+  "GET /order/new",
+  "POST /order/new",
+  "GET /order/view"
+ ],
+ "infrastructure": [],
+ "authenticated": [
+  "GET /order/list",
+  "GET /order/new",
+  "GET /order/view"
+ ],
+ "stores": [
+  "hsqldb:signon",
+  "hsqldb:account",
+  "hsqldb:profile",
+  "hsqldb:bannerdata",
+  "hsqldb:category",
+  "hsqldb:product",
+  "hsqldb:item",
+  "hsqldb:inventory",
+  "hsqldb:supplier",
+  "hsqldb:orders",
+  "hsqldb:orderstatus",
+  "hsqldb:lineitem",
+  "hsqldb:sequence"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "POST /account/signon",
+   "hsqldb:account"
+  ],
+  [
+   "POST /account/signon",
+   "hsqldb:profile"
+  ],
+  [
+   "POST /account/signon",
+   "hsqldb:signon"
+  ],
+  [
+   "POST /account/signon",
+   "hsqldb:bannerdata"
+  ],
+  [
+   "POST /account/signon",
+   "hsqldb:product"
+  ],
+  [
+   "POST /account/new",
+   "hsqldb:account"
+  ],
+  [
+   "POST /account/new",
+   "hsqldb:profile"
+  ],
+  [
+   "POST /account/new",
+   "hsqldb:signon"
+  ],
+  [
+   "POST /account/edit",
+   "hsqldb:account"
+  ],
+  [
+   "POST /account/edit",
+   "hsqldb:profile"
+  ],
+  [
+   "POST /account/edit",
+   "hsqldb:signon"
+  ],
+  [
+   "POST /account/edit",
+   "hsqldb:bannerdata"
+  ],
+  [
+   "POST /account/edit",
+   "hsqldb:product"
+  ],
+  [
+   "GET /cart/addItem",
+   "hsqldb:item"
+  ],
+  [
+   "GET /cart/addItem",
+   "hsqldb:inventory"
+  ],
+  [
+   "GET /cart/addItem",
+   "hsqldb:product"
+  ],
+  [
+   "GET /catalog/viewCategory",
+   "hsqldb:product"
+  ],
+  [
+   "GET /catalog/viewCategory",
+   "hsqldb:category"
+  ],
+  [
+   "GET /catalog/viewProduct",
+   "hsqldb:item"
+  ],
+  [
+   "GET /catalog/viewProduct",
+   "hsqldb:product"
+  ],
+  [
+   "GET /catalog/viewItem",
+   "hsqldb:item"
+  ],
+  [
+   "GET /catalog/viewItem",
+   "hsqldb:inventory"
+  ],
+  [
+   "GET /catalog/viewItem",
+   "hsqldb:product"
+  ],
+  [
+   "GET /catalog/searchProducts",
+   "hsqldb:product"
+  ],
+  [
+   "GET /order/list",
+   "hsqldb:orders"
+  ],
+  [
+   "GET /order/list",
+   "hsqldb:orderstatus"
+  ],
+  [
+   "POST /order/new",
+   "hsqldb:sequence"
+  ],
+  [
+   "POST /order/new",
+   "hsqldb:inventory"
+  ],
+  [
+   "POST /order/new",
+   "hsqldb:orders"
+  ],
+  [
+   "POST /order/new",
+   "hsqldb:orderstatus"
+  ],
+  [
+   "POST /order/new",
+   "hsqldb:lineitem"
+  ],
+  [
+   "GET /order/view",
+   "hsqldb:orders"
+  ],
+  [
+   "GET /order/view",
+   "hsqldb:orderstatus"
+  ],
+  [
+   "GET /order/view",
+   "hsqldb:lineitem"
+  ],
+  [
+   "GET /order/view",
+   "hsqldb:item"
+  ],
+  [
+   "GET /order/view",
+   "hsqldb:inventory"
+  ],
+  [
+   "GET /order/view",
+   "hsqldb:product"
+  ]
+ ],
+ "notes": "FRAMEWORK: The task brief describes Stripes action beans, but this checkout (HEAD 09d46b5, pom.xml version 6.4.1-SNAPSHOT) has no Stripes at all: web.xml:35-47 maps Spring's DispatcherServlet to \"/\" with /WEB-INF/spring-mvc.xml, which turns on <mvc:annotation-driven/>, <mvc:default-servlet-handler/> and a component scan of org.mybatis.jpetstore.web.controllers (spring-mvc.xml:28-31). So the routes are Spring MVC 5.3.39 @Controller mappings (pom.xml:76), and each entry is one (method, path) pair. The Stripes URL-binding and event conventions do not apply: there are no ActionBeans, no StripesFilter, no *.action mappings and no event parameters. Paths are relative to the WAR context root (the Docker/cargo context name is ignored). @GetMapping({\"\", \"/\"}) on /account, /cart and /catalog is listed once, because trailing slashes are ignored. HEAD twins are not listed.\n\nROUTES: RootController.java:29 is GET / (redirect to /index.html). AccountController (@RequestMapping /account, AccountController.java:41): GET \"\" (:69), POST /signon (:88), GET /signoff (:110), GET /new (:124), POST /new (:140), GET /edit (:156), POST /edit (:177). CartController (/cart): GET \"\" (:318 in the concatenated listing; source line about 60), GET /addItem, GET /removeItem, POST /update, GET /checkout. CatalogController (/catalog): GET \"\", /viewCategory, /viewProduct, /viewItem, /searchProducts. OrderController (/order): GET /list, GET /new, POST /new, GET /view. POST /order/new handles three steps of one form flow (billing form, optional shipping form, confirm with confirmed=true), all as one route; only confirmed=true writes. JSPs live under /WEB-INF/jsp, so the container never serves them directly; they are views only. STATIC FILES (mvc:default-servlet-handler forwards unmapped paths to the container's default servlet): index.html (also the welcome file, web.xml:49-51), help.html, css/jpetstore.css, and the images/ directory, which is listed as one entry, GET /images/:param. These four are counted as entry_points, per the README v0.8 rule that static files are entry points. There are no health, docs or metadata routes, and no Actuator, so infrastructure is empty.\n\nAUTHENTICATION: there is no Spring Security, servlet filter or HandlerInterceptor. Sign-in state is the session attribute accountBean (AccountSession), set by POST /account/signon (AccountController.java:98). Only the handlers that check accountSession.isAuthenticated() themselves reject an anonymous request: GET /order/list (OrderController listOrders, returns the error view), GET /order/new (redirect:/account) and GET /order/view (redirect:/account, plus an ownership check on order.username). NOT authenticated, though they look like they should be: POST /order/new has no check. Anonymous, it binds an Order and renders Confirm or Shipping; confirmed=true without a session order returns the error view, and a session order exists only after an authenticated GET /order/new. GET /account/edit has no check either; it renders the form without account data. POST /account/edit has no check and updates whatever username is in the posted form, an IDOR (AccountController.java:177-183). These three are left out of authenticated.\n\nDATABASE: applicationContext.xml:30-33 <jdbc:embedded-database id=\"dataSource\"> with no type, which defaults to HSQL (hsqldb 2.7.4, pom.xml:73). It runs jpetstore-hsqldb-schema.sql and jpetstore-hsqldb-dataload.sql at startup, so stores are labelled hsqldb:<table>. Mappers are scanned via mybatis:scan (applicationContext.xml:53), and all SQL is in the XML files (the mapper interfaces have no annotations). Store supplier: the schema creates it and the startup dataload inserts into it (dataload.sql:57-58). No runtime SQL reads it: ItemMapper reads only the ITEM.SUPPLIER column. It is listed as a store with no edges, following the round-15 rule that a table the application's database holds is a store. ENTITIES: none. The only external reference is an href to www.mybatis.org in a JSP, which is not an outbound call.\n\nEDGES (controller -> service -> mapper XML table): POST /account/signon: AccountService.getAccount(u,p) -> AccountMapper.getAccountByUsernameAndPassword (FROM ACCOUNT, PROFILE, SIGNON, BANNERDATA), then CatalogService.getProductListByCategory -> PRODUCT. POST /account/new: insertAccount, insertProfile and insertSignon (ACCOUNT, PROFILE, SIGNON). POST /account/edit: updateAccount (ACCOUNT), updateProfile (PROFILE), updateSignon (SIGNON, only when the password is non-empty, AccountService.java updateAccount Optional filter; still reachable), then getAccountByUsername (ACCOUNT, PROFILE, SIGNON, BANNERDATA) and getProductListByCategory (PRODUCT). GET /cart/addItem, when the item is not already in the cart: isItemInStock -> getInventoryQuantity (INVENTORY), and getItem (ITEM, INVENTORY, PRODUCT). GET /catalog/viewCategory: getProductListByCategory (PRODUCT), getCategory (CATEGORY). GET /catalog/viewProduct: getItemListByProduct (ITEM, PRODUCT), getProduct (PRODUCT). GET /catalog/viewItem: getItem (ITEM, INVENTORY, PRODUCT). GET /catalog/searchProducts: searchProductList (PRODUCT). GET /order/list: getOrdersByUsername (ORDERS, ORDERSTATUS). POST /order/new with confirmed: OrderService.insertOrder -> getNextId: SequenceMapper getSequence and updateSequence (SEQUENCE read and write), ItemMapper.updateInventoryQuantity (INVENTORY), insertOrder (ORDERS), insertOrderStatus (ORDERSTATUS), insertLineItem (LINEITEM). GET /order/view: getOrder (ORDERS, ORDERSTATUS), getLineItemsByOrderId (LINEITEM), and per line getItem (ITEM, INVENTORY, PRODUCT) plus getInventoryQuantity (INVENTORY). These handlers touch no table: GET /account, /account/signoff, /account/new, /account/edit, /cart, /cart/removeItem, POST /cart/update, GET /cart/checkout, GET /catalog, GET /order/new (Order.initOrder works on the in-memory cart and account), and the static files. Every mapper XML declares <cache/>, so a repeated read may come from the MyBatis second-level cache; edges are listed regardless. JSPs (IncludeTop, IncludeMyList, Main) read only session or model attributes and contain no data access.",
+ "second_reader": {
+  "changes": [
+   {
+    "what": "No item added, removed or changed. Every route, the authenticated list, all 13 stores and all 37 edges were re-derived from source and agree with the first reader.",
+    "evidence": "Routes: RootController.java:32; AccountController.java:41,69,88,110,124,140,156,177; CartController.java:39,76,94,125,154,185; CatalogController.java:35,50,65,86,107,126; OrderController.java:40,74,98,137,221; static files via spring-mvc.xml <mvc:default-servlet-handler/> and src/main/webapp/{index.html,help.html,css/jpetstore.css,images/}. Auth: in-handler isAuthenticated() checks only at OrderController.java:78,104,225; pom.xml has no Spring Security and web.xml has no filters. Stores: applicationContext.xml <jdbc:embedded-database> (default HSQL) running jpetstore-hsqldb-schema.sql (lower-case table names, :17-160). Edges: AccountMapper.xml FROM ACCOUNT, PROFILE, SIGNON, BANNERDATA and INSERT/UPDATE ACCOUNT/PROFILE/SIGNON; ItemMapper.xml getItem FROM ITEM, INVENTORY, PRODUCT, getItemListByProduct FROM ITEM, PRODUCT, getInventoryQuantity/updateInventoryQuantity INVENTORY; OrderMapper.xml FROM ORDERS, ORDERSTATUS and inserts; LineItemMapper.xml LINEITEM; SequenceMapper.xml SEQUENCE; OrderService.insertOrder/getOrder/getNextId; AccountService.updateAccount:94; CatalogService. Mapper interfaces carry no SQL annotations."
+   },
+   {
+    "what": "Notes only (no scored content): the first reader's line references for RootController (cited :29, actual @GetMapping at RootController.java:32) and CartController (cited ':318 in the concatenated listing') are off; the actual mappings are at the lines listed in the previous entry.",
+    "evidence": "RootController.java:32; CartController.java:76"
+   }
+  ],
+  "open_questions": [
+   "Static files (GET /, /index.html, /help.html, /css/jpetstore.css, /images/:param) are kept as entry_points per README v0.8; they are served by the container default servlet through mvc:default-servlet-handler, not by application code.",
+   "POST /order/new and GET/POST /account/edit are left out of authenticated: no check in the handler (OrderController.java:137-207, AccountController.java:156-183). POST /order/new with confirmed=true only writes when a session order exists, which only an authenticated GET /order/new creates (OrderController.java:104-112), so a tool crediting authn there is arguable.",
+   "All mapper XMLs declare <cache/> (MyBatis second-level cache); edges are listed on the assumption that reads may hit the database. Kept as the first reader decided.",
+   "hsqldb:supplier has no edges: only the startup dataload writes it (dataload.sql) and no mapper reads the table (ItemMapper reads only the ITEM.SUPPLIER column). Kept per the round-15 rule that any table the application's database holds is a store."
+  ]
+ },
+ "label_normalization": []
+}

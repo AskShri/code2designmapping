@@ -1,0 +1,155 @@
+{
+ "entry_points": [
+  "GET /api/users",
+  "GET /api/users/me",
+  "GET /api/users/:param",
+  "POST /api/users",
+  "PUT /api/users/:param",
+  "DELETE /api/users/:param",
+  "GET /api/pets",
+  "GET /api/pets/:param",
+  "POST /api/pets",
+  "PUT /api/pets/:param",
+  "DELETE /api/pets/:param",
+  "GET /graphql",
+  "POST /graphql",
+  "GET /favicon.ico"
+ ],
+ "infrastructure": [
+  "GET /api",
+  "GET /swagger",
+  "GET /swagger/swagger-ui-init.js",
+  "GET /monitor",
+  "GET /status",
+  "GET /socket.io",
+  "POST /socket.io"
+ ],
+ "authenticated": [
+  "GET /api/users",
+  "GET /api/users/me",
+  "GET /api/users/:param",
+  "POST /api/users",
+  "PUT /api/users/:param",
+  "DELETE /api/users/:param",
+  "GET /api/pets",
+  "GET /api/pets/:param",
+  "POST /api/pets",
+  "PUT /api/pets/:param",
+  "DELETE /api/pets/:param"
+ ],
+ "stores": [
+  "postgres:user",
+  "postgres:pet",
+  "postgres:migrations"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "GET /api/users",
+   "postgres:user"
+  ],
+  [
+   "GET /api/users",
+   "postgres:pet"
+  ],
+  [
+   "GET /api/users/me",
+   "postgres:user"
+  ],
+  [
+   "GET /api/users/:param",
+   "postgres:user"
+  ],
+  [
+   "POST /api/users",
+   "postgres:user"
+  ],
+  [
+   "PUT /api/users/:param",
+   "postgres:user"
+  ],
+  [
+   "DELETE /api/users/:param",
+   "postgres:user"
+  ],
+  [
+   "DELETE /api/users/:param",
+   "postgres:pet"
+  ],
+  [
+   "GET /api/pets",
+   "postgres:pet"
+  ],
+  [
+   "GET /api/pets",
+   "postgres:user"
+  ],
+  [
+   "GET /api/pets/:param",
+   "postgres:pet"
+  ],
+  [
+   "GET /api/pets/:param",
+   "postgres:user"
+  ],
+  [
+   "POST /api/pets",
+   "postgres:pet"
+  ],
+  [
+   "POST /api/pets",
+   "postgres:user"
+  ],
+  [
+   "PUT /api/pets/:param",
+   "postgres:pet"
+  ],
+  [
+   "PUT /api/pets/:param",
+   "postgres:user"
+  ],
+  [
+   "DELETE /api/pets/:param",
+   "postgres:pet"
+  ],
+  [
+   "DELETE /api/pets/:param",
+   "postgres:user"
+  ],
+  [
+   "GET /graphql",
+   "postgres:user"
+  ],
+  [
+   "GET /graphql",
+   "postgres:pet"
+  ],
+  [
+   "POST /graphql",
+   "postgres:user"
+  ],
+  [
+   "POST /graphql",
+   "postgres:pet"
+  ]
+ ],
+ "notes": "Configuration assumed: .env.example as the .env (src/env.ts:12 loads .env unless NODE_ENV=test): APP_ROUTE_PREFIX=/api, TYPEORM_CONNECTION=postgres, GRAPHQL_ENABLED=true GRAPHQL_ROUTE=/graphql GRAPHQL_EDITOR=true, SWAGGER_ENABLED=true SWAGGER_ROUTE=/swagger (basic auth admin/1234), MONITOR_ENABLED=true MONITOR_ROUTE=/monitor (basic auth admin/1234). Loaders run in order src/app.ts:33-44.\nREST: routing-controllers 0.7.7 (yarn.lock) createExpressServer with routePrefix env.app.routePrefix=/api (src/loaders/expressLoader.ts:17-35), controllers glob src/api/controllers/**/*Controller.ts. UserController (@JsonController('/users'), UserController.ts:43): GET '' :51, GET /me :57, GET /:id :63, POST :70, PUT /:id :83, DELETE /:id :95. PetController (@JsonController('/pets'), PetController.ts:34): GET :42, GET /:id :48, POST :55, PUT /:id :66, DELETE /:id :76. /me is declared before /:id so it is a distinct route.\nAuthentication: both controllers carry class-level @Authorized() (UserController.ts:42, PetController.ts:33), so every action runs authorizationChecker (src/auth/authorizationChecker.ts:12-33): parses HTTP Basic credentials (AuthService.ts:17-32) and returns false (routing-controllers answers 401/403) when missing or when AuthService.validateUser (AuthService.ts:34-46) finds no user / bcrypt mismatch. validateUser does userRepository.findOne({where:{username}}) -> every one of the 11 controller routes reads postgres:user. currentUserChecker (currentUserChecker.ts:7-9) only returns request.user, no store. GET /api/users/me returns req.user set by the checker (UserController.ts:59-61) -> user only.\nServices/repositories (TypeDI + typeorm-typedi-extensions @OrmRepository): UserService.find uses relations:['pets'] (UserService.ts:22) -> GET /api/users also reads pet. UserService.findOne/save/delete touch only user (no eager relations, User.ts:54 OneToMany not eager). PetService find/findOne/save/delete touch pet (PetService.ts:21-58); Pet.user ManyToOne not eager (Pet.ts:26).\nDELETE /api/users/:param -> postgres:pet as well: migration src/database/migrations/1512663990063-AddUserRelationToPetTable.ts:5-11 creates fk_user_pet pet.user_id -> user.id with onDelete CASCADE, so deleting a user deletes that user's pets in the database (applied the round-13 cascade convention). Drop this edge if cascade-only deletes are excluded.\nEvents: UserService.create dispatches onUserCreate (UserService.ts:34); UserEventSubscriber (subscribers/UserEventSubscriber.ts:12-15) only logs. PetService.create dispatches onPetCreate with no subscriber. No edges from events.\nGraphQL: graphqlLoader (src/loaders/graphqlLoader.ts:24) app.use('/graphql', express-graphql 0.6.12 handler). Pinned express-graphql dist/index.js:105-108 accepts only GET and POST (405 otherwise); mutations only via POST (index.js:146-160); GET with graphiql:true also serves the GraphiQL editor. Listed as GET /graphql and POST /graphql in entry_points (it is the GraphQL API, not docs). No auth on resolvers or the mount -> unauthenticated. Resolvers (src/api/resolvers): PetResolver Query pets -> PetService.find (pet); Mutation addPet -> PetService.create (pet); FieldResolver owner -> DataLoader from @DLoader(UserModel) (PetResolver.ts:21, lib/graphql/index.ts:24-46: getRepository(User).findByIds) -> user. UserResolver Query users -> UserService.find with relations pets (user, pet); FieldResolver pets -> PetService.findByUser (pet). Both GET (queries) and POST reach user and pet.\nHome: homeLoader (src/loaders/homeLoader.ts:9-18) GET /api returns app name/version/description from env/package.json, no store -> treated as metadata/status route -> infrastructure (README: status route reporting version is infrastructure). Ambiguous: could be read as an API root (entry_points).\nSwagger: swaggerLoader (src/loaders/swaggerLoader.ts:54-64) app.use('/swagger', express-basic-auth (static creds from env, no store), swaggerUi.serve, swaggerUi.setup(spec)). swagger-ui-express 4.0.1 (pinned exactly, package.json) index.js:59-66 serves /swagger-ui-init.js (contains the spec), index.js:85-89 express.static of swagger-ui-dist assets (index:false), index.js:54-57 setup sends the HTML for any other path. Listed GET /swagger and GET /swagger/swagger-ui-init.js as infrastructure; swagger-ui-dist static assets (swagger-ui-bundle.js, css, favicons) under /swagger/ not listed individually.\nMonitor: express-status-monitor 1.2.3 (yarn.lock). monitorLoader (src/loaders/monitorLoader.ts:11) app.use(monitor()) - the middleware (lib src/middleware-wrapper.js:36-55) itself serves the status page at its default path '/status' (src/helpers/default-config.js path:'/status') with NO basic auth; monitorLoader.ts:12-21 additionally registers GET /monitor behind express-basic-auth serving pageRoute (middleware-wrapper.js:78-83). The middleware also attaches socket.io 2.2.0 to the HTTP server on first request (helpers/socket-io-init.js:135-141, default path /socket.io) that streams OS/response metrics: listed as GET /socket.io and POST /socket.io (engine.io polling) in infrastructure; this is the most debatable infrastructure item. All monitoring routes -> infrastructure. Basic-auth on swagger/monitor uses static env credentials; these are infrastructure so not in authenticated.\nStatic: publicLoader (src/loaders/publicLoader.ts:11,14) express.static(src/public) + serve-favicon; src/public only holds favicon.ico -> GET /favicon.ico in entry_points per README (static files are entry points). No store.\nNot listed: CORS preflight answered by cors middleware (routing-controllers cors:true, expressLoader.ts:18), HEAD twins. commands/seed.ts and the nps migration scripts (package-scripts.js:136,144) are CLI tools, not served by the app. No background tasks.\nStores: TypeORM postgres (TYPEORM_CONNECTION=postgres). @Entity() User -> table 'user' (User.ts:8, migration 1511105183653 name:'user'); @Entity() Pet -> 'pet' (Pet.ts:6, migration 1512663524808). postgres:migrations: TypeORM 0.2.9 default migrations history table, written by the migration CLI (package-scripts.js:136); the app itself does not run migrations (no TYPEORM_MIGRATIONS_RUN) so it has no edges; listed per the round-15 history-table convention.\nEntities: none. No outbound HTTP or SDK calls in src/. bcrypt is local. The monitor page HTML loads Chart.js/socket.io client from cdnjs in the browser, not a server call.\nSecond reader: library behaviour re-checked against the npm tarballs at the yarn.lock versions (read only): routing-controllers 0.7.7 metadata/ActionMetadata.js:60 (class-level @Authorized applies to every action) and driver/express/ExpressDriver.js:100-111 (false -> AuthorizationRequiredError, enforcing), :45-48 (cors:true -> app.use(cors()), no route); express-status-monitor 1.2.3 src/middleware-wrapper.js:36-55,78-83 and src/helpers/default-config.js (path '/status', no auth); socket.io 2.2.0 lib/index.js:52-53,313,329-340 (path /socket.io, serveClient default true); swagger-ui-express 4.0.1 index.js:54-66,85-89,102; express-graphql 0.6.12 dist/index.js:105-160; typeorm 0.2.9 migration/MigrationExecutor.js:61 (default table 'migrations').",
+ "second_reader": {
+  "changes": [
+   {
+    "what": "No item added, removed or changed in entry_points, infrastructure, authenticated, stores, entities or edges. Every route, the authenticated set, the three stores and all 22 edges were re-derived from source and agree. Notes extended with the library-source evidence.",
+    "evidence": "src/app.ts:33-44 loader order; src/loaders/expressLoader.ts:17-35; UserController.ts:42-43,51,57,63,70,83,95; PetController.ts:33-34,42,48,55,66,76; src/auth/authorizationChecker.ts:18-29 + AuthService.ts:34-39 (user read on every controller route); UserService.ts:22 relations ['pets']; PetResolver.ts:21,41 + lib/graphql/index.ts:27-41 (getRepository(User).findByIds); UserResolver.ts:20,25; migration 1512663990063-AddUserRelationToPetTable.ts:5-11 (onDelete CASCADE); homeLoader.ts:9-17; swaggerLoader.ts:54-64; monitorLoader.ts:11-21; publicLoader.ts:11-14; graphqlLoader.ts:24; routing-controllers 0.7.7 ExpressDriver.js:100-111; express-status-monitor 1.2.3 middleware-wrapper.js:41; typeorm 0.2.9 MigrationExecutor.js:61"
+   }
+  ],
+  "open_questions": [
+   "DELETE /api/users/:param -> postgres:pet rests only on the database FK fk_user_pet ON DELETE CASCADE created by migration 1512663990063 (TYPEORM_SYNCHRONIZE=false, so the schema comes from migrations); the entity mapping Pet.ts:26 has no onDelete, so a synchronize-built schema would not cascade. Kept per the round-13 cascade convention (written for EF Core).",
+   "GET /api (homeLoader.ts:9-17) returns only name/version/description: kept under infrastructure as a metadata/status route; it could be read as an API root (entry_points).",
+   "GET /swagger, GET /swagger/swagger-ui-init.js and GET /monitor sit behind express-basic-auth with static env credentials (swaggerLoader.ts:56-61, monitorLoader.ts:14-19) but are not in authenticated because they are infrastructure; GET /status (the same monitor page via the global middleware, middleware-wrapper.js:41) has no auth at all.",
+   "socket.io 2.2.0 attached by express-status-monitor also serves GET /socket.io/socket.io.js and /socket.io/socket.io.js.map (lib/index.js:313,329-340, serveClient default true); not listed, like the swagger-ui-dist static assets under /swagger/.",
+   "express-status-monitor starts setInterval(gatherOsMetrics) per span on first request (helpers/socket-io-init.js:41): a library timer, not one the application schedules, touching no store, so no TASK entry.",
+   "GET /status, GET /swagger and GET /swagger/swagger-ui-init.js are served by method-agnostic middleware (app.use / global middleware) and are listed as GET only.",
+   "postgres:migrations is written only by the TypeORM CLI (package-scripts.js:136, nps db.migrate); the app has no migrationsRun, so the store has no edges. Listed per the round-15 history-table convention."
+  ]
+ },
+ "label_normalization": []
+}

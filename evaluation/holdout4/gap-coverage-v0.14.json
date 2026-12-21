@@ -1,0 +1,102 @@
+{
+ "totals": {
+  "missed": 82,
+  "covered": 52,
+  "complete": 15,
+  "false_alarms": 3,
+  "flagged": 25,
+  "entry_points": 54
+ },
+ "coverage": 0.6341463414634146,
+ "false_alarm_rate": 0.2,
+ "samples": {
+  "holdout4-fastapi-react": {
+   "missed": 1,
+   "covered": 0,
+   "complete": 2,
+   "false_alarms": 0,
+   "flagged": 2,
+   "entry_points": 11,
+   "uncovered": [
+    "GET /api/v1/task -> redis:main-queue"
+   ],
+   "alarm_eps": []
+  },
+  "holdout4-express-ts-boilerplate": {
+   "missed": 0,
+   "covered": 0,
+   "complete": 0,
+   "false_alarms": 0,
+   "flagged": 0,
+   "entry_points": 0,
+   "uncovered": [],
+   "alarm_eps": []
+  },
+  "holdout4-go-gin-example": {
+   "missed": 20,
+   "covered": 20,
+   "complete": 2,
+   "false_alarms": 2,
+   "flagged": 15,
+   "entry_points": 15,
+   "uncovered": [],
+   "alarm_eps": [
+    "POST /api/v1/articles/poster/generate",
+    "POST /upload"
+   ]
+  },
+  "holdout4-jpetstore": {
+   "missed": 37,
+   "covered": 13,
+   "complete": 11,
+   "false_alarms": 1,
+   "flagged": 4,
+   "entry_points": 22,
+   "uncovered": [
+    "GET /cart/addItem -> hsqldb:item",
+    "GET /cart/addItem -> hsqldb:inventory",
+    "GET /cart/addItem -> hsqldb:product",
+    "GET /catalog/searchProducts -> hsqldb:product",
+    "GET /catalog/viewCategory -> hsqldb:product",
+    "GET /catalog/viewCategory -> hsqldb:category",
+    "GET /catalog/viewItem -> hsqldb:item",
+    "GET /catalog/viewItem -> hsqldb:inventory",
+    "GET /catalog/viewItem -> hsqldb:product",
+    "GET /catalog/viewProduct -> hsqldb:item",
+    "GET /catalog/viewProduct -> hsqldb:product",
+    "GET /order/list -> hsqldb:orders",
+    "GET /order/list -> hsqldb:orderstatus",
+    "GET /order/view -> hsqldb:orders",
+    "GET /order/view -> hsqldb:orderstatus",
+    "GET /order/view -> hsqldb:lineitem",
+    "GET /order/view -> hsqldb:item",
+    "GET /order/view -> hsqldb:inventory",
+    "GET /order/view -> hsqldb:product",
+    "POST /account/signon -> hsqldb:account",
+    "POST /account/signon -> hsqldb:profile",
+    "POST /account/signon -> hsqldb:signon",
+    "POST /account/signon -> hsqldb:bannerdata",
+    "POST /account/signon -> hsqldb:product"
+   ],
+   "alarm_eps": [
+    "POST /cart/update"
+   ]
+  },
+  "holdout4-dotnet-cqrs-api": {
+   "missed": 24,
+   "covered": 19,
+   "complete": 0,
+   "false_alarms": 0,
+   "flagged": 4,
+   "entry_points": 6,
+   "uncovered": [
+    "DELETE /api/customers/:param/orders/:param -> sqlserver:orders.customers",
+    "DELETE /api/customers/:param/orders/:param -> sqlserver:orders.orders",
+    "DELETE /api/customers/:param/orders/:param -> sqlserver:orders.orderproducts",
+    "POST /api/customers -> sqlserver:orders.customers",
+    "POST /api/customers -> sqlserver:app.outboxmessages"
+   ],
+   "alarm_eps": []
+  }
+ }
+}

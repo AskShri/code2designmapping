@@ -1,0 +1,215 @@
+{
+ "entry_points": [
+  "POST /api/customers",
+  "GET /api/customers/:param/orders",
+  "GET /api/customers/:param/orders/:param",
+  "POST /api/customers/:param/orders",
+  "PUT /api/customers/:param/orders/:param",
+  "DELETE /api/customers/:param/orders/:param",
+  "TASK ProcessOutboxJob",
+  "TASK ProcessInternalCommandsJob"
+ ],
+ "infrastructure": [
+  "GET /swagger/v1/swagger.json",
+  "GET /swagger",
+  "GET /swagger/index.html"
+ ],
+ "authenticated": [],
+ "stores": [
+  "sqlserver:orders.customers",
+  "sqlserver:orders.orders",
+  "sqlserver:orders.orderproducts",
+  "sqlserver:orders.products",
+  "sqlserver:orders.productprices",
+  "sqlserver:orders.v_orders",
+  "sqlserver:orders.v_orderproducts",
+  "sqlserver:orders.v_customers",
+  "sqlserver:orders.v_productprices",
+  "sqlserver:app.outboxmessages",
+  "sqlserver:app.internalcommands",
+  "sqlserver:payments.payments"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "POST /api/customers",
+   "sqlserver:orders.customers"
+  ],
+  [
+   "POST /api/customers",
+   "sqlserver:app.outboxmessages"
+  ],
+  [
+   "GET /api/customers/:param/orders",
+   "sqlserver:orders.v_orders"
+  ],
+  [
+   "GET /api/customers/:param/orders/:param",
+   "sqlserver:orders.v_orders"
+  ],
+  [
+   "GET /api/customers/:param/orders/:param",
+   "sqlserver:orders.v_orderproducts"
+  ],
+  [
+   "POST /api/customers/:param/orders",
+   "sqlserver:orders.customers"
+  ],
+  [
+   "POST /api/customers/:param/orders",
+   "sqlserver:orders.orders"
+  ],
+  [
+   "POST /api/customers/:param/orders",
+   "sqlserver:orders.orderproducts"
+  ],
+  [
+   "POST /api/customers/:param/orders",
+   "sqlserver:orders.v_productprices"
+  ],
+  [
+   "POST /api/customers/:param/orders",
+   "sqlserver:payments.payments"
+  ],
+  [
+   "POST /api/customers/:param/orders",
+   "sqlserver:app.outboxmessages"
+  ],
+  [
+   "PUT /api/customers/:param/orders/:param",
+   "sqlserver:orders.customers"
+  ],
+  [
+   "PUT /api/customers/:param/orders/:param",
+   "sqlserver:orders.orders"
+  ],
+  [
+   "PUT /api/customers/:param/orders/:param",
+   "sqlserver:orders.orderproducts"
+  ],
+  [
+   "PUT /api/customers/:param/orders/:param",
+   "sqlserver:orders.v_productprices"
+  ],
+  [
+   "DELETE /api/customers/:param/orders/:param",
+   "sqlserver:orders.customers"
+  ],
+  [
+   "DELETE /api/customers/:param/orders/:param",
+   "sqlserver:orders.orders"
+  ],
+  [
+   "DELETE /api/customers/:param/orders/:param",
+   "sqlserver:orders.orderproducts"
+  ],
+  [
+   "TASK ProcessOutboxJob",
+   "sqlserver:app.outboxmessages"
+  ],
+  [
+   "TASK ProcessOutboxJob",
+   "sqlserver:app.internalcommands"
+  ],
+  [
+   "TASK ProcessOutboxJob",
+   "sqlserver:orders.v_customers"
+  ],
+  [
+   "TASK ProcessInternalCommandsJob",
+   "sqlserver:app.internalcommands"
+  ],
+  [
+   "TASK ProcessInternalCommandsJob",
+   "sqlserver:orders.customers"
+  ],
+  [
+   "TASK ProcessInternalCommandsJob",
+   "sqlserver:orders.orders"
+  ],
+  [
+   "TASK ProcessInternalCommandsJob",
+   "sqlserver:orders.orderproducts"
+  ],
+  [
+   "TASK ProcessInternalCommandsJob",
+   "sqlserver:payments.payments"
+  ],
+  [
+   "GET /api/customers/:param/orders",
+   "sqlserver:orders.orders"
+  ],
+  [
+   "GET /api/customers/:param/orders/:param",
+   "sqlserver:orders.orders"
+  ],
+  [
+   "GET /api/customers/:param/orders/:param",
+   "sqlserver:orders.orderproducts"
+  ],
+  [
+   "GET /api/customers/:param/orders/:param",
+   "sqlserver:orders.products"
+  ],
+  [
+   "POST /api/customers/:param/orders",
+   "sqlserver:orders.productprices"
+  ],
+  [
+   "PUT /api/customers/:param/orders/:param",
+   "sqlserver:orders.productprices"
+  ],
+  [
+   "TASK ProcessOutboxJob",
+   "sqlserver:orders.customers"
+  ]
+ ],
+ "notes": "Repository commit 2f00e194. Paths relative to src/. ENVIRONMENT/DB ASSUMPTIONS: Program.cs:14 WebHost.CreateDefaultBuilder; with no ASPNETCORE_ENVIRONMENT the environment is Production (Startup.cs:39-44 loads appsettings.json, appsettings.Production.json, hosting.Production.json, user secrets; environment variables are NOT in this config builder). OrdersConnectionString is the placeholder 'ConnectionStringToChange' (appsettings.json:9), so I assume it is supplied via user secrets and points at a SQL Server database created by InitializeDatabase.sql. Technology: EF Core UseSqlServer (Database/DataAccessModule.cs:59, ApplicationStartup.cs:120) and Dapper over System.Data.SqlClient (Database/SqlConnectionFactory.cs:23) -> 'sqlserver'. Single database.\nSTORE NAMING: schema-qualified, lower-cased, as the app writes them: EF ToTable(name, schema) with SchemaNames orders/app/payments (Database/SchemaNames.cs:5-7): orders.Customers (CustomerEntityTypeConfiguration.cs:20), owned orders.Orders (:32), owned orders.OrderProducts (:46), orders.Products (ProductEntityTypeConfiguration.cs:12), owned orders.ProductPrices (:18), app.OutboxMessages (OutboxMessageEntityTypeConfiguration.cs:11), app.InternalCommands (InternalCommandEntityTypeConfiguration.cs:11), payments.Payments (PaymentEntityTypeConfiguration.cs:15). Dapper read side queries SQL Server VIEWS, listed as stores under the names the code uses: orders.v_Orders, orders.v_OrderProducts, orders.v_ProductPrices, orders.v_Customers (InitializeDatabase.sql:73,86,141,151). Edges go to the view the code names, NOT to the underlying tables (v_Orders->orders.Orders; v_OrderProducts->orders.OrderProducts JOIN orders.Products; v_ProductPrices->orders.ProductPrices; v_Customers->orders.Customers). A reader who resolves views would add: GET orders -> orders.orders; GET order details -> orders.orders, orders.orderproducts, orders.products; POST/PUT orders -> orders.productprices; TASK ProcessOutboxJob -> orders.customers. orders.products and orders.productprices are EF-mapped (OrdersContext.cs:13, ProductRepository) but ProductRepository/IProductRepository is registered (DataAccessModule.cs:43) and never used by any handler, so they have no direct edges. Quartz uses StdSchedulerFactory defaults (ApplicationStartup.cs:104) = in-memory RAMJobStore, no DB tables. MemoryCache (ForeignExchange rates) is in-process, not a store.\nROUTES: controllers only, no global prefix (Startup.cs:94-96 MapControllers). CustomersController [Route('api/customers')] POST '' (Customers/CustomersController.cs:10,24-25). CustomerOrdersController [Route('api/customers')] (Orders/CustomerOrdersController.cs:15): GET {customerId}/orders (:31-32), GET {customerId}/orders/{orderId} (:45-46), POST {customerId}/orders (:62-63), PUT {customerId}/orders/{orderId} (:80-81), DELETE {customerId}/orders/{orderId} (:98-99). GetCustomerDetailsQuery/handler (Application/Customers/GetCustomerDetails) exists but no controller sends it -> no route (it would read orders.v_Customers). launchSettings 'api/values' launchUrl is stale, no such controller.\nAUTH: none. No AddAuthentication/UseAuthentication/[Authorize] anywhere -> authenticated is empty.\nSWAGGER (infrastructure): Swashbuckle.AspNetCore 5.0.0-rc4 (API csproj:38), registered unconditionally (Startup.cs:53,98; Configuration/SwaggerExtensions.cs:13-38). UseSwagger() default RouteTemplate 'swagger/{documentName}/swagger.json' with the single doc 'v1' -> GET /swagger/v1/swagger.json (listed concretely; the middleware template is /swagger/{documentName}/swagger.json and other names 404). UseSwaggerUI() default RoutePrefix 'swagger' -> GET /swagger (redirects to swagger/index.html) and GET /swagger/index.html; its embedded static assets (swagger-ui.css, swagger-ui-bundle.js, swagger-ui-standalone-preset.js, favicons, oauth2-redirect.html) are served under /swagger/ by a StaticFileMiddleware and not listed separately. Library behaviour from memory of the Swashbuckle 5.x source, not verified against the package (no NuGet cache offline). Caveat: SwaggerExtensions.cs:25 IncludeXmlComments on SampleProject.API.XML which is only generated for Debug|AnyCPU (csproj:10-11); in a Release build swagger.json generation may fail. CorrelationMiddleware (Startup.cs:83) touches no store. ProblemDetails (Production) maps exceptions only.\nBACKGROUND TASKS: ApplicationStartup.cs:39-41 runQuartz defaults true; Quartz jobs scheduled at boot with cron '0/15 * * ? * *' (every 15 s): ProcessOutboxJob (ApplicationStartup.cs:132-140; Processing/Outbox/ProcessOutboxJob.cs) and ProcessInternalCommandsJob (:142-149; Processing/InternalCommands/ProcessInternalCommandsJob.cs). Named by job class (Execute is the IJob method). Both call CommandsExecutor.Execute (Processing/CommandsExecutor.cs:13) which resolves IMediator from the MAIN Autofac container (CompositionRoot), so the same decorators/repositories apply.\nPIPELINE (applies to edges): MediatorModule.cs:44-53 registers RequestPre/PostProcessorBehavior and CommandValidationBehavior (FluentValidation; only PlaceCustomerOrderCommandValidator exists; no store access). ProcessingModule.cs:25-51: every INotificationHandler is wrapped by DomainEventsDispatcherNotificationHandlerDecorator (re-dispatches domain events after the handler); every ICommandHandler<> / ICommandHandler<,> by UnitOfWorkCommandHandler(WithResult)Decorator and Logging decorators. Autofac 4.9.4 decorators apply per registration, so they run when MediatR resolves IRequestHandler. UoW decorator (UnitOfWorkCommandHandlerWithResultDecorator.cs:32-44): for InternalCommandBase commands it reads/updates app.InternalCommands via EF (ProcessedDate), then UnitOfWork.CommitAsync (Domain/UnitOfWork.cs:22-25) = DomainEventsDispatcher.DispatchEventsAsync then SaveChanges. DomainEventsDispatcher.cs:31-75: collects domain events from tracked Entity instances, clears them, mediator.Publish(domainEvent) to in-process handlers, then for each event that has an IDomainEventNotification<T> (CustomerRegisteredNotification, OrderPlacedNotification, PaymentCreatedNotification; registered ProcessingModule.cs:22-23) adds an OutboxMessage -> app.OutboxMessages insert on SaveChanges. Query handlers (IQueryHandler) get no UoW decorator.\nEDGES PER ENTRY POINT:\nPOST /api/customers: RegisterCustomerCommandHandler.cs:29 Customer.CreateRegistered -> CustomerEmailMustBeUniqueRule -> CustomerUniquenessChecker.cs:20-23 Dapper SELECT [orders].[Customers] (note SQL concatenation yields 'SELECT TOP 1 1FROM', which T-SQL still parses); :31 CustomerRepository.AddAsync (CustomerRepository.cs:22) -> insert orders.Customers; :33 CommitAsync -> CustomerRegisteredEvent (Customer.cs:38) has no in-process handler; CustomerRegisteredNotification -> app.OutboxMessages insert. No orders on a new customer.\nGET /api/customers/:param/orders: GetCustomerOrdersQueryHandler.cs:23-30 Dapper orders.v_Orders.\nGET /api/customers/:param/orders/:param: GetCustomerOrderDetailsQueryHandler.cs:23-40 Dapper orders.v_Orders and orders.v_OrderProducts (customerId route value unused).\nPOST /api/customers/:param/orders: PlaceCustomerOrderCommandHandler.cs:34 CustomerRepository.GetByIdAsync (CustomerRepository.cs:27-31, EF Customers with owned _orders._orderProducts -> reads orders.Customers, orders.Orders, orders.OrderProducts); :37 ProductPriceProvider.cs:16-20 Dapper orders.v_ProductPrices; :39 ForeignExchange mock + memory cache (Infrastructure/Domain/ForeignExchanges/ForeignExchange.cs:19-28,33-43, no external call); Customer.PlaceOrder (Customer.cs:51-66) adds Order+OrderProducts -> inserts orders.Orders, orders.OrderProducts; UoW commit: OrderPlacedEvent -> OrderPlacedDomainEventHandler.cs:20-22 new Payment -> payments.Payments insert (PaymentRepository.cs:26); decorator re-dispatch -> PaymentCreatedEvent (Payment.cs:32) -> PaymentCreatedNotification outbox row; OrderPlacedNotification outbox row -> app.OutboxMessages.\nPUT /api/customers/:param/orders/:param: ChangeCustomerOrderCommandHandler.cs:35 GetByIdAsync (orders.Customers/Orders/OrderProducts), :46 v_ProductPrices, Customer.ChangeOrder/Order.Change update orders.Orders and insert/update/delete orders.OrderProducts; OrderChangedEvent has no handler and no notification -> no outbox. No validator for this command.\nDELETE /api/customers/:param/orders/:param: RemoveCustomerOrderCommandHandler.cs:21-23 GetByIdAsync + Order.Remove (soft delete, IsRemoved update on orders.Orders); OrderRemovedEvent no handler/notification.\nTASK ProcessOutboxJob: ProcessOutboxCommandHandler.cs:32-61 Dapper SELECT/UPDATE app.OutboxMessages, Publish each notification: CustomerRegisteredNotificationHandler.cs:23 and PaymentCreatedNotificationHandler.cs:21 -> CommandsScheduler.cs:26-35 Dapper INSERT app.InternalCommands; OrderPlacedNotificationHandler.cs:31-46 Dapper orders.v_Customers + IEmailSender. IRecurringCommand skips logging; UoW commit saves nothing extra.\nTASK ProcessInternalCommandsJob: ProcessInternalCommandsCommandHandler.cs:27-41 Dapper SELECT app.InternalCommands, executes each via CommandsExecutor: MarkCustomerAsWelcomedCommandHandler.cs:20-22 GetByIdAsync (orders.Customers, orders.Orders, orders.OrderProducts) and updates Customers.WelcomeEmailWasSent; SendEmailAfterPaymentCommandHandler.cs:26-32 IEmailSender + PaymentRepository.GetByIdAsync/update payments.Payments; both are InternalCommandBase<Unit> so the UoW decorator reads/updates app.InternalCommands via EF.\nENTITIES: none. Startup.cs:75 passes emailSender null, so EmailModule registers Infrastructure/Emails/EmailSender.cs, whose SendEmailAsync is an empty stub ('Integration with email service' comment, no I/O). ForeignExchange.GetConversionRatesFromExternalApi is a hard-coded mock. A reader who credits the intended email service would add an 'email' entity with edges from TASK ProcessOutboxJob and TASK ProcessInternalCommandsJob. Serilog writes console and rolling file logs/logs (Startup.cs:105-106), not treated as a store. Tests and ClearData.sql ignored.",
+ "second_reader": {
+  "changes": [
+   {
+    "what": "Added edge [GET /api/customers/:param/orders, sqlserver:orders.orders]: reading a SQL Server view reads its base table, so the handler reaches that table (README edges: reaches the target directly or through calls). View edges kept.",
+    "evidence": "orders.v_Orders selects FROM orders.Orders (InitializeDatabase.sql:73-83); query at Application/Orders/GetCustomerOrders/GetCustomerOrdersQueryHandler.cs (FROM orders.v_Orders)"
+   },
+   {
+    "what": "Added edge [GET /api/customers/:param/orders/:param, sqlserver:orders.orders]: reading a SQL Server view reads its base table, so the handler reaches that table (README edges: reaches the target directly or through calls). View edges kept.",
+    "evidence": "orders.v_Orders selects FROM orders.Orders (InitializeDatabase.sql:73-83); GetCustomerOrderDetailsQueryHandler.cs reads v_Orders"
+   },
+   {
+    "what": "Added edge [GET /api/customers/:param/orders/:param, sqlserver:orders.orderproducts]: reading a SQL Server view reads its base table, so the handler reaches that table (README edges: reaches the target directly or through calls). View edges kept.",
+    "evidence": "orders.v_OrderProducts selects FROM orders.OrderProducts (InitializeDatabase.sql:86-99); GetCustomerOrderDetailsQueryHandler.cs reads v_OrderProducts"
+   },
+   {
+    "what": "Added edge [GET /api/customers/:param/orders/:param, sqlserver:orders.products]: reading a SQL Server view reads its base table, so the handler reaches that table (README edges: reaches the target directly or through calls). View edges kept.",
+    "evidence": "orders.v_OrderProducts INNER JOIN orders.Products (InitializeDatabase.sql:96-98)"
+   },
+   {
+    "what": "Added edge [POST /api/customers/:param/orders, sqlserver:orders.productprices]: reading a SQL Server view reads its base table, so the handler reaches that table (README edges: reaches the target directly or through calls). View edges kept.",
+    "evidence": "orders.v_ProductPrices selects FROM orders.ProductPrices (InitializeDatabase.sql:151-157); ProductPriceProvider.GetAllProductPrices called from PlaceCustomerOrderCommandHandler"
+   },
+   {
+    "what": "Added edge [PUT /api/customers/:param/orders/:param, sqlserver:orders.productprices]: reading a SQL Server view reads its base table, so the handler reaches that table (README edges: reaches the target directly or through calls). View edges kept.",
+    "evidence": "orders.v_ProductPrices selects FROM orders.ProductPrices (InitializeDatabase.sql:151-157); ProductPriceProvider.GetAllProductPrices called from ChangeCustomerOrderCommandHandler"
+   },
+   {
+    "what": "Added edge [TASK ProcessOutboxJob, sqlserver:orders.customers]: reading a SQL Server view reads its base table, so the handler reaches that table (README edges: reaches the target directly or through calls). View edges kept.",
+    "evidence": "orders.v_Customers selects FROM [orders].[Customers] (InitializeDatabase.sql:141-148); OrderPlacedNotificationHandler.cs reads v_Customers when the outbox holds an OrderPlacedNotification"
+   }
+  ],
+  "confirmed_without_change": [
+   "Routes: only two controllers, both [Route('api/customers')], MapControllers with no prefix (Startup.cs:94-96; Customers/CustomersController.cs:10,24-25; Orders/CustomerOrdersController.cs:15,31-32,45-46,62-63,80-81,98-99). No MapGet/MapPost or other endpoint registration anywhere. GetCustomerDetailsQuery is sent only from tests (QueriesExecutor in Tests/.../CustomersTests.cs:23), so no route.",
+   "authenticated stays empty: no AddAuthentication/UseAuthentication/[Authorize] in any .cs file; CorrelationMiddleware only adds a header.",
+   "Background tasks: both Quartz jobs scheduled at boot every 15 s (Infrastructure/ApplicationStartup.cs:132-149), each runs CommandsExecutor.Execute against the main Autofac container (Processing/CommandsExecutor.cs:13-16).",
+   "Decorator chain (UoW commit, DomainEventsDispatcher, outbox insert) applies to handlers resolved by MediatR: confirmed by the repository's integration test Tests/SampleProject.IntegrationTests/Orders/OrdersTests.cs:43, which expects 3 outbox rows (CustomerRegistered, OrderPlaced, PaymentCreated) after RegisterCustomer + PlaceCustomerOrder; PaymentCreated only exists if OrderPlacedDomainEventHandler ran inside the commit and the notification-handler decorator re-dispatched.",
+   "Every other edge re-derived and confirmed: EF owned-type loads in CustomerRepository.GetByIdAsync (Domain/Customers/CustomerRepository.cs:27-31; CustomerEntityTypeConfiguration.cs:28-76) for POST/PUT/DELETE orders and MarkCustomerAsWelcomed; Payment insert via OrderPlacedDomainEventHandler; CommandsScheduler Dapper INSERT into app.InternalCommands (Processing/CommandsScheduler.cs:26-35); UoW decorator EF read/update of app.InternalCommands for InternalCommandBase<Unit> commands (UnitOfWorkCommandHandlerWithResultDecorator.cs:40-48). No missing or unsupported edge other than the view base tables.",
+   "Entities stay empty: EmailSender.SendEmailAsync is an empty stub (Infrastructure/Emails/EmailSender.cs:8-13) and Startup.cs:75 passes emailSender null; ForeignExchange rates are hard-coded (Domain/ForeignExchanges/ForeignExchange.cs:33-43); no HttpClient anywhere."
+  ],
+  "open_questions": [
+   "Store naming: names are schema-qualified (sqlserver:orders.customers). The README has no rule for SQL schemas; every table name is unique without its schema, so bare names (sqlserver:customers, sqlserver:orders, ...) are an equally defensible labeling. Kept as the first reader wrote them.",
+   "Views as stores: orders.v_Orders, v_OrderProducts, v_Customers and v_ProductPrices are kept as stores (the code names them) and their base tables now also receive edges. A reader who treats views as non-storage would drop the 4 view stores and their 6 edges.",
+   "Swagger provided routes (GET /swagger/v1/swagger.json, GET /swagger, GET /swagger/index.html) are from knowledge of Swashbuckle 5.x defaults, not verified against the 5.0.0-rc4 package (not available offline). Its static assets under /swagger/ are not listed; holdout-aspnetcore-realworld listed them as GET /swagger/*, holdout3-ardalis-clean-arch did not.",
+   "Quartz starts before CompositionRoot.SetContainer (ApplicationStartup.cs:41 vs :93) and the triggers StartNow, so the very first job run can hit a null container; later runs work. Edges unaffected."
+  ]
+ },
+ "label_normalization": []
+}

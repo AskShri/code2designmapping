@@ -1,0 +1,143 @@
+{
+ "entry_points": [
+  "GET /export/:param",
+  "GET /upload/images/:param",
+  "GET /qrcode/:param",
+  "POST /auth",
+  "POST /upload",
+  "POST /tags/export",
+  "POST /tags/import",
+  "GET /api/v1/tags",
+  "POST /api/v1/tags",
+  "PUT /api/v1/tags/:param",
+  "DELETE /api/v1/tags/:param",
+  "GET /api/v1/articles",
+  "GET /api/v1/articles/:param",
+  "POST /api/v1/articles",
+  "PUT /api/v1/articles/:param",
+  "DELETE /api/v1/articles/:param",
+  "POST /api/v1/articles/poster/generate"
+ ],
+ "infrastructure": [
+  "GET /swagger/:param"
+ ],
+ "authenticated": [
+  "GET /api/v1/tags",
+  "POST /api/v1/tags",
+  "PUT /api/v1/tags/:param",
+  "DELETE /api/v1/tags/:param",
+  "GET /api/v1/articles",
+  "GET /api/v1/articles/:param",
+  "POST /api/v1/articles",
+  "PUT /api/v1/articles/:param",
+  "DELETE /api/v1/articles/:param",
+  "POST /api/v1/articles/poster/generate"
+ ],
+ "stores": [
+  "mysql:blog_article",
+  "mysql:blog_auth",
+  "mysql:blog_tag",
+  "redis:article",
+  "redis:tag"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "POST /auth",
+   "mysql:blog_auth"
+  ],
+  [
+   "POST /tags/export",
+   "redis:tag"
+  ],
+  [
+   "POST /tags/export",
+   "mysql:blog_tag"
+  ],
+  [
+   "POST /tags/import",
+   "mysql:blog_tag"
+  ],
+  [
+   "GET /api/v1/tags",
+   "redis:tag"
+  ],
+  [
+   "GET /api/v1/tags",
+   "mysql:blog_tag"
+  ],
+  [
+   "POST /api/v1/tags",
+   "mysql:blog_tag"
+  ],
+  [
+   "PUT /api/v1/tags/:param",
+   "mysql:blog_tag"
+  ],
+  [
+   "DELETE /api/v1/tags/:param",
+   "mysql:blog_tag"
+  ],
+  [
+   "GET /api/v1/articles",
+   "mysql:blog_article"
+  ],
+  [
+   "GET /api/v1/articles",
+   "redis:article"
+  ],
+  [
+   "GET /api/v1/articles",
+   "mysql:blog_tag"
+  ],
+  [
+   "GET /api/v1/articles/:param",
+   "mysql:blog_article"
+  ],
+  [
+   "GET /api/v1/articles/:param",
+   "redis:article"
+  ],
+  [
+   "GET /api/v1/articles/:param",
+   "mysql:blog_tag"
+  ],
+  [
+   "POST /api/v1/articles",
+   "mysql:blog_tag"
+  ],
+  [
+   "POST /api/v1/articles",
+   "mysql:blog_article"
+  ],
+  [
+   "PUT /api/v1/articles/:param",
+   "mysql:blog_article"
+  ],
+  [
+   "PUT /api/v1/articles/:param",
+   "mysql:blog_tag"
+  ],
+  [
+   "DELETE /api/v1/articles/:param",
+   "mysql:blog_article"
+  ]
+ ],
+ "notes": "Routes: routers/router.go:21-65 (gin.New, only gin.Logger and gin.Recovery globally, :23-24). No global prefix. StaticFS at router.go:26-28 for /export, /upload/images, /qrcode: gin v1.4.0 (vendor/modules.txt:20) RouterGroup.StaticFS (vendor/github.com/gin-gonic/gin/routergroup.go:172-183) registers GET and HEAD on relativePath+'/*filepath'; listed as GET <prefix>/:param (HEAD twin omitted per README), as static-file entry points, unauthenticated, serving runtime/export/, runtime/upload/images/, runtime/qrcode/ (conf/app.ini RuntimeRootPath etc.). Swagger: router.go:31 r.GET('/swagger/*any', ginSwagger.WrapHandler(swaggerFiles.Handler)); gin-swagger v1.2.0 CustomWrapHandler (vendor/github.com/swaggo/gin-swagger/swagger.go:42-) serves index.html, doc.json (swag.ReadDoc of docs/docs.go) and UI assets under that one catch-all route -> infrastructure 'GET /swagger/:param', public. IMPORTANT: router.go:46,48 register ExportTag and ImportTag on r (not apiv1) inside the apiv1 block, so the real paths are POST /tags/export and POST /tags/import and they are NOT behind jwt.JWT() (the swagger annotations tags.go:@Router /api/v1/tags/export, /api/v1/tags/import are wrong). Swagger annotation for GetAuth says GET /auth but router.go:30 registers POST /auth. upload.go annotation also wrong (/api/v1/tags/import); real route POST /upload, public.\nAuth: apiv1 group uses jwt.JWT() (router.go:35; middleware/jwt/jwt.go): token from query ?token=, util.ParseToken (pkg/util/jwt.go, HS256 secret JwtSecret=233), missing/invalid/expired -> 401 + c.Abort(). Enforcing, so all 10 /api/v1 routes are authenticated. POST /auth issues tokens (models.CheckAuth against blog_auth with plaintext username/password, models/auth.go:13).\nStores: GORM jinzhu with conf/app.ini [database] Type=mysql, Name=blog, TablePrefix=blog_; models/models.go:30-35 DefaultTableNameHandler prefixes 'blog_' and SingularTable(true) -> mysql:blog_article (models.Article), mysql:blog_tag (models.Tag), mysql:blog_auth (models.Auth); matches docs/sql/blog.sql. Delete is a soft delete (deleteCallback models.go:70-95 UPDATE deleted_on) - still a write to the same table. Redis (redigo pool, pkg/gredis/redis.go, Host 127.0.0.1:6379) used as a cache with two key spaces from pkg/e/cache.go: 'ARTICLE' (ARTICLE_<id>, ARTICLE_LIST_...) -> redis:article and 'TAG' (TAG_LIST_...) -> redis:tag (named by key prefix, lower-cased). gredis.Delete/LikeDeletes are never called by any handler.\nEdges (followed code): POST /auth -> auth_service.Check -> models.CheckAuth (blog_auth). GET /api/v1/tags -> tag_service.GetAll (redis Exists/Get/Set on TAG key, models.GetTags on miss) + Count (models.GetTagTotal, always DB). POST /api/v1/tags -> ExistTagByName + AddTag. PUT/DELETE /api/v1/tags/:id -> ExistTagByID + EditTag/DeleteTag. POST /tags/export -> tag_service.Export -> GetAll (redis:tag, blog_tag) then writes xlsx to runtime/export/ (local fs). POST /tags/import -> tag_service.Import -> models.AddTag per row (blog_tag). GET /api/v1/articles -> article_service.Count (GetArticleTotal, blog_article, always) + GetAll (redis ARTICLE_LIST key; on miss models.GetArticles with Preload('Tag') -> blog_article + blog_tag). GET /api/v1/articles/:id -> ExistArticleByID (blog_article) + Get (redis ARTICLE_<id>; on miss models.GetArticle with Related(&article.Tag) -> blog_article + blog_tag). POST /api/v1/articles -> tag_service.ExistByID (blog_tag) + AddArticle (blog_article). PUT /api/v1/articles/:id -> ExistArticleByID, ExistTagByID, EditArticle. DELETE /api/v1/articles/:id -> ExistArticleByID + DeleteArticle (soft delete). Article writes do NOT invalidate the redis cache (no Delete calls), so no extra redis edges on write routes. POST /api/v1/articles/poster/generate (article.go:GenerateArticlePoster) touches no DB/redis: creates a QR jpeg of a constant URL locally (pkg/qrcode Encode, boombuler/barcode, no network) and merges with runtime/qrcode/bg.jpg and font runtime/fonts/msyhbd.ttc -> no edges. POST /upload saves the image to runtime/upload/images/ (local filesystem) -> no edges. Static GET routes read local files only -> no edges.\nNot stores/entities (assumption, consistent with earlier ground truth treating local log files as non-stores): local filesystem directories (runtime/upload/images, runtime/export, runtime/qrcode, runtime/logs via pkg/logging). No outbound HTTP calls anywhere (grep for http.Get/Post/NewRequest finds none outside vendor); QRCODE_URL (article.go) is only encoded into an image, never fetched -> entities empty. No cron/background tasks (models.CleanAllArticle/CleanAllTag exist but are never called). No health/metadata endpoints; swagger is the only infrastructure route. Route conflicts: /upload (POST) vs /upload/images/*filepath (GET) differ in method and gin 1.4 tree accepts them.",
+ "second_reader": {
+  "changes": [
+   {
+    "what": "No item added, removed or changed. Every route, the authenticated list, the stores and all 20 edges were re-derived from source and agree with the first reader.",
+    "evidence": "routers/router.go:21-65 (StaticFS :26-28, POST /auth :30, swagger :31, POST /upload :32, apiv1 + jwt.JWT() :34-35, ExportTag/ImportTag registered on r not apiv1 :46,48); middleware/jwt/jwt.go (401 + c.Abort on missing/invalid token); vendor gin v1.4.0 routergroup.go StaticFS registers GET+HEAD on <path>/*filepath; vendor gin-swagger v1.2.0 swagger.go serves index.html/doc.json/assets under the one /swagger/*any route; models/models.go:36-40 TablePrefix blog_ + SingularTable matching docs/sql/blog.sql CREATE TABLE blog_article/blog_auth/blog_tag; services tag_service/tag.go and article_service/article.go (redis Exists/Get/Set only, no Delete); models/article.go GetArticles Preload('Tag') and GetArticle Related(&article.Tag) reach blog_tag; vendor jinzhu/gorm callback_save.go saveAssociationCheck skips the blank Tag on AddArticle, so no extra blog_tag write edge; service/article_service/article_poster.go and pkg/qrcode use only local files"
+   }
+  ],
+  "open_questions": [
+   "Redis store naming: the cache is one Redis instance with key prefixes ARTICLE and TAG (pkg/e/cache.go); listed as redis:article and redis:tag by key prefix. A tool naming one redis:* or redis:<instance> store would match differently.",
+   "Read routes that use the cache reach MySQL only on a cache miss (tag_service.GetAll, article_service.Get/GetAll); edges to blog_tag/blog_article kept as reachable. GET /api/v1/tags and GET /api/v1/articles also always hit MySQL via Count.",
+   "Local filesystem (runtime/export, runtime/upload/images, runtime/qrcode, runtime/logs) is not counted as a store, consistent with earlier ground truth; static GET routes, POST /upload, POST /tags/export's xlsx write and the poster route therefore carry no filesystem edges.",
+   "Swagger is listed as one infrastructure route GET /swagger/:param (gin-swagger serves index.html, doc.json and UI assets under it); not split into sub-paths.",
+   "DELETE /api/v1/tags/:param and DELETE /api/v1/articles/:param are GORM soft deletes (custom deleteCallback issues UPDATE ... deleted_on); counted as a write to the same table either way."
+  ]
+ },
+ "label_normalization": []
+}
