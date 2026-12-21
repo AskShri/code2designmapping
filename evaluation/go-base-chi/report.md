@@ -1,6 +1,6 @@
 # code2design report: go-base-chi
 
-Commit `5f852fdb86c0`, code2design 0.13.0, IR 0.4.
+Commit `5f852fdb86c0`, code2design 0.14.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | go | 39 |
 | (test files, not modelled) | 1 |
 
-Detectors: config@0.5, go@0.5, synth@0.13.0
+Detectors: config@0.5, go@0.5, synth@0.14.0
 
 Facts: app 9, boundary_hint 3, control 3, declared_link 1, dependencies 1, entry_point 20, module 1, outbound_call 1, route_hook 3, router 13, router_mount 12, schema 3, store_access 32, weakness 1
 
@@ -157,10 +157,10 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | POST /auth/login | public | none | SMTP mail relay, Postgres: Account |
 | POST /auth/refresh | public | jwt.AuthenticateRefreshJWT | Postgres: Token, Postgres: Account |
 | POST /auth/logout | public | jwt.AuthenticateRefreshJWT | Postgres: Token |
-| GET * | public | none | - |
+| GET * | public | none | - (may be incomplete, see below) |
 | PUT /admin/accounts/{accountID} | public | jwt.Authenticator, authorize.RequiresRole | Postgres: Account |
 | TASK choresTicker | internal | none | Postgres: Token |
-| GET /admin | public | jwt.Authenticator, authorize.RequiresRole | - |
+| GET /admin | public | jwt.Authenticator, authorize.RequiresRole | - (may be incomplete, see below) |
 | PUT /api/profile | public | jwt.Authenticator | Postgres: Profile |
 | PUT /api/account/token/{tokenID} | public | jwt.Authenticator | Postgres: Token, Postgres: Account |
 | GET /admin/accounts | public | jwt.Authenticator, authorize.RequiresRole | Postgres: Account |
@@ -171,6 +171,15 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | GET /api/account | public | jwt.Authenticator | Postgres: Token, Postgres: Account |
 | DELETE /admin/accounts/{accountID} | public | jwt.Authenticator, authorize.RequiresRole | Postgres: Token, Postgres: Account, Postgres: Profile |
 | DELETE /api/account/token/{tokenID} | public | jwt.Authenticator | Postgres: Token, Postgres: Account |
+
+### Where reach may be incomplete
+
+2 of 20 entry points pass through code the tool could not follow to the end. What they read, write or call there is missing from the model: check these places by hand. An entry point not listed here can still miss something the tool has no sign of (an ORM loading related rows, a framework hook that runs around the handler).
+
+| Location | Call | Why | Entry points |
+|---|---|---|---|
+| api/admin/api.go:48 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /admin |
+| api/api.go:85 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET * |
 
 ### Weaknesses
 

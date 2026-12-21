@@ -1,6 +1,6 @@
 # code2design report: flask-microblog
 
-Commit `a975ef648643`, code2design 0.13.0, IR 0.4.
+Commit `a975ef648643`, code2design 0.14.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 24 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, provided, py@0.5, synth@0.13.0
+Detectors: config@0.5, provided, py@0.5, synth@0.14.0
 
 Facts: app 1, boundary_hint 1, call_edge 62, config_value 2, control 24, dependencies 1, entry_point 36, outbound_call 7, router 7, router_mount 5, schema 27, store_access 101
 
@@ -134,40 +134,55 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 |---|---|---|---|
 | GET /auth/login | unknown | none | Postgres: user |
 | POST /auth/register | unknown | none | Postgres: user |
-| DELETE /api/tokens | unknown | token_auth.login_required | - |
+| DELETE /api/tokens | unknown | token_auth.login_required | - (may be incomplete, see below) |
 | GET /index | unknown | login_required | Postgres: post, Postgres: user |
 | PUT /api/users/{id} | unknown | token_auth.login_required | Postgres: user |
 | POST /auth/login | unknown | none | Postgres: user |
 | GET /api/users/{id}/following | unknown | token_auth.login_required | Postgres: user |
-| POST /api/tokens | unknown | basic_auth.login_required | - |
+| POST /api/tokens | unknown | basic_auth.login_required | - (may be incomplete, see below) |
 | GET /send_message/{recipient} | unknown | login_required | Postgres: user, Postgres: message |
 | GET /api/users/{id} | unknown | token_auth.login_required | Postgres: user |
 | GET /messages | unknown | login_required | Postgres: notification, Postgres: user, Postgres: message |
 | POST /translate | unknown | login_required | api.cognitive.microsofttranslator.com, Postgres: user |
 | GET /user/{username} | unknown | login_required | Postgres: user |
-| GET /api/users | unknown | token_auth.login_required | - |
+| GET /api/users | unknown | token_auth.login_required | - (may be incomplete, see below) |
 | GET / | unknown | login_required | Postgres: post, Postgres: user |
-| GET /explore | unknown | login_required | Postgres: user |
+| GET /explore | unknown | login_required | Postgres: user (may be incomplete, see below) |
 | GET /search | unknown | login_required | Postgres: post, Elasticsearch, Postgres: user |
-| GET /export_posts | unknown | login_required | Postgres: task, Redis: rq:*, Postgres: user |
+| GET /export_posts | unknown | login_required | Postgres: task, Redis: rq:*, Postgres: user (may be incomplete, see below) |
 | POST /unfollow/{username} | unknown | login_required | Postgres: followers, Postgres: user |
 | GET /user/{username}/popup | unknown | login_required | Postgres: user |
 | POST /index | unknown | login_required | Postgres: post, Postgres: user |
-| GET /auth/logout | unknown | none | - |
+| GET /auth/logout | unknown | none | - (may be incomplete, see below) |
 | POST /follow/{username} | unknown | login_required | Postgres: followers, Postgres: user |
 | GET /static/* (provided by flask static folder) | unknown | none | - |
 | POST / | unknown | login_required | Postgres: post, Postgres: user |
 | POST /send_message/{recipient} | unknown | login_required | Postgres: user, Postgres: message |
-| GET /edit_profile | unknown | login_required | Postgres: user |
+| GET /edit_profile | unknown | login_required | Postgres: user (may be incomplete, see below) |
 | POST /auth/reset_password_request | unknown | none | SMTP mail relay, Postgres: user |
 | GET /auth/reset_password_request | unknown | none | SMTP mail relay, Postgres: user |
 | POST /api/users | unknown | none | Postgres: post, Postgres: followers, Postgres: user |
-| GET /auth/reset_password/{token} | unknown | none | Postgres: user |
-| POST /edit_profile | unknown | login_required | Postgres: user |
-| POST /auth/reset_password/{token} | unknown | none | Postgres: user |
+| GET /auth/reset_password/{token} | unknown | none | Postgres: user (may be incomplete, see below) |
+| POST /edit_profile | unknown | login_required | Postgres: user (may be incomplete, see below) |
+| POST /auth/reset_password/{token} | unknown | none | Postgres: user (may be incomplete, see below) |
 | GET /auth/register | unknown | none | Postgres: user |
 | GET /notifications | unknown | login_required | Postgres: notification, Postgres: user |
 | GET /api/users/{id}/followers | unknown | token_auth.login_required | Postgres: user |
+
+### Where reach may be incomplete
+
+10 of 36 entry points pass through code the tool could not follow to the end. What they read, write or call there is missing from the model: check these places by hand. An entry point not listed here can still miss something the tool has no sign of (an ORM loading related rows, a framework hook that runs around the handler).
+
+| Location | Call | Why | Entry points |
+|---|---|---|---|
+| app/auth/routes.py:73 | reset_password() | reset_password() uses sqlalchemy, but no table or collection access in it was recognised | GET /auth/reset_password/{token}, POST /auth/reset_password/{token} |
+| app/main/routes.py:99 | edit_profile() | edit_profile() uses sqlalchemy, but no table or collection access in it was recognised | GET /edit_profile, POST /edit_profile |
+| app/api/tokens.py:6 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | POST /api/tokens |
+| app/api/tokens.py:14 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | DELETE /api/tokens |
+| app/api/users.py:18 | get_users() | get_users() uses sqlalchemy, but no table or collection access in it was recognised | GET /api/users |
+| app/auth/routes.py:33 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /auth/logout |
+| app/main/routes.py:56 | explore() | explore() uses sqlalchemy, but no table or collection access in it was recognised | GET /explore |
+| app/main/routes.py:221 | export_posts() | export_posts() uses sqlalchemy, but no table or collection access in it was recognised | GET /export_posts |
 
 ### Weaknesses
 

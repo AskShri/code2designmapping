@@ -381,7 +381,9 @@ Model (IR 0.2)
   flows[]      { id, identity, source, target, protocol, direction, authentication, encryption, purpose?,
                  payload?: {schema_ref?, name, data_classes[]}, crosses_boundary[], controls[], origin, confidence?, evidence[] }
   entry_points[] { id, identity, process, protocol, method, path, exposure: public|internal|unknown, infrastructure?,
-                   controls[] (execution order), call_chain[], reaches[], evidence[] }
+                   controls[] (execution order), call_chain[], reaches[], reach_gaps[]?, evidence[] }
+               reach_gaps[] { kind: handler_not_found|unfollowed_call|unrecognised_access|unnamed_table|unclear_call|reaches_nothing,
+                              path, line, call?, reason }: where the tool could not follow the entry point's path to the end
   controls[]   { id, identity, kind, name, scope: route|router|service|handler, conditional?, applies_to[], evidence[] }
   weaknesses[] { id, identity, kind, name, severity, cwe, stride[], applies_to[], evidence[] }
   schemas[]    { id, identity, name, fields[]: {name, type, data_class}, evidence[] }

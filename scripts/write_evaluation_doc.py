@@ -18,7 +18,7 @@ gt = [x for x in r if x.get("ground_truth")]
 head = f"""# Evaluation on {len(r)} sample applications
 
 **Date:** {datetime.date.today().isoformat()}
-**Tool:** code2design 0.13.0 (IR 0.4)
+**Tool:** code2design 0.14.0 (IR 0.4)
 **Reproduce:** `python3 scripts/evaluate.py evaluation/samples.json && python3 scripts/write_evaluation_doc.py`
 (the sample repositories are public GitHub repositories, shallow-cloned at the paths in `evaluation/samples.json`; each sample's `report.md` records the commit analyzed).
 
@@ -135,6 +135,24 @@ A third round followed on five more applications (Flask with SQLAlchemy, a NestJ
 | After the fixes, v0.13 (no longer hold-out) | 0.95/0.96 | 0.74/0.57 | 0.98/0.96 | 0.77/0.87 | 0.86/0.87 |
 
 Across the three rounds, first-contact entry-point recall went 0.40, 0.11, 0.49 and edge recall 0.12, 0.00, 0.07. Routes and authentication on an unseen application are now usually found; what they reach is not, because each application reaches its stores through a mechanism of its own (a response schema, a token decoder bean, an interface in the module's root package). Those are the numbers to expect on a new application, not the tuned ones above.
+
+## Where reach is incomplete
+
+Since routes are found well and edges poorly on a new application, each entry point also says where the tool could not follow its path (`reach_gaps`). `scripts/gap_coverage.py` measures how well: of the edges the readers list from an entry point the tool found but which the tool does not draw, the share on an entry point carrying such a sign; and of the entry points whose edges are all drawn, the share carrying one anyway (a false alarm). The hold-out rounds are measured at each round's first contact, with today's pass run on top of the frozen release; the tuned samples with today's tool.
+
+| | Missed edges | On a flagged entry point (firm signs) | With the weak signs too |
+|---|---|---|---|
+| Round 1, first contact (v0.10) | 29 | 7 (0.24) | 7 (0.24) |
+| Round 2, first contact (v0.11) | 20 | 11 (0.55) | 18 (0.90) |
+| Round 3, first contact (v0.12) | 257 | 104 (0.40) | 130 (0.51) |
+| **All three** | **306** | **122 (0.40)** | **155 (0.51)** |
+| False alarms on the tuned samples | | 26 of 340 complete entry points (0.08) | 50 of 340 (0.15) |
+
+Firm signs: a handler that was not found, a call into the application's own code that resolves to nothing or only to test doubles, reached code that uses a database client but in which no access was recognised, an access to a table the tool could not name. Weak signs, only for an entry point that reaches nothing: a call the tool could not type, or nothing at all although the application has stores. Most of the firm false alarms are true: a query the tool did not recognise, in a function whose table the entry point reaches through other code anyway. What stays uncovered has no sign in the code the tool reads: an ORM loading related rows (eager or lazy relations, response serializers) and framework hooks that run around the handler (a token decoder or user loader reading the user). The rules were worked out on these three rounds, so these are in-sample numbers; the next hold-out round measures them on code they were not shaped by.
+
+## What changed in v0.14
+
+* **Where reach is incomplete**: every entry point lists the places on its path the tool could not follow (`reach_gaps`), the report has a section for them and the PR comment asks about new ones. On the three hold-out rounds, 40% of the edges missed at first contact are on an entry point flagged this way.
 
 ## What changed in v0.13
 

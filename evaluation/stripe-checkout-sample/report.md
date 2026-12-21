@@ -1,6 +1,6 @@
 # code2design report: stripe-checkout-sample
 
-Commit `c834ba3ae155`, code2design 0.13.0, IR 0.4.
+Commit `c834ba3ae155`, code2design 0.14.0, IR 0.4.
 
 ## Threat model status
 
@@ -47,7 +47,7 @@ What the model was built from. The logical view comes from source code; the depl
 | no recognizer for .rb | 5 (not analyzed) |
 | syntax errors at lines 18 (server/nextjs/app/layout.tsx); code in these regions may be missing | 1 (not analyzed) |
 
-Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.13.0, webhooks
+Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.14.0, webhooks
 
 Facts: app 3, config_value 12, control 12, dependencies 6, entry_point 23, listener 4, module 5, outbound_call 34, router 8, schema 6, weakness 1
 
@@ -133,8 +133,16 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | ANY /checkout-session | unknown | none | Stripe API |
 | GET / | unknown | none | - |
 | POST /create-checkout-session | unknown | none | - |
-| ANY / | unknown | none | - |
+| ANY / | unknown | none | - (may be incomplete, see below) |
 | GET /checkout-session | unknown | none | - |
+
+### Where reach may be incomplete
+
+1 of 23 entry points pass through code the tool could not follow to the end. What they read, write or call there is missing from the model: check these places by hand. An entry point not listed here can still miss something the tool has no sign of (an ORM loading related rows, a framework hook that runs around the handler).
+
+| Location | Call | Why | Entry points |
+|---|---|---|---|
+| server/go/server.go:42 | - | the handler of this entry point was not found, so nothing it reaches is shown | ANY / |
 
 ### Weaknesses
 

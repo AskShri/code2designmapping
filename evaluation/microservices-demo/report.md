@@ -1,6 +1,6 @@
 # code2design report: microservices-demo
 
-Commit `c7cb6d5bfd6e`, code2design 0.13.0, IR 0.4.
+Commit `c7cb6d5bfd6e`, code2design 0.14.0, IR 0.4.
 
 ## Threat model status
 
@@ -41,7 +41,7 @@ What the model was built from. The logical view comes from source code; the depl
 | python | 13 |
 | (test files, not modelled) | 18 |
 
-Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.13.0
+Detectors: config@0.5, csharp@0.5, go@0.5, java@0.5, js@0.5, py@0.5, synth@0.14.0
 
 Facts: app 5, boundary_hint 52, call_edge 1, config_value 1, declared_link 18, dependencies 10, entry_point 34, listener 11, module 6, outbound_call 48, router 3, schema 2, service_host 39, store_access 23, weakness 7
 
@@ -205,33 +205,33 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| GET / | internal | none | - |
-| grpc CurrencyService | internal | none | - |
+| GET / | internal | none | - (may be incomplete, see below) |
+| grpc CurrencyService | internal | none | - (may be incomplete, see below) |
 | GET / | public | none | - |
 | grpc RecommendationService | internal | none | - |
 | grpc Health (infrastructure) | internal | none | - |
-| grpc ShippingService | internal | none | - |
-| grpc ProductCatalogService | internal | none | Postgres |
+| grpc ShippingService | internal | none | - (may be incomplete, see below) |
+| grpc ProductCatalogService | internal | none | Postgres (may be incomplete, see below) |
 | POST /cart | public | none | - |
 | grpc Health (infrastructure) | internal | none | - |
 | grpc ServerReflection (infrastructure) (provided by grpc reflection) | internal | none | - |
-| grpc EmailService | internal | none | - |
+| grpc EmailService | internal | none | - (may be incomplete, see below) |
 | ANY /_healthz (infrastructure) | public | none | - |
 | GET /cart | public | none | - |
-| POST / | internal | none | Google Gemini API, Postgres |
-| POST /setCurrency | public | none | - |
+| POST / | internal | none | Google Gemini API, Postgres (may be incomplete, see below) |
+| POST /setCurrency | public | none | - (may be incomplete, see below) |
 | GET /assistant | public | none | - |
 | POST /cart/empty | public | none | - |
 | GET /product/{id} | public | none | Service at $PACKAGING_SERVICE_URL |
 | grpc Health (infrastructure) | internal | none | - |
 | grpc Health (infrastructure) | internal | none | - |
-| grpc PaymentService | internal | none | - |
+| grpc PaymentService | internal | none | - (may be incomplete, see below) |
 | grpc Health (infrastructure) | internal | none | - |
-| grpc CartService | internal | none | Postgres, SQL database: CartItems, Redis |
+| grpc CartService | internal | none | Postgres, SQL database: CartItems, Redis (may be incomplete, see below) |
 | POST /cart/checkout | public | none | - |
 | grpc CheckoutService | internal | none | - |
-| GET /logout | public | none | - |
-| grpc AdService | internal | none | - |
+| GET /logout | public | none | - (may be incomplete, see below) |
+| grpc AdService | internal | none | - (may be incomplete, see below) |
 | grpc Health (infrastructure) | internal | none | - |
 | grpc Health (infrastructure) | internal | none | - |
 | grpc Health (infrastructure) | internal | none | - |
@@ -239,6 +239,22 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | GET /product-meta/{ids} | public | none | - |
 | POST /bot | public | none | - |
 | grpc Health (infrastructure) | internal | none | - |
+
+### Where reach may be incomplete
+
+11 of 34 entry points pass through code the tool could not follow to the end. What they read, write or call there is missing from the model: check these places by hand. An entry point not listed here can still miss something the tool has no sign of (an ORM loading related rows, a framework hook that runs around the handler).
+
+| Location | Call | Why | Entry points |
+|---|---|---|---|
+| src/shoppingassistantservice/shoppingassistantservice.py:41 | - | reaches Postgres, whose table or collection the tool could not name | POST /, grpc CartService, grpc ProductCatalogService |
+| src/adservice/src/main/java/hipstershop/AdService.java:59 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | grpc AdService |
+| src/cartservice/src/Startup.cs:77 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET / |
+| src/currencyservice/server.js:70 | sdk.start() | this entry point reaches no store or service, and the tool could not tell whether sdk.start() runs the repository's own start() | grpc CurrencyService |
+| src/emailservice/email_server.py:99 | EmailService.send_email() | this entry point reaches no store or service, and the tool could not tell whether EmailService.send_email() runs the repository's own send_email() | grpc EmailService |
+| src/frontend/main.go:155 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | POST /setCurrency |
+| src/frontend/main.go:156 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /logout |
+| src/paymentservice/server.js:88 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | grpc PaymentService |
+| src/shippingservice/main.go:92 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | grpc ShippingService |
 
 ### Weaknesses
 

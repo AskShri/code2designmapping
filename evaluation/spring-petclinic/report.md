@@ -1,6 +1,6 @@
 # code2design report: spring-petclinic
 
-Commit `1a87d2987d2c`, code2design 0.13.0, IR 0.4.
+Commit `1a87d2987d2c`, code2design 0.14.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | java | 50 |
 | (test files, not modelled) | 20 |
 
-Detectors: config@0.5, java@0.5, synth@0.13.0
+Detectors: config@0.5, java@0.5, synth@0.14.0
 
 Facts: app 1, boundary_hint 4, call_edge 19, control 5, dependencies 1, entry_point 41, module 1, router 7, schema 4, service_host 2, store_access 56, weakness 3
 
@@ -117,15 +117,15 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | GET /actuator/metrics/{param} (infrastructure) (provided by spring-boot-starter-actuator) | unknown | none | - |
 | GET /actuator/sbom/{param} (provided by spring-boot-starter-actuator) | unknown | none | - |
 | GET /vets | unknown | none | SQL database: vet_specialties, SQL database: specialties, SQL database: vets |
-| GET / | unknown | none | - |
+| GET / | unknown | none | - (may be incomplete, see below) |
 | DELETE /actuator/caches/{param} (provided by spring-boot-starter-actuator) | unknown | none | - |
 | GET /actuator/caches/{param} (provided by spring-boot-starter-actuator) | unknown | none | - |
-| GET /owners/find | unknown | none | - |
-| GET /oups | unknown | none | - |
+| GET /owners/find | unknown | none | - (may be incomplete, see below) |
+| GET /oups | unknown | none | - (may be incomplete, see below) |
 | POST /owners/{ownerId}/pets/{petId}/edit | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /actuator/scheduledtasks (provided by spring-boot-starter-actuator) | unknown | none | - |
 | GET /actuator/sbom (provided by spring-boot-starter-actuator) | unknown | none | - |
-| GET /owners/new | unknown | none | - |
+| GET /owners/new | unknown | none | - (may be incomplete, see below) |
 | POST /owners/new | unknown | Valid | SQL database: pets, SQL database: owners, SQL database: visits |
 | GET /owners/{ownerId}/edit | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /actuator/threaddump (provided by spring-boot-starter-actuator) | unknown | none | - |
@@ -143,6 +143,17 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | GET /vets.html | unknown | none | SQL database: vet_specialties, SQL database: specialties, SQL database: vets |
 | GET /owners/{ownerId} | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
 | GET /owners/{ownerId}/pets/new | unknown | none | SQL database: pets, SQL database: owners, SQL database: visits, SQL database: types |
+
+### Where reach may be incomplete
+
+4 of 41 entry points pass through code the tool could not follow to the end. What they read, write or call there is missing from the model: check these places by hand. An entry point not listed here can still miss something the tool has no sign of (an ORM loading related rows, a framework hook that runs around the handler).
+
+| Location | Call | Why | Entry points |
+|---|---|---|---|
+| src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:72 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /owners/new |
+| src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:89 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /owners/find |
+| src/main/java/org/springframework/samples/petclinic/system/CrashController.java:31 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /oups |
+| src/main/java/org/springframework/samples/petclinic/system/WelcomeController.java:25 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET / |
 
 ### Weaknesses
 

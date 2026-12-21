@@ -225,7 +225,8 @@ def revisit_section(base, head):
 
 WRITE_METHODS = ("POST", "PUT", "PATCH", "DELETE")
 MAX_QUESTIONS = 12
-QUESTION_ORDER = ("weakness", "control", "entry", "external", "crossing", "store", "asset", "validation", "exposure")
+QUESTION_ORDER = ("weakness", "control", "entry", "external", "crossing", "store", "asset", "validation", "exposure", "reach")
+FIRM_REACH_GAPS = ("handler_not_found", "unfollowed_call", "unrecognised_access", "unnamed_table")
 
 
 def questions(base, head):
@@ -392,6 +393,23 @@ def questions(base, head):
     for w in sorted(head.get("weaknesses", []), key=lambda w: w["id"]):
         if w["id"] not in bw and w.get("severity") in ("high", "medium"):
             out.append((0 if w["severity"] == "high" else 1, "weakness", w["id"], f"[controls] New weakness: {w['name']}{at(w)}. Is it accepted, or should it be fixed before this merges?"))
+    # entry points whose path the tool could not follow, where that is new in this change: what they reach may be
+    # incomplete, so the questions above may miss something there
+    gapped = []
+    for i, e in sorted(he.items(), key=lambda kv: route_key(kv[1])):
+        if e.get("infrastructure"):
+            continue
+        before = {(g["path"], g["line"]) for g in be.get(i, {}).get("reach_gaps", []) if g.get("kind") in FIRM_REACH_GAPS}
+        new_gaps = [g for g in e.get("reach_gaps", []) if g.get("kind") in FIRM_REACH_GAPS and (g["path"], g["line"]) not in before]
+        if new_gaps:
+            gapped.append((e, new_gaps[0]))
+    if gapped:
+        es = [e for e, _g in gapped]
+        g = gapped[0][1]
+        where = f"{g['path']}:{g['line']}" + (f" ({g['call']})" if g.get("call") else "")
+        out.append((2, "reach", route_key(es[0]),
+                    f"[model] The tool could not follow the path of {listing(es)} to the end, for example at {where}: {g['reason']}. "
+                    + ("What it reads, writes or calls" if len(es) == 1 else "What they read, write or call") + " there is missing above. Check it by hand, or add an override."))
     # within a rank: new weaknesses and lost controls first, then new attack surface, then changes of the model's knowledge
     out.sort(key=lambda x: (x[0], QUESTION_ORDER.index(x[1]), x[2]))
     shown = out[:MAX_QUESTIONS]

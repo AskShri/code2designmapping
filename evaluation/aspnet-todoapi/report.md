@@ -1,6 +1,6 @@
 # code2design report: aspnet-todoapi
 
-Commit `307a1eadbbd7`, code2design 0.13.0, IR 0.4.
+Commit `307a1eadbbd7`, code2design 0.14.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | c_sharp | 33 |
 | (test files, not modelled) | 6 |
 
-Detectors: csharp@0.5, provided, synth@0.13.0
+Detectors: csharp@0.5, provided, synth@0.14.0
 
 Facts: app 2, config_value 1, control 6, entry_point 28, listener 2, outbound_call 8, route_hook 1, router 7, router_mount 4, schema 2, store_access 26, weakness 4
 
@@ -83,7 +83,7 @@ Entry points are where a threat agent first touches the system; exit points are 
 | DELETE /todos/{id} | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |
 | POST /users/manage/info (provided by Microsoft.AspNetCore.Identity) | unknown | MapIdentityApi.RequireAuthorization | SQLite: AspNetUsers |
 | POST /users/forgotPassword (provided by Microsoft.AspNetCore.Identity) | unknown | none | SQLite: AspNetUsers |
-| POST /auth/logout | unknown | RequireAuthorization | - |
+| POST /auth/logout | unknown | RequireAuthorization | - (may be incomplete, see below) |
 | GET /todos/{id} | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |
 | POST /users/resendConfirmationEmail (provided by Microsoft.AspNetCore.Identity) | unknown | none | SQLite: AspNetUsers |
 | POST /users/login (provided by Microsoft.AspNetCore.Identity) | unknown | none | SQLite: AspNetUsers |
@@ -97,8 +97,17 @@ Entry points are where a threat agent first touches the system; exit points are 
 | POST /users/resetPassword (provided by Microsoft.AspNetCore.Identity) | unknown | none | SQLite: AspNetUsers |
 | GET /scalar (infrastructure) (provided by Scalar.AspNetCore) | unknown | none | - |
 | POST /users/register (provided by Microsoft.AspNetCore.Identity) | unknown | none | SQLite: AspNetUsers |
-| ANY / | unknown | none | - |
+| ANY / | unknown | none | - (may be incomplete, see below) |
 | PUT /todos/{id} | unknown | RequireAuthorization | SQLite: Todo, SQLite: AspNetUsers |
+
+### Where reach may be incomplete
+
+2 of 28 entry points pass through code the tool could not follow to the end. What they read, write or call there is missing from the model: check these places by hand. An entry point not listed here can still miss something the tool has no sign of (an ORM loading related rows, a framework hook that runs around the handler).
+
+| Location | Call | Why | Entry points |
+|---|---|---|---|
+| Todo.Api/Program.cs:62 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | ANY / |
+| Todo.Web/Server/AuthApi.cs:40 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | POST /auth/logout |
 
 ### Weaknesses
 

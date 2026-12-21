@@ -750,9 +750,28 @@ class View:
         for ep in ir["entry_points"][:80]:
             out.append("| " + " | ".join(cell(x) for x in [f"{ep['method']} {ep['path']}" + (" (infrastructure)" if ep.get("infrastructure") else "") + (f" (provided by {ep['provided_by']})" if ep.get("provided_by") else ""), ep["exposure"],
                                                          ", ".join(self.ctl[c]["name"] + (" (conditional)" if self.ctl[c].get("conditional") else "") for c in ep["controls"]) or "none",
-                                                         self._names([x for x in ep.get("reaches", []) if x not in self.procs], 5)]) + " |")
+                                                         self._names([x for x in ep.get("reaches", []) if x not in self.procs], 5)
+                                                         + (" (may be incomplete, see below)" if ep.get("reach_gaps") else "")]) + " |")
         if len(ir["entry_points"]) > 80:
             out.append(f"| ... {len(ir['entry_points']) - 80} more | | | |")
+        gapped = [ep for ep in ir["entry_points"] if ep.get("reach_gaps")]
+        if gapped:
+            out += ["", "### Where reach may be incomplete", "",
+                    f"{len(gapped)} of {len(ir['entry_points'])} entry points pass through code the tool could not follow to the end. "
+                    "What they read, write or call there is missing from the model: check these places by hand. "
+                    "An entry point not listed here can still miss something the tool has no sign of (an ORM loading related rows, a "
+                    "framework hook that runs around the handler).", "",
+                    "| Location | Call | Why | Entry points |", "|---|---|---|---|"]
+            places = {}
+            for ep in gapped:
+                for g in ep["reach_gaps"]:
+                    places.setdefault((g["path"], g["line"], g.get("call", ""), g["reason"]), []).append(f"{ep['method']} {ep['path']}")
+            rows = sorted(places.items(), key=lambda kv: (-len(kv[1]), kv[0][0], kv[0][1]))
+            for (path, line, call, why), eps in rows[:60]:
+                eps = sorted(set(eps))
+                out.append("| " + " | ".join(cell(x) for x in [f"{path}:{line}", call or "-", why, ", ".join(eps[:4]) + (f" (+{len(eps) - 4})" if len(eps) > 4 else "")]) + " |")
+            if len(rows) > 60:
+                out.append(f"| ... {len(rows) - 60} more | | | |")
         out += ["", "### Weaknesses", ""] + (["None detected."] if not ir["weaknesses"] else ["| Severity | CWE | Weakness | Location |", "|---|---|---|---|"])
         for w in sorted(ir["weaknesses"], key=lambda w: (SEVERITY_ORDER.get(w["severity"], 9), w["kind"], w["id"]))[:80]:
             ev = w["evidence"][0]

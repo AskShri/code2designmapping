@@ -1,6 +1,6 @@
 # code2design report: compose-react-express-mysql
 
-Commit `2fee7d3e736c`, code2design 0.13.0, IR 0.4.
+Commit `2fee7d3e736c`, code2design 0.14.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | javascript | 12 |
 | (test files, not modelled) | 4 |
 
-Detectors: config@0.5, js@0.5, synth@0.13.0
+Detectors: config@0.5, js@0.5, synth@0.14.0
 
 Facts: app 1, boundary_hint 7, config_value 1, control 1, declared_link 1, dependencies 2, entry_point 2, module 2, outbound_call 1, router 2, store_access 3, weakness 2
 
@@ -85,7 +85,15 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
 | GET /healthz (infrastructure) | public | morgan | - |
-| GET / | public | morgan | MySQL |
+| GET / | public | morgan | MySQL (may be incomplete, see below) |
+
+### Where reach may be incomplete
+
+1 of 2 entry points pass through code the tool could not follow to the end. What they read, write or call there is missing from the model: check these places by hand. An entry point not listed here can still miss something the tool has no sign of (an ORM loading related rows, a framework hook that runs around the handler).
+
+| Location | Call | Why | Entry points |
+|---|---|---|---|
+| backend/src/server.js:23 | - | reaches MySQL, whose table or collection the tool could not name | GET / |
 
 ### Weaknesses
 

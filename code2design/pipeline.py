@@ -5,6 +5,7 @@ from .callgraph import ClassIndex, CallGraph
 from .model import FactStore
 from .detectors import ALL
 from .synth import Synth
+from . import reach_gaps
 
 
 def analyze(root, name=None, include=None, exclude=None):
@@ -19,7 +20,8 @@ def analyze(root, name=None, include=None, exclude=None):
     edges = [(f["file"], f["line"], f["target_file"], f["target_symbol"]) for f in facts.by_kind("call_edge")]
     cg = CallGraph(idx, idx.classes, extra_edges=edges)
     idx.callgraph = cg
-    ir = Synth(idx, facts, cg, name=name, scope={"include": include, "exclude": exclude}).build()
+    synth = Synth(idx, facts, cg, name=name, scope={"include": include, "exclude": exclude})
+    ir = reach_gaps.annotate(synth, synth.build())
     return idx, facts, cg, ir
 
 

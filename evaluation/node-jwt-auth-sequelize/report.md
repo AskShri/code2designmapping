@@ -1,6 +1,6 @@
 # code2design report: node-jwt-auth-sequelize
 
-Commit `6aa349e1df06`, code2design 0.13.0, IR 0.4.
+Commit `6aa349e1df06`, code2design 0.14.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | javascript | 13 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, js@0.5, synth@0.13.0
+Detectors: config@0.5, js@0.5, synth@0.14.0
 
 Facts: app 1, control 7, dependencies 1, entry_point 7, listener 1, module 1, router 3, router_mount 2, schema 13, store_access 26, weakness 2
 
@@ -86,12 +86,22 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
 | POST /api/auth/signup | unknown | cors, verifySignUp.checkRolesExisted | MySQL: user_roles, MySQL: users, MySQL: roles |
-| GET /api/test/user | unknown | cors, authJwt.verifyToken | - |
+| GET /api/test/user | unknown | cors, authJwt.verifyToken | - (may be incomplete, see below) |
 | GET /api/test/admin | unknown | cors, authJwt.verifyToken, authJwt.isAdmin | MySQL: user_roles, MySQL: users, MySQL: roles |
-| GET / | unknown | cors | - |
+| GET / | unknown | cors | - (may be incomplete, see below) |
 | POST /api/auth/signin | unknown | cors | MySQL: user_roles, MySQL: users, MySQL: roles |
-| GET /api/test/all | unknown | cors | - |
+| GET /api/test/all | unknown | cors | - (may be incomplete, see below) |
 | GET /api/test/mod | unknown | cors, authJwt.verifyToken, authJwt.isModerator | MySQL: user_roles, MySQL: users, MySQL: roles |
+
+### Where reach may be incomplete
+
+3 of 7 entry points pass through code the tool could not follow to the end. What they read, write or call there is missing from the model: check these places by hand. An entry point not listed here can still miss something the tool has no sign of (an ORM loading related rows, a framework hook that runs around the handler).
+
+| Location | Call | Why | Entry points |
+|---|---|---|---|
+| app/routes/user.routes.js:13 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /api/test/all |
+| app/routes/user.routes.js:15 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /api/test/user |
+| server.js:30 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET / |
 
 ### Weaknesses
 

@@ -1,6 +1,6 @@
 # code2design report: nextjs-taxonomy
 
-Commit `298a8857c712`, code2design 0.13.0, IR 0.4.
+Commit `298a8857c712`, code2design 0.14.0, IR 0.4.
 
 ## Threat model status
 
@@ -39,7 +39,7 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 29 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, js@0.5, provided, synth@0.13.0
+Detectors: config@0.5, js@0.5, provided, synth@0.14.0
 
 Facts: call_edge 18, config_value 6, control 6, dependencies 1, entry_point 10, module 1, outbound_call 12, router 8, schema 14, store_access 32
 
@@ -156,10 +156,18 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | PATCH /api/users/{userId} | unknown | getServerSession | MySQL: users |
 | POST /api/posts | unknown | getServerSession | MySQL: users, MySQL: posts |
 | PATCH /api/posts/{postId} | unknown | none | MySQL: users, MySQL: posts |
-| GET /api/og | unknown | none | - |
+| GET /api/og | unknown | none | - (may be incomplete, see below) |
 | DELETE /api/posts/{postId} | unknown | none | MySQL: users, MySQL: posts |
 | POST /api/webhooks/stripe | unknown | stripe:webhooks.constructEvent, signature:stripe:webhooks.constructEvent | Stripe API, MySQL: users |
 | GET /robots.txt (infrastructure) (provided by next (metadata file)) | unknown | none | - |
+
+### Where reach may be incomplete
+
+1 of 10 entry points pass through code the tool could not follow to the end. What they read, write or call there is missing from the model: check these places by hand. An entry point not listed here can still miss something the tool has no sign of (an ORM loading related rows, a framework hook that runs around the handler).
+
+| Location | Call | Why | Entry points |
+|---|---|---|---|
+| app/api/og/route.tsx:15 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /api/og |
 
 ### Weaknesses
 

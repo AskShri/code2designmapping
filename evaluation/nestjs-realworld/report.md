@@ -1,6 +1,6 @@
 # code2design report: nestjs-realworld
 
-Commit `c1c2cc4e448b`, code2design 0.13.0, IR 0.4.
+Commit `c1c2cc4e448b`, code2design 0.14.0, IR 0.4.
 
 ## Threat model status
 
@@ -38,7 +38,7 @@ What the model was built from. The logical view comes from source code; the depl
 | typescript | 35 |
 | (test files, not modelled) | 1 |
 
-Detectors: config@0.5, js@0.5, nest@0.5, provided, synth@0.13.0
+Detectors: config@0.5, js@0.5, nest@0.5, provided, synth@0.14.0
 
 Facts: app 1, control 3, dependencies 1, entry_point 23, global_prefix 1, listener 1, module 1, router 6, schema 5, store_access 70, store_relation 1
 
@@ -104,7 +104,7 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 |---|---|---|---|
 | GET /api/tags | unknown | none | MySQL: tag |
 | POST /api/articles/{slug}/favorite | unknown | AuthMiddleware | MySQL: comment, MySQL: user, MySQL: article |
-| GET /api | unknown | none | - |
+| GET /api | unknown | none | - (may be incomplete, see below) |
 | GET /api/articles | unknown | none | MySQL: user, MySQL: article |
 | DELETE /api/articles/{slug}/favorite | unknown | AuthMiddleware | MySQL: comment, MySQL: user, MySQL: article |
 | GET /api/user | unknown | AuthMiddleware | MySQL: user |
@@ -125,6 +125,14 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | POST /api/users | unknown | none | MySQL: user |
 | PUT /api/articles/{slug} | unknown | AuthMiddleware | MySQL: comment, MySQL: user, MySQL: article |
 | GET /api/articles/feed | unknown | AuthMiddleware | MySQL: user, MySQL: article, MySQL: follows |
+
+### Where reach may be incomplete
+
+1 of 23 entry points pass through code the tool could not follow to the end. What they read, write or call there is missing from the model: check these places by hand. An entry point not listed here can still miss something the tool has no sign of (an ORM loading related rows, a framework hook that runs around the handler).
+
+| Location | Call | Why | Entry points |
+|---|---|---|---|
+| src/app.controller.ts:5 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /api |
 
 ### Weaknesses
 

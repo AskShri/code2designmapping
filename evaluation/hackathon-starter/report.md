@@ -1,6 +1,6 @@
 # code2design report: hackathon-starter
 
-Commit `81d7f6911bf0`, code2design 0.13.0, IR 0.4.
+Commit `81d7f6911bf0`, code2design 0.14.0, IR 0.4.
 
 ## Threat model status
 
@@ -38,7 +38,7 @@ What the model was built from. The logical view comes from source code; the depl
 | (test files, not modelled) | 37 |
 | front-end asset, not analyzed | 3 (not analyzed) |
 
-Detectors: config@0.5, js@0.5, synth@0.13.0
+Detectors: config@0.5, js@0.5, synth@0.14.0
 
 Facts: app 1, auth_strategy 12, config_value 23, control 76, dependencies 1, entry_point 102, listener 1, module 1, outbound_call 75, route_hook 1, router 1, schema 67, store_access 67, unresolved 2, weakness 13
 
@@ -129,35 +129,35 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
-| GET /forgot | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
-| POST /ai/ai-agent/chat | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
+| GET /forgot | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
+| POST /ai/ai-agent/chat | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
 | POST /api/twilio | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | api.twilio.com |
-| GET /auth/steam | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authorize | - |
+| GET /auth/steam | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authorize | - (may be incomplete, see below) |
 | GET /api/google/drive | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated, passportConfig.isAuthorized | www.googleapis.com |
-| GET /api | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
-| GET /ai/ai-agent | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
+| GET /api | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
+| GET /ai/ai-agent | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
 | GET /auth/linkedin/callback | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authenticate | api.linkedin.com, MongoDB: User |
-| POST /api/upload | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, strictLimiter, lusca | - |
+| POST /api/upload | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, strictLimiter, lusca | - (may be incomplete, see below) |
 | GET /account/verify | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | SMTP mail relay |
-| GET /api/twilio | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
+| GET /api/twilio | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
 | GET /account/2fa/totp/setup | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | MongoDB: User |
-| GET /api/paypal/cancel | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
+| GET /api/paypal/cancel | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
 | GET /api/foursquare | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | Unresolved HTTP target |
 | GET /login/2fa/totp | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, login2FALimiter | MongoDB: User |
 | POST /login/2fa/resend | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, strictLimiter | SMTP mail relay, MongoDB: User |
-| POST /ai/rag/ask | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | Groq API, MongoDB (collection unresolved) |
+| POST /ai/rag/ask | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | Groq API, MongoDB (collection unresolved) (may be incomplete, see below) |
 | GET /auth/discord/callback | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authenticate | discord.com, MongoDB: User |
 | GET /login/2fa | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, login2FALimiter | SMTP mail relay, MongoDB: User |
 | POST /ai/llm-camera | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, strictLimiter, lusca | Groq API |
 | GET /auth/github/callback | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authenticate | api.github.com, MongoDB: User |
-| GET /ai/llm-classifier | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
+| GET /ai/llm-classifier | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
 | GET /auth/github | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authenticate | api.github.com, MongoDB: User |
 | POST /ai/llm-classifier | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | Groq API |
 | GET /auth/discord | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authenticate | discord.com, MongoDB: User |
 | GET /api/lob | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | Unresolved HTTP target, api.lob.com |
-| POST /account/logout-everywhere | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | - |
-| GET /account/webauthn/register | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
-| POST /ai/rag/ingest | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | MongoDB (collection unresolved) |
+| POST /account/logout-everywhere | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | - (may be incomplete, see below) |
+| GET /account/webauthn/register | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
+| POST /ai/rag/ingest | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | MongoDB (collection unresolved) (may be incomplete, see below) |
 | POST /account/password | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | MongoDB: User |
 | GET /login/verify/{token} | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, loginLimiter | MongoDB: User |
 | GET /api/facebook | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated, passportConfig.isAuthorized | graph.facebook.com |
@@ -172,44 +172,86 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | POST /account/2fa/totp/setup | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | MongoDB: User |
 | POST /forgot | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, strictLimiter | SMTP mail relay, MongoDB: User |
 | GET /auth/tumblr/callback | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authorize | api.tumblr.com, MongoDB: User |
-| POST /login/webauthn-start | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, loginLimiter | - |
+| POST /login/webauthn-start | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, loginLimiter | - (may be incomplete, see below) |
 | GET /api/tvmaze | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | Unresolved HTTP target |
 | POST /account/2fa/totp/remove | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | MongoDB: User |
 | GET /auth/facebook/callback | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authenticate | graph.facebook.com, MongoDB: User |
 | GET /auth/x/callback | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authenticate | api.twitter.com, MongoDB: User |
-| POST /account/webauthn/remove | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | - |
+| POST /account/webauthn/remove | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | - (may be incomplete, see below) |
 | POST /account/delete | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | MongoDB: User |
 | GET /auth/microsoft/callback | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authenticate | graph.microsoft.com, MongoDB: User |
-| GET /api/here-maps | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
+| GET /api/here-maps | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
 | GET /api/paypal/success | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | api.sandbox.paypal.com |
-| POST /ai/ai-agent/reset | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
-| GET / | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
-| GET /ai | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
-| GET /logout | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
+| POST /ai/ai-agent/reset | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
+| GET / | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
+| GET /ai | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
+| GET /logout | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
 | GET /auth/facebook | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authenticate | graph.facebook.com, MongoDB: User |
 | POST /signup | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | SMTP mail relay, MongoDB: User |
-| GET /login/webauthn-start | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
+| GET /login/webauthn-start | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
 | GET /api/steam | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated, passportConfig.isAuthorized | Unresolved HTTP target |
 | GET /auth/twitch | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authenticate | api.twitch.tv, MongoDB: User |
 | POST /login | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, loginLimiter | SMTP mail relay, MongoDB: User |
-| GET /account | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | - |
-| GET /auth/steam/callback | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authorize | - |
-| POST /account/webauthn/verify | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | - |
+| GET /account | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | - (may be incomplete, see below) |
+| GET /auth/steam/callback | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authorize | - (may be incomplete, see below) |
+| POST /account/webauthn/verify | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | - (may be incomplete, see below) |
 | POST /login/2fa | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, login2FALimiter | MongoDB: User |
 | GET /api/paypal | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | api.sandbox.paypal.com |
 | GET /auth/tumblr | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authorize | api.tumblr.com, MongoDB: User |
 | POST /account/2fa/email/enable | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | MongoDB: User |
 | GET /auth/google/callback | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passport.authenticate | www.googleapis.com, MongoDB: User |
-| GET /auth/failure | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
+| GET /auth/failure | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
 | GET /api/quickbooks | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated, passportConfig.isAuthorized | sandbox-quickbooks.api.intuit.com |
 | POST /account/2fa/email/remove | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | MongoDB: User |
-| GET /api/google-maps | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
-| GET /api/upload | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, lusca | - |
-| GET /ai/rag | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - |
+| GET /api/google-maps | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
+| GET /api/upload | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, lusca | - (may be incomplete, see below) |
+| GET /ai/rag | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | - (may be incomplete, see below) |
 | POST /api/stripe | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection | api.stripe.com |
-| GET /account/verify/{token} | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | - |
+| GET /account/verify/{token} | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated | - (may be incomplete, see below) |
 | GET /api/tumblr | unknown | morganLogger, limiter, lusca.xframe, lusca.xssProtection, passportConfig.isAuthenticated, passportConfig.isAuthorized | api.tumblr.com |
 | ... 22 more | | | |
+
+### Where reach may be incomplete
+
+34 of 102 entry points pass through code the tool could not follow to the end. What they read, write or call there is missing from the model: check these places by hand. An entry point not listed here can still miss something the tool has no sign of (an ORM loading related rows, a framework hook that runs around the handler).
+
+| Location | Call | Why | Entry points |
+|---|---|---|---|
+| app.js:150 | - | reaches MongoDB (collection unresolved), whose table or collection the tool could not name | POST /ai/rag/ask, POST /ai/rag/ingest |
+| app.js:251 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET / |
+| app.js:252 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /login |
+| app.js:260 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | POST /login/webauthn-start |
+| app.js:261 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /login/webauthn-start |
+| app.js:263 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /logout |
+| app.js:264 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /forgot |
+| app.js:268 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /signup |
+| app.js:270 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /contact |
+| app.js:273 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /account/verify/{token} |
+| app.js:274 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /account |
+| app.js:283 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | POST /account/logout-everywhere |
+| app.js:285 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | POST /account/webauthn/register |
+| app.js:286 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /account/webauthn/register |
+| app.js:287 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | POST /account/webauthn/verify |
+| app.js:288 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | POST /account/webauthn/remove |
+| app.js:293 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /api |
+| app.js:300 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /api/twilio |
+| app.js:309 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /api/paypal/cancel |
+| app.js:311 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /api/upload |
+| app.js:312 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | POST /api/upload |
+| app.js:313 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /api/here-maps |
+| app.js:314 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /api/google-maps |
+| app.js:327 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /ai |
+| app.js:328 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /ai/llm-classifier |
+| app.js:330 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /ai/llm-camera |
+| app.js:332 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /ai/rag |
+| app.js:335 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /ai/ai-agent |
+| app.js:336 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | POST /ai/ai-agent/chat |
+| app.js:346 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /auth/failure |
+| app.js:407 | - | the handler of this entry point was not found, so nothing it reaches is shown | GET /auth/steam |
+| app.js:408 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /auth/steam/callback |
+| controllers/ai-agent.js:306 | postAIAgentReset() | postAIAgentReset() uses mongoose, but no table or collection access in it was recognised | POST /ai/ai-agent/reset |
+| controllers/ai-agent.js:313 | <anon:313>() | <anon:313>() uses mongoose, but no table or collection access in it was recognised | POST /ai/ai-agent/reset |
+| controllers/ai-agent.js:317 | <anon:317>() | <anon:317>() uses mongoose, but no table or collection access in it was recognised | POST /ai/ai-agent/reset |
 
 ### Weaknesses
 

@@ -1,6 +1,6 @@
 # code2design report: golang-gin-realworld
 
-Commit `de2be2ab8832`, code2design 0.13.0, IR 0.4.
+Commit `de2be2ab8832`, code2design 0.14.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | go | 21 |
 | (test files, not modelled) | 4 |
 
-Detectors: config@0.5, go@0.5, synth@0.13.0
+Detectors: config@0.5, go@0.5, synth@0.14.0
 
 Facts: app 1, control 1, dependencies 1, entry_point 27, listener 1, module 1, router 10, router_mount 9, schema 7, store_access 55
 
@@ -118,25 +118,37 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
 | GET /api/tags | unknown | none | SQLite: TagModel |
-| POST /api/articles/{slug}/favorite | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: FavoriteModel (+1) |
-| GET /api/articles | unknown | none | SQLite: UserModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: FavoriteModel |
-| DELETE /api/articles/{slug}/favorite | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: FavoriteModel (+1) |
+| POST /api/articles/{slug}/favorite | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: FavoriteModel (+1) (may be incomplete, see below) |
+| GET /api/articles | unknown | none | SQLite: UserModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: FavoriteModel (may be incomplete, see below) |
+| DELETE /api/articles/{slug}/favorite | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: FavoriteModel (+1) (may be incomplete, see below) |
 | GET /api/user | unknown | users.AuthMiddleware | SQLite: UserModel |
 | POST /api/users/login | unknown | none | SQLite: UserModel |
-| POST /api/profiles/{username}/follow | unknown | users.AuthMiddleware | SQLite: FollowModel, SQLite: UserModel |
-| GET /api/articles/{slug}/comments | unknown | none | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags (+1) |
-| GET /api/profiles/{username} | unknown | none | SQLite: UserModel |
-| GET /api/articles/{slug} | unknown | none | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags |
-| PUT /api/user | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite (table unresolved) |
-| DELETE /api/articles/{slug} | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags |
-| POST /api/articles | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: TagModel, SQLite (table unresolved) |
-| DELETE /api/articles/{slug}/comments/{id} | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags (+1) |
-| POST /api/articles/{slug}/comments | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags (+1) |
-| DELETE /api/profiles/{username}/follow | unknown | users.AuthMiddleware | SQLite: FollowModel, SQLite: UserModel |
+| POST /api/profiles/{username}/follow | unknown | users.AuthMiddleware | SQLite: FollowModel, SQLite: UserModel (may be incomplete, see below) |
+| GET /api/articles/{slug}/comments | unknown | none | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags (+1) (may be incomplete, see below) |
+| GET /api/profiles/{username} | unknown | none | SQLite: UserModel (may be incomplete, see below) |
+| GET /api/articles/{slug} | unknown | none | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags (may be incomplete, see below) |
+| PUT /api/user | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite (table unresolved) (may be incomplete, see below) |
+| DELETE /api/articles/{slug} | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags (may be incomplete, see below) |
+| POST /api/articles | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: TagModel, SQLite (table unresolved) (may be incomplete, see below) |
+| DELETE /api/articles/{slug}/comments/{id} | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags (+1) (may be incomplete, see below) |
+| POST /api/articles/{slug}/comments | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags (+1) (may be incomplete, see below) |
+| DELETE /api/profiles/{username}/follow | unknown | users.AuthMiddleware | SQLite: FollowModel, SQLite: UserModel (may be incomplete, see below) |
 | GET /api/ping (infrastructure) | unknown | none | - |
-| POST /api/users | unknown | none | SQLite: UserModel, SQLite (table unresolved) |
-| PUT /api/articles/{slug} | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags |
-| GET /api/articles/feed | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: FavoriteModel (+1) |
+| POST /api/users | unknown | none | SQLite: UserModel, SQLite (table unresolved) (may be incomplete, see below) |
+| PUT /api/articles/{slug} | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: article_tags (may be incomplete, see below) |
+| GET /api/articles/feed | unknown | users.AuthMiddleware | SQLite: UserModel, SQLite: ArticleModel, SQLite: ArticleUserModel, SQLite: TagModel, SQLite: FavoriteModel (+1) (may be incomplete, see below) |
+
+### Where reach may be incomplete
+
+16 of 20 entry points pass through code the tool could not follow to the end. What they read, write or call there is missing from the model: check these places by hand. An entry point not listed here can still miss something the tool has no sign of (an ORM loading related rows, a framework hook that runs around the handler).
+
+| Location | Call | Why | Entry points |
+|---|---|---|---|
+| users/models.go:115 | UserModel.isFollowing() | UserModel.isFollowing() uses gorm.io/gorm, but no table or collection access in it was recognised | DELETE /api/articles/{slug}/favorite, DELETE /api/profiles/{username}/follow, GET /api/articles, GET /api/articles/feed (+8) |
+| articles/models.go:55 | GetArticleUserModel() | GetArticleUserModel() uses gorm.io/gorm, but no table or collection access in it was recognised | DELETE /api/articles/{slug}, DELETE /api/articles/{slug}/comments/{id}, DELETE /api/articles/{slug}/favorite, GET /api/articles (+6) |
+| articles/models.go:77 | ArticleModel.isFavoriteBy() | ArticleModel.isFavoriteBy() uses gorm.io/gorm, but no table or collection access in it was recognised | DELETE /api/articles/{slug}/favorite, GET /api/articles/{slug}, POST /api/articles, POST /api/articles/{slug}/favorite (+1) |
+| articles/models.go:147 | - | reaches SQLite (table unresolved), whose table or collection the tool could not name | POST /api/articles, POST /api/articles/{slug}/comments, POST /api/users, PUT /api/user |
+| articles/routers.go:113 | ArticleUpdate() | ArticleUpdate() uses gorm.io/gorm, but no table or collection access in it was recognised | PUT /api/articles/{slug} |
 
 ### Weaknesses
 

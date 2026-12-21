@@ -811,6 +811,47 @@
             "conditional": {
               "type": "boolean",
               "description": "Mounted or registered inside a condition (e.g. only in development); flagged for review"
+            },
+            "reach_gaps": {
+              "type": "array",
+              "description": "Calls on this entry point's path the tool could not follow into the application's own code, and code it reached in which it recognised no data access: what this entry point reaches may be incomplete. Empty or absent when nothing like that was found, which is not proof that the reach is complete.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "path",
+                  "line",
+                  "reason"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "handler_not_found",
+                      "unfollowed_call",
+                      "unrecognised_access",
+                      "unnamed_table",
+                      "unclear_call",
+                      "reaches_nothing",
+                      "more"
+                    ]
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "call": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
             }
           }
         }

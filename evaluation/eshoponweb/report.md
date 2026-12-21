@@ -1,6 +1,6 @@
 # code2design report: eshoponweb
 
-Commit `4da8212117e8`, code2design 0.13.0, IR 0.4.
+Commit `4da8212117e8`, code2design 0.14.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | c_sharp | 244 |
 | (test files, not modelled) | 45 |
 
-Detectors: config@0.5, csharp@0.5, provided, synth@0.13.0
+Detectors: config@0.5, csharp@0.5, provided, synth@0.14.0
 
 Facts: app 2, boundary_hint 7, call_edge 26, config_value 4, control 21, entry_point 58, listener 2, outbound_call 6, router 26, schema 8, store_access 164, store_relation 3, weakness 3
 
@@ -82,24 +82,24 @@ Entry points are where a threat agent first touches the system; exit points are 
 | GET / | public | none | SQL Server: CatalogType, SQL Server: CatalogItem, SQL Server: CatalogBrand |
 | GET /Manage/SetPassword | public | Authorize | SQL Server: AspNetUsers |
 | GET /Basket | public | none | SQL Server: Basket, SQL Server: BasketItem, SQL Server: CatalogItem |
-| POST /Account/Logout | public | none | - |
-| POST /User/Logout | public | Authorize | - |
+| POST /Account/Logout | public | none | - (may be incomplete, see below) |
+| POST /User/Logout | public | Authorize | - (may be incomplete, see below) |
 | GET /swagger/index.html (infrastructure) (provided by Swashbuckle.AspNetCore) | public | none | - |
 | GET /Manage/ExternalLogins | public | Authorize | SQL Server: AspNetUserLogins, SQL Server: AspNetUsers |
 | POST /Admin/EditCatalogItem | public | Authorize | SQL Server: CatalogItem |
 | GET /api/catalog-brands | public | none | SQL Server: CatalogBrand |
 | GET /User | public | Authorize | SQL Server: AspNetRoles, SQL Server: AspNetUserRoles, SQL Server: AspNetUsers |
-| GET /Basket/Success | public | Authorize | - |
+| GET /Basket/Success | public | Authorize | - (may be incomplete, see below) |
 | POST /Account/Login | public | none | SQL Server: Basket, SQL Server: AspNetUserTokens, SQL Server: AspNetRoles, SQL Server: BasketItem, SQL Server: AspNetUserRoles (+3) |
 | ANY /api_health_check (infrastructure) (provided by Microsoft.AspNetCore.Diagnostics.HealthChecks) | public | none | - |
-| GET /Manage/ResetAuthenticatorWarning | public | Authorize | - |
+| GET /Manage/ResetAuthenticatorWarning | public | Authorize | - (may be incomplete, see below) |
 | GET /Manage/MyAccount | public | Authorize | SQL Server: AspNetUsers |
 | POST /api/catalog-items | public | Authorize | SQL Server: CatalogItem |
 | GET * (provided by Microsoft.AspNetCore.StaticFiles) | public | none | - |
 | GET /swagger/{documentName}/swagger.json (infrastructure) (provided by Swashbuckle.AspNetCore) | public | none | - |
-| GET /Error | public | none | - |
+| GET /Error | public | none | - (may be incomplete, see below) |
 | POST /Manage/EnableAuthenticator | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUserTokens, SQL Server: AspNetUsers |
-| GET /Account/Register | public | none | - |
+| GET /Account/Register | public | none | - (may be incomplete, see below) |
 | POST /Manage/LinkLogin | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
 | POST /Account/Register | public | none | SQL Server: AspNetRoles, SQL Server: AspNetUserRoles, SQL Server: AspNetUsers, SQL Server: AspNetUserClaims, SQL Server: AspNetRoleClaims |
 | GET /Manage/ChangePassword | public | Authorize | SQL Server: AspNetUsers |
@@ -112,22 +112,40 @@ Entry points are where a threat agent first touches the system; exit points are 
 | POST /Manage/SendVerificationEmail | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
 | POST /Manage/Disable2fa | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
 | POST /Manage/GenerateRecoveryCodes | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUserTokens, SQL Server: AspNetUsers |
-| GET /Account/Login | public | none | - |
+| GET /Account/Login | public | none | - (may be incomplete, see below) |
 | POST /Manage/RemoveLogin | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetRoles, SQL Server: AspNetUserLogins, SQL Server: AspNetUserRoles, SQL Server: AspNetUsers, SQL Server: AspNetUserClaims (+1) |
 | GET /api/catalog-types | public | none | SQL Server: CatalogType |
 | GET /swagger (infrastructure) (provided by Swashbuckle.AspNetCore) | public | none | - |
 | GET /Basket/Checkout | public | Authorize | SQL Server: Basket, SQL Server: BasketItem, SQL Server: CatalogItem |
-| GET /Account/Logout | public | none | - |
-| GET /Privacy | public | none | - |
+| GET /Account/Logout | public | none | - (may be incomplete, see below) |
+| GET /Privacy | public | none | - (may be incomplete, see below) |
 | POST /Basket | public | none | SQL Server: Basket, SQL Server: BasketItem, SQL Server: CatalogItem |
-| GET /Admin/EditCatalogItem | public | Authorize | - |
+| GET /Admin/EditCatalogItem | public | Authorize | - (may be incomplete, see below) |
 | GET /swagger/* (infrastructure) (provided by Swashbuckle.AspNetCore) | public | none | - |
 | POST /Manage/MyAccount | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUsers |
 | GET /api/catalog-items | public | none | SQL Server: CatalogItem |
 | GET /Manage/GenerateRecoveryCodesWarning | public | Authorize | SQL Server: AspNetUsers |
-| GET /Manage/ShowRecoveryCodes | public | Authorize | - |
+| GET /Manage/ShowRecoveryCodes | public | Authorize | - (may be incomplete, see below) |
 | GET /Manage/Disable2faWarning | public | Authorize | SQL Server: AspNetUsers |
 | POST /Manage/ResetAuthenticator | public | Authorize, ValidateAntiForgeryToken | SQL Server: AspNetUserTokens, SQL Server: AspNetUsers |
+
+### Where reach may be incomplete
+
+11 of 57 entry points pass through code the tool could not follow to the end. What they read, write or call there is missing from the model: check these places by hand. An entry point not listed here can still miss something the tool has no sign of (an ORM loading related rows, a framework hook that runs around the handler).
+
+| Location | Call | Why | Entry points |
+|---|---|---|---|
+| src/Web/Areas/Identity/Pages/Account/Login.cshtml.cs:51 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /Account/Login |
+| src/Web/Areas/Identity/Pages/Account/Logout.cshtml.cs:27 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /Account/Logout |
+| src/Web/Areas/Identity/Pages/Account/Logout.cshtml.cs:42 | _logger.LogInformation() | this entry point reaches no store or service, and the tool could not tell whether _logger.LogInformation() runs the repository's own LogInformation() | POST /Account/Logout |
+| src/Web/Areas/Identity/Pages/Account/Register.cshtml.cs:61 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /Account/Register |
+| src/Web/Controllers/ManageController.cs:389 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /Manage/ShowRecoveryCodes |
+| src/Web/Controllers/ManageController.cs:440 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /Manage/ResetAuthenticatorWarning |
+| src/Web/Controllers/UserController.cs:56 | _logger.LogInformation() | this entry point reaches no store or service, and the tool could not tell whether _logger.LogInformation() runs the repository's own LogInformation() | POST /User/Logout |
+| src/Web/Pages/Admin/EditCatalogItem.cshtml.cs:24 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /Admin/EditCatalogItem |
+| src/Web/Pages/Basket/Success.cshtml.cs:14 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /Basket/Success |
+| src/Web/Pages/Error.cshtml.cs:14 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /Error |
+| src/Web/Pages/Privacy.cshtml.cs:7 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET /Privacy |
 
 ### Weaknesses
 

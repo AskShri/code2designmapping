@@ -1,6 +1,6 @@
 # code2design report: node-express-mongodb
 
-Commit `30851145f343`, code2design 0.13.0, IR 0.4.
+Commit `30851145f343`, code2design 0.14.0, IR 0.4.
 
 ## Threat model status
 
@@ -37,7 +37,7 @@ What the model was built from. The logical view comes from source code; the depl
 | javascript | 6 |
 | (test files, not modelled) | 0 |
 
-Detectors: config@0.5, js@0.5, synth@0.13.0
+Detectors: config@0.5, js@0.5, synth@0.14.0
 
 Facts: app 1, control 1, dependencies 1, entry_point 8, listener 1, module 1, router 3, router_mount 2, schema 5, store_access 8
 
@@ -83,13 +83,22 @@ Code the team did not write. Roles come from the recognizers; packages with no r
 | Entry point | Exposure | Controls (registration order) | Reaches |
 |---|---|---|---|
 | PUT /api/tutorials/{id} | unknown | cors | MongoDB: tutorial |
-| GET / | unknown | cors | - |
-| DELETE /api/tutorials/{id} | unknown | cors | - |
+| GET / | unknown | cors | - (may be incomplete, see below) |
+| DELETE /api/tutorials/{id} | unknown | cors | - (may be incomplete, see below) |
 | POST /api/tutorials | unknown | cors | MongoDB: tutorial |
 | GET /api/tutorials | unknown | cors | MongoDB: tutorial |
 | GET /api/tutorials/published | unknown | cors | MongoDB: tutorial |
 | GET /api/tutorials/{id} | unknown | cors | MongoDB: tutorial |
 | DELETE /api/tutorials | unknown | cors | MongoDB: tutorial |
+
+### Where reach may be incomplete
+
+2 of 8 entry points pass through code the tool could not follow to the end. What they read, write or call there is missing from the model: check these places by hand. An entry point not listed here can still miss something the tool has no sign of (an ORM loading related rows, a framework hook that runs around the handler).
+
+| Location | Call | Why | Entry points |
+|---|---|---|---|
+| app/routes/turorial.routes.js:22 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | DELETE /api/tutorials/{id} |
+| server.js:33 | - | this entry point reaches no store, service or external system, though the application has data stores: if it should read or write data, the tool lost the path (a framework hook, a serializer or an ORM relation) | GET / |
 
 ### Weaknesses
 

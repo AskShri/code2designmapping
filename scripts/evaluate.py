@@ -36,14 +36,13 @@ def _singular(s):
     return s[:-1] if s.endswith("s") and not s.endswith("ss") else s
 
 
-def score_ground_truth(ir, gt):
-    """Precision and recall per collection. Returns an ordered dict of result rows."""
+def _ep_label(e):
+    return norm_ep(f"grpc {e['path']}" if e["protocol"] == "grpc" else f"{e['method']} {e['path']}")
+
+
+def _target_labeler(ir):
     nodes = {n["id"]: n for k in ("processes", "entities", "stores") for n in ir[k]}
     procs = {p["id"]: p for p in ir["processes"]}
-    ctl = {c["id"]: c for c in ir["controls"]}
-
-    def ep_label(e):
-        return norm_ep(f"grpc {e['path']}" if e["protocol"] == "grpc" else f"{e['method']} {e['path']}")
 
     def target_label(nid):
         n = nodes[nid]
@@ -55,19 +54,40 @@ def score_ground_truth(ir, gt):
         while p["level"] > 1 and p.get("parent"):
             p = procs[p["parent"]]
         return f"svc:{p['name'].lower()}"
+    return target_label
 
-    def match(pred, truth):
-        if truth.startswith("svc:"):
-            return pred.startswith("svc:") and pred[4:] == truth[4:] or (":" not in pred and truth[4:] in pred.lower().replace(" ", ""))
-        if re.match(r"^[a-z0-9_*]+:", truth):
-            tech, logical = truth.split(":", 1)
-            if not re.match(r"^[a-z0-9_]+:", pred) or pred.startswith("svc:"):
-                return False
-            ptech, plog = pred.split(":", 1)
-            if tech != "*" and ptech != tech:
-                return False
-            return logical == "*" or plog == logical or plog == logical + ":*" or _singular(plog) == _singular(logical)
-        return truth.lower() in pred.lower()
+
+def target_match(pred, truth):
+    """Does a predicted store/entity/service label satisfy a ground-truth label?"""
+    if truth.startswith("svc:"):
+        return pred.startswith("svc:") and pred[4:] == truth[4:] or (":" not in pred and truth[4:] in pred.lower().replace(" ", ""))
+    if re.match(r"^[a-z0-9_*]+:", truth):
+        tech, logical = truth.split(":", 1)
+        if not re.match(r"^[a-z0-9_]+:", pred) or pred.startswith("svc:"):
+            return False
+        ptech, plog = pred.split(":", 1)
+        if tech != "*" and ptech != tech:
+            return False
+        return logical == "*" or plog == logical or plog == logical + ":*" or _singular(plog) == _singular(logical)
+    return truth.lower() in pred.lower()
+
+
+def edge_view(ir):
+    """{entry-point label: (entry point, {reached target labels})} for the main (non-infrastructure) entry points."""
+    target_label = _target_labeler(ir)
+    out = {}
+    for e in ir["entry_points"]:
+        if not e.get("infrastructure"):
+            lab = _ep_label(e)
+            ent = out.setdefault(lab, (e, set()))
+            ent[1].update(target_label(t) for t in e.get("reaches", []))
+    return out
+
+
+def score_ground_truth(ir, gt):
+    """Precision and recall per collection. Returns an ordered dict of result rows."""
+    ctl = {c["id"]: c for c in ir["controls"]}
+    ep_label, target_label, match = _ep_label, _target_labeler(ir), target_match
 
     main = [e for e in ir["entry_points"] if not e.get("infrastructure")]
     pred_eps = {ep_label(e) for e in main}
