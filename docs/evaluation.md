@@ -166,7 +166,7 @@ A route the tool does not find carries no reach flag, so the model also says whe
 | **All four** | **475** | **123 (0.26)** | **32 (21)** | **72 (3)** |
 | Tuned samples | 0 | | 0 | 13 (13) |
 
-201 of round 2's misses are the URL set of a Django admin, which the library provides with no route code in the application to point at; without them the signs cover 123 of 274 (0.45). Also uncovered: library-provided routes in general (Actuator endpoints listed in YAML, static files) and handler-first registrations with no path literal. The 13 flagged tuned routes sit under a `PathPrefix(baseUrl + ...)` whose `baseUrl` comes from the environment: an honest flag. These signs were shaped while looking at all four rounds, so the numbers are in-sample.
+201 of round 2's misses are the URL set of a Django admin, which the library provides with no route code in the application to point at; without them the signs cover 123 of 274 (0.45). Also uncovered: library-provided routes in general (Actuator endpoints listed in YAML, static files) and handler-first registrations with no path literal. The 13 flagged tuned routes sit under a `PathPrefix(baseUrl + ...)` whose `baseUrl` comes from the environment: an honest flag. These signs were shaped while looking at all four rounds, so the numbers are in-sample. On a fifth round of fresh applications (`evaluation/holdout5/`, scored at frozen v0.15.0) they flagged none of the 19 missed routes and raised 7 false flags; the reach gaps flagged 50 of 129 missed edges (0.39) with no false alarm. First-contact edge recall there was 0.24, the highest of the five rounds.
 
 ## What changed in v0.15
 

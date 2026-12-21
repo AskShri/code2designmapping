@@ -1,0 +1,214 @@
+{
+ "entry_points": [
+  "GET /api/trainer/calendar",
+  "PUT /api/trainer/calendar/make-hour-available",
+  "PUT /api/trainer/calendar/make-hour-unavailable",
+  "GET /api/trainings",
+  "POST /api/trainings",
+  "DELETE /api/trainings/:param",
+  "PUT /api/trainings/:param/reschedule",
+  "PUT /api/trainings/:param/request-reschedule",
+  "PUT /api/trainings/:param/approve-reschedule",
+  "PUT /api/trainings/:param/reject-reschedule",
+  "GET /api/users/current",
+  "grpc TrainerService",
+  "grpc UsersService"
+ ],
+ "infrastructure": [],
+ "authenticated": [
+  "GET /api/trainer/calendar",
+  "PUT /api/trainer/calendar/make-hour-available",
+  "PUT /api/trainer/calendar/make-hour-unavailable",
+  "GET /api/trainings",
+  "POST /api/trainings",
+  "DELETE /api/trainings/:param",
+  "PUT /api/trainings/:param/reschedule",
+  "PUT /api/trainings/:param/request-reschedule",
+  "PUT /api/trainings/:param/approve-reschedule",
+  "PUT /api/trainings/:param/reject-reschedule",
+  "GET /api/users/current"
+ ],
+ "stores": [
+  "firestore:trainer-hours",
+  "firestore:trainings",
+  "firestore:users"
+ ],
+ "entities": [
+  "firebase",
+  "gcp metadata server"
+ ],
+ "edges": [
+  [
+   "GET /api/trainer/calendar",
+   "firebase"
+  ],
+  [
+   "PUT /api/trainer/calendar/make-hour-available",
+   "firebase"
+  ],
+  [
+   "PUT /api/trainer/calendar/make-hour-unavailable",
+   "firebase"
+  ],
+  [
+   "GET /api/trainings",
+   "firebase"
+  ],
+  [
+   "POST /api/trainings",
+   "firebase"
+  ],
+  [
+   "DELETE /api/trainings/:param",
+   "firebase"
+  ],
+  [
+   "PUT /api/trainings/:param/reschedule",
+   "firebase"
+  ],
+  [
+   "PUT /api/trainings/:param/request-reschedule",
+   "firebase"
+  ],
+  [
+   "PUT /api/trainings/:param/approve-reschedule",
+   "firebase"
+  ],
+  [
+   "PUT /api/trainings/:param/reject-reschedule",
+   "firebase"
+  ],
+  [
+   "GET /api/users/current",
+   "firebase"
+  ],
+  [
+   "GET /api/trainer/calendar",
+   "firestore:trainer-hours"
+  ],
+  [
+   "PUT /api/trainer/calendar/make-hour-available",
+   "firestore:trainer-hours"
+  ],
+  [
+   "PUT /api/trainer/calendar/make-hour-unavailable",
+   "firestore:trainer-hours"
+  ],
+  [
+   "grpc TrainerService",
+   "firestore:trainer-hours"
+  ],
+  [
+   "grpc UsersService",
+   "firestore:users"
+  ],
+  [
+   "GET /api/users/current",
+   "firestore:users"
+  ],
+  [
+   "GET /api/trainings",
+   "firestore:trainings"
+  ],
+  [
+   "POST /api/trainings",
+   "firestore:trainings"
+  ],
+  [
+   "DELETE /api/trainings/:param",
+   "firestore:trainings"
+  ],
+  [
+   "PUT /api/trainings/:param/reschedule",
+   "firestore:trainings"
+  ],
+  [
+   "PUT /api/trainings/:param/request-reschedule",
+   "firestore:trainings"
+  ],
+  [
+   "PUT /api/trainings/:param/approve-reschedule",
+   "firestore:trainings"
+  ],
+  [
+   "PUT /api/trainings/:param/reject-reschedule",
+   "firestore:trainings"
+  ],
+  [
+   "POST /api/trainings",
+   "svc:trainer"
+  ],
+  [
+   "POST /api/trainings",
+   "firestore:trainer-hours"
+  ],
+  [
+   "POST /api/trainings",
+   "gcp metadata server"
+  ],
+  [
+   "DELETE /api/trainings/:param",
+   "svc:trainer"
+  ],
+  [
+   "DELETE /api/trainings/:param",
+   "firestore:trainer-hours"
+  ],
+  [
+   "DELETE /api/trainings/:param",
+   "gcp metadata server"
+  ],
+  [
+   "PUT /api/trainings/:param/reschedule",
+   "svc:trainer"
+  ],
+  [
+   "PUT /api/trainings/:param/reschedule",
+   "firestore:trainer-hours"
+  ],
+  [
+   "PUT /api/trainings/:param/reschedule",
+   "gcp metadata server"
+  ],
+  [
+   "PUT /api/trainings/:param/approve-reschedule",
+   "svc:trainer"
+  ],
+  [
+   "PUT /api/trainings/:param/approve-reschedule",
+   "firestore:trainer-hours"
+  ],
+  [
+   "PUT /api/trainings/:param/approve-reschedule",
+   "gcp metadata server"
+  ],
+  [
+   "POST /api/trainings",
+   "svc:users"
+  ],
+  [
+   "POST /api/trainings",
+   "firestore:users"
+  ],
+  [
+   "DELETE /api/trainings/:param",
+   "svc:users"
+  ],
+  [
+   "DELETE /api/trainings/:param",
+   "firestore:users"
+  ]
+ ],
+ "notes": "Layout: three Go services (internal/trainer, internal/trainings, internal/users), each run as an HTTP server and (trainer, users) a separate gRPC server chosen by SERVER_TO_RUN (trainer/main.go:27-44, users/main.go:29-44; trainings is HTTP only, trainings/main.go:22). HTTP: common/server/http.go:31 mounts every service's oapi-codegen chi handler under /api (rootRouter.Mount(\"/api\", ...)); generated routes have BaseURL \"\" (trainer/ports/openapi_api.gen.go:243-251, trainings/ports/openapi_api.gen.go:359-379, users/openapi_api.gen.go:165-167), so paths are /api/trainer/calendar..., /api/trainings..., /api/users/current; {trainingUUID} normalized to :param. gRPC: trainer.TrainerService (IsHourAvailable, ScheduleTraining, CancelTraining, MakeHourAvailable; trainer/ports/grpc.go) and users.UsersService (GetTrainingBalance, UpdateTrainingBalance; users/grpc.go), registered at trainer/main.go:40 and users/main.go:41. No health, docs, reflection or metadata routes are registered (no middleware.Heartbeat, no grpc reflection/health), so infrastructure is empty. CORS is go-chi/cors middleware (http.go:89-104), no OPTIONS route -> not listed.\nAuth: http.go:53 addAuthMiddleware applies to the whole /api router. Default (MOCK_AUTH unset, and the Cloud Run deploy in terraform/service/service.tf sets only GCP_PROJECT/SERVER_TO_RUN/*_GRPC_ADDR) uses auth.FirebaseHttpMiddleware (common/auth/http.go:17-44): 401 on missing bearer or failing AuthClient.VerifyIDToken. Local .env sets MOCK_AUTH=true -> HttpMockMiddleware (http_mock.go) which also rejects (400) a missing/invalid HS256 token. So all 11 HTTP routes are authenticated. Role checks (trainer for make-hour-*, attendee for POST /trainings) are authorization on top. gRPC servers have no auth interceptor (common/server/grpc.go:34-45, only ctxtags+logrus); in production they are protected only by Cloud Run IAM (terraform/service/service.tf:55 noauth policy skipped when auth=true, the default for grpc modules), which is platform, not app -> gRPC services not in authenticated.\nEntity firebase: VerifyIDToken (firebase.google.com/go/v4 v4.21.0) fetches Google's securetoken public keys over HTTPS (cached) -> edge from every HTTP route under the default (non-mock) config. Under the local .env MOCK_AUTH=true no Firebase call happens. Entity gcp metadata server: when GRPC_NO_TLS is not set (code default and Cloud Run deploy; .env sets GRPC_NO_TLS=1 locally) every outbound gRPC call from trainings adds PerRPCCredentials that call the GCE metadata server for an identity token (common/client/grpc.go:84-87, common/client/auth.go:28-33) -> edges for the four trainings routes that call the trainer/users gRPC services. Judgement call; drop it if only the local docker-compose config counts.\nStores: Firestore collections trainer-hours (trainer/adapters/hour_firestore_repository.go:88-93 and dates_firestore_repository.go:41-46), trainings (trainings/adapters/trainings_firestore_repository.go:43-44), users (users/firestore.go:23-28). MySQL: sql/schema.sql defines table hours and trainer/adapters/hour_mysql_repository.go implements a MySQL hour repository, but it is only constructed in hour_repository_test.go:309; trainer/service/application.go:38 wires the Firestore repo. So MySQL (and the memory repo) is not used by the running app and is not listed.\nEdges: trainer HTTP GET calendar -> TrainerAvailableHours via DatesFirestoreRepository (trainer-hours); make-hour-available/unavailable -> hour firestore repo (trainer-hours); trainer gRPC all methods -> hourRepository (trainer-hours). users HTTP GET /api/users/current -> UpdateLastIP + GetUser on users (users/http.go:24-34); users gRPC -> GetUser/UpdateBalance on users. trainings (trainings/service/service.go:51-66): GET /trainings -> AllTrainings or FindTrainingsForUser (trainings); POST -> AddTraining (trainings) + users gRPC UpdateTrainingBalance + trainer gRPC ScheduleTraining (schedule_training.go); DELETE -> UpdateTraining (trainings) + users UpdateTrainingBalance when balanceDelta != 0 + trainer CancelTraining (cancel_training.go); PUT reschedule -> UpdateTraining + trainer MoveTraining (ScheduleTraining+CancelTraining, adapters/trainer_grpc.go:38-55), no users call; PUT approve-reschedule -> UpdateTraining + trainer MoveTraining; request-reschedule and reject-reschedule -> UpdateTraining only. Cross-service calls are recorded both as svc:trainer / svc:users and transitively as the store the called gRPC method touches (trainer-hours, users).\nNot entry points: loadFixtures goroutines (trainer/fixtures.go, users/fixtures.go) run once at HTTP-server start (wait for gRPC, seed trainer-hours via MakeHoursAvailable; users seeds Firebase Auth users via CreateUser/SetCustomUserClaims when not MOCK_AUTH and sets balances via users gRPC) - one-shot, not a timer loop, so not TASK. tools/c4, web/, tests and terraform are not app back end.",
+ "second_reader": {
+  "changes": [],
+  "open_questions": [
+   "Entity 'firebase' edges on all 11 HTTP routes hold only for the default/Cloud Run config (auth.FirebaseHttpMiddleware, common/server/http.go:62-85; VerifyIDToken fetches Google public keys). With the local .env MOCK_AUTH=true (http.go:62-65, auth/http_mock.go) no Firebase call happens. Kept as the first reader wrote it.",
+   "Entity 'gcp metadata server' edges are limited to the four trainings routes that make outbound gRPC calls (common/client/grpc.go:84-87, client/auth.go:28-33, only when GRPC_NO_TLS is unset). On Cloud Run the Firestore client's default credentials also come from the metadata server, which would put this entity on every route; that is library/platform behaviour not visible in the source, so the first reader's narrower choice is kept.",
+   "gRPC services are left out of authenticated: common/server/grpc.go:34-45 installs only ctxtags and logrus interceptors; any protection is Cloud Run IAM (terraform), not the application.",
+   "DELETE /api/trainings/:param reaches svc:users and firestore:users only when CancelBalanceDelta != 0 (trainings/app/command/cancel_training.go:64-69); kept as a reachable edge.",
+   "gRPC labels use the short service name (grpc TrainerService, grpc UsersService); the proto packages are trainer and users (api/protobuf/*.proto), so full names would be trainer.TrainerService and users.UsersService."
+  ]
+ },
+ "label_normalization": []
+}

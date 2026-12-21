@@ -1,0 +1,347 @@
+{
+ "entry_points": [
+  "POST /users",
+  "POST /users/login",
+  "GET /user",
+  "PUT /user",
+  "GET /profiles/:param",
+  "POST /profiles/:param/follow",
+  "DELETE /profiles/:param/follow",
+  "POST /articles",
+  "GET /articles",
+  "GET /articles/feed",
+  "GET /articles/:param",
+  "PUT /articles/:param",
+  "DELETE /articles/:param",
+  "POST /articles/:param/favorite",
+  "DELETE /articles/:param/favorite",
+  "POST /articles/:param/comments",
+  "GET /articles/:param/comments",
+  "DELETE /articles/:param/comments/:param",
+  "GET /tags"
+ ],
+ "infrastructure": [],
+ "authenticated": [
+  "GET /user",
+  "PUT /user",
+  "POST /profiles/:param/follow",
+  "DELETE /profiles/:param/follow",
+  "POST /articles",
+  "PUT /articles/:param",
+  "DELETE /articles/:param",
+  "POST /articles/:param/favorite",
+  "DELETE /articles/:param/favorite",
+  "POST /articles/:param/comments",
+  "DELETE /articles/:param/comments/:param"
+ ],
+ "stores": [
+  "h2:users",
+  "h2:user_followings",
+  "h2:articles",
+  "h2:tags",
+  "h2:articles_tags",
+  "h2:article_favorites",
+  "h2:comments"
+ ],
+ "entities": [],
+ "edges": [
+  [
+   "POST /users",
+   "h2:users"
+  ],
+  [
+   "POST /users/login",
+   "h2:users"
+  ],
+  [
+   "GET /user",
+   "h2:users"
+  ],
+  [
+   "PUT /user",
+   "h2:users"
+  ],
+  [
+   "GET /profiles/:param",
+   "h2:users"
+  ],
+  [
+   "GET /profiles/:param",
+   "h2:user_followings"
+  ],
+  [
+   "POST /profiles/:param/follow",
+   "h2:users"
+  ],
+  [
+   "POST /profiles/:param/follow",
+   "h2:user_followings"
+  ],
+  [
+   "DELETE /profiles/:param/follow",
+   "h2:users"
+  ],
+  [
+   "DELETE /profiles/:param/follow",
+   "h2:user_followings"
+  ],
+  [
+   "POST /articles",
+   "h2:articles"
+  ],
+  [
+   "POST /articles",
+   "h2:users"
+  ],
+  [
+   "POST /articles",
+   "h2:articles_tags"
+  ],
+  [
+   "POST /articles",
+   "h2:tags"
+  ],
+  [
+   "GET /articles",
+   "h2:articles"
+  ],
+  [
+   "GET /articles",
+   "h2:users"
+  ],
+  [
+   "GET /articles",
+   "h2:articles_tags"
+  ],
+  [
+   "GET /articles",
+   "h2:tags"
+  ],
+  [
+   "GET /articles",
+   "h2:article_favorites"
+  ],
+  [
+   "GET /articles/feed",
+   "h2:articles"
+  ],
+  [
+   "GET /articles/feed",
+   "h2:users"
+  ],
+  [
+   "GET /articles/feed",
+   "h2:articles_tags"
+  ],
+  [
+   "GET /articles/feed",
+   "h2:tags"
+  ],
+  [
+   "GET /articles/feed",
+   "h2:article_favorites"
+  ],
+  [
+   "GET /articles/:param",
+   "h2:articles"
+  ],
+  [
+   "GET /articles/:param",
+   "h2:users"
+  ],
+  [
+   "GET /articles/:param",
+   "h2:articles_tags"
+  ],
+  [
+   "GET /articles/:param",
+   "h2:tags"
+  ],
+  [
+   "GET /articles/:param",
+   "h2:article_favorites"
+  ],
+  [
+   "PUT /articles/:param",
+   "h2:articles"
+  ],
+  [
+   "PUT /articles/:param",
+   "h2:users"
+  ],
+  [
+   "PUT /articles/:param",
+   "h2:articles_tags"
+  ],
+  [
+   "PUT /articles/:param",
+   "h2:tags"
+  ],
+  [
+   "PUT /articles/:param",
+   "h2:article_favorites"
+  ],
+  [
+   "DELETE /articles/:param",
+   "h2:articles"
+  ],
+  [
+   "DELETE /articles/:param",
+   "h2:users"
+  ],
+  [
+   "DELETE /articles/:param",
+   "h2:articles_tags"
+  ],
+  [
+   "DELETE /articles/:param",
+   "h2:tags"
+  ],
+  [
+   "DELETE /articles/:param",
+   "h2:article_favorites"
+  ],
+  [
+   "DELETE /articles/:param",
+   "h2:comments"
+  ],
+  [
+   "POST /articles/:param/favorite",
+   "h2:articles"
+  ],
+  [
+   "POST /articles/:param/favorite",
+   "h2:users"
+  ],
+  [
+   "POST /articles/:param/favorite",
+   "h2:articles_tags"
+  ],
+  [
+   "POST /articles/:param/favorite",
+   "h2:tags"
+  ],
+  [
+   "POST /articles/:param/favorite",
+   "h2:article_favorites"
+  ],
+  [
+   "DELETE /articles/:param/favorite",
+   "h2:articles"
+  ],
+  [
+   "DELETE /articles/:param/favorite",
+   "h2:users"
+  ],
+  [
+   "DELETE /articles/:param/favorite",
+   "h2:articles_tags"
+  ],
+  [
+   "DELETE /articles/:param/favorite",
+   "h2:tags"
+  ],
+  [
+   "DELETE /articles/:param/favorite",
+   "h2:article_favorites"
+  ],
+  [
+   "POST /articles/:param/comments",
+   "h2:articles"
+  ],
+  [
+   "POST /articles/:param/comments",
+   "h2:users"
+  ],
+  [
+   "POST /articles/:param/comments",
+   "h2:articles_tags"
+  ],
+  [
+   "POST /articles/:param/comments",
+   "h2:tags"
+  ],
+  [
+   "POST /articles/:param/comments",
+   "h2:article_favorites"
+  ],
+  [
+   "POST /articles/:param/comments",
+   "h2:comments"
+  ],
+  [
+   "GET /articles/:param/comments",
+   "h2:articles"
+  ],
+  [
+   "GET /articles/:param/comments",
+   "h2:users"
+  ],
+  [
+   "GET /articles/:param/comments",
+   "h2:articles_tags"
+  ],
+  [
+   "GET /articles/:param/comments",
+   "h2:tags"
+  ],
+  [
+   "GET /articles/:param/comments",
+   "h2:article_favorites"
+  ],
+  [
+   "GET /articles/:param/comments",
+   "h2:comments"
+  ],
+  [
+   "GET /articles/:param/comments",
+   "h2:user_followings"
+  ],
+  [
+   "DELETE /articles/:param/comments/:param",
+   "h2:articles"
+  ],
+  [
+   "DELETE /articles/:param/comments/:param",
+   "h2:users"
+  ],
+  [
+   "DELETE /articles/:param/comments/:param",
+   "h2:articles_tags"
+  ],
+  [
+   "DELETE /articles/:param/comments/:param",
+   "h2:tags"
+  ],
+  [
+   "DELETE /articles/:param/comments/:param",
+   "h2:article_favorites"
+  ],
+  [
+   "DELETE /articles/:param/comments/:param",
+   "h2:comments"
+  ],
+  [
+   "GET /tags",
+   "h2:tags"
+  ]
+ ],
+ "notes": "Paths relative to src/main/java/io/github/raeperd/realworld unless noted. Commit bd89625. Spring Boot 4.1.2 (build.gradle:2); deps web, security, validation, data-jpa, h2 runtime only (build.gradle:21-27). No server.servlet.context-path, no actuator, no springdoc/swagger, no spring-data-rest, so no provided routes besides Spring Boot's BasicErrorController /error, which is left out (generic error page, not a route the app writes; it falls under anyRequest().authenticated()). No static resources directory (src/main/resources has only application.properties, schema.sql, META-INF), so no static file routes. HEAD/OPTIONS (CORS via WebMvcConfigurer.addCorsMappings, SecurityConfiguration.java:60-66) not listed.\nROUTES: UserRestController (application/user/UserRestController.java:28 POST /users, :34 POST /users/login, :40 GET /user, :46 PUT /user). ProfileRestController @RequestMapping('/profiles') (:16) GET /{username} :26, POST /{username}/follow :36, DELETE /{username}/follow :43. ArticleRestController: POST /articles :25; GET /articles :32 plus three params-variants (author :38, tag :44, favorited :50) which are the same METHOD /path, listed once as GET /articles (edges unioned); GET /articles/feed :56; GET/PUT/DELETE /articles/{slug} :62/:68/:91; POST/DELETE /articles/{slug}/favorite :76/:83. CommentRestController POST/GET /articles/{slug}/comments :22/:29, DELETE /articles/{slug}/comments/{id} :39. TagRestController GET /tags (:12,:22).\nAUTH: application/security/SecurityConfiguration.java: web.ignoring() for POST /users and POST /users/login (:35-36) -> no security filter at all; authorizeHttpRequests (:45-49): GET /profiles/* permitAll, GET /articles/** permitAll, GET /tags/** permitAll, anyRequest().authenticated(). JWTAuthenticationFilter (application/security/JWTAuthenticationFilter.java:29-35) only verifies the HMAC JWT ('Authorization: Token ...') via HmacSHA256JWTService.jwtPayloadFromJWT (infrastructure/jwt/HmacSHA256JWTService.java) - pure crypto, NO database lookup, so the authentication step contributes no edges. Hardcoded secret 'SOME_SIGNATURE_SECRET' (infrastructure/jwt/JWTConfiguration.java:12). Judgement: GET /articles/feed is NOT in authenticated: it matches the GET /articles/** permitAll rule (SecurityConfiguration.java:47); an anonymous request reaches the handler, where jwtPayload is null and jwtPayload.getUserId() (ArticleRestController.java:57) throws NullPointerException (500, or 403 when the /error dispatch is itself denied) before any store access. It is effectively unusable anonymously but has no enforcing guard; a reader preferring 'rejected in effect' could add it. GET /profiles/:param and GET /articles/:param/comments are optional-auth (principal used if present) -> not authenticated. PUT /articles/:param, DELETE /articles/:param, and the POST/DELETE favorite/comment routes are non-GET, so anyRequest().authenticated() applies.\nSTORES: H2 in-memory (application.properties:3 jdbc:h2:mem:test, MODE=PostgreSQL), ddl-auto=none, schema from src/main/resources/schema.sql (run by spring.sql.init for embedded DB by default). Only H2 is configured (no other driver/profile), so technology 'h2' rather than '*'. Tables: users (domain/user/User.java @Table users), user_followings (User.java @JoinTable on followingUsers, @OneToMany LAZY cascade REMOVE), articles (domain/article/Article.java), article_favorites (Article.java @JoinTable userFavorited, @ManyToMany EAGER; User.articleFavorited is the mappedBy inverse, LAZY), articles_tags (domain/article/ArticleContents.java @JoinTable tags, EAGER, cascade PERSIST), tags (domain/article/tag/Tag.java), comments (domain/article/comment/Comment.java; Article.comments @OneToMany(mappedBy) LAZY cascade PERSIST,REMOVE; Comment.article and Comment.author EAGER). No migration tool (no Flyway/Liquibase) so no history table. No external entities (no HTTP clients, mail, queues); BCrypt is local.\nEAGER RULE used for edges: every load of an Article also reads users (author EAGER, userFavorited EAGER), article_favorites, articles_tags and tags; so any route that loads an Article has the 5-store set {articles, users, articles_tags, tags, article_favorites}. A User load reads only users (its collections are LAZY) unless followingUsers/articleFavorited is touched.\nEDGES: POST /users: UserService.signUp -> userRepository.save (domain/user/UserService.java:22-27) -> users. POST /users/login: findFirstByEmail (:31) -> users. GET /user: findById (:38) -> users. PUT /user: findById + save (:48,:60) -> users. GET /profiles/:param: ProfileService.viewProfile (domain/user/ProfileService.java:20-31) findByUsername -> users; with a token, viewer.viewProfile -> followingUsers.contains (User.java viewProfile) initializes the LAZY followingUsers -> user_followings. POST/DELETE /profiles/:param/follow: followAndViewProfile/unfollowAndViewProfile (ProfileService.java:34-50) followingUsers.add/remove -> writes user_followings, reads users. POST /articles: ArticleService.createNewArticle (domain/article/ArticleService.java:31-38) TagService.reloadAllTagsIfAlreadyPresent -> tags read; findById -> users; articleRepository.save -> articles insert, cascade PERSIST on ArticleContents.tags -> tags insert of new tags, articles_tags insert; article_favorites NOT listed: save() persists the new instance (no reload), its userFavorited is an empty in-memory HashSet, so no article_favorites row is read or written (ArticleModel favoritesCount reads the in-memory set). A tool following the EAGER mapping may report it (judgement). GET /articles: findAll / findAllByAuthorProfileUserName (users join) / tag variant (TagService.findByValue -> tags, findAllByContentsTagsContains -> articles_tags) / favorited variant (findByUsername -> users, findAllByUserFavoritedContains -> article_favorites) (ArticleService.java:41-71) + eager set. GET /articles/feed: findById users + findAllByUserFavoritedContains (ArticleService.java:46-51; note it actually returns favorited articles, not followed authors) + eager set. GET /articles/:param: findFirstByContentsTitleSlug + eager set. PUT /articles/:param: findById + getArticleBySlug, dirty-check update of articles (ArticleService.java:80-84). POST/DELETE favorite: User.favoriteArticle/unfavoriteArticle (User.java) touch LAZY articleFavorited (reads article_favorites/articles) and Article.userFavorited add/remove -> writes article_favorites (owning side). DELETE /articles/:param: deleteArticleByAuthorAndContentsTitleSlug (ArticleRepository.java:13) - derived delete loads then em.remove: cascade REMOVE on Article.comments loads and deletes comments; Hibernate deletes owned join rows in articles_tags and article_favorites; deletes articles. POST /articles/:param/comments: CommentService.createComment (domain/article/comment/CommentService.java:21-26) -> Article.addComment initializes LAZY comments (read) and the new Comment is inserted by cascade PERSIST at flush -> comments; plus users and the article set. GET /articles/:param/comments: anonymous path Article::getComments (CommentService.java:36-40) -> comments; authenticated path User.viewArticleComments -> viewComment -> viewProfile(comment author) -> followingUsers.contains -> user_followings. Caveat: the anonymous path returns the uninitialized LAZY PersistentSet out of a readOnly transaction with open-in-view=false (application.properties:1) and the controller iterates it afterwards (MultipleCommentModel.fromComments), which would likely throw LazyInitializationException; the edge to comments is kept since the authenticated path reads it. DELETE /articles/:param/comments/:param: CommentService.deleteCommentById (:43-49) -> Article.removeCommentByUser reads the LAZY comments set and removes from the inverse (mappedBy) collection; with no orphanRemoval the comment row is NOT actually deleted (app bug) - comments is still read, so the edge stays. GET /tags: TagService.findAll -> tags.\nNot listed: user_followings for routes that only load Users without touching followingUsers; comments for article GET/PUT/favorite routes (Article.comments LAZY, ArticleModel does not touch it). DB-level ON DELETE CASCADE in schema.sql never fires because users are never deleted.",
+ "second_reader": {
+  "changes": [
+   {
+    "what": "No item added, removed or changed. Every route, the authenticated list, the 7 stores and all 70 edges were re-derived independently from the source at commit bd89625 and agree with the first reader.",
+    "evidence": "Routes: UserRestController.java:28,34,40,46; ProfileRestController.java @RequestMapping('/profiles') + :26,:36,:43; ArticleRestController.java:25-95 (the author/tag/favorited params variants of GET /articles are one METHOD /path); CommentRestController.java:22,29,39; TagRestController.java class-level '/tags' + bare @GetMapping. Auth: SecurityConfiguration.java:35-36 (web.ignoring POST /users, /users/login), :45-49 (GET /profiles/*, GET /articles/**, GET /tags/** permitAll; anyRequest().authenticated()). Stores: schema.sql tables = @Table/@JoinTable names in User.java, Article.java, ArticleContents.java, Comment.java, Tag.java; application.properties:3 H2 only. Edges: Article.author/userFavorited/contents.tags EAGER (Article.java:15-34, ArticleContents.java:18-22); User collections LAZY (User.java:23-30); ProfileService.java:15-45; ArticleService.java:19-96; CommentService.java:17-45; TagService.java:15-30; ArticleModel/CommentModel/ProfileModel touch no LAZY collection."
+   }
+  ],
+  "open_questions": [
+   "GET /articles/feed is permitAll via GET /articles/** (SecurityConfiguration.java:47) but dereferences jwtPayload.getUserId() (ArticleRestController.java:57) and fails with NPE for anonymous callers; kept out of authenticated (no enforcing guard), as the first reader decided.",
+   "POST /articles has no article_favorites edge: the new Article is persisted with an empty userFavorited set (Article.java:30-34, cascade PERSIST) so Hibernate writes no join row; a tool following the EAGER mapping may report it. First reader's decision kept.",
+   "GET /articles/:param/comments anonymous path returns the uninitialized LAZY comments set out of a readOnly transaction with open-in-view=false (CommentService.java:31-36, application.properties:1), likely LazyInitializationException; the comments and user_followings edges rest on the authenticated path (User.java:85-98).",
+   "DELETE /articles/:param edges to articles_tags, article_favorites and comments rely on Hibernate deleting owned join-table rows and cascading REMOVE through the derived delete (ArticleRepository.java:15 loads then removes); not confirmable from library source here, first reader's decision kept.",
+   "DELETE /articles/:param/comments/:param only removes from the inverse mappedBy set without orphanRemoval (Article.java:36,66-75), so no comment row is deleted; the comments edge stays because the set is read.",
+   "Spring Boot's BasicErrorController GET /error is not listed in entry_points or infrastructure (first reader's choice); the README gives no rule for it."
+  ]
+ },
+ "label_normalization": []
+}

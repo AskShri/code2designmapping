@@ -1,0 +1,451 @@
+{
+ "holdout5-flasky": {
+  "entry_points": {
+   "precision": 0.98,
+   "recall": 0.96,
+   "predicted": 51,
+   "truth": 52,
+   "missed": [
+    "GET /static/:param",
+    "GET /static/bootstrap/:param"
+   ],
+   "spurious": [
+    "GET /static/*"
+   ]
+  },
+  "infrastructure": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 33,
+   "truth": 33,
+   "missed": [],
+   "spurious": []
+  },
+  "stores": {
+   "precision": 0.71,
+   "recall": 0.83,
+   "predicted": 7,
+   "truth": 6,
+   "missed": [
+    "*:alembic_version"
+   ],
+   "spurious": [
+    "mysql:*",
+    "sqlite:*"
+   ]
+  },
+  "entities": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 1,
+   "truth": 1,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": 0.94,
+   "recall": 0.62,
+   "predicted": 86,
+   "truth": 130,
+   "missed": [
+    "('GET /', '*:comments')",
+    "('GET /api/v1/comments', '*:users')",
+    "('GET /api/v1/comments/:param', '*:users')",
+    "('GET /api/v1/posts', '*:comments')",
+    "('GET /api/v1/posts', '*:users')",
+    "('GET /api/v1/posts/:param', '*:users')",
+    "('GET /api/v1/posts/:param/comments', '*:users')",
+    "('GET /api/v1/users/:param/posts', '*:comments')",
+    "('GET /api/v1/users/:param/timeline', '*:comments')",
+    "('GET /auth/change-password', '*:roles')",
+    "('GET /auth/change_email', '*:roles')",
+    "('GET /auth/confirm', 'smtp')",
+    "('GET /auth/login', '*:roles')",
+    "('GET /auth/register', '*:roles')",
+    "('GET /auth/unconfirmed', '*:roles')"
+   ],
+   "spurious": [
+    "('GET /auth/change-password', 'sqlite:*')",
+    "('GET /edit-profile', 'sqlite:*')",
+    "('GET /unfollow/:param', 'sqlite:*')",
+    "('POST /auth/change-password', 'sqlite:*')",
+    "('POST /edit-profile', 'sqlite:*')"
+   ]
+  }
+ },
+ "holdout5-express-rest-boilerplate": {
+  "entry_points": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 14,
+   "truth": 14,
+   "missed": [],
+   "spurious": []
+  },
+  "infrastructure": {
+   "precision": 1.0,
+   "recall": 0.5,
+   "predicted": 1,
+   "truth": 2,
+   "missed": [
+    "GET /v1/docs"
+   ],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 9,
+   "truth": 9,
+   "missed": [],
+   "spurious": []
+  },
+  "stores": {
+   "precision": 0.75,
+   "recall": 1.0,
+   "predicted": 4,
+   "truth": 3,
+   "missed": [],
+   "spurious": [
+    "mongodb:*"
+   ]
+  },
+  "entities": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 3,
+   "truth": 3,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": 1.0,
+   "recall": 0.6,
+   "predicted": 15,
+   "truth": 25,
+   "missed": [
+    "('POST /v1/auth/facebook', 'facebook')",
+    "('POST /v1/auth/facebook', 'mongodb:users')",
+    "('POST /v1/auth/google', 'google')",
+    "('POST /v1/auth/google', 'mongodb:users')",
+    "('POST /v1/auth/login', 'mongodb:users')",
+    "('POST /v1/auth/refresh-token', 'mongodb:users')",
+    "('POST /v1/auth/register', 'mongodb:users')",
+    "('POST /v1/auth/reset-password', 'mongodb:passwordresettokens')",
+    "('POST /v1/auth/reset-password', 'smtp')",
+    "('POST /v1/auth/send-password-reset', 'smtp')"
+   ],
+   "spurious": []
+  }
+ },
+ "holdout5-wild-workouts": {
+  "entry_points": {
+   "precision": 0.5,
+   "recall": 0.15,
+   "predicted": 4,
+   "truth": 13,
+   "missed": [
+    "DELETE /api/trainings/:param",
+    "GET /api/trainer/calendar",
+    "GET /api/trainings",
+    "GET /api/users/current",
+    "POST /api/trainings",
+    "PUT /api/trainer/calendar/make-hour-available",
+    "PUT /api/trainer/calendar/make-hour-unavailable",
+    "PUT /api/trainings/:param/approve-reschedule",
+    "PUT /api/trainings/:param/reject-reschedule",
+    "PUT /api/trainings/:param/request-reschedule",
+    "PUT /api/trainings/:param/reschedule"
+   ],
+   "spurious": [
+    "TASK loadFixtures",
+    "TASK waitForPort"
+   ]
+  },
+  "infrastructure": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": null,
+   "recall": 0.0,
+   "predicted": 0,
+   "truth": 11,
+   "missed": [
+    "DELETE /api/trainings/:param",
+    "GET /api/trainer/calendar",
+    "GET /api/trainings",
+    "GET /api/users/current",
+    "POST /api/trainings",
+    "PUT /api/trainer/calendar/make-hour-available",
+    "PUT /api/trainer/calendar/make-hour-unavailable",
+    "PUT /api/trainings/:param/approve-reschedule",
+    "PUT /api/trainings/:param/reject-reschedule",
+    "PUT /api/trainings/:param/request-reschedule",
+    "PUT /api/trainings/:param/reschedule"
+   ],
+   "spurious": []
+  },
+  "stores": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 3,
+   "truth": 3,
+   "missed": [
+    "firestore:trainer-hours",
+    "firestore:trainings",
+    "firestore:users"
+   ],
+   "spurious": [
+    "mysql:*",
+    "mysql:availability",
+    "mysql:hours"
+   ]
+  },
+  "entities": {
+   "precision": 0.17,
+   "recall": 0.5,
+   "predicted": 6,
+   "truth": 2,
+   "missed": [
+    "gcp metadata server"
+   ],
+   "spurious": [
+    "Service at $TRAINER_GRPC_ADDR",
+    "Service at $USERS_GRPC_ADDR",
+    "TrainerService service",
+    "Unresolved HTTP target",
+    "UsersService service"
+   ]
+  },
+  "edges": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 2,
+   "truth": 40,
+   "missed": [
+    "('DELETE /api/trainings/:param', 'firebase')",
+    "('DELETE /api/trainings/:param', 'firestore:trainer-hours')",
+    "('DELETE /api/trainings/:param', 'firestore:trainings')",
+    "('DELETE /api/trainings/:param', 'firestore:users')",
+    "('DELETE /api/trainings/:param', 'gcp metadata server')",
+    "('DELETE /api/trainings/:param', 'svc:trainer')",
+    "('DELETE /api/trainings/:param', 'svc:users')",
+    "('GET /api/trainer/calendar', 'firebase')",
+    "('GET /api/trainer/calendar', 'firestore:trainer-hours')",
+    "('GET /api/trainings', 'firebase')",
+    "('GET /api/trainings', 'firestore:trainings')",
+    "('GET /api/users/current', 'firebase')",
+    "('GET /api/users/current', 'firestore:users')",
+    "('POST /api/trainings', 'firebase')",
+    "('POST /api/trainings', 'firestore:trainer-hours')"
+   ],
+   "spurious": [
+    "('TASK loadFixtures', 'Service at $USERS_GRPC_ADDR')",
+    "('TASK loadFixtures', 'UsersService service')"
+   ]
+  }
+ },
+ "holdout5-realworld-springboot": {
+  "entry_points": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "predicted": 19,
+   "truth": 19,
+   "missed": [],
+   "spurious": []
+  },
+  "infrastructure": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": 0.5,
+   "recall": 0.18,
+   "predicted": 4,
+   "truth": 11,
+   "missed": [
+    "DELETE /articles/:param",
+    "DELETE /articles/:param/comments/:param",
+    "DELETE /articles/:param/favorite",
+    "DELETE /profiles/:param/follow",
+    "POST /articles",
+    "POST /articles/:param/comments",
+    "POST /articles/:param/favorite",
+    "POST /profiles/:param/follow",
+    "PUT /articles/:param"
+   ],
+   "spurious": [
+    "POST /users",
+    "POST /users/login"
+   ]
+  },
+  "stores": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 4,
+   "truth": 7,
+   "missed": [
+    "h2:article_favorites",
+    "h2:articles",
+    "h2:articles_tags",
+    "h2:comments",
+    "h2:tags",
+    "h2:user_followings",
+    "h2:users"
+   ],
+   "spurious": [
+    "sql:articles",
+    "sql:comments",
+    "sql:tags",
+    "sql:users"
+   ]
+  },
+  "entities": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 31,
+   "truth": 70,
+   "missed": [
+    "('DELETE /articles/:param', 'h2:article_favorites')",
+    "('DELETE /articles/:param', 'h2:articles')",
+    "('DELETE /articles/:param', 'h2:articles_tags')",
+    "('DELETE /articles/:param', 'h2:comments')",
+    "('DELETE /articles/:param', 'h2:tags')",
+    "('DELETE /articles/:param', 'h2:users')",
+    "('DELETE /articles/:param/comments/:param', 'h2:article_favorites')",
+    "('DELETE /articles/:param/comments/:param', 'h2:articles')",
+    "('DELETE /articles/:param/comments/:param', 'h2:articles_tags')",
+    "('DELETE /articles/:param/comments/:param', 'h2:comments')",
+    "('DELETE /articles/:param/comments/:param', 'h2:tags')",
+    "('DELETE /articles/:param/comments/:param', 'h2:users')",
+    "('DELETE /articles/:param/favorite', 'h2:article_favorites')",
+    "('DELETE /articles/:param/favorite', 'h2:articles')",
+    "('DELETE /articles/:param/favorite', 'h2:articles_tags')"
+   ],
+   "spurious": [
+    "('DELETE /articles/:param', 'sql:articles')",
+    "('DELETE /articles/:param', 'sql:users')",
+    "('DELETE /articles/:param/comments/:param', 'sql:articles')",
+    "('DELETE /articles/:param/comments/:param', 'sql:users')",
+    "('DELETE /articles/:param/favorite', 'sql:articles')",
+    "('DELETE /articles/:param/favorite', 'sql:users')",
+    "('DELETE /profiles/:param/follow', 'sql:users')",
+    "('GET /articles', 'sql:articles')",
+    "('GET /articles', 'sql:users')",
+    "('GET /articles/:param', 'sql:articles')",
+    "('GET /articles/:param', 'sql:users')",
+    "('GET /articles/:param/comments', 'sql:articles')",
+    "('GET /articles/:param/comments', 'sql:users')",
+    "('GET /articles/feed', 'sql:articles')",
+    "('GET /articles/feed', 'sql:users')"
+   ]
+  }
+ },
+ "holdout5-beautiful-rest-api": {
+  "entry_points": {
+   "precision": 0.17,
+   "recall": 0.17,
+   "predicted": 6,
+   "truth": 6,
+   "missed": [
+    "GET /comments",
+    "GET /comments/:param",
+    "GET /conversations",
+    "GET /conversations/:param",
+    "GET /conversations/:param/comments"
+   ],
+   "spurious": [
+    "GET /Comments",
+    "GET /Comments/:param",
+    "GET /Conversations",
+    "GET /Conversations/:param",
+    "GET /Conversations/:param/comments"
+   ]
+  },
+  "infrastructure": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "authenticated": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "stores": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 2,
+   "truth": 2,
+   "missed": [
+    "*:comments",
+    "*:conversations"
+   ],
+   "spurious": [
+    "sql:commententity",
+    "sql:conversationentity"
+   ]
+  },
+  "entities": {
+   "precision": null,
+   "recall": null,
+   "predicted": 0,
+   "truth": 0,
+   "missed": [],
+   "spurious": []
+  },
+  "edges": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "predicted": 7,
+   "truth": 5,
+   "missed": [
+    "('GET /comments', '*:comments')",
+    "('GET /comments/:param', '*:comments')",
+    "('GET /conversations', '*:conversations')",
+    "('GET /conversations/:param', '*:conversations')",
+    "('GET /conversations/:param/comments', '*:comments')"
+   ],
+   "spurious": [
+    "('GET /Comments', 'sql:commententity')",
+    "('GET /Comments', 'sql:conversationentity')",
+    "('GET /Comments/:param', 'sql:commententity')",
+    "('GET /Conversations', 'sql:conversationentity')",
+    "('GET /Conversations/:param', 'sql:conversationentity')",
+    "('GET /Conversations/:param/comments', 'sql:commententity')",
+    "('GET /Conversations/:param/comments', 'sql:conversationentity')"
+   ]
+  }
+ }
+}
